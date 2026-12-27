@@ -83,7 +83,7 @@ vi.mock("../viewmodels/useUserGroupDetailViewModel", () => ({
   useUserGroupDetailViewModel: () => ({
     group: {
       id: "group-1",
-      nameEn: "Engineering Admins",
+      nameEn: "Engineering Users",
       nameAr: "مشرفو الهندسة",
       code: "GRP_ENG",
       descriptionEn: "",
@@ -93,7 +93,7 @@ vi.mock("../viewmodels/useUserGroupDetailViewModel", () => ({
       rowVersion: "AAAAAQ==",
       members: [
         {
-          userId: "admin-1",
+          userId: "user-1",
           firstName: "Ada",
           lastName: "Lovelace",
           username: "ada",
@@ -122,10 +122,10 @@ vi.mock("../viewmodels/useAddMembersViewModel", () => ({
   useAddMembersViewModel: () => ({
     t: (k: string) => k,
     language: "en",
-    adminsData: {
+    usersData: {
       items: [
         {
-          id: "admin-2",
+          id: "user-2",
           firstName: "Grace",
           lastName: "Hopper",
           email: "grace@scripe.test",
@@ -254,22 +254,22 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
     fireEvent.click(
       screen.getByRole("button", { name: "userGroups.membersTab.removeMember: Ada Lovelace" }),
     );
-    await waitFor(() => expect(mockRemoveMemberFn).toHaveBeenCalledWith("admin-1"));
+    await waitFor(() => expect(mockRemoveMemberFn).toHaveBeenCalledWith("user-1"));
 
-    // Open Add Members dialog, pick admin-2, and trigger Sudo cancel
+    // Open Add Members dialog, pick user-2, and trigger Sudo cancel
     fireEvent.click(
       screen.getAllByRole("button", { name: /userGroups\.membersTab\.addMembers/ })[0],
     );
     const dialog = screen.getByRole("dialog", { name: "userGroups.membersTab.addMembers" });
     expect(dialog).toBeTruthy();
 
-    fireEvent.change(screen.getByTestId("mock-multi-select"), { target: { value: "admin-2" } });
+    fireEvent.change(screen.getByTestId("mock-multi-select"), { target: { value: "user-2" } });
     fireEvent.click(screen.getByRole("button", { name: "userGroups.membersTab.addSelected" }));
 
-    await waitFor(() => expect(mockAddMembersFn).toHaveBeenCalledWith(["admin-2"]));
+    await waitFor(() => expect(mockAddMembersFn).toHaveBeenCalledWith(["user-2"]));
     // Dialog remains mounted and selection stays active for retry after Sudo cancel
     expect(screen.getByRole("dialog", { name: "userGroups.membersTab.addMembers" })).toBeTruthy();
-    expect((screen.getByTestId("mock-multi-select") as HTMLSelectElement).value).toBe("admin-2");
+    expect((screen.getByTestId("mock-multi-select") as HTMLSelectElement).value).toBe("user-2");
 
     // Succeed on retry -> dialog closes cleanly
     mockAddMembersFn.mockResolvedValueOnce(undefined);
@@ -296,7 +296,7 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
           onSubmit={vi.fn()}
         />
         <SetRolesDialog open onOpenChange={onRolesClose} currentRoles={[]} onSubmit={vi.fn()} />
-        <AssignToGroupDialog open onOpenChange={onAssignClose} mode="admin" adminId="admin-2" />
+        <AssignToGroupDialog open onOpenChange={onAssignClose} mode="user" userId="user-2" />
       </>,
     );
 
@@ -341,7 +341,7 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
     onOpenChange.mockClear();
     mockGroupRepo.addMembers.mockRejectedValueOnce(new SudoCancelledError());
     await act(async () => {
-      ok = await result.current.addMembers(["admin-2"], ["group-1"]);
+      ok = await result.current.addMembers(["user-2"], ["group-1"]);
     });
 
     expect(ok).toBe(false);
@@ -359,7 +359,7 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error("Group 2 failed"));
     await act(async () => {
-      ok = await result.current.addMembers(["admin-2"], ["group-1", "group-2"]);
+      ok = await result.current.addMembers(["user-2"], ["group-1", "group-2"]);
     });
     expect(ok).toBe(false);
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: userGroupKeys.lists() });

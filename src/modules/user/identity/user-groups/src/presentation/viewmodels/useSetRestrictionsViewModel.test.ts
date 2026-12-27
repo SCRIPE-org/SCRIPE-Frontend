@@ -6,9 +6,9 @@ import { useSetRestrictionsViewModel } from "./useSetRestrictionsViewModel";
 import { useSetRolesViewModel } from "./useSetRolesViewModel";
 
 const mockAuthState = vi.hoisted(() => ({
-  user: { id: "admin-1", tenantId: "tenant-1" } as { id: string; tenantId?: string | null } | null,
+  user: { id: "user-1", tenantId: "tenant-1" } as { id: string; tenantId?: string | null } | null,
   permissions: [] as string[],
-  isPlatformSuperAdmin: false,
+  isPlatformSuperUser: false,
 }));
 
 const mockIdentityRepos = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ const mockIdentityRepos = vi.hoisted(() => ({
 vi.mock("@core/hooks/use-permission", () => ({
   usePermissions: () => ({
     user: mockAuthState.user,
-    isPlatformSuperAdmin: mockAuthState.isPlatformSuperAdmin,
+    isPlatformSuperUser: mockAuthState.isPlatformSuperUser,
     has: (code: string) => mockAuthState.permissions.includes(code),
   }),
 }));
@@ -55,9 +55,9 @@ function makeWrapper() {
 describe("useSetRestrictionsViewModel — permission gating & platformOnly defense", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockAuthState.user = { id: "admin-1", tenantId: "tenant-1" };
+    mockAuthState.user = { id: "user-1", tenantId: "tenant-1" };
     mockAuthState.permissions = [];
-    mockAuthState.isPlatformSuperAdmin = false;
+    mockAuthState.isPlatformSuperUser = false;
   });
 
   it("uses roleRepository.getCurrentTenantAvailablePermissions for a tenant user holding roles.view and filters platformOnly permissions", async () => {
@@ -106,9 +106,9 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
     expect(result.current.canReadCustomFields).toBe(true);
   });
 
-  it("retains platformOnly permissions exclusively for platform superadmin viewing a cross-tenant or platform scope", async () => {
+  it("retains platformOnly permissions exclusively for platform superuser viewing a cross-tenant or platform scope", async () => {
     mockAuthState.user = { id: "platform-sa", tenantId: null };
-    mockAuthState.isPlatformSuperAdmin = true;
+    mockAuthState.isPlatformSuperUser = true;
     mockIdentityRepos.tenantRepository.getCreationPermissions.mockResolvedValue([
       { code: "tenants.create", resource: "tenants", platformOnly: true },
       { code: "users.view", resource: "users", platformOnly: false },
@@ -129,15 +129,15 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
 describe("useSetRolesViewModel — ascending priority sort", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockAuthState.user = { id: "admin-1", tenantId: "tenant-1" };
-    mockAuthState.isPlatformSuperAdmin = false;
+    mockAuthState.user = { id: "user-1", tenantId: "tenant-1" };
+    mockAuthState.isPlatformSuperUser = false;
   });
 
   it("sorts returned roles ascending by priority (0 highest) with label tie-breaker", async () => {
     mockIdentityRepos.roleRepository.getCurrentTenantRoles.mockResolvedValue({
       items: [
         { id: "r-low", nameEn: "Viewer", nameAr: "مشاهد", code: "VIEWER", priority: 50 },
-        { id: "r-top", nameEn: "Super Admin", nameAr: "مسؤول", code: "SA", priority: 0 },
+        { id: "r-top", nameEn: "Super User", nameAr: "مسؤول", code: "SA", priority: 0 },
         { id: "r-mid-b", nameEn: "Manager", nameAr: "مدير", code: "MGR", priority: 10 },
         { id: "r-mid-a", nameEn: "Analyst", nameAr: "محلل", code: "ANL", priority: 10 },
       ],

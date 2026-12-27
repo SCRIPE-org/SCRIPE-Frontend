@@ -25,7 +25,7 @@ import type {
 import type { PagedResult } from "@modules/identity/core/domain/types";
 
 /**
- * Repository layer implementing client request queries for admin.
+ * Repository layer implementing client request queries for user.
  * Calls base API service routines and resolves DTO objects mapping to domain entities.
  */
 export class UserRepository implements IUserRepository {

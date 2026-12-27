@@ -19,24 +19,24 @@ interface UseSetRestrictionsViewModelProps {
  */
 export function useSetRestrictionsViewModel({ tenantId, open }: UseSetRestrictionsViewModelProps) {
   const { t } = useI18n();
-  const { user, has, isPlatformSuperAdmin } = usePermissions();
+  const { user, has, isPlatformSuperUser } = usePermissions();
 
   const userTenantId = useActiveTenantIdSafe() ?? undefined;
   const canViewTargetTenantPerms = Boolean(
     tenantId &&
-    (isPlatformSuperAdmin || (tenantId !== userTenantId && has(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
+    (isPlatformSuperUser || (tenantId !== userTenantId && has(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
   );
   const canViewCreationPerms = Boolean(
-    !tenantId && !userTenantId && (isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.TENANTS_CREATE)),
+    !tenantId && !userTenantId && (isPlatformSuperUser || has(SYSTEM_PERMISSIONS.TENANTS_CREATE)),
   );
   const canViewTenantAvailablePerms = Boolean(
-    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.ROLES_VIEW),
+    isPlatformSuperUser || has(SYSTEM_PERMISSIONS.ROLES_VIEW),
   );
   const canViewAllPermissions = Boolean(
-    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.PERMISSIONS_VIEW),
+    isPlatformSuperUser || has(SYSTEM_PERMISSIONS.PERMISSIONS_VIEW),
   );
   const canReadCustomFields = Boolean(
-    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.CUSTOM_FIELD_VIEW),
+    isPlatformSuperUser || has(SYSTEM_PERMISSIONS.CUSTOM_FIELD_VIEW),
   );
 
   // Fetch available permissions without firing unauthorized 403 endpoint probes

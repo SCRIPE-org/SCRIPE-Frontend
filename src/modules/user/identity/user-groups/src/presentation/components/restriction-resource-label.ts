@@ -84,7 +84,7 @@ const KNOWN_PERMISSION_ACTIONS = new Set([
   "update_permissions",
   "upload",
   "view",
-  "view_admins",
+  "view_users",
   "view_analytics",
   "view_details",
   "view_health",

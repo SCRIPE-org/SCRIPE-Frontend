@@ -111,7 +111,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
   // closed the modal the instant createItem's own promise resolved -- before
   // the custom-field save even started -- and a subsequent save failure had
   // nowhere left to surface (design doc W0-1). Same pattern as
-  // useAdminsViewModel/useUsersViewModel/useWorkItemViewModel.
+  // useUsersViewModel/useUsersViewModel/useWorkItemViewModel.
   const rawVm = useCrudViewModel<UserGroupListItem, CreateUserGroupRequest, UpdateUserGroupRequest>(
     [
       ...userGroupKeys.all,

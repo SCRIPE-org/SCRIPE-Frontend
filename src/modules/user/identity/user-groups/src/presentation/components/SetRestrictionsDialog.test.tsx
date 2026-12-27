@@ -31,7 +31,7 @@ const mockCustomFieldKeys = vi.hoisted(() => ({
 
 const translations: Record<string, string> = {
   "common.cancel": "Cancel",
-  "nav.admins": "Admins",
+  "nav.users": "Users",
   "nav.routeSegments.opportunities": "Opportunities",
   "userGroups.noRestrictions": "No restrictions configured for this group.",
   "userGroups.restrictionsTab.manageRestrictions": "Manage Restrictions",
@@ -240,12 +240,12 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
     ).toBeTruthy();
 
     // Independent row draft input (users row stays independent)
-    const adminInput = screen.getByTestId("restriction-field-input-users") as HTMLInputElement;
-    fireEvent.change(adminInput, { target: { value: "salary" } });
+    const userInput = screen.getByTestId("restriction-field-input-users") as HTMLInputElement;
+    fireEvent.change(userInput, { target: { value: "salary" } });
     expect(
       (screen.getByTestId("restriction-field-input-crm.opportunities") as HTMLInputElement).value,
     ).toBe("INTERNALNOTES");
-    fireEvent.keyDown(adminInput, { key: "Enter" });
+    fireEvent.keyDown(userInput, { key: "Enter" });
 
     // Submit updated array while keeping original caller prop intact
     fireEvent.click(screen.getByTestId("save-restrictions-button"));

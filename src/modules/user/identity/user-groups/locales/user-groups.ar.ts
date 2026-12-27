@@ -38,19 +38,19 @@ export const ar = {
     cascadeDeleteWarning: "تحذير: هذا الإجراء يمكن أن يؤثر على المستخدمين المعينين.",
     cascadeDeleteDesc:
       "إذا لم تحذف المستخدمين، فستتم إزالتهم من هذه المجموعة. سيُعيَّن دور النظام الافتراضي للمستخدمين الذين لم تعد لديهم أدوار أو مجموعات.",
-    alsoDeleteAdmins: "حذف المستخدمين المعينين أيضًا",
-    alsoDeleteAdminsDesc:
+    alsoDeleteUsers: "حذف المستخدمين المعينين أيضًا",
+    alsoDeleteUsersDesc:
       "ضع علامة هنا لحذف جميع المستخدمين المعينين حاليًا لهذه المجموعة حذفًا مؤقتًا.",
     cascadeStatusWarning: "تحذير: هذا الإجراء يمكن أن يؤثر على المستخدمين المعينين.",
     cascadeStatusDesc:
       "يمكنك اختياريًا تطبيق '{status}' على جميع المستخدمين المعينين لهذه المجموعة أيضًا.",
-    alsoStatusAdmins: "تطبيق '{status}' على المستخدمين المعينين",
-    alsoStatusAdminsDesc:
+    alsoStatusUsers: "تطبيق '{status}' على المستخدمين المعينين",
+    alsoStatusUsersDesc:
       "ضع علامة هنا لتطبيق هذا التغيير في الحالة على جميع المستخدمين في المجموعة.",
-    restoreAdminsTitle: "استعادة المستخدمين المرتبطين",
-    restoreAdminsDesc:
+    restoreUsersTitle: "استعادة المستخدمين المرتبطين",
+    restoreUsersDesc:
       "ربما حُذف مستخدمون مرتبطون بهذه المجموعة عند حذفها. يمكنك اختيار استعادتهم مع المجموعة.",
-    alsoRestoreAdmins: "استعادة المستخدمين المعينين أيضًا",
+    alsoRestoreUsers: "استعادة المستخدمين المعينين أيضًا",
     backToList: "العودة إلى مجموعات المستخدمين",
     notFound: "مجموعة المستخدمين غير موجودة",
     membersTab: {
@@ -61,10 +61,10 @@ export const ar = {
       removeMember: "إزالة العضو",
       removeConfirm:
         "هل تريد إزالة هذا المستخدم من المجموعة؟ سيفقد الأدوار والقيود التي ورثها منها.",
-      searchAdmins: "البحث عن المستخدمين...",
+      searchUsers: "البحث عن المستخدمين...",
       selectMembers: "اختر المستخدمين",
       selectMembersPlaceholder: "ابحث واختر المستخدمين...",
-      allAdminsAssigned: "جميع المستخدمين المتاحين أعضاء بالفعل.",
+      allUsersAssigned: "جميع المستخدمين المتاحين أعضاء بالفعل.",
       addSelected: "إضافة المختارين",
     },
     noMembers: "لا يوجد أعضاء في هذه المجموعة بعد.",
@@ -140,10 +140,10 @@ export const ar = {
     selectGroupPlaceholder: "اختر مجموعة مستخدمين...",
     selectGroupsPlaceholder: "اختر مجموعات مستخدمين...",
     selectedCount: "{{count}} مجموعة(ات) مختارة",
-    multiAssignSuccess: "تم تعيين {{admins}} عنصر(عناصر) إلى {{groups}} مجموعة(ات) بنجاح",
+    multiAssignSuccess: "تم تعيين {{users}} عنصر(عناصر) إلى {{groups}} مجموعة(ات) بنجاح",
     assignAction: "تعيين",
     noGroups: "لا توجد مجموعات معينة",
-    admins: "مستخدمون",
+    users: "مستخدمون",
     createSuccess: "تم الإنشاء بنجاح",
     updateSuccess: "تم التحديث بنجاح",
     membersAdded: "تمت إضافة الأعضاء",

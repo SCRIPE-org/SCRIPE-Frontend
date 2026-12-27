@@ -27,7 +27,7 @@ vi.mock("@core/hooks/use-module-locales", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermissions: () => ({
-    isPlatformSuperAdmin: false,
+    isPlatformSuperUser: false,
   }),
 }));
 
@@ -102,7 +102,7 @@ describe("UserGroupsView permission gating", () => {
       rowActions.map((action) => [action.label, action.requiredPermission]),
     );
     expect(rowByLabel.get("common.edit")).toBe(SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE);
-    expect(rowByLabel.get("admin.toggleStatus")).toBe(SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE);
+    expect(rowByLabel.get("user.toggleStatus")).toBe(SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE);
     expect(rowByLabel.get("common.delete")).toBe(SYSTEM_PERMISSIONS.USER_GROUPS_DELETE);
   });
 });

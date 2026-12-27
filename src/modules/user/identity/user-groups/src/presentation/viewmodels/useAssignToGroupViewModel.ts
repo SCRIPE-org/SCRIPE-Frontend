@@ -152,7 +152,7 @@ export function useAssignToGroupViewModel({
         success({
           title: t("userGroups.assignAction"),
           description: t("userGroups.multiAssignSuccess", {
-            admins: userIds.length,
+            users: userIds.length,
             groups: selectedGroupIds.length,
           }),
         });
@@ -172,7 +172,7 @@ export function useAssignToGroupViewModel({
         success({
           title: t("userGroups.assignAction"),
           description: t("userGroups.multiAssignSuccess", {
-            admins: roleIds.length,
+            users: roleIds.length,
             groups: selectedGroupIds.length,
           }),
         });

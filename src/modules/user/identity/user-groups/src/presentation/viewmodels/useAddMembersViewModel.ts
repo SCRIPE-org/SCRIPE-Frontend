@@ -19,9 +19,9 @@ export function useAddMembersViewModel({ groupId, tenantId, open }: UseAddMember
   const { t, language } = useI18n();
   const activeTenantScope = useActiveTenantScopeKey();
 
-  // Fetch all admins (scoped to tenant if specified)
-  const { data: adminsData, isLoading } = useQuery({
-    queryKey: ["admins-for-group", groupId, tenantId ?? activeTenantScope],
+  // Fetch all users (scoped to tenant if specified)
+  const { data: usersData, isLoading } = useQuery({
+    queryKey: ["users-for-group", groupId, tenantId ?? activeTenantScope],
     queryFn: () =>
       tenantId
         ? identityContainer.userRepository.getByTenantId(tenantId, {
@@ -40,7 +40,7 @@ export function useAddMembersViewModel({ groupId, tenantId, open }: UseAddMember
   return {
     t,
     language,
-    adminsData,
+    usersData,
     isLoading,
   };
 }

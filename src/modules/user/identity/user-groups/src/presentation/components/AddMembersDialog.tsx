@@ -2,8 +2,8 @@
 /**
  * Add Members Dialog
  *
- * Multi-select dialog to add admins to a user group.
- * Fetches available admins, filters out existing members, and calls addMembers.
+ * Multi-select dialog to add users to a user group.
+ * Fetches available users, filters out existing members, and calls addMembers.
  */
 "use client";
 
@@ -41,7 +41,7 @@ export function AddMembersDialog({
   isSubmitting,
   tenantId,
 }: AddMembersDialogProps) {
-  const { t, language, adminsData, isLoading } = useAddMembersViewModel({
+  const { t, language, usersData, isLoading } = useAddMembersViewModel({
     groupId,
     tenantId,
     open,
@@ -58,16 +58,16 @@ export function AddMembersDialog({
   }
 
   // Filter out existing members
-  const adminOptions: GenericSelectOption[] = useMemo(() => {
+  const userOptions: GenericSelectOption[] = useMemo(() => {
     const existingSet = new Set(existingMemberIds);
-    return (adminsData?.items ?? [])
-      .filter((admin) => !existingSet.has(admin.id))
-      .map((admin) => ({
-        value: admin.id,
-        label: `${admin.firstName} ${admin.lastName}`,
-        description: admin.email || admin.username,
+    return (usersData?.items ?? [])
+      .filter((user) => !existingSet.has(user.id))
+      .map((user) => ({
+        value: user.id,
+        label: `${user.firstName} ${user.lastName}`,
+        description: user.email || user.username,
       }));
-  }, [adminsData, existingMemberIds]);
+  }, [usersData, existingMemberIds]);
 
   const handleSave = async () => {
     if (selectedIds.length === 0) return;
@@ -108,7 +108,7 @@ export function AddMembersDialog({
             </Label>
             <GenericSelect
               aria-labelledby={selectMembersLabelId}
-              options={adminOptions}
+              options={userOptions}
               value={selectedIds}
               onValueChange={(val: string | string[]) =>
                 setSelectedIds(Array.isArray(val) ? val : [val])
@@ -116,9 +116,9 @@ export function AddMembersDialog({
               placeholder={t("userGroups.membersTab.selectMembersPlaceholder")}
               type="multi"
             />
-            {adminOptions.length === 0 && (
+            {userOptions.length === 0 && (
               <p className="text-xs text-nx-ink-3">
-                {t("userGroups.membersTab.allAdminsAssigned")}
+                {t("userGroups.membersTab.allUsersAssigned")}
               </p>
             )}
           </div>

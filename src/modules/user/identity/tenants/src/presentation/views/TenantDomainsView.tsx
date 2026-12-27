@@ -1,7 +1,7 @@
 /**
- * TenantDomainsView — Dedicated Custom Domains Page for Workspace & Tenant Admins
+ * TenantDomainsView — Dedicated Custom Domains Page for Workspace & Tenant Users
  *
- * Provides a dedicated, full-surface interface for Tenant Administrators
+ * Provides a dedicated, full-surface interface for Tenant Operators
  * to configure, verify, and manage custom vanity hostnames, DNS routing records,
  * and SSL/TLS certificates.
  *

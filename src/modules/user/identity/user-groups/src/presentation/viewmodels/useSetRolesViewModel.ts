@@ -28,10 +28,10 @@ const EMPTY_RESOLVED_ROLES: never[] = [];
  */
 export function useSetRolesViewModel({ tenantId, open, currentRoles }: UseSetRolesViewModelProps) {
   const { t, language } = useI18n();
-  const { user, isPlatformSuperAdmin } = usePermissions();
+  const { user, isPlatformSuperUser } = usePermissions();
   const activeTenantId = useActiveTenantIdSafe();
   const usePlatformScope =
-    !tenantId && !activeTenantId && (isPlatformSuperAdmin || !user?.tenantId);
+    !tenantId && !activeTenantId && (isPlatformSuperUser || !user?.tenantId);
 
   const fetchRolePage = useCallback(
     ({ pageSize, search }: { pageSize: number; search?: string }) => {

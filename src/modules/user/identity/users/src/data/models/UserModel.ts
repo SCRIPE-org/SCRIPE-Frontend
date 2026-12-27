@@ -42,28 +42,28 @@ export interface UserJson {
   /** Simple role names (from list API) */
   roleNamesEn?: string[];
   roleNamesAr?: string[];
-  /** The tenant this admin belongs to */
+  /** The tenant this user belongs to */
   tenantId?: string;
   tenantName?: string;
-  /** Whether this admin is a super/system admin */
-  isSuperAdmin?: boolean;
-  /** Server-computed: whether this admin can be modified */
+  /** Whether this user is a super/system user */
+  isSuperUser?: boolean;
+  /** Server-computed: whether this user can be modified */
   canModify?: boolean;
   /** Effective permissions calculated by backend */
   permissions?: string[];
   /** Group names from user groups */
   groupNamesEn?: string[];
   groupNamesAr?: string[];
-  /** Whether this admin has activated their account */
+  /** Whether this user has activated their account */
   isAccountActivated?: boolean;
-  /** Whether this admin must change password on next login */
+  /** Whether this user must change password on next login */
   mustChangePassword?: boolean;
-  /** Whether this admin is a protected super admin */
+  /** Whether this user is a protected super user */
   isProtected?: boolean;
 }
 
 /**
- * Paginated admin list response from API
+ * Paginated user list response from API
  */
 export interface UserListResponseJson {
   items: UserJson[];
@@ -76,7 +76,7 @@ export interface UserListResponseJson {
 }
 
 /**
- * Create admin request JSON
+ * Create user request JSON
  */
 export interface CreateUserJson {
   username: string;
@@ -106,7 +106,7 @@ export interface ResetUserMfaJson {
 }
 
 /**
- * Update admin request JSON
+ * Update user request JSON
  */
 export interface UpdateUserJson {
   firstName?: string;
@@ -137,7 +137,7 @@ export interface BulkUsersFilterJson {
 }
 
 /**
- * Transfer admin model
+ * Transfer user model
  */
 export interface TransferUserJson {
   targetTenantId: string | null;
@@ -175,7 +175,7 @@ export class UserModel {
     public readonly roleNamesAr?: string[],
     public readonly tenantId?: string,
     public readonly tenantName?: string,
-    public readonly isSuperAdmin?: boolean,
+    public readonly isSuperUser?: boolean,
     public readonly canModify?: boolean,
     public readonly permissions?: string[],
     public readonly groupNamesEn?: string[],
@@ -205,7 +205,7 @@ export class UserModel {
       json.roleNamesAr,
       json.tenantId,
       json.tenantName,
-      json.isSuperAdmin,
+      json.isSuperUser,
       json.canModify,
       json.permissions,
       json.groupNamesEn,
@@ -236,7 +236,7 @@ export class UserModel {
       roleNamesAr: this.roleNamesAr,
       tenantId: this.tenantId,
       tenantName: this.tenantName,
-      isSuperAdmin: this.isSuperAdmin,
+      isSuperUser: this.isSuperUser,
       canModify: this.canModify,
       permissions: this.permissions,
       groupNamesEn: this.groupNamesEn,
@@ -257,7 +257,7 @@ export class UserModel {
 }
 
 /**
- * Create admin request model
+ * Create user request model
  *
  * Maps CreateUserRequest (domain) → CreateUserJson (API).
  * Used by UserMapper.toCreateModel().
@@ -291,7 +291,7 @@ export class CreateUserModel {
 }
 
 /**
- * Update admin request model
+ * Update user request model
  *
  * Maps UpdateUserRequest (domain) → UpdateUserJson (API).
  * Used by UserMapper.toUpdateModel().

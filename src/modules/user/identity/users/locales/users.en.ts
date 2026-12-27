@@ -1,5 +1,5 @@
 export const en = {
-  admin: {
+  user: {
     transferProtection: "Transfer Protection",
     transferProtectionDesc: "Transfer account protection to this user.",
     targetRole: "Target Role",
@@ -115,7 +115,7 @@ export const en = {
       removedDesc: "The role has been removed from the user successfully.",
       removeConfirmTitle: "Remove Role",
       removeConfirmDescription:
-        'Remove the "{{role}}" role from {{admin}}? They will immediately lose any permissions granted only by this role.',
+        'Remove the "{{role}}" role from {{user}}? They will immediately lose any permissions granted only by this role.',
     },
     impersonating: "Impersonating",
     isActive: "Is Active",
@@ -124,7 +124,7 @@ export const en = {
     deferCustomFieldsToSetupDescription:
       "When enabled, required custom fields are optional for you now. The user will be prompted to fill them during their initial account setup.",
     forceChangePassword: {
-      description: "Your administrator requires you to change your password before continuing.",
+      description: "Your operator requires you to change your password before continuing.",
     },
     passwordResetLinkSent: "Reset Link Sent",
     passwordResetLinkSentDesc:
@@ -166,31 +166,31 @@ export const en = {
   },
   guardian: {
     protected: "Protected",
-    protectedAdmin: "Protected User",
-    lastSuperAdmin: "Last Super Admin",
-    superAdminRole: "Super Admin Role",
+    protectedUser: "Protected User",
+    lastSuperUser: "Last Super User",
+    superUserRole: "Super User Role",
     defaultRole: "Default Role",
     permissionsLocked: "Permissions Locked",
     nonDeletable: "Non-Deletable",
-    protectedAdminTooltip: "This user is protected and cannot be deleted or demoted.",
-    lastSuperAdminTooltip:
-      "This is the last super admin in the tenant. Cannot be deleted, transferred, or demoted.",
-    superAdminRoleTooltip: "This role grants full tenant management access and cannot be deleted.",
+    protectedUserTooltip: "This user is protected and cannot be deleted or demoted.",
+    lastSuperUserTooltip:
+      "This is the last super user in the tenant. Cannot be deleted, transferred, or demoted.",
+    superUserRoleTooltip: "This role grants full tenant management access and cannot be deleted.",
     defaultRoleTooltip: "This is the default role assigned to new users. Cannot be deleted.",
     permissionsLockedTooltip: "Permissions for this role are locked and cannot be modified.",
     errors: {
-      GUARDIAN_SYSTEM_SUPERADMIN:
-        "Cannot modify the system super admin. This account is protected.",
-      GUARDIAN_PROTECTED_ADMIN:
+      GUARDIAN_SYSTEM_SUPERUSER:
+        "Cannot modify the system super user. This account is protected.",
+      GUARDIAN_PROTECTED_USER:
         "Cannot modify this protected user. This user is required for tenant operation.",
-      GUARDIAN_LAST_SUPERADMIN:
-        "Cannot perform this action. At least one super admin must remain in the tenant.",
+      GUARDIAN_LAST_SUPERUSER:
+        "Cannot perform this action. At least one super user must remain in the tenant.",
       GUARDIAN_PROTECTED_ROLE: "This role is protected and cannot be deleted.",
-      GUARDIAN_SUPERADMIN_ROLE:
-        "Cannot delete the super admin role. It is required for tenant operation.",
+      GUARDIAN_SUPERUSER_ROLE:
+        "Cannot delete the super user role. It is required for tenant operation.",
       GUARDIAN_DEFAULT_ROLE: "Cannot delete the default role. It is required for new users.",
       GUARDIAN_LOCKED_ROLE: "Cannot modify permissions of this locked role.",
-      GUARDIAN_ADMIN_NOT_FOUND: "User not found.",
+      GUARDIAN_USER_NOT_FOUND: "User not found.",
       GUARDIAN_ROLE_NOT_FOUND: "Role not found.",
     },
   },

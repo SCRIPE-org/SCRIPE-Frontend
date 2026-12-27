@@ -1,5 +1,5 @@
 export const ar = {
-  admin: {
+  user: {
     transferProtection: "نقل الحماية",
     transferProtectionDesc: "نقل حماية الحساب إلى هذا المستخدم.",
     targetRole: "الدور المستهدف",
@@ -128,7 +128,7 @@ export const ar = {
       removedDesc: "تم إلغاء الدور من المستخدم بنجاح.",
       removeConfirmTitle: "إلغاء الدور",
       removeConfirmDescription:
-        'هل تريد إلغاء دور "{{role}}" من {{admin}}؟ سيفقد فوراً أي صلاحيات ممنوحة فقط عبر هذا الدور.',
+        'هل تريد إلغاء دور "{{role}}" من {{user}}؟ سيفقد فوراً أي صلاحيات ممنوحة فقط عبر هذا الدور.',
     },
     created: "تم إنشاء المستخدم",
     createdDesc: "تم إنشاء المستخدم بنجاح.",
@@ -162,28 +162,28 @@ export const ar = {
   },
   guardian: {
     protected: "محمي",
-    protectedAdmin: "مستخدم محمي",
-    lastSuperAdmin: "آخر مشرف عام",
-    superAdminRole: "دور المشرف العام",
+    protectedUser: "مستخدم محمي",
+    lastSuperUser: "آخر مشرف عام",
+    superUserRole: "دور المشرف العام",
     defaultRole: "الدور الافتراضي",
     permissionsLocked: "الصلاحيات مقفلة",
     nonDeletable: "غير قابل للحذف",
-    protectedAdminTooltip: "هذا المستخدم محمي ولا يمكن حذفه أو تنزيل رتبته.",
-    lastSuperAdminTooltip: "هذا هو آخر مشرف عام في المستأجر. لا يمكن حذفه أو نقله أو تنزيل رتبته.",
-    superAdminRoleTooltip: "هذا الدور يمنح صلاحية إدارة المستأجر بالكامل ولا يمكن حذفه.",
+    protectedUserTooltip: "هذا المستخدم محمي ولا يمكن حذفه أو تنزيل رتبته.",
+    lastSuperUserTooltip: "هذا هو آخر مشرف عام في المستأجر. لا يمكن حذفه أو نقله أو تنزيل رتبته.",
+    superUserRoleTooltip: "هذا الدور يمنح صلاحية إدارة المستأجر بالكامل ولا يمكن حذفه.",
     defaultRoleTooltip: "هذا هو الدور الافتراضي المعين للمستخدمين الجدد. لا يمكن حذفه.",
     permissionsLockedTooltip: "صلاحيات هذا الدور مقفلة ولا يمكن تعديلها.",
     errors: {
-      GUARDIAN_SYSTEM_SUPERADMIN: "لا يمكن تعديل المشرف العام للنظام. هذا الحساب محمي.",
-      GUARDIAN_PROTECTED_ADMIN:
+      GUARDIAN_SYSTEM_SUPERUSER: "لا يمكن تعديل المشرف العام للنظام. هذا الحساب محمي.",
+      GUARDIAN_PROTECTED_USER:
         "لا يمكن تعديل هذا المستخدم المحمي. هذا المستخدم مطلوب لتشغيل المستأجر.",
-      GUARDIAN_LAST_SUPERADMIN:
+      GUARDIAN_LAST_SUPERUSER:
         "لا يمكن تنفيذ هذا الإجراء. يجب أن يبقى مشرف عام واحد على الأقل في المستأجر.",
       GUARDIAN_PROTECTED_ROLE: "هذا الدور محمي ولا يمكن حذفه.",
-      GUARDIAN_SUPERADMIN_ROLE: "لا يمكن حذف دور المشرف العام. هو مطلوب لتشغيل المستأجر.",
+      GUARDIAN_SUPERUSER_ROLE: "لا يمكن حذف دور المشرف العام. هو مطلوب لتشغيل المستأجر.",
       GUARDIAN_DEFAULT_ROLE: "لا يمكن حذف الدور الافتراضي. هو مطلوب للمستخدمين الجدد.",
       GUARDIAN_LOCKED_ROLE: "لا يمكن تعديل صلاحيات هذا الدور المقفل.",
-      GUARDIAN_ADMIN_NOT_FOUND: "المستخدم غير موجود.",
+      GUARDIAN_USER_NOT_FOUND: "المستخدم غير موجود.",
       GUARDIAN_ROLE_NOT_FOUND: "الدور غير موجود.",
     },
   },

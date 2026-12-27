@@ -2,7 +2,7 @@
  * User Groups Module
  *
  * System module for managing user groups — batch role assignment
- * and field-level restrictions for groups of admins.
+ * and field-level restrictions for groups of users.
  *
  * @module user-groups
  */

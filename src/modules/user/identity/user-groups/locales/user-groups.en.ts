@@ -36,17 +36,17 @@ export const en = {
     cascadeDeleteWarning: "Warning: This action can affect assigned users.",
     cascadeDeleteDesc:
       "If you don't delete the users, they will be removed from this group. Users left with no roles or groups will be assigned a default system role.",
-    alsoDeleteAdmins: "Also delete assigned users",
-    alsoDeleteAdminsDesc:
+    alsoDeleteUsers: "Also delete assigned users",
+    alsoDeleteUsersDesc:
       "Check this to soft-delete all users that are currently assigned to this group.",
     cascadeStatusWarning: "Warning: This action can affect assigned users.",
     cascadeStatusDesc: "You can optionally {status} all users assigned to this group as well.",
-    alsoStatusAdmins: "Also {status} assigned users",
-    alsoStatusAdminsDesc: "Check this to cascade this status change to all users in the group.",
-    restoreAdminsTitle: "Restore Associated Users",
-    restoreAdminsDesc:
+    alsoStatusUsers: "Also {status} assigned users",
+    alsoStatusUsersDesc: "Check this to cascade this status change to all users in the group.",
+    restoreUsersTitle: "Restore Associated Users",
+    restoreUsersDesc:
       "This user group may have users associated with it that were deleted when the group was deleted. You can choose to restore them along with the group.",
-    alsoRestoreAdmins: "Also restore assigned users",
+    alsoRestoreUsers: "Also restore assigned users",
     backToList: "Back to User Groups",
     notFound: "User group not found",
     membersTab: {
@@ -57,10 +57,10 @@ export const en = {
       removeMember: "Remove Member",
       removeConfirm:
         "Remove this user from the group? They will lose inherited roles and restrictions.",
-      searchAdmins: "Search users...",
+      searchUsers: "Search users...",
       selectMembers: "Select Users",
       selectMembersPlaceholder: "Search and select users...",
-      allAdminsAssigned: "All available users are already members.",
+      allUsersAssigned: "All available users are already members.",
       addSelected: "Add Selected",
     },
     noMembers: "No members in this group yet.",
@@ -137,10 +137,10 @@ export const en = {
     selectGroupPlaceholder: "Choose a user group...",
     selectGroupsPlaceholder: "Choose user groups...",
     selectedCount: "{{count}} group(s) selected",
-    multiAssignSuccess: "Successfully assigned {{admins}} item(s) to {{groups}} group(s)",
+    multiAssignSuccess: "Successfully assigned {{users}} item(s) to {{groups}} group(s)",
     assignAction: "Assign",
     noGroups: "No groups assigned",
-    admins: "user(s)",
+    users: "user(s)",
     saving: "Saving",
     deleting: "Deleting",
     saveSuccess: "Save Success",

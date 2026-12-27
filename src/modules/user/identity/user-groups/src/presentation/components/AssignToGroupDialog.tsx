@@ -2,12 +2,12 @@
 /**
  * Assign to Group Dialog
  *
- * Reusable dialog for assigning an admin or role to one or more user groups.
- * Used cross-module from Admins and Roles pages.
+ * Reusable dialog for assigning a user or role to one or more user groups.
+ * Used cross-module from Users and Roles pages.
  *
  * Features:
  * - Multi-group selection (assign to multiple groups at once)
- * - Smart tenant endpoint selection (Super Admin vs Tenant Admin)
+ * - Smart tenant endpoint selection (Super User vs Tenant User)
  * - Server-side search with debounce
  * - Progress feedback for multi-group assignment
  */
@@ -26,19 +26,19 @@ import { useAssignToGroupViewModel } from "../viewmodels/useAssignToGroupViewMod
 interface AssignToGroupDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The admin to add to groups */
-  adminId?: string;
-  adminIds?: string[];
-  adminName?: string;
+  /** The user to add to groups */
+  userId?: string;
+  userIds?: string[];
+  userName?: string;
   /** The role to add to groups */
   roleId?: string;
   roleIds?: string[];
   roleName?: string;
   /** Which mode */
-  mode: "admin" | "role";
+  mode: "user" | "role";
   /** For scoping groups to a specific tenant (e.g., from Tenant Detail) */
   tenantId?: string;
-  /** If true, attempt to scope strictly to logged-in user's tenant (falls back to getAll for super admins) */
+  /** If true, attempt to scope strictly to logged-in user's tenant (falls back to getAll for super users) */
   useMyTenant?: boolean;
 }
 
@@ -49,9 +49,9 @@ interface AssignToGroupDialogProps {
 export function AssignToGroupDialog({
   open,
   onOpenChange,
-  adminId,
-  adminIds,
-  adminName,
+  userId,
+  userIds,
+  userName,
   roleId,
   roleIds,
   roleName,
@@ -94,8 +94,8 @@ export function AssignToGroupDialog({
   }, [open, tenantId, useMyTenant, currentUserTenantId]);
 
   const handleSave = async () => {
-    if (mode === "admin") {
-      const targetUserIds = adminIds ?? (adminId ? [adminId] : []);
+    if (mode === "user") {
+      const targetUserIds = userIds ?? (userId ? [userId] : []);
       await vm.addMembers(targetUserIds, selectedGroupIds);
     } else {
       const targetRoleIds = roleIds ?? (roleId ? [roleId] : []);
@@ -111,9 +111,9 @@ export function AssignToGroupDialog({
     onOpenChange(v);
   };
 
-  const entityName = mode === "admin" ? adminName || "" : roleName || "";
-  const isBulk = (mode === "admin" ? (adminIds?.length ?? 0) : (roleIds?.length ?? 0)) > 0;
-  const bulkCount = mode === "admin" ? (adminIds?.length ?? 0) : (roleIds?.length ?? 0);
+  const entityName = mode === "user" ? userName || "" : roleName || "";
+  const isBulk = (mode === "user" ? (userIds?.length ?? 0) : (roleIds?.length ?? 0)) > 0;
+  const bulkCount = mode === "user" ? (userIds?.length ?? 0) : (roleIds?.length ?? 0);
 
   return (
     <GenericModal
@@ -123,7 +123,7 @@ export function AssignToGroupDialog({
       description={
         isBulk
           ? t(
-              mode === "admin"
+              mode === "user"
                 ? "userGroups.assignBulkUsersDesc"
                 : "userGroups.assignBulkRolesDesc",
               {

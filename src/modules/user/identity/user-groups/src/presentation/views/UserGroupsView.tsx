@@ -32,7 +32,7 @@ export function UserGroupsView() {
   useModuleLocales(() => import("../../../locales"), "user-groups");
 
   const { t, language } = useI18n();
-  const { isPlatformSuperAdmin } = usePermissions();
+  const { isPlatformSuperUser } = usePermissions();
   const router = useRouter();
   const {
     vm,
@@ -49,12 +49,12 @@ export function UserGroupsView() {
     setStatusDialog,
     confirmDelete,
     confirmStatus,
-  } = useUserGroupsViewModel({ useMyTenant: !isPlatformSuperAdmin });
+  } = useUserGroupsViewModel({ useMyTenant: !isPlatformSuperUser });
   const configBase = getConfigBase(t);
 
   const config: CrudConfig<UserGroupListItem> = useMemo(
     () => ({
-      tableId: "admin.user-groups",
+      tableId: "user.user-groups",
       titleKey: "userGroups.title",
       subtitleKey: "userGroups.description",
       resource: "user_groups",
@@ -149,7 +149,7 @@ export function UserGroupsView() {
           requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE,
         },
         {
-          label: tFn("admin.toggleStatus"),
+          label: tFn("user.toggleStatus"),
           onClick: (item: UserGroupListItem) => triggerStatus([item.id], !item.isActive),
           variant: "ghost" as const,
           icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,

@@ -80,9 +80,9 @@ export function CascadeDeleteDialog({
           />
           <div className="grid gap-1.5 leading-none">
             <Label htmlFor="cascadeUsers" className="cursor-pointer font-medium">
-              {t("userGroups.alsoDeleteAdmins")}
+              {t("userGroups.alsoDeleteUsers")}
             </Label>
-            <p className="text-xs text-nx-ink-3">{t("userGroups.alsoDeleteAdminsDesc")}</p>
+            <p className="text-xs text-nx-ink-3">{t("userGroups.alsoDeleteUsersDesc")}</p>
           </div>
         </div>
 

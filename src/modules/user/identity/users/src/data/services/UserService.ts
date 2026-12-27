@@ -27,7 +27,7 @@ import type {
 import { USER_ENDPOINTS } from "./users.endpoints";
 
 /**
- * Http API network service for admin.
+ * Http API network service for user.
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
  */
 export class UserService implements IUserService {

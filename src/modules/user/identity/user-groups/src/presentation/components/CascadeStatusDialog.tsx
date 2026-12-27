@@ -88,10 +88,10 @@ export function CascadeStatusDialog({
           />
           <div className="grid gap-1.5 leading-none">
             <Label htmlFor="cascadeUsersStatus" className="cursor-pointer font-medium">
-              {t("userGroups.alsoStatusAdmins", { status: actionTextToLower })}
+              {t("userGroups.alsoStatusUsers", { status: actionTextToLower })}
             </Label>
             <p className="text-xs text-nx-ink-3">
-              {t("userGroups.alsoStatusAdminsDesc", { status: actionTextToLower })}
+              {t("userGroups.alsoStatusUsersDesc", { status: actionTextToLower })}
             </p>
           </div>
         </div>
