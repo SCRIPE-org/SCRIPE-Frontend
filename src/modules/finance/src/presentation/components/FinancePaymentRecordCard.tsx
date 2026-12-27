@@ -89,21 +89,21 @@ export function FinancePaymentRecordCard({ model }: FinancePaymentRecordCardProp
               </div>
             ) : (
               <div className="space-y-3 rounded-lg border border-nx-line bg-nx-raised p-3">
-                {model.canSearchParties ? (
+                {model.canSearchContacts ? (
                   <div className="space-y-1.5">
-                    <Label htmlFor="finance-pay-party-search">
-                      {t("finance.payments.partySearch")}
+                    <Label htmlFor="finance-pay-contact-search">
+                      {t("finance.payments.contactSearch")}
                     </Label>
-                    {model.selectedParty ? (
+                    {model.selectedContact ? (
                       <div className="flex items-center justify-between rounded-md border border-nx-line bg-nx-surface px-3 py-1.5">
                         <span className="text-sm font-medium text-nx-ink">
-                          {model.selectedParty.displayName}
+                          {model.selectedContact.displayName}
                         </span>
                         <Button
                           type="button"
                           size="sm"
                           variant="ghost"
-                          onClick={() => model.setSelectedParty(null)}
+                          onClick={() => model.setSelectedContact(null)}
                         >
                           <X className="size-4" />
                         </Button>
@@ -111,22 +111,22 @@ export function FinancePaymentRecordCard({ model }: FinancePaymentRecordCardProp
                     ) : (
                       <>
                         <Input
-                          id="finance-pay-party-search"
-                          placeholder={t("finance.payments.partySearchPlaceholder")}
-                          value={model.partySearch}
-                          onChange={(e) => model.setPartySearch(e.target.value)}
+                          id="finance-pay-contact-search"
+                          placeholder={t("finance.payments.contactSearchPlaceholder")}
+                          value={model.contactSearch}
+                          onChange={(e) => model.setContactSearch(e.target.value)}
                         />
-                        {model.parties.length > 0 && (
+                        {model.contacts.length > 0 && (
                           <div className="max-h-28 divide-y divide-nx-line overflow-y-auto rounded-md border border-nx-line bg-nx-surface">
-                            {model.parties.map((party) => (
+                            {model.contacts.map((contact) => (
                               <Button
-                                key={party.id}
+                                key={contact.id}
                                 type="button"
                                 variant="ghost"
                                 className="h-auto w-full justify-start rounded-none px-3 py-1.5 text-sm"
-                                onClick={() => model.setSelectedParty(party)}
+                                onClick={() => model.setSelectedContact(contact)}
                               >
-                                {party.displayName}
+                                {contact.displayName}
                               </Button>
                             ))}
                           </div>
@@ -136,13 +136,13 @@ export function FinancePaymentRecordCard({ model }: FinancePaymentRecordCardProp
                   </div>
                 ) : (
                   <div className="space-y-1.5">
-                    <Label htmlFor="finance-pay-manual-party">
-                      {t("finance.payments.manualPartyId")}
+                    <Label htmlFor="finance-pay-manual-contact">
+                      {t("finance.payments.manualContactId")}
                     </Label>
                     <Input
-                      id="finance-pay-manual-party"
-                      value={model.manualPartyId}
-                      onChange={(e) => model.setManualPartyId(e.target.value)}
+                      id="finance-pay-manual-contact"
+                      value={model.manualContactId}
+                      onChange={(e) => model.setManualContactId(e.target.value)}
                     />
                   </div>
                 )}

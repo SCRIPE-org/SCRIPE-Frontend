@@ -21,7 +21,7 @@ const mockScopeRepo = {
   listBranches: vi.fn(),
   listSites: vi.fn(),
   listDepartments: vi.fn(),
-  searchParties: vi.fn(),
+  searchContacts: vi.fn(),
 };
 
 let grantedPerms = new Set<string>();
@@ -103,14 +103,14 @@ describe("FinancePaymentsView review regressions", () => {
     mockScopeRepo.listBranches.mockResolvedValue([]);
     mockScopeRepo.listSites.mockResolvedValue([]);
     mockScopeRepo.listDepartments.mockResolvedValue([]);
-    mockScopeRepo.searchParties.mockResolvedValue([]);
+    mockScopeRepo.searchContacts.mockResolvedValue([]);
     mockFinanceRepo.getInvoices.mockResolvedValue({
       items: [
         {
           id: "inv-booked",
           invoiceNumber: "INV-BOOK-1",
           status: "Issued",
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Booked Member",
           reservationId: "res-1",
           schedulableResourceId: "court-1",
@@ -144,7 +144,7 @@ describe("FinancePaymentsView review regressions", () => {
           amount: 100,
           allocatedAmount: 0,
           unallocatedAmount: 100,
-          payerPartyId: "party-1",
+          payerContactId: "contact-1",
           payerDisplayName: "Member One",
           reservationId: null,
           schedulableResourceId: null,
@@ -255,7 +255,7 @@ describe("FinancePaymentsView review regressions", () => {
     const recentCard = screen.getByTestId("finance-payment-recent-card");
     expect(within(recentCard).queryByRole("button", { name: "Allocate" })).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Or enter Payer ID"), { target: { value: "party-77" } });
+    fireEvent.change(screen.getByLabelText("Or enter Payer ID"), { target: { value: "contact-77" } });
     fireEvent.change(screen.getByLabelText("Amount"), { target: { value: "50" } });
     fireEvent.change(screen.getByLabelText("Reason / Notes"), {
       target: { value: "Standalone receipt" },
@@ -265,7 +265,7 @@ describe("FinancePaymentsView review regressions", () => {
     await waitFor(() =>
       expect(mockFinanceRepo.recordPayment).toHaveBeenCalledWith(
         expect.objectContaining({
-          payerPartyId: "party-77",
+          payerContactId: "contact-77",
           amount: 50,
           currencyCode: "USD",
         }),

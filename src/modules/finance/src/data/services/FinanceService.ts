@@ -35,7 +35,7 @@ function buildListQuery(filter?: FinanceListFilter): string {
     pageSize: String(filter?.pageSize ?? 50),
   });
   if (filter?.reservationId) query.set("reservationId", filter.reservationId);
-  if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
+  if (filter?.payerContactId) query.set("payerContactId", filter.payerContactId);
   if (filter?.sortBy) query.set("sortBy", filter.sortBy);
   if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
   if (filter?.branchId) query.set("branchId", filter.branchId);
