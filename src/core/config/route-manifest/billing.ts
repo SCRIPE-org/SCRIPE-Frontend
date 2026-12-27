@@ -163,9 +163,9 @@ export const billingRoutes: readonly AppRouteManifestEntry[] = [
     requiresTenantContext: true,
   },
   {
-    pattern: "/entitlements/user-subscriptions",
+    pattern: "/entitlements/customer-account-subscriptions",
     binding: "menu_bound",
-    menuRouteKey: "/entitlements/user-subscriptions",
+    menuRouteKey: "/entitlements/customer-account-subscriptions",
     requiresTenantContext: true,
   },
   {

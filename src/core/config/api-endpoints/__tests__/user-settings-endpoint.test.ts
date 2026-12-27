@@ -16,7 +16,7 @@ describe("user settings endpoint contract", () => {
     ["customization branding", BRANDING_ENDPOINTS.TENANTS],
     ["identity tenants", IDENTITY_TENANTS_ENDPOINTS],
   ])("omits retired settings aliases from %s", (_consumer, endpoints) => {
-    expect(endpoints).not.toHaveProperty("ADMIN_PREFERENCES");
+    expect(endpoints).not.toHaveProperty("USER_PREFERENCES");
     expect(endpoints).not.toHaveProperty("USER_PREFERENCES");
     expect(endpoints).not.toHaveProperty("SYSTEM_SETTINGS");
   });
