@@ -22,7 +22,7 @@ import {
 export type { CrmSettingsTabKey };
 
 /**
- * PBAC-protected CRM Settings administration workspace providing currency/FX management,
+ * PBAC-protected CRM Settings operations workspace providing currency/FX management,
  * custom fields studio, SLA escalation rules, and decoupled pipeline role definitions.
  */
 export function CrmSettingsView() {

@@ -32,7 +32,7 @@ export interface CrmEntityQuickCreateInitialValues {
 export interface CrmEntityQuickCreateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  entityKind: "party" | "account" | "contact";
+  entityKind: "canonicalContact" | "account" | "contact";
   defaultSubKind?: "account" | "contact";
   primaryAccountId?: string;
   initialValues?: CrmEntityQuickCreateInitialValues;
@@ -112,13 +112,13 @@ export function CrmEntityQuickCreateDialog({
     }
   };
 
-  const effectiveKind = entityKind === "party" ? subKind : entityKind;
+  const effectiveKind = entityKind === "canonicalContact" ? subKind : entityKind;
   const dialogTitle =
     entityKind === "account"
       ? t("crm.entitySearch.quickCreateTitleAccount")
       : entityKind === "contact"
         ? t("crm.entitySearch.quickCreateTitleContact")
-        : t("crm.entitySearch.quickCreateTitleParty");
+        : t("crm.entitySearch.quickCreateTitleCanonicalContact");
 
   const handleSave = async () => {
     const cleanNameEn = stripHtmlTags(nameEn).trim();
@@ -130,7 +130,7 @@ export function CrmEntityQuickCreateDialog({
     try {
       await onSubmit({
         kind: entityKind,
-        entitySubKind: entityKind === "party" ? subKind : undefined,
+        entitySubKind: entityKind === "canonicalContact" ? subKind : undefined,
         nameEn: cleanNameEn,
         nameAr: stripHtmlTags(nameAr).trim() || undefined,
         email: stripHtmlTags(email).trim() || undefined,
@@ -158,7 +158,7 @@ export function CrmEntityQuickCreateDialog({
         </DialogHeader>
 
         <div className="space-y-3 py-1">
-          {entityKind === "party" && (
+          {entityKind === "canonicalContact" && (
             <div className="space-y-1">
               <Label className="text-xs font-semibold text-nx-ink">
                 {t("crm.entitySearch.recordTypeLabel")}

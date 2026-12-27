@@ -12,12 +12,12 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
   const leadWorkflow = INITIAL_CRM_WORKFLOWS.find((w) => w.entityType === "lead")!;
 
   describe("isFieldSatisfiedOnRecord", () => {
-    it("detects party verification across partyId, accountId, and hasVerifiedParty flag", () => {
-      expect(isFieldSatisfiedOnRecord("partyId", {})).toBe(false);
-      expect(isFieldSatisfiedOnRecord("partyId", { hasVerifiedParty: true })).toBe(true);
-      expect(isFieldSatisfiedOnRecord("partyId", { partyId: "party-123" })).toBe(true);
-      expect(isFieldSatisfiedOnRecord("partyId", { accountId: "acc-456" })).toBe(true);
-      expect(isFieldSatisfiedOnRecord("verifiedPartyId", { partyId: "p-1" })).toBe(true);
+    it("detects contact verification across canonicalContactId, accountId, and hasVerifiedContact flag", () => {
+      expect(isFieldSatisfiedOnRecord("canonicalContactId", {})).toBe(false);
+      expect(isFieldSatisfiedOnRecord("canonicalContactId", { hasVerifiedContact: true })).toBe(true);
+      expect(isFieldSatisfiedOnRecord("canonicalContactId", { canonicalContactId: "contact-123" })).toBe(true);
+      expect(isFieldSatisfiedOnRecord("canonicalContactId", { accountId: "acc-456" })).toBe(true);
+      expect(isFieldSatisfiedOnRecord("verifiedContactId", { canonicalContactId: "p-1" })).toBe(true);
     });
 
     it("evaluates financial amounts positively", () => {
@@ -119,7 +119,7 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       expect(result.isBackward).toBe(true);
     });
 
-    it("requires screen when moving to Proposal with missing party or amount", () => {
+    it("requires screen when moving to Proposal with missing contact or amount", () => {
       const result = evaluateWorkflowTransition(
         dealWorkflow,
         "default.solution_fit",
@@ -131,16 +131,16 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_screen_required");
       expect(result.requiresScreen).toBe(true);
-      expect(result.requiredFields).toContain("partyId");
+      expect(result.requiredFields).toContain("canonicalContactId");
     });
 
-    it("allows instant drop to Proposal when party and amount are already satisfied", () => {
+    it("allows instant drop to Proposal when contact and amount are already satisfied", () => {
       const result = evaluateWorkflowTransition(
         dealWorkflow,
         "default.solution_fit",
         "default.proposal",
         {
-          partyId: "org-al-ahly",
+          canonicalContactId: "org-al-ahly",
           estimatedAmount: 180000,
           fields: { solutionFitConfirmed: true },
         },
@@ -191,7 +191,7 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
               blockIfLinkedDealProgressed: false,
               promptForComment: false,
               promptFields: [],
-              requireVerifiedParty: false,
+              requireVerifiedContact: false,
               requireEstimatedAmountPositive: false,
               requireTargetCloseDate: false,
               requiredFieldKeys: [],
@@ -240,19 +240,19 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       expect(result.status).toBe("allowed_instant");
     });
 
-    it("evaluates Solution Fit -> Proposal as allowed_instant when top-level solutionFitConfirmed, partyId, and amount are satisfied", () => {
+    it("evaluates Solution Fit -> Proposal as allowed_instant when top-level solutionFitConfirmed, canonicalContactId, and amount are satisfied", () => {
       const partial = evaluateWorkflowTransition(
         dealWorkflow,
         "default.solution_fit",
         "default.proposal",
         {
           solutionFitConfirmed: true,
-          partyId: "p-1",
+          canonicalContactId: "p-1",
         },
       );
       expect(partial.allowed).toBe(true);
       expect(partial.requiredFields).not.toContain("solutionFitConfirmed");
-      expect(partial.requiredFields).not.toContain("partyId");
+      expect(partial.requiredFields).not.toContain("canonicalContactId");
 
       const full = evaluateWorkflowTransition(
         dealWorkflow,
@@ -260,7 +260,7 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
         "default.proposal",
         {
           solutionFitConfirmed: true,
-          partyId: "p-1",
+          canonicalContactId: "p-1",
           estimatedAmount: 100000,
         },
       );
