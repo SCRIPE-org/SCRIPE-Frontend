@@ -19,7 +19,7 @@ export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
   return (
     <TabsContent value="contacts" className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-nx-ink">{t("party.profile.tabContacts")}</h3>
+        <h3 className="text-base font-semibold text-nx-ink">{t("contact.profile.tabContacts")}</h3>
         {vm.permissions.canManageContacts && (
           <Button
             size="sm"
@@ -27,7 +27,7 @@ export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
             className="gap-1.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{t("party.profile.addContact")}</span>
+            <span>{t("contact.profile.addContact")}</span>
           </Button>
         )}
       </div>
@@ -35,12 +35,12 @@ export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
       {profile.contactPoints.length === 0 ? (
         <EmptyState
           icon={Phone}
-          title={t("party.profile.noContacts")}
-          description="Register telephone, email, WhatsApp, or address details for this party."
+          title={t("contact.profile.noContacts")}
+          description="Register telephone, email, WhatsApp, or address details for this contact."
           action={
             vm.permissions.canManageContacts ? (
               <Button variant="outline" onClick={() => vm.setIsAddContactOpen(true)}>
-                {t("party.profile.addContact")}
+                {t("contact.profile.addContact")}
               </Button>
             ) : undefined
           }
@@ -61,7 +61,7 @@ export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
                     <span className="text-xs text-nx-ink-3">{contact.type}</span>
                     {contact.isPrimary && (
                       <Badge variant="outline" className="py-0 text-[10px]">
-                        {t("party.profile.primaryContact")}
+                        {t("contact.profile.primaryContact")}
                       </Badge>
                     )}
                   </div>
@@ -69,15 +69,15 @@ export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
                 </div>
               </div>
 
-              {(vm.permissions.canEditContact || vm.permissions.canRemoveContact) && (
+              {(vm.permissions.canEditContactPoint || vm.permissions.canRemoveContact) && (
                 <div className="flex items-center gap-1">
-                  {vm.permissions.canEditContact && (
+                  {vm.permissions.canEditContactPoint && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-nx-ink-3 hover:text-nx-ink"
-                      aria-label={`${t("party.editTitle")}: ${contact.value}`}
+                      aria-label={`${t("contact.editTitle")}: ${contact.value}`}
                       onClick={() => {
                         vm.setEditingContact(contact);
                         vm.setIsEditContactOpen(true);
@@ -92,7 +92,7 @@ export function ProfileContacts({ profile, vm }: ContactProfilePanel) {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-nx-ink-3 hover:text-destructive"
-                      aria-label={`${t("party.deleteTitle")}: ${contact.value}`}
+                      aria-label={`${t("contact.deleteTitle")}: ${contact.value}`}
                       onClick={() =>
                         vm.handleRemoveContact(contact.id).catch(() => {
                           /* Error already shown by the profile model. */

@@ -14,7 +14,7 @@ import type {
 } from "../../domain/interfaces/IContactRepository";
 
 /**
- * Tabs available in the party profile workspace
+ * Tabs available in the contact profile workspace
  */
 import { useContactProfileAccess } from "./useContactProfileAccess";
 import { useProfileMutation } from "./useProfileMutation";
@@ -43,15 +43,15 @@ export interface UpdateContactProfilePayload {
 }
 
 /**
- * Hook providing data, state, and actions for a single party profile workspace.
- * @param partyId The canonical encrypted party ID
+ * Hook providing data, state, and actions for a single contact profile workspace.
+ * @param contactId The canonical encrypted contact ID
  */
 
-export function useContactProfileViewModel(partyId: string) {
-  return useContactProfileWorkspace(partyId, useContactProfileAccess(partyId));
+export function useContactProfileViewModel(contactId: string) {
+  return useContactProfileWorkspace(contactId, useContactProfileAccess(contactId));
 }
 export function useContactProfileWorkspace(
-  partyId: string,
+  contactId: string,
   access: ReturnType<typeof useContactProfileAccess>,
 ) {
   const { enabled, key, permissions: grants, tenantScope } = access;
@@ -88,43 +88,43 @@ export function useContactProfileWorkspace(
     names: Names;
   } | null>(null);
   const profileQuery = useQuery({
-    queryKey: qk.contacts.profile(tenantScope, partyId, access.reads),
+    queryKey: qk.contacts.profile(tenantScope, contactId, access.reads),
     queryFn: async (): Promise<ContactProfile> => {
-      return contactRepository.getProfile(partyId, access.reads);
+      return contactRepository.getProfile(contactId, access.reads);
     },
     enabled,
     staleTime: 15_000,
   });
 
   const loaded = enabled ? profileQuery.data : undefined;
-  const partyType = loaded?.party?.type;
+  const contactType = loaded?.contact?.type;
   const permissions = {
     ...grants,
-    canEditParty:
+    canEditContact:
       !!loaded &&
-      grants.canEditParty &&
-      (partyType === "Person"
+      grants.canEditContact &&
+      (contactType === "Person"
         ? grants.canEditPerson
-        : partyType === "Organization"
+        : contactType === "Organization"
           ? grants.canEditOrganization
           : true),
   };
-  const relatedPartiesMap = related?.key === key && related.profile === loaded ? related.names : {};
-  // Resolve human-readable names for related parties in relationships and merge candidates
+  const relatedContactsMap = related?.key === key && related.profile === loaded ? related.names : {};
+  // Resolve human-readable names for related contacts in relationships and merge candidates
   useEffect(() => {
     const profile = loaded;
     if (!profile || typeof contactRepository.getById !== "function") return;
 
     const otherIds = new Set<string>();
     for (const rel of profile.relationships ?? []) {
-      const otherId = rel.sourceContactId === partyId ? rel.targetContactId : rel.sourceContactId;
-      if (otherId && otherId !== partyId) {
+      const otherId = rel.sourceContactId === contactId ? rel.targetContactId : rel.sourceContactId;
+      if (otherId && otherId !== contactId) {
         otherIds.add(otherId);
       }
     }
     for (const mc of canViewHistory ? (profile.mergeCandidates ?? []) : []) {
-      const otherId = mc.primaryContactId === partyId ? mc.duplicateContactId : mc.primaryContactId;
-      if (otherId && otherId !== partyId) {
+      const otherId = mc.primaryContactId === contactId ? mc.duplicateContactId : mc.primaryContactId;
+      if (otherId && otherId !== contactId) {
         otherIds.add(otherId);
       }
     }
@@ -134,8 +134,8 @@ export function useContactProfileWorkspace(
     let cancelled = false;
     Promise.allSettled(
       Array.from(otherIds).map(async (id) => {
-        const party = await contactRepository.getById(id);
-        return { id, displayName: party.displayName, type: party.type };
+        const contact = await contactRepository.getById(id);
+        return { id, displayName: contact.displayName, type: contact.type };
       }),
     ).then((results) => {
       if (cancelled) return;
@@ -154,14 +154,14 @@ export function useContactProfileWorkspace(
     return () => {
       cancelled = true;
     };
-  }, [loaded, key, canViewHistory, partyId, contactRepository]);
-  const updateNameMutation = useProfileMutation(scope, permissions.canEditParty, {
+  }, [loaded, key, canViewHistory, contactId, contactRepository]);
+  const updateNameMutation = useProfileMutation(scope, permissions.canEditContact, {
     mutationFn: (param: string | UpdateContactProfilePayload) => {
       const displayName = typeof param === "string" ? param : param.displayName;
       const fullName = typeof param === "object" ? param.fullName : undefined;
       const explicitRowVersion = typeof param === "object" ? param.rowVersion : undefined;
-      const party = profileQuery.data?.party;
-      const type = party?.type;
+      const contact = profileQuery.data?.contact;
+      const type = contact?.type;
       const rowVersion =
         explicitRowVersion !== undefined ? explicitRowVersion : profileQuery.data?.rowVersion;
 
@@ -178,7 +178,7 @@ export function useContactProfileWorkspace(
           hasExtendedPersonFields &&
           typeof contactRepository.updatePerson === "function"
         ) {
-          return contactRepository.updatePerson(partyId, {
+          return contactRepository.updatePerson(contactId, {
             fullName: fullName || profileQuery.data?.fullName || displayName,
             displayName,
             givenName: param.givenName,
@@ -197,7 +197,7 @@ export function useContactProfileWorkspace(
           hasExtendedOrgFields &&
           typeof contactRepository.updateOrganization === "function"
         ) {
-          return contactRepository.updateOrganization(partyId, {
+          return contactRepository.updateOrganization(contactId, {
             legalName: param.legalName || profileQuery.data?.legalName || displayName,
             displayName,
             taxId: param.taxId,
@@ -206,18 +206,18 @@ export function useContactProfileWorkspace(
         }
       }
 
-      return contactRepository.updatePartyName(partyId, displayName, {
+      return contactRepository.updateContactName(contactId, displayName, {
         type,
         fullName,
         ...(rowVersion !== undefined && rowVersion !== null ? { rowVersion } : {}),
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       setIsEditNameOpen(false);
       success({
-        title: t("party.toast.updated") || "Contact updated successfully",
+        title: t("contact.toast.updated") || "Contact updated successfully",
       });
     },
     onError: (err: Error) => {
@@ -233,56 +233,56 @@ export function useContactProfileWorkspace(
           err.message || "",
         );
       if (isConflict) {
-        queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+        queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
         queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       }
       showError({
         title: isConflict
-          ? t("party.toast.concurrencyConflict") || "Concurrent modification detected"
+          ? t("contact.toast.concurrencyConflict") || "Concurrent modification detected"
           : t("common.error") || "Error",
-        description: err.message || t("party.toast.errorUpdating") || "Failed to update name",
+        description: err.message || t("contact.toast.errorUpdating") || "Failed to update name",
       });
     },
   });
 
   const addContactMutation = useProfileMutation(scope, permissions.canManageContacts, {
-    mutationFn: (data: Omit<AddContactPointParams, "partyId">) =>
-      contactRepository.addContactPoint({ ...data, partyId }),
+    mutationFn: (data: Omit<AddContactPointParams, "contactId">) =>
+      contactRepository.addContactPoint({ ...data, contactId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       setIsAddContactOpen(false);
       success({
-        title: t("party.toast.contactAdded") || "Contact method added",
+        title: t("contact.toast.contactAdded") || "Contact method added",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorContact") || "Failed to add contact",
+        description: err.message || t("contact.toast.errorContact") || "Failed to add contact",
       });
     },
   });
 
-  const updateContactMutation = useProfileMutation(scope, permissions.canEditContact, {
+  const updateContactMutation = useProfileMutation(scope, permissions.canEditContactPoint, {
     mutationFn: (data: { id: string; type: string; value: string; isPrimary?: boolean }) =>
       contactRepository.updateContactPoint(data.id, {
-        partyId,
+        contactId,
         type: data.type,
         value: data.value,
         isPrimary: data.isPrimary,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       setIsEditContactOpen(false);
       setEditingContact(null);
       success({
-        title: t("party.toast.contactUpdated") || "Contact method updated",
+        title: t("contact.toast.contactUpdated") || "Contact method updated",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorContact") || "Failed to update contact",
+        description: err.message || t("contact.toast.errorContact") || "Failed to update contact",
       });
     },
   });
@@ -290,33 +290,33 @@ export function useContactProfileWorkspace(
   const removeContactMutation = useProfileMutation(scope, permissions.canRemoveContact, {
     mutationFn: (contactId: string) => contactRepository.removeContactPoint(contactId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       success({
-        title: t("party.toast.contactRemoved") || "Contact method removed",
+        title: t("contact.toast.contactRemoved") || "Contact method removed",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorContact") || "Failed to remove contact",
+        description: err.message || t("contact.toast.errorContact") || "Failed to remove contact",
       });
     },
   });
 
   const addRoleMutation = useProfileMutation(scope, permissions.canManageRoles, {
-    mutationFn: (data: Omit<AddContactRoleParams, "partyId">) =>
-      contactRepository.addRole({ ...data, partyId }),
+    mutationFn: (data: Omit<AddContactRoleParams, "contactId">) =>
+      contactRepository.addRole({ ...data, contactId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       setIsAddRoleOpen(false);
       success({
-        title: t("party.toast.roleAdded") || "Role assigned successfully",
+        title: t("contact.toast.roleAdded") || "Role assigned successfully",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorRole") || "Failed to assign role",
+        description: err.message || t("contact.toast.errorRole") || "Failed to assign role",
       });
     },
   });
@@ -324,44 +324,44 @@ export function useContactProfileWorkspace(
   const removeRoleMutation = useProfileMutation(scope, permissions.canRemoveRole, {
     mutationFn: (roleId: string) => contactRepository.removeRole(roleId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       success({
-        title: t("party.toast.roleRemoved") || "Role removed",
+        title: t("contact.toast.roleRemoved") || "Role removed",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorRole") || "Failed to remove role",
+        description: err.message || t("contact.toast.errorRole") || "Failed to remove role",
       });
     },
   });
 
   const addRelationshipMutation = useProfileMutation(scope, permissions.canManageRelationships, {
     mutationFn: (data: {
-      targetPartyId: string;
+      targetContactId: string;
       relationshipType: string;
       validFrom?: string;
       validTo?: string;
     }) =>
       contactRepository.addRelationship({
-        sourcePartyId: partyId,
-        targetPartyId: data.targetPartyId,
+        sourceContactId: contactId,
+        targetContactId: data.targetContactId,
         relationshipType: data.relationshipType,
         validFrom: data.validFrom,
         validTo: data.validTo,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       setIsAddRelationshipOpen(false);
       success({
-        title: t("party.toast.relAdded") || "Relationship established",
+        title: t("contact.toast.relAdded") || "Relationship established",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorRel") || "Failed to add relationship",
+        description: err.message || t("contact.toast.errorRel") || "Failed to add relationship",
       });
     },
   });
@@ -369,38 +369,38 @@ export function useContactProfileWorkspace(
   const removeRelationshipMutation = useProfileMutation(scope, permissions.canRemoveRelationship, {
     mutationFn: (relId: string) => contactRepository.removeRelationship(relId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, partyId) });
+      queryClient.invalidateQueries({ queryKey: qk.contacts.profile(tenantScope, contactId) });
       success({
-        title: t("party.toast.relRemoved") || "Relationship removed",
+        title: t("contact.toast.relRemoved") || "Relationship removed",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorRel") || "Failed to remove relationship",
+        description: err.message || t("contact.toast.errorRel") || "Failed to remove relationship",
       });
     },
   });
 
-  const deletePartyMutation = useProfileMutation(scope, permissions.canDeleteParty, {
-    mutationFn: () => contactRepository.delete(partyId),
+  const deleteContactMutation = useProfileMutation(scope, permissions.canDeleteContact, {
+    mutationFn: () => contactRepository.delete(contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.contacts.directoryRoot });
       setIsDeleteConfirmOpen(false);
       success({
-        title: t("party.toast.deleted") || "Contact deleted",
+        title: t("contact.toast.deleted") || "Contact deleted",
       });
     },
     onError: (err: Error) => {
       showError({
         title: t("common.error") || "Error",
-        description: err.message || t("party.toast.errorDeleting") || "Failed to delete party",
+        description: err.message || t("contact.toast.errorDeleting") || "Failed to delete contact",
       });
     },
   });
   return {
     profile: loaded ?? null,
-    relatedPartiesMap,
+    relatedContactsMap,
     isLoading: profileQuery.isLoading,
     isFetching: profileQuery.isFetching,
     isError: profileQuery.isError,
@@ -442,7 +442,7 @@ export function useContactProfileWorkspace(
     },
     isUpdatingName: updateNameMutation.isPending,
 
-    handleAddContact: (data: Omit<AddContactPointParams, "partyId">) =>
+    handleAddContact: (data: Omit<AddContactPointParams, "contactId">) =>
       addContactMutation.mutateAsync(data),
     isAddingContact: addContactMutation.isPending,
 
@@ -453,7 +453,7 @@ export function useContactProfileWorkspace(
     handleRemoveContact: (id: string) => removeContactMutation.mutateAsync(id),
     isRemovingContact: removeContactMutation.isPending,
 
-    handleAddRole: (data: Omit<AddContactRoleParams, "partyId">) =>
+    handleAddRole: (data: Omit<AddContactRoleParams, "contactId">) =>
       addRoleMutation.mutateAsync(data),
     isAddingRole: addRoleMutation.isPending,
 
@@ -461,7 +461,7 @@ export function useContactProfileWorkspace(
     isRemovingRole: removeRoleMutation.isPending,
 
     handleAddRelationship: (data: {
-      targetPartyId: string;
+      targetContactId: string;
       relationshipType: string;
       validFrom?: string;
       validTo?: string;
@@ -471,8 +471,8 @@ export function useContactProfileWorkspace(
     handleRemoveRelationship: (id: string) => removeRelationshipMutation.mutateAsync(id),
     isRemovingRelationship: removeRelationshipMutation.isPending,
 
-    handleDeleteParty: () => deletePartyMutation.mutateAsync(),
-    isDeletingParty: deletePartyMutation.isPending,
+    handleDeleteContact: () => deleteContactMutation.mutateAsync(),
+    isDeletingContact: deleteContactMutation.isPending,
     permissions,
   };
 }

@@ -39,12 +39,12 @@ import {
  * Provides live operational KPIs, recent contacts, duplicate alerts, and quick creation actions.
  */
 export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
-  useModuleLocales(() => import("../../../locales"), "contacts.party");
+  useModuleLocales(() => import("../../../locales"), "contacts.contact");
   const router = useRouter();
   const { t, language } = useI18n();
   const intlLocale = resolveIntlLocale(language);
 
-  useBreadcrumbOverride(t("party.overview.title") || "Contacts Overview");
+  useBreadcrumbOverride(t("contact.overview.title") || "Contacts Overview");
 
   const vm = useContactsOverviewViewModel();
 
@@ -83,11 +83,11 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
       <div className="mx-auto max-w-7xl py-8">
         <EmptyState
           icon={AlertTriangle}
-          title={t("party.overview.loadErrorTitle")}
-          description={t("party.overview.loadErrorDesc")}
+          title={t("contact.overview.loadErrorTitle")}
+          description={t("contact.overview.loadErrorDesc")}
           action={
             <Button variant="outline" onClick={() => void vm.refetch()}>
-              {t("party.overview.retry")}
+              {t("contact.overview.retry")}
             </Button>
           }
         />
@@ -98,15 +98,15 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
   const formatMergeStatus = (status: string): string => {
     switch (status) {
       case "Pending":
-        return t("party.overview.mergeStatuses.Pending");
+        return t("contact.overview.mergeStatuses.Pending");
       case "Confirmed":
-        return t("party.overview.mergeStatuses.Confirmed");
+        return t("contact.overview.mergeStatuses.Confirmed");
       case "Resolved":
-        return t("party.overview.mergeStatuses.Resolved");
+        return t("contact.overview.mergeStatuses.Resolved");
       case "Dismissed":
-        return t("party.overview.mergeStatuses.Dismissed");
+        return t("contact.overview.mergeStatuses.Dismissed");
       case "Merged":
-        return t("party.overview.mergeStatuses.Merged");
+        return t("contact.overview.mergeStatuses.Merged");
       default:
         return status;
     }
@@ -118,9 +118,9 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-nx-ink">
-            {t("party.overview.title")}
+            {t("contact.overview.title")}
           </h1>
-          <p className="text-sm text-nx-ink-3">{t("party.overview.subtitle")}</p>
+          <p className="text-sm text-nx-ink-3">{t("contact.overview.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -132,7 +132,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               className="gap-1.5 text-xs"
             >
               <UserPlus className="h-4 w-4" />
-              <span>{t("party.directory.addPerson")}</span>
+              <span>{t("contact.directory.addPerson")}</span>
             </Button>
           )}
 
@@ -144,7 +144,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               className="gap-1.5 text-xs"
             >
               <Building2 className="h-4 w-4" />
-              <span>{t("party.directory.addOrganization")}</span>
+              <span>{t("contact.directory.addOrganization")}</span>
             </Button>
           )}
 
@@ -155,7 +155,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
             className="gap-1.5 text-xs"
           >
             <FolderOpen className="h-4 w-4" />
-            <span>{t("party.overview.openDirectory")}</span>
+            <span>{t("contact.overview.openDirectory")}</span>
           </Button>
         </div>
       </div>
@@ -171,7 +171,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           >
             <span className="space-y-1">
               <span className="block text-xs font-medium text-nx-ink-3">
-                {t("party.overview.totalContacts")}
+                {t("contact.overview.totalContacts")}
               </span>
               <span
                 className="block text-2xl font-bold text-nx-ink tabular-nums"
@@ -193,12 +193,12 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => router.push("/contacts/directory?partyType=Person")}
+            onClick={() => router.push("/contacts/directory?contactType=Person")}
             className="h-auto w-full justify-between whitespace-normal rounded-xl p-5 text-start font-normal hover:bg-transparent"
           >
             <span className="space-y-1">
               <span className="block text-xs font-medium text-nx-ink-3">
-                {t("party.overview.peopleCount")}
+                {t("contact.overview.peopleCount")}
               </span>
               <span
                 className="block text-2xl font-bold text-nx-ink tabular-nums"
@@ -220,12 +220,12 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => router.push("/contacts/directory?partyType=Organization")}
+            onClick={() => router.push("/contacts/directory?contactType=Organization")}
             className="h-auto w-full justify-between whitespace-normal rounded-xl p-5 text-start font-normal hover:bg-transparent"
           >
             <span className="space-y-1">
               <span className="block text-xs font-medium text-nx-ink-3">
-                {t("party.overview.organizationsCount")}
+                {t("contact.overview.organizationsCount")}
               </span>
               <span
                 className="block text-2xl font-bold text-nx-ink tabular-nums"
@@ -247,7 +247,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           <CardContent className="flex items-center justify-between p-5">
             <div className="space-y-1">
               <p className="text-xs font-medium text-nx-ink-3">
-                {t("party.overview.duplicateAlerts")}
+                {t("contact.overview.duplicateAlerts")}
               </p>
               <p className="text-2xl font-bold text-nx-ink tabular-nums" data-testid="kpi-duplicate-alerts">
                 {vm.duplicateAlertsCount}
@@ -273,10 +273,10 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div>
               <CardTitle className="text-base font-semibold text-nx-ink">
-                {t("party.overview.recentContacts")}
+                {t("contact.overview.recentContacts")}
               </CardTitle>
               <p className="mt-0.5 text-xs text-nx-ink-3">
-                {t("party.overview.recentContactsDesc")}
+                {t("contact.overview.recentContactsDesc")}
               </p>
             </div>
             <Button
@@ -285,7 +285,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               onClick={() => router.push("/contacts/directory")}
               className="gap-1 text-xs text-nx-accent"
             >
-              <span>{t("party.overview.viewAllDirectory")}</span>
+              <span>{t("contact.overview.viewAllDirectory")}</span>
               <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             </Button>
           </CardHeader>
@@ -293,48 +293,48 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
             {vm.recentContacts.length === 0 ? (
               <EmptyState
                 icon={Users}
-                title={t("party.overview.noRecentContacts")}
-                description={t("party.directory.emptySubtitle")}
+                title={t("contact.overview.noRecentContacts")}
+                description={t("contact.directory.emptySubtitle")}
               />
             ) : (
               <div className="divide-nx-line divide-y">
-                {vm.recentContacts.map((party) => (
+                {vm.recentContacts.map((contact) => (
                   <div
-                    key={party.id}
+                    key={contact.id}
                     className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="bg-nx-accent-wash flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-nx-accent">
-                        {party.initials}
+                        {contact.initials}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-sm font-medium text-nx-ink">
-                            {party.displayName}
+                            {contact.displayName}
                           </span>
                           <Badge
-                            variant={party.isPerson ? "info" : "success"}
+                            variant={contact.isPerson ? "info" : "success"}
                             className="py-0 text-[10px]"
                           >
-                            {party.isPerson
-                              ? t("party.types.Person")
-                              : t("party.types.Organization")}
+                            {contact.isPerson
+                              ? t("contact.types.Person")
+                              : t("contact.types.Organization")}
                           </Badge>
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-nx-ink-3">
-                          {party.primaryPhone && (
+                          {contact.primaryPhone && (
                             <span className="inline-flex items-center gap-1">
                               <Phone className="h-3 w-3" aria-hidden="true" />
-                              <bdi dir="ltr">{party.primaryPhone}</bdi>
+                              <bdi dir="ltr">{contact.primaryPhone}</bdi>
                             </span>
                           )}
-                          {party.primaryEmail && (
+                          {contact.primaryEmail && (
                             <span className="inline-flex max-w-[200px] items-center gap-1 truncate">
                               <Mail className="h-3 w-3" aria-hidden="true" />
-                              <bdi dir="ltr">{party.primaryEmail}</bdi>
+                              <bdi dir="ltr">{contact.primaryEmail}</bdi>
                             </span>
                           )}
-                          <span>{formatDate(party.createdAt)}</span>
+                          <span>{formatDate(contact.createdAt)}</span>
                         </div>
                       </div>
                     </div>
@@ -342,10 +342,10 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => router.push(`/contacts/directory/${party.id}`)}
+                      onClick={() => router.push(`/contacts/directory/${contact.id}`)}
                       className="gap-1 self-start text-xs sm:self-auto"
                     >
-                      <span>{t("party.directory.openProfile")}</span>
+                      <span>{t("contact.directory.openProfile")}</span>
                       <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                     </Button>
                   </div>
@@ -362,19 +362,19 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               <CardTitle className="flex items-center justify-between text-base font-semibold text-nx-ink">
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-nx-warning-strong" />
-                  <span>{t("party.overview.duplicateAlerts")}</span>
+                  <span>{t("contact.overview.duplicateAlerts")}</span>
                 </span>
                 <Badge variant="outline" className="text-xs">
                   {vm.duplicateAlertsCount}
                 </Badge>
               </CardTitle>
-              <p className="text-xs text-nx-ink-3">{t("party.overview.duplicateAlertsDesc")}</p>
+              <p className="text-xs text-nx-ink-3">{t("contact.overview.duplicateAlertsDesc")}</p>
             </CardHeader>
             <CardContent>
               {vm.mergeCandidates.length === 0 ? (
                 <div className="border-nx-line bg-nx-raised flex items-center gap-3 rounded-lg border p-4">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-success" />
-                  <p className="text-xs text-nx-ink-2">{t("party.overview.noDuplicates")}</p>
+                  <p className="text-xs text-nx-ink-2">{t("contact.overview.noDuplicates")}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -398,7 +398,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                           router.push(`/contacts/directory/${candidate.primaryContactId}`)
                         }
                       >
-                        {t("party.profile.reviewMerge")}
+                        {t("contact.profile.reviewMerge")}
                       </Button>
                     </div>
                   ))}
@@ -411,9 +411,9 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
           <Card className="border-nx-line bg-nx-surface">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold text-nx-ink">
-                {t("party.overview.quickActions")}
+                {t("contact.overview.quickActions")}
               </CardTitle>
-              <p className="text-xs text-nx-ink-3">{t("party.overview.quickActionsDesc")}</p>
+              <p className="text-xs text-nx-ink-3">{t("contact.overview.quickActionsDesc")}</p>
             </CardHeader>
             <CardContent className="space-y-2">
               {vm.permissions.canCreatePerson && (
@@ -424,7 +424,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <UserPlus className="h-4 w-4 text-nx-accent" />
-                    <span>{t("party.directory.addPerson")}</span>
+                    <span>{t("contact.directory.addPerson")}</span>
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Button>
@@ -438,7 +438,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-success" />
-                    <span>{t("party.directory.addOrganization")}</span>
+                    <span>{t("contact.directory.addOrganization")}</span>
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Button>
@@ -451,7 +451,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
               >
                 <span className="inline-flex items-center gap-2">
                   <FolderOpen className="h-4 w-4 text-nx-ink-2" />
-                  <span>{t("party.overview.openDirectory")}</span>
+                  <span>{t("contact.overview.openDirectory")}</span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               </Button>

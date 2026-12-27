@@ -18,11 +18,11 @@ import { ContactsDirectoryDialogs } from "../components/ContactsDirectoryDialogs
 import { Search, UserPlus, Building2, Users, RefreshCw, AlertTriangle } from "lucide-react";
 
 /**
- * Enterprise party directory view supporting table/grid slicing, search, filtering, and create dialogs.
+ * Enterprise contact directory view supporting table/grid slicing, search, filtering, and create dialogs.
  * Strict FE-V001 compliance (<= 280 lines) with modularized presentation sub-components.
  */
 export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
-  useModuleLocales(() => import("../../../locales"), "contacts.party");
+  useModuleLocales(() => import("../../../locales"), "contacts.contact");
   const router = useRouter();
   const { t, language } = useI18n();
   const intlLocale = resolveIntlLocale(language);
@@ -31,8 +31,8 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
   const [isQuickLookupOpen, setIsQuickLookupOpen] = useState(false);
 
   const handleNavigateToProfile = useCallback(
-    (partyId: string) => {
-      router.push(`/contacts/directory/${partyId}`);
+    (contactId: string) => {
+      router.push(`/contacts/directory/${contactId}`);
     },
     [router],
   );
@@ -59,9 +59,9 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-nx-ink sm:text-3xl">
-            {t("party.directory.title")}
+            {t("contact.directory.title")}
           </h1>
-          <p className="mt-1 text-sm text-nx-ink-2">{t("party.directory.description")}</p>
+          <p className="mt-1 text-sm text-nx-ink-2">{t("contact.directory.description")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -70,10 +70,10 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
             size="sm"
             onClick={() => setIsQuickLookupOpen(true)}
             className="gap-1.5"
-            data-testid="open-party-picker-btn"
+            data-testid="open-contact-picker-btn"
           >
             <Search className="h-4 w-4 text-nx-accent" />
-            <span>{t("party.picker.findExisting") || "Quick Lookup"}</span>
+            <span>{t("contact.picker.findExisting") || "Quick Lookup"}</span>
           </Button>
 
           <Button
@@ -85,7 +85,7 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
           >
             <RefreshCw className={`h-4 w-4 ${vm.isFetching ? "animate-spin" : ""}`} />
             <span className="sr-only sm:not-sr-only">
-              {t("party.directory.refresh") || "Refresh"}
+              {t("contact.directory.refresh") || "Refresh"}
             </span>
           </Button>
 
@@ -100,7 +100,7 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
           {vm.permissions.canCreatePerson && (
             <Button onClick={() => vm.setIsCreatePersonOpen(true)} className="gap-2">
               <UserPlus className="h-4 w-4" />
-              <span>{t("party.directory.newPerson")}</span>
+              <span>{t("contact.directory.newPerson")}</span>
             </Button>
           )}
 
@@ -111,7 +111,7 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
               className="gap-2"
             >
               <Building2 className="h-4 w-4" />
-              <span>{t("party.directory.newOrganization")}</span>
+              <span>{t("contact.directory.newOrganization")}</span>
             </Button>
           )}
         </div>
@@ -144,19 +144,19 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
       ) : vm.isError ? (
         <EmptyState
           icon={AlertTriangle}
-          title={t("party.directory.loadErrorTitle")}
-          description={vm.error?.message || t("party.directory.loadErrorDesc")}
+          title={t("contact.directory.loadErrorTitle")}
+          description={vm.error?.message || t("contact.directory.loadErrorDesc")}
           action={
             <Button variant="outline" onClick={() => void vm.refetch()}>
-              {t("party.directory.retry")}
+              {t("contact.directory.retry")}
             </Button>
           }
         />
-      ) : vm.parties.length === 0 ? (
+      ) : vm.contacts.length === 0 ? (
         <EmptyState
           icon={Users}
-          title={t("party.directory.emptyTitle")}
-          description={t("party.directory.emptyDesc")}
+          title={t("contact.directory.emptyTitle")}
+          description={t("contact.directory.emptyDesc")}
           action={
             vm.searchTerm || vm.selectedType !== "all" ? (
               <Button
@@ -166,19 +166,19 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
                   vm.setSelectedType("all");
                 }}
               >
-                {t("party.directory.emptyAction")}
+                {t("contact.directory.emptyAction")}
               </Button>
             ) : undefined
           }
         />
       ) : vm.viewMode === "table" ? (
         <ContactTableSection
-          parties={vm.parties}
+          contacts={vm.contacts}
           formatDate={formatDate}
           onNavigateToProfile={handleNavigateToProfile}
-          onPreviewParty={vm.setPreviewParty}
-          onEditParty={vm.setEditingParty}
-          onDeleteParty={vm.setDeletingParty}
+          onPreviewContact={vm.setPreviewContact}
+          onEditContact={vm.setEditingContact}
+          onDeleteContact={vm.setDeletingContact}
           canEdit={vm.permissions.canEdit}
           canDelete={vm.permissions.canDelete}
           sortColumn={vm.tableSortColumn}
@@ -187,12 +187,12 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
         />
       ) : (
         <ContactGridSection
-          parties={vm.parties}
+          contacts={vm.contacts}
           formatDate={formatDate}
           onNavigateToProfile={handleNavigateToProfile}
-          onPreviewParty={vm.setPreviewParty}
-          onEditParty={vm.setEditingParty}
-          onDeleteParty={vm.setDeletingParty}
+          onPreviewContact={vm.setPreviewContact}
+          onEditContact={vm.setEditingContact}
+          onDeleteContact={vm.setDeletingContact}
           canEdit={vm.permissions.canEdit}
           canDelete={vm.permissions.canDelete}
         />
@@ -202,7 +202,7 @@ export const ContactsDirectoryView = memo(function ContactsDirectoryView() {
       {vm.totalPages > 1 && (
         <div className="border-nx-line flex items-center justify-between border-t pt-4">
           <div className="text-xs text-nx-ink-2">
-            {t("party.directory.paginationInfo", {
+            {t("contact.directory.paginationInfo", {
               page: vm.page,
               totalPages: vm.totalPages,
               total: vm.totalCount,
