@@ -9,8 +9,8 @@ export interface InventoryItemData {
   fieldName: string;
   dataCategory: string;
   legalBasis: string;
-  isAnonymizedOnErasure: boolean;
-  isIncludedInExport: boolean;
+  isAnonymizedOnErasure?: boolean;
+  isIncludedInExport?: boolean;
   isActive: boolean;
   isGlobal: boolean;
   notes?: string;
@@ -42,10 +42,10 @@ export class InventoryItem {
     return this.data.legalBasis ?? "";
   }
   get isAnonymizedOnErasure() {
-    return this.data.isAnonymizedOnErasure ?? false;
+    return this.data.isAnonymizedOnErasure;
   }
   get isIncludedInExport() {
-    return this.data.isIncludedInExport ?? false;
+    return this.data.isIncludedInExport;
   }
   get isActive() {
     return this.data.isActive ?? false;
@@ -83,4 +83,10 @@ export interface CreateDataInventoryRequest {
  * Domain model representing a Update Data Inventory Request structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export type UpdateDataInventoryRequest = CreateDataInventoryRequest;
+export type UpdateDataInventoryRequest = Omit<
+  CreateDataInventoryRequest,
+  "isAnonymizedOnErasure" | "isIncludedInExport"
+> & {
+  isAnonymizedOnErasure?: boolean;
+  isIncludedInExport?: boolean;
+};

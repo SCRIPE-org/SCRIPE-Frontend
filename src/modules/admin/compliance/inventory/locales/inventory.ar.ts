@@ -2,6 +2,9 @@ export const ar = {
   compliance: {
     dataInventory: "جرد البيانات",
     dataInventoryDesc: "إدارة وتتبع حقول البيانات عبر جميع وحدات المنصة.",
+    inventoryCreateRestricted:
+      "يمكنك تعديل السجلات الحالية. يتطلب إنشاء سجل الوصول إلى إعدادات الحذف والتصدير معًا.",
+    inventoryWriteRestricted: "يتطلب إنشاء السجلات أو تعديلها الوصول إلى جميع الحقول الإلزامية.",
     module: "الوحدة",
     entity: "الكيان",
     field: "الحقل",

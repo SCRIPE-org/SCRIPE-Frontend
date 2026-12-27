@@ -10,8 +10,8 @@ export interface InventoryItemModel {
   fieldName: string;
   dataCategory: string;
   legalBasis: string;
-  isAnonymizedOnErasure: boolean;
-  isIncludedInExport: boolean;
+  isAnonymizedOnErasure?: boolean | null;
+  isIncludedInExport?: boolean | null;
   isActive: boolean;
   isGlobal: boolean;
   notes?: string;
@@ -25,12 +25,18 @@ export interface CreateDataInventoryRequest {
   entityName: string;
   fieldName: string;
   dataCategory: string;
-  isAnonymizedOnErasure: boolean;
-  isIncludedInExport: boolean;
+  isErasable: boolean;
+  isExportable: boolean;
   legalBasis: string;
 }
 
 /**
  * Exported type defining parameters and fields for update data inventory request configurations.
  */
-export type UpdateDataInventoryRequest = CreateDataInventoryRequest;
+export type UpdateDataInventoryRequest = Omit<
+  CreateDataInventoryRequest,
+  "isErasable" | "isExportable"
+> & {
+  isErasable?: boolean;
+  isExportable?: boolean;
+};

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { complianceContainer } from "@modules/compliance/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
@@ -25,6 +25,26 @@ export function useInventoryViewModel() {
   const { success } = useEnhancedToast();
   const { hasPermission } = usePermissions();
   const tenantCode = useAppStore((state) => state.tenantCode);
+
+  const policies = useAppStore((state) => state.restrictedFields);
+  // Match both inventory policy keys and the DTO aliases in RestrictedFieldsResolver.
+  // Preserve the older screen-wide restrictions as well.
+  const restricted = useMemo(() => {
+    const fields = new Set<string>();
+    for (const [key, names] of Object.entries(policies)) {
+      if (
+        ["compliance_data_inventory", "compliancedatainventory", "compliance"].includes(
+          key.toLowerCase(),
+        )
+      ) {
+        for (const name of names) fields.add(name.toLowerCase());
+      }
+    }
+    if (fields.has("category")) fields.add("datacategory");
+    if (fields.has("iserasable")) fields.add("isanonymizedonerasure");
+    if (fields.has("isexportable")) fields.add("isincludedinexport");
+    return fields;
+  }, [policies]);
 
   const queryKey = ["compliance", "inventory", tenantCode];
 
@@ -67,7 +87,15 @@ export function useInventoryViewModel() {
         return { id } as unknown as InventoryItem;
       },
       update: async (id, data) => {
-        await inventoryRepository.update(id, data);
+        await inventoryRepository.update(id, {
+          ...data,
+          isAnonymizedOnErasure: restricted.has("isanonymizedonerasure")
+            ? undefined
+            : data.isAnonymizedOnErasure,
+          isIncludedInExport: restricted.has("isincludedinexport")
+            ? undefined
+            : data.isIncludedInExport,
+        });
         return { id } as unknown as InventoryItem;
       },
       delete: async (id) => {
@@ -145,13 +173,35 @@ export function useInventoryViewModel() {
       },
     ];
 
+    const visible = baseFields.filter((field) => !restricted.has(field.name.toLowerCase()));
+    const canManage =
+      !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE);
+    // Creation assigns both flags. Updates can omit flags, but still need all text fields.
+    const canCreate = canManage && visible.length === baseFields.length;
+    const canUpdate =
+      canManage &&
+      !baseFields.some(
+        (field) => field.type !== "checkbox" && restricted.has(field.name.toLowerCase()),
+      );
+
     return {
-      createFields: [
-        ...baseFields,
-        { name: "isActive", type: "hidden" as const, defaultValue: true },
-      ],
-      editFields: [
-        ...baseFields,
+      resource: "compliance_data_inventory",
+      customTableProps: { restrictedFields: [...restricted] },
+      customSubtitle:
+        canManage && !canCreate
+          ? t(
+              canUpdate
+                ? "compliance.inventoryCreateRestricted"
+                : "compliance.inventoryWriteRestricted",
+            )
+          : undefined,
+      createFields: [...visible, { name: "isActive", type: "hidden" as const, defaultValue: true }],
+      editFields: (item) => [
+        ...visible.filter(
+          (field) =>
+            (field.name !== "isAnonymizedOnErasure" || item.isAnonymizedOnErasure !== undefined) &&
+            (field.name !== "isIncludedInExport" || item.isIncludedInExport !== undefined),
+        ),
         { name: "id", type: "hidden" as const, required: true },
         { name: "isActive", type: "hidden" as const, required: true },
       ],
@@ -162,8 +212,12 @@ export function useInventoryViewModel() {
         fieldName: item.fieldName,
         dataCategory: item.dataCategory,
         legalBasis: item.legalBasis,
-        isAnonymizedOnErasure: item.isAnonymizedOnErasure,
-        isIncludedInExport: item.isIncludedInExport,
+        ...(!restricted.has("isanonymizedonerasure") &&
+          item.isAnonymizedOnErasure !== undefined && {
+            isAnonymizedOnErasure: item.isAnonymizedOnErasure,
+          }),
+        ...(!restricted.has("isincludedinexport") &&
+          item.isIncludedInExport !== undefined && { isIncludedInExport: item.isIncludedInExport }),
         isActive: item.isActive,
       }),
       getItemDisplayName: (item: InventoryItem) => item.displayName,
@@ -175,28 +229,23 @@ export function useInventoryViewModel() {
         {
           label: t("common.edit"),
           onClick: (item) => vm.openEditModal(item),
-          show: () =>
-            !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE),
+          show: () => canUpdate,
         },
         {
           label: t("common.delete"),
           variant: "destructive",
           onClick: handleDelete,
-          show: () =>
-            !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE),
+          show: () => canManage,
         },
       ],
       permissions: {
         canView: hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_VIEW),
-        canCreate:
-          !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE),
-        canUpdate:
-          !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE),
-        canDelete:
-          !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE),
+        canCreate,
+        canUpdate,
+        canDelete: canManage,
       },
     };
-  }, [t, tenantCode, hasPermission, inventoryRepository]);
+  }, [t, tenantCode, hasPermission, inventoryRepository, restricted]);
 
   return {
     vm,
