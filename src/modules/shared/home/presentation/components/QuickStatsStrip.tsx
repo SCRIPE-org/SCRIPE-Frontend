@@ -39,14 +39,14 @@ export const QuickStatsStrip = memo(function QuickStatsStrip({
 
   const stats: StatEntry[] = [
     {
-      label: t("overview.stats.totalAdmins"),
-      value: data?.totalAdmins ?? 0,
+      label: t("overview.stats.totalUsers"),
+      value: data?.totalUsers ?? 0,
       icon: Shield,
       tone: "info",
     },
     {
-      label: t("overview.stats.activeUsers"),
-      value: data?.activeUsers ?? 0,
+      label: t("overview.stats.activeCustomerAccounts"),
+      value: data?.activeCustomerAccounts ?? 0,
       icon: Users,
       tone: "success",
     },

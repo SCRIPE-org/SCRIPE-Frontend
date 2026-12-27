@@ -71,7 +71,7 @@ export function TenantQuickActions({ actions }: TenantQuickActionsProps) {
               <div>
                 <b className="block text-xs font-semibold text-nx-ink transition-colors group-hover:text-nx-accent">
                   {action.id === "qa-1"
-                    ? t("tenantCommandCenter.quickActions.inviteAdmin") || action.title
+                    ? t("tenantCommandCenter.quickActions.inviteUser") || action.title
                     : action.id === "qa-2"
                       ? t("tenantCommandCenter.quickActions.createBranch") || action.title
                       : action.id === "qa-3"
@@ -82,7 +82,7 @@ export function TenantQuickActions({ actions }: TenantQuickActionsProps) {
                 </b>
                 <span className="block text-[11px] text-nx-ink-3">
                   {action.id === "qa-1"
-                    ? t("tenantCommandCenter.quickActions.inviteAdminDesc") || action.description
+                    ? t("tenantCommandCenter.quickActions.inviteUserDesc") || action.description
                     : action.id === "qa-2"
                       ? t("tenantCommandCenter.quickActions.createBranchDesc") || action.description
                       : action.id === "qa-3"

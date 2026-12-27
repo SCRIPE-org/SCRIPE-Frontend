@@ -245,8 +245,8 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
     mockActiveTenantName = "Al-Ahly Sports Club";
     mockActorUsername = "alice";
     mockWorkspaces = [
-      makeWs("admin", "Administration", "الإدارة", {
-        workspaceType: "Admin",
+      makeWs("user", "Operations", "الإدارة", {
+        workspaceType: "User",
         workspaceSortOrder: 1,
         isPinned: true,
         pinSortOrder: 1,
@@ -283,9 +283,9 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
     fireEvent.click(tenantTrigger);
     expect(screen.getByTestId("mock-tenant-switcher-dialog")).toBeInTheDocument();
 
-    // Favorites bar shows ALL pinned workspaces (Administration & CRM) + View all filter toggle
+    // Favorites bar shows ALL pinned workspaces (Operations & CRM) + View all filter toggle
     const favBar = screen.getByTestId("hub-favorites-bar");
-    expect(favBar).toHaveTextContent("Administration");
+    expect(favBar).toHaveTextContent("Operations");
     expect(favBar).toHaveTextContent("CRM");
 
     // Clicking View all filters workspace grid to pinned workspaces only; Done restores all
@@ -303,7 +303,7 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
     expect(cards[0].style.getPropertyValue("--wi")).toContain("oklch(0.46");
     expect(document.documentElement.style.getPropertyValue("--wc")).toBe("");
 
-    // Real backend category filter appears because both Admin & Module exist
+    // Real backend category filter appears because both User & Module exist
     expect(screen.getByTestId("hub-category-select")).toBeInTheDocument();
 
     // Hub-scoped Alt+T toggles Light/Dark theme via physical KeyT
@@ -314,20 +314,20 @@ describe("V05.1 S03 Adaptive Hub — SCRIPE-824 Acceptance Suite", () => {
   it("isolates Recently Opened workspaces strictly per (tenantId + actorId) with zero leakage", () => {
     recordScopedHubRecent("tenant-ahly", "alice", "finance", Date.now() - 120_000);
     recordScopedHubRecent("tenant-other", "alice", "crm", Date.now() - 60_000);
-    recordScopedHubRecent("tenant-ahly", "bob", "admin", Date.now() - 30_000);
+    recordScopedHubRecent("tenant-ahly", "bob", "user", Date.now() - 30_000);
 
     const { rerender } = render(<WorkspaceHubView />);
 
     const strip = screen.getByTestId("hub-recent-workspaces-strip");
     expect(strip).toHaveTextContent("Finance");
     expect(strip).not.toHaveTextContent("CRM");
-    expect(strip).not.toHaveTextContent("Administration");
+    expect(strip).not.toHaveTextContent("Operations");
 
     // Switching actor to bob on same tenant isolates recents completely
     mockActorUsername = "bob";
     rerender(<WorkspaceHubView />);
     const bobStrip = screen.getByTestId("hub-recent-workspaces-strip");
-    expect(bobStrip).toHaveTextContent("Administration");
+    expect(bobStrip).toHaveTextContent("Operations");
     expect(bobStrip).not.toHaveTextContent("Finance");
   });
 
