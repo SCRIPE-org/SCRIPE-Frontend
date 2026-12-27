@@ -72,13 +72,13 @@ export interface ITenantRepository {
   getAll(params: TenantListParams): Promise<PagedResult<Tenant>>;
 
   /**
-   * Get the full tenant hierarchy tree (System admin only)
+   * Get the full tenant hierarchy tree (System user only)
    */
   getTree(): Promise<TenantTreeNode[]>;
 
   /**
    * Get current tenant's direct children tenants (for /tenants page)
-   * Admin sees only their direct children, not their own tenant
+   * User sees only their direct children, not their own tenant
    */
   getCurrentTenantChildren(params?: TenantListParams): Promise<PagedResult<TenantTreeNode>>;
 
@@ -90,8 +90,8 @@ export interface ITenantRepository {
 
   /**
    * Get current user's tenant AND all children tenants
-   * For Admin Transfer dialog - returns own tenant + all descendants
-   * System admins get a "System" pseudo-tenant (null ID)
+   * For User Transfer dialog - returns own tenant + all descendants
+   * System users get a "System" pseudo-tenant (null ID)
    */
   getCurrentTenantHierarchy(search?: string): Promise<TenantTreeNode[]>;
 
@@ -141,7 +141,7 @@ export interface ITenantRepository {
 
   /**
    * Get available permissions that can be assigned to a tenant based on its parent.
-   * For root tenants: returns all system permissions (from current admin's perspective).
+   * For root tenants: returns all system permissions (from current user's perspective).
    * For child tenants: returns only the parent tenant's permissions.
    * @param tenantId - The tenant ID to get available permissions for.
    * @param parentId - The parent tenant ID (null/undefined for root tenants).
@@ -249,7 +249,7 @@ export interface ITenantRepository {
   /** Convert a trial subscription to a real plan */
   convertTrial(tenantId: string, type: string): Promise<string>;
 
-  /** Suspend a subscription (admin action for rules violation) */
+  /** Suspend a subscription (user action for rules violation) */
   suspendSubscription(
     tenantId: string,
     reason: string,
@@ -335,7 +335,7 @@ export interface ITenantRepository {
   /** Remove a custom domain */
   removeDomain(tenantId: string, domainId: string): Promise<void>;
 
-  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
+  // â”€â”€ Platform-User Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
 
   /** List identity providers owned by a specific tenant */
   getIdentityProviders(

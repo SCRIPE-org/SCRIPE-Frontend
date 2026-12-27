@@ -49,7 +49,7 @@ interface TenantTabsProps {
 
 type TabValue =
   | "entitlements"
-  | "admins"
+  | "users"
   | "roles"
   | "userGroups"
   | "subtenants"
@@ -61,7 +61,7 @@ type TabValue =
 // Tailwind's static scanner can see every combination in source text.
 const TAB_ACTIVE_ACCENT: Record<TabValue, string> = {
   entitlements: "group-data-[state=active]:text-warning",
-  admins: "group-data-[state=active]:text-info",
+  users: "group-data-[state=active]:text-info",
   roles: "group-data-[state=active]:text-nx-accent",
   userGroups: "group-data-[state=active]:text-info",
   subtenants: "group-data-[state=active]:text-success",
@@ -83,18 +83,18 @@ export function TenantTabs({
 }: TenantTabsProps) {
   const { t, direction } = useI18n();
   const user = useAppStore((state) => state.user);
-  const isPlatformAdmin = Boolean(user && !user.tenantId);
+  const isPlatformUser = Boolean(user && !user.tenantId);
   const [activeTab, setActiveTab] = useState<TabValue>("entitlements");
 
   const tabs: { value: TabValue; label: string; icon: typeof Crown }[] = [
     { value: "entitlements", label: t("tenant.tabEntitlements"), icon: Crown },
-    { value: "admins", label: t("tenant.tabAdmins"), icon: Users },
+    { value: "users", label: t("tenant.tabUsers"), icon: Users },
     { value: "roles", label: t("tenant.tabRoles"), icon: Shield },
     { value: "userGroups", label: t("tenant.tabUserGroups"), icon: UsersRound },
     { value: "subtenants", label: t("tenant.tabSubTenants"), icon: Building2 },
     { value: "settings", label: t("tenant.tabSettings"), icon: Settings },
     { value: "domains", label: t("tenant.tabDomains"), icon: Globe },
-    ...(isPlatformAdmin
+    ...(isPlatformUser
       ? [
           {
             value: "identityProviders" as const,
@@ -130,7 +130,7 @@ export function TenantTabs({
               <TenantEntitlementsTab tenantId={tenantId} isInternal={isInternal} />
             </TabsContent>
 
-            <TabsContent value="admins">
+            <TabsContent value="users">
               <TenantUsersTab tenantId={tenantId} tenantName={tenantName} />
             </TabsContent>
 
@@ -158,7 +158,7 @@ export function TenantTabs({
               <TenantDomainsTab tenantId={tenantId} tenantName={tenantName} />
             </TabsContent>
 
-            {isPlatformAdmin && (
+            {isPlatformUser && (
               <TabsContent value="identityProviders">
                 <TenantIdentityProvidersTab tenantId={tenantId} tenantName={tenantName} />
               </TabsContent>

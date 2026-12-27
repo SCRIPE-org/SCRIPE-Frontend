@@ -1,7 +1,7 @@
 /**
  * Tenant Stats Component
  *
- * The four tenant KPIs (admins, roles, sub-tenants, permissions) rendered on
+ * The four tenant KPIs (users, roles, sub-tenants, permissions) rendered on
  * the core StatCard — the single KPI surface. Each card is activatable and
  * routes to its tab; tone maps to semantic tokens so the figures read
  * correctly in both themes and under any tenant palette.
@@ -34,8 +34,8 @@ export function TenantStats({ tenantId, onTabChange }: TenantStatsProps) {
     tone: StatTone;
   }[] = [
     {
-      key: "admins",
-      label: t("tenant.statsAdmins"),
+      key: "users",
+      label: t("tenant.statsUsers"),
       value: stats?.usersCount ?? 0,
       icon: Users,
       tone: "info",

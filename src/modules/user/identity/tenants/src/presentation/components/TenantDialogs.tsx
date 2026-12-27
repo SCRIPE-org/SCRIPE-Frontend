@@ -45,9 +45,9 @@ export interface CreateFormState {
   name: string;
   code: string;
   description: string;
-  // Step 2: Admin
-  adminEmail: string;
-  adminUsername: string;
+  // Step 2: User
+  userEmail: string;
+  operationalUsername: string;
   // Step 3: Edition & Billing
   editionId: string;
   subscriptionType: string;
@@ -73,8 +73,8 @@ export const initialCreateForm: CreateFormState = {
   name: "",
   code: "",
   description: "",
-  adminEmail: "",
-  adminUsername: "",
+  userEmail: "",
+  operationalUsername: "",
   editionId: "",
   subscriptionType: "",
   currency: "USD",
@@ -190,19 +190,19 @@ export function CreateTenantDialog({
         type: "textarea",
         placeholder: t("tenant.descriptionPlaceholder"),
       },
-      // ── Step 2: Admin Info ──
+      // ── Step 2: User Info ──
       {
-        name: "adminEmail",
-        label: t("tenant.adminEmail"),
+        name: "userEmail",
+        label: t("tenant.userEmail"),
         type: "text",
         required: true,
-        placeholder: t("tenant.adminEmailPlaceholder"),
+        placeholder: t("tenant.userEmailPlaceholder"),
       },
       {
-        name: "adminUsername",
-        label: t("tenant.adminUsername"),
+        name: "operationalUsername",
+        label: t("tenant.operationalUsername"),
         type: "text",
-        placeholder: t("tenant.adminUsernamePlaceholder"),
+        placeholder: t("tenant.operationalUsernamePlaceholder"),
       },
       // ── Step 3: Edition & Billing ──
       {
@@ -224,8 +224,8 @@ export function CreateTenantDialog({
               name: formData.name || "",
               code: formData.code || "",
               description: formData.description || "",
-              adminEmail: formData.adminEmail || "",
-              adminUsername: formData.adminUsername || "",
+              userEmail: formData.userEmail || "",
+              operationalUsername: formData.operationalUsername || "",
               editionId: value,
               subscriptionType: "",
               currency: formData.currency || "USD",
@@ -282,8 +282,8 @@ export function CreateTenantDialog({
               name: formData.name || "",
               code: formData.code || "",
               description: formData.description || "",
-              adminEmail: formData.adminEmail || "",
-              adminUsername: formData.adminUsername || "",
+              userEmail: formData.userEmail || "",
+              operationalUsername: formData.operationalUsername || "",
               editionId: formData.editionId || "",
               subscriptionType: value,
               currency: formData.currency || "USD",
@@ -333,8 +333,8 @@ export function CreateTenantDialog({
               name: formData.name || "",
               code: formData.code || "",
               description: formData.description || "",
-              adminEmail: formData.adminEmail || "",
-              adminUsername: formData.adminUsername || "",
+              userEmail: formData.userEmail || "",
+              operationalUsername: formData.operationalUsername || "",
               editionId: formData.editionId || "",
               subscriptionType: formData.subscriptionType || "",
               currency: formData.currency || "USD",
@@ -378,8 +378,8 @@ export function CreateTenantDialog({
       name: data.name,
       code: data.code,
       description: data.description || "",
-      adminEmail: data.adminEmail || "",
-      adminUsername: data.adminUsername || "",
+      userEmail: data.userEmail || "",
+      operationalUsername: data.operationalUsername || "",
       editionId: data.editionId,
       subscriptionType: data.subscriptionType || "",
       currency: data.currency || "USD",

@@ -8,7 +8,7 @@
 /**
  * Create tenant request — 3-step stepper
  * Step 1: Tenant info (name, code, parent)
- * Step 2: Admin setup (email, username)
+ * Step 2: User setup (email, username)
  * Step 3: Edition & billing
  */
 export interface CreateTenantRequest {
@@ -20,14 +20,14 @@ export interface CreateTenantRequest {
   countryCode?: string;
   timeZone?: string;
   organizationType?: string;
-  // Step 2: Admin
-  adminEmail: string;
-  adminUsername?: string;
-  adminFirstName?: string;
-  adminLastName?: string;
-  adminPhoneNumber?: string;
-  adminPhone?: string;
-  adminCustomFieldValues?: Record<string, unknown>;
+  // Step 2: User
+  userEmail: string;
+  operationalUsername?: string;
+  userFirstName?: string;
+  userLastName?: string;
+  userPhoneNumber?: string;
+  userPhone?: string;
+  userCustomFieldValues?: Record<string, unknown>;
   // Step 3: Edition & Billing
   editionId?: string;
   subscriptionType?: string;
@@ -44,8 +44,8 @@ export interface CreateTenantRequest {
 export interface CreateTenantResult {
   tenantId: string;
   userId: string;
-  adminUsername: string;
-  adminEmail: string;
+  operationalUsername: string;
+  userEmail: string;
   accountSetupUrl: string;
   subscriptionId?: string;
 }
@@ -65,6 +65,6 @@ export interface UpdateTenantRequest {
  * Supports cascade delete of entire hierarchy
  */
 export interface DeleteTenantRequest {
-  /** If true, cascade soft delete all descendant tenants, admins, and roles */
+  /** If true, cascade soft delete all descendant tenants, users, and roles */
   cascadeChildren?: boolean;
 }

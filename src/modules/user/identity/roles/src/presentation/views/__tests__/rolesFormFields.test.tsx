@@ -52,7 +52,7 @@ function createTestWorkspace(
     workspaceSortOrder: 1,
     colorHue: 145,
     colorChroma: 0.14,
-    workspaceType: "Admin",
+    workspaceType: "User",
     contextScope: "Both",
     menuItems: [
       new MenuItem({
@@ -135,11 +135,11 @@ describe("Role landing policy — mappers, context constraints, and form enforce
 
   it("excludes TenantOnly and Module workspaces for platform roles and keeps Tenant targets for tenant roles", () => {
     const groups = [
-      createTestWorkspace("platform-admin", {
-        workspaceType: "Admin",
+      createTestWorkspace("platform-user", {
+        workspaceType: "User",
         contextScope: "PlatformOnly",
       }),
-      createTestWorkspace("tenant-core", { workspaceType: "Admin", contextScope: "TenantOnly" }),
+      createTestWorkspace("tenant-core", { workspaceType: "User", contextScope: "TenantOnly" }),
       createTestWorkspace("venue", { workspaceType: "Module", contextScope: "TenantOnly" }),
       createTestWorkspace("locked-crm", {
         workspaceType: "Module",
@@ -161,7 +161,7 @@ describe("Role landing policy — mappers, context constraints, and form enforce
       },
     }).map((o) => o.value);
 
-    expect(platformOpts).toContain("workspace:platform-admin");
+    expect(platformOpts).toContain("workspace:platform-user");
     expect(platformOpts).not.toContain("workspace:tenant-core");
     expect(platformOpts).not.toContain("workspace:venue");
 
@@ -180,7 +180,7 @@ describe("Role landing policy — mappers, context constraints, and form enforce
 
     expect(tenantOpts).toContain("workspace:venue");
     expect(tenantOpts).toContain("menu:venue-home");
-    expect(tenantOpts).not.toContain("workspace:platform-admin");
+    expect(tenantOpts).not.toContain("workspace:platform-user");
     expect(tenantOpts).not.toContain("workspace:locked-crm");
   });
 

@@ -109,8 +109,8 @@ export class TenantRepository implements ITenantRepository {
     return {
       tenantId: response.tenantId,
       userId: response.userId,
-      adminUsername: response.adminUsername,
-      adminEmail: response.adminEmail,
+      operationalUsername: response.operationalUsername,
+      userEmail: response.userEmail,
       accountSetupUrl: response.accountSetupUrl,
       subscriptionId: response.subscriptionId,
     };
@@ -158,7 +158,7 @@ export class TenantRepository implements ITenantRepository {
       search,
     );
     // If tenant has a parent, get the parent's permissions
-    // If tenant is a root tenant (no parent), get all available permissions from current admin's perspective
+    // If tenant is a root tenant (no parent), get all available permissions from current user's perspective
     if (parentId) {
       // Child tenant: available permissions = parent tenant's permissions
       appLogger.debug("[Repo] Fetching PARENT tenant permissions for:", parentId);
@@ -166,7 +166,7 @@ export class TenantRepository implements ITenantRepository {
       appLogger.debug("[Repo] Parent permissions count:", models?.length);
       return PermissionMapper.toEntityList(models);
     } else {
-      // Root tenant: available permissions = creation permissions (current admin's perspective)
+      // Root tenant: available permissions = creation permissions (current user's perspective)
       appLogger.debug("[Repo] Fetching CREATION permissions (no parent)");
       const models = await this.service.getCreationPermissions(undefined, search);
       appLogger.debug("[Repo] Creation permissions count:", models?.length);
@@ -356,7 +356,7 @@ export class TenantRepository implements ITenantRepository {
     await this.service.removeDomain(tenantId, domainId);
   }
 
-  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
+  // â”€â”€ Platform-User Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
 
   async getIdentityProviders(
     tenantId: string,

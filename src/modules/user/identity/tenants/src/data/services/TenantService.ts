@@ -113,8 +113,8 @@ export class TenantService implements ITenantService {
 
   /**
    * Get current user's tenant AND all children tenants
-   * For Admin Transfer dialog - returns own tenant + all descendants
-   * System admins get a "System" pseudo-tenant (null ID)
+   * For User Transfer dialog - returns own tenant + all descendants
+   * System users get a "System" pseudo-tenant (null ID)
    */
   async getCurrentTenantHierarchy(search?: string): Promise<TenantTreeNodeModel[]> {
     const url = buildUrl(TENANTS_ENDPOINTS.CURRENT_TENANT_HIERARCHY, { search });
@@ -539,7 +539,7 @@ export class TenantService implements ITenantService {
     await this.api.delete(TENANTS_ENDPOINTS.DOMAIN_BY_ID(tenantId, domainId));
   }
 
-  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
+  // â”€â”€ Platform-User Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
 
   async getIdentityProviders(
     tenantId: string,

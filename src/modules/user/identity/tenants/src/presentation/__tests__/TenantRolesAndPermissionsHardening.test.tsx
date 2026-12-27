@@ -81,7 +81,7 @@ describe("TenantRoles & TenantPermissions hardening", () => {
     useAppStore.setState({
       isAuthenticated: true,
       _hasHydrated: true,
-      user: { id: "u-1", username: "tenant-admin", tenantId: "t-1", isProtected: false } as never,
+      user: { id: "u-1", username: "tenant-user", tenantId: "t-1", isProtected: false } as never,
       permissions: ["roles.view", "roles.create", "roles.delete"] as never,
       roles: [],
     });

@@ -76,7 +76,7 @@ const sampleProvider: TenantIdentityProviderListItem = {
   name: "Al-Ahly Okta",
   slug: "ahly-okta",
   protocol: "oidc",
-  enabledForAdmins: true,
+  enabledForOperationalUsers: true,
   enabledForCustomerAccounts: false,
   isActive: true,
   trustIdpMfa: true,
@@ -228,7 +228,7 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
           protocol: "oidc",
           isActive: true,
           trustIdpMfa: false,
-          enabledForAdmins: true,
+          enabledForOperationalUsers: true,
         }),
       );
     });

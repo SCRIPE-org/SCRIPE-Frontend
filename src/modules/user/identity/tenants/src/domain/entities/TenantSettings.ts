@@ -11,8 +11,8 @@
  * Quota settings - limits for tenant resources
  */
 export interface TenantQuotaSettings {
-  /** Maximum admins allowed (-1 = unlimited) */
-  maxAdmins: number;
+  /** Maximum users allowed (-1 = unlimited) */
+  maxUsers: number;
   /** Maximum roles allowed (-1 = unlimited) */
   maxRoles: number;
   /** Maximum sub-tenants allowed (-1 = unlimited) */
@@ -43,7 +43,7 @@ export interface TenantSecuritySettings {
   loginLockoutThreshold: number;
   /** Lockout duration in minutes */
   loginLockoutMinutes: number;
-  /** Require 2FA for all admins */
+  /** Require 2FA for all users */
   require2FA: boolean;
   /** Identity provider resolution mode for this tenant */
   identityProviderMode: "inherit" | "custom";
@@ -116,9 +116,9 @@ export interface TenantCustomizationSettings {
   /** Legacy dashboard theme JSON blob (read-only fallback) */
   dashboardThemeJson?: string;
   /** Legacy override flag (read-only fallback) */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy path whitelist JSON (read-only fallback) */
-  allowedAdminSettingsJson?: string;
+  allowedUserSettingsJson?: string;
   /** Unpublished draft branding JSON */
   draftBrandingJson?: string;
   /** Login text overrides JSON */
@@ -149,7 +149,7 @@ export interface TenantSettings {
  */
 export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   quotas: {
-    maxAdmins: -1, // unlimited
+    maxUsers: -1, // unlimited
     maxRoles: -1, // unlimited
     maxSubTenants: -1, // unlimited
   },
@@ -190,8 +190,8 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
     allowUserPreferenceOverride: false,
     allowedUserPreferencePathsJson: null,
     dashboardThemeJson: undefined,
-    allowAdminThemeOverride: false,
-    allowedAdminSettingsJson: undefined,
+    allowUserThemeOverride: false,
+    allowedUserSettingsJson: undefined,
     draftBrandingJson: undefined,
     loginTextOverridesJson: undefined,
     termsOfServiceUrl: undefined,

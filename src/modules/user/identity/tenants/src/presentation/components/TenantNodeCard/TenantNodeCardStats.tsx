@@ -26,7 +26,7 @@ export function TenantNodeCardStats({ stats, statsLoading }: TenantNodeCardStats
   const { t } = useI18n();
 
   const statItems = [
-    { key: "admins", label: t("tenant.statsAdmins"), value: stats?.usersCount, icon: Users },
+    { key: "users", label: t("tenant.statsUsers"), value: stats?.usersCount, icon: Users },
     { key: "roles", label: t("tenant.statsRoles"), value: stats?.rolesCount, icon: Shield },
     {
       key: "children",

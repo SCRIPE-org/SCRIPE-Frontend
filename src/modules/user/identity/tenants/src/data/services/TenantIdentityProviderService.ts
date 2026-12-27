@@ -1,7 +1,7 @@
 /**
  * Tenant Identity Provider HTTP Service
  *
- * Calls Platform-Admin tenant-scoped identity provider endpoints:
+ * Calls Platform-User tenant-scoped identity provider endpoints:
  * `/api/v1/tenants/{tenantId}/identity-providers`
  *
  * @module tenants/data
@@ -19,7 +19,7 @@ import type {
 import type { TenantIdentityProviderListParams } from "../../domain/entities/TenantIdentityProvider";
 import { TENANTS_ENDPOINTS } from "./tenants.endpoints";
 
-/** HTTP service calling Platform-Admin tenant-scoped identity provider endpoints via `IApiService`. */
+/** HTTP service calling Platform-User tenant-scoped identity provider endpoints via `IApiService`. */
 export class TenantIdentityProviderService {
   constructor(private readonly api: IApiService) {}
 

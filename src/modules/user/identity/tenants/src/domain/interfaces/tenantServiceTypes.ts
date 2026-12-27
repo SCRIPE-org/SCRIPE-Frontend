@@ -120,14 +120,14 @@ export interface TenantTreeListResult {
 }
 
 /**
- * Raw API DTO shapes for Platform-Admin tenant-scoped identity providers.
+ * Raw API DTO shapes for Platform-User tenant-scoped identity providers.
  */
 export interface TenantIdentityProviderListItemDto {
   id: string;
   name: string;
   slug: string;
   protocol: string;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   isActive: boolean;
   trustIdpMfa?: boolean;
@@ -186,7 +186,7 @@ export interface CreateTenantIdentityProviderDto {
   samlSsoUrl?: string | null;
   samlCertificate?: string | null;
   claimMappingJson?: string | null;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   iconUrl?: string | null;
   buttonColor?: string | null;

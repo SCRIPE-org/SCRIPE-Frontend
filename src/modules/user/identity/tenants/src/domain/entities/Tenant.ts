@@ -30,7 +30,7 @@ export interface TenantProps {
   editionEndDate?: string;
   primaryDomain?: string;
   domainCount?: number;
-  adminEmail?: string;
+  userEmail?: string;
   countryCode?: string;
   timeZone?: string;
   tenantKind?: string;
@@ -135,8 +135,8 @@ export class Tenant {
     return this.props.domainCount ?? 0;
   }
 
-  get adminEmail(): string | undefined {
-    return this.props.adminEmail;
+  get userEmail(): string | undefined {
+    return this.props.userEmail;
   }
 
   get countryCode(): string | undefined {

@@ -66,8 +66,8 @@ export interface ITenantService {
   getChildren(parentId: string): Promise<TenantTreeNodeModel[]>;
   /**
    * Get current user's tenant AND all children tenants
-   * For Admin Transfer dialog - returns own tenant + all descendants
-   * System admins get a "System" pseudo-tenant (null ID)
+   * For User Transfer dialog - returns own tenant + all descendants
+   * System users get a "System" pseudo-tenant (null ID)
    */
   getCurrentTenantHierarchy(search?: string): Promise<TenantTreeNodeModel[]>;
   getById(id: string): Promise<TenantModel>;
@@ -209,7 +209,7 @@ export interface ITenantService {
   /** Convert a trial subscription to a real plan */
   convertTrial(tenantId: string, type: string): Promise<string>;
 
-  /** Suspend a subscription (admin action for rules violation) */
+  /** Suspend a subscription (user action for rules violation) */
   suspendSubscription(
     tenantId: string,
     reason: string,
@@ -280,7 +280,7 @@ export interface ITenantService {
   /** Remove a custom domain */
   removeDomain(tenantId: string, domainId: string): Promise<void>;
 
-  // â”€â”€ Platform-Admin Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
+  // â”€â”€ Platform-User Tenant-Scoped Identity Providers â”€â”€â”€â”€â”€â”€â”€
   getIdentityProviders(
     tenantId: string,
     params?: TenantIdentityProviderListParams,

@@ -63,7 +63,7 @@ vi.mock("@core/ui/select", () => ({
 
 function buildSettings(overrides?: Partial<TenantSettingsModel>): TenantSettingsModel {
   return {
-    maxAdmins: 10,
+    maxUsers: 10,
     maxRoles: 20,
     maxSubTenants: 2,
     passwordMinLength: 10,
@@ -93,8 +93,8 @@ function buildSettings(overrides?: Partial<TenantSettingsModel>): TenantSettings
     allowUserPreferenceOverride: false,
     allowedUserPreferencePathsJson: null,
     dashboardThemeJson: null,
-    allowAdminThemeOverride: false,
-    allowedAdminSettingsJson: null,
+    allowUserThemeOverride: false,
+    allowedUserSettingsJson: null,
     draftBrandingJson: null,
     loginTextOverridesJson: null,
     termsOfServiceUrl: null,
@@ -169,7 +169,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
     expect(lockoutDuration).toHaveAttribute("max", "1440");
   });
 
-  it("SEC-07: disables Audit tab and redirects audit initialSection to security when self-tenant admin edits", () => {
+  it("SEC-07: disables Audit tab and redirects audit initialSection to security when self-tenant user edits", () => {
     const onSave = vi.fn();
     render(
       <TenantSettingsEditDialog

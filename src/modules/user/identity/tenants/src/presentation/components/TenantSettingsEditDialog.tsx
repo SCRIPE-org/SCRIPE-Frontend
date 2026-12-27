@@ -33,7 +33,7 @@ interface TenantSettingsEditDialogProps {
   settings: TenantSettingsModel;
   onSave: (data: UpdateTenantSettingsRequest) => void;
   isSaving: boolean;
-  /** SEC-07: Platform / ancestor admins can edit audit/quota controls; self-tenant admins cannot. */
+  /** SEC-07: Platform / ancestor users can edit audit/quota controls; self-tenant users cannot. */
   canEditPlatformManagedFields?: boolean;
 }
 

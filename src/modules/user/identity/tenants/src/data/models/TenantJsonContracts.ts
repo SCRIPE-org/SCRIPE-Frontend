@@ -31,7 +31,7 @@ export interface TenantJson {
   editionEndDate?: string;
   primaryDomain?: string;
   domainCount?: number;
-  adminEmail?: string;
+  userEmail?: string;
   countryCode?: string;
   timeZone?: string;
   tenantKind?: string;
@@ -94,13 +94,13 @@ export interface CreateTenantJson {
   parentTenantId?: string;
   description?: string;
   address?: string;
-  adminEmail: string;
-  adminUsername?: string;
-  adminFirstName?: string;
-  adminLastName?: string;
-  adminPhoneNumber?: string;
-  adminPhone?: string;
-  adminCustomFieldValues?: Record<string, unknown>;
+  userEmail: string;
+  operationalUsername?: string;
+  userFirstName?: string;
+  userLastName?: string;
+  userPhoneNumber?: string;
+  userPhone?: string;
+  userCustomFieldValues?: Record<string, unknown>;
   editionId?: string;
   subscriptionType?: string;
   currency?: string;
@@ -118,8 +118,8 @@ export interface CreateTenantJson {
 export interface CreateTenantResultJson {
   tenantId: string;
   userId: string;
-  adminUsername: string;
-  adminEmail: string;
+  operationalUsername: string;
+  userEmail: string;
   accountSetupUrl: string;
   subscriptionId?: string;
 }
