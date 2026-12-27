@@ -7,8 +7,8 @@ import type {
   DashboardSummary,
   RecentChange,
 } from "@modules/monitoring/dashboard/src/domain/entities/DashboardEntities";
-import type { TenantStats } from "@modules/admin/identity/tenants/src/domain/interfaces/ITenantRepository";
-import type { Tenant } from "@modules/admin/identity/tenants/src/domain/entities/Tenant";
+import type { TenantStats } from "@modules/identity/tenants/src/domain/interfaces/ITenantRepository";
+import type { Tenant } from "@modules/identity/tenants/src/domain/entities/Tenant";
 import type {
   TenantOverviewData,
   TenantActivityItem,

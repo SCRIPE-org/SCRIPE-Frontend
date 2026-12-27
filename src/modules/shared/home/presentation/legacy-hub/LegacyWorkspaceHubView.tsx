@@ -6,7 +6,7 @@ import { useRouter } from "@core/routing/navigation";
 import { LayoutGrid, SearchX, ShieldAlert } from "lucide-react";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import {
   buildSearchIndex,
@@ -82,7 +82,7 @@ function orderUnlockedWorkspaces(workspaces: WorkspaceGroup[]): WorkspaceGroup[]
  */
 export function LegacyWorkspaceHubView() {
   const router = useRouter();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const hasTenantContext = Boolean(activeTenantId);
   const { workspaceGroups, isLoading, togglePin, setActiveWorkspace, setActiveRootItemId } =
     useWorkspace();

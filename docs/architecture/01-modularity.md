@@ -76,7 +76,7 @@ Contains things that **never change** when business rules change:
 Each module is a self-contained clean architecture unit:
 
 ```
-modules/admin/
+modules/user/
 ├── di.ts                          # Dependency injection container
 ├── index.ts                       # Public API (barrel exports)
 └── src/

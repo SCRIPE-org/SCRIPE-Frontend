@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { BRANDING_ENDPOINTS } from "@/modules/admin/customization/tenant-settings/src/data/services/branding.endpoints";
-import { TENANTS_ENDPOINTS as IDENTITY_TENANTS_ENDPOINTS } from "@/modules/admin/identity/tenants/src/data/services/tenants.endpoints";
+import { BRANDING_ENDPOINTS } from "@/modules/user/customization/tenant-settings/src/data/services/branding.endpoints";
+import { TENANTS_ENDPOINTS as IDENTITY_TENANTS_ENDPOINTS } from "@/modules/user/identity/tenants/src/data/services/tenants.endpoints";
 
 import { IDENTITY_ENDPOINTS } from "../identity.endpoints";
 import { TENANTS_ENDPOINTS } from "../tenants.endpoints";

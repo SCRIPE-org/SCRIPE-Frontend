@@ -82,8 +82,8 @@ vi.mock("@core/store/useAppStore", () => ({
     }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: mockActiveTenantId,
     activeTenantName: mockActiveTenantName,
     isPlatform: mockActiveTenantId === null,

@@ -40,8 +40,8 @@ vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: { onImpersonation: () => () => {} },
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: navTestState.tenantId,
     isPlatform: navTestState.tenantId === null,
   }),

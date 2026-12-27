@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { Card } from "@core/ui/card";
@@ -67,7 +67,7 @@ export function ProfileTelemetryHud({
   const router = useRouter();
   const [checklistOpen, setChecklistOpen] = useState(false);
   const authUser = useAppStore((s) => s.user);
-  const { isPlatform, isTenant, activeTenantName } = useAdminContext();
+  const { isPlatform, isTenant, activeTenantName } = useUserContext();
 
   const storeSudoActive = useSudoStore((s) => s.isActive);
   const sudoExpiresAtUtc = useSudoStore((s) => s.expiresAtUtc);

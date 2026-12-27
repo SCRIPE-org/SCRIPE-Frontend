@@ -14,7 +14,7 @@ import { useAuditViewModel } from "../viewmodels/useAuditViewModel";
 import { useAuditRealtime } from "../viewmodels/useAuditRealtime";
 import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { MONITORING_PERMISSIONS } from "../../../../permission-constants";
@@ -40,7 +40,7 @@ export function AuditView() {
   const realtime = useAuditRealtime();
   const { t, language } = useI18n();
   const intlLocale = resolveIntlLocale(language);
-  const { isPlatform, activeTenantName } = useAdminContext();
+  const { isPlatform, activeTenantName } = useUserContext();
   const canExportAudit = usePermission(
     `${MONITORING_PERMISSIONS.AUDIT_EXPORT}|${MONITORING_PERMISSIONS.AUDIT_EXPORT_PDF}`,
   );

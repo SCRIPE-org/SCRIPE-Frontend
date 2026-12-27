@@ -8,7 +8,7 @@
  *    logo + wordmark + searchable workspace switcher (`AdaptiveWorkspaceSwitcher`).
  *  - End controls zone (`bg-nx-surface`, `border-end-start-radius: 14px`):
  *      - Exit Focus Mode button (`Show sidebar`) when Focus Mode is active.
- *      - Explicit Organization/Tenant context pill bound live to `useAdminContext()` +
+ *      - Explicit Organization/Tenant context pill bound live to `useUserContext()` +
  *        `TenantContextSwitcherDialog` (retains truncated tenant label on tablet per `UX-GAP-06`).
  *      - Global Search trigger (`<bdi dir="ltr">Ctrl K</bdi>`).
  *      - Notifications bell (when `QueryClientProvider` is active), Language EN/AR switcher,
@@ -24,7 +24,7 @@ import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 import { NxThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { BRAND } from "@core/config/branding";
 import type { WorkspaceGroup } from "@core/navigation";
@@ -104,7 +104,7 @@ export function AdaptiveTopbar({
 }: AdaptiveTopbarProps) {
   const { direction, t } = useI18n();
   const { showNotifications = true } = useSettings();
-  const { activeTenantName, isPlatform, isHydrated = true } = useAdminContext();
+  const { activeTenantName, isPlatform, isHydrated = true } = useUserContext();
   const [internalSwitcherOpen, setInternalSwitcherOpen] = useState(false);
   const [mobileUtilitiesOpen, setMobileUtilitiesOpen] = useState(false);
   const isContextLoading = isLoading || !isHydrated;

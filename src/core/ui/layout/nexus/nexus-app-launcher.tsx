@@ -41,7 +41,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useWorkspace } from "@core/providers/workspace-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -137,7 +137,7 @@ const CARD_GRID = "grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(120px,1fr))]"
 // ── Main Component ───────────────────────────────────────────────────────────
 export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) {
   const { workspaceGroups, activeWorkspace, togglePin } = useWorkspace();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const hasTenantContext = Boolean(activeTenantId);
   const { language, direction, t } = useI18n();
   const { switchWorkspace } = useWorkspaceTransitionContext();

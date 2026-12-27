@@ -17,7 +17,7 @@ const {
   mockRefreshToken,
   mockRefreshNavigation,
   mockQueryClear,
-  mockAdminContext,
+  mockUserContext,
   mockRouteDescriptors,
 } = vi.hoisted(() => {
   const mockRouterReplace = vi.fn();
@@ -29,7 +29,7 @@ const {
   const mockClearTokens = vi.fn();
   const mockHasToken = vi.fn(() => true);
 
-  const mockAdminContext = {
+  const mockUserContext = {
     activeTenantId: "tenant-1" as string | null,
     contextType: "tenant" as "platform" | "tenant",
     isPlatform: false,
@@ -109,7 +109,7 @@ const {
     mockRefreshToken,
     mockRefreshNavigation,
     mockQueryClear,
-    mockAdminContext,
+    mockUserContext,
     mockRouteDescriptors,
   };
 });
@@ -133,8 +133,8 @@ vi.mock("@core/navigation/store/useNavigationStore", () => ({
   useNavigationStore: mockUseNavigationStore,
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => mockAdminContext,
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => mockUserContext,
 }));
 
 vi.mock("@core/providers/navigation-provider", () => ({
@@ -249,10 +249,10 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     mockCanAccessPage.mockReset();
     mockCanAccessPage.mockReturnValue(true);
 
-    mockAdminContext.activeTenantId = "tenant-1";
-    mockAdminContext.contextType = "tenant";
-    mockAdminContext.isPlatform = false;
-    mockAdminContext.isTenant = true;
+    mockUserContext.activeTenantId = "tenant-1";
+    mockUserContext.contextType = "tenant";
+    mockUserContext.isPlatform = false;
+    mockUserContext.isTenant = true;
 
     const appState = mockUseAppStore.getState();
     appState.isAuthenticated = true;
@@ -509,9 +509,9 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
   });
 
   it("enforces requiresTenantContext on shell_authenticated routes /my-plan and /my-subscription", async () => {
-    mockAdminContext.activeTenantId = null;
-    mockAdminContext.isPlatform = true;
-    mockAdminContext.isTenant = false;
+    mockUserContext.activeTenantId = null;
+    mockUserContext.isPlatform = true;
+    mockUserContext.isTenant = false;
     mockUseNavigationStore.getState().routesContextKey = "platform:admin";
 
     for (const tenantShellRoute of ["/my-plan", "/my-subscription"]) {
@@ -531,9 +531,9 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
   });
 
   it("renders TenantContextRequiredGate for /work-items when in Platform context (832-NEG-05)", async () => {
-    mockAdminContext.activeTenantId = null;
-    mockAdminContext.isPlatform = true;
-    mockAdminContext.isTenant = false;
+    mockUserContext.activeTenantId = null;
+    mockUserContext.isPlatform = true;
+    mockUserContext.isTenant = false;
     mockUseNavigationStore.getState().routesContextKey = "platform:admin";
     mockRouteDescriptors.clear();
     currentPathname = "/work-items";

@@ -4,7 +4,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { useTenantOverviewViewModel } from "./useTenantOverviewViewModel";
 import { useOverviewViewModel } from "./useOverviewViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
@@ -34,8 +34,8 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: vi.fn(),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: vi.fn(),
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: vi.fn(),
 }));
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -118,7 +118,7 @@ describe("useTenantOverviewViewModel Customization", () => {
       setLanguage: vi.fn(),
     } as any);
 
-    vi.mocked(useAdminContext).mockReturnValue({
+    vi.mocked(useUserContext).mockReturnValue({
       activeTenantId: "tenant-123",
       activeTenantName: "Acme Sports",
       isImpersonating: false,
@@ -517,7 +517,7 @@ describe("useTenantOverviewViewModel Customization", () => {
   });
 
   it("blocks saveLayout and restoreDefaultLayout when isImpersonating is true", async () => {
-    vi.mocked(useAdminContext).mockReturnValue({
+    vi.mocked(useUserContext).mockReturnValue({
       activeTenantId: "tenant-123",
       activeTenantName: "Acme Sports",
       isImpersonating: true,
@@ -707,7 +707,7 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.hasUnsavedChanges).toBe(true);
 
     // Simulate live impersonation start or SignalR role downgrade
-    vi.mocked(useAdminContext).mockReturnValue({
+    vi.mocked(useUserContext).mockReturnValue({
       activeTenantId: "tenant-123",
       activeTenantName: "Acme Sports",
       isImpersonating: true,
@@ -852,7 +852,7 @@ describe("useTenantOverviewViewModel Customization", () => {
 
     // Switch tenant while prior query payload is still in transit (placeholder/stale)
     vi.mocked(useCurrentTenantId).mockReturnValue("tenant-999");
-    vi.mocked(useAdminContext).mockReturnValue({
+    vi.mocked(useUserContext).mockReturnValue({
       activeTenantId: "tenant-999",
       activeTenantName: "Tenant 999",
       isImpersonating: false,

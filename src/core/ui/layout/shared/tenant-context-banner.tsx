@@ -3,7 +3,7 @@
 import { useRef, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTenantContext } from "@core/providers/tenant-context-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useCoreImpersonation } from "@core/hooks/use-auth-bridge";
 import { UserCheck, Building2, X } from "lucide-react";
 import { Button } from "@core/ui/button";
@@ -49,7 +49,7 @@ export interface TenantContextBannerProps {
 export function TenantContextBanner({ impersonation }: TenantContextBannerProps = {}) {
   const { t } = useI18n();
   const { currentTenant, exitTenantWorld } = useTenantContext();
-  const { activeTenantId, activeTenantName, isImpersonating: isTenantOverride } = useAdminContext();
+  const { activeTenantId, activeTenantName, isImpersonating: isTenantOverride } = useUserContext();
   const bridgeImpersonation = useCoreImpersonation();
   const { isImpersonating, stopImpersonation } = impersonation ?? bridgeImpersonation;
   const bannerRef = useRef<HTMLDivElement>(null);

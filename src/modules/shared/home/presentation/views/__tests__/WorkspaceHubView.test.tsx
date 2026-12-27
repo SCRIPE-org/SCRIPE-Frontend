@@ -94,8 +94,8 @@ vi.mock("@core/store/useAppStore", () => ({
     selector({ user: { firstName: "Seif", username: "seif" } }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: mockActiveTenantId,
     activeTenantName: mockActiveTenantId ? "Al Ahly SC" : null,
     isPlatform: mockActiveTenantId === null,

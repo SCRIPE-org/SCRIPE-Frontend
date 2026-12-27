@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { monitoringContainer } from "../../../../di";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { usePermission } from "@core/hooks/use-permission";
 import { usePermissions } from "@core/providers/permission-provider";
 import { MONITORING_PERMISSIONS } from "../../../../permission-constants";
@@ -12,7 +12,7 @@ import { MONITORING_PERMISSIONS } from "../../../../permission-constants";
  * usePlatformHealthViewModel
  */
 export function usePlatformHealthViewModel() {
-  const { isPlatform } = useAdminContext();
+  const { isPlatform } = useUserContext();
   const { isSuperAdmin, isPlatformSuperAdmin } = usePermissions();
   const hasPerm = usePermission(MONITORING_PERMISSIONS.OBSERVABILITY_VIEW);
   const canViewObservability = hasPerm || isSuperAdmin || isPlatformSuperAdmin;

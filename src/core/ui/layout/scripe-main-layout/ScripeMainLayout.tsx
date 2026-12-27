@@ -31,7 +31,7 @@ import { WorkspaceTransitionContext } from "@core/ui/layout/shared/workspace-tra
 import { formatBreadcrumbEntityDetailsLabel } from "@core/ui/layout/shared/breadcrumb-entity-label";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import {
@@ -184,7 +184,7 @@ function useAdaptiveShellController({
 }) {
   const { direction, language, t } = useI18n();
   const { showBreadcrumbs = true, showFooter = true, collapsibleSidebar = true } = useSettings();
-  const { activeTenantId, isPlatform } = useAdminContext();
+  const { activeTenantId, isPlatform } = useUserContext();
   const userScope = useAppStore((s) => s.user?.id ?? s.user?.username ?? null);
   const pathname = usePathname() ?? "/";
   const router = useRouter();

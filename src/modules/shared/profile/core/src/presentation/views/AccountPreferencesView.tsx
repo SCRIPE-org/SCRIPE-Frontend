@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useCoreImpersonation } from "@core/hooks/use-auth-bridge";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
@@ -45,7 +45,7 @@ const useSafeOptionalTenantContext = resolveOptionalTenantContextHook();
 export function AccountPreferencesView() {
   const { t, language } = useI18n();
   const { isImpersonating } = useCoreImpersonation();
-  const { isPlatform, activeTenantName } = useAdminContext();
+  const { isPlatform, activeTenantName } = useUserContext();
   const tenantContext = useSafeOptionalTenantContext();
   const { accountContext } = useAccountContextSliceViewModel();
   const { workspaceGroups } = useWorkspace();

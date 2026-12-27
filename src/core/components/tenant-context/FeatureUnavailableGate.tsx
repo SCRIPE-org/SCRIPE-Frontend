@@ -14,7 +14,7 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useGateActions } from "./useGateActions";
 
@@ -32,7 +32,7 @@ export function FeatureUnavailableGate({
 }: FeatureUnavailableGateProps): React.ReactElement {
   const { t, direction } = useI18n();
   const { hasPermission, hasAnyPermission } = usePermissions();
-  const { isTenant } = useAdminContext();
+  const { isTenant } = useUserContext();
   const { goToHub, goBack, navigateTo } = useGateActions();
 
   const canCompareEditions = hasPermission(SYSTEM_PERMISSIONS.EDITIONS_VIEW);

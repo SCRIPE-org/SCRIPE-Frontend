@@ -3,7 +3,7 @@
 import { useMemo, useCallback, useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission, usePermissions } from "@core/hooks/use-permission";
@@ -174,7 +174,7 @@ export function useTenantOverviewViewModel() {
   const queryClient = useQueryClient();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const contextTenantId = useCurrentTenantId();
-  const { activeTenantId: adminTenantId, activeTenantName, isImpersonating } = useAdminContext();
+  const { activeTenantId: adminTenantId, activeTenantName, isImpersonating } = useUserContext();
   const tenantId = contextTenantId || adminTenantId;
   const { isPresentationMode, togglePresentationMode } = usePresentationMode();
 

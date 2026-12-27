@@ -12,7 +12,7 @@ const {
   mockUseAppStore,
   mockUseNavigationStore,
   mockHasToken,
-  mockAdminContext,
+  mockUserContext,
   mockCanAccessPage,
 } = vi.hoisted(() => {
   const mockRouterReplace = vi.fn();
@@ -64,7 +64,7 @@ const {
     { getState: () => navState },
   );
 
-  const mockAdminContext = {
+  const mockUserContext = {
     activeTenantId: "tenant-1" as string | null,
     isPlatform: false,
     isTenant: true,
@@ -76,7 +76,7 @@ const {
     mockUseAppStore,
     mockUseNavigationStore,
     mockHasToken,
-    mockAdminContext,
+    mockUserContext,
     mockCanAccessPage,
   };
 });
@@ -122,8 +122,8 @@ vi.mock("@core/hooks/use-permissions", () => ({
 vi.mock("@core/providers/navigation-provider", () => ({
   useNavigation: () => ({ refreshNavigation: vi.fn() }),
 }));
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => mockAdminContext,
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => mockUserContext,
 }));
 vi.mock("@core/common/secure-token-service", () => ({
   secureTokenService: {
@@ -166,9 +166,9 @@ describe("Capability Availability Lifecycle & Direct-URL Recovery (SCRIPE-832)",
     mockHasToken.mockReturnValue(true);
     mockUseAppStore.getState().isAuthenticated = true;
     mockUseAppStore.getState().user = { username: "admin@scripe-dev.local" };
-    mockAdminContext.activeTenantId = "tenant-1";
-    mockAdminContext.isPlatform = false;
-    mockAdminContext.isTenant = true;
+    mockUserContext.activeTenantId = "tenant-1";
+    mockUserContext.isPlatform = false;
+    mockUserContext.isTenant = true;
     mockCanAccessPage.mockReturnValue(true);
     const nav = mockUseNavigationStore.getState();
     nav.routesLoaded = true;

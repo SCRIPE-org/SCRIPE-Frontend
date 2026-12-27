@@ -9,7 +9,7 @@ import {
   TenantContextRequiredGate,
 } from "../index";
 import { DataExchangeTenantRequiredCard } from "@core/data-exchange/presentation/components/DataExchangeTenantRequiredCard";
-import { useJobsEntityCatalog } from "@modules/admin/data-transfer/jobs/src/presentation/hooks/useJobsEntityCatalog";
+import { useJobsEntityCatalog } from "@modules/user/data-transfer/jobs/src/presentation/hooks/useJobsEntityCatalog";
 import { I18nProvider } from "@core/providers/i18n-provider";
 import { PermissionProvider } from "@core/providers/permission-provider";
 import { TenantContextProvider } from "@core/providers/tenant-context-provider";
@@ -68,7 +68,7 @@ vi.mock("@core/navigation", async (importOriginal) => {
   };
 });
 
-vi.mock("@modules/admin/data-transfer/di", () => ({
+vi.mock("@modules/user/data-transfer/di", () => ({
   getDataTransferContainer: () => ({
     dataExchangeRepository: {
       listEntities: (...args: unknown[]) => mockListEntities(...args),

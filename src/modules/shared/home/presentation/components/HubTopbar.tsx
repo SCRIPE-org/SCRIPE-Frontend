@@ -6,7 +6,7 @@ import { ArrowLeft, MoreHorizontal, Search } from "lucide-react";
 import { BRAND } from "@core/config/branding";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { cn } from "@core/common/utils";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useSettings } from "@core/providers/settings-provider";
@@ -99,7 +99,7 @@ export function HubTopbar({
   const { t, direction } = useI18n();
   const { cardStyle } = useSettings();
   const { logoUrl, vectorLogoUrl, hasCustomLogo, appName, isTenantContext } = useTenantBranding();
-  const { activeTenantName, isPlatform } = useAdminContext();
+  const { activeTenantName, isPlatform } = useUserContext();
   const { hasPermission } = usePermissions();
   const user = useAppStore((s) => s.user);
 

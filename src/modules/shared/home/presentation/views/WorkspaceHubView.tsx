@@ -16,7 +16,7 @@ import {
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import {
   buildSearchIndex,
@@ -145,7 +145,7 @@ function isAccessDeniedError(error: string | null | undefined): boolean {
 export function WorkspaceHubView() {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const hasTenantContext = Boolean(activeTenantId);
   const { workspaceGroups, isLoading, togglePin, setActiveWorkspace, setActiveRootItemId } =
     useWorkspace();

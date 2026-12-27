@@ -109,8 +109,8 @@ vi.mock("@core/hooks/use-auth-bridge", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     contextType: "tenant",
     isPlatform: false,
     isTenant: true,

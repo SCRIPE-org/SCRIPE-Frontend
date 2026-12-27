@@ -6,7 +6,7 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import type { NavigationStoreState } from "@core/navigation/store/types";
 import type { MenuItem } from "@core/navigation/domain/entities/MenuItem";
 import { normalizeRoutePath } from "@core/config/app-route-manifest";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { appLogger } from "@core/common/logger";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useAppStore } from "@core/store/useAppStore";
@@ -103,7 +103,7 @@ export function useWorkspaceActions() {
   const router = useRouter();
   const { fetchWorkspaceMenu } = useNavigation();
   const { canAccessPage } = usePermissions();
-  const { isPlatform: isPlatformContext, activeTenantId } = useAdminContext();
+  const { isPlatform: isPlatformContext, activeTenantId } = useUserContext();
 
   const setActiveWorkspace = useCallback(
     async (workspaceKey: string, navigateTo = false, options?: SetActiveWorkspaceOptions) => {

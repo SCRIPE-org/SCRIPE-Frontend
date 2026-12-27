@@ -73,8 +73,8 @@ vi.mock("@core/providers/permission-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantName: "Al-Ahly Sporting Club",
     isPlatform: false,
   }),

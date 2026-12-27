@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { clampColumnWidth } from "./dataGridUtils";
 import type {
@@ -298,7 +298,7 @@ export function useDataGridPreferences<TItem = unknown>({
   defaultViewMode,
   defaultSummaryExpanded,
 }: UseDataGridPreferencesOptions<TItem>): UseDataGridPreferencesResult {
-  const adminContext = useAdminContext();
+  const adminContext = useUserContext();
   const storeUser = useAppStore((s) => s.user);
 
   const resolvedTenantId = tenantId ?? adminContext?.activeTenantId ?? storeUser?.tenantId ?? null;

@@ -52,8 +52,8 @@ vi.mock("@core/common/broadcast-auth", () => ({
   },
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: mockActiveTenantId,
     isPlatform: mockActiveTenantId === null,
   }),

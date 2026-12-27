@@ -98,8 +98,8 @@ vi.mock("@core/providers/permission-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     contextType: mockIsPlatform ? "platform" : "tenant",
     isPlatform: mockIsPlatform,
     isTenant: !mockIsPlatform,

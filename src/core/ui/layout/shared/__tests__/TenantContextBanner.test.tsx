@@ -24,8 +24,8 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: mockAdminIsTenantOverride ? "tenant-1" : null,
     activeTenantName: mockActiveTenantName,
     isImpersonating: mockAdminIsTenantOverride,

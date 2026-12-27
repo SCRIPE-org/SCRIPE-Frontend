@@ -82,7 +82,7 @@ const {
 });
 
 let mockPathname = "/crm/leads";
-let mockAdminContextTenantOverride: string | null | undefined = "tenant-1";
+let mockUserContextTenantOverride: string | null | undefined = "tenant-1";
 
 vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace, prefetch: vi.fn(), back: vi.fn() }),
@@ -169,11 +169,11 @@ vi.mock("@core/store/useAppStore", () => ({
 vi.mock("@core/providers/navigation-provider", () => ({
   useNavigation: () => ({ refreshNavigation: () => {}, switchWorkspace: () => {} }),
 }));
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => {
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => {
     const resolvedTenant =
-      mockAdminContextTenantOverride !== undefined
-        ? mockAdminContextTenantOverride
+      mockUserContextTenantOverride !== undefined
+        ? mockUserContextTenantOverride
         : (mockAppState.user?.tenantId ?? null);
     return {
       activeTenantId: resolvedTenant,
@@ -228,7 +228,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockPathname = "/crm/leads";
     // The mocked router does not emit the committed navigation between test cases.
     loginVisit.resolved(mockPathname);
-    mockAdminContextTenantOverride = "tenant-1";
+    mockUserContextTenantOverride = "tenant-1";
     mockHasToken.mockReturnValue(false);
     mockAccessToken.mockReturnValue("mock-jwt-token");
     mockReadOriginInstance.mockReturnValue(null);
@@ -1504,7 +1504,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     //    when policy commit aborts BEFORE mutating memory keeps SessionRecoveryView visible (no scope drift).
     vi.clearAllMocks();
     coord.resetSessionRefreshCoordinator();
-    mockAdminContextTenantOverride = undefined;
+    mockUserContextTenantOverride = undefined;
     mockPathname = "/crm/leads";
     mockAppState.isAuthenticated = false;
     mockAppState.user = null;

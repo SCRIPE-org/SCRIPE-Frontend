@@ -49,7 +49,7 @@ import { computePermissionFingerprint } from "@core/cache/effective-query-scope"
 import { unwrapStoreSelectorBool } from "@core/cache/effective-scope-math";
 import { useAppStore } from "@core/store/useAppStore";
 import { useServices } from "@core/providers/service-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { extractEligibleDeepLink } from "@core/common/redirect-safety";
@@ -165,7 +165,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     useAppStore((s) => s._hasHydrated),
     "_hasHydrated",
   );
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const tenantId = activeTenantId;
   const queryClient = useQueryClient();
 

@@ -13,7 +13,7 @@
  */
 
 import { entryRoutes } from "./route-manifest/entry.ts";
-import { administrationRoutes } from "./route-manifest/administration.ts";
+import { operationsRoutes } from "./route-manifest/operations.ts";
 import { commercialRoutes } from "./route-manifest/commercial.ts";
 import { crmRoutes } from "./route-manifest/crm.ts";
 import { customizationRoutes } from "./route-manifest/customization.ts";
@@ -100,7 +100,7 @@ export function matchesManifestPattern(pathname: string, pattern: string): boole
  */
 export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   ...entryRoutes,
-  ...administrationRoutes,
+  ...operationsRoutes,
   ...commercialRoutes,
   ...crmRoutes,
   ...customizationRoutes,
