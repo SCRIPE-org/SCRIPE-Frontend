@@ -1,6 +1,6 @@
 /**
  * @file useUsersViewModel.ts
- * @description State management and CRUD orchestration for the Administrator view.
+ * @description State management and CRUD orchestration for the Operator view.
  * Utilizes useCrudViewModel for standard operations, and delegates forms and mutations
  * to useUserFieldsConfig and useUserOperations respectively to keep code clean and modular.
  */
@@ -26,7 +26,7 @@ import { useUserOperations } from "./useUserOperations";
  * Hook options for the Users ViewModel.
  */
 interface UsersViewModelOptions {
-  /** Optional tenant ID to filter admins for a specific tenant */
+  /** Optional tenant ID to filter users for a specific tenant */
   tenantId?: string;
   /** If true, uses /users/current-tenant endpoint */
   useMyTenant?: boolean;
@@ -35,7 +35,7 @@ interface UsersViewModelOptions {
 /**
  * Custom React hook for the Users ViewModel.
  * Orchestrates querying, creation, updating, deletion, impersonation,
- * and permission assignment for administrators in system and tenant-scoped contexts.
+ * and permission assignment for operators in system and tenant-scoped contexts.
  *
  * @param options Configuration options specifying tenant filters or scope.
  * @returns State properties, mutation handles, and dialog configurations.
@@ -146,10 +146,10 @@ export function useUsersViewModel(options: UsersViewModelOptions = {}) {
     const feedback = lastCreatedFeedbackRef.current;
     lastCreatedFeedbackRef.current = null;
     toastSuccess({
-      title: t("admin.created"),
+      title: t("user.created"),
       description: feedback?.email
-        ? t("admin.createdSetupEmailSentDesc", { email: feedback.email })
-        : t("admin.createdDesc"),
+        ? t("user.createdSetupEmailSentDesc", { email: feedback.email })
+        : t("user.createdDesc"),
     });
   }, [baseVm, toastSuccess, t]);
 
@@ -184,7 +184,7 @@ export function useUsersViewModel(options: UsersViewModelOptions = {}) {
       editFields: fieldsConfig.editFields,
       createInitialValues: fieldsConfig.createInitialValues,
       editInitialValues: fieldsConfig.editInitialValues,
-      getItemDisplayName: (admin: User) => admin.displayName || admin.username || admin.email || "",
+      getItemDisplayName: (user: User) => user.displayName || user.username || user.email || "",
       enableBulkActions: false,
       deleteService: async (id: string) => {
         await userRepository.delete(id);

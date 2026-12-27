@@ -93,7 +93,7 @@ function makeRole(id: string, nameEn: string, priority: number, code = nameEn.to
     nameAr: nameEn,
     code,
     isSystem: priority === 0,
-    isTenantSuperAdmin: priority === 0,
+    isTenantSuperUser: priority === 0,
     isPermissionLocked: priority === 0,
     priority,
     isActive: true,
@@ -127,7 +127,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
 
     const unorderedRoles = [
       makeRole("r-rep", "Sales Rep", 300, "T_SCRIPE_REP"),
-      makeRole("r-sa", "Tenant Super Admin", 0, "T_SCRIPE_SA"),
+      makeRole("r-sa", "Tenant Super User", 0, "T_SCRIPE_SA"),
       makeRole("r-mgr", "Sales Manager", 20, "T_SCRIPE_MGR"),
     ];
 
@@ -138,7 +138,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
     ]);
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "u1",
-      username: "tenant.admin",
+      username: "tenant.user",
       tenantId: "tenant-1",
       roles: [],
       permissions: [],
@@ -147,7 +147,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
 
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u1", username: "tenant.admin", tenantId: "tenant-1" } as never,
+      user: { id: "u1", username: "tenant.user", tenantId: "tenant-1" } as never,
       permissions: [SYSTEM_PERMISSIONS.USERS_ASSIGN_ROLES] as never,
       roles: [],
     });
@@ -162,14 +162,14 @@ describe("Role picker priority sorting and tenant scoping", () => {
     });
   });
 
-  it("uses current-tenant roles endpoint for own-tenant admins, keeps resolvedExtraRoles stable, and orders role options ascending by priority", async () => {
+  it("uses current-tenant roles endpoint for own-tenant users, keeps resolvedExtraRoles stable, and orders role options ascending by priority", async () => {
     const wrapper = createWrapper(queryClient);
 
     render(
       <ManageRolesDialog
         open={true}
         onOpenChange={vi.fn()}
-        admin={{ id: "adm-1", displayName: "John", tenantId: "tenant-1" } as never}
+        user={{ id: "adm-1", displayName: "John", tenantId: "tenant-1" } as never}
         tenantId="tenant-1"
       />,
       { wrapper },
@@ -177,22 +177,22 @@ describe("Role picker priority sorting and tenant scoping", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("combobox", { name: /admin\.role\.selectRoles/i }),
+        screen.getByRole("combobox", { name: /user\.role\.selectRoles/i }),
       ).toBeInTheDocument();
     });
 
     expect(mockRoleRepository.getCurrentTenantRoles).toHaveBeenCalled();
     expect(mockRoleRepository.getAll).not.toHaveBeenCalled();
 
-    const combobox = screen.getByRole("combobox", { name: /admin\.role\.selectRoles/i });
+    const combobox = screen.getByRole("combobox", { name: /user\.role\.selectRoles/i });
     fireEvent.click(combobox);
 
     await waitFor(() => {
-      expect(screen.getByText("Tenant Super Admin")).toBeInTheDocument();
+      expect(screen.getByText("Tenant Super User")).toBeInTheDocument();
     });
 
     const optionTexts = screen.getAllByRole("option").map((el) => el.textContent?.trim() ?? "");
-    const saIndex = optionTexts.findIndex((t) => t.includes("Tenant Super Admin"));
+    const saIndex = optionTexts.findIndex((t) => t.includes("Tenant Super User"));
     const mgrIndex = optionTexts.findIndex((t) => t.includes("Sales Manager"));
     const repIndex = optionTexts.findIndex((t) => t.includes("Sales Rep"));
 
@@ -215,7 +215,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
 
     const searched = await manageVm.current.searchRoles("Sales");
     expect(searched.map((o) => o.label)).toEqual([
-      "Tenant Super Admin",
+      "Tenant Super User",
       "Sales Manager",
       "Sales Rep",
     ]);
@@ -232,7 +232,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
 
     const opsRoles = await opsVm.current.handleRoleSearch("Sales");
     expect(opsRoles.map((o) => o.label)).toEqual([
-      "Tenant Super Admin",
+      "Tenant Super User",
       "Sales Manager",
       "Sales Rep",
     ]);

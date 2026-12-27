@@ -1,12 +1,12 @@
 /**
  * User Requests
  *
- * DTOs for admin API operations.
+ * DTOs for user API operations.
  */
 
 /**
- * Create admin request (strictly email-invitation-only).
- * Creators never choose, see, or assign another administrator's password;
+ * Create user request (strictly email-invitation-only).
+ * Creators never choose, see, or assign another operator's password;
  * the invitee establishes their own credentials via the single-use setup link.
  */
 export interface CreateUserRequest {
@@ -22,7 +22,7 @@ export interface CreateUserRequest {
 }
 
 /**
- * Update admin request
+ * Update user request
  */
 export interface UpdateUserRequest {
   firstName?: string;
@@ -34,7 +34,7 @@ export interface UpdateUserRequest {
 }
 
 /**
- * Assign role to admin request
+ * Assign role to user request
  */
 export interface AssignRoleRequest {
   roleId: string;
@@ -67,7 +67,7 @@ export interface ChangePasswordRequest {
 }
 
 /**
- * Bulk admins filter request
+ * Bulk users filter request
  */
 export interface BulkUsersFilterRequest {
   search?: string;
@@ -75,10 +75,10 @@ export interface BulkUsersFilterRequest {
 }
 
 /**
- * Transfer admin request
+ * Transfer user request
  */
 export interface TransferUserRequest {
-  targetTenantId: string | null; // Null for System (Super Admin)
+  targetTenantId: string | null; // Null for System (Super User)
   targetRoleId: string;
 }
 

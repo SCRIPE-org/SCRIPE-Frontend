@@ -1,5 +1,5 @@
 /**
- * ResetUserMfaDialog — Formal Administrator MFA Reset Recovery Dialog
+ * ResetUserMfaDialog — Formal Operator MFA Reset Recovery Dialog
  *
  * Disables TOTP and backup codes, revokes all active sessions, forces MFA
  * re-enrollment upon next login, and optionally revokes registered passkeys.
@@ -24,19 +24,19 @@ import type { ResetUserMfaRequest } from "../../domain/entities/UserRequests";
 export interface ResetUserMfaDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  admin: User | null;
+  user: User | null;
   onResetMfa: (request: ResetUserMfaRequest) => Promise<void>;
   isLoading: boolean;
 }
 
 /**
- * Confirmation modal for resetting an administrator's MFA factors (`POST /api/v1/users/{id}/reset-mfa`).
+ * Confirmation modal for resetting an operator's MFA factors (`POST /api/v1/users/{id}/reset-mfa`).
  * Uses `@core/ui/*` primitives and `GenericModal` (preserving dialog state during Sudo step-up elevation).
  */
 export function ResetUserMfaDialog({
   open,
   onOpenChange,
-  admin,
+  user,
   onResetMfa,
   isLoading,
 }: ResetUserMfaDialogProps) {
@@ -60,7 +60,7 @@ export function ResetUserMfaDialog({
 
   const handleSubmit = async () => {
     if (isReasonTooLong) {
-      setSubmitError(t("admin.validation.reasonMax"));
+      setSubmitError(t("user.validation.reasonMax"));
       return;
     }
     setSubmitError(null);
@@ -79,8 +79,8 @@ export function ResetUserMfaDialog({
     <GenericModal
       open={open}
       onOpenChange={onOpenChange}
-      title={t("admin.resetMfaTitle")}
-      description={`${t("admin.resetMfaDescription")} ${admin?.displayName || admin?.username || ""}`}
+      title={t("user.resetMfaTitle")}
+      description={`${t("user.resetMfaDescription")} ${user?.displayName || user?.username || ""}`}
       size="md"
     >
       <div className="space-y-4 py-2">
@@ -93,8 +93,8 @@ export function ResetUserMfaDialog({
 
         <Alert variant="warning">
           <ShieldAlert aria-hidden="true" />
-          <AlertTitle>{t("admin.resetMfaImpactTitle")}</AlertTitle>
-          <AlertDescription>{t("admin.resetMfaImpactDesc")}</AlertDescription>
+          <AlertTitle>{t("user.resetMfaImpactTitle")}</AlertTitle>
+          <AlertDescription>{t("user.resetMfaImpactDesc")}</AlertDescription>
         </Alert>
 
         <div className="flex items-start gap-3 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5">
@@ -110,16 +110,16 @@ export function ResetUserMfaDialog({
               htmlFor="reset-mfa-revoke-passkeys"
               className="cursor-pointer text-sm font-medium text-nx-ink"
             >
-              {t("admin.resetMfaRevokePasskeys")}
+              {t("user.resetMfaRevokePasskeys")}
             </Label>
-            <p className="text-xs text-nx-ink-2">{t("admin.resetMfaRevokePasskeysDesc")}</p>
+            <p className="text-xs text-nx-ink-2">{t("user.resetMfaRevokePasskeysDesc")}</p>
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="admin-reset-mfa-reason">{t("admin.auditReasonLabel")}</Label>
+          <Label htmlFor="user-reset-mfa-reason">{t("user.auditReasonLabel")}</Label>
           <Textarea
-            id="admin-reset-mfa-reason"
+            id="user-reset-mfa-reason"
             value={reason}
             onChange={(e) => {
               setReason(e.target.value);
@@ -128,9 +128,9 @@ export function ResetUserMfaDialog({
             maxLength={500}
             rows={3}
             disabled={isLoading}
-            placeholder={t("admin.auditReasonPlaceholder")}
+            placeholder={t("user.auditReasonPlaceholder")}
           />
-          <p className="text-xs text-nx-ink-3">{t("admin.auditReasonHint")}</p>
+          <p className="text-xs text-nx-ink-3">{t("user.auditReasonHint")}</p>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
@@ -143,7 +143,7 @@ export function ResetUserMfaDialog({
             disabled={isLoading || isReasonTooLong}
             variant="destructive"
           >
-            {t("admin.resetMfaConfirmCta")}
+            {t("user.resetMfaConfirmCta")}
           </Button>
         </div>
       </div>

@@ -3,68 +3,68 @@ import { User, type UserData } from "./User";
 
 describe("User Domain Entity - Guardian Protection & Modifiability", () => {
   const baseData: UserData = {
-    id: "admin-1",
-    username: "opsadmin",
+    id: "user-1",
+    username: "opsuser",
     isActive: true,
     createdAt: "2026-10-17T00:00:00Z",
     modifiedAt: "2026-10-17T00:00:00Z",
   };
 
   it("should have hasGuardianProtection = true when isProtected = true", () => {
-    const admin = new User({
+    const user = new User({
       ...baseData,
       username: "superadmin",
-      isSuperAdmin: true,
+      isSuperUser: true,
       isProtected: true,
       canModify: false,
     });
 
-    expect(admin.isProtected).toBe(true);
-    expect(admin.hasGuardianProtection).toBe(true);
-    expect(admin.canModify).toBe(false);
+    expect(user.isProtected).toBe(true);
+    expect(user.hasGuardianProtection).toBe(true);
+    expect(user.canModify).toBe(false);
   });
 
-  it("should have hasGuardianProtection = false for non-protected admin even if canModify is false", () => {
-    const admin = new User({
+  it("should have hasGuardianProtection = false for non-protected user even if canModify is false", () => {
+    const user = new User({
       ...baseData,
       username: "auditor",
-      isSuperAdmin: false,
+      isSuperUser: false,
       isProtected: false,
       canModify: false,
     });
 
-    expect(admin.isProtected).toBe(false);
-    expect(admin.hasGuardianProtection).toBe(false);
-    expect(admin.canModify).toBe(false);
+    expect(user.isProtected).toBe(false);
+    expect(user.hasGuardianProtection).toBe(false);
+    expect(user.canModify).toBe(false);
   });
 
   it("should allow regular platform operators to have isProtected = false and canModify = true", () => {
-    const admin = new User({
+    const user = new User({
       ...baseData,
       username: "platformsupport",
-      isSuperAdmin: false,
+      isSuperUser: false,
       isProtected: false,
       canModify: true,
     });
 
-    expect(admin.isProtected).toBe(false);
-    expect(admin.hasGuardianProtection).toBe(false);
-    expect(admin.canModify).toBe(true);
+    expect(user.isProtected).toBe(false);
+    expect(user.hasGuardianProtection).toBe(false);
+    expect(user.canModify).toBe(true);
   });
 
-  it("should properly identify protected tenant admin with shield protection", () => {
-    const admin = new User({
+  it("should properly identify protected tenant user with shield protection", () => {
+    const user = new User({
       ...baseData,
-      username: "ahly.admin",
+      username: "ahly.user",
       tenantId: "tenant-123",
-      isSuperAdmin: false,
+      isSuperUser: false,
       isProtected: true,
       canModify: false,
     });
 
-    expect(admin.isProtected).toBe(true);
-    expect(admin.hasGuardianProtection).toBe(true);
-    expect(admin.isSuperAdmin).toBe(false);
-    expect(admin.tenantId).toBe("tenant-123");
+    expect(user.isProtected).toBe(true);
+    expect(user.hasGuardianProtection).toBe(true);
+    expect(user.isSuperUser).toBe(false);
+    expect(user.tenantId).toBe("tenant-123");
   });
 });

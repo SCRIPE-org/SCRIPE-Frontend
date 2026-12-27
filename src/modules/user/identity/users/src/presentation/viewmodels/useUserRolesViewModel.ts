@@ -19,11 +19,11 @@ import type { GenericSelectOption } from "@core/crud/components/generic-select";
 import { resolveBilingualLabel } from "@core/common/utils";
 
 /**
- * React hook/ViewModel orchestrating state and data flows for admin roles view model.
+ * React hook/ViewModel orchestrating state and data flows for user roles view model.
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
 export function useUserRolesViewModel(
-  admin: User | null,
+  user: User | null,
   onAssignRole: (request: AssignRoleRequest) => Promise<void>,
   onRemoveRole: (roleId: string, tenantId?: string) => Promise<void>,
   forcedTenantId?: string,
@@ -32,8 +32,8 @@ export function useUserRolesViewModel(
   const tenantScope = useActiveTenantScopeKey();
   const { roleRepository, tenantRepository, userRepository } = identityContainer;
 
-  // Effective tenant context: explicit force > admin's own tenant
-  const effectiveTenantId = forcedTenantId || admin?.tenantId;
+  // Effective tenant context: explicit force > user's own tenant
+  const effectiveTenantId = forcedTenantId || user?.tenantId;
 
   // ============ Assign Role Logic ============
   const [assignRoleIds, setAssignRoleIds] = useState<string[]>([]);
@@ -42,7 +42,7 @@ export function useUserRolesViewModel(
 
   // Fetch roles for dropdown
   // Trigger fetch when:
-  // 1. Dialog is open (enabled: !!admin)
+  // 1. Dialog is open (enabled: !!user)
   // 2. effectiveTenantId changes (forced context)
   // 3. assignTenantId changes (user selected scope)
   const targetTenantId = effectiveTenantId || assignTenantId;
@@ -56,14 +56,14 @@ export function useUserRolesViewModel(
         tenantId: targetTenantId || undefined,
         strict: true,
       }),
-    enabled: !!admin,
+    enabled: !!user,
   });
 
   // Fetch tenants for dropdown (only if no tenant context determined)
   const { data: tenantsTree, isLoading: isLoadingTenants } = useQuery({
     queryKey: ["tenants-tree-for-select", tenantScope],
     queryFn: () => tenantRepository.getTree(),
-    enabled: !!admin && !effectiveTenantId,
+    enabled: !!user && !effectiveTenantId,
   });
 
   // Transform roles options
@@ -94,7 +94,7 @@ export function useUserRolesViewModel(
 
   const tenantOptions: GenericSelectOption[] = useMemo(
     () => [
-      { value: "", label: t("admin.role.globalScope") },
+      { value: "", label: t("user.role.globalScope") },
       ...(Array.isArray(tenantsTree) ? transformTenants(tenantsTree) : []),
     ],
     [tenantsTree, transformTenants, t],
@@ -136,12 +136,12 @@ export function useUserRolesViewModel(
     isLoading: isLoadingCurrentRoles,
     refetch: refetchRoles,
   } = useQuery({
-    queryKey: [...qk.users.roles(admin?.id ?? ""), tenantScope],
+    queryKey: [...qk.users.roles(user?.id ?? ""), tenantScope],
     queryFn: async (): Promise<UserRoleData[]> => {
-      if (!admin?.id) return [];
-      return userRepository.getRoles(admin.id);
+      if (!user?.id) return [];
+      return userRepository.getRoles(user.id);
     },
-    enabled: !!admin?.id,
+    enabled: !!user?.id,
   });
 
   // ============ Exports ============

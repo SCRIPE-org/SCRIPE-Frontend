@@ -36,57 +36,57 @@ export interface SyncRoleAssignment {
  */
 export interface IUserRepository {
   /**
-   * Get paginated list of admins based on user's data scope
+   * Get paginated list of users based on user's data scope
    */
   getAll(params: UserListParams): Promise<PagedResult<User>>;
 
   /**
-   * Get admins for a specific tenant by tenant ID
+   * Get users for a specific tenant by tenant ID
    */
   getByTenantId(tenantId: string, params: UserListParams): Promise<PagedResult<User>>;
 
   /**
-   * Get admins belonging to current user's tenant
+   * Get users belonging to current user's tenant
    */
   getCurrentTenantUsers(params: UserListParams): Promise<PagedResult<User>>;
 
   /**
-   * Get admin by ID
+   * Get user by ID
    */
   getById(id: string): Promise<User>;
 
   /**
-   * Create a new admin (with explicit tenantId)
+   * Create a new user (with explicit tenantId)
    */
   create(request: CreateUserRequest): Promise<string>;
 
   /**
-   * Create admin for current user's tenant (tenantId from token)
+   * Create user for current user's tenant (tenantId from token)
    */
   createInCurrentTenant(request: Omit<CreateUserRequest, "tenantId">): Promise<string>;
 
   /**
-   * Update an existing admin
+   * Update an existing user
    */
   update(id: string, request: UpdateUserRequest): Promise<void>;
 
   /**
-   * Delete an admin (soft delete)
+   * Delete a user (soft delete)
    */
   delete(id: string): Promise<void>;
 
   /**
-   * Set admin active status
+   * Set user active status
    */
   setActive(id: string, isActive: boolean): Promise<void>;
 
   /**
-   * Assign a role to an admin
+   * Assign a role to a user
    */
   assignRole(userId: string, request: AssignRoleRequest): Promise<void>;
 
   /**
-   * Remove a role from an admin
+   * Remove a role from a user
    */
   removeRole(userId: string, roleId: string, tenantId?: string): Promise<void>;
 
@@ -103,62 +103,62 @@ export interface IUserRepository {
   ): Promise<void>;
 
   /**
-   * Get all roles assigned to an admin
+   * Get all roles assigned to a user
    */
   getRoles(userId: string): Promise<import("../entities/User").UserRoleData[]>;
 
   /**
-   * Dispatch a single-use password reset link email to the admin and revoke active sessions
+   * Dispatch a single-use password reset link email to the user and revoke active sessions
    */
   resetPassword(id: string, reason?: string): Promise<void>;
 
   /**
-   * Reset an admin's MFA factors (TOTP/backup codes, optionally passkeys) and force re-enrollment
+   * Reset a user's MFA factors (TOTP/backup codes, optionally passkeys) and force re-enrollment
    */
   resetMfa(id: string, request: ResetUserMfaRequest): Promise<void>;
 
   /**
-   * Change admin's own password
+   * Change user's own password
    */
   changePassword(id: string, currentPassword: string, newPassword: string): Promise<void>;
 
   /**
-   * Bulk activate admins by IDs
+   * Bulk activate users by IDs
    */
   bulkActivate(ids: string[]): Promise<number>;
 
   /**
-   * Bulk deactivate admins by IDs
+   * Bulk deactivate users by IDs
    */
   bulkDeactivate(ids: string[]): Promise<number>;
 
   /**
-   * Bulk delete admins by IDs
+   * Bulk delete users by IDs
    */
   bulkDelete(ids: string[]): Promise<number>;
 
   /**
-   * Bulk activate all matching admins
+   * Bulk activate all matching users
    */
   bulkActivateAll(filter: BulkUsersFilterRequest): Promise<number>;
 
   /**
-   * Bulk deactivate all matching admins
+   * Bulk deactivate all matching users
    */
   bulkDeactivateAll(filter: BulkUsersFilterRequest): Promise<number>;
 
   /**
-   * Bulk delete all matching admins
+   * Bulk delete all matching users
    */
   bulkDeleteAll(filter: BulkUsersFilterRequest): Promise<number>;
 
   /**
-   * Transfer admin to another tenant
+   * Transfer user to another tenant
    */
   transfer(id: string, request: TransferUserRequest): Promise<void>;
 
   /**
-   * Transfer IsProtected flag from the current protected admin to another
+   * Transfer IsProtected flag from the current protected user to another
    */
   transferProtection(request: TransferProtectionRequest): Promise<void>;
 

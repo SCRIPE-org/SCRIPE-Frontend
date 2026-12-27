@@ -2,9 +2,9 @@
 /**
  * User Role Dialogs
  *
- * Components for managing admin role assignments:
- * - AssignRoleDialog: Assign a new role to an admin (with optional tenant scope)
- * - ViewRolesDialog: View and manage current admin roles
+ * Components for managing user role assignments:
+ * - AssignRoleDialog: Assign a new role to a user (with optional tenant scope)
+ * - ViewRolesDialog: View and manage current user roles
  */
 "use client";
 
@@ -33,7 +33,7 @@ import { resolveBilingualLabel } from "@core/common/utils";
 interface AssignRoleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  admin: User | null;
+  user: User | null;
   onAssign: (request: AssignRoleRequest) => Promise<void>;
   isLoading: boolean;
   tenantId?: string; // Restored prop for explicit scoping
@@ -46,13 +46,13 @@ interface AssignRoleDialogProps {
 export function AssignRoleDialog({
   open,
   onOpenChange,
-  admin,
+  user,
   onAssign,
   isLoading,
   tenantId,
 }: AssignRoleDialogProps) {
   // Use the new ViewModel to handle all logic
-  const vm = useUserRolesViewModel(admin, onAssign, async () => {}, tenantId);
+  const vm = useUserRolesViewModel(user, onAssign, async () => {}, tenantId);
 
   const { resetAssignForm } = vm;
 
@@ -66,7 +66,7 @@ export function AssignRoleDialog({
   // Assigning a role takes effect immediately — same as ManageRolesDialog and
   // ViewRolesDialog's removal, this now goes through a confirmation step
   // rather than committing on the first click (matches "Transfer Protection"
-  // and "Resend setup email" elsewhere in the admin view).
+  // and "Resend setup email" elsewhere in the user view).
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const handleConfirmAssign = async () => {
@@ -83,8 +83,8 @@ export function AssignRoleDialog({
     <GenericModal
       open={open}
       onOpenChange={onOpenChange}
-      title={vm.t("admin.role.assignTitle")}
-      description={`${vm.t("admin.role.assignDescription")} ${admin?.displayName || ""}`}
+      title={vm.t("user.role.assignTitle")}
+      description={`${vm.t("user.role.assignDescription")} ${user?.displayName || ""}`}
       size="md"
     >
       <div className="space-y-4 py-2">
@@ -92,23 +92,23 @@ export function AssignRoleDialog({
         {/* Only show if we don't have a forced effective tenant context */}
         {!vm.effectiveTenantId && (
           <div className="space-y-2">
-            <Label id="assign-role-tenant-scope-label">{vm.t("admin.role.tenantScope")}</Label>
+            <Label id="assign-role-tenant-scope-label">{vm.t("user.role.tenantScope")}</Label>
             <GenericSelect
               aria-labelledby="assign-role-tenant-scope-label"
               options={vm.tenantOptions}
               value={vm.assignTenantId}
               onValueChange={(val: string | string[]) => vm.setAssignTenantId(val as string)}
-              placeholder={vm.t("admin.role.selectTenantPlaceholder")}
+              placeholder={vm.t("user.role.selectTenantPlaceholder")}
               type="tree"
               loading={vm.isLoadingTenants}
             />
-            <p className="text-xs text-nx-ink-3">{vm.t("admin.role.tenantScopeHelp")}</p>
+            <p className="text-xs text-nx-ink-3">{vm.t("user.role.tenantScopeHelp")}</p>
           </div>
         )}
 
         {/* Role Selection */}
         <div className="space-y-2">
-          <Label id="assign-role-select-label">{vm.t("admin.role.selectRole")} *</Label>
+          <Label id="assign-role-select-label">{vm.t("user.role.selectRole")} *</Label>
           <GenericSelect
             aria-labelledby="assign-role-select-label"
             options={vm.roleOptions}
@@ -116,7 +116,7 @@ export function AssignRoleDialog({
             onValueChange={(val: string | string[]) =>
               vm.setAssignRoleIds(Array.isArray(val) ? val : [val])
             }
-            placeholder={vm.t("admin.role.selectRolePlaceholder")}
+            placeholder={vm.t("user.role.selectRolePlaceholder")}
             type="multi"
             loading={vm.isLoadingRoles}
           />
@@ -128,7 +128,7 @@ export function AssignRoleDialog({
           <div className="flex items-center justify-between rounded-nx-lg border border-nx-line p-3">
             <div className="space-y-0.5">
               <Label htmlFor="inherit" className="cursor-pointer">
-                {vm.t("admin.role.inheritToChildren")}
+                {vm.t("user.role.inheritToChildren")}
               </Label>
             </div>
             <Switch
@@ -148,7 +148,7 @@ export function AssignRoleDialog({
             loading={isLoading}
             disabled={vm.assignRoleIds.length === 0}
           >
-            {vm.t("admin.role.assign")}
+            {vm.t("user.role.assign")}
           </Button>
         </div>
       </div>
@@ -157,9 +157,9 @@ export function AssignRoleDialog({
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         variant="warning"
-        title={vm.t("admin.role.assignTitle")}
-        description={`${vm.t("admin.role.assignDescription")} ${admin?.displayName || ""}`}
-        confirmText={vm.t("admin.role.assign")}
+        title={vm.t("user.role.assignTitle")}
+        description={`${vm.t("user.role.assignDescription")} ${user?.displayName || ""}`}
+        confirmText={vm.t("user.role.assign")}
         cancelText={vm.t("common.cancel")}
         onConfirm={handleConfirmAssign}
         isLoading={isLoading}
@@ -174,7 +174,7 @@ export function AssignRoleDialog({
 interface ViewRolesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  admin: User | null;
+  user: User | null;
   onRemoveRole: (roleId: string, tenantId?: string) => Promise<void>;
   isRemoving: boolean;
 }
@@ -186,12 +186,12 @@ interface ViewRolesDialogProps {
 export function ViewRolesDialog({
   open,
   onOpenChange,
-  admin,
+  user,
   onRemoveRole,
   isRemoving,
 }: ViewRolesDialogProps) {
   // ViewModel handles fetching roles
-  const vm = useUserRolesViewModel(admin, async () => {}, onRemoveRole);
+  const vm = useUserRolesViewModel(user, async () => {}, onRemoveRole);
   const { language } = useI18n();
   const [removingId, setRemovingId] = useState<string | null>(null);
   // Removal used to fire on the first Trash2 click — the same missing
@@ -221,8 +221,8 @@ export function ViewRolesDialog({
     <GenericModal
       open={open}
       onOpenChange={onOpenChange}
-      title={vm.t("admin.role.viewTitle")}
-      description={`${vm.t("admin.role.viewDescription")} ${admin?.displayName || ""}`}
+      title={vm.t("user.role.viewTitle")}
+      description={`${vm.t("user.role.viewDescription")} ${user?.displayName || ""}`}
       size="lg"
     >
       <div className="min-h-[200px] py-2">
@@ -231,7 +231,7 @@ export function ViewRolesDialog({
             <TableSkeleton rows={3} columns={2} />
           </LoadingRegion>
         ) : vm.currentRoles.length === 0 ? (
-          <EmptyState bare icon={Shield} title={vm.t("admin.role.noRoles")} size="sm" />
+          <EmptyState bare icon={Shield} title={vm.t("user.role.noRoles")} size="sm" />
         ) : (
           <div className="max-h-[400px] space-y-2 overflow-y-auto pe-2">
             {vm.currentRoles.map((role, idx) => (
@@ -258,12 +258,12 @@ export function ViewRolesDialog({
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="h-5 text-[10px]">
-                          {vm.t("admin.role.global")}
+                          {vm.t("user.role.global")}
                         </Badge>
                       )}
                       {role.inheritToChildren && (
                         <Badge variant="secondary" className="h-5 text-[10px]">
-                          {vm.t("admin.role.plusChildren")}
+                          {vm.t("user.role.plusChildren")}
                         </Badge>
                       )}
                     </div>
@@ -298,12 +298,12 @@ export function ViewRolesDialog({
           if (!open) setRoleToRemove(null);
         }}
         variant="destructive"
-        title={vm.t("admin.role.removeConfirmTitle")}
-        description={vm.t("admin.role.removeConfirmDescription", {
+        title={vm.t("user.role.removeConfirmTitle")}
+        description={vm.t("user.role.removeConfirmDescription", {
           role: roleToRemove
             ? resolveBilingualLabel(roleToRemove.roleNameEn, roleToRemove.roleNameAr, language)
             : "",
-          admin: admin?.displayName ?? "",
+          user: user?.displayName ?? "",
         })}
         confirmText={vm.t("common.delete")}
         cancelText={vm.t("common.cancel")}
@@ -320,20 +320,20 @@ export function ViewRolesDialog({
 interface ResetPasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  admin: User | null;
+  user: User | null;
   onResetPassword: (reason?: string) => Promise<void>;
   isLoading: boolean;
 }
 
 /**
  * Presentation UI component rendering the "Send Password Reset Link" confirmation dialog.
- * Administrators never set, view, or generate another user's password; this triggers
+ * Operators never set, view, or generate another user's password; this triggers
  * a time-limited, single-use email recovery link and revokes all active sessions.
  */
 export function ResetPasswordDialog({
   open,
   onOpenChange,
-  admin,
+  user,
   onResetPassword,
   isLoading,
 }: ResetPasswordDialogProps) {
@@ -352,11 +352,11 @@ export function ResetPasswordDialog({
 
   const trimmedReason = reason.trim();
   const isReasonTooLong = trimmedReason.length > 500;
-  const hasEmail = Boolean(admin?.email && admin.email.trim().length > 0);
+  const hasEmail = Boolean(user?.email && user.email.trim().length > 0);
 
   const handleSubmit = async () => {
     if (isReasonTooLong) {
-      setSubmitError(t("admin.validation.reasonMax"));
+      setSubmitError(t("user.validation.reasonMax"));
       return;
     }
     setSubmitError(null);
@@ -372,8 +372,8 @@ export function ResetPasswordDialog({
     <GenericModal
       open={open}
       onOpenChange={onOpenChange}
-      title={t("admin.sendPasswordResetLink")}
-      description={`${t("admin.sendPasswordResetLinkDesc")} ${admin?.displayName || admin?.username || ""}`}
+      title={t("user.sendPasswordResetLink")}
+      description={`${t("user.sendPasswordResetLinkDesc")} ${user?.displayName || user?.username || ""}`}
       size="md"
     >
       <div className="space-y-4 py-2">
@@ -386,25 +386,25 @@ export function ResetPasswordDialog({
 
         <Alert variant="warning">
           <MailCheck aria-hidden="true" />
-          <AlertTitle>{t("admin.sendPasswordResetLinkImpactTitle")}</AlertTitle>
+          <AlertTitle>{t("user.sendPasswordResetLinkImpactTitle")}</AlertTitle>
           <AlertDescription className="space-y-1.5">
-            <p>{t("admin.sendPasswordResetLinkImpactDesc")}</p>
+            <p>{t("user.sendPasswordResetLinkImpactDesc")}</p>
             {hasEmail ? (
               <p className="font-medium text-nx-ink">
-                {t("admin.sendPasswordResetLinkTargetEmail", { email: admin?.email ?? "" })}
+                {t("user.sendPasswordResetLinkTargetEmail", { email: user?.email ?? "" })}
               </p>
             ) : (
               <p className="font-medium text-destructive">
-                {t("admin.sendPasswordResetLinkNoEmailWarning")}
+                {t("user.sendPasswordResetLinkNoEmailWarning")}
               </p>
             )}
           </AlertDescription>
         </Alert>
 
         <div className="space-y-2">
-          <Label htmlFor="admin-reset-password-reason">{t("admin.auditReasonLabel")}</Label>
+          <Label htmlFor="user-reset-password-reason">{t("user.auditReasonLabel")}</Label>
           <Textarea
-            id="admin-reset-password-reason"
+            id="user-reset-password-reason"
             value={reason}
             onChange={(e) => {
               setReason(e.target.value);
@@ -413,9 +413,9 @@ export function ResetPasswordDialog({
             maxLength={500}
             rows={3}
             disabled={isLoading}
-            placeholder={t("admin.auditReasonPlaceholder")}
+            placeholder={t("user.auditReasonPlaceholder")}
           />
-          <p className="text-xs text-nx-ink-3">{t("admin.auditReasonHint")}</p>
+          <p className="text-xs text-nx-ink-3">{t("user.auditReasonHint")}</p>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
@@ -428,7 +428,7 @@ export function ResetPasswordDialog({
             disabled={isLoading || isReasonTooLong || !hasEmail}
             variant="destructive"
           >
-            {t("admin.sendPasswordResetLinkCta")}
+            {t("user.sendPasswordResetLinkCta")}
           </Button>
         </div>
       </div>

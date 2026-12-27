@@ -9,7 +9,7 @@ import type { User } from "../../domain/entities/User";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 
 /**
- * Hook to retrieve field configurations for admin forms.
+ * Hook to retrieve field configurations for user forms.
  * User creation is strictly email-invitation-only; no local password fields are exposed.
  */
 export function useUserFieldsConfig(
@@ -20,10 +20,10 @@ export function useUserFieldsConfig(
   const createFields = [
     {
       name: "roleIds",
-      label: t("admin.roles"),
+      label: t("user.roles"),
       type: "multi-select" as const,
-      placeholder: t("admin.role.selectRolesPlaceholder"),
-      searchPlaceholder: t("admin.role.searchRoles"),
+      placeholder: t("user.role.selectRolesPlaceholder"),
+      searchPlaceholder: t("user.role.searchRoles"),
       required: false,
       onServerSearch: handleRoleSearch,
       searchType: "server" as const,
@@ -32,7 +32,7 @@ export function useUserFieldsConfig(
     },
     {
       name: "userGroupIds",
-      label: t("admin.groups"),
+      label: t("user.groups"),
       type: "multi-select" as const,
       placeholder: t("userGroups.selectPlaceholder"),
       searchPlaceholder: t("userGroups.search"),
@@ -44,79 +44,79 @@ export function useUserFieldsConfig(
     },
     {
       name: "username",
-      label: t("admin.username"),
+      label: t("user.username"),
       type: "text" as const,
-      placeholder: t("admin.usernamePlaceholder"),
+      placeholder: t("user.usernamePlaceholder"),
       required: true,
       autoComplete: "off",
     },
     {
       name: "firstName",
-      label: t("admin.firstName"),
+      label: t("user.firstName"),
       type: "text" as const,
-      placeholder: t("admin.firstNamePlaceholder"),
+      placeholder: t("user.firstNamePlaceholder"),
     },
     {
       name: "lastName",
-      label: t("admin.lastName"),
+      label: t("user.lastName"),
       type: "text" as const,
-      placeholder: t("admin.lastNamePlaceholder"),
+      placeholder: t("user.lastNamePlaceholder"),
     },
     {
       name: "phoneNumber",
-      label: t("admin.phoneNumber"),
+      label: t("user.phoneNumber"),
       type: "phone" as const,
-      placeholder: t("admin.phoneNumberPlaceholder"),
+      placeholder: t("user.phoneNumberPlaceholder"),
     },
     {
       name: "email",
-      label: t("admin.email"),
+      label: t("user.email"),
       type: "email" as const,
-      placeholder: t("admin.emailPlaceholder"),
+      placeholder: t("user.emailPlaceholder"),
       required: true,
     },
     {
       name: "notes",
-      label: t("admin.notes"),
+      label: t("user.notes"),
       type: "textarea" as const,
-      placeholder: t("admin.notesPlaceholder"),
+      placeholder: t("user.notesPlaceholder"),
     },
   ];
 
   const editFields = [
     {
       name: "firstName",
-      label: t("admin.firstName"),
+      label: t("user.firstName"),
       type: "text" as const,
-      placeholder: t("admin.firstNamePlaceholder"),
+      placeholder: t("user.firstNamePlaceholder"),
     },
     {
       name: "lastName",
-      label: t("admin.lastName"),
+      label: t("user.lastName"),
       type: "text" as const,
-      placeholder: t("admin.lastNamePlaceholder"),
+      placeholder: t("user.lastNamePlaceholder"),
     },
     {
       name: "phoneNumber",
-      label: t("admin.phoneNumber"),
+      label: t("user.phoneNumber"),
       type: "phone" as const,
-      placeholder: t("admin.phoneNumberPlaceholder"),
+      placeholder: t("user.phoneNumberPlaceholder"),
     },
     {
       name: "email",
-      label: t("admin.email"),
+      label: t("user.email"),
       type: "email" as const,
-      placeholder: t("admin.emailPlaceholder"),
+      placeholder: t("user.emailPlaceholder"),
     },
     {
       name: "notes",
-      label: t("admin.notes"),
+      label: t("user.notes"),
       type: "textarea" as const,
-      placeholder: t("admin.notesPlaceholder"),
+      placeholder: t("user.notesPlaceholder"),
     },
     {
       name: "isActive",
-      label: t("admin.isActive"),
+      label: t("user.isActive"),
       type: "switch" as const,
       requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
     },
@@ -134,14 +134,14 @@ export function useUserFieldsConfig(
     notes: "",
   };
 
-  const editInitialValues = (admin: User) => ({
-    id: admin.id,
-    firstName: admin.firstName || "",
-    lastName: admin.lastName || "",
-    phoneNumber: admin.phoneNumber || "",
-    email: admin.email || "",
-    notes: admin.notes || "",
-    isActive: admin.isActive,
+  const editInitialValues = (user: User) => ({
+    id: user.id,
+    firstName: user.firstName || "",
+    lastName: user.lastName || "",
+    phoneNumber: user.phoneNumber || "",
+    email: user.email || "",
+    notes: user.notes || "",
+    isActive: user.isActive,
   });
 
   return {

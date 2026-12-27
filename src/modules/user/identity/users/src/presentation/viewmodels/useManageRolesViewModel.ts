@@ -12,7 +12,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
-import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
+import { SYSTEM_PERMISSIONS, hasPlatformSuperUserAccess } from "@core/common/types/permissions";
 import { identityContainer } from "@modules/identity/di";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { GenericSelectOption } from "@core/crud/components/generic-select";
@@ -25,7 +25,7 @@ interface UseManageRolesViewModelProps {
 }
 
 // Stable empty-array reference. `useQuery`'s `data` is `undefined` whenever the
-// query is disabled (the common case — most admins have no roles outside the
+// query is disabled (the common case — most users have no roles outside the
 // first fetched page, so `missingRoleCodes` stays empty and this query never
 // runs). A `= []` default in the destructuring below would mint a NEW array
 // every render, and ManageRolesDialog's render-phase state sync compares this
@@ -50,10 +50,10 @@ export function useManageRolesViewModel({
   const user = useAppStore((s) => s.user);
   const tenantScope = useActiveTenantScopeKey();
   const userTenantId = user?.tenantId ?? null;
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
+  const isPlatformSuperUser = hasPlatformSuperUserAccess(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const useCrossTenantRolesEndpoint = Boolean(
-    scopeTenantId && (isPlatformSuperAdmin || (scopeTenantId !== userTenantId && canViewTenants)),
+    scopeTenantId && (isPlatformSuperUser || (scopeTenantId !== userTenantId && canViewTenants)),
   );
   const useCurrentTenantRolesEndpoint =
     !scopeTenantId || (!useCrossTenantRolesEndpoint && scopeTenantId === userTenantId);
@@ -75,7 +75,7 @@ export function useManageRolesViewModel({
     ),
   });
 
-  // Fetch available roles (first page — default browse list before the admin
+  // Fetch available roles (first page — default browse list before the user
   // types a search query)
   const { data: rolesData, isLoading: isLoadingRoles } = useQuery({
     queryKey: [
@@ -110,9 +110,9 @@ export function useManageRolesViewModel({
 
   // ── F-68 fix ────────────────────────────────────────────────────────────
   // Roles are matched by CODE (see ManageRolesDialog header comment — the
-  // admin-roles endpoint's roleId doesn't line up with Role.id), against
+  // user-roles endpoint's roleId doesn't line up with Role.id), against
   // whatever page of roles happened to be fetched above. For a tenant with
-  // more than 100 roles, an admin's currently-assigned role can sit outside
+  // more than 100 roles, a user's currently-assigned role can sit outside
   // that page: it goes both invisible in the picker AND silently dropped by
   // the "nuke & pave" syncRoles call on Save, because it was never in
   // `selectedRoleIds` to begin with.
@@ -170,7 +170,7 @@ export function useManageRolesViewModel({
       selectedRoleIds: string[];
       inheritToChildren: boolean;
     }) => {
-      if (!userId) throw new Error("No admin selected");
+      if (!userId) throw new Error("No user selected");
 
       const assignments: SyncRoleAssignment[] = selectedRoleIds.map((roleId) => ({
         roleId,
@@ -193,7 +193,7 @@ export function useManageRolesViewModel({
     resolvedExtraRoles,
     mapRoleOption,
     isLoading: isLoadingRoles || isLoadingCurrentRoles || isResolvingExtraRoles,
-    // Real server-side search so the picker can find (and the admin can
+    // Real server-side search so the picker can find (and the user can
     // deliberately keep or remove) any role, not just the first 100.
     searchRoles: async (query: string): Promise<GenericSelectOption[]> => {
       try {
@@ -220,7 +220,7 @@ export function useManageRolesViewModel({
     ) => {
       try {
         await syncMutation.mutateAsync({ selectedRoleIds, inheritToChildren });
-        toast.success({ title: t("admin.role.syncSuccess") });
+        toast.success({ title: t("user.role.syncSuccess") });
         queryClient.invalidateQueries({ queryKey: qk.users.roles(userId ?? "") });
         queryClient.invalidateQueries({ queryKey: qk.users.all });
         try {

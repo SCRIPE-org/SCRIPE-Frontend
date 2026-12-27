@@ -1,7 +1,7 @@
 /**
  * User Entity
  *
- * Represents an administrator in the system.
+ * Represents an operator in the system.
  */
 import type { BaseEntity } from "@modules/identity/core/domain/types";
 
@@ -36,21 +36,21 @@ export interface UserData extends BaseEntity {
   /** Simple role names (from list API) */
   roleNamesEn?: string[];
   roleNamesAr?: string[];
-  /** The tenant this admin belongs to (null for system admins) */
+  /** The tenant this user belongs to (null for system users) */
   tenantId?: string;
   tenantName?: string;
-  /** Whether this admin is a super/system admin */
-  isSuperAdmin?: boolean;
-  /** Server-computed: Whether this admin can be modified (deleted, toggled, reset) */
+  /** Whether this user is a super/system user */
+  isSuperUser?: boolean;
+  /** Server-computed: Whether this user can be modified (deleted, toggled, reset) */
   canModify?: boolean;
   /** Group names from user groups (from list API) */
   groupNamesEn?: string[];
   groupNamesAr?: string[];
-  /** Whether this admin has completed account activation */
+  /** Whether this user has completed account activation */
   isAccountActivated?: boolean;
-  /** Whether this admin must change password on next login */
+  /** Whether this user must change password on next login */
   mustChangePassword?: boolean;
-  /** Whether this admin is a protected super admin */
+  /** Whether this user is a protected super user */
   isProtected?: boolean;
 }
 
@@ -172,7 +172,7 @@ export class User {
     return [];
   }
 
-  /** The tenant this admin belongs to (null for system admins) */
+  /** The tenant this user belongs to (null for system users) */
   get tenantId(): string | undefined {
     return this.data.tenantId;
   }
@@ -181,17 +181,17 @@ export class User {
     return this.data.tenantName;
   }
 
-  /** Whether this admin is a super/system admin */
-  get isSuperAdmin(): boolean {
-    return this.data.isSuperAdmin ?? false;
+  /** Whether this user is a super/system user */
+  get isSuperUser(): boolean {
+    return this.data.isSuperUser ?? false;
   }
 
-  /** Whether this admin is a system-level admin (no tenant or super admin) */
-  get isSystemAdmin(): boolean {
-    return this.isSuperAdmin || !this.tenantId;
+  /** Whether this user is a system-level user (no tenant or super user) */
+  get isSystemUser(): boolean {
+    return this.isSuperUser || !this.tenantId;
   }
 
-  /** Server-computed: Whether this admin can be modified (deleted, toggled, reset) */
+  /** Server-computed: Whether this user can be modified (deleted, toggled, reset) */
   get canModify(): boolean {
     return this.data.canModify ?? true;
   }
@@ -210,7 +210,7 @@ export class User {
 
   // ===== Group Helpers =====
 
-  /** Whether admin belongs to any user groups */
+  /** Whether user belongs to any user groups */
   get hasGroups(): boolean {
     return (this.data.groupNamesEn?.length ?? 0) > 0;
   }
@@ -244,22 +244,22 @@ export class User {
     return this.data.groupNamesEn ?? [];
   }
 
-  /** Whether this admin has completed account activation */
+  /** Whether this user has completed account activation */
   get isAccountActivated(): boolean {
     return this.data.isAccountActivated ?? true;
   }
 
-  /** Whether this admin must change password on next login */
+  /** Whether this user must change password on next login */
   get mustChangePassword(): boolean {
     return this.data.mustChangePassword ?? false;
   }
 
-  /** Whether this admin is a protected super admin */
+  /** Whether this user is a protected super user */
   get isProtected(): boolean {
     return this.data.isProtected ?? false;
   }
 
-  /** Whether this admin needs account setup (created via email invitation, not yet activated) */
+  /** Whether this user needs account setup (created via email invitation, not yet activated) */
   get needsAccountSetup(): boolean {
     return !this.isAccountActivated;
   }

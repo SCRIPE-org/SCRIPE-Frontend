@@ -9,7 +9,7 @@ import { resolveBilingualLabel } from "@core/common/utils";
 const SYSTEM_TENANT_VALUE = "__SYSTEM__";
 
 /**
- * React hook/ViewModel orchestrating state and data flows for admin transfer view model.
+ * React hook/ViewModel orchestrating state and data flows for user transfer view model.
  * Handles active states updates, form fields validations, and browser navigation controllers.
  */
 export function useUserTransferViewModel() {

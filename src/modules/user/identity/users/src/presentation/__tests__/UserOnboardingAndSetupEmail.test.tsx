@@ -12,8 +12,8 @@ import { UserModel } from "../../data/models/UserModel";
 import { UserMapper } from "../../data/mappers/UserMapper";
 import { useUserFieldsConfig } from "../viewmodels/useUserFieldsConfig";
 import { buildCreateUserSchema } from "../schemas/UserSchema";
-import { en as adminEn } from "../../../locales/users.en";
-import { ar as adminAr } from "../../../locales/users.ar";
+import { en as userEn } from "../../../locales/users.en";
+import { ar as userAr } from "../../../locales/users.ar";
 
 const {
   mockUserRepo,
@@ -91,7 +91,7 @@ vi.mock("@core/hooks/use-permission", () => ({
 
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
-    isPlatformSuperAdmin: true,
+    isPlatformSuperUser: true,
     hasPermission: () => true,
   }),
 }));
@@ -206,7 +206,7 @@ describe("User onboarding setup email, status badges, resend error handling & lo
     });
   });
 
-  it("useUserFieldsConfig and buildCreateUserSchema enforce email-invitation-only admin creation with zero local password fields", () => {
+  it("useUserFieldsConfig and buildCreateUserSchema enforce email-invitation-only user creation with zero local password fields", () => {
     const { createFields, editFields, createInitialValues } = useUserFieldsConfig(
       (k) => k,
       async () => [],
@@ -235,7 +235,7 @@ describe("User onboarding setup email, status badges, resend error handling & lo
   it("UserMapper and User entity accurately track isAccountActivated, needsAccountSetup, and mustChangePassword", () => {
     const invitedModel = UserModel.fromJson({
       id: "11111111-1111-1111-1111-111111111111",
-      username: "invited.admin",
+      username: "invited.user",
       email: "invited@ahly.com",
       isActive: true,
       createdAt: "2026-01-01T00:00:00Z",
@@ -252,7 +252,7 @@ describe("User onboarding setup email, status badges, resend error handling & lo
 
     const activatedModel = UserModel.fromJson({
       id: "22222222-2222-2222-2222-222222222222",
-      username: "active.admin",
+      username: "active.user",
       isActive: true,
       createdAt: "2026-01-01T00:00:00Z",
       isAccountActivated: true,
@@ -266,14 +266,14 @@ describe("User onboarding setup email, status badges, resend error handling & lo
   });
 
   it("useUsersViewModel emits invitation-only Create User toast with target email", async () => {
-    mockUserRepo.create.mockResolvedValue("enc-admin-id-1");
+    mockUserRepo.create.mockResolvedValue("enc-user-id-1");
     const wrapper = createWrapper();
     const { result } = renderHook(() => useUsersViewModel({ tenantId: "tenant-1" }), { wrapper });
 
     await act(async () => {
       await result.current.vm.createItem({
         username: "new_invited_admin",
-        email: "new.admin@scripe.io",
+        email: "new.user@scripe.io",
         roleIds: ["role-1"],
       });
     });
@@ -286,8 +286,8 @@ describe("User onboarding setup email, status badges, resend error handling & lo
     });
 
     expect(mockSuccessToast).toHaveBeenCalledWith({
-      title: "admin.created",
-      description: "admin.createdSetupEmailSentDesc:new.admin@scripe.io",
+      title: "user.created",
+      description: "user.createdSetupEmailSentDesc:new.user@scripe.io",
     });
   });
 
@@ -317,7 +317,7 @@ describe("User onboarding setup email, status badges, resend error handling & lo
     });
 
     expect(mockErrorToast).toHaveBeenCalledWith({
-      title: "admin.setupEmailCooldownTitle",
+      title: "user.setupEmailCooldownTitle",
       description: "Please wait 48 seconds before requesting another email.",
     });
 
@@ -337,7 +337,7 @@ describe("User onboarding setup email, status badges, resend error handling & lo
     });
 
     expect(mockErrorToast).toHaveBeenCalledWith({
-      title: "admin.setupEmailFailedTitle",
+      title: "user.setupEmailFailedTitle",
       description: "Failed to dispatch account setup email. Please try again later.",
     });
 
@@ -357,26 +357,26 @@ describe("User onboarding setup email, status badges, resend error handling & lo
     expect(mockErrorToast).not.toHaveBeenCalled();
   });
 
-  it("admin.en.ts and admin.ar.ts maintain full key parity, remove manual-setup keys, and contain zero raw '* Desc' placeholders", () => {
-    expect(Object.keys(adminEn.admin).sort()).toEqual(Object.keys(adminAr.admin).sort());
-    expect(Object.keys(adminEn.admin.validation).sort()).toEqual(
-      Object.keys(adminAr.admin.validation).sort(),
+  it("user.en.ts and user.ar.ts maintain full key parity, remove manual-setup keys, and contain zero raw '* Desc' placeholders", () => {
+    expect(Object.keys(userEn.user).sort()).toEqual(Object.keys(userAr.user).sort());
+    expect(Object.keys(userEn.user.validation).sort()).toEqual(
+      Object.keys(userAr.user.validation).sort(),
     );
-    expect("manualSetup" in adminEn.admin).toBe(false);
-    expect("sendSetupEmail" in adminEn.admin).toBe(false);
-    expect("createdManualSetupDesc" in adminEn.admin).toBe(false);
-    expect(adminEn.admin.setupEmailResentDesc).not.toContain("Desc");
-    expect(adminEn.admin.createdDesc).not.toContain("Desc");
-    expect(adminEn.admin.updatedDesc).not.toContain("Desc");
-    expect(adminEn.admin.deletedDesc).not.toContain("Desc");
-    expect(adminEn.admin.transferredDesc).not.toContain("Desc");
-    expect(adminEn.admin.protectionTransferredDesc).not.toContain("Desc");
-    expect(adminEn.admin.role.assignedDesc).not.toContain("Desc");
-    expect(adminEn.admin.role.removedDesc).not.toContain("Desc");
-    expect(adminEn.admin.selectTenant).toBe("Select Tenant");
+    expect("manualSetup" in userEn.user).toBe(false);
+    expect("sendSetupEmail" in userEn.user).toBe(false);
+    expect("createdManualSetupDesc" in userEn.user).toBe(false);
+    expect(userEn.user.setupEmailResentDesc).not.toContain("Desc");
+    expect(userEn.user.createdDesc).not.toContain("Desc");
+    expect(userEn.user.updatedDesc).not.toContain("Desc");
+    expect(userEn.user.deletedDesc).not.toContain("Desc");
+    expect(userEn.user.transferredDesc).not.toContain("Desc");
+    expect(userEn.user.protectionTransferredDesc).not.toContain("Desc");
+    expect(userEn.user.role.assignedDesc).not.toContain("Desc");
+    expect(userEn.user.role.removedDesc).not.toContain("Desc");
+    expect(userEn.user.selectTenant).toBe("Select Tenant");
   });
 
-  it("UsersView renders 'admin.pendingSetup' badge for unactivated invited admins and 'admin.passwordChangeRequiredBadge' when mustChangePassword is true", () => {
+  it("UsersView renders 'user.pendingSetup' badge for unactivated invited users and 'user.passwordChangeRequiredBadge' when mustChangePassword is true", () => {
     const Wrapper = createWrapper();
     render(
       <Wrapper>
@@ -385,10 +385,10 @@ describe("User onboarding setup email, status badges, resend error handling & lo
     );
 
     expect(screen.getByTestId("pending-status")).toHaveTextContent("common.active");
-    expect(screen.getByTestId("pending-status")).toHaveTextContent("admin.pendingSetup");
+    expect(screen.getByTestId("pending-status")).toHaveTextContent("user.pendingSetup");
     expect(screen.getByTestId("must-change-status")).toHaveTextContent("common.active");
     expect(screen.getByTestId("must-change-status")).toHaveTextContent(
-      "admin.passwordChangeRequiredBadge",
+      "user.passwordChangeRequiredBadge",
     );
   });
 });

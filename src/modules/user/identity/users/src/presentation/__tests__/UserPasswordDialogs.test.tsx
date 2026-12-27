@@ -133,28 +133,28 @@ describe("User security recovery dialogs (PWD-02 link-only password reset & PWD-
       <ResetPasswordDialog
         open={true}
         onOpenChange={onOpenChange}
-        admin={sampleUser}
+        user={sampleUser}
         onResetPassword={onResetPassword}
         isLoading={false}
       />,
     );
 
-    expect(document.getElementById("admin-reset-password")).toBeNull();
-    expect(screen.queryByText("admin.writePassword")).not.toBeInTheDocument();
-    expect(screen.getByText("admin.sendPasswordResetLinkImpactTitle")).toBeInTheDocument();
-    expect(screen.getByText("admin.sendPasswordResetLinkImpactDesc")).toBeInTheDocument();
+    expect(document.getElementById("user-reset-password")).toBeNull();
+    expect(screen.queryByText("user.writePassword")).not.toBeInTheDocument();
+    expect(screen.getByText("user.sendPasswordResetLinkImpactTitle")).toBeInTheDocument();
+    expect(screen.getByText("user.sendPasswordResetLinkImpactDesc")).toBeInTheDocument();
     expect(
-      screen.getByText(/admin\.sendPasswordResetLinkTargetEmail email=ops@ahly\.club/),
+      screen.getByText(/user\.sendPasswordResetLinkTargetEmail email=ops@ahly\.club/),
     ).toBeInTheDocument();
 
     const reasonInput = document.getElementById(
-      "admin-reset-password-reason",
+      "user-reset-password-reason",
     ) as HTMLTextAreaElement;
     fireEvent.change(reasonInput, {
       target: { value: "  Account locked out after device loss  " },
     });
 
-    const submitBtn = screen.getByRole("button", { name: "admin.sendPasswordResetLinkCta" });
+    const submitBtn = screen.getByRole("button", { name: "user.sendPasswordResetLinkCta" });
     expect(submitBtn).toBeEnabled();
     fireEvent.click(submitBtn);
 
@@ -164,7 +164,7 @@ describe("User security recovery dialogs (PWD-02 link-only password reset & PWD-
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("ResetPasswordDialog disables submission when admin has no email and stays open if Sudo/API rejects", async () => {
+  it("ResetPasswordDialog disables submission when user has no email and stays open if Sudo/API rejects", async () => {
     const noEmailUser = sampleUser.copyWith({ email: "" });
     const onResetPassword = vi.fn().mockRejectedValueOnce(new SudoCancelledError());
     const onOpenChange = vi.fn();
@@ -173,26 +173,26 @@ describe("User security recovery dialogs (PWD-02 link-only password reset & PWD-
       <ResetPasswordDialog
         open={true}
         onOpenChange={onOpenChange}
-        admin={noEmailUser}
+        user={noEmailUser}
         onResetPassword={onResetPassword}
         isLoading={false}
       />,
     );
 
-    expect(screen.getByText("admin.sendPasswordResetLinkNoEmailWarning")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "admin.sendPasswordResetLinkCta" })).toBeDisabled();
+    expect(screen.getByText("user.sendPasswordResetLinkNoEmailWarning")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "user.sendPasswordResetLinkCta" })).toBeDisabled();
 
     rerender(
       <ResetPasswordDialog
         open={true}
         onOpenChange={onOpenChange}
-        admin={sampleUser}
+        user={sampleUser}
         onResetPassword={onResetPassword}
         isLoading={false}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "admin.sendPasswordResetLinkCta" }));
+    fireEvent.click(screen.getByRole("button", { name: "user.sendPasswordResetLinkCta" }));
     await waitFor(() => expect(onResetPassword).toHaveBeenCalledTimes(1));
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
@@ -205,22 +205,22 @@ describe("User security recovery dialogs (PWD-02 link-only password reset & PWD-
       <ResetUserMfaDialog
         open={true}
         onOpenChange={onOpenChange}
-        admin={sampleUser}
+        user={sampleUser}
         onResetMfa={onResetMfa}
         isLoading={false}
       />,
     );
 
-    expect(screen.getByText("admin.resetMfaImpactTitle")).toBeInTheDocument();
-    expect(screen.getByText("admin.resetMfaImpactDesc")).toBeInTheDocument();
+    expect(screen.getByText("user.resetMfaImpactTitle")).toBeInTheDocument();
+    expect(screen.getByText("user.resetMfaImpactDesc")).toBeInTheDocument();
 
     const passkeyCheckbox = document.getElementById("reset-mfa-revoke-passkeys")!;
     fireEvent.click(passkeyCheckbox);
 
-    const reasonInput = document.getElementById("admin-reset-mfa-reason") as HTMLTextAreaElement;
+    const reasonInput = document.getElementById("user-reset-mfa-reason") as HTMLTextAreaElement;
     fireEvent.change(reasonInput, { target: { value: "Lost YubiKey and phone" } });
 
-    fireEvent.click(screen.getByRole("button", { name: "admin.resetMfaConfirmCta" }));
+    fireEvent.click(screen.getByRole("button", { name: "user.resetMfaConfirmCta" }));
 
     await waitFor(() => {
       expect(onResetMfa).toHaveBeenCalledWith({
@@ -264,8 +264,8 @@ describe("User security recovery dialogs (PWD-02 link-only password reset & PWD-
       await result.current.handleResetPassword("adm-1", "Lost password");
     });
     expect(mockSuccessToast).toHaveBeenCalledWith({
-      title: "admin.passwordResetLinkSent",
-      description: "admin.passwordResetLinkSentDesc",
+      title: "user.passwordResetLinkSent",
+      description: "user.passwordResetLinkSentDesc",
     });
 
     mockUserRepo.resetMfa.mockRejectedValueOnce(new SudoCancelledError());
@@ -285,8 +285,8 @@ describe("User security recovery dialogs (PWD-02 link-only password reset & PWD-
       await result.current.handleResetMfa("adm-1", { revokePasskeys: true, reason: "Lost device" });
     });
     expect(mockSuccessToast).toHaveBeenCalledWith({
-      title: "admin.mfaResetSuccess",
-      description: "admin.mfaResetSuccessDesc",
+      title: "user.mfaResetSuccess",
+      description: "user.mfaResetSuccessDesc",
     });
   });
 });

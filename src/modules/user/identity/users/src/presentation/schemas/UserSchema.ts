@@ -1,7 +1,7 @@
 /**
  * User Form Schema
  *
- * Zod validation schema for admin forms.
+ * Zod validation schema for user forms.
  */
 import { z } from "zod";
 import { isValidPhoneNumber } from "@core/ui/phone-input";
@@ -9,58 +9,58 @@ import { isValidPhoneNumber } from "@core/ui/phone-input";
 export type TranslateUserFn = (key: string, params?: Record<string, string | number>) => string;
 
 /**
- * Builds the create-admin Zod schema (strictly email-invitation-only).
- * Creators never assign local passwords; the invited admin sets their own credentials
+ * Builds the create-user Zod schema (strictly email-invitation-only).
+ * Creators never assign local passwords; the invited user sets their own credentials
  * via the single-use setup link sent to their email address.
  */
 export function buildCreateUserSchema(t: TranslateUserFn) {
   return z.object({
     username: z
       .string()
-      .min(3, t("admin.validation.usernameMin"))
-      .max(100, t("admin.validation.usernameMax"))
-      .regex(/^[a-zA-Z0-9_]+$/, t("admin.validation.usernameFormat")),
-    firstName: z.string().max(100, t("admin.validation.firstNameMax")).optional(),
-    lastName: z.string().max(100, t("admin.validation.lastNameMax")).optional(),
+      .min(3, t("user.validation.usernameMin"))
+      .max(100, t("user.validation.usernameMax"))
+      .regex(/^[a-zA-Z0-9_]+$/, t("user.validation.usernameFormat")),
+    firstName: z.string().max(100, t("user.validation.firstNameMax")).optional(),
+    lastName: z.string().max(100, t("user.validation.lastNameMax")).optional(),
     phoneNumber: z
       .string()
-      .max(20, t("admin.validation.phoneMax"))
+      .max(20, t("user.validation.phoneMax"))
       .refine((val) => !val || !val.trim() || isValidPhoneNumber(val), {
-        message: t("admin.validation.invalidPhone"),
+        message: t("user.validation.invalidPhone"),
       })
       .optional()
       .or(z.literal("")),
     email: z
       .string()
-      .min(1, t("admin.validation.emailRequiredForInvite"))
-      .email(t("admin.validation.invalidEmail"))
-      .max(200, t("admin.validation.emailMax")),
-    notes: z.string().max(500, t("admin.validation.notesMax")).optional(),
+      .min(1, t("user.validation.emailRequiredForInvite"))
+      .email(t("user.validation.invalidEmail"))
+      .max(200, t("user.validation.emailMax")),
+    notes: z.string().max(500, t("user.validation.notesMax")).optional(),
   });
 }
 
 /**
- * Builds the update-admin Zod schema with localized validation messages.
+ * Builds the update-user Zod schema with localized validation messages.
  */
 export function buildUpdateUserSchema(t: TranslateUserFn) {
   return z.object({
-    firstName: z.string().max(100, t("admin.validation.firstNameMax")).optional(),
-    lastName: z.string().max(100, t("admin.validation.lastNameMax")).optional(),
+    firstName: z.string().max(100, t("user.validation.firstNameMax")).optional(),
+    lastName: z.string().max(100, t("user.validation.lastNameMax")).optional(),
     phoneNumber: z
       .string()
-      .max(20, t("admin.validation.phoneMax"))
+      .max(20, t("user.validation.phoneMax"))
       .refine((val) => !val || !val.trim() || isValidPhoneNumber(val), {
-        message: t("admin.validation.invalidPhone"),
+        message: t("user.validation.invalidPhone"),
       })
       .optional()
       .or(z.literal("")),
     email: z
       .string()
-      .email(t("admin.validation.invalidEmail"))
-      .max(200, t("admin.validation.emailMax"))
+      .email(t("user.validation.invalidEmail"))
+      .max(200, t("user.validation.emailMax"))
       .optional()
       .or(z.literal("")),
-    notes: z.string().max(500, t("admin.validation.notesMax")).optional(),
+    notes: z.string().max(500, t("user.validation.notesMax")).optional(),
     isActive: z.boolean().optional(),
   });
 }
@@ -70,7 +70,7 @@ export function buildUpdateUserSchema(t: TranslateUserFn) {
  */
 export function buildResetPasswordSchema(t: TranslateUserFn) {
   return z.object({
-    reason: z.string().max(500, t("admin.validation.reasonMax")).optional(),
+    reason: z.string().max(500, t("user.validation.reasonMax")).optional(),
   });
 }
 
@@ -79,7 +79,7 @@ export function buildResetPasswordSchema(t: TranslateUserFn) {
  */
 export function buildResetMfaSchema(t: TranslateUserFn) {
   return z.object({
-    reason: z.string().max(500, t("admin.validation.reasonMax")).optional(),
+    reason: z.string().max(500, t("user.validation.reasonMax")).optional(),
     revokePasskeys: z.boolean().default(false),
   });
 }
@@ -89,7 +89,7 @@ export function buildResetMfaSchema(t: TranslateUserFn) {
  */
 export function buildAssignRoleSchema(t: TranslateUserFn) {
   return z.object({
-    roleId: z.string().min(1, t("admin.validation.roleRequired")),
+    roleId: z.string().min(1, t("user.validation.roleRequired")),
     tenantId: z.string().optional(),
     inheritToChildren: z.boolean().optional(),
     expiresAt: z.string().optional(),

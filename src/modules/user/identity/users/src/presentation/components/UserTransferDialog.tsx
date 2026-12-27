@@ -17,13 +17,13 @@ import { appLogger } from "@/core/common/logger";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { useUserTransferViewModel } from "../viewmodels/useUserTransferViewModel";
 
-// Special value to represent "System" tenant (null ID = Super Admin)
+// Special value to represent "System" tenant (null ID = Super User)
 const SYSTEM_TENANT_VALUE = "__SYSTEM__";
 
 interface UserTransferDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  admin: User | null;
+  user: User | null;
   onTransfer: (
     userId: string,
     request: import("../../domain/entities/UserRequests").TransferUserRequest,
@@ -32,13 +32,13 @@ interface UserTransferDialogProps {
 }
 
 /**
- * Presentation UI component rendering the admin transfer dialog.
+ * Presentation UI component rendering the user transfer dialog.
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
  */
 export function UserTransferDialog({
   open,
   onOpenChange,
-  admin,
+  user,
   onTransfer,
   isTransferring,
 }: UserTransferDialogProps) {
@@ -47,7 +47,7 @@ export function UserTransferDialog({
 
   // targetTenantId can be:
   // - "" (no selection)
-  // - "__SYSTEM__" (System tenant = promote to super admin)
+  // - "__SYSTEM__" (System tenant = promote to super user)
   // - "actual-tenant-id" (regular tenant)
   const [targetTenantId, setTargetTenantId] = useState<string>("");
   const [targetRoleId, setTargetRoleId] = useState<string>("");
@@ -74,18 +74,18 @@ export function UserTransferDialog({
   }
 
   const handleTransfer = async () => {
-    if (!admin || !targetRoleId || !hasTenantSelected) return;
+    if (!user || !targetRoleId || !hasTenantSelected) return;
 
-    appLogger.info("[UserTransferDialog] Transferring admin:", {
-      userId: admin.id,
+    appLogger.info("[UserTransferDialog] Transferring user:", {
+      userId: user.id,
       targetTenantId: isSystemTenantSelected ? null : targetTenantId,
       targetRoleId,
       isSystemTenant: isSystemTenantSelected,
     });
 
     try {
-      await onTransfer(admin.id, {
-        // null = System tenant = Super Admin
+      await onTransfer(user.id, {
+        // null = System tenant = Super User
         targetTenantId: isSystemTenantSelected ? null : targetTenantId,
         targetRoleId,
       });
@@ -114,7 +114,7 @@ export function UserTransferDialog({
     [handleRoleSearch, targetTenantId, isSystemTenantSelected, hasTenantSelected],
   );
 
-  if (!admin) return null;
+  if (!user) return null;
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && useSudoStore.getState().modalOpen) return;
@@ -133,20 +133,20 @@ export function UserTransferDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t("admin.transferTitle")}</DialogTitle>
-          <DialogDescription>{t("admin.transferDesc")}</DialogDescription>
+          <DialogTitle>{t("user.transferTitle")}</DialogTitle>
+          <DialogDescription>{t("user.transferDesc")}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
           {/* Tenant Selection */}
           <div className="space-y-2">
-            <Label id="admin-transfer-tenant-label">{t("admin.targetTenant")}</Label>
+            <Label id="user-transfer-tenant-label">{t("user.targetTenant")}</Label>
             <GenericSelect
-              aria-labelledby="admin-transfer-tenant-label"
+              aria-labelledby="user-transfer-tenant-label"
               options={[]}
               type="searchable"
               searchType="server"
-              placeholder={t("admin.selectTenant")}
+              placeholder={t("user.selectTenant")}
               searchPlaceholder={t("common.search")}
               onServerSearch={handleTenantSearchLocal}
               onValueChange={(val: string | string[]) => {
@@ -160,14 +160,14 @@ export function UserTransferDialog({
 
           {/* Role Selection */}
           <div className="space-y-2">
-            <Label id="admin-transfer-role-label">{t("admin.targetRole")}</Label>
+            <Label id="user-transfer-role-label">{t("user.targetRole")}</Label>
             <GenericSelect
-              aria-labelledby="admin-transfer-role-label"
+              aria-labelledby="user-transfer-role-label"
               key={targetTenantId} // Force re-render/reset when tenant changes
               options={[]}
               type="searchable"
               searchType="server"
-              placeholder={t("admin.selectRole")}
+              placeholder={t("user.selectRole")}
               searchPlaceholder={t("common.search")}
               onServerSearch={handleRoleSearchLocal}
               onValueChange={(val: string | string[]) => setTargetRoleId(val as string)}
@@ -175,7 +175,7 @@ export function UserTransferDialog({
               disabled={isTransferring || !hasTenantSelected}
             />
             {!hasTenantSelected && (
-              <p className="text-xs text-nx-ink-3">{t("admin.selectTenantFirst")}</p>
+              <p className="text-xs text-nx-ink-3">{t("user.selectTenantFirst")}</p>
             )}
           </div>
         </div>
@@ -188,7 +188,7 @@ export function UserTransferDialog({
             onClick={handleTransfer}
             disabled={isTransferring || !targetRoleId || !hasTenantSelected}
           >
-            {t("admin.transferConfirm")}
+            {t("user.transferConfirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -97,8 +97,8 @@ describe("User RBAC sync, mapper schema, transfer search & ManageRoles Sudo hard
     const repo = new UserRepository(mockService);
 
     const assignments = [{ roleId: "role-1", tenantId: "tenant-a", inheritToChildren: true }];
-    await repo.syncRoles("admin-1", assignments, "tenant-a");
-    expect(mockService.syncRoles).toHaveBeenCalledWith("admin-1", assignments, "tenant-a");
+    await repo.syncRoles("user-1", assignments, "tenant-a");
+    expect(mockService.syncRoles).toHaveBeenCalledWith("user-1", assignments, "tenant-a");
 
     const model = UserModel.fromJson({
       id: "11111111-1111-1111-1111-111111111111",
@@ -135,7 +135,7 @@ describe("User RBAC sync, mapper schema, transfer search & ManageRoles Sudo hard
 
   it("useUserTransferViewModel queries unscoped system roles via getAll({ strict: true }) when __SYSTEM__ is selected", async () => {
     mockRoleRepo.getAll.mockResolvedValue({
-      items: [{ id: "sys-1", nameEn: "System Super Admin", nameAr: "مشرف عام" }],
+      items: [{ id: "sys-1", nameEn: "System Super User", nameAr: "مشرف عام" }],
     });
     const { result } = renderHook(() => useUserTransferViewModel());
 
@@ -147,7 +147,7 @@ describe("User RBAC sync, mapper schema, transfer search & ManageRoles Sudo hard
       strict: true,
     });
     expect(mockRoleRepo.getCurrentTenantRoles).not.toHaveBeenCalled();
-    expect(options).toEqual([{ value: "sys-1", label: "System Super Admin" }]);
+    expect(options).toEqual([{ value: "sys-1", label: "System Super User" }]);
   });
 
   it("ManageRolesDialog preserves edits across background rolesData refetches and keeps dialog open with info toast on Sudo cancellation", async () => {
@@ -175,19 +175,19 @@ describe("User RBAC sync, mapper schema, transfer search & ManageRoles Sudo hard
     ]);
 
     const onOpenChange = vi.fn();
-    const admin = new User({
+    const user = new User({
       id: "adm-1",
       username: "ali",
       isActive: true,
       createdAt: "2026-01-01T00:00:00Z",
     });
 
-    render(<ManageRolesDialog open={true} onOpenChange={onOpenChange} admin={admin} />, {
+    render(<ManageRolesDialog open={true} onOpenChange={onOpenChange} user={user} />, {
       wrapper,
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "admin.role.saveRoles" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "user.role.saveRoles" })).toBeEnabled();
     });
 
     // Simulate background refetch producing new rolesData array reference — UI should stay mounted & stable
@@ -219,7 +219,7 @@ describe("User RBAC sync, mapper schema, transfer search & ManageRoles Sudo hard
     await act(async () => {
       await manageVm.current.syncRoles(["r-1"], false, onOpenChange);
     });
-    expect(mockSuccessToast).toHaveBeenCalledWith({ title: "admin.role.syncSuccess" });
+    expect(mockSuccessToast).toHaveBeenCalledWith({ title: "user.role.syncSuccess" });
     expect(onOpenChange).toHaveBeenCalledWith(false);
 
     fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));

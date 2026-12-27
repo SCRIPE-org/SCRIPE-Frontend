@@ -24,7 +24,7 @@ import { useManageRolesViewModel } from "../viewmodels/useManageRolesViewModel";
 interface ManageRolesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  admin: User | null;
+  user: User | null;
   tenantId?: string; // Explicit tenant context (e.g., from drill-down)
 }
 
@@ -32,11 +32,11 @@ interface ManageRolesDialogProps {
  * Presentation UI component rendering the manage roles dialog.
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
-export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: ManageRolesDialogProps) {
+export function ManageRolesDialog({ open, onOpenChange, user, tenantId }: ManageRolesDialogProps) {
   // Strict Scope Calculation
-  const scopeTenantId = tenantId || admin?.tenantId || "";
+  const scopeTenantId = tenantId || user?.tenantId || "";
 
-  const vm = useManageRolesViewModel({ userId: admin?.id, scopeTenantId, open });
+  const vm = useManageRolesViewModel({ userId: user?.id, scopeTenantId, open });
   const { t, rolesData, currentRoles, resolvedExtraRoles, isLoading, isSubmitting } = vm;
 
   // Form state
@@ -49,7 +49,7 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
 
   // Transform available roles to options. Merges in roles resolved by code
   // (see useManageRolesViewModel) that fell outside the first fetched page —
-  // otherwise a role the admin already has beyond page 1 would render as a
+  // otherwise a role the user already has beyond page 1 would render as a
   // raw, unlabelled id, or be missing entirely (F-68).
   const roleOptions: GenericSelectOption[] = useMemo(() => {
     type RoleOptionSource = NonNullable<typeof rolesData>["items"][number];
@@ -67,7 +67,7 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
 
   // Logic: Map Current Roles to Available Options using ROLE CODE — hydrate once per open + target scope so background refetches never wipe unsaved role picks.
   const targetHydrationKey =
-    open && currentRoles && rolesData?.items ? `${admin?.id ?? ""}:${scopeTenantId}` : null;
+    open && currentRoles && rolesData?.items ? `${user?.id ?? ""}:${scopeTenantId}` : null;
   const [hydratedScopeKey, setHydratedScopeKey] = useState<string | null>(null);
 
   if (!open && hydratedScopeKey !== null) {
@@ -105,8 +105,8 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
     <GenericModal
       open={open}
       onOpenChange={onOpenChange}
-      title={t("admin.role.manageTitle")}
-      description={`${t("admin.role.manageDescription")} ${admin?.displayName || ""}`}
+      title={t("user.role.manageTitle")}
+      description={`${t("user.role.manageDescription")} ${user?.displayName || ""}`}
       size="md"
     >
       <div className="space-y-4 py-2">
@@ -118,9 +118,9 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
           <>
             {/* Scope Indicator (Informational Only) */}
             <div className="flex justify-between rounded-nx-sm bg-nx-raised p-2 text-xs text-nx-ink-2">
-              <span>{t("admin.role.currentScope")}:</span>
+              <span>{t("user.role.currentScope")}:</span>
               <span className="font-medium text-nx-ink">
-                {scopeTenantId ? t("admin.role.tenantWrapper") : t("admin.role.systemScope")}
+                {scopeTenantId ? t("user.role.tenantWrapper") : t("user.role.systemScope")}
               </span>
             </div>
 
@@ -128,7 +128,7 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
             <div className="space-y-2">
               <Label id="manage-roles-select-label" className="flex items-center gap-2">
                 <Shield className="h-4 w-4" aria-hidden="true" />
-                {t("admin.role.selectRoles")} *
+                {t("user.role.selectRoles")} *
               </Label>
               <GenericSelect
                 options={roleOptions}
@@ -136,7 +136,7 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
                 onValueChange={(val: string | string[]) =>
                   setSelectedRoleIds(Array.isArray(val) ? val : [val])
                 }
-                placeholder={t("admin.role.selectRolePlaceholder")}
+                placeholder={t("user.role.selectRolePlaceholder")}
                 aria-labelledby="manage-roles-select-label"
                 type="multi"
                 // Server-side search so a role beyond the first fetched page
@@ -145,7 +145,7 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
                 searchType="server"
                 onServerSearch={vm.searchRoles}
               />
-              <p className="text-xs text-nx-ink-3">{t("admin.role.selectRolesHelp")}</p>
+              <p className="text-xs text-nx-ink-3">{t("user.role.selectRolesHelp")}</p>
               <p className="text-xs text-nx-ink-3">{t("roles.priorityHint")}</p>
             </div>
 
@@ -154,9 +154,9 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
               <div className="flex items-center justify-between rounded-nx-lg border border-nx-line p-3">
                 <div className="space-y-0.5">
                   <Label htmlFor="inherit" className="cursor-pointer">
-                    {t("admin.role.inheritToChildren")}
+                    {t("user.role.inheritToChildren")}
                   </Label>
-                  <p className="text-xs text-nx-ink-3">{t("admin.role.inheritToChildrenHelp")}</p>
+                  <p className="text-xs text-nx-ink-3">{t("user.role.inheritToChildrenHelp")}</p>
                 </div>
                 <Switch
                   id="inherit"
@@ -173,7 +173,7 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
             {t("common.cancel")}
           </Button>
           <Button onClick={handleSave} loading={isSubmitting} disabled={isLoading}>
-            {t("admin.role.saveRoles")}
+            {t("user.role.saveRoles")}
           </Button>
         </div>
       </div>
@@ -182,9 +182,9 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         variant="warning"
-        title={t("admin.role.saveRoles")}
-        description={`${t("admin.role.manageDescription")} ${admin?.displayName || ""}`}
-        confirmText={t("admin.role.saveRoles")}
+        title={t("user.role.saveRoles")}
+        description={`${t("user.role.manageDescription")} ${user?.displayName || ""}`}
+        confirmText={t("user.role.saveRoles")}
         cancelText={t("common.cancel")}
         onConfirm={handleConfirmSave}
         isLoading={isSubmitting}

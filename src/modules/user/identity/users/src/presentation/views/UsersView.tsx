@@ -3,7 +3,7 @@
 /**
  * Users View
  *
- * Main view component for admin management using GenericCrudView.
+ * Main view component for user management using GenericCrudView.
  * Clean implementation following the ProductView pattern.
  */
 "use client";
@@ -44,25 +44,25 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 interface UsersViewProps {
-  /** Optional tenant ID to show admins for a specific tenant */
+  /** Optional tenant ID to show users for a specific tenant */
   tenantId?: string;
 }
 
 /**
- * Presentation UI component rendering the admins view.
+ * Presentation UI component rendering the users view.
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
 export function UsersView({ tenantId }: UsersViewProps = {}) {
-  useModuleLocales(() => import("../../../locales"), "admin");
+  useModuleLocales(() => import("../../../locales"), "user");
   const { t, language } = useI18n();
-  const { isPlatformSuperAdmin } = usePermissions();
+  const { isPlatformSuperUser } = usePermissions();
   const currentUser = useAppStore((state) => state.user);
 
-  // Role/Password dialog state (declared prior to ViewModel so dialog password policy scopes to the selected admin's tenant)
+  // Role/Password dialog state (declared prior to ViewModel so dialog password policy scopes to the selected user's tenant)
   const [selectedUserForAction, setSelectedUserForAction] = useState<User | null>(null);
 
-  // Use current-tenant admins if not platform super admin (Tenant Admin mode)
-  // Platform Super Admins outside drill-down use the standard endpoint
+  // Use current-tenant users if not platform super user (Tenant User mode)
+  // Platform Super Users outside drill-down use the standard endpoint
   const {
     vm,
     getConfigBase,
@@ -88,7 +88,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
     handleResendSetupEmail,
     isResendingSetupEmail,
   } = useUsersViewModel({
-    useMyTenant: !isPlatformSuperAdmin,
+    useMyTenant: !isPlatformSuperUser,
     tenantId,
   });
 
@@ -105,23 +105,23 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
   const [bulkAssignToGroupDialogOpen, setBulkAssignToGroupDialogOpen] = useState(false);
 
   // Dialog handlers
-  const handleOpenManageRoles = useCallback((admin: User) => {
-    setSelectedUserForAction(admin);
+  const handleOpenManageRoles = useCallback((user: User) => {
+    setSelectedUserForAction(user);
     setManageRolesDialogOpen(true);
   }, []);
 
-  const handleOpenResetPassword = useCallback((admin: User) => {
-    setSelectedUserForAction(admin);
+  const handleOpenResetPassword = useCallback((user: User) => {
+    setSelectedUserForAction(user);
     setResetPasswordDialogOpen(true);
   }, []);
 
-  const handleOpenResetMfa = useCallback((admin: User) => {
-    setSelectedUserForAction(admin);
+  const handleOpenResetMfa = useCallback((user: User) => {
+    setSelectedUserForAction(user);
     setResetMfaDialogOpen(true);
   }, []);
 
-  const handleOpenAssignToGroup = useCallback((admin: User) => {
-    setSelectedUserForAction(admin);
+  const handleOpenAssignToGroup = useCallback((user: User) => {
+    setSelectedUserForAction(user);
     setAssignToGroupDialogOpen(true);
   }, []);
 
@@ -142,8 +142,8 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
   );
 
   // Configuration for the generic view
-  const handleOpenTransfer = useCallback((admin: User) => {
-    setSelectedUserForAction(admin);
+  const handleOpenTransfer = useCallback((user: User) => {
+    setSelectedUserForAction(user);
     setTransferDialogOpen(true);
   }, []);
 
@@ -165,23 +165,23 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
   // Configuration for the generic view
   const config: CrudConfig<User> = useMemo(
     () => ({
-      tableId: tenantId ? `admin.admins.${tenantId}` : "admin.admins",
-      titleKey: "admin.title",
-      subtitleKey: "admin.description",
+      tableId: tenantId ? `user.users.${tenantId}` : "user.users",
+      titleKey: "user.title",
+      subtitleKey: "user.description",
       resource: "users", // Checks permissions (users.view, users.create, etc.)
       integratedToolbar: true,
       columns: [
         {
           key: "username",
-          label: t("admin.username"),
+          label: t("user.username"),
           sortable: true,
           priority: "core",
-          render: (_val: unknown, admin: User) => (
+          render: (_val: unknown, user: User) => (
             <div className="flex items-center gap-2">
-              <span className={cn(!admin.username && "text-nx-ink-3")}>
-                {admin.username || "—"}
+              <span className={cn(!user.username && "text-nx-ink-3")}>
+                {user.username || "—"}
               </span>
-              {admin.hasGuardianProtection && (
+              {user.hasGuardianProtection && (
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -190,17 +190,17 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 shrink-0 p-0"
-                        aria-label={t("guardian.protectedAdminTooltip")}
+                        aria-label={t("guardian.protectedUserTooltip")}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {admin.isSuperAdmin ? (
+                        {user.isSuperUser ? (
                           <Crown className="h-4 w-4 text-warning" aria-hidden="true" />
                         ) : (
                           <Shield className="h-4 w-4 text-info" aria-hidden="true" />
                         )}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>{t("guardian.protectedAdminTooltip")}</TooltipContent>
+                    <TooltipContent>{t("guardian.protectedUserTooltip")}</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
               )}
@@ -209,24 +209,24 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
         },
         {
           key: "name",
-          label: t("admin.name"),
+          label: t("user.name"),
           sortable: true,
           priority: "secondary",
-          render: (_val: unknown, admin: User) => (
-            <span className={cn(!admin.displayName && "text-nx-ink-3")}>
-              {admin.displayName || "—"}
+          render: (_val: unknown, user: User) => (
+            <span className={cn(!user.displayName && "text-nx-ink-3")}>
+              {user.displayName || "—"}
             </span>
           ),
         },
         {
           key: "email",
-          label: t("admin.email"),
+          label: t("user.email"),
           sortable: true,
           priority: "core",
-          render: (_val: unknown, admin: User) =>
-            admin.email ? (
-              <a href={`mailto:${admin.email}`} className="text-sm text-nx-accent hover:underline">
-                <bdi dir="ltr">{admin.email}</bdi>
+          render: (_val: unknown, user: User) =>
+            user.email ? (
+              <a href={`mailto:${user.email}`} className="text-sm text-nx-accent hover:underline">
+                <bdi dir="ltr">{user.email}</bdi>
               </a>
             ) : (
               <span className="text-nx-ink-2">-</span>
@@ -234,10 +234,10 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
         },
         {
           key: "roles",
-          label: t("admin.roles"),
+          label: t("user.roles"),
           priority: "secondary",
-          render: (_val: unknown, admin: User) => {
-            const roles = admin.getLocalizedRoles(language);
+          render: (_val: unknown, user: User) => {
+            const roles = user.getLocalizedRoles(language);
             return (
               <div className="flex flex-wrap gap-1">
                 {roles.length > 0 ? (
@@ -255,10 +255,10 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
         },
         {
           key: "groups",
-          label: t("admin.groups"),
+          label: t("user.groups"),
           priority: "detail",
-          render: (_val: unknown, admin: User) => {
-            const groups = admin.getLocalizedGroups(language);
+          render: (_val: unknown, user: User) => {
+            const groups = user.getLocalizedGroups(language);
             return (
               <div className="flex flex-wrap gap-1">
                 {groups.length > 0 ? (
@@ -276,23 +276,23 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
         },
         {
           key: "isActive",
-          label: t("admin.status"),
+          label: t("user.status"),
           sortable: true,
           priority: "core",
-          render: (value: boolean, admin: User) => (
+          render: (value: boolean, user: User) => (
             <div className="flex flex-wrap items-center gap-1.5">
               <CellStatusDot
                 label={value ? t("common.active") : t("common.inactive")}
                 tone={value ? "success" : "neutral"}
               />
-              {admin?.needsAccountSetup && (
+              {user?.needsAccountSetup && (
                 <Badge variant="warning" className="whitespace-nowrap">
-                  {t("admin.pendingSetup")}
+                  {t("user.pendingSetup")}
                 </Badge>
               )}
-              {!admin?.needsAccountSetup && admin?.mustChangePassword && (
+              {!user?.needsAccountSetup && user?.mustChangePassword && (
                 <Badge variant="outline" className="whitespace-nowrap">
-                  {t("admin.passwordChangeRequiredBadge")}
+                  {t("user.passwordChangeRequiredBadge")}
                 </Badge>
               )}
             </div>
@@ -300,7 +300,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
         },
         {
           key: "createdAt",
-          label: t("admin.createdAt"),
+          label: t("user.createdAt"),
           sortable: true,
           priority: "detail",
           render: (value: string) => <CellDate value={value} format="medium" muted />,
@@ -318,7 +318,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
       permissions: configBase.permissions,
       deleteService: configBase.deleteService,
       getActions: (vmInstance: any, tFn: any, handleDeleteFn: any): CrudAction<User>[] => {
-        const isProtectedAdmin = currentUser?.isProtected;
+        const isProtectedUser = currentUser?.isProtected;
 
         const actions: CrudAction<User>[] = [
           {
@@ -337,7 +337,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
           {
-            label: tFn("admin.impersonate"),
+            label: tFn("user.impersonate"),
             onClick: (item: User) => handleImpersonate(item.id),
             variant: "ghost" as const,
             icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
@@ -346,43 +346,43 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
           {
-            label: tFn("admin.transfer"),
+            label: tFn("user.transfer"),
             onClick: (item: User) => handleOpenTransfer(item),
             variant: "ghost" as const,
             icon: <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />,
             requiredPermission: SYSTEM_PERMISSIONS.USERS_TRANSFER,
             show: (item: User) => !item.hasGuardianProtection || currentUser?.id === item.id,
           },
-          // Transfer Protection: shown if the logged in user is the protected admin OR if viewing a specific tenant's admins (upper admin)
+          // Transfer Protection: shown if the logged in user is the protected user OR if viewing a specific tenant's users (upper user)
           ...(() => {
-            if (!isProtectedAdmin && !tenantId) return [];
+            if (!isProtectedUser && !tenantId) return [];
             return [
               {
-                label: tFn("admin.transferProtection"),
+                label: tFn("user.transferProtection"),
                 onClick: (item: User) => handleTransferProtection(item.id),
                 variant: "ghost" as const,
                 icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
                 requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
-                // Only show for admins who are NOT the protected one and are editable
+                // Only show for users who are NOT the protected one and are editable
                 show: (item: User) => item.id !== currentUser?.id && item.canModify,
-                confirmTitle: tFn("admin.transferProtection"),
-                confirmDescription: tFn("admin.transferProtectionDesc"),
+                confirmTitle: tFn("user.transferProtection"),
+                confirmDescription: tFn("user.transferProtectionDesc"),
                 confirmVariant: "warning" as const,
                 confirmButtonText: tFn("common.confirm"),
               },
             ];
           })(),
           {
-            label: tFn("admin.toggleStatus"),
+            label: tFn("user.toggleStatus"),
             onClick: (item: User) => handleToggleActive(item.id, !item.isActive),
             variant: "ghost" as const,
             icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
             requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
-            // Cannot toggle status if they are protected (even upper admin shouldn't deactivate the last super admin)
+            // Cannot toggle status if they are protected (even upper user shouldn't deactivate the last super user)
             show: (item: User) => !item.hasGuardianProtection,
           },
           {
-            label: tFn("admin.role.manageTitle"),
+            label: tFn("user.role.manageTitle"),
             onClick: (item: User) => handleOpenManageRoles(item),
             variant: "ghost" as const,
             icon: <Shield className="h-4 w-4" aria-hidden="true" />,
@@ -391,7 +391,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
           {
-            label: tFn("admin.sendPasswordResetLink"),
+            label: tFn("user.sendPasswordResetLink"),
             onClick: (item: User) => handleOpenResetPassword(item),
             variant: "ghost" as const,
             className: "text-warning hover:text-warning/90",
@@ -401,7 +401,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
           {
-            label: tFn("admin.resetMfa"),
+            label: tFn("user.resetMfa"),
             onClick: (item: User) => handleOpenResetMfa(item),
             variant: "ghost" as const,
             className: "text-warning hover:text-warning/90",
@@ -419,18 +419,18 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
             show: (item: User) => !item.hasGuardianProtection || !!tenantId,
           },
           {
-            label: tFn("admin.resendSetupEmail"),
+            label: tFn("user.resendSetupEmail"),
             onClick: (item: User) => handleResendSetupEmail(item.id),
             variant: "ghost" as const,
             icon: <Mail className="h-4 w-4" aria-hidden="true" />,
             requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
-            // Only show for admins who haven't activated their account yet
+            // Only show for users who haven't activated their account yet
             show: (item: User) => item.needsAccountSetup,
-            confirmTitle: tFn("admin.resendSetupEmail"),
+            confirmTitle: tFn("user.resendSetupEmail"),
             confirmDescription: (item: User) => {
               const label = item.displayName || item.username;
               const target = item.email ? `${label} (${item.email})` : label;
-              return tFn("admin.resendSetupEmailDesc", { name: target });
+              return tFn("user.resendSetupEmailDesc", { name: target });
             },
             confirmVariant: "default" as const,
             confirmButtonText: tFn("common.send"),
@@ -442,7 +442,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
             className: "text-destructive hover:text-destructive/90",
             icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
             requiredPermission: SYSTEM_PERMISSIONS.USERS_DELETE,
-            // Cannot delete protected admin ever, and must satisfy canModify
+            // Cannot delete protected user ever, and must satisfy canModify
             show: (item: User) => !item.hasGuardianProtection && item.canModify,
           },
         ];
@@ -523,10 +523,10 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
               setSelectedBulkUserIds([]);
             }
           }}
-          adminIds={selectedBulkUserIds}
-          mode="admin"
+          userIds={selectedBulkUserIds}
+          mode="user"
           tenantId={tenantId}
-          useMyTenant={!isPlatformSuperAdmin && !tenantId}
+          useMyTenant={!isPlatformSuperUser && !tenantId}
         />
       )}
 
@@ -534,14 +534,14 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
       <ManageRolesDialog
         open={manageRolesDialogOpen}
         onOpenChange={setManageRolesDialogOpen}
-        admin={selectedUserForAction}
+        user={selectedUserForAction}
         tenantId={tenantId}
       />
 
       <ResetPasswordDialog
         open={resetPasswordDialogOpen}
         onOpenChange={setResetPasswordDialogOpen}
-        admin={selectedUserForAction}
+        user={selectedUserForAction}
         onResetPassword={onResetPasswordSubmit}
         isLoading={isResettingPassword}
       />
@@ -549,7 +549,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
       <ResetUserMfaDialog
         open={resetMfaDialogOpen}
         onOpenChange={setResetMfaDialogOpen}
-        admin={selectedUserForAction}
+        user={selectedUserForAction}
         onResetMfa={onResetMfaSubmit}
         isLoading={isResettingMfa}
       />
@@ -557,7 +557,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
       <UserTransferDialog
         open={transferDialogOpen}
         onOpenChange={setTransferDialogOpen}
-        admin={selectedUserForAction}
+        user={selectedUserForAction}
         onTransfer={onTransferSubmit}
         isTransferring={isTransferring}
       />
@@ -566,11 +566,11 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
       <AssignToGroupDialog
         open={assignToGroupDialogOpen}
         onOpenChange={setAssignToGroupDialogOpen}
-        mode="admin"
-        adminId={selectedUserForAction?.id}
-        adminName={selectedUserForAction?.displayName}
+        mode="user"
+        userId={selectedUserForAction?.id}
+        userName={selectedUserForAction?.displayName}
         tenantId={selectedUserForAction?.tenantId || tenantId}
-        useMyTenant={!isPlatformSuperAdmin && !tenantId}
+        useMyTenant={!isPlatformSuperUser && !tenantId}
       />
     </>
   );

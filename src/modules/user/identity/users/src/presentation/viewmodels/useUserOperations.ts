@@ -14,7 +14,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
-import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
+import { SYSTEM_PERMISSIONS, hasPlatformSuperUserAccess } from "@core/common/types/permissions";
 import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { identityContainer } from "@modules/identity/di";
@@ -59,7 +59,7 @@ export function useUserOperations(params: UserOperationsParams) {
   const nav = useOptionalNavigation();
   const user = useAppStore((state) => state.user);
   const userTenantId = user?.tenantId ?? null;
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
+  const isPlatformSuperUser = hasPlatformSuperUserAccess(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const targetTenantId = tenantId ?? contextTenantId ?? null;
 
@@ -88,7 +88,7 @@ export function useUserOperations(params: UserOperationsParams) {
           ...(forcePrincipalFetch ? { forcePrincipalFetch: true } : {}),
         });
       } catch {
-        // Non-fatal: admin operation succeeded even if background session refresh fails
+        // Non-fatal: user operation succeeded even if background session refresh fails
       }
     },
     [queryClient, authRepository, nav, targetTenantId],
@@ -120,8 +120,8 @@ export function useUserOperations(params: UserOperationsParams) {
     },
     onSuccess: (_, { isActive }) => {
       success({
-        title: isActive ? t("admin.activated") : t("admin.deactivated"),
-        description: isActive ? t("admin.activatedDesc") : t("admin.deactivatedDesc"),
+        title: isActive ? t("user.activated") : t("user.deactivated"),
+        description: isActive ? t("user.activatedDesc") : t("user.deactivatedDesc"),
       });
     },
     onSettled: () => {
@@ -137,8 +137,8 @@ export function useUserOperations(params: UserOperationsParams) {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
-        title: t("admin.role.assigned"),
-        description: t("admin.role.assignedDesc"),
+        title: t("user.role.assigned"),
+        description: t("user.role.assignedDesc"),
       });
     },
     onError: handleMutationError,
@@ -159,8 +159,8 @@ export function useUserOperations(params: UserOperationsParams) {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
-        title: t("admin.role.removed"),
-        description: t("admin.role.removedDesc"),
+        title: t("user.role.removed"),
+        description: t("user.role.removedDesc"),
       });
     },
     onError: handleMutationError,
@@ -173,8 +173,8 @@ export function useUserOperations(params: UserOperationsParams) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
-        title: t("admin.passwordResetLinkSent"),
-        description: t("admin.passwordResetLinkSentDesc"),
+        title: t("user.passwordResetLinkSent"),
+        description: t("user.passwordResetLinkSentDesc"),
       });
     },
     onError: handleMutationError,
@@ -188,8 +188,8 @@ export function useUserOperations(params: UserOperationsParams) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
-        title: t("admin.mfaResetSuccess"),
-        description: t("admin.mfaResetSuccessDesc"),
+        title: t("user.mfaResetSuccess"),
+        description: t("user.mfaResetSuccessDesc"),
       });
     },
     onError: handleMutationError,
@@ -208,8 +208,8 @@ export function useUserOperations(params: UserOperationsParams) {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
-        title: t("admin.transferred"),
-        description: t("admin.transferredDesc"),
+        title: t("user.transferred"),
+        description: t("user.transferredDesc"),
       });
     },
     onError: handleMutationError,
@@ -223,8 +223,8 @@ export function useUserOperations(params: UserOperationsParams) {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely(true);
       success({
-        title: t("admin.protectionTransferred"),
-        description: t("admin.protectionTransferredDesc"),
+        title: t("user.protectionTransferred"),
+        description: t("user.protectionTransferredDesc"),
       });
     },
     onError: handleMutationError,
@@ -236,8 +236,8 @@ export function useUserOperations(params: UserOperationsParams) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
-        title: t("admin.setupEmailResent"),
-        description: t("admin.setupEmailResentDesc"),
+        title: t("user.setupEmailResent"),
+        description: t("user.setupEmailResentDesc"),
       });
     },
     onError: (err: Error) => {
@@ -251,13 +251,13 @@ export function useUserOperations(params: UserOperationsParams) {
       const failureKind = classifySetupEmailError(err);
       if (failureKind === "cooldown") {
         toastError({
-          title: t("admin.setupEmailCooldownTitle"),
+          title: t("user.setupEmailCooldownTitle"),
           description: err.message,
         });
         return;
       }
       toastError({
-        title: failureKind === "delivery" ? t("admin.setupEmailFailedTitle") : t("common.error"),
+        title: failureKind === "delivery" ? t("user.setupEmailFailedTitle") : t("common.error"),
         description: err.message,
       });
     },
@@ -269,8 +269,8 @@ export function useUserOperations(params: UserOperationsParams) {
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
-        title: t("admin.bulk.activated"),
-        description: t("admin.bulk.activatedDesc", { count }),
+        title: t("user.bulk.activated"),
+        description: t("user.bulk.activatedDesc", { count }),
       });
     },
     onError: handleMutationError,
@@ -281,8 +281,8 @@ export function useUserOperations(params: UserOperationsParams) {
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       success({
-        title: t("admin.bulk.deactivated"),
-        description: t("admin.bulk.deactivatedDesc", { count }),
+        title: t("user.bulk.deactivated"),
+        description: t("user.bulk.deactivatedDesc", { count }),
       });
     },
     onError: handleMutationError,
@@ -294,8 +294,8 @@ export function useUserOperations(params: UserOperationsParams) {
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       success({
-        title: t("admin.bulk.deleted"),
-        description: t("admin.bulk.deletedDesc", { count }),
+        title: t("user.bulk.deleted"),
+        description: t("user.bulk.deletedDesc", { count }),
       });
     },
     onError: handleMutationError,
@@ -303,8 +303,8 @@ export function useUserOperations(params: UserOperationsParams) {
 
   // Handlers
   const handleDelete = useCallback(
-    async (admin: User) => {
-      await userRepository.delete(admin.id);
+    async (user: User) => {
+      await userRepository.delete(user.id);
       queryClient.invalidateQueries({ queryKey: qk.users.all });
       await syncSessionSafely();
       await refreshItems();
@@ -347,7 +347,7 @@ export function useUserOperations(params: UserOperationsParams) {
         const isExplicitTenant = !!tenantId;
         const useCrossTenant = Boolean(
           roleSearchTenantId &&
-          (isPlatformSuperAdmin || (roleSearchTenantId !== userTenantId && canViewTenants)),
+          (isPlatformSuperUser || (roleSearchTenantId !== userTenantId && canViewTenants)),
         );
         const useCurrentTenant =
           (useMyTenant && !isExplicitTenant) ||
@@ -380,7 +380,7 @@ export function useUserOperations(params: UserOperationsParams) {
       contextTenantId,
       language,
       useMyTenant,
-      isPlatformSuperAdmin,
+      isPlatformSuperUser,
       userTenantId,
       canViewTenants,
     ],
@@ -393,7 +393,7 @@ export function useUserOperations(params: UserOperationsParams) {
         const isExplicitTenant = !!tenantId;
         const useCrossTenant = Boolean(
           groupSearchTenantId &&
-          (isPlatformSuperAdmin || (groupSearchTenantId !== userTenantId && canViewTenants)),
+          (isPlatformSuperUser || (groupSearchTenantId !== userTenantId && canViewTenants)),
         );
         const useCurrentTenant =
           (useMyTenant && !isExplicitTenant) ||
@@ -426,7 +426,7 @@ export function useUserOperations(params: UserOperationsParams) {
       tenantId,
       contextTenantId,
       language,
-      isPlatformSuperAdmin,
+      isPlatformSuperUser,
       userTenantId,
       canViewTenants,
     ],
