@@ -22,7 +22,7 @@ const reservation = {
   requestedStartUtc: "2026-09-10T07:00:00Z",
   requestedEndUtc: "2026-09-10T08:00:00Z",
   quantity: 2,
-  customerPartyId: "party-1",
+  customerContactId: "contact-1",
   createdAt: "2026-09-10T06:00:00Z",
   modifiedAt: null,
   asOfUtc: "2026-09-10T06:30:00Z",
@@ -50,7 +50,7 @@ function vm(patch: Record<string, unknown> = {}) {
     state: {
       stage: "ready",
       reservation,
-      customer: { id: "party-1", type: "Person", displayName: "Mona Hassan" },
+      customer: { id: "contact-1", type: "Person", displayName: "Mona Hassan" },
       resource: { id: "resource-1", name: "Court 1", facilityResourceProfileId: "profile-1" },
       profile: { name: "Indoor Court", timeZoneId: "Africa/Cairo" },
       facility: { id: "facility-1", name: "Downtown" },
@@ -183,7 +183,7 @@ describe("Booking360View", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("degrades a Party failure without hiding the reservation", () => {
+  it("degrades a Contact failure without hiding the reservation", () => {
     vi.mocked(useBooking360ViewModel).mockReturnValue(
       vm({ customer: null, customerError: true }) as never,
     );
@@ -416,7 +416,7 @@ describe("Booking360View", () => {
     );
     expect(screen.getByText("booking360.customer.viewCustomer")).toHaveAttribute(
       "href",
-      "/venue/customers?partyId=party-1",
+      "/venue/customers?contactId=contact-1",
     );
   });
 
@@ -450,11 +450,11 @@ describe("Booking360View", () => {
     expect(payBadge).toHaveTextContent("booking360.paymentStatus.Paid");
   });
 
-  it("renders customer identity details with direct link to customers registry and party ID", () => {
+  it("renders customer identity details with direct link to customers registry and contact ID", () => {
     vi.mocked(useBooking360ViewModel).mockReturnValue(
       vm({
         customer: {
-          id: "party-1",
+          id: "contact-1",
           type: "Person",
           displayName: "Mona Hassan",
           phone: "+201001234567",
@@ -470,7 +470,7 @@ describe("Booking360View", () => {
     expect(screen.getByText("Mona Hassan")).toBeInTheDocument();
     expect(screen.getByText("+201001234567")).toHaveAttribute("href", "tel:+201001234567");
     expect(screen.getByText("mona@example.com")).toHaveAttribute("href", "mailto:mona@example.com");
-    expect(screen.getByTestId("customer-party-id")).toHaveTextContent("party-1");
+    expect(screen.getByTestId("customer-contact-id")).toHaveTextContent("contact-1");
   });
 
   it("renders jump to payments link in commercial summary card", () => {

@@ -207,19 +207,19 @@ export function CustomerSelection({
 
             {results.length > 0 && (
               <ul className="divide-nx-line border-nx-line m-0 list-none divide-y rounded-xl border p-0">
-                {results.map((party) => (
-                  <li key={party.id}>
+                {results.map((contact) => (
+                  <li key={contact.id}>
                     <Button
                       type="button"
                       variant="ghost"
                       className="hover:bg-nx-raised flex h-auto w-full items-center justify-between gap-3 rounded-none p-3 text-start font-normal first:rounded-t-xl last:rounded-b-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nx-accent"
-                      onClick={() => void onSelect(party.id)}
+                      onClick={() => void onSelect(contact.id)}
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-nx-ink">
-                          {party.displayName}
+                          {contact.displayName}
                         </span>
-                        <span className="block text-xs text-nx-ink-3">{party.type}</span>
+                        <span className="block text-xs text-nx-ink-3">{contact.type}</span>
                       </span>
                       <Check className="size-4 shrink-0 text-nx-accent" aria-hidden="true" />
                     </Button>

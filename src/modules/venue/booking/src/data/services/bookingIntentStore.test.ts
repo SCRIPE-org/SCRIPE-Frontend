@@ -44,19 +44,19 @@ describe("bookingIntentStore", () => {
   it("reuses an intent for the same business fingerprint and replaces it for a changed intent", async () => {
     const { sessionStorage } = createBrowserStorage();
 
-    const first = await getOrCreateBookingIntent("party|resource|interval|quantity");
-    const replay = await getOrCreateBookingIntent("party|resource|interval|quantity");
-    const changed = await getOrCreateBookingIntent("party|resource|different-interval|quantity");
+    const first = await getOrCreateBookingIntent("contact|resource|interval|quantity");
+    const replay = await getOrCreateBookingIntent("contact|resource|interval|quantity");
+    const changed = await getOrCreateBookingIntent("contact|resource|different-interval|quantity");
 
     expect(replay).toEqual(first);
     expect(changed.draftIdempotencyKey).not.toBe(first.draftIdempotencyKey);
     const stored = JSON.parse(sessionStorage.getItem("scripe.venue.booking.intent.v1")!);
-    expect(JSON.stringify(stored)).not.toContain("party|resource");
+    expect(JSON.stringify(stored)).not.toContain("contact|resource");
   });
 
   it("clears the tab-scoped intent when the booking flow completes or is abandoned", async () => {
     const { sessionStorage } = createBrowserStorage();
-    await getOrCreateBookingIntent("party|resource|interval|quantity");
+    await getOrCreateBookingIntent("contact|resource|interval|quantity");
 
     clearBookingIntent();
 
