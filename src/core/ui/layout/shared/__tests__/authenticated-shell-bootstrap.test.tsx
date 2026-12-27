@@ -30,7 +30,7 @@ vi.mock("@core/data-exchange/presentation/components/DataExchangeFloatingDock", 
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector({
-      user: { id: "u-1", username: "admin", firstName: "Admin", avatarUrl: null },
+      user: { id: "u-1", username: "user", firstName: "User", avatarUrl: null },
       subscriptionStatus: null,
       gracePhase: null,
       editionName: null,

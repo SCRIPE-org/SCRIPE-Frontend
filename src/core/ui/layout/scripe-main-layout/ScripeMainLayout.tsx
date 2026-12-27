@@ -49,7 +49,7 @@ import {
   isSameAdaptiveDestination,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
-  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptivePrimaryUserKey,
   resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveBreadcrumbSegment,
 } from "./adaptive-nav-model";
@@ -294,12 +294,12 @@ function useAdaptiveShellController({
     canAccessRoute,
   });
 
-  const primaryAdminKey = useMemo(
-    () => resolveAdaptivePrimaryAdminKey(workspaceGroups),
+  const primaryUserKey = useMemo(
+    () => resolveAdaptivePrimaryUserKey(workspaceGroups),
     [workspaceGroups],
   );
-  const canGoBackToAdmin = Boolean(
-    primaryAdminKey && activeWorkspace && activeWorkspace.workspaceKey !== primaryAdminKey,
+  const canGoBackToUser = Boolean(
+    primaryUserKey && activeWorkspace && activeWorkspace.workspaceKey !== primaryUserKey,
   );
 
   const customStartPageHref =
@@ -556,8 +556,8 @@ function useAdaptiveShellController({
       onSwitchWorkspace={(key) => transitionBridge.switchWorkspace(key)}
       onSelectLockedWorkspace={setLockedWorkspace}
       onTogglePin={workspace ? workspace.togglePin : undefined}
-      canGoBackToAdmin={canGoBackToAdmin}
-      onGoBackToAdmin={transitionBridge.goBackWorkspace}
+      canGoBackToUser={canGoBackToUser}
+      onGoBackToUser={transitionBridge.goBackWorkspace}
       isFocusMode={shellState.effectiveInlineMode === "focus"}
       onExitFocusMode={shellState.exitFocusMode}
       isDrawerOpen={shellState.drawerOpen}
@@ -600,8 +600,8 @@ function useAdaptiveShellController({
       customStartPageHref={customStartPageHref}
       startPageIndicatorLabel={t("chrome.startPageIndicator")}
       startPageAction={startPageAction}
-      canGoBackToAdmin={canGoBackToAdmin}
-      onGoBackToAdmin={transitionBridge.goBackWorkspace}
+      canGoBackToUser={canGoBackToUser}
+      onGoBackToUser={transitionBridge.goBackWorkspace}
       toggleButtonRef={drawerMode ? undefined : sidebarToggleRef}
       isLoading={isNavLoading}
       drawerWorkspaceHeader={
@@ -612,8 +612,8 @@ function useAdaptiveShellController({
             onSwitchWorkspace={(key) => transitionBridge.switchWorkspace(key)}
             onSelectLockedWorkspace={setLockedWorkspace}
             onTogglePin={workspace ? workspace.togglePin : undefined}
-            canGoBackToAdmin={canGoBackToAdmin}
-            onGoBackToAdmin={transitionBridge.goBackWorkspace}
+            canGoBackToUser={canGoBackToUser}
+            onGoBackToUser={transitionBridge.goBackWorkspace}
             compact
             isLoading={isNavLoading}
             onNavigate={handleCloseDrawer}

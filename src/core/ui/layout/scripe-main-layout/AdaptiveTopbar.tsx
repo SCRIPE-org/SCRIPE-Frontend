@@ -62,8 +62,8 @@ export interface AdaptiveTopbarProps {
   onSwitchWorkspace: (workspaceKey: string) => void;
   onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
   onTogglePin?: (workspaceKey: string) => Promise<unknown> | void;
-  canGoBackToAdmin?: boolean;
-  onGoBackToAdmin?: () => void;
+  canGoBackToUser?: boolean;
+  onGoBackToUser?: () => void;
   isFocusMode: boolean;
   onExitFocusMode: () => void;
   isDrawerOpen: boolean;
@@ -86,8 +86,8 @@ export function AdaptiveTopbar({
   onSwitchWorkspace,
   onSelectLockedWorkspace,
   onTogglePin,
-  canGoBackToAdmin,
-  onGoBackToAdmin,
+  canGoBackToUser,
+  onGoBackToUser,
   isFocusMode,
   onExitFocusMode,
   isDrawerOpen,
@@ -145,8 +145,8 @@ export function AdaptiveTopbar({
           onSwitchWorkspace={onSwitchWorkspace}
           onSelectLockedWorkspace={onSelectLockedWorkspace}
           onTogglePin={onTogglePin}
-          canGoBackToAdmin={canGoBackToAdmin}
-          onGoBackToAdmin={onGoBackToAdmin}
+          canGoBackToUser={canGoBackToUser}
+          onGoBackToUser={onGoBackToUser}
           isLoading={isLoading}
         />
       </div>

@@ -44,7 +44,7 @@ export interface TenantContextBannerProps {
 }
 
 /**
- * Displays active admin impersonation or tenant context switch banners above the app chrome.
+ * Displays active user impersonation or tenant context switch banners above the app chrome.
  */
 export function TenantContextBanner({ impersonation }: TenantContextBannerProps = {}) {
   const { t } = useI18n();

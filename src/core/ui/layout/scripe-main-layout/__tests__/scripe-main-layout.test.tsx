@@ -8,7 +8,7 @@ import { MenuItem, WorkspaceGroup } from "@core/navigation";
 import { ScripeMainLayout } from "../ScripeMainLayout";
 
 // ── Dynamic per-test mocks for real SCRIPE providers ─────────────────────────
-let mockPathname = "/admin/users";
+let mockPathname = "/user/users";
 let mockLanguage: "en" | "ar" = "en";
 let mockDirection: "ltr" | "rtl" = "ltr";
 let mockCanAccessPage: (href: string) => boolean = () => true;
@@ -71,7 +71,7 @@ vi.mock("@core/providers/workspace-provider", () => ({
     switchToModuleWorkspace: vi.fn(),
     switchToModuleWorkspaceByKey: vi.fn(),
     togglePin: mockTogglePin,
-    adminWorkspaces: mockWorkspaces,
+    userWorkspaces: mockWorkspaces,
     moduleWorkspaces: [],
   }),
 }));
@@ -92,7 +92,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAnyPermission: () => true,
     hasAllPermissions: () => true,
     canAccessPage: (href: string) => mockCanAccessPage(href),
-    isSuperAdmin: false,
+    isSuperUser: false,
     permissions: [],
     roles: [],
   }),
@@ -125,7 +125,7 @@ vi.mock("@core/ui/layout/shared/use-workspace-transition", () => ({
 
 function makeWorkspaces(count: number): WorkspaceGroup[] {
   const names = [
-    { key: "admin", en: "Administration", ar: "الإدارة", icon: "ShieldCheck", locked: false },
+    { key: "user", en: "Operations", ar: "الإدارة", icon: "ShieldCheck", locked: false },
     { key: "crm", en: "CRM & Sales", ar: "المبيعات والعملاء", icon: "Briefcase", locked: false },
     { key: "hrms", en: "HR Management", ar: "الموارد البشرية", icon: "Users", locked: false },
     { key: "finance", en: "Finance", ar: "المالية", icon: "Wallet", locked: false },
@@ -151,7 +151,7 @@ function makeWorkspaces(count: number): WorkspaceGroup[] {
         workspaceSortOrder: idx + 1,
         colorHue: null,
         colorChroma: null,
-        workspaceType: idx === 0 ? "Admin" : "Module",
+        workspaceType: idx === 0 ? "User" : "Module",
         menuItems: [],
         isLocked: entry.locked,
         homeRoute: `/${entry.key}/overview`,
@@ -209,7 +209,7 @@ function makeRichMenuTree(): MenuItem[] {
           name: "Users",
           nameEn: "Users",
           nameAr: "المستخدمون",
-          href: "/admin/users",
+          href: "/user/users",
           icon: "Users",
           order: 1,
           resource: "users",
@@ -222,7 +222,7 @@ function makeRichMenuTree(): MenuItem[] {
           name: "Roles",
           nameEn: "Roles",
           nameAr: "الأدوار",
-          href: "/admin/roles",
+          href: "/user/roles",
           icon: "KeyRound",
           order: 2,
           resource: "roles",
@@ -357,7 +357,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.removeItem("scripe_adaptive_nav_mode");
-    mockPathname = "/admin/users";
+    mockPathname = "/user/users";
     mockLanguage = "en";
     mockDirection = "ltr";
     mockCanAccessPage = () => true;
@@ -400,7 +400,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     // 2. Section heading
     expect(screen.getByText("Governance")).toBeInTheDocument();
 
-    // 3. Group-only disclosure auto-expanded on F5 for active child /admin/users
+    // 3. Group-only disclosure auto-expanded on F5 for active child /user/users
     const identityBtn = screen.getByTestId("adaptive-group-identity-access");
     expect(identityBtn).toHaveAttribute("aria-expanded", "true");
     const usersLink = screen.getByRole("link", { name: "Users" });
@@ -477,7 +477,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
 
     // Breadcrumbs reflect full path
     const crumbs = screen.getByTestId("adaptive-breadcrumbs");
-    expect(crumbs).toHaveTextContent("Administration");
+    expect(crumbs).toHaveTextContent("Operations");
     expect(crumbs).toHaveTextContent("HR Management");
     expect(crumbs).toHaveTextContent("Payroll");
     expect(crumbs).toHaveTextContent("Payroll Runs");
@@ -636,7 +636,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
   it("renders Arabic RTL geometry, localized labels, keeps route children mounted once across chrome resolution, and keeps Legacy Nexus completely isolated", async () => {
     mockLanguage = "ar";
     mockDirection = "rtl";
-    mockPathname = "/admin/roles";
+    mockPathname = "/user/roles";
 
     const mountSpy = vi.fn();
     function StatefulRouteChild() {
@@ -786,7 +786,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
             name: "Wrapped Users",
             nameEn: "Wrapped Users",
             nameAr: "المستخدمون",
-            href: "/admin/users",
+            href: "/user/users",
             icon: "Users",
             order: 1,
             resource: "users",
@@ -890,7 +890,7 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     fireEvent.click(screen.getByTestId("adaptive-drill-back"));
     expect(screen.queryByTestId("adaptive-drilldown-nav")).not.toBeInTheDocument();
 
-    mockPathname = "/admin/users";
+    mockPathname = "/user/users";
     rerender(
       <ScripeMainLayout>
         <input data-testid="editor-input" aria-label="Editor Input" />
@@ -919,11 +919,11 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     window.removeEventListener("routing-progress-start", startSpy);
   });
 
-  it("enforces settings parity (showBreadcrumbs, collapsibleSidebar, showFooter), Back to Admin, workspace pinning, and omits Switch to Legacy Nexus (SCRIPE-836)", async () => {
+  it("enforces settings parity (showBreadcrumbs, collapsibleSidebar, showFooter), Back to User, workspace pinning, and omits Switch to Legacy Nexus (SCRIPE-836)", async () => {
     mockShowBreadcrumbs = false;
     mockCollapsibleSidebar = false;
     mockShowFooter = true;
-    // Mount inside a non-primary module workspace so Back to Admin renders
+    // Mount inside a non-primary module workspace so Back to User renders
     mockActiveWorkspace = mockWorkspaces[1] ?? null;
 
     const { rerender } = render(
@@ -946,22 +946,22 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     expect(footer).toHaveTextContent("app.version");
     expect(screen.getByTestId("adaptive-mobile-utilities-trigger")).toBeInTheDocument();
 
-    // 3. Footer tools omits Switch to Legacy Nexus and exposes Back to Admin
+    // 3. Footer tools omits Switch to Legacy Nexus and exposes Back to User
     const footerTools = screen.getByTestId("adaptive-footer-tools");
     footerTools.focus();
     fireEvent.keyDown(footerTools, { key: "Enter" });
     expect(screen.queryByText("chrome.adaptiveShell.switchToLegacyNexus")).not.toBeInTheDocument();
-    const footerBackBtn = await screen.findByTestId("adaptive-footer-back-to-admin");
+    const footerBackBtn = await screen.findByTestId("adaptive-footer-back-to-user");
     fireEvent.click(footerBackBtn);
     expect(mockGoBackWorkspace).toHaveBeenCalledTimes(1);
     await waitFor(() => {
-      expect(screen.queryByTestId("adaptive-footer-back-to-admin")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("adaptive-footer-back-to-user")).not.toBeInTheDocument();
     });
 
-    // 4. Workspace Switcher supports pin toggle & Back to Admin action
+    // 4. Workspace Switcher supports pin toggle & Back to User action
     fireEvent.click(screen.getByTestId("adaptive-workspace-switcher"));
     const pinBtn = await screen.findByTestId("adaptive-workspace-pin-finance");
-    const switcherBackBtn = await screen.findByTestId("adaptive-back-to-admin");
+    const switcherBackBtn = await screen.findByTestId("adaptive-back-to-user");
     fireEvent.click(pinBtn);
     expect(mockTogglePin).toHaveBeenCalledWith("finance");
     fireEvent.click(switcherBackBtn);

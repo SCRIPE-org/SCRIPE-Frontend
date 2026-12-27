@@ -13,7 +13,7 @@ import {
   recordRecentPage,
 } from "../adaptive-shell-preferences";
 
-let mockPathname = "/admin/users";
+let mockPathname = "/user/users";
 let mockActiveWorkspace: WorkspaceGroup | null = null;
 let mockWorkspaces: WorkspaceGroup[] = [];
 let mockRootMenuItems: MenuItem[] = [];
@@ -65,7 +65,7 @@ vi.mock("@core/providers/workspace-provider", () => ({
     switchToModuleWorkspace: vi.fn(),
     switchToModuleWorkspaceByKey: vi.fn(),
     togglePin: vi.fn(),
-    adminWorkspaces: mockWorkspaces,
+    userWorkspaces: mockWorkspaces,
     moduleWorkspaces: [],
   }),
 }));
@@ -86,9 +86,9 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAnyPermission: () => true,
     hasAllPermissions: () => true,
     canAccessPage: (href: string) => mockCanAccessPage(href),
-    isSuperAdmin: false,
-    isPlatformSuperAdmin: false,
-    isTenantSuperAdmin: false,
+    isSuperUser: false,
+    isPlatformSuperUser: false,
+    isTenantSuperUser: false,
     permissions: [],
     roles: [],
   }),
@@ -163,7 +163,7 @@ function makeMenuItems(): MenuItem[] {
           name: "Users",
           nameEn: "Users",
           nameAr: "المستخدمون",
-          href: "/admin/users",
+          href: "/user/users",
           icon: "Users",
           order: 1,
           resource: "users",
@@ -176,7 +176,7 @@ function makeMenuItems(): MenuItem[] {
           name: "Roles",
           nameEn: "Roles",
           nameAr: "الأدوار",
-          href: "/admin/roles",
+          href: "/user/roles",
           icon: "KeyRound",
           order: 2,
           resource: "roles",
@@ -189,7 +189,7 @@ function makeMenuItems(): MenuItem[] {
           name: "Permissions",
           nameEn: "Permissions",
           nameAr: "الصلاحيات",
-          href: "/admin/permissions",
+          href: "/user/permissions",
           icon: "Lock",
           order: 3,
           resource: "permissions",
@@ -202,7 +202,7 @@ function makeMenuItems(): MenuItem[] {
           name: "Audit Logs",
           nameEn: "Audit Logs",
           nameAr: "سجلات التدقيق",
-          href: "/admin/audit",
+          href: "/user/audit",
           icon: "FileText",
           order: 4,
           resource: "audit",
@@ -217,15 +217,15 @@ function makeMenuItems(): MenuItem[] {
 function makeWorkspaces(menus: MenuItem[]): WorkspaceGroup[] {
   return [
     new WorkspaceGroup({
-      workspaceId: "ws-admin",
-      workspaceKey: "admin",
-      workspaceNameEn: "Administration",
+      workspaceId: "ws-user",
+      workspaceKey: "user",
+      workspaceNameEn: "Operations",
       workspaceNameAr: "الإدارة",
       workspaceIcon: "ShieldCheck",
       workspaceSortOrder: 1,
       colorHue: null,
       colorChroma: null,
-      workspaceType: "Admin",
+      workspaceType: "User",
       menuItems: menus,
       isLocked: false,
       homeRoute: "/overview",
@@ -284,7 +284,7 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
       configurable: true,
     });
     Element.prototype.scrollIntoView = vi.fn();
-    mockPathname = "/admin/users";
+    mockPathname = "/user/users";
     mockCanAccessPage = () => true;
     mockRootMenuItems = makeMenuItems();
     mockWorkspaces = makeWorkspaces(mockRootMenuItems);
@@ -298,9 +298,9 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
         fullName: "Seif Moustafa",
         displayName: "Seif Moustafa",
         phoneNumber: "+201000000000",
-        adminTypeName: "Admin",
+        userTypeName: "User",
         tenantId: "tenant-ahly-1",
-        isAdmin: true,
+        isOperationalUser: true,
       },
     });
     setViewportWidth(1440);
@@ -391,9 +391,9 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
     recordRecentPage({
       tenantId: "tenant-ahly-1",
       userId: "user-1",
-      href: "/admin/roles",
+      href: "/user/roles",
       label: "Roles",
-      workspaceKey: "admin",
+      workspaceKey: "user",
     });
 
     render(
@@ -406,10 +406,10 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
 
     const recentGroup = await screen.findByTestId("adaptive-palette-recent-pages");
     expect(recentGroup).toHaveTextContent("Roles");
-    expect(recentGroup).toHaveTextContent("/admin/roles");
+    expect(recentGroup).toHaveTextContent("/user/roles");
 
     const quickWsGroup = screen.getByTestId("adaptive-palette-quick-workspaces");
-    expect(quickWsGroup).toHaveTextContent("Administration");
+    expect(quickWsGroup).toHaveTextContent("Operations");
     expect(quickWsGroup).toHaveTextContent("CRM & Sales");
 
     // Typing a query hides empty-query recent & quick-switch groups
@@ -445,9 +445,9 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
     fireEvent.mouseEnter(rolesLink);
     fireEvent.focus(rolesLink);
     expect(mockRouterPrefetch).toHaveBeenCalledTimes(1);
-    expect(mockRouterPrefetch).toHaveBeenCalledWith("/admin/roles");
+    expect(mockRouterPrefetch).toHaveBeenCalledWith("/user/roles");
 
-    // Hovering active link (/admin/users) does not redundantly prefetch current route
+    // Hovering active link (/user/users) does not redundantly prefetch current route
     const usersLink = screen.getByRole("link", { name: "Users" });
     fireEvent.mouseEnter(usersLink);
     expect(mockRouterPrefetch).toHaveBeenCalledTimes(1);
@@ -455,7 +455,7 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
     // Reduced motion switches scrollIntoView behavior to "auto"
     vi.clearAllMocks();
     document.documentElement.setAttribute("data-reduced-motion", "true");
-    mockPathname = "/admin/roles";
+    mockPathname = "/user/roles";
     rerender(
       <ScripeMainLayout>
         <div>Roles Route</div>
@@ -521,7 +521,7 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
       </ScripeMainLayout>,
     );
 
-    // Zero hardcoded Admin pin on initial load
+    // Zero hardcoded User pin on initial load
     expect(screen.queryByTestId("adaptive-pinned-section")).not.toBeInTheDocument();
 
     // Pin Overview, Users, Roles, Permissions (4 items) -> cap at 4 when adding Audit Logs
@@ -563,7 +563,7 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
       userId: "user-1",
       href: "//evil.example/phish",
       label: "External",
-      workspaceKey: "admin",
+      workspaceKey: "user",
     });
     expect(readRecentPages("tenant-ahly-1", "user-1")).toEqual([]);
     expect(readWorkspaceSidebarPins("toString", "tenant-ahly-1", "user-1")).toEqual([]);

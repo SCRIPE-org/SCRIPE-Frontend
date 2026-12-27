@@ -186,16 +186,16 @@ export function useWorkspaceTransition(options?: UseWorkspaceTransitionOptions) 
   );
 
   const goBackWorkspace = useCallback(() => {
-    const adminWs = workspaceGroups
-      .filter((ws) => ws.isAdminWorkspace && !ws.isLocked)
+    const userWs = workspaceGroups
+      .filter((ws) => ws.isOperationalUserWorkspace && !ws.isLocked)
       .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder)[0];
 
-    if (!adminWs) return;
+    if (!userWs) return;
 
-    const name = adminWs.workspaceNameEn || adminWs.workspaceKey;
-    const abbr = adminWs.abbreviation ?? "AD";
-    const accent = adminWs.accentColor ?? null;
-    const key = adminWs.workspaceKey;
+    const name = userWs.workspaceNameEn || userWs.workspaceKey;
+    const abbr = userWs.abbreviation ?? "AD";
+    const accent = userWs.accentColor ?? null;
+    const key = userWs.workspaceKey;
 
     showLoader(name, abbr, accent, key);
     setActiveWorkspace(key, true);
