@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { User } from "@modules/auth/core/domain/entities/User";
@@ -83,9 +84,14 @@ vi.mock("@core/routing/link", () => ({
 }));
 
 vi.mock("@core/routing/image", () => ({
-  default: ({ alt = "", ...props }: { alt?: string; [key: string]: unknown }) => (
-    <img alt={alt} {...props} />
-  ),
+  default: ({
+    alt = "",
+    unoptimized: _unoptimized,
+    ...props
+  }: {
+    alt?: string;
+    [key: string]: unknown;
+  }) => <img alt={alt} {...props} />,
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
@@ -318,6 +324,41 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     });
 
     expect(mocks.getProfile).not.toHaveBeenCalled();
+  });
+
+  it("discards customer TOTP setup after a replacement login with identical account and tenant IDs", async () => {
+    const customer = {
+      id: "customer-id",
+      username: "customer",
+      tenantId: "tenant",
+      isOperationalUser: false,
+    } as User;
+    useAppStore.setState({
+      user: customer,
+      principalType: "customer_account",
+      isAuthenticated: true,
+      requireMfaEnrollment: true,
+    });
+    const setup = { qrCodeDataUri: "data:image/png;base64,eA==", backupCodes: [] };
+    mocks.enableCustomerAccount2FA
+      .mockResolvedValueOnce({ ...setup, manualEntryKey: "PREVIOUS-SETUP" })
+      .mockResolvedValueOnce({ ...setup, manualEntryKey: "NEW-SETUP" });
+    render(<AccountSecurityPage />, { wrapper: createWrapper() });
+    fireEvent.click(await screen.findByRole("button", { name: "common.enable" }));
+    expect(await screen.findByText("PREVIOUS-SETUP")).toBeInTheDocument();
+
+    act(() => {
+      recordRefreshSuccess();
+      useAppStore.setState({ user: { ...customer } as User });
+    });
+
+    expect(screen.queryByText("PREVIOUS-SETUP")).not.toBeInTheDocument();
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
+    fireEvent.click(await screen.findByRole("button", { name: "common.enable" }));
+    expect(await screen.findByText("NEW-SETUP")).toBeInTheDocument();
+    expect(mocks.enableCustomerAccount2FA).toHaveBeenCalledTimes(2);
+    expect(mocks.confirmCustomerAccount2FA).not.toHaveBeenCalled();
+    expect(mocks.refreshToken).not.toHaveBeenCalled();
   });
 
   it("enrolls customer accounts without operational calls and retries only policy refresh", async () => {
