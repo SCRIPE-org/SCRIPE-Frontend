@@ -41,7 +41,7 @@ surface. Two go-to-market motions:
 ## Who / Where / Why
 
 - **Who:** the people who run sports organizations — academy owners and
-  directors, club managers, venue operators, head coaches, admins. They are
+  directors, club managers, venue operators, head coaches, users. They are
   practical, time-poor, often mobile-first, and comparing against
   spreadsheets/WhatsApp chaos as much as against competing software.
 - **What convinces them:** their own world reflected back — sessions,

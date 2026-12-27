@@ -6,7 +6,7 @@
 
 ## Overview
 
-The profile module provides self-service functionality for authenticated admins — viewing and editing their profile, managing security settings (password change, 2FA), viewing active sessions across devices, and reviewing their security activity log.
+The profile module provides self-service functionality for authenticated users — viewing and editing their profile, managing security settings (password change, 2FA), viewing active sessions across devices, and reviewing their security activity log.
 
 ---
 
@@ -19,7 +19,7 @@ modules/profile/
 └── src/
     ├── domain/
     │   ├── entities/
-    │   │   ├── Profile.ts          # Admin profile schema
+    │   │   ├── Profile.ts          # User profile schema
     │   │   └── SecurityLog.ts      # Security event schema
     │   └── interfaces/
     │       └── IProfileRepository.ts
