@@ -1,5 +1,6 @@
 export const ar = {
   staffMember: {
+    accountFamily: { user: "مستخدم تشغيلي", customerAccount: "حساب عميل" },
     profileErrors: {
       load: "تعذر تحميل ملف الموظف",
       contracts: "تعذر تحميل عقود العمل",
@@ -39,7 +40,7 @@ export const ar = {
     noItems: "لا توجد سجلات",
     searchPlaceholder: "بحث...",
     fields: {
-      identityUserId: "حساب المستخدم المرتبط",
+      identityUserId: "الحساب المرتبط",
       firstName: "الاسم الأول",
       lastName: "اسم العائلة",
       email: "البريد الإلكتروني",
