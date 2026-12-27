@@ -58,7 +58,7 @@ export function TenantUserGroupsTab({ tenantId, tenantName }: TenantUserGroupsTa
   };
 
   const config: CrudConfig<UserGroupListItem> = {
-    tableId: "admin.tenant-user-groups",
+    tableId: "user.tenant-user-groups",
     titleKey: "",
     subtitleKey: "",
     integratedToolbar: true,
@@ -125,7 +125,7 @@ export function TenantUserGroupsTab({ tenantId, tenantName }: TenantUserGroupsTa
         icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
       },
       {
-        label: tFn("admin.toggleStatus"),
+        label: tFn("user.toggleStatus"),
         onClick: (item: UserGroupListItem) => vm.triggerStatus([item.id], !item.isActive),
         variant: "ghost",
         icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,

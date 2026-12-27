@@ -82,8 +82,8 @@ export function TenantIdentityProviderCard({
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-nx-ink-3">
             <span className="font-mono">{provider.slug}</span>
-            {provider.enabledForAdmins && (
-              <span className="text-nx-ink-2">{t("tenant.idpScopeAdmins")}</span>
+            {provider.enabledForOperationalUsers && (
+              <span className="text-nx-ink-2">{t("tenant.idpScopeUsers")}</span>
             )}
             {provider.enabledForCustomerAccounts && (
               <span className="text-nx-ink-2">{t("tenant.idpScopeCustomerAccounts")}</span>

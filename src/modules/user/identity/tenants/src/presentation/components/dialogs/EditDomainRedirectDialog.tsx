@@ -1,7 +1,7 @@
 /**
  * EditDomainRedirectDialog — Vercel-Grade Edit Domain Redirect Configuration
  *
- * Allows tenant administrators to configure or change whether a domain
+ * Allows tenant operators to configure or change whether a domain
  * directly connects to the production environment or redirects to another domain.
  *
  * Features:

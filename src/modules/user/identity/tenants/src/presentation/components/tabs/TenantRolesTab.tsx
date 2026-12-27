@@ -64,7 +64,7 @@ export function TenantRolesTab({ tenantId, tenantName }: TenantRolesTabProps) {
   const [selectedBulkRoleIds, setSelectedBulkRoleIds] = useState<string[]>([]);
   const [bulkAssignToGroupOpen, setBulkAssignToGroupOpen] = useState(false);
 
-  // Delete dialog state — mirrors RolesView's admin-count-aware RoleDeleteDialog
+  // Delete dialog state — mirrors RolesView's user-count-aware RoleDeleteDialog
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -89,7 +89,7 @@ export function TenantRolesTab({ tenantId, tenantName }: TenantRolesTabProps) {
   };
 
   const config: CrudConfig<Role> = {
-    tableId: "admin.tenant-roles",
+    tableId: "user.tenant-roles",
     titleKey: "",
     subtitleKey: "",
     integratedToolbar: true,
@@ -284,7 +284,7 @@ export function TenantRolesTab({ tenantId, tenantName }: TenantRolesTabProps) {
         tenantId={tenantId}
       />
 
-      {/* Delete Dialog — admin-count-aware fallback role selector */}
+      {/* Delete Dialog — user-count-aware fallback role selector */}
       <RoleDeleteDialog
         open={deleteDialogOpen}
         onOpenChange={(open) => {

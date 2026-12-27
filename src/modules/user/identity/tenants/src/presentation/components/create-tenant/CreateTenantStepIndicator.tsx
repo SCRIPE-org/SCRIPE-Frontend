@@ -49,7 +49,7 @@ export function CreateTenantStepIndicator({
 }: CreateTenantStepIndicatorProps) {
   const stepLabels: Record<number, string> = {
     1: t("tenant.stepOrganization"),
-    2: t("tenant.stepAdministrator"),
+    2: t("tenant.stepOperator"),
     3: t("tenant.stepPlan"),
   };
 

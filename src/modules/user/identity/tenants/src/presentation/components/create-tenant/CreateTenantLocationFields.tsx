@@ -2,7 +2,7 @@
 /**
  * CreateTenantLocationFields — Country-Adaptive Geographic Territory & Address Engine
  *
- * Implements Google i18n & Universal Postal Union (UPU S42) compliant administrative division
+ * Implements Google i18n & Universal Postal Union (UPU S42) compliant operational division
  * hierarchy: Country -> State/Governorate/Emirate -> City/District (Creatable) -> Neighborhood -> Postal Code.
  * Overcomes OS emoji limitations by rendering vector SVG flags via CountryFlag.
  *
@@ -47,7 +47,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
   const postalError = touched && errors.includes("postalCode");
   const postalRequiredError = touched && errors.includes("postalCodeRequired");
 
-  // Dynamic territorial administrative configuration based on selected country
+  // Dynamic territorial operational configuration based on selected country
   const countryCode = vm.form.countryCode;
   const selectedStateValue = vm.form.state;
   const territory = getGeoTerritory(countryCode);
@@ -70,7 +70,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
     [],
   );
 
-  // Administrative subdivisions (Governorates, Provinces, Emirates, States)
+  // Operational subdivisions (Governorates, Provinces, Emirates, States)
   const stateOptions: GenericSelectOption[] = useMemo(
     () =>
       states.map((s) => ({
@@ -82,7 +82,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
     [states, isAr],
   );
 
-  // Available cities / districts for the selected administrative division
+  // Available cities / districts for the selected operational division
   const citySuggestions = useMemo(() => {
     if (states.length === 0) return [];
     const selectedState = states.find(
@@ -164,7 +164,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
         </div>
       </div>
 
-      {/* Row 2: Territorial Administrative Division & City / District */}
+      {/* Row 2: Territorial Operational Division & City / District */}
       <div className="grid gap-4 sm:grid-cols-2">
         {/* State / Province / Governorate / Emirate */}
         {territory.states.length > 0 ? (

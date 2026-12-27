@@ -1,5 +1,5 @@
 /**
- * TenantIdentityProvidersTab — Platform-Admin Tenant-Scoped Identity Providers Management
+ * TenantIdentityProvidersTab — Platform-User Tenant-Scoped Identity Providers Management
  *
  * Pure presentation component consuming `useTenantIdentityProvidersViewModel`.
  * Strictly adheres to SCRIPE Nexus flat-card design, `@core/ui/*` primitives,
@@ -29,7 +29,7 @@ export interface TenantIdentityProvidersTabProps {
 }
 
 /**
- * Platform-Admin tab displaying and managing a tenant's scoped identity providers
+ * Platform-User tab displaying and managing a tenant's scoped identity providers
  * (`/api/v1/tenants/{tenantId}/identity-providers`).
  */
 export function TenantIdentityProvidersTab({

@@ -5,7 +5,7 @@
  * and delegates rendering to extracted sub-components.
  *
  * Step 1: Organization info (name, code, description)
- * Step 2: Administrator setup (email, username)
+ * Step 2: Operator setup (email, username)
  * Step 3: Plan & billing (edition, subscription type, promo code, skip payment)
  *
  * Clean Architecture: View → ViewModel → Repository

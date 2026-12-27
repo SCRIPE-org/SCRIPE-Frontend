@@ -65,11 +65,11 @@ export function SuspendDialog({
               </div>
             </div>
           )}
-          {/* Admin deactivation warning */}
+          {/* User deactivation warning */}
           {!useFallbackOnSuspend || !vm.hasFallback ? (
             <div className="flex items-center gap-2 rounded-nx-md border border-warning/30 bg-warning/5 p-3 text-sm text-warning">
               <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span>{t("tenant.suspendAdminWarning")}</span>
+              <span>{t("tenant.suspendUserWarning")}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 rounded-nx-md border border-info/30 bg-info/5 p-3 text-sm text-info">

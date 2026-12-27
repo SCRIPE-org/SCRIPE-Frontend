@@ -1,7 +1,7 @@
 /**
  * CreateTenantSuccess — Post-Creation Confirmation Screen
  *
- * Shows admin credentials, the one-time setup URL, and a link
+ * Shows user credentials, the one-time setup URL, and a link
  * to navigate to the new tenant's detail page.
  *
  * @module tenants/presentation/components
@@ -44,13 +44,13 @@ export function CreateTenantSuccess({ vm, t, direction }: CreateTenantSuccessPro
       </div>
 
       <div className="space-y-4 duration-nx-standard ease-nx-enter fade-in-0 motion-safe:animate-in motion-safe:slide-in-from-bottom-2">
-        {/* Admin details card */}
+        {/* User details card */}
         <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-surface p-5">
-          <DetailRow icon={Mail} label={t("tenant.adminEmail")} value={result.adminEmail} />
+          <DetailRow icon={Mail} label={t("tenant.userEmail")} value={result.userEmail} />
           <DetailRow
             icon={Building2}
-            label={t("tenant.adminUsername")}
-            value={result.adminUsername}
+            label={t("tenant.operationalUsername")}
+            value={result.operationalUsername}
             mono
           />
         </div>

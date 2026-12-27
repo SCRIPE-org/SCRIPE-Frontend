@@ -51,7 +51,7 @@ import type { TenantDomain } from "../../../domain/entities/TenantDomain";
 export interface VercelDomainCardProps {
   /** The tenant domain entity to display */
   domain: TenantDomain;
-  /** Primary CNAME target (e.g. admin.scripe.org) */
+  /** Primary CNAME target */
   cnameTarget: string;
   /** Verification TXT prefix (e.g. _scr-verify) */
   verifyPrefix: string;

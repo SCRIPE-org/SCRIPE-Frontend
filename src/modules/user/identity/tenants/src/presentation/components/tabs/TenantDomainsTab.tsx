@@ -23,6 +23,7 @@
  */
 "use client";
 
+import { BRAND } from "@core/config/branding";
 import React, { useState, useMemo, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
@@ -362,7 +363,7 @@ export function TenantDomainsTab({ tenantId, tenantName }: TenantDomainsTabProps
               <VercelDomainCard
                 key={d.id}
                 domain={d}
-                cnameTarget={vm.cnameTarget || "admin.scripe.org"}
+                cnameTarget={vm.cnameTarget || BRAND.domain}
                 verifyPrefix={vm.verifyPrefix || "_scr-verify"}
                 isVerifying={vm.isDomainVerifying(d.id)}
                 isRemoving={vm.removingId === d.id}

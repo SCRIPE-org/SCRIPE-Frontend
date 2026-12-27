@@ -61,11 +61,11 @@ export function CancelDialog({ vm, open: cancelOpen, onOpenChange: setCancelOpen
               </div>
             </div>
           )}
-          {/* Admin deactivation warning */}
+          {/* User deactivation warning */}
           {!useFallbackOnCancel || !vm.hasFallback ? (
             <div className="flex items-center gap-2 rounded-nx-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
               <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span>{t("tenant.cancelAdminWarning")}</span>
+              <span>{t("tenant.cancelUserWarning")}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 rounded-nx-md border border-info/30 bg-info/5 p-3 text-sm text-info">

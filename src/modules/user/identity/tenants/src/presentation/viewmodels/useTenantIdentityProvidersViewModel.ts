@@ -1,5 +1,5 @@
 /**
- * useTenantIdentityProvidersViewModel — Platform-Admin Tenant-Scoped Identity Providers ViewModel
+ * useTenantIdentityProvidersViewModel — Platform-User Tenant-Scoped Identity Providers ViewModel
  *
  * Strictly follows SOLID MVVM:
  *   View -> ViewModel -> identityContainer.tenantRepository -> TenantService -> IApiService -> HTTP
@@ -71,7 +71,7 @@ export interface UseTenantIdentityProvidersViewModelReturn {
 }
 
 /**
- * ViewModel hook coordinating Platform-Admin CRUD, optimistic active toggle,
+ * ViewModel hook coordinating Platform-User CRUD, optimistic active toggle,
  * and connectivity testing for a tenant's scoped identity providers.
  */
 export function useTenantIdentityProvidersViewModel(

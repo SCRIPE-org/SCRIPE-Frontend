@@ -22,7 +22,7 @@ import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { qk } from "@core/common/query-keys";
 import { useOptionalNavigation } from "@core/providers/navigation-provider";
 import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
-import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
+import { SYSTEM_PERMISSIONS, hasPlatformSuperUserAccess } from "@core/common/types/permissions";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
@@ -99,10 +99,10 @@ export function useTenantRolesViewModel({
   const nav = useOptionalNavigation();
   const user = useAppStore((s) => s.user);
   const userTenantId = user?.tenantId ?? null;
-  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
+  const isPlatformSuperUser = hasPlatformSuperUserAccess(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const useCrossTenantEndpoint = Boolean(
-    tenantId && (isPlatformSuperAdmin || (tenantId !== userTenantId && canViewTenants)),
+    tenantId && (isPlatformSuperUser || (tenantId !== userTenantId && canViewTenants)),
   );
   const useMyTenant = Boolean(!useCrossTenantEndpoint && (!tenantId || tenantId === userTenantId));
 

@@ -64,13 +64,13 @@ export interface StepperFormState {
   postalCode: string;
   address: string;
   parentId: string;
-  // Step 2: Administrator
-  adminEmail: string;
-  adminUsername: string;
-  adminFullName: string;
-  adminFirstName: string;
-  adminLastName: string;
-  adminPhone: string;
+  // Step 2: Operator
+  userEmail: string;
+  operationalUsername: string;
+  userFullName: string;
+  userFirstName: string;
+  userLastName: string;
+  userPhone: string;
   // Step 3: Plan & Billing
   editionId: string;
   subscriptionType: string;
@@ -98,12 +98,12 @@ export const INITIAL_STEPPER_FORM: StepperFormState = {
   postalCode: "",
   address: "",
   parentId: "",
-  adminEmail: "",
-  adminUsername: "",
-  adminFullName: "",
-  adminFirstName: "",
-  adminLastName: "",
-  adminPhone: "",
+  userEmail: "",
+  operationalUsername: "",
+  userFullName: "",
+  userFirstName: "",
+  userLastName: "",
+  userPhone: "",
   editionId: "",
   subscriptionType: "",
   currency: "SAR",
@@ -118,7 +118,7 @@ export const INITIAL_STEPPER_FORM: StepperFormState = {
  */
 export const STEPS = [
   { id: 1, key: "organization" },
-  { id: 2, key: "administrator" },
+  { id: 2, key: "operator" },
   { id: 3, key: "plan" },
 ] as const;
 
@@ -160,13 +160,13 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<CreateTenantResult | null>(null);
 
-  // ── Administrator Custom Fields ──
-  const adminCustomFieldsQuery = useCustomFieldsFormFields("identity.user", undefined);
-  const [adminCustomFieldValues, setAdminCustomFieldValues] = useState<Record<string, unknown>>({});
-  const [deferAdminCustomFieldsToSetup, setDeferAdminCustomFieldsToSetup] = useState(true);
+  // ── Operator Custom Fields ──
+  const userCustomFieldsQuery = useCustomFieldsFormFields("identity.user", undefined);
+  const [userCustomFieldValues, setUserCustomFieldValues] = useState<Record<string, unknown>>({});
+  const [deferUserCustomFieldsToSetup, setDeferUserCustomFieldsToSetup] = useState(true);
 
-  const updateAdminCustomFieldValue = useCallback((name: string, value: unknown) => {
-    setAdminCustomFieldValues((prev) => ({ ...prev, [name]: value }));
+  const updateUserCustomFieldValue = useCallback((name: string, value: unknown) => {
+    setUserCustomFieldValues((prev) => ({ ...prev, [name]: value }));
   }, []);
 
   // ── Edition & promotion state ──
@@ -252,20 +252,20 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
         // Auto-generate username from code
         if (
           field === "code" &&
-          (!prev.adminUsername || prev.adminUsername === `${prev.code}_admin`)
+          (!prev.operationalUsername || prev.operationalUsername === `${prev.code}_admin`)
         ) {
-          next.adminUsername = `${(value as string).toLowerCase()}_admin`;
+          next.operationalUsername = `${(value as string).toLowerCase()}_admin`;
         }
-        // Auto-sync adminFullName when adminFirstName or adminLastName changes
-        if (field === "adminFirstName" || field === "adminLastName") {
-          const fn = field === "adminFirstName" ? (value as string) : next.adminFirstName;
-          const ln = field === "adminLastName" ? (value as string) : next.adminLastName;
-          next.adminFullName = [fn, ln].filter(Boolean).join(" ");
+        // Auto-sync userFullName when userFirstName or userLastName changes
+        if (field === "userFirstName" || field === "userLastName") {
+          const fn = field === "userFirstName" ? (value as string) : next.userFirstName;
+          const ln = field === "userLastName" ? (value as string) : next.userLastName;
+          next.userFullName = [fn, ln].filter(Boolean).join(" ");
         }
-        if (field === "adminFullName" && !next.adminFirstName) {
+        if (field === "userFullName" && !next.userFirstName) {
           const parts = (value as string).trim().split(/\s+/);
-          next.adminFirstName = parts[0] || "";
-          next.adminLastName = parts.slice(1).join(" ");
+          next.userFirstName = parts[0] || "";
+          next.userLastName = parts.slice(1).join(" ");
         }
         // When countryCode changes, cascade default timezone, currency, and reset geographic subdivisions
         if (field === "countryCode" && value) {
@@ -353,7 +353,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
 
   // ── Edition search ──
   // Contact-Sales-only editions are excluded here: they have no billing type an
-  // admin can pick in this wizard (Allow* flags are all false by design) and
+  // user can pick in this wizard (Allow* flags are all false by design) and
   // require a negotiated price, which this stepper doesn't collect. Assigning
   // one without an explicit type/price fails server-side and previously left
   // tenants created with no subscription. Use "Convert Lead to Tenant" for
@@ -393,7 +393,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
     3: false,
   });
 
-  const adminFieldConfigs = adminCustomFieldsQuery.fieldConfigs;
+  const userFieldConfigs = userCustomFieldsQuery.fieldConfigs;
   const stepErrors = useMemo(() => {
     const errors: Record<StepId, string[]> = { 1: [], 2: [], 3: [] };
     // Step 1
@@ -417,20 +417,20 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
       errors[1].push("postalCodeRequired");
     }
     // Step 2
-    if (!form.adminFirstName?.trim() && !form.adminFullName?.trim()) {
-      errors[2].push("adminFirstName");
+    if (!form.userFirstName?.trim() && !form.userFullName?.trim()) {
+      errors[2].push("userFirstName");
     }
-    if (!form.adminEmail.trim()) errors[2].push("adminEmail");
-    if (form.adminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.adminEmail)) {
-      errors[2].push("adminEmailFormat");
+    if (!form.userEmail.trim()) errors[2].push("userEmail");
+    if (form.userEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.userEmail)) {
+      errors[2].push("userEmailFormat");
     }
-    // Step 2 — Required Administrator Custom Fields (enforced only when not deferred to account setup)
-    if (!deferAdminCustomFieldsToSetup && adminFieldConfigs) {
-      for (const fc of adminFieldConfigs) {
-        const isVisible = !fc.isVisible || fc.isVisible(adminCustomFieldValues);
-        const isRequired = isFieldRequired(fc, adminCustomFieldValues);
+    // Step 2 — Required Operator Custom Fields (enforced only when not deferred to account setup)
+    if (!deferUserCustomFieldsToSetup && userFieldConfigs) {
+      for (const fc of userFieldConfigs) {
+        const isVisible = !fc.isVisible || fc.isVisible(userCustomFieldValues);
+        const isRequired = isFieldRequired(fc, userCustomFieldValues);
         if (isRequired && isVisible) {
-          const val = adminCustomFieldValues[fc.name] ?? fc.defaultValue ?? "";
+          const val = userCustomFieldValues[fc.name] ?? fc.defaultValue ?? "";
           if (
             val === null ||
             val === undefined ||
@@ -445,7 +445,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
     // Step 3 — Edition is required by CreateTenantCommandValidator
     if (!form.editionId?.trim()) errors[3].push("editionId");
     return errors;
-  }, [form, adminFieldConfigs, adminCustomFieldValues, deferAdminCustomFieldsToSetup]);
+  }, [form, userFieldConfigs, userCustomFieldValues, deferUserCustomFieldsToSetup]);
 
   const isStepValid = useCallback((step: StepId) => stepErrors[step].length === 0, [stepErrors]);
 
@@ -463,9 +463,9 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
       city: "tenant-city",
       postalCode: "tenant-postal-code",
       postalCodeRequired: "tenant-postal-code",
-      adminFirstName: "admin-first-name",
-      adminEmail: "admin-email",
-      adminEmailFormat: "admin-email",
+      userFirstName: "user-first-name",
+      userEmail: "user-email",
+      userEmailFormat: "user-email",
       editionId: "edition-select",
     };
 
@@ -556,23 +556,23 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
         }
       }
 
-      // Pre-validate administrator custom fields only when not deferred
-      if (!deferAdminCustomFieldsToSetup && adminCustomFieldsQuery.fieldConfigs.length > 0) {
+      // Pre-validate operator custom fields only when not deferred
+      if (!deferUserCustomFieldsToSetup && userCustomFieldsQuery.fieldConfigs.length > 0) {
         getCustomFieldsExtension()?.assertValuesValid?.(
-          adminCustomFieldsQuery.fieldConfigs,
-          adminCustomFieldValues,
+          userCustomFieldsQuery.fieldConfigs,
+          userCustomFieldValues,
           t,
         );
       }
 
-      const decodedAdminCustomFields: Record<string, unknown> = {};
-      if (!deferAdminCustomFieldsToSetup) {
-        for (const fc of adminCustomFieldsQuery.fieldConfigs) {
+      const decodedUserCustomFields: Record<string, unknown> = {};
+      if (!deferUserCustomFieldsToSetup) {
+        for (const fc of userCustomFieldsQuery.fieldConfigs) {
           const key = decodeCustomFieldName(fc.name);
           if (key === null) continue;
-          const raw = adminCustomFieldValues[fc.name] ?? fc.defaultValue ?? "";
+          const raw = userCustomFieldValues[fc.name] ?? fc.defaultValue ?? "";
           if (raw !== "" && raw !== null && raw !== undefined) {
-            decodedAdminCustomFields[key] = raw;
+            decodedUserCustomFields[key] = raw;
           }
         }
       }
@@ -586,15 +586,15 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
         timeZone: form.timeZone.trim() || undefined,
         organizationType: form.organizationType || undefined,
         parentId: form.parentId || undefined,
-        adminEmail: form.adminEmail.trim(),
-        adminUsername: form.adminUsername.trim() || undefined,
-        adminFirstName: form.adminFirstName?.trim() || form.adminFullName?.trim() || undefined,
-        adminLastName: form.adminLastName?.trim() || undefined,
-        adminPhoneNumber: form.adminPhone?.trim() || undefined,
-        adminPhone: form.adminPhone?.trim() || undefined,
-        adminCustomFieldValues:
-          !deferAdminCustomFieldsToSetup && Object.keys(decodedAdminCustomFields).length > 0
-            ? decodedAdminCustomFields
+        userEmail: form.userEmail.trim(),
+        operationalUsername: form.operationalUsername.trim() || undefined,
+        userFirstName: form.userFirstName?.trim() || form.userFullName?.trim() || undefined,
+        userLastName: form.userLastName?.trim() || undefined,
+        userPhoneNumber: form.userPhone?.trim() || undefined,
+        userPhone: form.userPhone?.trim() || undefined,
+        userCustomFieldValues:
+          !deferUserCustomFieldsToSetup && Object.keys(decodedUserCustomFields).length > 0
+            ? decodedUserCustomFields
             : undefined,
         editionId: form.editionId || undefined,
         subscriptionType: form.subscriptionType || undefined,
@@ -631,8 +631,8 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
     toastSuccess,
     toastError,
     isStepValid,
-    adminFieldConfigs,
-    adminCustomFieldValues,
+    userFieldConfigs,
+    userCustomFieldValues,
   ]);
 
   // ── Navigate to detail immediately ──
@@ -670,12 +670,12 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
     creationPermissions,
     isLoadingPermissions,
 
-    // Admin Custom Fields
-    adminCustomFieldsQuery,
-    adminCustomFieldValues,
-    updateAdminCustomFieldValue,
-    deferAdminCustomFieldsToSetup,
-    setDeferAdminCustomFieldsToSetup,
+    // User Custom Fields
+    userCustomFieldsQuery,
+    userCustomFieldValues,
+    updateUserCustomFieldValue,
+    deferUserCustomFieldsToSetup,
+    setDeferUserCustomFieldsToSetup,
 
     // Submit
     isSubmitting,

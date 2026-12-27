@@ -50,11 +50,11 @@ export function CreateTenantSummary({ vm, t }: CreateTenantSummaryProps) {
       <DetailRow label={t("tenant.name")} value={`${vm.form.name} (${vm.form.code})`} />
       <DetailRow label={t("tenant.operatingTerritory")} value={territoryLabel} />
       <DetailRow
-        label={t("tenant.stepAdministrator")}
-        value={`${[vm.form.adminFirstName, vm.form.adminLastName].filter(Boolean).join(" ") || vm.form.adminFullName || vm.form.adminUsername} (${vm.form.adminEmail})`}
+        label={t("tenant.stepOperator")}
+        value={`${[vm.form.userFirstName, vm.form.userLastName].filter(Boolean).join(" ") || vm.form.userFullName || vm.form.operationalUsername} (${vm.form.userEmail})`}
       />
-      {vm.form.adminPhone && (
-        <DetailRow label={t("tenant.adminPhone")} value={vm.form.adminPhone} />
+      {vm.form.userPhone && (
+        <DetailRow label={t("tenant.userPhone")} value={vm.form.userPhone} />
       )}
       <DetailRow label={t("tenant.edition")} value={vm.selectedEdition?.name || "-"} />
       <DetailRow label={t("tenant.subscriptionType")} value={subscriptionLabel} />

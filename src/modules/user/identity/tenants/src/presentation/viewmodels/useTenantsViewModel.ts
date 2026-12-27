@@ -61,15 +61,15 @@ export function useTenantsViewModel() {
   const queryClient = useQueryClient();
   const { tenantScope, isScopeReady } = useModuleQueryScope();
   const { t } = useI18n();
-  const { hasPermission, isPlatformSuperAdmin } = usePermissions();
+  const { hasPermission, isPlatformSuperUser } = usePermissions();
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const { tenantRepository } = identityContainer;
 
   // ── Permissions ──
   const canCreate = hasPermission(SYSTEM_PERMISSIONS.TENANTS_CREATE);
 
-  // Use the same canonical platform-admin decision as route and permission guards.
-  const isSystemAdmin = isPlatformSuperAdmin;
+  // Use the same canonical platform-user decision as route and permission guards.
+  const isSystemUser = isPlatformSuperUser;
 
   // ── Search ──
   const [search, setSearch] = useState("");
@@ -89,7 +89,7 @@ export function useTenantsViewModel() {
   const { data: treeData, isLoading } = useQuery({
     queryKey: ["tenants", "tree", tenantScope],
     queryFn: () =>
-      isSystemAdmin
+      isSystemUser
         ? tenantRepository.getTree()
         : tenantRepository.getCurrentTenantChildren().then((res) => res.items),
     enabled: isScopeReady,

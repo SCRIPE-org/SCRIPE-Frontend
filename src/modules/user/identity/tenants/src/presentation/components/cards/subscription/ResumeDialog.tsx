@@ -82,7 +82,7 @@ export function ResumeDialog({
             <>
               <div className="flex items-center gap-2 rounded-nx-md border border-info/30 bg-info/5 p-3 text-sm text-info">
                 <Play className="h-4 w-4 shrink-0" />
-                <span>{t("tenant.resumeAdminWarning")}</span>
+                <span>{t("tenant.resumeUserWarning")}</span>
               </div>
               {subscription && (
                 <div className="space-y-1 rounded-nx-md bg-nx-raised p-3">

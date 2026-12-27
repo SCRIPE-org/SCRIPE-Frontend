@@ -27,8 +27,8 @@ export function TenantUsersTab({ tenantId, tenantName }: TenantUsersTabProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-nx-ink">{t("tenant.manageAdmins")}</h3>
-          <p className="text-sm text-nx-ink-2">{t("tenant.adminsDescription", { tenantName })}</p>
+          <h3 className="text-lg font-semibold text-nx-ink">{t("tenant.manageUsers")}</h3>
+          <p className="text-sm text-nx-ink-2">{t("tenant.usersDescription", { tenantName })}</p>
         </div>
       </div>
 

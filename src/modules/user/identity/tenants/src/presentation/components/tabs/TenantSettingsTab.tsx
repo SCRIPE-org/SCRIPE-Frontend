@@ -2,7 +2,7 @@
  * Tenant Settings Tab — Nexus Flat-Card Governance Display
  *
  * Displays tenant Security (including SSO Identity Provider Mode), Branding, and Audit cards.
- * Respects SEC-07: self-tenant admins see Audit settings as Platform Managed (read-only).
+ * Respects SEC-07: self-tenant users see Audit settings as Platform Managed (read-only).
  *
  * @module tenants
  */
@@ -35,8 +35,8 @@ interface TenantSettingsTabProps {
 export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
   const { t, direction } = useI18n();
   const user = useAppStore((state) => state.user);
-  const isSelfTenantAdmin = Boolean(user?.tenantId && user.tenantId === tenantId);
-  const canEditPlatformManagedFields = !isSelfTenantAdmin;
+  const isSelfTenantUser = Boolean(user?.tenantId && user.tenantId === tenantId);
+  const canEditPlatformManagedFields = !isSelfTenantUser;
 
   const vm = useTenantSettingsViewModel(tenantId);
   const queryClient = useQueryClient();
