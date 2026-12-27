@@ -53,7 +53,7 @@ describe("CatalogPricingService", () => {
     await service.calculateQuote({
       offeringId: "off-1",
       schedulableResourceId: null,
-      partyId: "party-1",
+      contactId: "contact-1",
       quantity: 2,
       requestedStartUtc: "2026-12-10T10:00:00.000Z",
       requestedEndUtc: "2026-12-10T12:00:00.000Z",
@@ -70,7 +70,7 @@ describe("CatalogPricingService", () => {
       expect.objectContaining({
         offeringId: "off-1",
         schedulableResourceId: null,
-        partyId: "party-1",
+        contactId: "contact-1",
         branchId: "br-1",
         departmentId: "dept-1",
       }),

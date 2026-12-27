@@ -21,7 +21,7 @@ const mockScopeRepo = {
   listBranches: vi.fn().mockResolvedValue([]),
   listSites: vi.fn().mockResolvedValue([]),
   listDepartments: vi.fn().mockResolvedValue([]),
-  searchParties: vi.fn().mockResolvedValue([]),
+  searchContacts: vi.fn().mockResolvedValue([]),
 };
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -71,7 +71,7 @@ describe("useCatalogTenantScope", () => {
     mockContextTenantId.current = null;
   });
 
-  it("enables CatalogPricing queries for direct tenant-admin login with user.tenantId and null TenantContext", async () => {
+  it("enables CatalogPricing queries for direct tenant-user login with user.tenantId and null TenantContext", async () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "user-ahly", tenantId: "t-ahly" } as never,
@@ -88,10 +88,10 @@ describe("useCatalogTenantScope", () => {
     });
   });
 
-  it("keeps CatalogPricing queries disabled when authenticated platform admin has neither currentTenant nor user.tenantId", async () => {
+  it("keeps CatalogPricing queries disabled when authenticated platform user has neither currentTenant nor user.tenantId", async () => {
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "plat-admin", tenantId: null } as never,
+      user: { id: "plat-user", tenantId: null } as never,
     });
 
     const { result } = renderHook(() => useCatalogTenantScope(), { wrapper });
@@ -107,7 +107,7 @@ describe("useCatalogTenantScope", () => {
   it("prefers TenantContext drill-down tenantId and falls back to standalone when unauthenticated", () => {
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "plat-admin", tenantId: null } as never,
+      user: { id: "plat-user", tenantId: null } as never,
     });
     mockContextTenantId.current = "t-drilldown";
 

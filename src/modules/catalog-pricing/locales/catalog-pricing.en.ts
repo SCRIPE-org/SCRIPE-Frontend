@@ -124,12 +124,12 @@ export const en = {
       fields: {
         offering: "Published Offering",
         selectOffering: "Select a published offering",
-        partySearch: "Search Customer / Party",
-        partyPlaceholder: "Type customer name or email…",
-        partyManualId: "Customer Party ID",
-        selectedParty: "Selected Customer",
-        clearParty: "Clear",
-        noPartiesFound: "No matching customers found.",
+        contactSearch: "Search Customer / Contact",
+        contactPlaceholder: "Type customer name or email…",
+        contactManualId: "Customer Contact ID",
+        selectedContact: "Selected Customer",
+        clearContact: "Clear",
+        noContactsFound: "No matching customers found.",
         quantity: "Quantity",
         currency: "Currency (ISO 3-letter)",
         startUtc: "Service Start (UTC)",
@@ -177,7 +177,7 @@ export const en = {
       permissionDescription:
         "You need catalog-pricing.calculate-quote.view permission to view and calculate quotes.",
       validation:
-        "Select a published offering, customer party, positive quantity, 3-letter ISO currency, and valid UTC start/end/expiry timestamps.",
+        "Select a published offering, customer contact, positive quantity, 3-letter ISO currency, and valid UTC start/end/expiry timestamps.",
       overrideValidation: "Provide a numeric adjustment amount and a mandatory audit reason.",
     },
     common: {

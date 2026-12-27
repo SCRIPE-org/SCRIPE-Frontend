@@ -1,7 +1,7 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import type {
-  CatalogPartyLookupOption,
+  CatalogContactLookupOption,
   CatalogScopeOption,
 } from "../../domain/entities/CatalogPricing";
 import type { ICatalogScopeLookupService } from "../../domain/interfaces/ICatalogScopeLookupService";
@@ -27,12 +27,12 @@ interface DepartmentItemJson {
   branchId?: string | null;
 }
 
-interface PartyItemJson {
+interface ContactItemJson {
   id: string;
   displayName?: string | null;
   legalNameEn?: string | null;
   name?: string | null;
-  partyKind?: string | null;
+  contactKind?: string | null;
   type?: string | null;
   email?: string | null;
   primaryEmail?: string | null;
@@ -92,20 +92,20 @@ export class CatalogScopeLookupService implements ICatalogScopeLookupService {
     }));
   }
 
-  async searchParties(query: string): Promise<CatalogPartyLookupOption[]> {
-    const url = buildUrl(CATALOG_PRICING_ENDPOINTS.PARTIES, {
+  async searchContacts(query: string): Promise<CatalogContactLookupOption[]> {
+    const url = buildUrl(CATALOG_PRICING_ENDPOINTS.CONTACTS, {
       page: 1,
       pageSize: 20,
       search: query.trim() || undefined,
     });
-    const response = await this.contactsApi.get<ItemsEnvelope<PartyItemJson> | PartyItemJson[]>(
+    const response = await this.contactsApi.get<ItemsEnvelope<ContactItemJson> | ContactItemJson[]>(
       url,
     );
     const items = Array.isArray(response) ? response : (response?.items ?? []);
     return items.map((item) => ({
       id: item.id,
       displayName: item.displayName ?? item.legalNameEn ?? item.name ?? item.id,
-      partyKind: item.partyKind ?? item.type ?? null,
+      contactKind: item.contactKind ?? item.type ?? null,
       email: item.email ?? item.primaryEmail ?? null,
       phone: item.phone ?? item.primaryPhone ?? null,
     }));
