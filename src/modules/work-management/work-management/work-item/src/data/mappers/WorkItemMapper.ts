@@ -2,8 +2,8 @@
  * WorkItem Mapper — converts WorkItemModel (DTO) <-> WorkItem (Entity).
  */
 import { WorkItem, type WorkItemData } from "../../domain/entities/WorkItem";
-import { WorkItemModel, type AssignableAdminResponseModel } from "../models/WorkItemModel";
-import type { AssignableAdmin } from "../../domain/interfaces/IWorkItemRepository";
+import { WorkItemModel, type AssignableUserResponseModel } from "../models/WorkItemModel";
+import type { AssignableUser } from "../../domain/interfaces/IWorkItemRepository";
 
 /**
  * Documentation for module export
@@ -28,8 +28,8 @@ export class WorkItemMapper {
     return new WorkItem(data);
   }
 
-  // Mirrors LeadsMapper.toAssignableAdmin.
-  static toAssignableAdmin(dto: AssignableAdminResponseModel): AssignableAdmin {
+  // Mirrors LeadsMapper.toAssignableUser.
+  static toAssignableUser(dto: AssignableUserResponseModel): AssignableUser {
     const displayName = `${dto.firstName ?? ""} ${dto.lastName ?? ""}`.trim() || dto.username;
 
     return {
@@ -38,7 +38,7 @@ export class WorkItemMapper {
       displayName,
       email: dto.email,
       tenantName: dto.tenantName,
-      isPlatformAdmin: Boolean(dto.isSuperAdmin || !dto.tenantId),
+      isPlatformUser: Boolean(dto.isSuperUser || !dto.tenantId),
     };
   }
 }

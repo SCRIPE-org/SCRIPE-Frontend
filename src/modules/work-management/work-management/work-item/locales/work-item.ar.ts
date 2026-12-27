@@ -37,8 +37,8 @@ export const ar = {
 
     // Assigned To search-select states
     search: {
-      noAdminsFound: "لم يتم العثور على مستخدمين مطابقين",
-      searchingAdmins: "جارٍ البحث عن المستخدمين...",
+      noUsersFound: "لم يتم العثور على مستخدمين مطابقين",
+      searchingUsers: "جارٍ البحث عن المستخدمين...",
     },
 
     // WorkItemStatus enum (0..4)
