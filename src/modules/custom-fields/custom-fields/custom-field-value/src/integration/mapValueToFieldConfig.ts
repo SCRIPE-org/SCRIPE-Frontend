@@ -7,16 +7,7 @@ import { ar as customFieldAr } from "../../../custom-field/locales/custom-field.
 import type { EntityCustomFieldValueData } from "../data/models/CustomFieldValueModel";
 import { isFieldVisible } from "../domain/fieldVisibility";
 
-/**
- * Maps an entity custom field value definition into a generic form FieldConfig.
- * Exported for unit tests and CRUD integration.
- */
-export function mapValueToFieldConfig(
-  data: EntityCustomFieldValueData,
-  language: string,
-  /** Reads a sibling field's SERVER-SIDE value, for rules evaluated before the user touches the form. */
-  siblingFallback?: (fieldKey: string) => unknown,
-): FieldConfig {
+export function customFieldDisplay(data: EntityCustomFieldValueData, language: string) {
   const label = language === "ar" && data.labelAr ? data.labelAr : data.labelEn;
   // Same fallback shape as label: the Arabic placeholder wins only when both
   // the language is "ar" AND one was actually set, otherwise fall back to
@@ -27,7 +18,6 @@ export function mapValueToFieldConfig(
     (data.isMasked ? "••••••••" : undefined) ||
     (language === "ar" && data.placeholderAr ? data.placeholderAr : data.placeholderEn) ||
     undefined;
-  const options: FieldOption[] | undefined = data.options?.map((o) => ({ value: o, label: o }));
   const isSensitive = data.sensitivity !== undefined && data.sensitivity >= 2;
   const description = isSensitive
     ? language === "ar"
@@ -35,11 +25,23 @@ export function mapValueToFieldConfig(
       : customFieldEn.customField.sensitive.encryptedConfidential
     : undefined;
 
+  return { label, placeholder, description };
+}
+
+/**
+ * Maps an entity custom field value definition into a generic form FieldConfig.
+ * Exported for unit tests and CRUD integration.
+ */
+export function mapValueToFieldConfig(
+  data: EntityCustomFieldValueData,
+  language: string,
+  /** Reads a sibling field's SERVER-SIDE value, for rules evaluated before the user touches the form. */
+  siblingFallback?: (fieldKey: string) => unknown,
+): FieldConfig {
+  const options: FieldOption[] | undefined = data.options?.map((o) => ({ value: o, label: o }));
   return {
     name: encodeCustomFieldName(data.key),
-    label,
-    placeholder,
-    description,
+    ...customFieldDisplay(data, language),
     // Guarded, not a direct index: `data.valueType` is wire data with no
     // runtime validation anywhere upstream (CustomFieldValueService.ts
     // returns raw JSON untouched -- the wire contract is enforced only by a

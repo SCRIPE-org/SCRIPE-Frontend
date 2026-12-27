@@ -27,6 +27,7 @@ import {
   type BulkColumnValuesResult,
   type CustomFieldColumnDefinition,
   type CustomFieldFormControlProps,
+  type CustomFieldFormConfig,
   type CustomFieldsExtensionApi,
   type CustomFieldsSectionProps,
   type CustomFieldValueTypeName,
@@ -48,6 +49,7 @@ export {
   type BulkColumnValuesResult,
   type CustomFieldColumnDefinition,
   type CustomFieldFormControlProps,
+  type CustomFieldFormConfig,
   type CustomFieldsExtensionApi,
   type CustomFieldsSectionProps,
   type CustomFieldValueTypeName,
@@ -174,13 +176,14 @@ export function useCustomFieldsFormFields(
   error: Error | null;
   refetch: () => Promise<void>;
 } {
+  const { language } = useI18n();
   const activeFetchSeqRef = useRef(0);
   const activeLifecycleRef = useRef<object | null>(null);
   const lifecycleInstance = useMemo(() => ({ entityTypeKey, ownerId }), [entityTypeKey, ownerId]);
   const [state, setState] = useState(() => {
     const hasExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
     return {
-      fieldConfigs: [] as FieldConfig[],
+      fieldConfigs: [] as CustomFieldFormConfig[],
       isLoading: hasExtension,
       error: null as Error | null,
       reqEntity: entityTypeKey,
@@ -296,6 +299,23 @@ export function useCustomFieldsFormFields(
     return fetchFields(true, seq, () => activeLifecycleRef.current !== lifecycleInstance);
   }, [fetchFields, lifecycleInstance]);
 
+  // Switching languages must not fetch the record again or reset the form.
+  const fieldConfigs = useMemo(
+    () =>
+      state.fieldConfigs.map((field) => {
+        if (!field.arabicDisplay) return field;
+        const { arabicDisplay, ...config } = field;
+        if (language !== "ar") return config;
+        return {
+          ...config,
+          label: arabicDisplay.label ?? config.label,
+          placeholder: arabicDisplay.placeholder ?? config.placeholder,
+          description: arabicDisplay.description ?? config.description,
+        };
+      }),
+    [state.fieldConfigs, language],
+  );
+
   const hasTargetExtension = Boolean(entityTypeKey && getCustomFieldsExtension());
   const matchesTarget =
     !hasTargetExtension ||
@@ -304,7 +324,7 @@ export function useCustomFieldsFormFields(
       state.resolvedOwner === ownerId);
 
   return {
-    fieldConfigs: entityTypeKey && matchesTarget ? state.fieldConfigs : [],
+    fieldConfigs: entityTypeKey && matchesTarget ? fieldConfigs : [],
     isLoading: hasTargetExtension && (state.isLoading || (!matchesTarget && state.error === null)),
     hasSettled: matchesTarget,
     isReady: matchesTarget && !state.isLoading && state.error === null,
