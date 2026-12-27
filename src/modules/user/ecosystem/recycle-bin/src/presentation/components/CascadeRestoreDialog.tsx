@@ -55,8 +55,8 @@ export function CascadeRestoreDialog({
       <div className="space-y-4 py-2">
         <Alert variant="info">
           <Info className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>{t("userGroups.restoreAdminsTitle")}</AlertTitle>
-          <AlertDescription>{t("userGroups.restoreAdminsDesc")}</AlertDescription>
+          <AlertTitle>{t("userGroups.restoreUsersTitle")}</AlertTitle>
+          <AlertDescription>{t("userGroups.restoreUsersDesc")}</AlertDescription>
         </Alert>
 
         <div className="flex items-start gap-2 pt-2">
@@ -67,7 +67,7 @@ export function CascadeRestoreDialog({
             disabled={isPending}
           />
           <Label htmlFor="cascadeUsers" className="cursor-pointer text-sm font-normal leading-snug">
-            {t("userGroups.alsoRestoreAdmins")}
+            {t("userGroups.alsoRestoreUsers")}
           </Label>
         </div>
 

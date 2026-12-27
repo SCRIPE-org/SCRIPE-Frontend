@@ -2,7 +2,7 @@
  * DeletedItem Entity
  *
  * Represents a soft-deleted item in the recycle bin.
- * Domain entity class following the Admin entity pattern.
+ * Domain entity class following the User entity pattern.
  *
  * @module recycle-bin/domain
  */
