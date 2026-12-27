@@ -50,7 +50,7 @@ export function useInlineAddCustomFieldViewModel() {
 
         // Attach the chosen option set AFTER the field exists -- binding targets a
         // FieldVersionId, which only exists once the create handler has minted the
-        // field's definition twin and Published version. The manual "options" this admin
+        // field's definition twin and Published version. The manual "options" this user
         // may have just typed are kept: OptionSetBindingApplier.ApplyAsync preserves any
         // hand-authored option whose key doesn't collide with the set.
         if (optionSetId) {
@@ -64,7 +64,7 @@ export function useInlineAddCustomFieldViewModel() {
               }
             } catch {
               // The field itself was created successfully -- this create flow must not
-              // roll it back over a binding failure. The admin can attach the set from
+              // roll it back over a binding failure. The user can attach the set from
               // the field's own "Option set" action afterward; the toast says so rather
               // than leaving them to notice the set silently never applied.
               toast.error({

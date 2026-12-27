@@ -3,7 +3,7 @@
 // The definitions API returns valueType as a STRING enum member name
 // ("Text"/"Number"/"Boolean"/"Date"/"Select") via the backend's global
 // JsonStringEnumConverter -- CustomFieldModel/CustomField used to type this
-// as `number`, which silently broke the admin list's value-type badge and
+// as `number`, which silently broke the user list's value-type badge and
 // the edit form's placeholder/options visibility (design doc W0-3/GAP 1).
 // This pins the string all the way through JSON -> Model -> Entity -> Model.
 import { describe, it, expect } from "vitest";

@@ -65,7 +65,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   })),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -116,8 +116,8 @@ describe("InlineAddCustomFieldDialog nested inside GenericModal (real production
     // Both dialogs simultaneously reachable via getByRole (which respects
     // aria-hidden) is the proof that neither's hideOthers()/FocusScope side
     // effect is fighting the other -- the exact shape the design spec's
-    // screenshot named: "Add custom field — Administrators opened on top of
-    // Add Administrators".
+    // screenshot named: "Add custom field — Operators opened on top of
+    // Add Operators".
     expect(screen.getByRole("dialog", { name: "crud.modal.createTitle" })).toBeInTheDocument();
     expect(
       screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" }),

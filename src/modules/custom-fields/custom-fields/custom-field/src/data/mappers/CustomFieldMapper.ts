@@ -46,7 +46,7 @@ export class CustomFieldMapper {
       // edit form seeds from the ENTITY, so a column that does not survive this mapper arrives as
       // undefined, gets blanked to "" by the initial-values builder, and is written back as blank by
       // an update command that full-replaces every property. For this column that means an unrelated
-      // rename silently UNPINS a field an admin deliberately pinned to one entity type.
+      // rename silently UNPINS a field a user deliberately pinned to one entity type.
       referenceTargetEntityTypeKey: model.referenceTargetEntityTypeKey,
     };
     return new CustomField(data);
