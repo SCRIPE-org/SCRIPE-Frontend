@@ -71,7 +71,7 @@ describe("useUserContext", () => {
   });
 
   it("resolves to platform context when user has no tenantId and is not in tenant world", () => {
-    mockAppState.user = { id: "admin-1", tenantId: null };
+    mockAppState.user = { id: "user-1", tenantId: null };
 
     const { result } = renderHook(() => useUserContext());
 
@@ -84,7 +84,7 @@ describe("useUserContext", () => {
     expect(result.current.isHydrated).toBe(true);
   });
 
-  it("resolves active tenant code/branding for direct tenant admin and localized i18n fallback when unnamed", () => {
+  it("resolves active tenant code/branding for direct tenant user and localized i18n fallback when unnamed", () => {
     mockAppState.user = { id: "user-tenant-1", tenantId: "tenant-abc" };
     mockAppState.tenantCode = "SCRIPE";
 
@@ -107,8 +107,8 @@ describe("useUserContext", () => {
     expect(withLocalizedFallback.current.activeTenantName).toBe("المؤسسة");
   });
 
-  it("resolves to impersonated tenant context when superadmin drills into a tenant", () => {
-    mockAppState.user = { id: "superadmin-1", tenantId: null };
+  it("resolves to impersonated tenant context when superuser drills into a tenant", () => {
+    mockAppState.user = { id: "superuser-1", tenantId: null };
     mockTenantContext.isInTenantWorld = true;
     mockTenantContext.currentTenant = { id: "tenant-xyz", name: "Al Ahly SC" };
 

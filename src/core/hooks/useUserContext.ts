@@ -28,13 +28,13 @@ const useSafeTenantContext = resolveTenantContextHook();
 export type UserContextType = "platform" | "tenant";
 
 export interface UserContextState {
-  /** The resolved administration context mode */
+  /** The resolved operations context mode */
   contextType: UserContextType;
   /** True if operating at the platform / infrastructure level */
   isPlatform: boolean;
   /** True if operating within a tenant organization's boundary */
   isTenant: boolean;
-  /** True if a global SuperAdmin has entered a tenant world via drill-down */
+  /** True if a global SuperUser has entered a tenant world via drill-down */
   isImpersonating: boolean;
   /** Active tenant ID if in tenant context, null if platform */
   activeTenantId: string | null;
@@ -47,17 +47,17 @@ export interface UserContextState {
 /**
  * useUserContext
  *
- * Authoritative client-side resolver for the active administration context.
- * Distinguishes whether the currently rendered administrative surface should present
+ * Authoritative client-side resolver for the active operations context.
+ * Distinguishes whether the currently rendered operational surface should present
  * Platform Command Center controls (SCRIPE infrastructure & cross-tenant operations)
  * or Tenant Organization Control Center controls (governing a specific tenant organization).
  *
  * Truth model:
- * 1. If inside a Tenant World (SuperAdmin drilled down into a tenant):
+ * 1. If inside a Tenant World (SuperUser drilled down into a tenant):
  *    -> contextType: "tenant", isImpersonating: true, activeTenantId = currentTenant.id
- * 2. If logged in as a direct Tenant Admin (user.tenantId is set):
+ * 2. If logged in as a direct Tenant User (user.tenantId is set):
  *    -> contextType: "tenant", isImpersonating: false, activeTenantId = user.tenantId
- * 3. If logged in as a global Platform SuperAdmin and not drilled into a tenant:
+ * 3. If logged in as a global Platform SuperUser and not drilled into a tenant:
  *    -> contextType: "platform", isImpersonating: false, activeTenantId = null
  */
 export function useUserContext(): UserContextState {
