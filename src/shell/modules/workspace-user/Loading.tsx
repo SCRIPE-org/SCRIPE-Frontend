@@ -9,7 +9,7 @@ import { useI18n } from "@core/providers/i18n-provider";
  * so the placeholder is a page-header shape over a stack of row slabs.
  * Static fill steps only; absence of data does not pulse.
  */
-export default function WorkspaceAdminLoading() {
+export default function WorkspaceUserLoading() {
   const { t } = useI18n();
 
   return (
