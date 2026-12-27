@@ -1,5 +1,5 @@
 /**
- * Contacts Module Permissions (formerly Contacts)
+ * Contacts Module Permissions
  *
  * Covers: Contact, PersonProfile, OrganizationProfile, ContactRole,
  * ContactRelationship, ContactPoint, ContactMergeCandidate.

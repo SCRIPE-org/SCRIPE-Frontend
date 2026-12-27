@@ -85,7 +85,7 @@ export class PersonProfile {
   }
 
   /**
-   * Creates an immutable copy of the entity with updated party person data.
+   * Creates an immutable copy of the entity with updated contact person data.
    *
    * @param updates - Partial properties to merge into the entity.
    * @returns A new PersonProfile instance with updated values.

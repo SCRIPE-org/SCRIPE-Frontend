@@ -1,6 +1,6 @@
 import { resolveIntlLocale } from "@core/common/utils";
 
-export function otherPartyId(current: string, source: string, target: string) {
+export function otherContactId(current: string, source: string, target: string) {
   return source === current ? target : source;
 }
 export function profileDate(isoString: string | undefined, language: string) {

@@ -13,11 +13,11 @@ export function ProfileRoles({ profile, vm }: ContactProfilePanel) {
   return (
     <TabsContent value="roles" className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-nx-ink">{t("party.profile.tabRoles")}</h3>
+        <h3 className="text-base font-semibold text-nx-ink">{t("contact.profile.tabRoles")}</h3>
         {vm.permissions.canManageRoles && (
           <Button size="sm" onClick={() => vm.setIsAddRoleOpen(true)} className="gap-1.5 text-xs">
             <Plus className="h-3.5 w-3.5" />
-            <span>{t("party.profile.addRole")}</span>
+            <span>{t("contact.profile.addRole")}</span>
           </Button>
         )}
       </div>
@@ -25,12 +25,12 @@ export function ProfileRoles({ profile, vm }: ContactProfilePanel) {
       {profile.roles.length === 0 ? (
         <EmptyState
           icon={Briefcase}
-          title={t("party.profile.noRoles")}
+          title={t("contact.profile.noRoles")}
           description="Assign operational roles such as Customer, Coach, Player, Vendor, or Sponsor."
           action={
             vm.permissions.canManageRoles ? (
               <Button variant="outline" onClick={() => vm.setIsAddRoleOpen(true)}>
-                {t("party.profile.addRole")}
+                {t("contact.profile.addRole")}
               </Button>
             ) : undefined
           }
@@ -47,7 +47,7 @@ export function ProfileRoles({ profile, vm }: ContactProfilePanel) {
                   {localizeContactRole(role.roleType, t)}
                 </div>
                 <div className="text-xs text-nx-ink-3">
-                  {t("party.profile.assignedOn")}: {formatDate(role.createdAt)}
+                  {t("contact.profile.assignedOn")}: {formatDate(role.createdAt)}
                 </div>
               </div>
 
@@ -57,7 +57,7 @@ export function ProfileRoles({ profile, vm }: ContactProfilePanel) {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 text-nx-ink-3 hover:text-destructive"
-                  aria-label={`${t("party.deleteTitle")}: ${localizeContactRole(role.roleType, t)}`}
+                  aria-label={`${t("contact.deleteTitle")}: ${localizeContactRole(role.roleType, t)}`}
                   onClick={() =>
                     vm.handleRemoveRole(role.id).catch(() => {
                       /* Error already shown by the profile model. */
