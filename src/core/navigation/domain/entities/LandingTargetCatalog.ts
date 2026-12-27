@@ -15,7 +15,7 @@ export interface LandingTargetWorkspaceData {
   workspaceNameAr: string;
   workspaceIcon: string;
   workspaceSortOrder: number;
-  workspaceType: "Admin" | "Module";
+  workspaceType: "User" | "Module";
   contextScope: LandingTargetContextScope;
   effectiveHomeRoute: string | null;
 }
@@ -26,7 +26,7 @@ export class LandingTargetWorkspace {
   public readonly workspaceNameAr: string;
   public readonly workspaceIcon: string;
   public readonly workspaceSortOrder: number;
-  public readonly workspaceType: "Admin" | "Module";
+  public readonly workspaceType: "User" | "Module";
   public readonly contextScope: LandingTargetContextScope;
   public readonly effectiveHomeRoute: string | null;
 

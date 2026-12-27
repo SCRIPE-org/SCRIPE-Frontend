@@ -21,7 +21,7 @@ function resolveHydratedWorkspaceKey(
   }
 
   const defaultGroup =
-    groups.find((g) => !g.isLocked && g.workspaceType === "Admin") ??
+    groups.find((g) => !g.isLocked && g.workspaceType === "User") ??
     groups.find((g) => !g.isLocked) ??
     groups[0];
   return defaultGroup?.workspaceKey ?? null;
@@ -171,7 +171,7 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
     });
     const sorted = [...merged].sort((a, b) => b.length - a.length);
 
-    const defaultGroup = groups.find((g) => g.workspaceType === "Admin") ?? groups[0];
+    const defaultGroup = groups.find((g) => g.workspaceType === "User") ?? groups[0];
     const defaultKey = defaultGroup?.workspaceKey ?? null;
 
     set((state) => ({

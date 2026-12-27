@@ -2,17 +2,17 @@
  * WorkspaceEntryPreferenceMapper — Data Layer Mapper
  *
  * Maps raw JSON payloads from `PUT /account/preferences/workspace-entries/{workspaceKey}`
- * into typed `AdminWorkspaceEntryPreference` domain entities.
+ * into typed `UserWorkspaceEntryPreference` domain entities.
  */
 
 import { normalizeRoutePath } from "@core/config/app-route-manifest";
-import { AdminWorkspaceEntryPreference } from "../../domain/entities/WorkspaceEntryPreference";
-import type { AdminWorkspaceEntryPreferenceDto } from "../models/WorkspaceEntryPreferenceDto";
+import { UserWorkspaceEntryPreference } from "../../domain/entities/WorkspaceEntryPreference";
+import type { UserWorkspaceEntryPreferenceDto } from "../models/WorkspaceEntryPreferenceDto";
 
 export class WorkspaceEntryPreferenceMapper {
   static fromJson(
-    dto: AdminWorkspaceEntryPreferenceDto | Record<string, unknown>,
-  ): AdminWorkspaceEntryPreference {
+    dto: UserWorkspaceEntryPreferenceDto | Record<string, unknown>,
+  ): UserWorkspaceEntryPreference {
     const raw = (dto ?? {}) as Record<string, unknown>;
     const workspaceKey = String(raw.workspaceKey ?? "")
       .trim()
@@ -28,7 +28,7 @@ export class WorkspaceEntryPreferenceMapper {
     const menuItemNameAr = String(raw.menuItemNameAr ?? menuItemNameEn);
     const rawRoute = String(raw.route ?? "").trim();
 
-    return new AdminWorkspaceEntryPreference({
+    return new UserWorkspaceEntryPreference({
       workspaceKey,
       contextKey: String(raw.contextKey ?? "").trim(),
       target,
