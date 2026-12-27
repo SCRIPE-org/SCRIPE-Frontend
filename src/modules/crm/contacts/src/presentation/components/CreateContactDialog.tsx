@@ -21,20 +21,20 @@ import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
 import { CrmEntitySearchSelect } from "@modules/crm/shared";
 import type { CreateContactInput } from "../../domain/entities/ContactEntity";
 
-/** Lookup projection for candidate PartyKernel person records when creating a contact. */
+/** Lookup projection for candidate Contacts person records when creating a contact. */
 export interface ContactCandidatePersonLookup {
-  partyId: string;
+  canonicalContactId: string;
   legalNameEn: string;
   legalNameAr?: string | null;
-  partyKind: string;
+  canonicalContactKind: string;
   isVerified: boolean;
 }
 
 /** Lookup projection for commercial accounts selectable during contact creation. */
 export interface ContactAccountLookup {
   id: string;
-  partyLegalNameEn: string;
-  partyLegalNameAr?: string | null;
+  contactLegalNameEn: string;
+  contactLegalNameAr?: string | null;
 }
 
 interface CreateContactDialogProps {
@@ -51,7 +51,7 @@ interface CreateContactDialogProps {
   defaultAccountId?: string;
 }
 
-/** Modal dialog for creating a new CRM Contact linked to a PartyKernel person and account. */
+/** Modal dialog for creating a new CRM Contact linked to a Contacts person and account. */
 export function CreateContactDialog({
   open,
   onOpenChange,
@@ -64,7 +64,7 @@ export function CreateContactDialog({
   const isRtl = language === "ar";
 
   const [mode, setMode] = useState<"create" | "select">("create");
-  const [personPartyId, setPersonPartyId] = useState("");
+  const [personContactId, setPersonContactId] = useState("");
   const [fullNameEn, setFullNameEn] = useState("");
   const [fullNameAr, setFullNameAr] = useState("");
   const [email, setEmail] = useState("");
@@ -84,7 +84,7 @@ export function CreateContactDialog({
 
   const resetForm = () => {
     setMode("create");
-    setPersonPartyId("");
+    setPersonContactId("");
     setFullNameEn("");
     setFullNameAr("");
     setEmail("");
@@ -105,7 +105,7 @@ export function CreateContactDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
-    if (mode === "select" && !personPartyId.trim()) {
+    if (mode === "select" && !personContactId.trim()) {
       setValidationError(t("crmContacts.create.personSelectRequired"));
       return;
     }
@@ -117,7 +117,7 @@ export function CreateContactDialog({
       primaryAccountId && primaryAccountId !== "__none" ? primaryAccountId.trim() : undefined;
     const ok = await onSubmit(
       {
-        personPartyId: mode === "select" ? personPartyId.trim() : undefined,
+        personContactId: mode === "select" ? personContactId.trim() : undefined,
         fullNameEn: mode === "create" ? fullNameEn.trim() : undefined,
         fullNameAr: mode === "create" && fullNameAr.trim() ? fullNameAr.trim() : undefined,
         email: mode === "create" && email.trim() ? email.trim() : undefined,
@@ -255,9 +255,9 @@ export function CreateContactDialog({
               </Label>
               <CrmEntitySearchSelect
                 id="contact-person-select"
-                entityKind="party"
-                value={personPartyId}
-                onChange={(val) => setPersonPartyId(val)}
+                entityKind="canonicalContact"
+                value={personContactId}
+                onChange={(val) => setPersonContactId(val)}
                 placeholder={t("crmContacts.create.choosePerson")}
                 allowClear
                 disabled={isSubmitting}

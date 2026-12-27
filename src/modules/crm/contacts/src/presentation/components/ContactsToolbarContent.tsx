@@ -47,7 +47,7 @@ export function ContactsToolbarContent({
       </Button>
       {accountsList.slice(0, 5).map((acc) => {
         const isSelected = accountId === acc.id;
-        const name = isRtl && acc.partyLegalNameAr ? acc.partyLegalNameAr : acc.partyLegalNameEn;
+        const name = isRtl && acc.contactLegalNameAr ? acc.contactLegalNameAr : acc.contactLegalNameEn;
         return (
           <Button
             key={acc.id}

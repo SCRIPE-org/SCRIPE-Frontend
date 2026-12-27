@@ -22,12 +22,12 @@ export function normalizeCrmLeadDto(lead: CrmLead): CrmLead {
       ? lead.stageKey
       : (STATUS_TO_STAGE_KEY[lead.status] ?? "lead.new");
   const organizationDisplayName =
-    lead.organizationDisplayName || lead.accountDisplayName || lead.partyDisplayName || undefined;
+    lead.organizationDisplayName || lead.accountDisplayName || lead.canonicalContactDisplayName || undefined;
   const personDisplayName = lead.personDisplayName || lead.primaryContactName || undefined;
   return {
     ...lead,
     stageKey,
-    partyDisplayName: lead.partyDisplayName || organizationDisplayName || personDisplayName,
+    canonicalContactDisplayName: lead.canonicalContactDisplayName || organizationDisplayName || personDisplayName,
     organizationDisplayName,
     personDisplayName,
   };

@@ -1,12 +1,12 @@
 /**
  * CRM Commercial Contact Domain Types
- * Governed by PartyKernel Person bridge, Commercial primary account links, and opportunity context.
+ * Governed by Contacts Person bridge, Commercial primary account links, and opportunity context.
  */
 
-/** Core commercial CRM Contact domain record linked to a PartyKernel person. */
+/** Core commercial CRM Contact domain record linked to a Contacts person. */
 export interface CrmContact {
   id: string;
-  personPartyId: string;
+  personContactId: string;
   primaryAccountId?: string;
   primaryAccountNameEn?: string;
   primaryAccountNameAr?: string;
@@ -42,9 +42,9 @@ export interface CrmContactContext extends CrmContact {
   opportunities: CrmContactOpportunityItem[];
 }
 
-/** Input payload for creating a CRM Contact from a PartyKernel person or inline fields. */
+/** Input payload for creating a CRM Contact from a Contacts person or inline fields. */
 export interface CreateContactInput {
-  personPartyId?: string;
+  personContactId?: string;
   primaryAccountId?: string;
   jobTitleSnapshot?: string;
   departmentName?: string;

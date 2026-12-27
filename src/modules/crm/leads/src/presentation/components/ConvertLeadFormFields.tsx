@@ -30,24 +30,24 @@ export interface ConvertLeadFormFieldsProps {
   onCloseDateChange: (val: string) => void;
   targetStageKey: string;
   onTargetStageKeyChange: (val: string) => void;
-  conversionStageOptions: Array<{ key: string; label: string; requiresParty: boolean }>;
+  conversionStageOptions: Array<{ key: string; label: string; requiresContact: boolean }>;
   dealKind: DealKind;
   onDealKindChange: (val: DealKind) => void;
   dealKinds: Array<{ key: DealKind; label: string }>;
-  accountPartyId: string;
+  accountContactId: string;
   accountId: string;
   initialAccountLabel?: string;
   accountQuickCreateDefaults?: CrmEntityQuickCreateInitialValues;
-  onAccountChange: (partyId: string, item?: CrmEntitySearchItem) => void;
-  contactPartyId: string;
+  onAccountChange: (canonicalContactId: string, item?: CrmEntitySearchItem) => void;
+  canonicalContactId: string;
   initialContactLabel?: string;
   contactQuickCreateDefaults?: CrmEntityQuickCreateInitialValues;
-  onContactChange: (partyId: string) => void;
+  onContactChange: (canonicalContactId: string) => void;
   rationale: string;
   onRationaleChange: (val: string) => void;
 }
 
-/** Form controls for opportunity details, party linkage, and currency preview during lead conversion. */
+/** Form controls for opportunity details, contact linkage, and currency preview during lead conversion. */
 export function ConvertLeadFormFields({
   t,
   title,
@@ -66,12 +66,12 @@ export function ConvertLeadFormFields({
   dealKind,
   onDealKindChange,
   dealKinds,
-  accountPartyId,
+  accountContactId,
   accountId,
   initialAccountLabel,
   accountQuickCreateDefaults,
   onAccountChange,
-  contactPartyId,
+  canonicalContactId,
   initialContactLabel,
   contactQuickCreateDefaults,
   onContactChange,
@@ -206,8 +206,8 @@ export function ConvertLeadFormFields({
         <CrmEntitySearchSelect
           data-testid="convert-lead-account-select"
           entityKind="account"
-          valueMode="partyId"
-          value={accountPartyId}
+          valueMode="canonicalContactId"
+          value={accountContactId}
           initialLabel={initialAccountLabel}
           onChange={onAccountChange}
           placeholder={t("crmLeads.conversion.existingAccountPlaceholder")}
@@ -225,9 +225,9 @@ export function ConvertLeadFormFields({
         <CrmEntitySearchSelect
           data-testid="convert-lead-contact-select"
           entityKind="contact"
-          valueMode="partyId"
+          valueMode="canonicalContactId"
           accountId={accountId || undefined}
-          value={contactPartyId}
+          value={canonicalContactId}
           initialLabel={initialContactLabel}
           onChange={(val: string) => onContactChange(val)}
           placeholder={t("crmLeads.conversion.existingContactPlaceholder")}
