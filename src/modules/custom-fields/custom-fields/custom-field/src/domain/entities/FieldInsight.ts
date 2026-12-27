@@ -147,7 +147,7 @@ export interface FieldVersionsResponse {
 }
 
 /**
- * One visibility rule as the USERISTRATION surface sees it — Wave 5 row 5.3.
+ * One visibility rule as the ADMINISTRATION surface sees it — Wave 5 row 5.3.
  * Matches FieldVisibilityRuleUserResponse from backend.
  */
 export interface FieldVisibilityRuleUser {
