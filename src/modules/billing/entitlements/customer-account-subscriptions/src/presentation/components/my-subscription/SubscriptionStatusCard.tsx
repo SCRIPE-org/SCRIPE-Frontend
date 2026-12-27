@@ -7,15 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Badge, type BadgeProps } from "@core/ui/badge";
 import { Crown, Calendar, CreditCard, Timer } from "lucide-react";
 import { formatDateUtc } from "@core/common/utils";
-import type { UserSubscription } from "../../../domain/entities/UserSubscription";
+import type { CustomerAccountSubscription } from "../../../domain/entities/CustomerAccountSubscription";
 
 interface SubscriptionStatusCardProps {
-  subscription: UserSubscription;
+  subscription: CustomerAccountSubscription;
   t: (key: string) => string;
   language: string;
 }
 
-// Status keys as this component's own UserSubscription entity reports them —
+// Status keys as this component's own CustomerAccountSubscription entity reports them —
 // distinct casing from the tenant-level entitlements.subscription.status set.
 const STATUS_LABEL_KEY: Record<string, string> = {
   Active: "entitlements.subscription.status.Active",

@@ -1,6 +1,6 @@
 /**
- * MyUserSubscriptionView — end-user self-service page for the caller's own
- * UserSubscription (plan, features, cancel). Composes the four
+ * MyCustomerAccountSubscriptionView — subscriber self-service page for the caller's own
+ * CustomerAccountSubscription (plan, features, cancel). Composes the four
  * my-subscription/* cards that already existed but were never wired to a route.
  */
 "use client";
@@ -21,8 +21,8 @@ import { SubscriptionActionsCard } from "../components/my-subscription/Subscript
 /**
  * Documentation for module export
  */
-export function MyUserSubscriptionView() {
-  useModuleLocales(() => import("../../../locales"), "user-subscriptions");
+export function MyCustomerAccountSubscriptionView() {
+  useModuleLocales(() => import("../../../locales"), "customer-account-subscriptions");
   const vm = useCurrentSubscriberSubscriptionViewModel();
   const { t, language } = useI18n();
 

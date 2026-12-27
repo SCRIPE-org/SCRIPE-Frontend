@@ -1,10 +1,10 @@
 /**
- * UserSubscription Entity — Rich domain model for user-level subscriptions.
+ * CustomerAccountSubscription Entity — Rich domain model for customer account subscriptions.
  */
 import type { BaseEntity } from "@core/interfaces/common.interface";
 
-/** Resolved feature from the user's active subscription plan. */
-export interface UserSubscriptionFeatureData {
+/** Resolved feature from the customer account's active subscription plan. */
+export interface CustomerAccountSubscriptionFeatureData {
   featureKey: string;
   value: string;
   valueType: string;
@@ -13,13 +13,13 @@ export interface UserSubscriptionFeatureData {
 }
 
 /**
- * Domain model representing a User Subscription Data structure.
+ * Domain model representing a Customer Account Subscription Data structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export interface UserSubscriptionData extends BaseEntity {
-  userId: string;
-  userName?: string;
-  userEmail?: string;
+export interface CustomerAccountSubscriptionData extends BaseEntity {
+  customerAccountId: string;
+  customerAccountName?: string;
+  customerAccountEmail?: string;
   tenantId: string;
   tenantPlanId: string;
   planName: string;
@@ -52,27 +52,27 @@ export interface UserSubscriptionData extends BaseEntity {
   isSelfService?: boolean;
   gracePeriodEndsAt?: string;
   /** Resolved features from the subscription's plan (populated in /me response). */
-  features?: UserSubscriptionFeatureData[];
+  features?: CustomerAccountSubscriptionFeatureData[];
 }
 
 /**
- * Domain model representing a User Subscription structure.
+ * Domain model representing a Customer Account Subscription structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export class UserSubscription {
-  constructor(private readonly data: UserSubscriptionData) {}
+export class CustomerAccountSubscription {
+  constructor(private readonly data: CustomerAccountSubscriptionData) {}
 
   get id(): string {
     return this.data.id;
   }
-  get userId(): string {
-    return this.data.userId;
+  get customerAccountId(): string {
+    return this.data.customerAccountId;
   }
-  get userName(): string {
-    return this.data.userName ?? "";
+  get customerAccountName(): string {
+    return this.data.customerAccountName ?? "";
   }
-  get userEmail(): string {
-    return this.data.userEmail ?? "";
+  get customerAccountEmail(): string {
+    return this.data.customerAccountEmail ?? "";
   }
   get tenantId(): string {
     return this.data.tenantId;
@@ -156,21 +156,21 @@ export class UserSubscription {
     return this.data.gracePeriodEndsAt;
   }
   /** Resolved features from this subscription's plan. */
-  get features(): UserSubscriptionFeatureData[] {
+  get features(): CustomerAccountSubscriptionFeatureData[] {
     return this.data.features ?? [];
   }
 
   // ── Computed Properties ──
 
-  /** Human-readable user display: "Name (email)" or fallback to userId */
-  get userDisplayName(): string {
-    if (this.userName && this.userEmail) return `${this.userName} (${this.userEmail})`;
-    if (this.userName) return this.userName;
-    if (this.userEmail) return this.userEmail;
-    return this.userId;
+  /** Human-readable customer account display: "Name (email)" or fallback to customerAccountId */
+  get customerAccountDisplayName(): string {
+    if (this.customerAccountName && this.customerAccountEmail) return `${this.customerAccountName} (${this.customerAccountEmail})`;
+    if (this.customerAccountName) return this.customerAccountName;
+    if (this.customerAccountEmail) return this.customerAccountEmail;
+    return this.customerAccountId;
   }
 
-  /** Matches backend UserSubscriptionStatus.Trial (serialized as "Trial", not "Trialing"). */
+  /** Matches backend CustomerAccountSubscriptionStatus.Trial (serialized as "Trial", not "Trialing"). */
   get isTrialing(): boolean {
     return this.data.status === "Trial";
   }
@@ -242,7 +242,7 @@ export class UserSubscription {
     }).format(this.discountAmount);
   }
 
-  copyWith(updates: Partial<UserSubscriptionData>): UserSubscription {
-    return new UserSubscription({ ...this.data, ...updates });
+  copyWith(updates: Partial<CustomerAccountSubscriptionData>): CustomerAccountSubscription {
+    return new CustomerAccountSubscription({ ...this.data, ...updates });
   }
 }

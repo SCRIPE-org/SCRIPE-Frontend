@@ -1,8 +1,8 @@
 /**
- * UserSubscriptions ViewModel
+ * CustomerAccountSubscriptions ViewModel
  * TenantId is resolved server-side from JWT context.
  *
- * GAP-3 fix: adds availableUsers (server-search) and availablePlans (static list)
+ * GAP-3 fix: adds availableCustomerAccounts (server-search) and availablePlans (static list)
  * to drive the Create form's searchable selectors instead of raw text inputs.
  */
 "use client";
@@ -10,31 +10,31 @@
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
-import type { UserSubscription } from "../../domain/entities/UserSubscription";
+import type { CustomerAccountSubscription } from "../../domain/entities/CustomerAccountSubscription";
 import type {
-  CreateUserSubscriptionRequest,
+  CreateCustomerAccountSubscriptionRequest,
   ChangePlanRequest,
-} from "../../domain/entities/UserSubscriptionRequests";
+} from "../../domain/entities/CustomerAccountSubscriptionRequests";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { FieldOption } from "@core/ui/forms/generic-form";
 
 /**
- * React hook/ViewModel orchestrating state and data flows for user subscriptions view model.
+ * React hook/ViewModel orchestrating state and data flows for customer account subscriptions view model.
  * Manages TanStack Query hooks, query cache keys, and repository fetch requests.
  */
-export function useUserSubscriptionsViewModel() {
+export function useCustomerAccountSubscriptionsViewModel() {
   const { success, error } = useEnhancedToast();
-  const { userSubscriptionRepository, tenantPlanRepository } = entitlementsContainer;
+  const { customerAccountSubscriptionRepository, tenantPlanRepository } = entitlementsContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const queryKey = ["entitlements", "user-subscriptions"];
+  const queryKey = ["entitlements", "customer-account-subscriptions"];
 
-  const vm = useCrudViewModel<UserSubscription, CreateUserSubscriptionRequest, ChangePlanRequest>(
+  const vm = useCrudViewModel<CustomerAccountSubscription, CreateCustomerAccountSubscriptionRequest, ChangePlanRequest>(
     queryKey,
     {
       getAll: async (params) => {
-        const res = await userSubscriptionRepository.getAll({
+        const res = await customerAccountSubscriptionRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
@@ -50,19 +50,19 @@ export function useUserSubscriptionsViewModel() {
         };
       },
       create: async (data) => {
-        const id = await userSubscriptionRepository.create(data);
+        const id = await customerAccountSubscriptionRepository.create(data);
         // No manual success() here on purpose -- deferSuccessEffects (below) holds
         // the toast until GenericCrudView confirms the custom-field save (if any)
         // also succeeded; firing it here unconditionally would defeat that.
-        return { id } as unknown as UserSubscription;
+        return { id } as unknown as CustomerAccountSubscription;
       },
       update: async (id, data) => {
-        await userSubscriptionRepository.changePlan(id, {
+        await customerAccountSubscriptionRepository.changePlan(id, {
           newTenantPlanId: data.newTenantPlanId,
           billingCycle: data.billingCycle,
           reason: data.reason,
         });
-        return userSubscriptionRepository.getById(id);
+        return customerAccountSubscriptionRepository.getById(id);
       },
     },
     { deferSuccessEffects: true },
@@ -84,10 +84,10 @@ export function useUserSubscriptionsViewModel() {
     }));
 
   // Keep the customer account ID unchanged when displaying the search results.
-  const searchUsers = async (query: string): Promise<FieldOption[]> => {
+  const searchCustomerAccounts = async (query: string): Promise<FieldOption[]> => {
     if (!query || query.trim().length < 2) return [];
     try {
-      const accounts = await userSubscriptionRepository.searchUsers(query);
+      const accounts = await customerAccountSubscriptionRepository.searchCustomerAccounts(query);
       return accounts.map(({ id, name, username, email }) => {
         const title = name || username || email;
         const detail = email || username;
@@ -104,19 +104,19 @@ export function useUserSubscriptionsViewModel() {
   // ── Cancel Mutation ──────────────────────────────────────────────────────────
   const cancelMutation = useMutation({
     mutationFn: async (id: string) => {
-      await userSubscriptionRepository.cancel(id);
+      await customerAccountSubscriptionRepository.cancel(id);
     },
     onSuccess: () => {
       success({
-        title: t("entitlements.userSubscriptions.cancelled"),
-        description: t("entitlements.userSubscriptions.cancelledDesc"),
+        title: t("entitlements.customerAccountSubscriptions.cancelled"),
+        description: t("entitlements.customerAccountSubscriptions.cancelledDesc"),
       });
       queryClient.invalidateQueries({ queryKey });
     },
     onError: () => {
       error({
         title: t("common.error"),
-        description: t("entitlements.userSubscriptions.cancelFailed"),
+        description: t("entitlements.customerAccountSubscriptions.cancelFailed"),
       });
     },
   });
@@ -124,27 +124,27 @@ export function useUserSubscriptionsViewModel() {
   // ── Renew Mutation ───────────────────────────────────────────────────────────
   const renewMutation = useMutation({
     mutationFn: async (id: string) => {
-      await userSubscriptionRepository.renew(id);
+      await customerAccountSubscriptionRepository.renew(id);
     },
     onSuccess: () => {
       success({
-        title: t("entitlements.userSubscriptions.renewed"),
-        description: t("entitlements.userSubscriptions.renewedDesc"),
+        title: t("entitlements.customerAccountSubscriptions.renewed"),
+        description: t("entitlements.customerAccountSubscriptions.renewedDesc"),
       });
       queryClient.invalidateQueries({ queryKey });
     },
     onError: () => {
       error({
         title: t("common.error"),
-        description: t("entitlements.userSubscriptions.renewFailed"),
+        description: t("entitlements.customerAccountSubscriptions.renewFailed"),
       });
     },
   });
 
   // ── GetById (full detail fetch for custom view modal) ──
-  const getById = async (id: string): Promise<UserSubscription | null> => {
+  const getById = async (id: string): Promise<CustomerAccountSubscription | null> => {
     try {
-      return await userSubscriptionRepository.getById(id);
+      return await customerAccountSubscriptionRepository.getById(id);
     } catch {
       return null;
     }
@@ -153,7 +153,7 @@ export function useUserSubscriptionsViewModel() {
   return {
     ...vm,
     availablePlans,
-    searchUsers,
+    searchCustomerAccounts,
     getById,
     cancelSubscription: (id: string) => cancelMutation.mutate(id),
     renewSubscription: (id: string) => renewMutation.mutate(id),

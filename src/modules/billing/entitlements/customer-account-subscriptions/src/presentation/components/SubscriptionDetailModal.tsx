@@ -1,9 +1,9 @@
 // FILE-EXCEPTION: file length
 /**
- * SubscriptionDetailModal — Comprehensive read-only detail view for a UserSubscription.
+ * SubscriptionDetailModal — Comprehensive read-only detail view for a CustomerAccountSubscription.
  *
  * Shows all subscription data in a rich, sectioned card layout with status badges,
- * formatted dates, pricing info, payment details, and admin notes.
+ * formatted dates, pricing info, payment details, and operator notes.
  */
 "use client";
 
@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { DetailRow } from "@core/ui/detail-row";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
-import type { UserSubscription } from "../../domain/entities/UserSubscription";
+import type { CustomerAccountSubscription } from "../../domain/entities/CustomerAccountSubscription";
 import { formatUtc } from "@core/common/utils";
 import {
   User,
@@ -37,7 +37,7 @@ import {
 interface SubscriptionDetailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  subscription: UserSubscription | null;
+  subscription: CustomerAccountSubscription | null;
 }
 
 function SectionCard({
@@ -94,13 +94,13 @@ export function SubscriptionDetailModal({
   if (!sub) return null;
 
   const statusMap: Record<string, string> = {
-    Free: t("entitlements.userSubscriptions.statusFree"),
-    Trial: t("entitlements.userSubscriptions.statusTrialing"),
-    Active: t("entitlements.userSubscriptions.statusActive"),
-    PastDue: t("entitlements.userSubscriptions.statusPastDue"),
-    Cancelled: t("entitlements.userSubscriptions.statusCancelled"),
-    Expired: t("entitlements.userSubscriptions.statusExpired"),
-    PendingPayment: t("entitlements.userSubscriptions.statusPendingPayment"),
+    Free: t("entitlements.customerAccountSubscriptions.statusFree"),
+    Trial: t("entitlements.customerAccountSubscriptions.statusTrialing"),
+    Active: t("entitlements.customerAccountSubscriptions.statusActive"),
+    PastDue: t("entitlements.customerAccountSubscriptions.statusPastDue"),
+    Cancelled: t("entitlements.customerAccountSubscriptions.statusCancelled"),
+    Expired: t("entitlements.customerAccountSubscriptions.statusExpired"),
+    PendingPayment: t("entitlements.customerAccountSubscriptions.statusPendingPayment"),
   };
 
   return (
@@ -114,7 +114,7 @@ export function SubscriptionDetailModal({
             >
               <Shield className="h-5 w-5 text-nx-accent" />
             </div>
-            {t("entitlements.userSubscriptions.detailTitle")}
+            {t("entitlements.customerAccountSubscriptions.detailTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -127,7 +127,7 @@ export function SubscriptionDetailModal({
             {sub.isSelfService && (
               <Badge variant="outline" className="text-xs">
                 <Globe className="me-1 h-3 w-3" aria-hidden="true" />
-                {t("entitlements.userSubscriptions.detailSelfService")}
+                {t("entitlements.customerAccountSubscriptions.detailSelfService")}
               </Badge>
             )}
           </div>
@@ -135,7 +135,7 @@ export function SubscriptionDetailModal({
             {sub.isAutoRenew && (
               <div className="flex items-center gap-1 text-success">
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t("entitlements.userSubscriptions.autoRenew")}</span>
+                <span>{t("entitlements.customerAccountSubscriptions.autoRenew")}</span>
               </div>
             )}
             {sub.isExpiringSoon && (
@@ -148,18 +148,18 @@ export function SubscriptionDetailModal({
         </div>
 
         <div className="space-y-4">
-          {/* ── User Info ── */}
-          <SectionCard title={t("entitlements.userSubscriptions.detailUserInfo")} icon={User}>
+          {/* ── Customer Account Info ── */}
+          <SectionCard title={t("entitlements.customerAccountSubscriptions.detailCustomerAccountInfo")} icon={User}>
             <DetailRow
               icon={User}
-              label={t("entitlements.userSubscriptions.user")}
-              value={sub.userName || t("entitlements.userSubscriptions.detailUnknownUser")}
+              label={t("entitlements.customerAccountSubscriptions.customerAccount")}
+              value={sub.customerAccountName || t("entitlements.customerAccountSubscriptions.detailUnknownCustomerAccount")}
             />
-            {sub.userEmail && (
+            {sub.customerAccountEmail && (
               <DetailRow
                 icon={Mail}
-                label={t("entitlements.userSubscriptions.email")}
-                value={sub.userEmail}
+                label={t("entitlements.customerAccountSubscriptions.email")}
+                value={sub.customerAccountEmail}
                 mono
                 valueClassName="text-xs text-nx-ink-2"
               />
@@ -167,16 +167,16 @@ export function SubscriptionDetailModal({
           </SectionCard>
 
           {/* ── Plan & Pricing ── */}
-          <SectionCard title={t("entitlements.userSubscriptions.detailPlanInfo")} icon={Zap}>
+          <SectionCard title={t("entitlements.customerAccountSubscriptions.detailPlanInfo")} icon={Zap}>
             <DetailRow
               icon={Tag}
-              label={t("entitlements.userSubscriptions.plan")}
+              label={t("entitlements.customerAccountSubscriptions.plan")}
               value={sub.planName}
             />
             {sub.billingCycle && (
               <DetailRow
                 icon={RefreshCw}
-                label={t("entitlements.userSubscriptions.billingCycle")}
+                label={t("entitlements.customerAccountSubscriptions.billingCycle")}
                 value={sub.billingCycle}
               />
             )}
@@ -200,40 +200,40 @@ export function SubscriptionDetailModal({
             {sub.tenantPlanVersionNumber != null && (
               <DetailRow
                 icon={Shield}
-                label={t("entitlements.userSubscriptions.detailVersionPinned")}
+                label={t("entitlements.customerAccountSubscriptions.detailVersionPinned")}
                 value={`v${sub.tenantPlanVersionNumber}`}
               />
             )}
           </SectionCard>
 
           {/* ── Important Dates ── */}
-          <SectionCard title={t("entitlements.userSubscriptions.detailDates")} icon={Calendar}>
+          <SectionCard title={t("entitlements.customerAccountSubscriptions.detailDates")} icon={Calendar}>
             <DetailRow
               icon={CheckCircle2}
-              label={t("entitlements.userSubscriptions.startedAt")}
+              label={t("entitlements.customerAccountSubscriptions.startedAt")}
               value={formatDate(sub.startedAt)}
             />
             <DetailRow
               icon={Clock}
-              label={t("entitlements.userSubscriptions.expiresAt")}
+              label={t("entitlements.customerAccountSubscriptions.expiresAt")}
               value={
                 sub.expiresAt
                   ? formatDate(sub.expiresAt)
-                  : t("entitlements.userSubscriptions.detailLifetime")
+                  : t("entitlements.customerAccountSubscriptions.detailLifetime")
               }
               valueClassName={cn(sub.isExpiringSoon && "text-nx-warning-strong")}
             />
             {sub.trialEndsAt && (
               <DetailRow
                 icon={Timer}
-                label={t("entitlements.userSubscriptions.trialEnds")}
+                label={t("entitlements.customerAccountSubscriptions.trialEnds")}
                 value={formatDate(sub.trialEndsAt)}
               />
             )}
             {sub.cancelledAt && (
               <DetailRow
                 icon={XCircle}
-                label={t("entitlements.userSubscriptions.detailCancelledAt")}
+                label={t("entitlements.customerAccountSubscriptions.detailCancelledAt")}
                 value={formatDateTime(sub.cancelledAt)}
                 valueClassName="text-destructive"
               />
@@ -241,7 +241,7 @@ export function SubscriptionDetailModal({
             {sub.gracePeriodEndsAt && (
               <DetailRow
                 icon={AlertTriangle}
-                label={t("entitlements.userSubscriptions.detailGracePeriod")}
+                label={t("entitlements.customerAccountSubscriptions.detailGracePeriod")}
                 value={formatDate(sub.gracePeriodEndsAt)}
                 valueClassName="text-nx-warning-strong"
               />
@@ -263,13 +263,13 @@ export function SubscriptionDetailModal({
           {/* ── Payment & Billing (conditional) ── */}
           {(sub.paymentMethod || sub.externalRef || sub.originalPrice != null) && (
             <SectionCard
-              title={t("entitlements.userSubscriptions.detailPayment")}
+              title={t("entitlements.customerAccountSubscriptions.detailPayment")}
               icon={CreditCard}
             >
               {sub.paymentMethod && (
                 <DetailRow
                   icon={CreditCard}
-                  label={t("entitlements.userSubscriptions.detailPaymentMethod")}
+                  label={t("entitlements.customerAccountSubscriptions.detailPaymentMethod")}
                   value={
                     <Badge variant="outline" className="text-xs capitalize">
                       {sub.paymentMethod}
@@ -280,7 +280,7 @@ export function SubscriptionDetailModal({
               {sub.externalRef && (
                 <DetailRow
                   icon={Globe}
-                  label={t("entitlements.userSubscriptions.detailExternalRef")}
+                  label={t("entitlements.customerAccountSubscriptions.detailExternalRef")}
                   value={sub.externalRef}
                   mono
                   copyable={sub.externalRef}
@@ -289,7 +289,7 @@ export function SubscriptionDetailModal({
               {sub.originalPrice != null && (
                 <DetailRow
                   icon={Tag}
-                  label={t("entitlements.userSubscriptions.detailOriginalPrice")}
+                  label={t("entitlements.customerAccountSubscriptions.detailOriginalPrice")}
                   value={sub.formattedOriginalPrice}
                   valueClassName="text-nx-ink-3 line-through"
                 />
@@ -299,10 +299,10 @@ export function SubscriptionDetailModal({
 
           {/* ── Promotion (conditional) ── */}
           {sub.hasPromotion && (
-            <SectionCard title={t("entitlements.userSubscriptions.detailPromotion")} icon={Percent}>
+            <SectionCard title={t("entitlements.customerAccountSubscriptions.detailPromotion")} icon={Percent}>
               <DetailRow
                 icon={Tag}
-                label={t("entitlements.userSubscriptions.promotionCode")}
+                label={t("entitlements.customerAccountSubscriptions.promotionCode")}
                 value={
                   <Badge variant="secondary" className="font-mono text-xs">
                     {sub.promotionCode}
@@ -312,7 +312,7 @@ export function SubscriptionDetailModal({
               {sub.discountAmount > 0 && (
                 <DetailRow
                   icon={Percent}
-                  label={t("entitlements.userSubscriptions.detailDiscountAmount")}
+                  label={t("entitlements.customerAccountSubscriptions.detailDiscountAmount")}
                   value={`-${sub.formattedDiscount}`}
                   valueClassName="text-success"
                 />
@@ -320,10 +320,10 @@ export function SubscriptionDetailModal({
             </SectionCard>
           )}
 
-          {/* ── Admin Notes (conditional) ── */}
+          {/* ── Operator Notes (conditional) ── */}
           {sub.notes && (
             <SectionCard
-              title={t("entitlements.userSubscriptions.detailAdminNotes")}
+              title={t("entitlements.customerAccountSubscriptions.detailOperatorNotes")}
               icon={FileText}
             >
               <div className="py-2.5">

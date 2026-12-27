@@ -1,9 +1,9 @@
 /**
- * useCurrentTenantSubscriptionViewModel — Tenant admin self-service subscription viewmodel.
+ * useCurrentTenantSubscriptionViewModel — Tenant user self-service subscription viewmodel.
  *
  * Fetches the current tenant's ACTIVE subscription (Tier 1 — TenantSubscription)
  * via the /subscriptions/current-tenant endpoint. This uses the JWT tenant context,
- * so it works correctly for both direct tenant admins and impersonated sessions.
+ * so it works correctly for both direct tenant users and impersonated sessions.
  */
 "use client";
 

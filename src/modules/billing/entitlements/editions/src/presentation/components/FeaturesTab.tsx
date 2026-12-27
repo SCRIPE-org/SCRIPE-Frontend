@@ -511,7 +511,7 @@ export function getFeatureDisabledDefault(valueType: string): string {
 
 function getEnumFeatureOptions(t: TFn): Record<string, { value: string; label: string }[]> {
   return {
-    "Identity.AdminPoolMode": [
+    "Identity.UserPoolMode": [
       { value: "shared", label: t("entitlements.features.sharedPool") },
       {
         value: "separate",

@@ -1,8 +1,8 @@
 /**
- * UserSubscription Request Types
+ * CustomerAccountSubscription Request Types
  */
-export interface CreateUserSubscriptionRequest {
-  userId: string;
+export interface CreateCustomerAccountSubscriptionRequest {
+  customerAccountId: string;
   tenantPlanId: string;
   billingCycle?: string;
   isAutoRenew?: boolean;
@@ -11,10 +11,10 @@ export interface CreateUserSubscriptionRequest {
 }
 
 /**
- * Domain model representing a Cancel User Subscription Request structure.
+ * Domain model representing a Cancel Customer Account Subscription Request structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export interface CancelUserSubscriptionRequest {
+export interface CancelCustomerAccountSubscriptionRequest {
   reason?: string;
 }
 

@@ -1,6 +1,6 @@
 /**
- * useCurrentSubscriberSubscriptionViewModel — end-user self-service viewmodel for the
- * caller's own UserSubscription record (distinct from the tenant-level
+ * useCurrentSubscriberSubscriptionViewModel — subscriber self-service viewmodel for the
+ * caller's own CustomerAccountSubscription record (distinct from the tenant-level
  * TenantSubscription behind useCurrentTenantSubscriptionViewModel).
  */
 "use client";
@@ -11,13 +11,13 @@ import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 
-const QUERY_KEY = ["user-subscriptions", "current"];
+const QUERY_KEY = ["customer-account-subscriptions", "current"];
 
 /**
  * Documentation for module export
  */
 export function useCurrentSubscriberSubscriptionViewModel() {
-  const { userSubscriptionRepository } = entitlementsContainer;
+  const { customerAccountSubscriptionRepository } = entitlementsContainer;
   const { t } = useI18n();
   const { success, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
@@ -30,14 +30,14 @@ export function useCurrentSubscriberSubscriptionViewModel() {
     refetch,
   } = useQuery({
     queryKey: [...QUERY_KEY, tenantScope],
-    queryFn: () => userSubscriptionRepository.getCurrentSubscription(),
+    queryFn: () => customerAccountSubscriptionRepository.getCurrentSubscription(),
     enabled: isScopeReady,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
 
   const cancelMutation = useMutation({
-    mutationFn: () => userSubscriptionRepository.cancelCurrent(),
+    mutationFn: () => customerAccountSubscriptionRepository.cancelCurrent(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       success({

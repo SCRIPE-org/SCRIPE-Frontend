@@ -1,6 +1,6 @@
 // FILE-EXCEPTION: file length
 /**
- * CurrentTenantSubscriptionView — Tenant admin self-service subscription portal.
+ * CurrentTenantSubscriptionView — Tenant user self-service subscription portal.
  *
  * Displays the tenant's active Tier 1 (TenantSubscription) data:
  * - Edition name, status, type with premium badges
@@ -116,7 +116,7 @@ function formatCurrency(amount?: number, currency?: string): string {
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
 export function CurrentTenantSubscriptionView() {
-  useModuleLocales(() => import("../../../locales"), "user-subscriptions");
+  useModuleLocales(() => import("../../../locales"), "customer-account-subscriptions");
   const vm = useCurrentTenantSubscriptionViewModel();
   const { t, language } = useI18n();
 

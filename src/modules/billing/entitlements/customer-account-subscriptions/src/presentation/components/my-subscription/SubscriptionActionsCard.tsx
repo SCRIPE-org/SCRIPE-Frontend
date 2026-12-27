@@ -18,10 +18,10 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { AlertTriangle, CreditCard, XCircle } from "lucide-react";
-import type { UserSubscription } from "../../../domain/entities/UserSubscription";
+import type { CustomerAccountSubscription } from "../../../domain/entities/CustomerAccountSubscription";
 
 interface SubscriptionActionsCardProps {
-  subscription: UserSubscription;
+  subscription: CustomerAccountSubscription;
   onCancel: () => void;
   isCancelling: boolean;
   t: (key: string) => string;

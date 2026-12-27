@@ -1,5 +1,5 @@
 /**
- * NoSubscriptionCard — Shown when the user has no active subscription.
+ * NoSubscriptionCard — Shown when the customer account has no active subscription.
  */
 "use client";
 

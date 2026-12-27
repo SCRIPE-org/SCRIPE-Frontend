@@ -1,15 +1,15 @@
 /**
- * SubscriptionFeaturesCard — Lists features from the user's active subscription.
+ * SubscriptionFeaturesCard — Lists features from the customer account's active subscription.
  */
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Check, X, Infinity as InfinityIcon, Layers } from "lucide-react";
-import type { UserSubscription } from "../../../domain/entities/UserSubscription";
+import type { CustomerAccountSubscription } from "../../../domain/entities/CustomerAccountSubscription";
 
 interface SubscriptionFeaturesCardProps {
-  subscription: UserSubscription;
+  subscription: CustomerAccountSubscription;
   t: (key: string) => string;
   language: string;
 }

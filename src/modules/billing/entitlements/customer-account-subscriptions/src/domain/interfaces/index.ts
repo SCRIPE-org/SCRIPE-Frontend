@@ -1,8 +1,8 @@
 /**
- * Exported type in the entitlements/user-subscriptions module.
+ * Exported type in the entitlements/customer-account-subscriptions module.
  */
-export type { IUserSubscriptionService } from "./IUserSubscriptionService";
+export type { ICustomerAccountSubscriptionService } from "./ICustomerAccountSubscriptionService";
 /**
- * Exported type in the entitlements/user-subscriptions module.
+ * Exported type in the entitlements/customer-account-subscriptions module.
  */
-export type { IUserSubscriptionRepository } from "./IUserSubscriptionRepository";
+export type { ICustomerAccountSubscriptionRepository } from "./ICustomerAccountSubscriptionRepository";
