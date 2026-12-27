@@ -1,7 +1,7 @@
 /**
  * Identity Module — Permission Constants
  *
- * Covers: Admins, Roles, User Groups, Customer Accounts, Permissions,
+ * Covers: Users, Roles, User Groups, Customer Accounts, Permissions,
  * Tenants, Tenant Settings, Identity Providers, OAuth Apps, Passkeys
  *
  * ⚠️ Named `permission-constants.ts` to avoid collision with the
@@ -9,7 +9,7 @@
  *    for permission management).
  */
 export const IDENTITY_PERMISSIONS = {
-  // ── Admins ──────────────────────────────────────────────
+  // ── Users ──────────────────────────────────────────────
   USERS_VIEW: "users.view",
   USERS_VIEW_DETAILS: "users.view_details",
   USERS_CREATE: "users.create",
@@ -64,7 +64,7 @@ export const IDENTITY_PERMISSIONS = {
   TENANTS_VIEW_DETAILS: "tenants.view_details",
   TENANTS_VIEW_SUBTENANTS: "tenants.view_subTenants",
   TENANTS_DRILL_DOWN: "tenants.drill_down",
-  TENANTS_VIEW_ADMINS: "tenants.view_admins",
+  TENANTS_VIEW_USERS: "tenants.view_users",
   TENANTS_VIEW_ROLES: "tenants.view_roles",
   TENANTS_CREATE: "tenants.create",
   TENANTS_UPDATE: "tenants.update",

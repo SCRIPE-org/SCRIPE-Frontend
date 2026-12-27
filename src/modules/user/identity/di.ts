@@ -3,7 +3,7 @@
  * Identity Module DI Container
  *
  * Provides dependency injection for pure identity & access submodules:
- * Admin, Roles, Permissions, Tenants, Users, User Groups, Identity Providers, OAuth Apps
+ * User, Roles, Permissions, Tenants, Users, User Groups, Identity Providers, OAuth Apps
  *
  * Previously contained 23 submodules — now slimmed to 9 after domain extraction.
  * Monitoring, Customization, Messaging, Compliance, and Recycle Bin have their own containers.

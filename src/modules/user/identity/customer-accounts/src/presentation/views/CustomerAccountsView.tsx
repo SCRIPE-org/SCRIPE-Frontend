@@ -77,7 +77,7 @@ export function CustomerAccountsView() {
   // ============ Config ============
   const config: CrudConfig<CustomerAccountsEntity> = useMemo(
     () => ({
-      tableId: "admin.customer-accounts",
+      tableId: "user.customer-accounts",
       titleKey: "customerAccounts.title",
       subtitleKey: "customerAccounts.description",
       resource: "customer-accounts",

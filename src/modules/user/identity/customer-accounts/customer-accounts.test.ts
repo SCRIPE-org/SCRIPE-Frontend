@@ -8,7 +8,7 @@ import { CUSTOMER_ACCOUNTS_ENDPOINTS } from "./src/data/services/customer-accoun
 import { en, ar } from "./locales";
 
 describe("Customer account namespace", () => {
-  it("uses the customer route and permissions independently of operational administrators", () => {
+  it("uses the customer route and permissions independently of operational operators", () => {
     expect(PAGE_PERMISSIONS["/customer-accounts"]).toContain("customer-accounts.view");
     expect(PAGE_PERMISSIONS["/users"]).toContain("users.view");
     expect(CUSTOMER_ACCOUNTS_ENDPOINTS.LIST).toMatch(/\/customer-accounts$/);
@@ -56,6 +56,6 @@ describe("Customer account namespace", () => {
     expect(formatActivePrincipalKey({ ...scope, principalType: "user" })).toBe(
       "v2:user:tenant:same-id",
     );
-    expect(formatActivePrincipalKey({ ...scope, principalType: "admin" })).toBeNull();
+    expect(formatActivePrincipalKey({ ...scope, principalType: "retired" })).toBeNull();
   });
 });

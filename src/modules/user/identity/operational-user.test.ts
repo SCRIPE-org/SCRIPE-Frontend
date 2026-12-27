@@ -64,11 +64,11 @@ describe("operational user contracts", () => {
     );
   });
 
-  it("refuses pre-cutover v1 and legacy admin cookies and accepts only v2 user/customer_account cookies", () => {
+  it("refuses v1 and unsupported principal cookies and accepts only v2 user/customer_account cookies", () => {
     for (const cookie of [
       `${LEGACY_RELAY_COOKIE_PROD}=user%7Cstale`,
-      `${LEGACY_RELAY_COOKIE_PROD}=admin%7Cstale`,
-      `${RELAY_COOKIE_PROD}=admin%7Cstale`,
+      `${LEGACY_RELAY_COOKIE_PROD}=customer_account%7Cstale`,
+      `${RELAY_COOKIE_PROD}=retired%7Cstale`,
     ]) {
       const request = new Request("https://club.example.test/", { headers: { cookie } });
       expect(readRelayCookie(request, true)).toBeNull();
@@ -85,9 +85,9 @@ describe("operational user contracts", () => {
   it("rejects unversioned active-principal keys and v1 app-storage auth state", () => {
     for (const legacyKey of [
       "user:t1:u1",
-      "admin:t1:u1",
+      "retired:t1:u1",
       "customer_account:t1:u1",
-      "v2:admin:t1:u1",
+      "v2:retired:t1:u1",
     ]) {
       setActivePrincipalKey(legacyKey);
       expect(getActivePrincipalKey()).toBeNull();

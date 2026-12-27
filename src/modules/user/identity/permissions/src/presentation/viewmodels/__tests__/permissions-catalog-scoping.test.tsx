@@ -115,10 +115,10 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
     expect(keys.length).toBeGreaterThan(1);
     for (const q of keys) expect(JSON.stringify(q.queryKey)).toContain("a:alpha");
   });
-  it("keeps own-tenant admin without tenants.view on /permissions endpoints and filters out platformOnly permissions", async () => {
+  it("keeps own-tenant user without tenants.view on /permissions endpoints and filters out platformOnly permissions", async () => {
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u1", username: "tenant.admin", tenantId: "tenant-1" } as never,
+      user: { id: "u1", username: "tenant.user", tenantId: "tenant-1" } as never,
       permissions: [SYSTEM_PERMISSIONS.PERMISSIONS_VIEW] as never,
       roles: [],
     });
@@ -144,7 +144,7 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
     expect(catalogResult.current.data?.map((p) => p.code)).toEqual(["crm.opportunities.read"]);
   });
 
-  it("uses explicit tenant endpoints when Platform Super Admin enters tenant drill-down", async () => {
+  it("uses explicit tenant endpoints when Platform Super User enters tenant drill-down", async () => {
     mockTenantContextState.currentTenant = { id: "tenant-2", name: "SCRIPE" };
     mockTenantContextState.isInTenantWorld = true;
     useAppStore.setState({
@@ -154,8 +154,8 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
       roles: [
         {
           roleId: "sys",
-          roleName: "System Super Admin",
-          roleCode: "SYSTEM_SUPER_ADMIN",
+          roleName: "System Super User",
+          roleCode: "SYSTEM_SUPER_USER",
           inheritedPermissions: [],
         },
       ],

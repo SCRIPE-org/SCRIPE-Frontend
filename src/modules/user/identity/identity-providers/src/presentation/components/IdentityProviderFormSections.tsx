@@ -453,7 +453,7 @@ export function SamlConfigSection({ form, updateField }: FormSectionProps) {
 // ─── Appearance Section ─────────────────────────────────────────
 
 /** Colour swatches for the button-colour picker — third-party brand colours the
- * admin may want to reuse verbatim, plus a neutral accent. The product's own
+ * user may want to reuse verbatim, plus a neutral accent. The product's own
  * accent is workspace-owned (`--nx-accent`) and never appears as a fixed hex
  * here, so no Scripe-branded swatch belongs in this list. */
 const BUTTON_COLOR_SWATCHES = [
@@ -597,19 +597,19 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
         <CardDescription>{t("identityProviders.accessSectionDesc")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {/* Admins Toggle */}
+        {/* Users Toggle */}
         <div className="flex items-center justify-between rounded-nx-control border border-nx-line p-3">
           <div>
-            <Label htmlFor="idp-enabled-admins" className="text-sm font-medium">
-              {t("identityProviders.enabledForAdmins")}
+            <Label htmlFor="idp-enabled-users" className="text-sm font-medium">
+              {t("identityProviders.enabledForOperationalUsers")}
             </Label>
-            <p className="text-xs text-nx-ink-3">{t("identityProviders.enabledForAdminsHelp")}</p>
+            <p className="text-xs text-nx-ink-3">{t("identityProviders.enabledForOperationalUsersHelp")}</p>
           </div>
           <Switch
-            id="idp-enabled-admins"
-            aria-label={t("identityProviders.enabledForAdmins")}
-            checked={form.enabledForAdmins}
-            onCheckedChange={(v) => updateField("enabledForAdmins", v)}
+            id="idp-enabled-users"
+            aria-label={t("identityProviders.enabledForOperationalUsers")}
+            checked={form.enabledForOperationalUsers}
+            onCheckedChange={(v) => updateField("enabledForOperationalUsers", v)}
           />
         </div>
 
@@ -651,9 +651,9 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
         {/* Scope Summary */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <span className="text-xs text-nx-ink-3">{t("identityProviders.currentScope")}:</span>
-          {form.enabledForAdmins && (
+          {form.enabledForOperationalUsers && (
             <Badge variant="outline" className="bg-nx-accent-wash text-xs text-nx-accent">
-              {t("identityProviders.badgeAdmin")}
+              {t("identityProviders.badgeUser")}
             </Badge>
           )}
           {form.enabledForCustomerAccounts && (
@@ -669,7 +669,7 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
               {t("identityProviders.badgeTrustMfa")}
             </Badge>
           )}
-          {!form.enabledForAdmins && !form.enabledForCustomerAccounts && (
+          {!form.enabledForOperationalUsers && !form.enabledForCustomerAccounts && (
             <Badge variant="outline" className="text-xs text-nx-ink-3">
               {t("identityProviders.scopeNone")}
             </Badge>

@@ -32,8 +32,8 @@ const mockCreate = vi.fn();
 const mockUpdate = vi.fn();
 const mockRemove = vi.fn();
 const mockTestConnection = vi.fn();
-const mockAdminTransferProtection = vi.fn();
-const mockAdminSetActive = vi.fn();
+const mockUserTransferProtection = vi.fn();
+const mockUserSetActive = vi.fn();
 const mockTenantIdpGetAll = vi.fn();
 const mockTenantIdpGetById = vi.fn();
 const mockTenantIdpCreate = vi.fn();
@@ -57,8 +57,8 @@ vi.mock("@modules/identity/di", () => ({
       testConnection: (id: string) => mockTestConnection(id),
     },
     userRepository: {
-      transferProtection: (payload: unknown) => mockAdminTransferProtection(payload),
-      setActive: (id: string, isActive: boolean) => mockAdminSetActive(id, isActive),
+      transferProtection: (payload: unknown) => mockUserTransferProtection(payload),
+      setActive: (id: string, isActive: boolean) => mockUserSetActive(id, isActive),
     },
     roleRepository: { getAll: vi.fn(), getCurrentTenantRoles: vi.fn() },
     userGroupRepository: { getAll: vi.fn(), getCurrentTenantGroups: vi.fn() },
@@ -134,13 +134,13 @@ function renderWithQuery(ui: React.ReactElement) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
-describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
+describe("Identity Providers User CRUD, Diagnostics & Callback URLs", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useAppStore.setState({
       _hasHydrated: true,
       permissions: ["*"],
-      user: { id: "u-1", username: "superadmin", isSuperAdmin: true } as never,
+      user: { id: "u-1", username: "superadmin", isSuperUser: true } as never,
     });
   });
 
@@ -150,7 +150,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       name: "Okta Corp",
       slug: "okta-corp",
       protocol: "oidc",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: true,
@@ -283,7 +283,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       samlSsoUrl: null,
       samlCertificate: null,
       claimMappingJson: "{}",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       iconUrl: null,
       buttonColor: "#24292E",
@@ -311,7 +311,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     expect(updatePayload.trustIdpMfa).toBe(true);
     expect(updatePayload.isActive).toBe(false);
 
-    // GitHub preset has explicit OAuth2 endpoints & enabledForAdmins: true
+    // GitHub preset has explicit OAuth2 endpoints & enabledForOperationalUsers: true
     const githubTpl = PROVIDER_TEMPLATES.find((t) => t.id === "github");
     expect(githubTpl?.preset.protocol).toBe("oauth2");
     expect(githubTpl?.preset.authorizationEndpoint).toBe(
@@ -319,7 +319,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     );
     expect(githubTpl?.preset.tokenEndpoint).toBe("https://github.com/login/oauth/access_token");
     expect(githubTpl?.preset.userInformationEndpoint).toBe("https://api.github.com/user");
-    expect(githubTpl?.preset.enabledForAdmins).toBe(true);
+    expect(githubTpl?.preset.enabledForOperationalUsers).toBe(true);
 
     // AccessControlSection toggles trustIdpMfa
     const updateField = vi.fn();
@@ -339,7 +339,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
           iconUrl: "",
           buttonColor: "#4285F4",
           buttonLabel: "",
-          enabledForAdmins: true,
+          enabledForOperationalUsers: true,
           enabledForCustomerAccounts: true,
           trustIdpMfa: false,
           rowVersion: null,
@@ -355,7 +355,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     expect(updateField).toHaveBeenCalledWith("trustIdpMfa", true);
   });
 
-  it("useIdentityProviderDetailViewModel defaults enabledForAdmins=true and forwards trustIdpMfa, isActive, rowVersion without blank clientSecret", async () => {
+  it("useIdentityProviderDetailViewModel defaults enabledForOperationalUsers=true and forwards trustIdpMfa, isActive, rowVersion without blank clientSecret", async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
@@ -364,7 +364,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     );
 
     const createHook = renderHook(() => useIdentityProviderDetailViewModel(), { wrapper });
-    expect(createHook.result.current.form.enabledForAdmins).toBe(true);
+    expect(createHook.result.current.form.enabledForOperationalUsers).toBe(true);
     expect(createHook.result.current.form.enabledForCustomerAccounts).toBe(true);
     expect(createHook.result.current.form.trustIdpMfa).toBe(false);
 
@@ -387,7 +387,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         samlSsoUrl: null,
         samlCertificate: null,
         claimMappingJson: "{}",
-        enabledForAdmins: true,
+        enabledForOperationalUsers: true,
         enabledForCustomerAccounts: false,
         iconUrl: null,
         buttonColor: "#0078D4",
@@ -439,7 +439,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       name: "Google Workspace With Very Long Name",
       slug: "google-workspace-very-long-slug",
       protocol: "oidc",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: false,
@@ -517,7 +517,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       iconUrl: "",
       buttonColor: "#4285F4",
       buttonLabel: "",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       trustIdpMfa: false,
       rowVersion: null,
@@ -556,9 +556,9 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         isCreateMode={false}
       />,
     );
-    expect(screen.getByLabelText("identityProviders.enabledForAdmins")).toHaveAttribute(
+    expect(screen.getByLabelText("identityProviders.enabledForOperationalUsers")).toHaveAttribute(
       "id",
-      "idp-enabled-admins",
+      "idp-enabled-users",
     );
     expect(screen.getByLabelText("identityProviders.enabledForCustomerAccounts")).toHaveAttribute(
       "id",
@@ -583,7 +583,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       name: "Okta Corp",
       slug: "okta-corp",
       protocol: "oidc",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: false,
@@ -625,7 +625,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       name: "Okta Corp",
       slug: "okta-corp",
       protocol: "oidc",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       isActive: true,
       trustIdpMfa: false,
@@ -654,7 +654,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         samlSsoUrl: null,
         samlCertificate: null,
         claimMappingJson: "{}",
-        enabledForAdmins: true,
+        enabledForOperationalUsers: true,
         enabledForCustomerAccounts: true,
         iconUrl: null,
         buttonColor: "#007DC1",
@@ -737,7 +737,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       samlSsoUrl: "https://ahly.okta.com/sso/saml",
       samlCertificate: "MIIC",
       claimMappingJson: null,
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: false,
       isActive: true,
       trustIdpMfa: false,
@@ -806,8 +806,8 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
 
   it("suppresses false error toasts on Sudo cancellation across useUserOperations, useTenantIdentityProvidersViewModel, and OAuth App ViewModels", async () => {
     const cancelErr = new Error("Sudo verification was cancelled.");
-    mockAdminTransferProtection.mockRejectedValue(cancelErr);
-    mockAdminSetActive.mockRejectedValue(cancelErr);
+    mockUserTransferProtection.mockRejectedValue(cancelErr);
+    mockUserSetActive.mockRejectedValue(cancelErr);
     mockTenantIdpGetAll.mockResolvedValue({
       items: [{ id: "idp-t1", name: "Tenant Okta", isActive: true }],
       totalCount: 1,
@@ -818,7 +818,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       name: "Tenant Okta",
       slug: "tenant-okta",
       protocol: "oidc",
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: false,
       trustIdpMfa: false,
       displayOrder: 1,
@@ -833,16 +833,16 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
-    const adminListKey = ["operational-users", "list"];
-    client.setQueryData(adminListKey, { items: [{ id: "adm-2", isActive: true }] });
+    const userListKey = ["operational-users", "list"];
+    client.setQueryData(userListKey, { items: [{ id: "adm-2", isActive: true }] });
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
 
-    const { result: adminOps } = renderHook(
+    const { result: userOps } = renderHook(
       () =>
         useUserOperations({
-          queryKey: adminListKey,
+          queryKey: userListKey,
           refreshItems: vi.fn().mockResolvedValue(undefined),
         }),
       { wrapper },
@@ -856,15 +856,15 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
 
     await waitFor(() => expect(tenantIdpVm.current.providers).toHaveLength(1));
 
-    await expect(adminOps.current.handleTransferProtection("adm-2")).rejects.toThrow(
+    await expect(userOps.current.handleTransferProtection("adm-2")).rejects.toThrow(
       "Sudo verification was cancelled.",
     );
-    await expect(adminOps.current.handleToggleActive("adm-2", false)).rejects.toThrow(
+    await expect(userOps.current.handleToggleActive("adm-2", false)).rejects.toThrow(
       "Sudo verification was cancelled.",
     );
-    await waitFor(() => expect(mockAdminTransferProtection).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockUserTransferProtection).toHaveBeenCalledTimes(1));
     expect(
-      client.getQueryData<{ items: Array<{ isActive: boolean }> }>(adminListKey)?.items[0]
+      client.getQueryData<{ items: Array<{ isActive: boolean }> }>(userListKey)?.items[0]
         ?.isActive,
     ).toBe(true);
 

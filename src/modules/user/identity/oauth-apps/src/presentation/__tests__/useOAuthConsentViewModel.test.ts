@@ -81,7 +81,7 @@ vi.mock("@core/store/useAppStore", () => {
     isAuthenticated: true,
     setAuth: mockSetAuth,
     logout: mockLogout,
-    user: { displayName: "Admin User", username: "admin" },
+    user: { displayName: "User User", username: "user" },
     _hasHydrated: true,
   };
   return {
@@ -352,9 +352,9 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
       .mockResolvedValueOnce({ kind: "ok", value: { accessToken: "tok-B" } });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-2",
-      username: "replacement-admin",
+      username: "replacement-user",
       permissions: ["oauth.approve"],
-      roles: ["Admin"],
+      roles: ["User"],
     });
 
     const { result } = renderHook(() => useOAuthConsentViewModel(), {
@@ -367,7 +367,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
     expect(mockSetAuth).toHaveBeenCalledWith(
       expect.objectContaining({ id: "user-2" }),
       ["oauth.approve"],
-      ["Admin"],
+      ["User"],
     );
     expect(mockRouterReplace).not.toHaveBeenCalled();
     expect(mockClearTokens).not.toHaveBeenCalled();

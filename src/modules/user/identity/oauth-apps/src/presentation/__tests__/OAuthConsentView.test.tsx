@@ -22,7 +22,7 @@ vi.mock("../viewmodels/useOAuthConsentViewModel", () => ({
     scope: "openid profile",
     appName: "Test App",
     requestedScopes: ["openid", "profile"],
-    userDisplayName: "Admin User",
+    userDisplayName: "User User",
     formAction: "http://localhost:5035/connect/authorize",
     formParams: {
       client_id: "test-client",

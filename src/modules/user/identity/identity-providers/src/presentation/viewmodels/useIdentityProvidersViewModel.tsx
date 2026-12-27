@@ -238,8 +238,8 @@ export function useIdentityProvidersViewModel() {
           placeholder: "openid profile email",
         },
         {
-          name: "enabledForAdmins",
-          label: t("identityProviders.enabledForAdmins"),
+          name: "enabledForOperationalUsers",
+          label: t("identityProviders.enabledForOperationalUsers"),
           type: "switch" as const,
         },
         {
@@ -292,8 +292,8 @@ export function useIdentityProvidersViewModel() {
           type: "text" as const,
         },
         {
-          name: "enabledForAdmins",
-          label: t("identityProviders.enabledForAdmins"),
+          name: "enabledForOperationalUsers",
+          label: t("identityProviders.enabledForOperationalUsers"),
           type: "switch" as const,
         },
         {
@@ -320,7 +320,7 @@ export function useIdentityProvidersViewModel() {
         clientId: "",
         clientSecret: "",
         scopes: "openid profile email",
-        enabledForAdmins: true,
+        enabledForOperationalUsers: true,
         enabledForCustomerAccounts: true,
         buttonColor: "",
         buttonLabel: "",
@@ -329,7 +329,7 @@ export function useIdentityProvidersViewModel() {
         id: item.id,
         name: item.name,
         slug: item.slug,
-        enabledForAdmins: item.enabledForAdmins,
+        enabledForOperationalUsers: item.enabledForOperationalUsers,
         enabledForCustomerAccounts: item.enabledForCustomerAccounts,
         buttonColor: item.buttonColor || "",
       }),
@@ -422,13 +422,13 @@ export function useIdentityProvidersViewModel() {
         label: t("identityProviders.scope"),
         render: (_val: unknown, item: IdentityProviderListItem) => (
           <div className="flex items-center gap-1.5">
-            {item.enabledForAdmins && (
+            {item.enabledForOperationalUsers && (
               <Badge
                 variant="outline"
                 className="gap-1 border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash text-xs text-nx-accent"
               >
                 <Shield className="h-3 w-3" aria-hidden="true" />
-                {t("identityProviders.badgeAdmin")}
+                {t("identityProviders.badgeUser")}
               </Badge>
             )}
             {item.enabledForCustomerAccounts && (
@@ -440,7 +440,7 @@ export function useIdentityProvidersViewModel() {
                 {t("identityProviders.badgeCustomerAccount")}
               </Badge>
             )}
-            {!item.enabledForAdmins && !item.enabledForCustomerAccounts && (
+            {!item.enabledForOperationalUsers && !item.enabledForCustomerAccounts && (
               <span className="text-xs text-nx-ink-3">{t("identityProviders.scopeNone")}</span>
             )}
           </div>

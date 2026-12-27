@@ -4,7 +4,7 @@ import type {
 } from "../../data/models/CustomerAccountsModel";
 import type { UpdateCustomerAccountRequest } from "./ICustomerAccountsRepository";
 
-/** Customer management operations exposed by the admin portal. */
+/** Customer management operations exposed by the user portal. */
 export interface ICustomerAccountsService {
   /** GET /api/v1/customer-accounts — paginated list */
   getAll(

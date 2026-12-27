@@ -30,8 +30,8 @@ export function IdentityProviderStatsBar({ items }: Props) {
   const oauth2Count = items.filter((item) => item.protocol === "oauth2").length;
   const samlCount = items.filter((item) => item.protocol === "saml").length;
 
-  const adminCount = items.filter((item) => item.enabledForAdmins).length;
-  const userCount = items.filter((item) => item.enabledForCustomerAccounts).length;
+  const userCount = items.filter((item) => item.enabledForOperationalUsers).length;
+  const customerAccountCount = items.filter((item) => item.enabledForCustomerAccounts).length;
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -115,13 +115,13 @@ export function IdentityProviderStatsBar({ items }: Props) {
           <div className="mt-1.5 flex gap-2">
             <span className="flex items-center gap-1 text-xs text-nx-ink-3">
               <Shield className="h-3 w-3 text-nx-accent" aria-hidden="true" />
-              {t("identityProviders.statsAdmins")}{" "}
-              <strong className="font-semibold tabular-nums text-nx-ink">{adminCount}</strong>
+              {t("identityProviders.statsUsers")}{" "}
+              <strong className="font-semibold tabular-nums text-nx-ink">{userCount}</strong>
             </span>
             <span className="flex items-center gap-1 text-xs text-nx-ink-3">
               <Users className="h-3 w-3 text-info" aria-hidden="true" />
               {t("identityProviders.statsCustomerAccounts")}{" "}
-              <strong className="font-semibold tabular-nums text-nx-ink">{userCount}</strong>
+              <strong className="font-semibold tabular-nums text-nx-ink">{customerAccountCount}</strong>
             </span>
           </div>
         </CardContent>

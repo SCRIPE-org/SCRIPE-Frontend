@@ -112,7 +112,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       buttonLabel: "Continue with GitHub",
       displayOrder: 3,
       isActive: true,
-      enabledForAdmins: true,
+      enabledForOperationalUsers: true,
       enabledForCustomerAccounts: true,
       claimMappingJson: JSON.stringify({
         email: "email",
@@ -149,7 +149,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       }),
     },
     setupSteps: [
-      "Sign in to your Okta Admin Console.",
+      "Sign in to your Okta User Console.",
       "Go to 'Applications' > 'Applications' and click 'Create App Integration'.",
       "Choose 'OIDC - OpenID Connect' as the Sign-in method, and 'Web Application' as the Application type.",
       "Configure your Sign-in redirect URIs with the SCRIPE callback URL.",
@@ -231,7 +231,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       }),
     },
     setupSteps: [
-      "Open your Keycloak Administration Console.",
+      "Open your Keycloak Operations Console.",
       "Select your target Realm and go to the 'Clients' page.",
       "Click 'Create client', set Client ID, protocol 'openid-connect', and click Next.",
       "Enable 'Client authentication' (Client Secret) and add your SCRIPE callback URL under 'Valid redirect URIs'.",
@@ -255,7 +255,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       isActive: true,
     },
     setupSteps: [
-      "Log in to the PingOne Admin Console.",
+      "Log in to the PingOne User Console.",
       "Navigate to 'Connections' > 'Applications' and click '+ Add Application'.",
       "Select 'Web App' > 'OIDC', configure a redirect URI mapping to SCRIPE callback, and save.",
       "Copy the Application Client ID and Client Secret, and configure the Environment ID in the Authority URL.",
@@ -311,7 +311,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       }),
     },
     setupSteps: [
-      "Log in to OneLogin Admin Panel.",
+      "Log in to OneLogin User Panel.",
       "Go to 'Applications' > 'Applications' and click 'Add App'.",
       "Search for 'OIDC' or 'OpenID Connect' and select 'OpenID Connect (OIDC)'.",
       "In the app configurations, enter the SCRIPE callback URL in the 'Redirect URI' field.",
@@ -340,7 +340,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       }),
     },
     setupSteps: [
-      "Open your JumpCloud Admin Portal.",
+      "Open your JumpCloud User Portal.",
       "Go to 'SSO' > 'Applications' and click '+ Add New Application'.",
       "Select 'Custom OIDC App', configure redirect URIs with SCRIPE callback, and save.",
       "Retrieve your Client ID and Client Secret from the app parameters tab.",
@@ -367,7 +367,7 @@ const PROVIDER_TEMPLATES: ProviderTemplate[] = [
       }),
     },
     setupSteps: [
-      "Log in to the Duo Admin Panel.",
+      "Log in to the Duo User Panel.",
       "Go to 'Applications' and click 'Protect an Application'.",
       "Search for 'OpenID Connect' and click 'Protect'.",
       "Configure your App integration redirect URL, and fetch Integration Key (Client ID) and Secret Key.",
@@ -518,7 +518,7 @@ export function WellKnownProviderGallery({ onSelect, selectedId }: WellKnownProv
               variant="ghost"
               onClick={() => {
                 onSelect({
-                  enabledForAdmins: true,
+                  enabledForOperationalUsers: true,
                   enabledForCustomerAccounts: true,
                   ...tpl.preset,
                   name: tpl.name,

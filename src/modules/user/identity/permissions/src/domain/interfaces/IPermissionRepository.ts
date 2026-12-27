@@ -50,7 +50,7 @@ export interface IPermissionRepository {
 
   /**
    * Get permissions assigned to a specific tenant, grouped by Module → Category.
-   * Used in tenant drill-down / tenant admin mode.
+   * Used in tenant drill-down / tenant user mode.
    */
   getGroupedForTenant(tenantId: string, search?: string): Promise<PermissionModuleGroup[]>;
 }

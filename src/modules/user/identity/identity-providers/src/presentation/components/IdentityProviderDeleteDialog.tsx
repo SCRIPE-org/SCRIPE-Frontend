@@ -20,7 +20,7 @@ export interface IdentityProviderDeleteDialogProps {
   open: boolean;
   /** Callback to update dialog open state. */
   onOpenChange: (open: boolean) => void;
-  /** Invoked when the administrator confirms deletion of the provider. */
+  /** Invoked when the operator confirms deletion of the provider. */
   onConfirm: () => void;
 }
 

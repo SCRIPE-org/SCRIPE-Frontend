@@ -29,8 +29,8 @@ export const en = {
     redirectUri: "Redirect URI",
     redirectUriPlaceholder: "Auto-generated if blank",
     redirectUriHelp: "Leave empty to use the default SCRIPE callback URL",
-    enabledForAdmins: "Enable for Users",
-    enabledForAdminsHelp: "Allow operational users to sign in using this provider",
+    enabledForOperationalUsers: "Enable for Users",
+    enabledForOperationalUsersHelp: "Allow operational users to sign in using this provider",
     enabledForCustomerAccounts: "Enable for customer accounts",
     enabledForCustomerAccountsHelp: "Allow customers to sign in using this provider",
     currentScope: "Current scope",
@@ -135,7 +135,7 @@ export const en = {
     statsProtocols: "Protocols",
     statsTotal: "Total Providers",
     visualEditor: "Visual",
-    badgeAdmin: "User",
+    badgeUser: "User",
     badgeCustomerAccount: "Customer account",
     scopeNone: "None",
     statsConfigured: "configured",
@@ -177,7 +177,7 @@ export const en = {
     claimGroups: "Groups (groups)",
     jsonFlatObject: "JSON must be a flat key-value object",
     claimPlaceholder: "e.g. given_name or http://...",
-    statsAdmins: "Users:",
+    statsUsers: "Users:",
     statsCustomerAccounts: "Customer accounts:",
     normal: "Normal",
     hover: "Hover",
@@ -220,7 +220,7 @@ export const en = {
       okta: {
         description: "Enterprise identity with Okta Workforce Identity",
         buttonLabel: "Continue with Okta",
-        step1: "Sign in to your Okta Admin Console.",
+        step1: "Sign in to your Okta User Console.",
         step2: "Go to 'Applications' > 'Applications' and click 'Create App Integration'.",
         step3:
           "Choose 'OIDC - OpenID Connect' as the Sign-in method, and 'Web Application' as the Application type.",
@@ -252,7 +252,7 @@ export const en = {
       keycloak: {
         description: "Open source identity and access management",
         buttonLabel: "Continue with Keycloak",
-        step1: "Open your Keycloak Administration Console.",
+        step1: "Open your Keycloak Operations Console.",
         step2: "Select your target Realm and go to the 'Clients' page.",
         step3: "Click 'Create client', set Client ID, protocol 'openid-connect', and click Next.",
         step4:
@@ -263,7 +263,7 @@ export const en = {
       ping: {
         description: "Enterprise-grade identity security platform",
         buttonLabel: "Continue with Ping",
-        step1: "Log in to the PingOne Admin Console.",
+        step1: "Log in to the PingOne User Console.",
         step2: "Navigate to 'Connections' > 'Applications' and click '+ Add Application'.",
         step3:
           "Select 'Web App' > 'OIDC', configure a redirect URI mapping to SCRIPE callback, and save.",
@@ -283,7 +283,7 @@ export const en = {
       onelogin: {
         description: "Enterprise SSO and access management with OneLogin",
         buttonLabel: "Continue with OneLogin",
-        step1: "Log in to OneLogin Admin Panel.",
+        step1: "Log in to OneLogin User Panel.",
         step2: "Go to 'Applications' > 'Applications' and click 'Add App'.",
         step3: "Search for 'OIDC' or 'OpenID Connect' and select 'OpenID Connect (OIDC)'.",
         step4:
@@ -294,7 +294,7 @@ export const en = {
       jumpcloud: {
         description: "Cloud directory services and single sign-on",
         buttonLabel: "Continue with JumpCloud",
-        step1: "Open your JumpCloud Admin Portal.",
+        step1: "Open your JumpCloud User Portal.",
         step2: "Go to 'SSO' > 'Applications' and click '+ Add New Application'.",
         step3: "Select 'Custom OIDC App', configure redirect URIs with SCRIPE callback, and save.",
         step4: "Retrieve your Client ID and Client Secret from the app parameters tab.",
@@ -302,7 +302,7 @@ export const en = {
       duo: {
         description: "Multi-factor authentication and access security",
         buttonLabel: "Continue with Duo",
-        step1: "Log in to the Duo Admin Panel.",
+        step1: "Log in to the Duo User Panel.",
         step2: "Go to 'Applications' and click 'Protect an Application'.",
         step3: "Search for 'OpenID Connect' and click 'Protect'.",
         step4:

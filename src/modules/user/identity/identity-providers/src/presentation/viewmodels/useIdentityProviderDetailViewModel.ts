@@ -44,7 +44,7 @@ export interface IdentityProviderFormState {
   buttonLabel: string;
 
   // Access Control
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   trustIdpMfa: boolean;
 
@@ -79,7 +79,7 @@ const DEFAULT_STATE: IdentityProviderFormState = {
   iconUrl: "",
   buttonColor: "#4285F4",
   buttonLabel: "",
-  enabledForAdmins: true,
+  enabledForOperationalUsers: true,
   enabledForCustomerAccounts: true,
   trustIdpMfa: false,
   rowVersion: null,
@@ -169,7 +169,7 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
       iconUrl: provider.iconUrl ?? "",
       buttonColor: provider.buttonColor ?? "#4285F4",
       buttonLabel: provider.buttonLabel ?? "",
-      enabledForAdmins: provider.enabledForAdmins,
+      enabledForOperationalUsers: provider.enabledForOperationalUsers,
       enabledForCustomerAccounts: provider.enabledForCustomerAccounts,
       trustIdpMfa: provider.trustIdpMfa,
       rowVersion: provider.rowVersion ?? null,
@@ -217,7 +217,7 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
         scopes: form.scopes || undefined,
         redirectUri: form.redirectUri || undefined,
         claimMappingJson: form.claimMappingJson || undefined,
-        enabledForAdmins: form.enabledForAdmins,
+        enabledForOperationalUsers: form.enabledForOperationalUsers,
         enabledForCustomerAccounts: form.enabledForCustomerAccounts,
         isActive: form.isActive,
         trustIdpMfa: form.trustIdpMfa,

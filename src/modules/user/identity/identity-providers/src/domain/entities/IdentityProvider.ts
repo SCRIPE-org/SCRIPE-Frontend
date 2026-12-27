@@ -31,7 +31,7 @@ export interface IdentityProviderData {
   samlSsoUrl: string | null;
   samlCertificate: string | null;
   claimMappingJson: string | null;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   iconUrl: string | null;
   buttonColor: string | null;
@@ -101,8 +101,8 @@ export class IdentityProvider {
   get claimMappingJson(): string | null {
     return this.data.claimMappingJson;
   }
-  get enabledForAdmins(): boolean {
-    return this.data.enabledForAdmins;
+  get enabledForOperationalUsers(): boolean {
+    return this.data.enabledForOperationalUsers;
   }
   get enabledForCustomerAccounts(): boolean {
     return this.data.enabledForCustomerAccounts;
@@ -154,7 +154,7 @@ export class IdentityProvider {
   /** Scope description */
   get scopeLabel(): string {
     const scopes: string[] = [];
-    if (this.enabledForAdmins) scopes.push("Admin");
+    if (this.enabledForOperationalUsers) scopes.push("User");
     if (this.enabledForCustomerAccounts) scopes.push("User");
     return scopes.length > 0 ? scopes.join(" & ") : "None";
   }
@@ -183,7 +183,7 @@ export interface IdentityProviderListItemData {
   name: string;
   slug: string;
   protocol: string;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   isActive: boolean;
   trustIdpMfa: boolean;
@@ -211,8 +211,8 @@ export class IdentityProviderListItem {
   get protocol(): string {
     return this.data.protocol;
   }
-  get enabledForAdmins(): boolean {
-    return this.data.enabledForAdmins;
+  get enabledForOperationalUsers(): boolean {
+    return this.data.enabledForOperationalUsers;
   }
   get enabledForCustomerAccounts(): boolean {
     return this.data.enabledForCustomerAccounts;
@@ -253,7 +253,7 @@ export class IdentityProviderListItem {
 
   get scopeLabel(): string {
     const scopes: string[] = [];
-    if (this.enabledForAdmins) scopes.push("Admin");
+    if (this.enabledForOperationalUsers) scopes.push("User");
     if (this.enabledForCustomerAccounts) scopes.push("User");
     return scopes.length > 0 ? scopes.join(" & ") : "None";
   }
@@ -315,7 +315,7 @@ export interface CreateIdentityProviderRequest {
   samlSsoUrl?: string;
   samlCertificate?: string;
   claimMappingJson?: string;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   iconUrl?: string;
   buttonColor?: string;
@@ -345,7 +345,7 @@ export interface UpdateIdentityProviderRequest {
   samlSsoUrl?: string;
   samlCertificate?: string;
   claimMappingJson?: string;
-  enabledForAdmins?: boolean;
+  enabledForOperationalUsers?: boolean;
   enabledForCustomerAccounts?: boolean;
   iconUrl?: string;
   buttonColor?: string;

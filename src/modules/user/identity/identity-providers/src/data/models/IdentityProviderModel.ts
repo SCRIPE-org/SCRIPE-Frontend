@@ -30,7 +30,7 @@ export interface IdentityProviderJson {
   samlSsoUrl: string | null;
   samlCertificate: string | null;
   claimMappingJson: string | null;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   iconUrl: string | null;
   buttonColor: string | null;
@@ -51,7 +51,7 @@ export interface IdentityProviderListItemJson {
   name: string;
   slug: string;
   protocol: string;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   isActive: boolean;
   trustIdpMfa?: boolean;
@@ -98,7 +98,7 @@ export interface CreateIdentityProviderJson {
   samlSsoUrl?: string;
   samlCertificate?: string;
   claimMappingJson?: string;
-  enabledForAdmins: boolean;
+  enabledForOperationalUsers: boolean;
   enabledForCustomerAccounts: boolean;
   iconUrl?: string;
   buttonColor?: string;
@@ -127,7 +127,7 @@ export interface UpdateIdentityProviderJson {
   samlSsoUrl?: string;
   samlCertificate?: string;
   claimMappingJson?: string;
-  enabledForAdmins?: boolean;
+  enabledForOperationalUsers?: boolean;
   enabledForCustomerAccounts?: boolean;
   iconUrl?: string;
   buttonColor?: string;
@@ -162,7 +162,7 @@ export class IdentityProviderModel {
     public readonly samlSsoUrl: string | null,
     public readonly samlCertificate: string | null,
     public readonly claimMappingJson: string | null,
-    public readonly enabledForAdmins: boolean,
+    public readonly enabledForOperationalUsers: boolean,
     public readonly enabledForCustomerAccounts: boolean,
     public readonly iconUrl: string | null,
     public readonly buttonColor: string | null,
@@ -194,7 +194,7 @@ export class IdentityProviderModel {
       json.samlSsoUrl,
       json.samlCertificate,
       json.claimMappingJson,
-      json.enabledForAdmins,
+      json.enabledForOperationalUsers,
       json.enabledForCustomerAccounts,
       json.iconUrl,
       json.buttonColor,
@@ -218,7 +218,7 @@ export class IdentityProviderListItemModel {
     public readonly name: string,
     public readonly slug: string,
     public readonly protocol: string,
-    public readonly enabledForAdmins: boolean,
+    public readonly enabledForOperationalUsers: boolean,
     public readonly enabledForCustomerAccounts: boolean,
     public readonly isActive: boolean,
     public readonly trustIdpMfa: boolean,
@@ -234,7 +234,7 @@ export class IdentityProviderListItemModel {
       json.name,
       json.slug,
       json.protocol,
-      json.enabledForAdmins,
+      json.enabledForOperationalUsers,
       json.enabledForCustomerAccounts,
       json.isActive,
       Boolean(json.trustIdpMfa),
