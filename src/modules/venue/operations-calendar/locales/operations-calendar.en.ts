@@ -71,7 +71,7 @@ export const en = {
     maintenanceDrawer: {
       title: "Maintenance & Block Details",
       description:
-        "This court or space is currently unavailable for bookings due to maintenance or administrative block.",
+        "This court or space is currently unavailable for bookings due to maintenance or operational block.",
       court: "Court / Resource",
       status: "Status",
       reference: "Reference",
@@ -119,7 +119,7 @@ export const en = {
       status: "Status",
       customer: "Customer",
       customerUnavailable: "Customer name unavailable",
-      customerRestricted: "Customer details require Party access.",
+      customerRestricted: "Customer details require Contact access.",
       resource: "Court / Space",
       facility: "Branch",
       time: "Time",

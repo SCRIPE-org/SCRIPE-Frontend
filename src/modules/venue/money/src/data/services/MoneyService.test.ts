@@ -9,7 +9,7 @@ describe("MoneyService", () => {
     await service.getInvoices();
     await service.getPayments();
     await service.recordPayment({
-      payerPartyId: "payer-1",
+      payerContactId: "payer-1",
       reservationId: "reservation-1",
       schedulableResourceId: "resource-1",
       facilityResourceProfileId: null,
@@ -26,7 +26,7 @@ describe("MoneyService", () => {
     expect(api.get).toHaveBeenCalledWith("/v1/finance/recorded-payments?page=1&pageSize=50");
     expect(api.post).toHaveBeenCalledWith(
       "/v1/finance/recorded-payments",
-      expect.objectContaining({ payerPartyId: "payer-1", amount: 100 }),
+      expect.objectContaining({ payerContactId: "payer-1", amount: 100 }),
       undefined,
       { idempotencyKey: "payment-1" },
     );

@@ -14,7 +14,7 @@ export function useVenueCustomersViewModel() {
   const { t, language, direction } = useI18n();
   const isRtl = language === "ar";
   const searchParams = useSearchParams();
-  const partyIdParam = searchParams.get("partyId");
+  const contactIdParam = searchParams.get("contactId");
 
   const { customerRepository, bookingRepository } = useMemo(() => {
     const c = getVenueContainer();
@@ -63,7 +63,7 @@ export function useVenueCustomersViewModel() {
   }, [searchQuery]);
 
   const fetchCustomerBookings = useCallback(
-    async (partyId: string) => {
+    async (contactId: string) => {
       if (!bookingRepository?.getCustomerReservations) {
         setCustomerBookings([]);
         return;
@@ -71,7 +71,7 @@ export function useVenueCustomersViewModel() {
       setCustomerBookingsLoading(true);
       setCustomerBookingsError(null);
       try {
-        const res = await bookingRepository.getCustomerReservations(partyId, 1, 50);
+        const res = await bookingRepository.getCustomerReservations(contactId, 1, 50);
         setCustomerBookings(res.items);
       } catch (err) {
         setCustomerBookingsError(mapVenueError(err, language).message);
@@ -116,15 +116,15 @@ export function useVenueCustomersViewModel() {
         setHasPreviousPage(hasPrev);
         setHasNextPage(hasNext);
 
-        if (partyIdParam && !selectedCustomer) {
-          const match = items.find((c) => c.id === partyIdParam);
+        if (contactIdParam && !selectedCustomer) {
+          const match = items.find((c) => c.id === contactIdParam);
           if (match) {
             setSelectedCustomer(match);
             setDetailDrawerOpen(true);
             void fetchCustomerBookings(match.id);
           } else {
             try {
-              const direct = await customerRepository.getById(partyIdParam);
+              const direct = await customerRepository.getById(contactIdParam);
               if (direct) {
                 setSelectedCustomer(direct);
                 setDetailDrawerOpen(true);
@@ -141,7 +141,7 @@ export function useVenueCustomersViewModel() {
         setLoading(false);
       }
     },
-    [customerRepository, pageSize, partyIdParam, selectedCustomer, fetchCustomerBookings, language],
+    [customerRepository, pageSize, contactIdParam, selectedCustomer, fetchCustomerBookings, language],
   );
 
   // Trigger search whenever debouncedQuery changes (resets to page 1)

@@ -32,9 +32,9 @@ export const en = {
       email: "Email",
       noPhone: "No phone provided",
       noEmail: "No email provided",
-      partyId: "Contact ID",
-      copyPartyId: "Copy ID",
-      copiedPartyId: "Copied!",
+      contactId: "Contact ID",
+      copyContactId: "Copy ID",
+      copiedContactId: "Copied!",
     },
     bookingHistory: {
       title: "Booking History",

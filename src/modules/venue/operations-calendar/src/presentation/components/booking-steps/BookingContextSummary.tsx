@@ -42,7 +42,7 @@ function getCourtImage(resourceName?: string, sportType?: string): string {
   if (s.includes("basket") || n.includes("basket") || n.includes("fieldhouse")) {
     return "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=1200&q=80";
   }
-  if (s.includes("badmin") || n.includes("badmin")) {
+  if (s.includes("buser") || n.includes("buser")) {
     return "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=80";
   }
   if (s.includes("volley") || n.includes("volley") || n.includes("beach")) {
