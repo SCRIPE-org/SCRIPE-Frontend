@@ -298,10 +298,10 @@ export function useDataGridPreferences<TItem = unknown>({
   defaultViewMode,
   defaultSummaryExpanded,
 }: UseDataGridPreferencesOptions<TItem>): UseDataGridPreferencesResult {
-  const adminContext = useUserContext();
+  const userContext = useUserContext();
   const storeUser = useAppStore((s) => s.user);
 
-  const resolvedTenantId = tenantId ?? adminContext?.activeTenantId ?? storeUser?.tenantId ?? null;
+  const resolvedTenantId = tenantId ?? userContext?.activeTenantId ?? storeUser?.tenantId ?? null;
   const resolvedUserId = userId ?? storeUser?.id ?? storeUser?.username ?? null;
 
   const storageKey = useMemo(

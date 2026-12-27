@@ -122,10 +122,10 @@ export function useCrudFormFields<T>({
     if (shouldInjectDeferSwitch) {
       const deferSwitch: FieldConfig = {
         name: "deferCustomFieldsToSetup",
-        label: t("admin.deferCustomFieldsToSetup") || "Complete custom fields during account setup",
+        label: t("user.deferCustomFieldsToSetup") || "Complete custom fields during account setup",
         type: "switch",
         description:
-          t("admin.deferCustomFieldsToSetupDescription") ||
+          t("user.deferCustomFieldsToSetupDescription") ||
           "Allow completing custom fields during the account setup invitation flow",
         ...customFieldSection,
         defaultValue: false,

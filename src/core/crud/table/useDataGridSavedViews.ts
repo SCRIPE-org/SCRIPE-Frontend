@@ -181,10 +181,10 @@ export function useDataGridSavedViews<TItem = unknown>({
   tenantId,
   userId,
 }: UseDataGridSavedViewsOptions<TItem>) {
-  const adminContext = useUserContext();
+  const userContext = useUserContext();
   const storeUser = useAppStore((s) => s.user);
 
-  const resolvedTenantId = tenantId ?? adminContext?.activeTenantId ?? storeUser?.tenantId ?? null;
+  const resolvedTenantId = tenantId ?? userContext?.activeTenantId ?? storeUser?.tenantId ?? null;
   const resolvedUserId = userId ?? storeUser?.id ?? storeUser?.username ?? null;
 
   const storageKey = useMemo(
