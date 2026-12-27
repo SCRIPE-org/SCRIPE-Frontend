@@ -13,7 +13,7 @@ import { FEATURE_CATEGORY_ORDER } from "../../domain/constants/signupConstants";
 
 /**
  * Converts raw feature names like "Identity.Users.MaxPerTenant" to
- * a human-readable "Max Admins Per Tenant" display label.
+ * a human-readable "Max Users Per Tenant" display label.
  *
  * Used in the comparison table when no displayLabelEn is provided.
  */

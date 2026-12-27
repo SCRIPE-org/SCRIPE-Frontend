@@ -189,7 +189,7 @@ export function useSignupProvisioning({
           firstName: wizardData.fullName.split(" ")[0] || "",
           lastName: wizardData.fullName.split(" ").slice(1).join(" ") || "",
           phoneNumber: "",
-          adminTypeName: "",
+          userTypeName: "",
         });
 
       const requireMfa = Boolean(result.requireMfaEnrollment);

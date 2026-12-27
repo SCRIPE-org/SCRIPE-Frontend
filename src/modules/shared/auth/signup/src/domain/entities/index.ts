@@ -192,7 +192,7 @@ export interface PublicFeature {
   /**
    * Per-edition display label override (English).
    * When set, plan cards show this text instead of the feature name + raw value.
-   * E.g., "Up to 25 Admins" instead of "Max Admins: 25".
+   * E.g., "Up to 25 Users" instead of "Max Users: 25".
    */
   displayLabelEn?: string | null;
   /** Per-edition display label override (Arabic). */
