@@ -134,12 +134,12 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
           <span className="text-nx-ink-3 block">
             {t("crmOpportunities.detail.accountVerification")}
           </span>
-          {opp.partyId || opp.accountId ? (
+          {opp.canonicalContactId || opp.accountId ? (
             <span className="font-medium text-success flex items-center gap-1">
               <ShieldCheck className="size-3.5 shrink-0" />{" "}
               <span className="truncate">
                 {opp.accountDisplayName ||
-                  opp.partyDisplayName ||
+                  opp.canonicalContactDisplayName ||
                   opp.primaryContactName ||
                   t("crmOpportunities.detail.verifiedAccountLinked")}
               </span>

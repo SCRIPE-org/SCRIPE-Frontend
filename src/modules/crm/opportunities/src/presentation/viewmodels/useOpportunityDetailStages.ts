@@ -12,7 +12,7 @@ export interface ResolvedDetailStage {
   order: number;
   color: CrmStageColorToken;
   customColorHex?: string;
-  requiresParty: boolean;
+  requiresContact: boolean;
 }
 
 const DEFAULT_STAGE_STEPS = [
@@ -20,31 +20,31 @@ const DEFAULT_STAGE_STEPS = [
     key: "default.discovery",
     labelKey: "crmOpportunities.stages.discovery",
     order: 1,
-    requiresParty: false,
+    requiresContact: false,
   },
   {
     key: "default.qualification",
     labelKey: "crmOpportunities.stages.qualification",
     order: 2,
-    requiresParty: false,
+    requiresContact: false,
   },
   {
     key: "default.solution_fit",
     labelKey: "crmOpportunities.stages.solutionFit",
     order: 3,
-    requiresParty: false,
+    requiresContact: false,
   },
   {
     key: "default.proposal",
     labelKey: "crmOpportunities.stages.proposal",
     order: 4,
-    requiresParty: true,
+    requiresContact: true,
   },
   {
     key: "default.negotiation",
     labelKey: "crmOpportunities.stages.negotiation",
     order: 5,
-    requiresParty: true,
+    requiresContact: true,
   },
 ];
 
@@ -88,10 +88,10 @@ export function useOpportunityDetailStages({
                   rawStage.color,
                 ),
                 customColorHex: rawStage.customColorHex || rawStage.properties?.customColorHex,
-                requiresParty:
+                requiresContact:
                   s.stageKey !== "terminal-lost" &&
                   rawStage.category !== "lost" &&
-                  Boolean(s.requiresVerifiedParty || s.requiredExitFields?.includes("partyId")),
+                  Boolean(s.requiresVerifiedContact || s.requiredExitFields?.includes("canonicalContactId")),
               };
             })
         : DEFAULT_STAGE_STEPS.map((st) => ({
@@ -114,7 +114,7 @@ export function useOpportunityDetailStages({
                   order: baseStages.length + 1,
                   color: resolveDefaultStageColor("terminal-won", "done", baseStages.length + 1),
                   customColorHex: undefined,
-                  requiresParty: true,
+                  requiresContact: true,
                 },
               ]),
           ...(baseStages.some((s) => s.key === "terminal-lost" || s.key.includes("lost"))
@@ -126,7 +126,7 @@ export function useOpportunityDetailStages({
                   order: baseStages.length + 2,
                   color: resolveDefaultStageColor("terminal-lost", "lost", baseStages.length + 2),
                   customColorHex: undefined,
-                  requiresParty: false,
+                  requiresContact: false,
                 },
               ]),
         ];

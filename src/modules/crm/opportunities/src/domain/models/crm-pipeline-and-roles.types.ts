@@ -21,7 +21,7 @@ export type DealStakeholderRole =
 export interface DealContactRole {
   id: string;
   opportunityId: string;
-  contactPartyId: string;
+  canonicalContactId: string;
   contactName: string;
   contactEmail?: string | null;
   jobTitle?: string | null;
@@ -34,7 +34,7 @@ export interface DealContactRole {
 /** Input payload for adding a buying committee stakeholder to an Opportunity. */
 export interface AddDealContactRoleInput {
   opportunityId: string;
-  contactPartyId: string;
+  canonicalContactId: string;
   contactName?: string;
   contactEmail?: string;
   stakeholderRole: string;

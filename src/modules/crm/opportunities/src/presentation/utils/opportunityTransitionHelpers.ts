@@ -51,8 +51,8 @@ export function evaluateDealStageTransition(
   });
   return useCrmWorkflowsStore.getState().evaluateTransition("deal", opp.stageKey, targetStageKey, {
     ...actorCtx,
-    hasVerifiedParty: Boolean(opp.partyId || opp.accountId),
-    partyId: opp.partyId || opp.accountId || null,
+    hasVerifiedContact: Boolean(opp.canonicalContactId || opp.accountId),
+    canonicalContactId: opp.canonicalContactId || opp.accountId || null,
     accountId: opp.accountId ?? null,
     contactId: opp.contactId ?? null,
     ownerUserId: opp.ownerUserId ?? null,
@@ -84,7 +84,7 @@ export function mapDealTransitionPayload(
     targetStageKey: payload.targetStageKey,
     transitionId: payload.transitionId,
     expectedRowVersion: payload.expectedRowVersion || fallbackRowVersion,
-    partyId: payload.partyId,
+    canonicalContactId: payload.canonicalContactId,
     accountId: payload.accountId,
     contactId: payload.contactId,
     ownerUserId: payload.ownerUserId,
