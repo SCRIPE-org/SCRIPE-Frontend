@@ -123,7 +123,7 @@ export const en = {
         "Import validated rows through module repositories. Rows are submitted individually and may complete partially.",
       stepOne: "1. Select Safe Import Scope",
       customers: "Customer Directory",
-      parties: "Individuals & Organizations",
+      contacts: "Individuals & Organizations",
       courts: "Courts & Spaces",
       facilitySetup: "Basic Facility configuration",
       upload: "2. Upload Spreadsheet or CSV File",

@@ -28,9 +28,9 @@ function createContainer() {
       search: vi.fn().mockResolvedValue([]),
       create: vi
         .fn()
-        .mockResolvedValueOnce({ id: "party-1", displayName: "Completed Customer" })
+        .mockResolvedValueOnce({ id: "contact-1", displayName: "Completed Customer" })
         .mockRejectedValueOnce(new Error("response lost after commit"))
-        .mockResolvedValueOnce({ id: "party-2", displayName: "Retry Customer" }),
+        .mockResolvedValueOnce({ id: "contact-2", displayName: "Retry Customer" }),
     },
     moneyRepository: {
       getInvoices: vi.fn().mockResolvedValue({ items: [] }),

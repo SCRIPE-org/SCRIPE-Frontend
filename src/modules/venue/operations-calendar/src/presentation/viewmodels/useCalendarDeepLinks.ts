@@ -60,7 +60,7 @@ export function useCalendarDeepLinks({
           "startTime",
           "durationMinutes",
           "customerId",
-          "customerPartyId",
+          "customerContactId",
         ])
           delete next[key];
         return next;
