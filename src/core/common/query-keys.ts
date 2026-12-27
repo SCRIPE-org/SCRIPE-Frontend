@@ -13,13 +13,13 @@
  * // In a viewmodel:
  * const { data } = useQuery({
  *   queryKey: qk.users.list({ tenantId, page: 1 }),
- *   queryFn: () => adminRepo.getAll({ tenantId, page: 1 }),
+ *   queryFn: () => userRepo.getAll({ tenantId, page: 1 }),
  * });
  *
- * // Invalidation (all admin queries):
+ * // Invalidation (all user queries):
  * queryClient.invalidateQueries({ queryKey: qk.users.all });
  *
- * // Invalidation (specific admin):
+ * // Invalidation (specific user):
  * queryClient.invalidateQueries({ queryKey: qk.users.detail(id) });
  */
 
@@ -160,10 +160,10 @@ const tenantPlans = {
   comparison: (ids: string[]) => ["tenant-plans", "comparison", ids] as const,
 };
 
-/** Entitlements — User Subscriptions */
-const userSubscriptions = {
-  ...domain("user-subscriptions"),
-  my: () => ["user-subscriptions", "my"] as const,
+/** Entitlements — Customer Account Subscriptions */
+const customerAccountSubscriptions = {
+  ...domain("customer-account-subscriptions"),
+  my: () => ["customer-account-subscriptions", "my"] as const,
 };
 
 /** Entitlements — Billing */
@@ -430,7 +430,7 @@ export const qk = {
   paymentGateways,
   tenantGateways,
   tenantPlans,
-  userSubscriptions,
+  customerAccountSubscriptions,
   billing,
   commissions,
   entitlementsAnalytics,

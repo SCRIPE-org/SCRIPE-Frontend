@@ -69,22 +69,20 @@ function getPlatformRootHostnames(): {
   const appHost = extractHostname(process.env.VITE_APP_URL);
   const authHost = extractHostname(process.env.VITE_AUTH_URL);
   const apiHost = extractHostname(process.env.VITE_API_URL);
-  const brandAdminHost = BRAND.domain.toLowerCase();
+  const workspaceHost = BRAND.domain.toLowerCase();
+  // Only the configured workspace label has a corresponding central sign-in host.
+  const prefix = workspaceHost.split(".").length >= 3 ? workspaceHost.split(".")[0] + "." : "";
 
-  exactHosts.add(brandAdminHost);
-  workspaceBaseHosts.add(brandAdminHost);
-  if (brandAdminHost.startsWith("admin.")) {
-    exactHosts.add(`auth.${brandAdminHost.slice("admin.".length)}`);
-  } else {
-    exactHosts.add(`auth.${brandAdminHost}`);
-  }
+  exactHosts.add(workspaceHost);
+  workspaceBaseHosts.add(workspaceHost);
+  exactHosts.add(`auth.${workspaceHost.slice(prefix.length)}`);
 
   if (appHost) {
     exactHosts.add(appHost);
     if (!DEV_BARE_DOMAINS.has(appHost)) {
       workspaceBaseHosts.add(appHost);
-      if (appHost.startsWith("admin.")) {
-        exactHosts.add(`auth.${appHost.slice("admin.".length)}`);
+      if (prefix && appHost.startsWith(prefix)) {
+        exactHosts.add(`auth.${appHost.slice(prefix.length)}`);
       }
     }
   }
@@ -101,7 +99,7 @@ function getPlatformRootHostnames(): {
 /**
  * Returns true when the current hostname is the platform root or central auth surface
  * (so pre-auth domain resolution does not query for a tenant workspace).
- * Workspace subdomains (`ahly.localhost`, `club.admin.scripe.org`) and custom domains return false.
+ * Workspace subdomains (`ahly.localhost`, `club.workspace.example`) and custom domains return false.
  */
 export function isPlatformDomain(hostname: string): boolean {
   const host = stripPort(hostname);
@@ -240,7 +238,7 @@ export function isAllowedCentralOrTenantOrigin(
 
 /**
  * Resolves a relative post-auth entry URL onto a verified different same-site platform origin
- * (e.g. from `https://auth.scripe.org/sso/continue` back onto `https://ahly.admin.scripe.org`).
+ * (e.g. from `https://auth.scripe.org/sso/continue` back onto `https://ahly.workspace.example`).
  */
 export function resolvePostAuthTargetForOrigin(
   targetPath: string,

@@ -1,4 +1,4 @@
-import type { AdminRole } from "./permissions";
+import type { UserRole } from "./permissions";
 
 /**
  * Core-level authenticated user payload contract (`FE-039` dependency inversion).
@@ -11,15 +11,15 @@ export interface CoreAuthUserData {
   firstName: string;
   lastName: string;
   phoneNumber: string;
-  adminTypeName: string;
+  userTypeName: string;
   email?: string | null;
   profileImageUrl?: string | null;
   role?: string;
-  roles?: AdminRole[];
+  roles?: UserRole[];
   permissions?: string[];
   isProtected?: boolean;
-  isSuperAdmin?: boolean;
-  isTenantSuperAdmin?: boolean;
+  isSuperUser?: boolean;
+  isTenantSuperUser?: boolean;
   tenantId?: string | null;
   /** Entity-level field restrictions (`{ "Resource": ["fieldName"] }`) or legacy flat list. */
   restrictedFields?: Record<string, string[]> | string[];
@@ -34,20 +34,20 @@ export interface CoreAuthUser extends CoreAuthUserData {
   readonly firstName: string;
   readonly lastName: string;
   readonly phoneNumber: string;
-  readonly adminTypeName: string;
+  readonly userTypeName: string;
   readonly email?: string | null;
   readonly profileImageUrl?: string | null;
   readonly role?: string;
-  readonly roles?: AdminRole[];
+  readonly roles?: UserRole[];
   readonly permissions?: string[];
   readonly isProtected?: boolean;
-  readonly isSuperAdmin?: boolean;
-  readonly isTenantSuperAdmin?: boolean;
+  readonly isSuperUser?: boolean;
+  readonly isTenantSuperUser?: boolean;
   readonly tenantId?: string | null;
   readonly restrictedFields?: Record<string, string[]> | string[];
   readonly fullName: string;
   readonly displayName: string;
-  readonly isAdmin: boolean;
+  readonly isOperationalUser: boolean;
   /** Returns a shallow-updated user instance/copy (may be undefined on raw persisted objects before rehydration). */
   update?: (updates: Partial<CoreAuthUserData>) => CoreAuthUser;
 }
