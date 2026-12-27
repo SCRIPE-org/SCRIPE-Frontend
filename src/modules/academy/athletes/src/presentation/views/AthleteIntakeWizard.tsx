@@ -34,7 +34,7 @@ export function AthleteIntakeWizard({
   const { t, language, direction } = useI18n();
   const [wizardStep, setWizardStep] = useState<number>(1);
   const [isAdult, setIsAdult] = useState<boolean>(false);
-  const [selectedGuardianPartyId, setSelectedGuardianPartyId] = useState<string | null>(null);
+  const [selectedGuardianContactId, setSelectedGuardianContactId] = useState<string | null>(null);
 
   const [firstNameEn, setFirstNameEn] = useState("");
   const [lastNameEn, setLastNameEn] = useState("");
@@ -88,8 +88,8 @@ export function AthleteIntakeWizard({
           guardianRelationship,
           guardianConsentSigned,
         };
-        created = selectedGuardianPartyId
-          ? await vm.linkSibling({ ...child, guardianPartyId: selectedGuardianPartyId })
+        created = selectedGuardianContactId
+          ? await vm.linkSibling({ ...child, guardianContactId: selectedGuardianContactId })
           : await vm.registerChild(child);
       }
       if (mounted.current && created) onCreated(created);
@@ -137,7 +137,7 @@ export function AthleteIntakeWizard({
                 variant="outline"
                 onClick={() => {
                   setIsAdult(true);
-                  setSelectedGuardianPartyId(null);
+                  setSelectedGuardianContactId(null);
                 }}
                 className={`h-auto flex-col items-start p-4 rounded-xl border text-start transition-colors ${
                   isAdult ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-raised"
@@ -173,17 +173,17 @@ export function AthleteIntakeWizard({
                   <div className="space-y-1.5 pt-2">
                     {vm.guardians.map((g) => (
                       <Button
-                        key={g.guardianPartyId}
+                        key={g.guardianContactId}
                         type="button"
                         variant="outline"
                         onClick={() => {
-                          setSelectedGuardianPartyId(g.guardianPartyId);
+                          setSelectedGuardianContactId(g.guardianContactId);
                           setGuardianName(g.guardianName);
                           setGuardianPhone(g.guardianPhone);
                           setGuardianRelationship(g.guardianRelationship);
                         }}
                         className={`w-full h-auto flex items-center justify-between p-2.5 rounded-lg border text-xs ${
-                          selectedGuardianPartyId === g.guardianPartyId
+                          selectedGuardianContactId === g.guardianContactId
                             ? "border-nx-accent bg-nx-accent-wash"
                             : "border-nx-line bg-nx-surface"
                         }`}

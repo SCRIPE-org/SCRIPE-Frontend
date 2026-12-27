@@ -32,14 +32,14 @@ export function TrialDecisionDialog({
   const [decisionType, setDecisionType] = useState<"Approved" | "Waitlisted" | "Rejected">(
     "Approved",
   );
-  const [adminNotes, setAdminNotes] = useState("");
+  const [userNotes, setUserNotes] = useState("");
   const handleDecideRequest = () => {
     if (!vm.canDecide) return;
     const targetTrial = activeTrial;
     const payload = {
       approved: decisionType === "Approved",
       waitlisted: decisionType === "Waitlisted",
-      adminDecisionNotes: adminNotes.trim() || undefined,
+      userDecisionNotes: userNotes.trim() || undefined,
     };
     decideConfirm.requestConfirmation(
       async () => {
@@ -101,8 +101,8 @@ export function TrialDecisionDialog({
               <Label htmlFor="trial-decision-notes">{t("academyTrials.decisionNotesLabel")}</Label>
               <Textarea
                 id="trial-decision-notes"
-                value={adminNotes}
-                onChange={(e) => setAdminNotes(e.target.value)}
+                value={userNotes}
+                onChange={(e) => setUserNotes(e.target.value)}
                 rows={3}
                 placeholder={t("academyTrials.decisionNotesPlaceholder")}
               />

@@ -15,9 +15,9 @@ export const en = {
     createSuccessTitle: "Location added",
     createSuccessDesc: "The external training location has been saved.",
     tenantWidePermissionRequired:
-      "Tenant-wide locations require the branch scope override permission. Select an authorized branch or ask an administrator to grant the approved scope.",
+      "Tenant-wide locations require the branch scope override permission. Select an authorized branch or ask an operator to grant the approved scope.",
     branchNotAuthorized:
-      "You are not authorized to create locations in this branch. Select a branch in your operational scope or contact an administrator.",
+      "You are not authorized to create locations in this branch. Select a branch in your operational scope or contact an operator.",
     loading: "Loading locations...",
     kpiTotal: "Total External Locations",
     kpiActive: "Active Venues",

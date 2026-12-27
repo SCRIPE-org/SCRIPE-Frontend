@@ -111,16 +111,16 @@ describe("AcademyTrialsService", () => {
     expect(res.technicalScore).toBe(8);
   });
 
-  it("submits admin admission decision via POST :id/decision", async () => {
+  it("submits user admission decision via POST :id/decision", async () => {
     const payload: DecideTrialPayload = {
       approved: true,
       waitlisted: false,
-      adminDecisionNotes: "Approved for full term",
+      userDecisionNotes: "Approved for full term",
     };
     const accepted = {
       id: "tr1",
       status: "Accepted",
-      adminDecisionNotes: "Approved for full term",
+      userDecisionNotes: "Approved for full term",
     };
     mockApi.post.mockResolvedValue(accepted);
 
