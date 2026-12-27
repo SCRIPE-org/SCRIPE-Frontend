@@ -20,7 +20,7 @@ import { createPresetsActions, createPresetsColumns } from "../components/Preset
 import { PresetsSplitDetail, PresetsSplitListItem } from "../components/PresetsSplitDetail";
 
 /**
- * Primary admin view for inspecting and managing saved column mapping presets.
+ * Primary user view for inspecting and managing saved column mapping presets.
  */
 export function PresetsView(): React.ReactElement {
   const { t, language } = useI18n();
@@ -30,7 +30,7 @@ export function PresetsView(): React.ReactElement {
   const columns = createPresetsColumns({ t, isAr, resolveEntityName: vm.resolveEntityName });
   const errorMessage =
     !vm.isTenantRequired && vm.isError
-      ? (vm.error as Error)?.message || t("adminDataTransferPresets.error.description")
+      ? (vm.error as Error)?.message || t("userDataTransferPresets.error.description")
       : null;
 
   const handleRetry = () => {
@@ -39,11 +39,11 @@ export function PresetsView(): React.ReactElement {
 
   const headerContent = vm.isTenantRequired ? (
     <DataExchangeTenantRequiredCard
-      title={t("adminDataTransferPresets.tenantRequired.title")}
-      description={t("adminDataTransferPresets.tenantRequired.description")}
-      switchHint={t("adminDataTransferPresets.tenantRequired.switchHint")}
-      goToTenantsLabel={t("adminDataTransferPresets.tenantRequired.goToTenants")}
-      retryLabel={t("adminDataTransferPresets.tenantRequired.retry")}
+      title={t("userDataTransferPresets.tenantRequired.title")}
+      description={t("userDataTransferPresets.tenantRequired.description")}
+      switchHint={t("userDataTransferPresets.tenantRequired.switchHint")}
+      goToTenantsLabel={t("userDataTransferPresets.tenantRequired.goToTenants")}
+      retryLabel={t("userDataTransferPresets.tenantRequired.retry")}
       onRetry={handleRetry}
     />
   ) : (
@@ -51,7 +51,7 @@ export function PresetsView(): React.ReactElement {
       <PresetsKpiHeader kpis={vm.kpis} />
       {errorMessage && (
         <DataTransferErrorBanner
-          title={t("adminDataTransferPresets.error.title")}
+          title={t("userDataTransferPresets.error.title")}
           message={errorMessage}
           onRetry={handleRetry}
           testIdPrefix="presets"
@@ -68,8 +68,8 @@ export function PresetsView(): React.ReactElement {
   );
 
   const config: CrudConfig<DataExchangePreset> = {
-    titleKey: "adminDataTransferPresets.title",
-    subtitleKey: "adminDataTransferPresets.subtitle",
+    titleKey: "userDataTransferPresets.title",
+    subtitleKey: "userDataTransferPresets.subtitle",
     columns,
     integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
@@ -80,12 +80,12 @@ export function PresetsView(): React.ReactElement {
       ? []
       : [
           {
-            label: t("adminDataTransferPresets.actions.createInStudio"),
+            label: t("userDataTransferPresets.actions.createInStudio"),
             icon: <Sparkles className="h-4 w-4" />,
             disabled: !vm.isCatalogLoading && vm.importableEntities.length === 0,
             tooltip:
               !vm.isCatalogLoading && vm.importableEntities.length === 0
-                ? t("adminDataTransferPresets.studioPicker.noImportableActionTooltip")
+                ? t("userDataTransferPresets.studioPicker.noImportableActionTooltip")
                 : undefined,
             onClick: async () => {
               vm.openCreateStudioPicker();
@@ -150,13 +150,13 @@ export function PresetsView(): React.ReactElement {
             isTenantRequired={vm.isTenantRequired}
             errorMessage={errorMessage}
             hasActiveFilters={vm.hasActiveFilters}
-            tenantTitle={t("adminDataTransferPresets.tenantRequired.title")}
-            tenantDescription={t("adminDataTransferPresets.tenantRequired.switchHint")}
-            errorTitle={t("adminDataTransferPresets.error.title")}
-            filteredTitle={t("adminDataTransferPresets.empty.title")}
-            filteredDescription={t("adminDataTransferPresets.empty.description")}
-            unfilteredTitle={t("adminDataTransferPresets.empty.unfilteredTitle")}
-            unfilteredDescription={t("adminDataTransferPresets.empty.unfilteredDescription")}
+            tenantTitle={t("userDataTransferPresets.tenantRequired.title")}
+            tenantDescription={t("userDataTransferPresets.tenantRequired.switchHint")}
+            errorTitle={t("userDataTransferPresets.error.title")}
+            filteredTitle={t("userDataTransferPresets.empty.title")}
+            filteredDescription={t("userDataTransferPresets.empty.description")}
+            unfilteredTitle={t("userDataTransferPresets.empty.unfilteredTitle")}
+            unfilteredDescription={t("userDataTransferPresets.empty.unfilteredDescription")}
             onRetry={handleRetry}
             onResetFilters={vm.resetFilters}
             testIdPrefix="presets"
@@ -170,7 +170,7 @@ export function PresetsView(): React.ReactElement {
         search={{
           value: vm.search,
           onChange: vm.setSearch,
-          placeholder: t("adminDataTransferPresets.searchPlaceholder"),
+          placeholder: t("userDataTransferPresets.searchPlaceholder"),
         }}
       />
       <PresetsWorkspaceDialogs

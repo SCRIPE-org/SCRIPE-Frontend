@@ -53,9 +53,9 @@ export function CreatePresetEntityDialog({
         data-testid="presets-studio-entity-picker-dialog"
       >
         <DialogHeader>
-          <DialogTitle>{t("adminDataTransferPresets.studioPicker.title")}</DialogTitle>
+          <DialogTitle>{t("userDataTransferPresets.studioPicker.title")}</DialogTitle>
           <DialogDescription>
-            {t("adminDataTransferPresets.studioPicker.description")}
+            {t("userDataTransferPresets.studioPicker.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -114,13 +114,13 @@ function CreatePresetEntityBody({
       {isLoading ? (
         <LoadingRegion
           loading={true}
-          label={t("adminDataTransferPresets.studioPicker.loadingCatalog")}
+          label={t("userDataTransferPresets.studioPicker.loadingCatalog")}
           className="py-4"
         >
           <div className="space-y-2">
             <Skeleton shape="control" className="w-full" />
             <p className="text-center text-xs text-nx-ink-3">
-              {t("adminDataTransferPresets.studioPicker.loadingCatalog")}
+              {t("userDataTransferPresets.studioPicker.loadingCatalog")}
             </p>
           </div>
         </LoadingRegion>
@@ -128,13 +128,13 @@ function CreatePresetEntityBody({
         <EmptyState
           bare
           icon={Layers}
-          title={t("adminDataTransferPresets.studioPicker.emptyTitle")}
-          description={t("adminDataTransferPresets.studioPicker.emptyDescription")}
+          title={t("userDataTransferPresets.studioPicker.emptyTitle")}
+          description={t("userDataTransferPresets.studioPicker.emptyDescription")}
         />
       ) : (
         <div className="space-y-2 py-2">
           <Label htmlFor="presets-studio-entity-select">
-            {t("adminDataTransferPresets.studioPicker.entityLabel")}
+            {t("userDataTransferPresets.studioPicker.entityLabel")}
           </Label>
           <Select value={effectiveEntityKey} onValueChange={setSelectedKey}>
             <SelectTrigger
@@ -142,7 +142,7 @@ function CreatePresetEntityBody({
               data-testid="presets-studio-entity-select"
             >
               <SelectValue
-                placeholder={t("adminDataTransferPresets.studioPicker.entityPlaceholder")}
+                placeholder={t("userDataTransferPresets.studioPicker.entityPlaceholder")}
               />
             </SelectTrigger>
             <SelectContent>
@@ -185,7 +185,7 @@ function CreatePresetEntityBody({
           data-testid="presets-studio-picker-confirm"
         >
           <Sparkles className="h-4 w-4 me-1.5" aria-hidden="true" />
-          {t("adminDataTransferPresets.studioPicker.confirm")}
+          {t("userDataTransferPresets.studioPicker.confirm")}
         </Button>
       </DialogFooter>
     </>

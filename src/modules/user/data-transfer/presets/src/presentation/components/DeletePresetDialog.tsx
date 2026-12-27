@@ -39,16 +39,16 @@ export function DeletePresetDialog({
       onCancel={onClose}
       variant="destructive"
       isLoading={isDeleting}
-      title={t("adminDataTransferPresets.deleteDialog.title")}
-      description={t("adminDataTransferPresets.deleteDialog.description", {
+      title={t("userDataTransferPresets.deleteDialog.title")}
+      description={t("userDataTransferPresets.deleteDialog.description", {
         name: preset?.name ?? "",
         entityKey: entityDisplayName || preset?.entityKey || "",
       })}
       cancelText={t("common.cancel", { defaultValue: "Cancel" })}
       confirmText={
         isDeleting
-          ? t("adminDataTransferPresets.deleteDialog.deleting")
-          : t("adminDataTransferPresets.deleteDialog.confirm")
+          ? t("userDataTransferPresets.deleteDialog.deleting")
+          : t("userDataTransferPresets.deleteDialog.confirm")
       }
       dir={direction}
       className="max-w-md border border-nx-line bg-nx-surface text-nx-ink"

@@ -23,7 +23,7 @@ export function createPresetsColumns({
   return [
     {
       key: "name",
-      label: t("adminDataTransferPresets.columns.name"),
+      label: t("userDataTransferPresets.columns.name"),
       sortable: true,
       priority: "core",
       render: (_value: unknown, preset: DataExchangePreset) => (
@@ -31,7 +31,7 @@ export function createPresetsColumns({
           <span className="font-semibold text-sm text-nx-ink">{preset.name}</span>
           {preset.isDefault && (
             <Badge variant="success" className="text-xs px-1.5 py-0.5">
-              {t("adminDataTransferPresets.status.isDefaultBadge")}
+              {t("userDataTransferPresets.status.isDefaultBadge")}
             </Badge>
           )}
         </div>
@@ -39,7 +39,7 @@ export function createPresetsColumns({
     },
     {
       key: "entityKey",
-      label: t("adminDataTransferPresets.columns.entityKey"),
+      label: t("userDataTransferPresets.columns.entityKey"),
       sortable: true,
       priority: "core",
       render: (_value: unknown, preset: DataExchangePreset) => {
@@ -56,12 +56,12 @@ export function createPresetsColumns({
     },
     {
       key: "importMode",
-      label: t("adminDataTransferPresets.columns.importMode"),
+      label: t("userDataTransferPresets.columns.importMode"),
       sortable: true,
       priority: "secondary",
       render: (_value: unknown, preset: DataExchangePreset) => (
         <Badge variant="outline" className="text-xs font-medium">
-          {t(`adminDataTransferPresets.modes.${preset.importMode}`, {
+          {t(`userDataTransferPresets.modes.${preset.importMode}`, {
             defaultValue: preset.importMode,
           })}
         </Badge>
@@ -69,7 +69,7 @@ export function createPresetsColumns({
     },
     {
       key: "mappingsCount",
-      label: t("adminDataTransferPresets.columns.mappingsCount"),
+      label: t("userDataTransferPresets.columns.mappingsCount"),
       priority: "secondary",
       numeric: true,
       render: (_value: unknown, preset: DataExchangePreset) => (
@@ -80,7 +80,7 @@ export function createPresetsColumns({
     },
     {
       key: "createdAt",
-      label: t("adminDataTransferPresets.columns.createdAt"),
+      label: t("userDataTransferPresets.columns.createdAt"),
       priority: "detail",
       render: (value: unknown) => {
         if (!value) return null;
@@ -119,19 +119,19 @@ export function createPresetsActions({
 }: PresetsActionsOptions): CrudAction<DataExchangePreset>[] {
   return [
     {
-      label: tFn("adminDataTransferPresets.actions.useInStudio"),
+      label: tFn("userDataTransferPresets.actions.useInStudio"),
       icon: <Sparkles className="h-4 w-4 text-nx-accent" />,
       onClick: (preset: DataExchangePreset) => onUseInStudio(preset),
     },
     {
-      label: tFn("adminDataTransferPresets.actions.setDefault"),
+      label: tFn("userDataTransferPresets.actions.setDefault"),
       icon: <CheckCircle2 className="h-4 w-4 text-nx-ink-2" />,
       disabled: (preset: DataExchangePreset) => preset.isDefault || isSettingDefault,
       show: (preset: DataExchangePreset) => !preset.isDefault,
       onClick: (preset: DataExchangePreset) => onSetDefault(preset),
     },
     {
-      label: tFn("adminDataTransferPresets.actions.delete"),
+      label: tFn("userDataTransferPresets.actions.delete"),
       icon: <Trash2 className="h-4 w-4 text-nx-danger" />,
       variant: "destructive" as const,
       disabled: () => isDeleting,

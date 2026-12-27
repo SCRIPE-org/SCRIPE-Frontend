@@ -2,7 +2,7 @@
  * English translations for data exchange presets sub-module.
  */
 export const en = {
-  adminDataTransferPresets: {
+  userDataTransferPresets: {
     title: "Saved Mapping Presets",
     subtitle:
       "Enterprise column mapping templates persisted across tenant import workflows for repeatable automated data intake.",

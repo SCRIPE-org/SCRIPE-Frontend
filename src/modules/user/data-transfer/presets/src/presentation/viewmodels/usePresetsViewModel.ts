@@ -148,7 +148,7 @@ export function usePresetsViewModel(): UsePresetsViewModelReturn {
       toast.success({
         id: `dx-preset-default-${preset.id}`,
         title: preset.name,
-        description: t("adminDataTransferPresets.toast.setDefaultSuccess", {
+        description: t("userDataTransferPresets.toast.setDefaultSuccess", {
           defaultValue: `${preset.name} is now the default mapping preset for ${localizedEntity}.`,
         }),
       });
@@ -158,7 +158,7 @@ export function usePresetsViewModel(): UsePresetsViewModelReturn {
       toast.error({
         id: `dx-preset-default-${preset.id}`,
         title: preset.name,
-        description: t("adminDataTransferPresets.toast.setDefaultError", {
+        description: t("userDataTransferPresets.toast.setDefaultError", {
           defaultValue: "Failed to set mapping preset as default.",
         }),
       });
@@ -180,8 +180,8 @@ export function usePresetsViewModel(): UsePresetsViewModelReturn {
     },
     onSuccess: (_data, id) => {
       toast.success({
-        title: t("adminDataTransferPresets.deleteDialog.title"),
-        description: t("adminDataTransferPresets.toast.deleteSuccess", {
+        title: t("userDataTransferPresets.deleteDialog.title"),
+        description: t("userDataTransferPresets.toast.deleteSuccess", {
           defaultValue: "Mapping preset deleted successfully.",
         }),
       });
@@ -191,8 +191,8 @@ export function usePresetsViewModel(): UsePresetsViewModelReturn {
     },
     onError: () => {
       toast.error({
-        title: t("adminDataTransferPresets.deleteDialog.title"),
-        description: t("adminDataTransferPresets.toast.deleteError", {
+        title: t("userDataTransferPresets.deleteDialog.title"),
+        description: t("userDataTransferPresets.toast.deleteError", {
           defaultValue: "Failed to delete mapping preset.",
         }),
       });

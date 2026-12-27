@@ -34,13 +34,13 @@ export function PresetsFilterToolbar({
       <Select value={entityFilter} onValueChange={onEntityFilterChange}>
         <SelectTrigger
           className="h-9 w-[240px]"
-          aria-label={t("adminDataTransferPresets.filters.entityLabel")}
+          aria-label={t("userDataTransferPresets.filters.entityLabel")}
           data-testid="presets-entity-filter-trigger"
         >
-          <SelectValue placeholder={t("adminDataTransferPresets.filters.placeholder")} />
+          <SelectValue placeholder={t("userDataTransferPresets.filters.placeholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{t("adminDataTransferPresets.filters.allEntities")}</SelectItem>
+          <SelectItem value="all">{t("userDataTransferPresets.filters.allEntities")}</SelectItem>
           {options.map((option) => (
             <SelectItem key={option.entityKey} value={option.entityKey}>
               <span className="flex items-center gap-2">

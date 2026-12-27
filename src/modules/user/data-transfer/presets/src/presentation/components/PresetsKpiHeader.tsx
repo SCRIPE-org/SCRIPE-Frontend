@@ -28,7 +28,7 @@ export function PresetsKpiHeader({ kpis }: PresetsKpiHeaderProps): React.ReactEl
       <Card className="p-3.5">
         <div className="flex items-center gap-2 text-nx-ink-3 text-xs mb-1">
           <BookOpen className="h-3.5 w-3.5 text-nx-accent" aria-hidden="true" />
-          <span>{t("adminDataTransferPresets.kpis.totalPresets")}</span>
+          <span>{t("userDataTransferPresets.kpis.totalPresets")}</span>
         </div>
         <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
           {kpis.totalPresets}
@@ -37,7 +37,7 @@ export function PresetsKpiHeader({ kpis }: PresetsKpiHeaderProps): React.ReactEl
       <Card className="p-3.5">
         <div className="flex items-center gap-2 text-nx-ink-3 text-xs mb-1">
           <CheckCircle className="h-3.5 w-3.5 text-nx-success" aria-hidden="true" />
-          <span>{t("adminDataTransferPresets.kpis.defaultPresets")}</span>
+          <span>{t("userDataTransferPresets.kpis.defaultPresets")}</span>
         </div>
         <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
           {kpis.defaultPresets}
@@ -46,7 +46,7 @@ export function PresetsKpiHeader({ kpis }: PresetsKpiHeaderProps): React.ReactEl
       <Card className="p-3.5">
         <div className="flex items-center gap-2 text-nx-ink-3 text-xs mb-1">
           <Database className="h-3.5 w-3.5 text-nx-info" aria-hidden="true" />
-          <span>{t("adminDataTransferPresets.kpis.entitiesCovered")}</span>
+          <span>{t("userDataTransferPresets.kpis.entitiesCovered")}</span>
         </div>
         <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
           {kpis.entitiesCovered}
@@ -55,7 +55,7 @@ export function PresetsKpiHeader({ kpis }: PresetsKpiHeaderProps): React.ReactEl
       <Card className="p-3.5">
         <div className="flex items-center gap-2 text-nx-ink-3 text-xs mb-1">
           <Layers className="h-3.5 w-3.5 text-nx-warning" aria-hidden="true" />
-          <span>{t("adminDataTransferPresets.kpis.totalMappings")}</span>
+          <span>{t("userDataTransferPresets.kpis.totalMappings")}</span>
         </div>
         <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
           {kpis.totalMappings}

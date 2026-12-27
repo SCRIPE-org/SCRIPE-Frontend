@@ -28,18 +28,18 @@ export function PresetsSplitListItem({
         </div>
         {preset.isDefault && (
           <Badge variant="success" className="shrink-0 text-[10px] px-1.5 py-0">
-            {t("adminDataTransferPresets.status.isDefaultBadge")}
+            {t("userDataTransferPresets.status.isDefaultBadge")}
           </Badge>
         )}
       </div>
       <div className="flex items-center justify-between gap-2 text-[11px] text-nx-ink-3">
         <span>
-          {t(`adminDataTransferPresets.modes.${preset.importMode}`, {
+          {t(`userDataTransferPresets.modes.${preset.importMode}`, {
             defaultValue: preset.importMode,
           })}
         </span>
         <span className="font-mono tabular-nums text-nx-ink-2">
-          {t("adminDataTransferPresets.columnsCount", { count: String(preset.mappingCount) })}
+          {t("userDataTransferPresets.columnsCount", { count: String(preset.mappingCount) })}
         </span>
       </div>
     </div>
@@ -72,15 +72,15 @@ export function PresetsSplitDetail({
           <div className="flex flex-wrap items-center gap-2">
             {preset.isDefault ? (
               <Badge variant="success" className="text-[10px] px-1.5 py-0.5">
-                {t("adminDataTransferPresets.status.isDefaultBadge")}
+                {t("userDataTransferPresets.status.isDefaultBadge")}
               </Badge>
             ) : (
               <Badge variant="secondary" className="text-[10px] px-1.5 py-0.5">
-                {t("adminDataTransferPresets.status.customBadge")}
+                {t("userDataTransferPresets.status.customBadge")}
               </Badge>
             )}
             <Badge variant="outline" className="text-[10px] font-medium">
-              {t(`adminDataTransferPresets.modes.${preset.importMode}`, {
+              {t(`userDataTransferPresets.modes.${preset.importMode}`, {
                 defaultValue: preset.importMode,
               })}
             </Badge>
@@ -101,14 +101,14 @@ export function PresetsSplitDetail({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferPresets.columns.mappingsCount")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferPresets.columns.mappingsCount")}</p>
           <p className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums">
-            {t("adminDataTransferPresets.columnsCount", { count: String(preset.mappingCount) })}
+            {t("userDataTransferPresets.columnsCount", { count: String(preset.mappingCount) })}
           </p>
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
-          <p className="text-nx-ink-3">{t("adminDataTransferPresets.columns.createdAt")}</p>
+          <p className="text-nx-ink-3">{t("userDataTransferPresets.columns.createdAt")}</p>
           <p className="mt-1 font-mono text-xs font-medium text-nx-ink tabular-nums">
             {createdDate.toLocaleDateString(dateLocale)}{" "}
             {createdDate.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })}
@@ -118,8 +118,8 @@ export function PresetsSplitDetail({
 
       <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs space-y-2">
         <div className="flex items-center justify-between text-[11px] font-medium text-nx-ink-3">
-          <span>{t("adminDataTransferPresets.detail.sourceColumn")}</span>
-          <span>{t("adminDataTransferPresets.detail.targetField")}</span>
+          <span>{t("userDataTransferPresets.detail.sourceColumn")}</span>
+          <span>{t("userDataTransferPresets.detail.targetField")}</span>
         </div>
         {preset.mappings.length === 0 ? (
           <p className="text-nx-ink-3 py-1">{t("common.none")}</p>

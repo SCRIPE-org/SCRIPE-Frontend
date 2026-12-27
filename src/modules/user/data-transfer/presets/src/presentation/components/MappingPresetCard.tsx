@@ -77,7 +77,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
             </h3>
             {preset.isDefault && (
               <Badge variant="default" className="text-[10px] font-medium py-0 px-1.5">
-                {t("adminDataTransferPresets.status.isDefaultBadge") || "Default"}
+                {t("userDataTransferPresets.status.isDefaultBadge") || "Default"}
               </Badge>
             )}
           </div>
@@ -104,7 +104,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
               variant="ghost"
               size="icon"
               className="h-8 w-8 shrink-0 text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
-              aria-label={t("adminDataTransferPresets.columns.actions")}
+              aria-label={t("userDataTransferPresets.columns.actions")}
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -116,7 +116,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
                 className="cursor-pointer gap-2"
               >
                 <Sparkles className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-                <span>{t("adminDataTransferPresets.actions.useInStudio")}</span>
+                <span>{t("userDataTransferPresets.actions.useInStudio")}</span>
               </DropdownMenuItem>
             )}
             {onSetDefault && !preset.isDefault && (
@@ -126,7 +126,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
                 className="cursor-pointer gap-2"
               >
                 <CheckCircle2 className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
-                <span>{t("adminDataTransferPresets.actions.setDefault")}</span>
+                <span>{t("userDataTransferPresets.actions.setDefault")}</span>
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
@@ -135,7 +135,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
               className="cursor-pointer gap-2 text-nx-danger focus:text-nx-danger"
             >
               <Trash2 className="h-4 w-4 text-nx-danger" aria-hidden="true" />
-              <span>{t("adminDataTransferPresets.actions.delete")}</span>
+              <span>{t("userDataTransferPresets.actions.delete")}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -145,10 +145,10 @@ export const MappingPresetCard = memo(function MappingPresetCard({
       <div className="space-y-2 rounded-nx-control bg-nx-raised p-3 border border-nx-line text-xs">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-nx-ink-3">
-            {t("adminDataTransferPresets.columns.importMode")}
+            {t("userDataTransferPresets.columns.importMode")}
           </span>
           <Badge variant="outline" className="text-[10px] font-mono font-medium">
-            {t(`adminDataTransferPresets.modes.${preset.importMode}`, {
+            {t(`userDataTransferPresets.modes.${preset.importMode}`, {
               defaultValue: preset.importMode,
             })}
           </Badge>
@@ -156,10 +156,10 @@ export const MappingPresetCard = memo(function MappingPresetCard({
 
         <div className="flex items-center justify-between gap-2 pt-1 border-t border-nx-line">
           <span className="text-[11px] font-medium text-nx-ink-3">
-            {t("adminDataTransferPresets.columns.mappingsCount")}
+            {t("userDataTransferPresets.columns.mappingsCount")}
           </span>
           <span className="font-mono font-semibold text-nx-ink tabular-nums">
-            {t("adminDataTransferPresets.columnsCount", { count: String(preset.mappingCount) })}
+            {t("userDataTransferPresets.columnsCount", { count: String(preset.mappingCount) })}
           </span>
         </div>
       </div>
@@ -186,7 +186,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
               className="h-7 px-2 text-xs border-nx-line hover:border-nx-accent hover:text-nx-accent"
             >
               <Sparkles className="h-3 w-3 me-1 text-nx-accent" aria-hidden="true" />
-              {t("adminDataTransferPresets.actions.useInStudio")}
+              {t("userDataTransferPresets.actions.useInStudio")}
             </Button>
           )}
           <Button
@@ -197,7 +197,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
             className="h-7 px-2 text-xs text-nx-danger hover:bg-destructive/10"
           >
             <Trash2 className="h-3 w-3 me-1" aria-hidden="true" />
-            {t("adminDataTransferPresets.actions.delete")}
+            {t("userDataTransferPresets.actions.delete")}
           </Button>
         </div>
       </div>
