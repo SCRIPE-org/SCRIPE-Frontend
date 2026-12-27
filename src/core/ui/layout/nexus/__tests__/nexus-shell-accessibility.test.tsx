@@ -35,7 +35,7 @@ const mockActiveWorkspace = {
   isLocked: false,
   isPinned: true,
   isModuleWorkspace: true,
-  isAdminWorkspace: false,
+  isOperationalUserWorkspace: false,
   homeRoute: "/venue",
   defaultHref: "/venue",
   displayOrder: 1,
@@ -51,7 +51,7 @@ const mockOtherWorkspace = {
   isLocked: false,
   isPinned: false,
   isModuleWorkspace: true,
-  isAdminWorkspace: false,
+  isOperationalUserWorkspace: false,
   homeRoute: "/academy",
   defaultHref: "/academy",
   displayOrder: 2,
@@ -67,7 +67,7 @@ const mockLockedWorkspace = {
   isLocked: true,
   isPinned: false,
   isModuleWorkspace: true,
-  isAdminWorkspace: false,
+  isOperationalUserWorkspace: false,
   isTenantOnly: true,
   contextScope: "TenantOnly",
   lockReason: "TenantContextRequired",
@@ -77,23 +77,23 @@ const mockLockedWorkspace = {
   getLocalizedName: (lang: string) => (lang === "ar" ? "علاقات العملاء" : "CRM"),
 };
 
-const mockAdminWorkspace = {
-  workspaceKey: "admin",
-  workspaceNameEn: "Administration",
+const mockUserWorkspace = {
+  workspaceKey: "user",
+  workspaceNameEn: "Operations",
   workspaceNameAr: "الإدارة",
   abbreviation: "AD",
   icon: "Shield",
   isLocked: false,
   isPinned: true,
   isModuleWorkspace: false,
-  isAdminWorkspace: true,
+  isOperationalUserWorkspace: true,
   isTenantOnly: false,
   contextScope: "Both",
   lockReason: "None",
   homeRoute: "/overview",
   defaultHref: "/overview",
   displayOrder: 0,
-  getLocalizedName: (lang: string) => (lang === "ar" ? "الإدارة" : "Administration"),
+  getLocalizedName: (lang: string) => (lang === "ar" ? "الإدارة" : "Operations"),
 };
 
 let mockWorkspaceGroups: Array<Record<string, unknown>> = [
@@ -201,7 +201,7 @@ vi.mock("@core/providers/tenant-branding-provider", () => ({
 vi.mock("@core/providers/tenant-context-provider", () => ({
   useTenantContext: () => ({
     currentTenant: { id: "tenant-1", code: "AHLY" },
-    isPlatformAdmin: false,
+    isPlatformUser: false,
   }),
 }));
 
@@ -682,7 +682,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       mockActiveTenantId = null;
       mockIsHubMode = true;
       mockWorkspaceGroups = [
-        mockAdminWorkspace,
+        mockUserWorkspace,
         { ...mockOtherWorkspace, isTenantOnly: true, contextScope: "TenantOnly" },
         mockLockedWorkspace,
       ];
@@ -694,7 +694,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       );
 
       const launcher = screen.getByTestId("nexus-app-launcher");
-      expect(launcher).toHaveTextContent("Administration");
+      expect(launcher).toHaveTextContent("Operations");
       expect(launcher).not.toHaveTextContent("Academy");
       expect(launcher).not.toHaveTextContent("CRM");
       expect(screen.queryByText("shell.launcher.legend.locked")).not.toBeInTheDocument();

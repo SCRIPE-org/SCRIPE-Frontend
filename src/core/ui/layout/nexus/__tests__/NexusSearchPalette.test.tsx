@@ -61,9 +61,9 @@ vi.mock("@core/providers/navigation-provider", () => ({
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     canAccessPage: () => true,
-    isSuperAdmin: false,
-    isPlatformSuperAdmin: false,
-    isTenantSuperAdmin: false,
+    isSuperUser: false,
+    isPlatformSuperUser: false,
+    isTenantSuperUser: false,
   }),
 }));
 

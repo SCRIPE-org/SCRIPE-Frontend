@@ -278,11 +278,11 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
 
   const activeWorkspaceKey = activeWorkspace?.workspaceKey;
 
-  const adminItems = useMemo(
+  const userItems = useMemo(
     () =>
       sortByPinThenCatalog(
         filteredWorkspaces.filter(
-          (ws) => ws.isAdminWorkspace && ws.workspaceKey !== activeWorkspaceKey,
+          (ws) => ws.isOperationalUserWorkspace && ws.workspaceKey !== activeWorkspaceKey,
         ),
       ),
     [filteredWorkspaces, sortByPinThenCatalog, activeWorkspaceKey],
@@ -449,12 +449,12 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
 
         {/* ── Content grid ─────────────────────────────────────────────── */}
         <div className="nexus-custom-scrollbar flex-1 overflow-y-auto px-6 pb-5 pt-4">
-          {/* Admin workspaces */}
-          {adminItems.length > 0 && (
+          {/* User workspaces */}
+          {userItems.length > 0 && (
             <section className="mb-6">
-              <SectionLabel label={t("shell.launcher.sections.administration")} />
+              <SectionLabel label={t("shell.launcher.sections.operations")} />
               <div className={CARD_GRID}>
-                {adminItems.map((ws) => {
+                {userItems.map((ws) => {
                   const status = deriveWorkspaceStatus(ws);
                   return (
                     <WorkspaceCard
@@ -555,7 +555,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
               .find((ws) => ws.workspaceKey === upgradeTarget)
               ?.getLocalizedName(language) ?? upgradeTarget
           }
-          // Platform admins (no tenant context) see a locked module because
+          // Platform users (no tenant context) see a locked module because
           // modules require a tenant to be active — show "Select a Tenant"
           // rather than the misleading "Upgrade your plan" copy.
           isNeedsTenant={!hasTenantContext}
