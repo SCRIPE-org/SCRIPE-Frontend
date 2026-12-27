@@ -2,9 +2,23 @@ import React from "react";
 import { renderHook } from "@testing-library/react";
 import { describe, it, expect, beforeEach } from "vitest";
 import { PermissionProvider, usePermissions } from "../permission-provider";
+import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { matchesManifestPattern } from "@core/config/app-route-manifest";
 import { useAppStore } from "@core/store/useAppStore";
+
+const operationalUser: CoreAuthUser = {
+  id: "operator-1",
+  username: "operator",
+  tenantId: null,
+  firstName: "",
+  lastName: "",
+  fullName: "",
+  displayName: "operator",
+  phoneNumber: "",
+  userTypeName: "",
+  isOperationalUser: true,
+};
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <PermissionProvider>{children}</PermissionProvider>
@@ -15,7 +29,9 @@ describe("PermissionProvider - Superuser and PBAC security tests", () => {
     useAppStore.setState({
       permissions: [],
       roles: [],
-      user: null,
+      user: operationalUser,
+      principalType: "user",
+      isAuthTransitioning: false,
       isAuthenticated: true,
       _hasHydrated: true,
     });
@@ -24,11 +40,12 @@ describe("PermissionProvider - Superuser and PBAC security tests", () => {
   it("should NOT confer platform superuser status to a user simply named superuser", () => {
     useAppStore.setState({
       user: {
+        ...operationalUser,
         id: "123",
         username: "superadmin",
         isProtected: false,
         tenantId: null,
-      } as any,
+      },
       permissions: ["tenants.view_self" as any],
       roles: [{ id: "1", roleCode: "TENANT_USER", roleName: "Tenant User" }] as any,
     });
@@ -45,14 +62,16 @@ describe("PermissionProvider - Superuser and PBAC security tests", () => {
     expect(result.current.hasPermission("tenants.view_self" as any)).toBe(true);
   });
 
-  it("should confer platform superuser to a server-verified protected user without tenant", () => {
+  it("honors an explicit server platform grant for an operational user without a tenant", () => {
     useAppStore.setState({
       user: {
+        ...operationalUser,
         id: "root-1",
         username: "system_operator",
         isProtected: true,
+        isSuperUser: true,
         tenantId: null,
-      } as any,
+      },
       permissions: [],
       roles: [],
     });
@@ -71,11 +90,14 @@ describe("PermissionProvider - Superuser and PBAC security tests", () => {
   it("should never confer platform superuser to a tenant-scoped user even if isProtected is true", () => {
     useAppStore.setState({
       user: {
+        ...operationalUser,
         id: "tenant-user-1",
         username: "superadmin",
         isProtected: true,
+        isSuperUser: false,
+        isTenantSuperUser: true,
         tenantId: "tenant-abc",
-      } as any,
+      },
       permissions: ["tenants.view_self" as any],
       roles: [{ id: "2", roleCode: "TENANT_SUPER_USER", roleName: "Tenant Super User" }] as any,
     });
@@ -89,17 +111,52 @@ describe("PermissionProvider - Superuser and PBAC security tests", () => {
     expect(result.current.isPlatformSuperUser).toBe(false);
     expect(result.current.isSuperUser).toBe(false);
     expect(result.current.isTenantSuperUser).toBe(true);
+    expect(result.current.hasPermission("tenants.view_self" as any)).toBe(true);
+    expect(result.current.hasPermission("tenants.delete" as any)).toBe(false);
+  });
+
+  it("does not elevate a protected platform user without a server grant", () => {
+    useAppStore.setState({ user: { ...operationalUser, isProtected: true } });
+    const { result } = renderHook(() => usePermissions(), { wrapper });
+
+    expect(result.current.isPlatformSuperUser).toBe(false);
+    expect(result.current.isSuperUser).toBe(false);
+    expect(result.current.hasPermission("tenants.delete" as any)).toBe(false);
+  });
+
+  it.each([
+    { label: "role name alone", accountFlag: undefined, roleFlag: undefined },
+    { label: "explicit membership denial", accountFlag: false, roleFlag: true },
+  ])("rejects tenant elevation with $label", ({ accountFlag, roleFlag }) => {
+    useAppStore.setState({
+      user: { ...operationalUser, tenantId: "tenant-abc", isTenantSuperUser: accountFlag },
+      roles: [
+        {
+          roleId: "2",
+          roleName: "Tenant Super User",
+          roleCode: "TENANT_SUPER_USER",
+          isTenantSuperUser: roleFlag,
+          inheritedPermissions: [],
+        },
+      ],
+    });
+    const { result } = renderHook(() => usePermissions(), { wrapper });
+
+    expect(result.current.isTenantSuperUser).toBe(false);
+    expect(result.current.isPlatformSuperUser).toBe(false);
+    expect(result.current.hasPermission("tenants.delete" as any)).toBe(false);
   });
 
   it("should evaluate page access with decoupled tenant view vs view_self permissions", () => {
     // User with only tenants.view_self
     useAppStore.setState({
       user: {
+        ...operationalUser,
         id: "tenant-user-1",
         username: "tenantuser",
         isProtected: false,
         tenantId: "tenant-abc",
-      } as any,
+      },
       permissions: ["tenants.view_self" as any],
       roles: [{ id: "2", roleCode: "TENANT_USER", roleName: "Tenant User" }] as any,
     });
@@ -212,10 +269,11 @@ describe("PermissionProvider - Superuser and PBAC security tests", () => {
   it("enforces aligned PAGE_PERMISSIONS on payouts, analytics events, onboarding rules, customization gallery, sso continue, and tenant audit/security", () => {
     useAppStore.setState({
       user: {
+        ...operationalUser,
         id: "tenant-user-1",
         tenantId: "tenant-1",
         isSuperUser: false,
-      } as any,
+      },
       permissions: [SYSTEM_PERMISSIONS.BILLING_MANAGE, SYSTEM_PERMISSIONS.ANALYTICS_VIEW] as any,
       roles: [
         {
