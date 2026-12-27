@@ -47,7 +47,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -204,7 +204,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
         removeContactRole: vi.fn(),
       },
       workflowRepository: { getPipelines: vi.fn().mockResolvedValue([]) },
-      accountRepository: { lookupCandidateParties: vi.fn().mockResolvedValue([]) },
+      accountRepository: { lookupCandidateContacts: vi.fn().mockResolvedValue([]) },
       settingsRepository: { getSettings: vi.fn().mockResolvedValue({}) },
     } as unknown as CrmContainer);
 
@@ -307,7 +307,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
       title: "High Value Deal",
       leadId: null,
       accountId: null,
-      partyId: "party-1",
+      canonicalContactId: "contact-1",
       pipelineId: "pipe-1",
       stageId: "stg-1",
       stageKey: "default.proposal",
@@ -350,7 +350,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
     setCrmContainer({
       opportunityRepository: { getOpportunities, assignOwner: vi.fn(), moveStage: vi.fn() },
       workflowRepository: { getPipelines: vi.fn().mockResolvedValue([]) },
-      accountRepository: { lookupCandidateParties: vi.fn().mockResolvedValue([]) },
+      accountRepository: { lookupCandidateContacts: vi.fn().mockResolvedValue([]) },
       settingsRepository: { getSettings: vi.fn().mockResolvedValue({}) },
     } as unknown as CrmContainer);
 

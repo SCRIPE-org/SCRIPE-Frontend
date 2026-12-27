@@ -15,7 +15,7 @@ export class CrmAccountMapper {
   static toEntity(dto: CrmAccount): AccountEntity {
     return new AccountEntity({
       ...dto,
-      partyLegalNameEn: dto.partyLegalNameEn ?? "",
+      contactLegalNameEn: dto.contactLegalNameEn ?? "",
       preferredCurrencyCode: dto.preferredCurrencyCode ?? "SAR",
       linkedContactsCount: dto.linkedContactsCount ?? 0,
       activeOpportunitiesCount: dto.activeOpportunitiesCount ?? 0,

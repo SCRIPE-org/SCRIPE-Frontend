@@ -31,9 +31,9 @@ export function AccountDetailProfileCard({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-bold text-nx-ink font-heading">
-                {language === "ar" && account.partyLegalNameAr
-                  ? account.partyLegalNameAr
-                  : account.partyLegalNameEn}
+                {language === "ar" && account.contactLegalNameAr
+                  ? account.contactLegalNameAr
+                  : account.contactLegalNameEn}
               </h1>
               <AccountStatusBadge tierCode={account.commercialTierCode} />
               <Badge
@@ -43,8 +43,8 @@ export function AccountDetailProfileCard({
                 {account.preferredCurrencyCode || "SAR"}
               </Badge>
             </div>
-            {account.partyLegalNameAr && language !== "ar" && (
-              <p className="text-xs text-nx-ink-3 font-arabic mt-0.5">{account.partyLegalNameAr}</p>
+            {account.contactLegalNameAr && language !== "ar" && (
+              <p className="text-xs text-nx-ink-3 font-arabic mt-0.5">{account.contactLegalNameAr}</p>
             )}
           </div>
         </div>

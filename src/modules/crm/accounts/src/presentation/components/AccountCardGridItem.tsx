@@ -24,7 +24,7 @@ export function AccountCardGridItem({
 }: AccountCardGridItemProps) {
   const isAr = language === "ar";
   const name =
-    isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
+    isAr && account.contactLegalNameAr ? account.contactLegalNameAr : account.contactLegalNameEn;
 
   return (
     <Card className="flex flex-col justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4 hover:border-nx-line-hi transition-all">
@@ -41,9 +41,9 @@ export function AccountCardGridItem({
               >
                 {name}
               </span>
-              {!isAr && account.partyLegalNameAr && (
+              {!isAr && account.contactLegalNameAr && (
                 <span className="text-[10px] text-nx-ink-3 block font-arabic">
-                  {account.partyLegalNameAr}
+                  {account.contactLegalNameAr}
                 </span>
               )}
             </div>

@@ -34,7 +34,7 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
         {
           id: "role-1",
           opportunityId: "opp-1",
-          contactPartyId: "party-contact-1",
+          canonicalContactId: "contact-contact-1",
           contactDisplayName: "Noura Al-Qahtani",
           email: "noura@club.sa",
           jobTitle: "Chief Commercial Officer",
@@ -50,7 +50,7 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
     expect(roles).toHaveLength(1);
     expect(roles[0]).toMatchObject({
       id: "role-1",
-      contactPartyId: "party-contact-1",
+      canonicalContactId: "contact-contact-1",
       contactName: "Noura Al-Qahtani",
       contactEmail: "noura@club.sa",
       jobTitle: "Chief Commercial Officer",
@@ -65,7 +65,7 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
       data: {
         id: "role-2",
         opportunityId: "opp-1",
-        contactPartyId: "party-contact-2",
+        canonicalContactId: "contact-contact-2",
         contactDisplayName: "Tariq Al-Harbi",
         email: "tariq@club.sa",
         stakeholderRole: "Champion",
@@ -77,7 +77,7 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
 
     const created = await service.addContactRole({
       opportunityId: "opp-1",
-      contactPartyId: "party-contact-2",
+      canonicalContactId: "contact-contact-2",
       stakeholderRole: "Champion",
       isPrimary: false,
       influenceNotes: "Technical lead",
@@ -86,7 +86,7 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
     expect(mockApi.post).toHaveBeenCalledWith(
       "/v1/crm/opportunities/opp-1/contact-roles",
       expect.objectContaining({
-        contactPartyId: "party-contact-2",
+        canonicalContactId: "contact-contact-2",
         stakeholderRole: "Champion",
         notes: "Technical lead",
       }),
@@ -130,7 +130,7 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
         status: "Qualified",
         accountDisplayName: "Al-Ettifaq FC",
         primaryContactName: "Faisal Al-Dossari",
-        partyDisplayName: "Al-Ettifaq FC",
+        canonicalContactDisplayName: "Al-Ettifaq FC",
       },
     });
     const movedLead = await leadService.moveLeadStage({

@@ -18,7 +18,7 @@ export class CrmActivityMapper {
       leadId: dto.leadId ?? null,
       accountId: dto.accountId ?? null,
       opportunityId: dto.opportunityId ?? null,
-      partyId: dto.partyId ?? null,
+      canonicalContactId: dto.canonicalContactId ?? null,
       activityKind: dto.activityKind as SalesActivityKind,
       summary: dto.summary ?? "",
       bodyText: dto.bodyText ?? null,
