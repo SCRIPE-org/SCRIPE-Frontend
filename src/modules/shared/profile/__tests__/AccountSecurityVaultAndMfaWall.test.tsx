@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
+import { authBroadcast } from "@core/common/broadcast-auth";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { User } from "@modules/auth/core/domain/entities/User";
@@ -348,8 +348,9 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     expect(await screen.findByText("PREVIOUS-SETUP")).toBeInTheDocument();
 
     act(() => {
-      recordRefreshSuccess();
-      useAppStore.setState({ user: { ...customer } as User });
+      expect(
+        authBroadcast.reconcileSessionInstanceId("2.customer", { invalidateActiveFlights: true }),
+      ).toBe(true);
     });
 
     expect(screen.queryByText("PREVIOUS-SETUP")).not.toBeInTheDocument();

@@ -1,4 +1,8 @@
-import { getSessionAuthGeneration } from "@core/auth/session-refresh-coordinator";
+import { useSyncExternalStore } from "react";
+import {
+  getSessionAuthGeneration,
+  subscribeSessionAuthGeneration,
+} from "@core/auth/session-refresh-coordinator";
 import { useAppStore } from "@core/store/useAppStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useRouter } from "@core/routing/navigation";
@@ -10,11 +14,16 @@ import { useCustomerAccountEnrollment } from "../viewmodels/useCustomerAccountEn
 import { AccountSecurityView } from "./AccountSecurityView";
 
 export function AccountSecurityPage() {
+  const generation = useSyncExternalStore(
+    subscribeSessionAuthGeneration,
+    getSessionAuthGeneration,
+    getSessionAuthGeneration,
+  );
   const family = useAppStore((state) => state.principalType);
   // A replacement login must discard the previous setup key and backup codes, even for the same account.
   const enrollmentKey = useAppStore((state) =>
     state.principalType === "customer_account" && state.requireMfaEnrollment && state.user?.id
-      ? JSON.stringify([state.user.tenantId, state.user.id, getSessionAuthGeneration()])
+      ? JSON.stringify([state.user.tenantId, state.user.id, generation])
       : null,
   );
   if (family === "user") return <AccountSecurityView />;

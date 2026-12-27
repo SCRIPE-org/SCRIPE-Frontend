@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, renderHook, act, waitFor } from "@testing-library/react";
 import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
+import { authBroadcast } from "@core/common/broadcast-auth";
 import { ForceChangePasswordView } from "../views/ForceChangePasswordView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { evaluatePasswordPolicy, type PasswordPolicyModel } from "@core/common/password-policy";
@@ -295,8 +296,15 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
       if (change === "account") mocks.userId = "other-account";
       if (change === "tenant") mocks.tenantId = "tenant-b";
       if (change === "family") mocks.principalType = "customer_account";
-      if (change === "new login") recordRefreshSuccess();
-      view.rerender(React.createElement(ForceChangePasswordView));
+      if (change === "new login") {
+        act(() => {
+          expect(
+            authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true }),
+          ).toBe(true);
+        });
+      } else {
+        view.rerender(React.createElement(ForceChangePasswordView));
+      }
 
       expect(field("force-new-password").value).toBe("");
       expect(field("force-confirm-password").value).toBe("");

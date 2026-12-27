@@ -92,6 +92,24 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     restoreDescriptor(window, "localStorage", originalStorageDescriptor);
   });
 
+  it("releases session generation listeners on unmount and ignores repeated login events", async () => {
+    installSharedBroadcastChannelBus();
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    const { authBroadcast } = await import("@core/common/broadcast-auth");
+    const notify = vi.fn();
+    const unsubscribe = coord.subscribeSessionAuthGeneration(notify);
+
+    authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true });
+    authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true });
+    expect(notify).toHaveBeenCalledTimes(1);
+    coord.resetSessionRefreshCoordinator();
+    expect(notify).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    coord.recordRefreshSuccess();
+    expect(notify).toHaveBeenCalledTimes(2);
+  });
+
   it("deduplicates concurrent in-tab triggers onto a single network refresh", async () => {
     installSharedLockManager();
     installSharedBroadcastChannelBus();
@@ -692,6 +710,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     authBroadcast.setSessionInstanceId(null);
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
     });
     window.localStorage.setItem("scr_auth_session_instance", "5.b");
@@ -703,6 +722,20 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       }),
     );
     const loginGenBeforeHydration = coord.getSessionLoginGeneration();
+    // A v2 hint without an explicit account family cannot bind the tab to a session.
+    authBroadcast.syncInstanceIdFromOriginIfCompatible();
+    expect(authBroadcast.getSessionInstanceId()).toBeNull();
+    window.localStorage.setItem(
+      "app-storage",
+      JSON.stringify({
+        version: 2,
+        state: {
+          isAuthenticated: true,
+          principalType: "user",
+          user: { id: "u-1", tenantId: "t-1" },
+        },
+      }),
+    );
     authBroadcast.syncInstanceIdFromOriginIfCompatible();
     expect(authBroadcast.getSessionInstanceId()).toBe("5.b");
     expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration);
@@ -778,6 +811,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         version: 2,
         state: {
           isAuthenticated: true,
+          principalType: "user",
           user: { id: "enc_user_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
         },
       }),

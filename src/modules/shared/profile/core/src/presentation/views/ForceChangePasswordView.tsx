@@ -1,6 +1,10 @@
 "use client";
 
-import { getSessionAuthGeneration } from "@core/auth/session-refresh-coordinator";
+import { useSyncExternalStore } from "react";
+import {
+  getSessionAuthGeneration,
+  subscribeSessionAuthGeneration,
+} from "@core/auth/session-refresh-coordinator";
 import { BRAND } from "@core/config/branding";
 import { useAppStore } from "@core/store/useAppStore";
 import { Logo } from "@core/ui/logo";
@@ -14,13 +18,13 @@ import { ForceChangePasswordCardSection } from "../sections/force-change/ForceCh
  */
 export function ForceChangePasswordView() {
   // Never reuse typed credentials when the router keeps this page mounted across logins.
+  const generation = useSyncExternalStore(
+    subscribeSessionAuthGeneration,
+    getSessionAuthGeneration,
+    getSessionAuthGeneration,
+  );
   const sessionKey = useAppStore((state) =>
-    JSON.stringify([
-      state.principalType,
-      state.user?.tenantId,
-      state.user?.id,
-      getSessionAuthGeneration(),
-    ]),
+    JSON.stringify([state.principalType, state.user?.tenantId, state.user?.id, generation]),
   );
   return <ForceChangePasswordForm key={sessionKey} />;
 }
