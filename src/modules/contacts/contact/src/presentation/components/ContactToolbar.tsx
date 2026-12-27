@@ -37,7 +37,7 @@ export const ContactToolbar = memo(function ContactToolbar({
         <Input
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t("party.directory.searchPlaceholder")}
+          placeholder={t("contact.directory.searchPlaceholder")}
           className="bg-nx-raised border-nx-line ps-9 pe-3"
         />
       </div>
@@ -48,10 +48,10 @@ export const ContactToolbar = memo(function ContactToolbar({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="name_asc">{t("party.directory.sortNameAsc")}</SelectItem>
-            <SelectItem value="name_desc">{t("party.directory.sortNameDesc")}</SelectItem>
-            <SelectItem value="newest">{t("party.directory.sortNewest")}</SelectItem>
-            <SelectItem value="oldest">{t("party.directory.sortOldest")}</SelectItem>
+            <SelectItem value="name_asc">{t("contact.directory.sortNameAsc")}</SelectItem>
+            <SelectItem value="name_desc">{t("contact.directory.sortNameDesc")}</SelectItem>
+            <SelectItem value="newest">{t("contact.directory.sortNewest")}</SelectItem>
+            <SelectItem value="oldest">{t("contact.directory.sortOldest")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -64,8 +64,8 @@ export const ContactToolbar = memo(function ContactToolbar({
             className={`h-7 w-7 rounded-md p-1.5 transition-colors ${
               viewMode === "table" ? "bg-nx-surface text-nx-ink" : "text-nx-ink-3 hover:text-nx-ink"
             }`}
-            title={t("party.directory.viewTable")}
-            aria-label={t("party.directory.viewTable")}
+            title={t("contact.directory.viewTable")}
+            aria-label={t("contact.directory.viewTable")}
           >
             <List className="h-4 w-4" />
           </Button>
@@ -77,8 +77,8 @@ export const ContactToolbar = memo(function ContactToolbar({
             className={`h-7 w-7 rounded-md p-1.5 transition-colors ${
               viewMode === "grid" ? "bg-nx-surface text-nx-ink" : "text-nx-ink-3 hover:text-nx-ink"
             }`}
-            title={t("party.directory.viewGrid")}
-            aria-label={t("party.directory.viewGrid")}
+            title={t("contact.directory.viewGrid")}
+            aria-label={t("contact.directory.viewGrid")}
           >
             <LayoutGrid className="h-4 w-4" />
           </Button>

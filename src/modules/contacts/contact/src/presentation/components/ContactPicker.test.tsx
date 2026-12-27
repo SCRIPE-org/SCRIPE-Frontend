@@ -45,18 +45,18 @@ describe("ContactPicker Component", () => {
     vi.clearAllMocks();
   });
 
-  it("renders trigger placeholder when no party is selected", () => {
+  it("renders trigger placeholder when no contact is selected", () => {
     renderWithClient(
       <ContactPicker value={null} onSelect={vi.fn()} placeholder="Select a contact..." />,
     );
 
     expect(screen.getByText("Select a contact...")).toBeInTheDocument();
-    const trigger = screen.getByTestId("party-picker-trigger");
+    const trigger = screen.getByTestId("contact-picker-trigger");
     expect(trigger).toHaveAttribute("role", "combobox");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("renders selected party display name without leaking raw GUIDs or tokens", () => {
+  it("renders selected contact display name without leaking raw GUIDs or tokens", () => {
     const selected: ContactSelectionResult = {
       id: "encrypted-token-xyz-1234567890",
       type: "Person",
@@ -96,16 +96,16 @@ describe("ContactPicker Component", () => {
     const onSelect = vi.fn();
     renderWithClient(<ContactPicker value={null} onSelect={onSelect} />);
 
-    const trigger = screen.getByTestId("party-picker-trigger");
+    const trigger = screen.getByTestId("contact-picker-trigger");
     fireEvent.click(trigger);
 
     await waitFor(() => {
-      expect(screen.getByTestId("party-picker-search-input")).toBeInTheDocument();
+      expect(screen.getByTestId("contact-picker-search-input")).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByTestId("party-picker-search-input");
+    const searchInput = screen.getByTestId("contact-picker-search-input");
     expect(searchInput).toHaveAttribute("role", "combobox");
-    expect(searchInput).toHaveAttribute("aria-controls", "party-picker-listbox");
+    expect(searchInput).toHaveAttribute("aria-controls", "contact-picker-listbox");
 
     await waitFor(() => {
       expect(screen.getByText("Ali Mansoor")).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe("ContactPicker Component", () => {
     expect(screen.queryByText(/#token-o1/)).not.toBeInTheDocument();
 
     // Select the first option
-    fireEvent.click(screen.getByTestId("party-option-0"));
+    fireEvent.click(screen.getByTestId("contact-option-0"));
 
     expect(onSelect).toHaveBeenCalledWith({
       id: "token-p1",
@@ -150,13 +150,13 @@ describe("ContactPicker Component", () => {
     const onSelect = vi.fn();
     renderWithClient(<ContactPicker value={null} onSelect={onSelect} />);
 
-    fireEvent.click(screen.getByTestId("party-picker-trigger"));
+    fireEvent.click(screen.getByTestId("contact-picker-trigger"));
 
     await waitFor(() => {
-      expect(screen.getByTestId("party-picker-search-input")).toBeInTheDocument();
+      expect(screen.getByTestId("contact-picker-search-input")).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByTestId("party-picker-search-input");
+    const searchInput = screen.getByTestId("contact-picker-search-input");
 
     await waitFor(() => {
       expect(screen.getByText("Fatima Al-Mansoor")).toBeInTheDocument();
@@ -164,11 +164,11 @@ describe("ContactPicker Component", () => {
 
     // Press ArrowDown to highlight first item
     fireEvent.keyDown(searchInput, { key: "ArrowDown" });
-    expect(searchInput).toHaveAttribute("aria-activedescendant", "party-option-0");
+    expect(searchInput).toHaveAttribute("aria-activedescendant", "contact-option-0");
 
     // Press ArrowDown to highlight second item
     fireEvent.keyDown(searchInput, { key: "ArrowDown" });
-    expect(searchInput).toHaveAttribute("aria-activedescendant", "party-option-1");
+    expect(searchInput).toHaveAttribute("aria-activedescendant", "contact-option-1");
 
     // Press Enter to select second item
     fireEvent.keyDown(searchInput, { key: "Enter" });
@@ -195,7 +195,7 @@ describe("ContactPicker Component", () => {
       />,
     );
 
-    const clearBtn = screen.getByTitle("party.picker.clearSelection");
+    const clearBtn = screen.getByTitle("contact.picker.clearSelection");
     fireEvent.click(clearBtn);
 
     expect(onSelect).toHaveBeenCalledWith(null);
@@ -212,24 +212,24 @@ describe("ContactPicker Component", () => {
     });
 
     renderWithClient(<ContactPicker value={null} onSelect={vi.fn()} />);
-    fireEvent.click(screen.getByTestId("party-picker-trigger"));
+    fireEvent.click(screen.getByTestId("contact-picker-trigger"));
 
     await waitFor(() => {
-      expect(screen.getByTestId("party-picker-search-input")).toBeInTheDocument();
+      expect(screen.getByTestId("contact-picker-search-input")).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByTestId("party-picker-search-input");
+    const searchInput = screen.getByTestId("contact-picker-search-input");
     await waitFor(() => {
       expect(screen.getByText("Person 3")).toBeInTheDocument();
     });
 
     // ArrowUp from -1 must wrap to index 2 (last item)
     fireEvent.keyDown(searchInput, { key: "ArrowUp" });
-    expect(searchInput).toHaveAttribute("aria-activedescendant", "party-option-2");
+    expect(searchInput).toHaveAttribute("aria-activedescendant", "contact-option-2");
 
     // ArrowDown from index 2 must wrap to index 0
     fireEvent.keyDown(searchInput, { key: "ArrowDown" });
-    expect(searchInput).toHaveAttribute("aria-activedescendant", "party-option-0");
+    expect(searchInput).toHaveAttribute("aria-activedescendant", "contact-option-0");
   });
 
   it("opens popover when trigger receives ArrowDown or Enter key", async () => {
@@ -239,12 +239,12 @@ describe("ContactPicker Component", () => {
     });
 
     renderWithClient(<ContactPicker value={null} onSelect={vi.fn()} />);
-    const trigger = screen.getByTestId("party-picker-trigger");
+    const trigger = screen.getByTestId("contact-picker-trigger");
 
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
 
     await waitFor(() => {
-      expect(screen.getByTestId("party-picker-search-input")).toBeInTheDocument();
+      expect(screen.getByTestId("contact-picker-search-input")).toBeInTheDocument();
     });
   });
 
@@ -267,14 +267,14 @@ describe("ContactPicker Component", () => {
   it("filters out contact matching excludeId", async () => {
     mockContactRepository.lookupContacts.mockResolvedValue({
       items: [
-        { id: "party-excluded", type: "Person", displayName: "Self Contact" },
-        { id: "party-allowed", type: "Person", displayName: "Allowed Contact" },
+        { id: "contact-excluded", type: "Person", displayName: "Self Contact" },
+        { id: "contact-allowed", type: "Person", displayName: "Allowed Contact" },
       ],
       totalCount: 2,
     });
 
-    renderWithClient(<ContactPicker value={null} onSelect={vi.fn()} excludeId="party-excluded" />);
-    const trigger = screen.getByTestId("party-picker-trigger");
+    renderWithClient(<ContactPicker value={null} onSelect={vi.fn()} excludeId="contact-excluded" />);
+    const trigger = screen.getByTestId("contact-picker-trigger");
     fireEvent.click(trigger);
 
     await waitFor(() => {

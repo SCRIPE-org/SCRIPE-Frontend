@@ -14,11 +14,11 @@ import type { AddContactPointParams } from "../../../domain/interfaces/IContactR
 interface AddContactDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: Omit<AddContactPointParams, "partyId">) => Promise<string>;
+  onSubmit: (data: Omit<AddContactPointParams, "contactId">) => Promise<string>;
 }
 
 /**
- * Modal dialog for registering a new contact method on a party.
+ * Modal dialog for registering a new contact method on a contact.
  */
 export function AddContactDialog({ open, onOpenChange, onSubmit }: AddContactDialogProps) {
   const { t } = useI18n();
@@ -80,7 +80,7 @@ export function AddContactDialog({ open, onOpenChange, onSubmit }: AddContactDia
               <div className="bg-nx-accent-wash flex h-9 w-9 items-center justify-center rounded-lg text-nx-accent">
                 <Phone className="h-5 w-5" />
               </div>
-              <DialogTitle>{t("party.dialog.addContactTitle")}</DialogTitle>
+              <DialogTitle>{t("contact.dialog.addContactTitle")}</DialogTitle>
             </div>
           </DialogHeader>
 
@@ -96,7 +96,7 @@ export function AddContactDialog({ open, onOpenChange, onSubmit }: AddContactDia
 
             <div className="grid gap-2">
               <Label htmlFor="contact-type" className="font-medium text-nx-ink">
-                {t("party.dialog.contactType")}
+                {t("contact.dialog.contactType")}
               </Label>
               <Select value={type} onValueChange={setType} disabled={isSubmitting}>
                 <SelectTrigger id="contact-type">
@@ -113,7 +113,7 @@ export function AddContactDialog({ open, onOpenChange, onSubmit }: AddContactDia
 
             <div className="grid gap-2">
               <Label htmlFor="contact-val" className="font-medium text-nx-ink">
-                {t("party.dialog.contactValue")} <span className="text-destructive">*</span>
+                {t("contact.dialog.contactValue")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="contact-val"
@@ -136,23 +136,23 @@ export function AddContactDialog({ open, onOpenChange, onSubmit }: AddContactDia
                 disabled={isSubmitting}
               />
               <Label htmlFor="contact-is-primary" className="cursor-pointer text-xs text-nx-ink">
-                {t("party.dialog.isPrimaryContact")}
+                {t("contact.dialog.isPrimaryContact")}
               </Label>
             </div>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
-              {t("party.dialog.cancel")}
+              {t("contact.dialog.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting || !value.trim()}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("party.dialog.save")}...
+                  {t("contact.dialog.save")}...
                 </>
               ) : (
-                t("party.dialog.save")
+                t("contact.dialog.save")
               )}
             </Button>
           </DialogFooter>

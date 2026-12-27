@@ -42,7 +42,7 @@ export class ContactRole {
   }
 
   /**
-   * Creates an immutable copy of the entity with updated party role data.
+   * Creates an immutable copy of the entity with updated contact role data.
    *
    * @param updates - Partial properties to merge into the entity.
    * @returns A new ContactRole instance with updated values.

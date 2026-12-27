@@ -1,5 +1,5 @@
 export const en = {
-  party: {
+  contact: {
     title: "Contacts",
     description: "Manage Contacts",
     addNew: "Add Contact",
@@ -53,13 +53,13 @@ export const en = {
       retry: "Retry",
       viewProfile: "View Profile",
       openProfile: "View Profile",
-      totalParties: "All Contacts",
+      totalContacts: "All Contacts",
       totalPeople: "People",
       totalOrganizations: "Organizations",
       quickContact: "Contact Channels",
       noContactRegistered: "No contact registered",
       quickPreview: "Quick Preview",
-      previewParty: "Preview Contact",
+      previewContact: "Preview Contact",
       paginationInfo: "Page {page} of {totalPages} ({total} items)",
     },
     quickPreview: {
@@ -129,7 +129,7 @@ export const en = {
       addRole: "Assign Role",
       addRelationship: "Add Relationship",
       editName: "Edit Name",
-      deleteParty: "Delete Contact",
+      deleteContact: "Delete Contact",
       backToDirectory: "Back to Contacts",
       activeRoles: "Active Roles",
       primaryContact: "Primary",
@@ -170,8 +170,8 @@ export const en = {
       viewRelatedProfile: "View Related Contact",
       openRelatedProfile: "View Related Contact",
       assignedOn: "Assigned",
-      canonicalPartyId: "Canonical Contact ID",
-      partyType: "Contact Type",
+      canonicalContactId: "Canonical Contact ID",
+      contactType: "Contact Type",
       createdAtLabel: "Created At",
       lastModifiedLabel: "Last Modified",
       mergeCandidatesTitle: "Identity Merge Candidates",
@@ -259,13 +259,13 @@ export const en = {
         "Commercial registration and tax certificate details are verified against official records upon entry.",
       editNameTitle: "Edit Display Name",
       editNameDesc: "Correct the visible name. Contact ID and Type remain immutable.",
-      editPartyTitle: "Edit Contact Details",
-      editPartyDesc: "Update contact details. Canonical Contact ID and Type remain immutable.",
+      editContactTitle: "Edit Contact Details",
+      editContactDesc: "Update contact details. Canonical Contact ID and Type remain immutable.",
       deleteTitle: "Delete Contact Record",
       deleteWarning:
         "Are you sure you want to delete this contact? Any historic bookings or operational links will be retained with tombstone status.",
       addContactTitle: "Add Contact Method",
-      editContactTitle: "Edit Contact Method",
+      editContactPointTitle: "Edit Contact Method",
       contactType: "Contact Type",
       contactValue: "Contact Value (Phone, Email, Address)",
       isPrimaryContact: "Set as Primary Contact Method",
@@ -276,7 +276,7 @@ export const en = {
       validFrom: "Valid From",
       validTo: "Valid To",
       addRelTitle: "Establish Relationship",
-      targetPartyId: "Target Contact ID",
+      targetContactId: "Target Contact ID",
       relType: "Relationship Type",
       relPlaceholder: "e.g. ParentOf, EmployeeOf, MemberOf, SubContractor",
       guardianOrgError: "Guardian relationships can only be established between Person contacts.",
@@ -295,8 +295,8 @@ export const en = {
       usePicker: "Search Directory",
       enterEncryptedIdHint:
         "Enter canonical encrypted Contact ID of the target person or organization.",
-      selectTargetPartyPlaceholder: "Search contacts by name...",
-      targetPartyRequired: "Please select a target contact or enter an ID",
+      selectTargetContactPlaceholder: "Search contacts by name...",
+      targetContactRequired: "Please select a target contact or enter an ID",
       operationalRoleTag: "Operational Role",
       roleTypeRequired: "Role type is required",
       failedAssignRole: "Failed to assign role",
@@ -342,7 +342,7 @@ export const en = {
     },
     errors: {
       quotaExceeded:
-        "Maximum contact profiles limit reached for your tenant subscription. Contact your administrator.",
+        "Maximum contact profiles limit reached for your tenant subscription. Contact your operator.",
       idempotencyConflict:
         "A contact creation request with this key is already in progress or has been processed with different details.",
     },

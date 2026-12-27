@@ -32,11 +32,11 @@ import type {
 
 /**
  * Authoritative selection shape returned by ContactPicker to consumers (CRM, Venue, etc.)
- * Strictly uses canonical encrypted PartyId and safe name projections.
+ * Strictly uses canonical encrypted ContactId and safe name projections.
  * Sensitive fields (phone, email, minor status) are stripped.
  */
 export interface ContactSelectionResult {
-  id: string; // Canonical encrypted PartyId
+  id: string; // Canonical encrypted ContactId
   type: "Person" | "Organization";
   displayName: string;
   fullName?: string | null;
@@ -48,7 +48,7 @@ export interface ContactSelectionResult {
  */
 export interface ContactPickerProps {
   value?: ContactSelectionResult | null;
-  onSelect: (party: ContactSelectionResult | null) => void;
+  onSelect: (contact: ContactSelectionResult | null) => void;
   filterType?: "all" | "Person" | "Organization";
   placeholder?: string;
   disabled?: boolean;
@@ -61,7 +61,7 @@ export interface ContactPickerProps {
 }
 
 /**
- * Enterprise party picker combobox with search, pagination, and quick-create support.
+ * Enterprise contact picker combobox with search, pagination, and quick-create support.
  */
 export const ContactPicker = React.memo(function ContactPicker({
   value,
@@ -103,13 +103,13 @@ export const ContactPicker = React.memo(function ContactPicker({
   }, [filterType]);
 
   // Authorization checks
-  const canPartiesCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
+  const canContactsCreate = usePermission(CONTACTS_PERMISSIONS.CONTACT_CREATE);
   const canPersonCreate = usePermission(CONTACTS_PERMISSIONS.PERSON_PROFILE_CREATE);
   const canOrgCreate = usePermission(CONTACTS_PERMISSIONS.ORGANIZATION_PROFILE_CREATE);
 
   const canAddPerson =
-    allowCreate && canPartiesCreate && canPersonCreate && filterType !== "Organization";
-  const canAddOrg = allowCreate && canPartiesCreate && canOrgCreate && filterType !== "Person";
+    allowCreate && canContactsCreate && canPersonCreate && filterType !== "Organization";
+  const canAddOrg = allowCreate && canContactsCreate && canOrgCreate && filterType !== "Person";
 
   // ViewModel: Search existing contacts via typed lookup endpoints
   const { data, isLoading, queryError, refetch, createPerson, createOrganization } =
@@ -119,8 +119,8 @@ export const ContactPicker = React.memo(function ContactPicker({
       isOpen,
     });
 
-  const rawParties: ContactLookup[] = data?.items ?? [];
-  const parties = excludeId ? rawParties.filter((p) => p.id !== excludeId) : rawParties;
+  const rawContacts: ContactLookup[] = data?.items ?? [];
+  const contacts = excludeId ? rawContacts.filter((p) => p.id !== excludeId) : rawContacts;
 
   // Reset highlighted index on search, filter, open, or data change
   useEffect(() => {
@@ -130,18 +130,18 @@ export const ContactPicker = React.memo(function ContactPicker({
   // Scroll active option into view on keyboard navigation
   useEffect(() => {
     if (highlightedIndex >= 0) {
-      const el = document.getElementById(`party-option-${highlightedIndex}`);
+      const el = document.getElementById(`contact-option-${highlightedIndex}`);
       el?.scrollIntoView({ block: "nearest" });
     }
   }, [highlightedIndex]);
 
-  const handleSelectParty = (party: ContactLookup) => {
+  const handleSelectContact = (contact: ContactLookup) => {
     const result: ContactSelectionResult = {
-      id: party.id,
-      type: party.type,
-      displayName: party.displayName,
-      fullName: party.fullName ?? undefined,
-      legalName: party.legalName ?? undefined,
+      id: contact.id,
+      type: contact.type,
+      displayName: contact.displayName,
+      fullName: contact.fullName ?? undefined,
+      legalName: contact.legalName ?? undefined,
     };
     onSelect(result);
     setIsOpen(false);
@@ -155,7 +155,7 @@ export const ContactPicker = React.memo(function ContactPicker({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (parties.length === 0) {
+    if (contacts.length === 0) {
       if (e.key === "Escape") {
         setIsOpen(false);
       }
@@ -164,14 +164,14 @@ export const ContactPicker = React.memo(function ContactPicker({
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHighlightedIndex((prev) => (prev < 0 || prev >= parties.length - 1 ? 0 : prev + 1));
+      setHighlightedIndex((prev) => (prev < 0 || prev >= contacts.length - 1 ? 0 : prev + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setHighlightedIndex((prev) => (prev <= 0 ? parties.length - 1 : prev - 1));
+      setHighlightedIndex((prev) => (prev <= 0 ? contacts.length - 1 : prev - 1));
     } else if (e.key === "Enter") {
-      if (highlightedIndex >= 0 && highlightedIndex < parties.length) {
+      if (highlightedIndex >= 0 && highlightedIndex < contacts.length) {
         e.preventDefault();
-        handleSelectParty(parties[highlightedIndex]);
+        handleSelectContact(contacts[highlightedIndex]);
       }
     } else if (e.key === "Escape") {
       e.preventDefault();
@@ -181,29 +181,29 @@ export const ContactPicker = React.memo(function ContactPicker({
 
   // Creation handlers
   const handleCreatePersonSubmit = async (params: CreatePersonParams): Promise<string> => {
-    const partyId = await createPerson(params);
+    const contactId = await createPerson(params);
     const newSelection: ContactSelectionResult = {
-      id: partyId,
+      id: contactId,
       type: "Person",
       displayName: params.displayName?.trim() || params.fullName.trim(),
       fullName: params.fullName.trim(),
     };
     onSelect(newSelection);
     setIsOpen(false);
-    return partyId;
+    return contactId;
   };
 
   const handleCreateOrgSubmit = async (params: CreateOrganizationParams): Promise<string> => {
-    const partyId = await createOrganization(params);
+    const contactId = await createOrganization(params);
     const newSelection: ContactSelectionResult = {
-      id: partyId,
+      id: contactId,
       type: "Organization",
       displayName: params.displayName?.trim() || params.legalName.trim(),
       legalName: params.legalName.trim(),
     };
     onSelect(newSelection);
     setIsOpen(false);
-    return partyId;
+    return contactId;
   };
 
   return (
@@ -238,10 +238,10 @@ export const ContactPicker = React.memo(function ContactPicker({
               id={triggerId}
               variant="ghost"
               role="combobox"
-              data-testid="party-picker-trigger"
+              data-testid="contact-picker-trigger"
               aria-expanded={isOpen}
               aria-haspopup="listbox"
-              aria-controls={isOpen ? "party-picker-listbox" : undefined}
+              aria-controls={isOpen ? "contact-picker-listbox" : undefined}
               aria-labelledby={label ? labelId : undefined}
               disabled={disabled}
               onKeyDown={(e) => {
@@ -277,8 +277,8 @@ export const ContactPicker = React.memo(function ContactPicker({
                       </span>
                       <Badge variant="outline" className="border-nx-line h-4 px-1 py-0 text-[9px]">
                         {value.type === "Person"
-                          ? t("party.picker.typeFilterPerson") || "Person"
-                          : t("party.picker.typeFilterOrg") || "Organization"}
+                          ? t("contact.picker.typeFilterPerson") || "Person"
+                          : t("contact.picker.typeFilterOrg") || "Organization"}
                       </Badge>
                     </div>
                     {value.displayName &&
@@ -295,7 +295,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {placeholder ||
-                      t("party.picker.searchPlaceholder") ||
+                      t("contact.picker.searchPlaceholder") ||
                       "Search contacts by name..."}
                   </span>
                 </div>
@@ -312,8 +312,8 @@ export const ContactPicker = React.memo(function ContactPicker({
               size="icon"
               className="me-1.5 h-7 w-7 shrink-0 rounded-full text-nx-ink-3 hover:text-nx-ink"
               onClick={handleClearSelection}
-              aria-label={t("party.picker.clearSelection") || "Clear"}
-              title={t("party.picker.clearSelection") || "Clear"}
+              aria-label={t("contact.picker.clearSelection") || "Clear"}
+              title={t("contact.picker.clearSelection") || "Clear"}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
@@ -339,17 +339,17 @@ export const ContactPicker = React.memo(function ContactPicker({
                   setHighlightedIndex(-1);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
-                aria-label={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
+                placeholder={t("contact.picker.searchPlaceholder") || "Search contacts by name..."}
+                aria-label={t("contact.picker.searchPlaceholder") || "Search contacts by name..."}
                 className="border-nx-line h-9 bg-nx-surface ps-9 pe-8 text-xs"
-                data-testid="party-picker-search-input"
+                data-testid="contact-picker-search-input"
                 role="combobox"
                 aria-expanded={isOpen}
                 aria-haspopup="listbox"
-                aria-controls="party-picker-listbox"
+                aria-controls="contact-picker-listbox"
                 aria-activedescendant={
-                  highlightedIndex >= 0 && highlightedIndex < parties.length
-                    ? `party-option-${highlightedIndex}`
+                  highlightedIndex >= 0 && highlightedIndex < contacts.length
+                    ? `contact-option-${highlightedIndex}`
                     : undefined
                 }
               />
@@ -358,7 +358,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={t("party.picker.clearSelection") || "Clear"}
+                  aria-label={t("contact.picker.clearSelection") || "Clear"}
                   className="absolute end-1.5 top-1.5 h-6 w-6 p-0 text-nx-ink-3"
                   onClick={() => {
                     setSearchTerm("");
@@ -380,7 +380,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   className="h-6 rounded-full px-2.5 text-[11px]"
                   onClick={() => setTypeFilter("all")}
                 >
-                  {t("party.picker.typeFilterAll") || "All"}
+                  {t("contact.picker.typeFilterAll") || "All"}
                 </Button>
                 <Button
                   type="button"
@@ -390,7 +390,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   onClick={() => setTypeFilter("Person")}
                 >
                   <User className="h-3 w-3" />
-                  <span>{t("party.picker.typeFilterPerson") || "People"}</span>
+                  <span>{t("contact.picker.typeFilterPerson") || "People"}</span>
                 </Button>
                 <Button
                   type="button"
@@ -400,7 +400,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   onClick={() => setTypeFilter("Organization")}
                 >
                   <Building className="h-3 w-3" />
-                  <span>{t("party.picker.typeFilterOrg") || "Organizations"}</span>
+                  <span>{t("contact.picker.typeFilterOrg") || "Organizations"}</span>
                 </Button>
               </div>
             )}
@@ -414,9 +414,9 @@ export const ContactPicker = React.memo(function ContactPicker({
               </div>
               <p className="text-xs text-destructive">
                 {queryError instanceof Error && queryError.message.includes("403")
-                  ? t("party.picker.permissionDenied") ||
+                  ? t("contact.picker.permissionDenied") ||
                     "Permission denied: viewing contacts requires contacts.view"
-                  : t("party.picker.searchError") || "Unable to load contacts"}
+                  : t("contact.picker.searchError") || "Unable to load contacts"}
               </p>
               <Button
                 type="button"
@@ -426,12 +426,12 @@ export const ContactPicker = React.memo(function ContactPicker({
                 onClick={() => refetch()}
               >
                 <RefreshCw className="h-3 w-3" />
-                <span>{t("party.picker.retry") || "Retry"}</span>
+                <span>{t("contact.picker.retry") || "Retry"}</span>
               </Button>
             </div>
           ) : (
             <div
-              id="party-picker-listbox"
+              id="contact-picker-listbox"
               role="listbox"
               className="divide-nx-line custom-scrollbar max-h-[260px] divide-y overflow-y-auto p-1"
             >
@@ -440,23 +440,23 @@ export const ContactPicker = React.memo(function ContactPicker({
                   <Loader2 className="h-4 w-4 animate-spin text-nx-accent" />
                   <span>Searching contacts...</span>
                 </div>
-              ) : parties.length === 0 ? (
+              ) : contacts.length === 0 ? (
                 <div className="space-y-2 p-6 text-center">
                   <div className="bg-nx-raised mx-auto flex h-10 w-10 items-center justify-center rounded-full text-nx-ink-3">
                     <Search className="h-5 w-5" />
                   </div>
                   <div className="space-y-1">
                     <p className="text-xs font-medium text-nx-ink">
-                      {t("party.picker.noResults") || "No contacts found"}
+                      {t("contact.picker.noResults") || "No contacts found"}
                     </p>
                     <p className="text-[11px] text-nx-ink-3">
-                      {t("party.picker.noResultsDesc") ||
+                      {t("contact.picker.noResultsDesc") ||
                         "Try adjusting your search query or register a new contact below."}
                     </p>
                   </div>
                 </div>
               ) : (
-                parties.map((p, idx) => {
+                contacts.map((p, idx) => {
                   const isSelected = value?.id === p.id;
                   const isHighlighted = highlightedIndex === idx;
                   return (
@@ -464,11 +464,11 @@ export const ContactPicker = React.memo(function ContactPicker({
                       key={p.id}
                       type="button"
                       variant="ghost"
-                      id={`party-option-${idx}`}
-                      data-testid={`party-option-${idx}`}
+                      id={`contact-option-${idx}`}
+                      data-testid={`contact-option-${idx}`}
                       role="option"
                       aria-selected={isSelected}
-                      onClick={() => handleSelectParty(p)}
+                      onClick={() => handleSelectContact(p)}
                       onMouseEnter={() => setHighlightedIndex(idx)}
                       className={`group flex h-auto w-full items-center justify-between whitespace-normal rounded-xl p-2.5 text-start font-normal transition-colors ${
                         isHighlighted
@@ -499,8 +499,8 @@ export const ContactPicker = React.memo(function ContactPicker({
                           <div className="flex items-center gap-1.5 text-[10px] text-nx-ink-3">
                             <span>
                               {p.type === "Person"
-                                ? t("party.picker.typeFilterPerson") || "Person"
-                                : t("party.picker.typeFilterOrg") || "Organization"}
+                                ? t("contact.picker.typeFilterPerson") || "Person"
+                                : t("contact.picker.typeFilterOrg") || "Organization"}
                             </span>
                             {(p.fullName || p.legalName) && (
                               <span className="max-w-[200px] truncate opacity-70">
@@ -521,7 +521,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                           aria-hidden="true"
                           className="inline-flex h-7 items-center px-2 text-[11px] font-medium text-nx-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                         >
-                          {t("party.picker.selectAction") || "Select"}
+                          {t("contact.picker.selectAction") || "Select"}
                         </span>
                       )}
                     </Button>
@@ -546,7 +546,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   }}
                 >
                   <Plus className="h-3.5 w-3.5 text-info" />
-                  <span>{t("party.picker.newPerson") || "New Person"}</span>
+                  <span>{t("contact.picker.newPerson") || "New Person"}</span>
                 </Button>
               )}
 
@@ -562,7 +562,7 @@ export const ContactPicker = React.memo(function ContactPicker({
                   }}
                 >
                   <Plus className="h-3.5 w-3.5 text-success" />
-                  <span>{t("party.picker.newOrg") || "New Organization"}</span>
+                  <span>{t("contact.picker.newOrg") || "New Organization"}</span>
                 </Button>
               )}
             </div>

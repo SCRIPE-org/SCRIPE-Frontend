@@ -29,8 +29,8 @@ const TYPE_STATUS_TONE: Record<string, "neutral" | "info" | "success"> = {
   AcademyOrganization: "info",
 };
 
-// The party this role belongs to is a raw GUID — neither this entity nor the backend
-// DTO carries a denormalized party name, so a shortened, tooltip-bearing id is the most
+// The contact this role belongs to is a raw GUID — neither this entity nor the backend
+// DTO carries a denormalized contact name, so a shortened, tooltip-bearing id is the most
 // identifying value available. Full id is always in the title attribute.
 function shortId(id: string | undefined): string {
   if (!id) return "-";
