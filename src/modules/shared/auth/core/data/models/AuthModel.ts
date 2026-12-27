@@ -24,8 +24,8 @@ export interface LoginRequestJson {
   tenantId?: string;
   deviceInfo?: string;
   staySignedIn?: boolean;
-  /** Signals explicit platform admin workspace selection — prevents discovery loop */
-  isPlatformAdmin?: boolean;
+  /** Signals explicit platform user workspace selection — prevents discovery loop */
+  isPlatformUser?: boolean;
   /** Explicit break-glass emergency local login flag for eligible workspace owners under SsoOnly */
   breakGlass?: boolean;
 }
@@ -67,14 +67,14 @@ export interface UserProfileJson {
     tenantName?: string | null;
     inheritToChildren?: boolean;
     expiresAt?: string | null;
-    isTenantSuperAdmin?: boolean;
+    isTenantSuperUser?: boolean;
     priority?: number;
   }[];
   permissions: string[];
   tenantId?: string | null;
   tenantName?: string | null;
-  isSuperAdmin: boolean;
-  isTenantSuperAdmin?: boolean;
+  isSuperUser: boolean;
+  isTenantSuperUser?: boolean;
   isProtected: boolean;
   isAccountActivated: boolean;
   mustChangePassword: boolean;
@@ -92,7 +92,7 @@ export interface WorkspaceChoiceJson {
   tenantCode: string;
   tenantName: string;
   logoUrl: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isActivated: boolean;
   isDisabled?: boolean;
   disabledReason?: string | null;
@@ -117,7 +117,6 @@ export interface LoginResponseJson {
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
-  customerAccount?: UserProfileJson | null;
   userProfile?: UserProfileJson | null;
   /** Backend-authoritative redirect path: "/" for dashboard, "/hub" for workspace picker */
   defaultRedirectPath?: string | null;
@@ -136,7 +135,7 @@ export class LoginRequestModel {
     public readonly password: string,
     public readonly tenantId?: string,
     public readonly deviceInfo?: string,
-    public readonly isPlatformAdmin: boolean = false,
+    public readonly isPlatformUser: boolean = false,
     public readonly staySignedIn: boolean = false,
     public readonly breakGlass: boolean = false,
   ) {}
@@ -147,7 +146,7 @@ export class LoginRequestModel {
       json.password,
       json.tenantId,
       json.deviceInfo,
-      json.isPlatformAdmin ?? false,
+      json.isPlatformUser ?? false,
       json.staySignedIn ?? false,
       json.breakGlass ?? false,
     );
@@ -160,7 +159,7 @@ export class LoginRequestModel {
       tenantId: this.tenantId,
       deviceInfo: this.deviceInfo,
       staySignedIn: this.staySignedIn || undefined,
-      isPlatformAdmin: this.isPlatformAdmin || undefined, // omit when false to keep payload lean
+      isPlatformUser: this.isPlatformUser || undefined, // omit when false to keep payload lean
       breakGlass: this.breakGlass || undefined,
     };
   }
@@ -199,7 +198,7 @@ export class LoginResponseModel {
       json.subscriptionStatus ?? null,
       json.gracePhase ?? null,
       json.editionName ?? null,
-      json.customerAccount ?? json.userProfile ?? null,
+      json.userProfile ?? null,
       json.defaultRedirectPath ?? "/",
       json.lastWorkspaceKey ?? null,
       json.twoFactorPendingToken ?? null,

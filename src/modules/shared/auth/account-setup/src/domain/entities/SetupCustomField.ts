@@ -1,6 +1,6 @@
 /**
  * SetupCustomField — Domain Entity representing an enterprise custom attribute
- * applicable to the administrator profile during account activation.
+ * applicable to the operator profile during account activation.
  *
  * @module auth/account-setup/domain/entities
  */

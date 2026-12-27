@@ -9,7 +9,7 @@ export interface ValidateTokenResponse {
   tenantName: string;
   tenantCode?: string;
   email: string;
-  adminEmail?: string;
+  userEmail?: string;
   isValid: boolean;
   errorMessage?: string;
   passwordMinLength?: number;
@@ -65,8 +65,8 @@ export interface ActivateAccountRequest {
 export interface ActivateAccountResponse {
   success: boolean;
   username?: string;
-  /** Backend `ActivateAccountResult.cs` still returns `adminUsername` in Bucket 1B. */
-  adminUsername?: string;
+  /** Backend `ActivateAccountResult.cs` still returns `operationalUsername` in Bucket 1B. */
+  operationalUsername?: string;
   tenantName?: string;
   errorMessage?: string;
 }

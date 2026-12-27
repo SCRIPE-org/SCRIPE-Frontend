@@ -57,7 +57,7 @@ export interface SsoCallbackResultDto {
     tenantCode: string;
     tenantName: string;
     logoUrl?: string | null;
-    isPlatformAdmin: boolean;
+    isPlatformUser: boolean;
     isActivated: boolean;
     isDisabled: boolean;
     isPasswordVerified: boolean;
