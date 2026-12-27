@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { complianceContainer } from "@modules/compliance/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
@@ -16,6 +16,14 @@ import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useAppStore } from "@core/store/useAppStore";
 
+type InventoryFlags = Pick<
+  UpdateDataInventoryRequest,
+  "isAnonymizedOnErasure" | "isIncludedInExport"
+>;
+type InventoryEdit = UpdateDataInventoryRequest & {
+  initialFlags?: InventoryFlags & { id: string; tenantCode: string | null };
+};
+
 /**
  * React hook/ViewModel orchestrating state and data flows for inventory view model.
  * Handles active states updates, form fields validations, and browser navigation controllers.
@@ -27,6 +35,9 @@ export function useInventoryViewModel() {
   const { hasPermission } = usePermissions();
   const tenantCode = useAppStore((state) => state.tenantCode);
 
+  // A custom-field failure keeps the form open after its metadata PUT succeeded.
+  // Track acknowledged edits by form instance, never by a row shared between editors.
+  const savedFlags = useRef(new WeakMap<InventoryFlags, InventoryFlags>());
   const policies = useAppStore((state) => state.restrictedFields);
   // Match both inventory policy keys and the DTO aliases in RestrictedFieldsResolver.
   // Preserve the older screen-wide restrictions as well.
@@ -56,11 +67,7 @@ export function useInventoryViewModel() {
   // closed the modal the instant createItem's own promise resolved -- before
   // the custom-field save even started. Same pattern as
   // useAdminsViewModel/useUsersViewModel/useWorkItemViewModel (W0-1).
-  const vm = useCrudViewModel<
-    InventoryItem,
-    CreateDataInventoryRequest,
-    UpdateDataInventoryRequest
-  >(
+  const vm = useCrudViewModel<InventoryItem, CreateDataInventoryRequest, InventoryEdit>(
     queryKey,
     {
       getAll: async (params) => {
@@ -88,15 +95,35 @@ export function useInventoryViewModel() {
         return { id } as unknown as InventoryItem;
       },
       update: async (id, data) => {
-        await inventoryRepository.update(id, {
-          ...data,
-          isAnonymizedOnErasure: restricted.has("isanonymizedonerasure")
-            ? undefined
-            : data.isAnonymizedOnErasure,
-          isIncludedInExport: restricted.has("isincludedinexport")
-            ? undefined
-            : data.isIncludedInExport,
-        });
+        const { initialFlags, ...changes } = data;
+        if (
+          !tenantCode ||
+          !initialFlags ||
+          initialFlags.id !== id ||
+          initialFlags.tenantCode !== tenantCode ||
+          !hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DATA_INVENTORY_MANAGE)
+        ) {
+          throw new Error(t("common.stale"));
+        }
+
+        // A refetched list may already show another editor's choices.
+        const baseline = savedFlags.current.get(initialFlags) ?? initialFlags;
+        const next: InventoryFlags = { ...baseline };
+        for (const key of ["isAnonymizedOnErasure", "isIncludedInExport"] as const) {
+          const value = changes[key];
+          if (
+            restricted.has(key.toLowerCase()) ||
+            typeof baseline[key] !== "boolean" ||
+            typeof value !== "boolean" ||
+            value === baseline[key]
+          ) {
+            delete changes[key];
+          } else {
+            next[key] = value;
+          }
+        }
+        await inventoryRepository.update(id, changes);
+        savedFlags.current.set(initialFlags, next);
         return { id } as unknown as InventoryItem;
       },
       delete: async (id) => {
@@ -216,21 +243,29 @@ export function useInventoryViewModel() {
         { name: "id", type: "hidden" as const, required: true },
         { name: "isActive", type: "hidden" as const, required: true },
       ],
-      editInitialValues: (item: InventoryItem) => ({
-        id: item.id,
-        moduleName: item.moduleName,
-        entityName: item.entityName,
-        fieldName: item.fieldName,
-        dataCategory: item.dataCategory,
-        legalBasis: item.legalBasis,
-        ...(!restricted.has("isanonymizedonerasure") &&
-          item.isAnonymizedOnErasure !== undefined && {
-            isAnonymizedOnErasure: item.isAnonymizedOnErasure,
-          }),
-        ...(!restricted.has("isincludedinexport") &&
-          item.isIncludedInExport !== undefined && { isIncludedInExport: item.isIncludedInExport }),
-        isActive: item.isActive,
-      }),
+      editInitialValues: (item: InventoryItem) => {
+        const flags = {
+          ...(!restricted.has("isanonymizedonerasure") &&
+            typeof item.isAnonymizedOnErasure === "boolean" && {
+              isAnonymizedOnErasure: item.isAnonymizedOnErasure,
+            }),
+          ...(!restricted.has("isincludedinexport") &&
+            typeof item.isIncludedInExport === "boolean" && {
+              isIncludedInExport: item.isIncludedInExport,
+            }),
+        };
+        return {
+          id: item.id,
+          moduleName: item.moduleName,
+          entityName: item.entityName,
+          fieldName: item.fieldName,
+          dataCategory: item.dataCategory,
+          legalBasis: item.legalBasis,
+          ...flags,
+          initialFlags: { id: item.id, tenantCode, ...flags },
+          isActive: item.isActive,
+        };
+      },
       getItemDisplayName: (item: InventoryItem) => item.displayName,
       enableBulkActions: true,
       deleteService: async (id: string) => {
