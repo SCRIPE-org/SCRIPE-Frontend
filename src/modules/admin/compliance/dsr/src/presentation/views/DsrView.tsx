@@ -42,8 +42,6 @@ export function DsrView() {
       return {
         titleKey: "compliance.dsrTitle",
         subtitleKey: "compliance.noDsrsDesc",
-        resource: "compliance_dsr",
-        entityTypeKey: "compliance.dsr",
         integratedToolbar: true,
         columns: base.columns ?? [],
         ...base,

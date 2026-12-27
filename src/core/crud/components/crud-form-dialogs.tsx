@@ -106,6 +106,7 @@ export function CrudFormDialogs<T>({
               data,
               isRestricted: isFieldRestricted,
               discovery: customFieldsForCreate,
+              typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
               entityTypeKey: writableEntityTypeKey,
             })
           }
@@ -167,6 +168,7 @@ export function CrudFormDialogs<T>({
               data,
               isRestricted: isFieldRestricted,
               discovery: customFieldsForEdit,
+              typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
               entityTypeKey: writableEntityTypeKey,
             });
           }}

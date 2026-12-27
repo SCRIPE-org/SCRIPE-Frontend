@@ -19,6 +19,7 @@ import {
   getCustomFieldsExtension,
   decodeCustomFieldName,
   isCrudFieldRestricted,
+  normalizeTypedFieldRestriction,
 } from "@core/crud/customFieldsExtension";
 import type {
   DataSubjectRequest,
@@ -78,10 +79,9 @@ export function useDsrViewModel() {
   // Super Admin (no tenantCode): read-only — can see all DSRs across tenants but cannot
   // submit, approve, or cancel any request. All write actions are tenant-scoped.
   const canCreate = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_CREATE);
+  const canView = hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_VIEW);
   const canUseCustomFields =
-    canCreate &&
-    hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_VIEW) &&
-    hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_UPDATE);
+    canCreate && canView && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_UPDATE);
   const canReview = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_REVIEW);
   const canCancel = !!tenantCode && hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_CANCEL);
 
@@ -132,7 +132,7 @@ export function useDsrViewModel() {
     const keys = new Set<string>();
     for (const [resource, fields] of Object.entries(policies)) {
       if (["compliance_dsr", "compliancedsr", "compliance"].includes(resource.toLowerCase())) {
-        for (const field of fields) keys.add(field.trim().toLowerCase());
+        for (const field of fields) keys.add(normalizeTypedFieldRestriction(field));
       }
     }
     return keys;
@@ -154,7 +154,8 @@ export function useDsrViewModel() {
   const dsrFieldConfigs = useMemo(
     () =>
       fieldConfigs.filter(
-        (field) => !isCrudFieldRestricted(field.name, (key) => restricted.has(key.toLowerCase())),
+        (field) =>
+          !isCrudFieldRestricted(field.name, (key) => restricted.has(key.toLowerCase()), true),
       ),
     [fieldConfigs, restricted],
   );
@@ -285,6 +286,9 @@ export function useDsrViewModel() {
   // ── GenericCrudView config ────────────────────────────────────────────────────
   const getConfigBase = useCallback(
     (): Partial<CrudConfig<DataSubjectRequest>> => ({
+      resource: "compliance_dsr",
+      ...(canView && { entityTypeKey: "compliance.dsr" }),
+      typedCustomFieldRestrictions: true,
       customTableProps: { restrictedFields: [...restricted] },
       // ── Filter bar above the table ──────────────────────────────────────────
       customHeaderContent: (
@@ -408,7 +412,7 @@ export function useDsrViewModel() {
       editFields: undefined,
 
       permissions: {
-        canView: hasPermission(SYSTEM_PERMISSIONS.COMPLIANCE_DSR_VIEW),
+        canView,
         canCreate,
         canUpdate: false,
         canDelete: false,
@@ -425,7 +429,7 @@ export function useDsrViewModel() {
       restricted,
       canReview,
       canCancel,
-      hasPermission,
+      canView,
       handleCancel,
       setSubmitOpen,
     ],

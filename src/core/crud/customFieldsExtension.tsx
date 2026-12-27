@@ -105,14 +105,22 @@ export function decodeCustomFieldName(name: string): string | null {
     : null;
 }
 
+/** Normalize policies for hosts that support the typed custom-field namespace. */
+export function normalizeTypedFieldRestriction(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/^cf:\s+/, "cf:");
+}
+
 /** A typed cf: restriction must never hide a native field sharing its key. */
 export function isCrudFieldRestricted(
   name: string,
   isRestricted: (key: string) => boolean,
+  typed = false,
 ): boolean {
-  if (isRestricted(name)) return true;
   const key = decodeCustomFieldName(name);
-  return key !== null && (isRestricted(key) || isRestricted(`cf:${key}`));
+  return isRestricted(key ?? name) || (typed && key !== null && isRestricted(`cf:${key}`));
 }
 
 /**

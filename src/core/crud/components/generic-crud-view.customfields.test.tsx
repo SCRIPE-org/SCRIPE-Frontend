@@ -177,6 +177,7 @@ describe("GenericCrudView + entityTypeKey", () => {
         createFields: [{ name: "fieldName", label: "Field name", type: "text" }],
         createInitialValues: draft,
         editInitialValues: () => draft,
+        typedCustomFieldRestrictions: true,
         customTableProps: { restrictedFields: [restriction] },
       };
       render(<GenericCrudView viewModel={vm} config={config} />);

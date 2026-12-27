@@ -840,6 +840,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                       recordId,
                       data,
                       discovery: customFieldsForEdit,
+                      typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
                       entityTypeKey: writableEntityTypeKey,
                       isRestricted: (key) =>
                         effectiveIsFieldRestricted(key) || isFieldRestricted(key),

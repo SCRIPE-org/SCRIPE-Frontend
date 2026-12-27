@@ -127,7 +127,8 @@ describe("inventory HTTP writes", () => {
   it.each(["compliance_data_inventory", "ComplianceDataInventory", "compliance"])(
     "retains %s typed restrictions without blocking same-named inventory metadata",
     (resource) => {
-      const { config } = openForm({ [resource]: [" CF:FieldName ", "AuditNote"] });
+      const { config } = openForm({ [resource]: [" CF: FieldName ", "AuditNote"] });
+      expect(config.typedCustomFieldRestrictions).toBe(true);
       expect(config.customTableProps?.restrictedFields).toEqual(["cf:fieldname", "auditnote"]);
       expect(config.permissions?.canCreate).toBe(true);
       expect(config.permissions?.canUpdate).toBe(true);

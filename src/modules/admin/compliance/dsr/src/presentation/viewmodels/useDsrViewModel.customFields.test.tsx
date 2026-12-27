@@ -132,6 +132,9 @@ describe("useDsrViewModel + custom fields", () => {
       await waitFor(() => expect(result.current.customFieldsLoading).toBe(false));
 
       expect(result.current.canCreate).toBe(true);
+      expect(result.current.getConfigBase().entityTypeKey).toBe(
+        missing === "compliance_dsr.view" ? undefined : DSR_ENTITY_TYPE_KEY,
+      );
       await act(async () => result.current.handleSubmit(SUBMIT_DATA));
       expect(mockSubmit).toHaveBeenCalledTimes(1);
       expect(extension.saveValues).not.toHaveBeenCalled();
@@ -151,7 +154,7 @@ describe("useDsrViewModel + custom fields", () => {
   it("omits hidden defaults and untouched nulls, retaining only editable keys", async () => {
     mockUseAppStore.getState().restrictedFields = {
       COMPLIANCE_DSR: ["internal"],
-      ComplianceDsr: [" CF:reviewer "],
+      ComplianceDsr: [" CF: reviewer "],
       compliance: ["AuDiT"],
       compliance_data_inventory: ["priority"],
     };

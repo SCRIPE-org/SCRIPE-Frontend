@@ -11,7 +11,12 @@ type Restriction = (key: string) => boolean;
 interface FieldOptions<T> {
   config?: Pick<
     CrudConfig<T>,
-    "entityTypeKey" | "customFieldsReadOnly" | "createFields" | "editFields" | "formKey"
+    | "entityTypeKey"
+    | "customFieldsReadOnly"
+    | "typedCustomFieldRestrictions"
+    | "createFields"
+    | "editFields"
+    | "formKey"
   >;
   propCreateFields?: FieldConfig[];
   propEditFields?: CrudConfig<T>["editFields"];
@@ -36,12 +41,13 @@ function visibleFields(
   own: FieldConfig[],
   custom: FieldConfig[],
   restricted: Restriction,
+  typed: boolean,
   tableRestricted?: Restriction,
 ) {
   return [...own, ...custom].filter((field) => {
     return (
-      !(tableRestricted && isCrudFieldRestricted(field.name, tableRestricted)) &&
-      !isCrudFieldRestricted(field.name, restricted)
+      !(tableRestricted && isCrudFieldRestricted(field.name, tableRestricted, typed)) &&
+      !isCrudFieldRestricted(field.name, restricted, typed)
     );
   });
 }
@@ -67,6 +73,7 @@ export function useCrudFormFields<T>({
   const editSource = config?.editFields ?? propEditFields ?? propCreateFields ?? createFields;
   const hostEditItem = intent === "edit" ? hostRecord : null;
   const hostViewItem = intent === "view" ? hostRecord : null;
+  const typed = config?.typedCustomFieldRestrictions === true;
   const writableEntityTypeKey = config?.customFieldsReadOnly ? undefined : config?.entityTypeKey;
   const customFieldsForCreate = useCustomFieldsFormFields(
     model.isCreateModalOpen ? writableEntityTypeKey : undefined,
@@ -128,9 +135,9 @@ export function useCrudFormFields<T>({
     }
 
     return [...baseFields, ...injectedFields, ...mappedCustomConfigs].filter(
-      (field) => !isCrudFieldRestricted(field.name, isFieldRestricted),
+      (field) => !isCrudFieldRestricted(field.name, isFieldRestricted, typed),
     );
-  }, [createFields, rawCustomConfigs, isFieldRestricted, t]);
+  }, [createFields, rawCustomConfigs, isFieldRestricted, typed, t]);
 
   const editingItem = model.editingItem;
   const viewingItem = model.viewModalOpen ? model.viewItem : null;
@@ -141,12 +148,13 @@ export function useCrudFormFields<T>({
   const editCustom = customFieldsForEdit.fieldConfigs;
   const viewCustom = customFieldsForView.fieldConfigs;
   const editFieldsWithCustom = useMemo(
-    () => visibleFields(ownEditFields, editCustom, isFieldRestricted),
-    [ownEditFields, editCustom, isFieldRestricted],
+    () => visibleFields(ownEditFields, editCustom, isFieldRestricted, typed),
+    [ownEditFields, editCustom, isFieldRestricted, typed],
   );
   const viewFieldsWithCustom = useMemo(
-    () => visibleFields(resolveFields(editSource, viewingItem), viewCustom, isFieldRestricted),
-    [editSource, viewingItem, viewCustom, isFieldRestricted],
+    () =>
+      visibleFields(resolveFields(editSource, viewingItem), viewCustom, isFieldRestricted, typed),
+    [editSource, viewingItem, viewCustom, isFieldRestricted, typed],
   );
 
   // Adding a custom field must not reset values already typed in the form.
@@ -163,6 +171,7 @@ export function useCrudFormFields<T>({
       resolveFields(editSource, record),
       mode === "edit" ? editCustom : viewCustom,
       isFieldRestricted,
+      typed,
       effectiveIsFieldRestricted,
     );
   }

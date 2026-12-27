@@ -1,5 +1,5 @@
 import { buildCsvBlobWithBom, neutralizeCsvFormulaValue } from "@core/common/file-download";
-import { decodeCustomFieldName, isCrudFieldRestricted } from "../customFieldsExtension";
+import { decodeCustomFieldName } from "../customFieldsExtension";
 import type {
   DataGridColumn,
   DataGridFilterChip,
@@ -68,7 +68,10 @@ export function createDataGridFieldRestrictionChecker(params: {
 
   return (fieldName: unknown): boolean => {
     if (typeof fieldName !== "string") return false;
-    return isCrudFieldRestricted(fieldName, checkSingleCandidate);
+    if (checkSingleCandidate(fieldName)) return true;
+    const decoded = decodeCustomFieldName(fieldName);
+    if (decoded && checkSingleCandidate(decoded)) return true;
+    return false;
   };
 }
 

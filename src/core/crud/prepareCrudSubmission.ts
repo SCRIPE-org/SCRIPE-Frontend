@@ -4,11 +4,13 @@ import { decodeCustomFieldName, isCrudFieldRestricted } from "./customFieldsExte
 export function prepareCrudSubmission(
   data: Record<string, unknown>,
   isRestricted: (key: string) => boolean,
+  typedCustomFieldRestrictions = false,
 ) {
   const entityData: Record<string, unknown> = {};
   const customFieldValues: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(data)) {
-    if (value === "***" || isCrudFieldRestricted(name, isRestricted)) continue;
+    if (value === "***" || isCrudFieldRestricted(name, isRestricted, typedCustomFieldRestrictions))
+      continue;
     const customKey = decodeCustomFieldName(name);
     if (customKey === null) {
       entityData[name] = value;

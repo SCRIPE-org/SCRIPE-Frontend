@@ -32,6 +32,10 @@ describe("prepareCrudSubmission", () => {
     const data = { name: "Academy", [custom("name")]: "hidden", [custom("size")]: 0 };
     expect(prepareCrudSubmission(data, (key) => key === "cf:name")).toEqual({
       entityData: { name: "Academy" },
+      customFieldValues: { name: "hidden", size: 0 },
+    });
+    expect(prepareCrudSubmission(data, (key) => key === "cf:name", true)).toEqual({
+      entityData: { name: "Academy" },
       customFieldValues: { size: 0 },
     });
   });
