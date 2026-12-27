@@ -298,12 +298,12 @@ describe("Tenant Context & Navigation Security Gates", () => {
       expect(mockRouter.push).toHaveBeenCalledWith("/entitlements/editions/compare");
     });
 
-    it("navigates to /my-subscription for direct tenant admins with subscriptions.view", () => {
+    it("navigates to /my-subscription for direct tenant users with subscriptions.view", () => {
       useAppStore.setState({
         permissions: ["subscriptions.view"],
         user: {
-          id: "tenant-admin-1",
-          username: "club.admin",
+          id: "tenant-user-1",
+          username: "club.user",
           isProtected: false,
           tenantId: "enc-club-1",
         } as never,
@@ -318,16 +318,16 @@ describe("Tenant Context & Navigation Security Gates", () => {
 
   describe("PlatformContextRequiredGate", () => {
     it("displays active tenant name and returns to platform context on current URL without /tenants detour", async () => {
-      mockPathname = "/admin/editions";
+      mockPathname = "/user/editions";
       Object.defineProperty(window, "location", {
         configurable: true,
         value: {
           origin: "http://localhost:3000",
-          pathname: "/admin/editions",
+          pathname: "/user/editions",
           search: "",
           hash: "",
           get href() {
-            return assignedHref ?? "http://localhost:3000/admin/editions";
+            return assignedHref ?? "http://localhost:3000/user/editions";
           },
           set href(value: string) {
             assignedHref = value;
@@ -347,7 +347,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
         permissions: ["tenants.drill_down"],
       });
 
-      renderWithProviders(<PlatformContextRequiredGate routePattern="/admin/editions" />);
+      renderWithProviders(<PlatformContextRequiredGate routePattern="/user/editions" />);
 
       expect(screen.getByTestId("platform-context-required-gate")).toHaveTextContent("Al Ahly SC");
       fireEvent.click(screen.getByTestId("platform-gate-exit"));
@@ -356,7 +356,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
         expect(sessionStorage.getItem(STORAGE_KEYS.tenant_context)).toBeNull();
       });
       expect(mockBroadcastTenantContext).toHaveBeenLastCalledWith(null);
-      expect(assignedHref).toBe("/admin/editions");
+      expect(assignedHref).toBe("/user/editions");
       expect(assignedHref).not.toContain("/tenants");
     });
 
@@ -382,14 +382,14 @@ describe("Tenant Context & Navigation Security Gates", () => {
         permissions: ["crm.leads.view"],
         user: {
           id: "direct-tenant-user",
-          username: "direct.admin",
+          username: "direct.user",
           isProtected: false,
           tenantId: "native-tenant-1",
           tenantName: "Native Club",
         } as never,
       });
 
-      renderWithProviders(<PlatformContextRequiredGate routePattern="/admin/editions" />);
+      renderWithProviders(<PlatformContextRequiredGate routePattern="/user/editions" />);
 
       expect(screen.getByTestId("platform-context-required-gate")).toHaveTextContent("Native Club");
       expect(screen.queryByTestId("platform-gate-exit")).not.toBeInTheDocument();
