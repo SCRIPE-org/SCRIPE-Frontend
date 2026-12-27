@@ -51,7 +51,7 @@ describe("queryUiStateHelpers — forbidden classification, emptiness & scoped p
     );
     expect(doesQueryKeyIdentifyScope(["crm", "leads", "__tenant", "tenant-a"], null)).toBe(false);
     expect(
-      doesQueryKeyIdentifyScope(["admins", "list", { tenantId: "tenant-a", page: 1 }], "tenant-a"),
+      doesQueryKeyIdentifyScope(["users", "list", { tenantId: "tenant-a", page: 1 }], "tenant-a"),
     ).toBe(true);
     // Conflicting metadata must reject even when a positional segment happens to match `scopeKey` (`list`).
     expect(doesQueryKeyIdentifyScope(["records", "list", { tenantId: "tenant-a" }], "list")).toBe(
