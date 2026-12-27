@@ -10,7 +10,7 @@ import {
   buildTransitionQuickCreateDefaults,
   type CrmWorkflowTransitionCustomFieldSpec,
   type CrmWorkflowTransitionFormData,
-  type PartyOption,
+  type ContactOption,
   type TransitionDialogFlags,
   type TransitionRecordContext,
 } from "./crmTransitionTypes";
@@ -19,7 +19,7 @@ import {
 export interface CrmWorkflowTransitionGateSectionProps {
   flags: TransitionDialogFlags;
   record: TransitionRecordContext | null;
-  partyOptions?: PartyOption[];
+  contactOptions?: ContactOption[];
   accountFilterId?: string;
   customFields: CrmWorkflowTransitionCustomFieldSpec[];
   recordCurrency: string;
@@ -36,7 +36,7 @@ export interface CrmWorkflowTransitionGateSectionProps {
 export function CrmWorkflowTransitionGateSection({
   flags,
   record,
-  partyOptions,
+  contactOptions,
   accountFilterId,
   customFields,
   recordCurrency,
@@ -54,22 +54,22 @@ export function CrmWorkflowTransitionGateSection({
         {t("crm.transitionDialog.requiredSectionTitle")}
       </p>
 
-      {flags.requiresParty && (
+      {flags.requiresContact && (
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold text-nx-ink">
-            {t("crm.transitionDialog.partyLabel")} <span className="text-destructive">*</span>
+            {t("crm.transitionDialog.canonicalContactLabel")} <span className="text-destructive">*</span>
           </Label>
           <Controller
             control={control}
-            name="partyId"
+            name="canonicalContactId"
             render={({ field }) =>
-              partyOptions && partyOptions.length > 0 ? (
+              contactOptions && contactOptions.length > 0 ? (
                 <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger className="h-8 text-xs border-nx-line bg-nx-surface">
-                    <SelectValue placeholder={t("crm.transitionDialog.partyPlaceholder")} />
+                    <SelectValue placeholder={t("crm.transitionDialog.canonicalContactPlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {partyOptions.map((p) => (
+                    {contactOptions.map((p) => (
                       <SelectItem key={p.id} value={p.id} className="text-xs">
                         {p.name}
                       </SelectItem>
@@ -78,22 +78,22 @@ export function CrmWorkflowTransitionGateSection({
                 </Select>
               ) : (
                 <CrmEntitySearchSelect
-                  entityKind="party"
+                  entityKind="canonicalContact"
                   value={field.value}
                   onChange={(val) => field.onChange(val)}
-                  initialLabel={record?.partyDisplayName}
+                  initialLabel={record?.canonicalContactDisplayName}
                   enableQuickCreate
-                  quickCreateInitialValues={buildTransitionQuickCreateDefaults(record, "party")}
+                  quickCreateInitialValues={buildTransitionQuickCreateDefaults(record, "canonicalContact")}
                   required
-                  invalid={Boolean(errors.partyId)}
-                  placeholder={t("crm.transitionDialog.partyPlaceholder")}
-                  data-testid="crm-transition-party-select"
+                  invalid={Boolean(errors.canonicalContactId)}
+                  placeholder={t("crm.transitionDialog.canonicalContactPlaceholder")}
+                  data-testid="crm-transition-canonical-contact-select"
                 />
               )
             }
           />
-          {errors.partyId && (
-            <p className="text-[11px] text-destructive">{errors.partyId.message}</p>
+          {errors.canonicalContactId && (
+            <p className="text-[11px] text-destructive">{errors.canonicalContactId.message}</p>
           )}
         </div>
       )}

@@ -183,7 +183,7 @@ export function buildTransitionsFromWorkflow(wf: CrmWorkflowDefinition): CrmWork
       ),
       allowRollback: tr.rules?.allowRollback ?? true,
       blockIfLinkedDealProgressed: Boolean(tr.rules?.blockIfLinkedDealProgressed),
-      requireVerifiedParty: Boolean(tr.rules?.requireVerifiedParty),
+      requireVerifiedContact: Boolean(tr.rules?.requireVerifiedContact),
       requireEstimatedAmountPositive: Boolean(tr.rules?.requireEstimatedAmountPositive),
       triggerDealConversion: Boolean(tr.rules?.triggerDealConversion),
       autoCreateWorkTask: Boolean(tr.rules?.autoCreateWorkTask),
@@ -214,11 +214,11 @@ export function buildTransitionsFromWorkflow(wf: CrmWorkflowDefinition): CrmWork
         triggers: [],
         properties: {},
         catalogRules: [],
-        requiredFields: ["partyId", "estimatedAmount"],
+        requiredFields: ["canonicalContactId", "estimatedAmount"],
         requireReason: false,
         requireNote: false,
         allowRollback: true,
-        requireVerifiedParty: true,
+        requireVerifiedContact: true,
         requireEstimatedAmountPositive: true,
       });
     }

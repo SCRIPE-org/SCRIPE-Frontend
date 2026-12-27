@@ -113,7 +113,7 @@ export function applyBackendDefaultDealPipelineSync(
           winProbabilityPercent: resolvedProb,
           slaDays: s.slaDays ?? s.slaTargetDays ?? prevStage?.slaDays ?? canonicalMeta?.sla,
           requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],
-          requiresVerifiedParty: Boolean(s.requiredExitFields?.includes("partyId")),
+          requiresVerifiedContact: Boolean(s.requiredExitFields?.includes("canonicalContactId")),
           triggerDealConversion: Boolean(s.triggerDealConversion),
         };
       });

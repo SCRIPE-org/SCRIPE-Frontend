@@ -48,7 +48,7 @@ export function CrmWorkflowTransitionDialog({
   toStageKey,
   fromStageLabel,
   toStageLabel,
-  partyOptions,
+  contactOptions,
   customFieldsCatalog = EMPTY_CUSTOM_FIELDS,
   evalResult,
   onSubmit,
@@ -153,7 +153,7 @@ export function CrmWorkflowTransitionDialog({
     : 0;
 
   const hasGateSection =
-    flags.requiresParty ||
+    flags.requiresContact ||
     flags.requiresFinance ||
     flags.isLeadConvert ||
     flags.needsAccountId ||
@@ -284,7 +284,7 @@ export function CrmWorkflowTransitionDialog({
             <CrmWorkflowTransitionGateSection
               flags={flags}
               record={record}
-              partyOptions={partyOptions}
+              contactOptions={contactOptions}
               accountFilterId={watchedAccountId}
               customFields={activeCustomFields}
               recordCurrency={recordCurrency}
