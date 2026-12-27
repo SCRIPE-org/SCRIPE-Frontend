@@ -30,7 +30,7 @@ function generateUUID(): string {
  *
  * Why NOT read document.cookie:
  *   The __Host- cookie is set on the BACKEND domain (onrender.com), but the
- *   frontend is on admin.scripe.org. Same-Origin Policy prevents JS on one domain
+ *   frontend is on the workspace host. Same-Origin Policy prevents JS on one domain
  *   from reading cookies set by another domain via document.cookie.
  *
  * Why this is still CSRF-safe:
@@ -69,7 +69,7 @@ export function requestLanguage(): "en" | "ar" {
 
 /**
  * Builds runtime security and context headers shared by Axios interceptors
- * and keepalive fetch calls (e.g., beforeunload admin-settings flush).
+ * and keepalive fetch calls (e.g., beforeunload user-settings flush).
  */
 export function buildRequestSecurityHeaders(options?: {
   tenantContextId?: string | null;
