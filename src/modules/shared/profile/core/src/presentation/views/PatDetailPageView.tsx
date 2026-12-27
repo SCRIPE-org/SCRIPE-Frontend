@@ -128,8 +128,8 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
     );
   }
 
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
-  const ownerScopeLabel = isPlatformAdmin
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
+  const ownerScopeLabel = isPlatformUser
     ? principalContext?.controlPlaneLabel || t("profile.rail.globalControlPlane")
     : principalContext?.activeTenantName || t("profile.integrations.tenantScopeBadge");
 
@@ -326,7 +326,7 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
             tokenName={editName}
             description={editDesc}
             expiresInDays={editDays}
-            isPlatformAdmin={isPlatformAdmin}
+            isPlatformUser={isPlatformUser}
             ownerScopeLabel={ownerScopeLabel}
             onTokenNameChange={setEditName}
             onDescriptionChange={setEditDesc}

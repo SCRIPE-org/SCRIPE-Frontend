@@ -91,13 +91,13 @@ export function AccountDossierView() {
 
   const initials = `${profile.firstName?.[0] || ""}${profile.lastName?.[0] || ""}`.toUpperCase();
   const memberships = dossier?.clubMemberships ?? [];
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
   const isEmailVerified = dossier?.isEmailVerified ?? profile.isEmailVerified ?? false;
   const isSolePrimaryOwner =
     principalContext?.isSolePrimaryOwner ??
     (memberships.length > 0 ? memberships.some((m) => m.isPrimary) : false);
   const staffBadgeText =
-    profile.staffCode || (isPlatformAdmin ? principalContext?.controlPlaneLabel : "") || "";
+    profile.staffCode || (isPlatformUser ? principalContext?.controlPlaneLabel : "") || "";
 
   const handleSendStandaloneVerification = async () => {
     try {
@@ -170,10 +170,10 @@ export function AccountDossierView() {
 
       <DossierAuthoritySection
         t={t}
-        isPlatformAdmin={isPlatformAdmin}
+        isPlatformUser={isPlatformUser}
         isSolePrimaryOwner={isSolePrimaryOwner}
         controlPlaneLabel={principalContext?.controlPlaneLabel}
-        adminTypeName={profile.adminTypeName}
+        userTypeName={profile.userTypeName}
         editionName={profile.editionName}
         memberships={memberships}
       />
@@ -183,7 +183,7 @@ export function AccountDossierView() {
         customFields={customFieldDefs}
         isSolePrimaryOwner={isSolePrimaryOwner}
         primaryOrgName={
-          isPlatformAdmin
+          isPlatformUser
             ? (principalContext?.controlPlaneLabel ?? "")
             : (profile.clubAffiliation ?? "")
         }

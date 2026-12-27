@@ -184,8 +184,8 @@ describe("AccountPreferencesView — startup active context label resolution", (
     mockState.accountContext = {
       clubAffiliation: "Ignored Club",
       principalContext: {
-        principalKind: "PlatformAdmin",
-        isSuperAdmin: true,
+        principalKind: "PlatformUser",
+        isSuperUser: true,
         controlPlaneLabel: "Global Control Plane",
         activeTenantName: "Ignored Tenant",
         isSolePrimaryOwner: true,
@@ -202,10 +202,10 @@ describe("AccountPreferencesView — startup active context label resolution", (
     expect(screen.getByTestId("account-scope-banner-context")).toHaveTextContent(
       "profile.preferences.startupContextPlatform",
     );
-    expect(screen.getByTestId("scope-banner-superadmin-note")).toBeInTheDocument();
+    expect(screen.getByTestId("scope-banner-superuser-note")).toBeInTheDocument();
   });
 
-  it("uses accountContext.principalContext.activeTenantName over Organization fallback for direct and impersonated tenant admins", () => {
+  it("uses accountContext.principalContext.activeTenantName over Organization fallback for direct and impersonated tenant users", () => {
     mockState.isPlatform = false;
     mockState.tenantContext = { currentTenant: null };
     mockState.activeTenantName = "Organization";
@@ -213,7 +213,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
       clubAffiliation: "Secondary Club Name",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "",
         activeTenantName: "Al-Ahly Sports Academy / أكاديمية الأهلي الرياضية",
         isSolePrimaryOwner: false,
@@ -249,7 +249,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
       clubAffiliation: "Club Affiliation Fallback",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "",
         activeTenantName: "Account Context Tenant",
         isSolePrimaryOwner: false,
@@ -270,7 +270,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
       clubAffiliation: "  Al-Ahly Club Affiliation  ",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "",
         activeTenantName: "   ",
         isSolePrimaryOwner: false,
@@ -320,7 +320,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
       clubAffiliation: "",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "",
         activeTenantName: null,
         isSolePrimaryOwner: false,

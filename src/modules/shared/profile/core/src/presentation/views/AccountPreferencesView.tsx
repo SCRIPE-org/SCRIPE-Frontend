@@ -8,7 +8,7 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { useAppStore } from "@core/store/useAppStore";
-import { isPlatformSuperAdminUser, isTenantSuperAdminUser } from "@core/common/types/permissions";
+import { hasPlatformSuperUserAccess, hasTenantSuperUserAccess } from "@core/common/types/permissions";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
@@ -58,13 +58,13 @@ export function AccountPreferencesView() {
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [isResettingDefaults, setIsResettingDefaults] = useState(false);
 
-  const isSuperAdmin = Boolean(
-    accountContext?.principalContext?.isSuperAdmin ||
-    permissionCtx?.isPlatformSuperAdmin ||
-    permissionCtx?.isTenantSuperAdmin ||
-    isPlatformSuperAdminUser(storeUser, storePermissions, storeRoles) ||
-    isTenantSuperAdminUser(storeUser, storeRoles),
-  );
+  // A restricted session must take precedence over cached home-account context.
+  const isSuperUser = permissionCtx
+    ? permissionCtx.isPlatformSuperUser || permissionCtx.isTenantSuperUser
+    : storeUser
+      ? hasPlatformSuperUserAccess(storeUser, storePermissions, storeRoles) ||
+        hasTenantSuperUserAccess(storeUser, storeRoles)
+      : accountContext?.principalContext?.isSuperUser === true;
   const activeContextLabel = resolveAccountScopeLabel({
     t,
     isPlatform,
@@ -160,7 +160,7 @@ export function AccountPreferencesView() {
       <AccountScopeBanner
         t={t}
         activeContextLabel={activeContextLabel}
-        isSuperAdmin={isSuperAdmin}
+        isSuperUser={isSuperUser}
       />
 
       {vm.persistError && (
@@ -230,7 +230,7 @@ export function AccountPreferencesView() {
         landingTargetCatalog={landingTargetCatalog}
         isCatalogLoading={isLandingCatalogLoading}
         isImpersonating={isImpersonating}
-        isSuperAdmin={isSuperAdmin}
+        isSuperUser={isSuperUser}
         mutatingWorkspaceKey={mutatingWorkspaceKey}
         onSetWorkspaceStartPage={(wsKey, wsLabel, target) => {
           void setWorkspaceStartPage(wsKey, wsLabel, target);

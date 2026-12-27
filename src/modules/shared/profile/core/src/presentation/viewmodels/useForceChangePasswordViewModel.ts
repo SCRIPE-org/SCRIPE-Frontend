@@ -8,6 +8,7 @@
  */
 import { useState, useCallback, type FormEvent } from "react";
 import { useRouter } from "@core/routing/navigation";
+import { getSessionAuthGeneration } from "@core/auth/session-refresh-coordinator";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -32,6 +33,8 @@ export function useForceChangePasswordViewModel() {
   const { operationSuccess, operationError } = useEnhancedToast();
 
   const user = useAppStore((state) => state.user);
+  const principalType = useAppStore((state) => state.principalType);
+  const knownFamily = principalType === "user" || principalType === "customer_account";
   const currentSubscriptionStatus = useAppStore((state) => state.subscriptionStatus);
   const setAuth = useAppStore((state) => state.setAuth);
   const setSubscriptionInfo = useAppStore((state) => state.setSubscriptionInfo);
@@ -52,9 +55,19 @@ export function useForceChangePasswordViewModel() {
     error: policyErrorObj,
     refetch: refetchPolicy,
   } = useQuery({
-    queryKey: ["auth", "force-change", "password-policy", tenantScope],
-    queryFn: () => authRepository.getPasswordPolicy(),
-    enabled: isScopeReady,
+    queryKey: [
+      "auth",
+      "force-change",
+      "password-policy",
+      principalType,
+      tenantScope,
+      user?.tenantId,
+    ],
+    queryFn: () => {
+      if (!knownFamily) throw new Error("invalid_principal_type");
+      return authRepository.getPasswordPolicy({ principalType, tenantId: user?.tenantId });
+    },
+    enabled: isScopeReady && knownFamily,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -70,7 +83,7 @@ export function useForceChangePasswordViewModel() {
       e?.preventDefault();
       setSubmitError(null);
 
-      if (!policy) {
+      if (!knownFamily || !policy) {
         setSubmitError(policyError || t("common.passwordPolicy.loadFailed"));
         return;
       }
@@ -86,13 +99,28 @@ export function useForceChangePasswordViewModel() {
         return;
       }
 
+      const generation = getSessionAuthGeneration();
+      const isCurrentSession = () => {
+        const current = useAppStore.getState();
+        return (
+          generation === getSessionAuthGeneration() &&
+          current.principalType === principalType &&
+          current.user?.id === user?.id &&
+          current.user?.tenantId === user?.tenantId
+        );
+      };
+      if (!isCurrentSession()) return;
       setIsSubmitting(true);
       try {
-        const result = await container.profileRepository.forceChangePassword({
-          newPassword,
-          confirmPassword,
-        });
+        const result = await container.profileRepository.forceChangePassword(
+          {
+            newPassword,
+            confirmPassword,
+          },
+          principalType,
+        );
 
+        if (!isCurrentSession()) return;
         // Refresh active session tokens/cookies cleanly without forcing logout
         let resolvedUser = user;
         let resolvedSubStatus: string | null =
@@ -101,6 +129,7 @@ export function useForceChangePasswordViewModel() {
 
         try {
           const refreshRes = await authRepository.refreshToken();
+          if (!isCurrentSession()) return;
           if (refreshRes.kind === "ok") {
             resolvedSubStatus = refreshRes.value.subscriptionStatus ?? resolvedSubStatus;
             resolvedRequireMfaEnrollment =
@@ -122,7 +151,7 @@ export function useForceChangePasswordViewModel() {
             );
           }
 
-          const principal = await authRepository.getCurrentPrincipal();
+          const principal = await authRepository.getCurrentPrincipal(principalType);
           if (principal) {
             resolvedUser = principal;
           }
@@ -131,8 +160,15 @@ export function useForceChangePasswordViewModel() {
           // retain the freshly issued force-change access token and proceed gracefully.
         }
 
+        if (!isCurrentSession()) return;
         if (resolvedUser) {
-          setAuth(resolvedUser, resolvedUser.permissions ?? [], resolvedUser.roles ?? [], false);
+          setAuth(
+            resolvedUser,
+            resolvedUser.permissions ?? [],
+            resolvedUser.roles ?? [],
+            false,
+            principalType,
+          );
         }
         const queryRedirect =
           typeof window !== "undefined"
@@ -151,6 +187,7 @@ export function useForceChangePasswordViewModel() {
         setRequireMfaEnrollment?.(resolvedRequireMfaEnrollment);
 
         await queryClient.invalidateQueries();
+        if (!isCurrentSession()) return;
         operationSuccess(t("profile.security.passwordChanged"));
         if (targetUrl.startsWith("http://") || targetUrl.startsWith("https://")) {
           window.location.href = targetUrl;
@@ -158,6 +195,7 @@ export function useForceChangePasswordViewModel() {
           router.replace(targetUrl);
         }
       } catch (err: unknown) {
+        if (!isCurrentSession()) return;
         if (recoverPasswordChange(err)) {
           setNewPassword("");
           setConfirmPassword("");
@@ -177,6 +215,8 @@ export function useForceChangePasswordViewModel() {
       confirmPassword,
       user,
       currentSubscriptionStatus,
+      principalType,
+      knownFamily,
       authRepository,
       setAuth,
       setSubscriptionInfo,
