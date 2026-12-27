@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
-test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
-  test("Opens PipelineAdminDialog, validates pre-proposal reachability, updates default pipeline, verifies dynamic Kanban reflection across reload, and idempotently restores defaults", async ({
+test.describe("CRM Pipeline Operations Acceptance (SCRIPE-746)", () => {
+  test("Opens PipelineUserDialog, validates pre-proposal reachability, updates default pipeline, verifies dynamic Kanban reflection across reload, and idempotently restores defaults", async ({
     page,
   }) => {
     // 1. Log in via UI
@@ -15,7 +15,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -43,13 +43,13 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
     const discoveryCol = page.getByTestId("kanban-column-default.discovery");
     await expect(discoveryCol).toBeVisible({ timeout: 10_000 });
 
-    // 5. Open PipelineAdminDialog via pipeline settings button
+    // 5. Open PipelineUserDialog via pipeline settings button
     const settingsBtn = page.getByTestId("pipeline-settings-button");
     await expect(settingsBtn).toBeVisible({ timeout: 10_000 });
     await settingsBtn.click();
 
-    const adminDialog = page.getByTestId("pipeline-admin-dialog");
-    await expect(adminDialog).toBeVisible({ timeout: 10_000 });
+    const userDialog = page.getByTestId("pipeline-user-dialog");
+    await expect(userDialog).toBeVisible({ timeout: 10_000 });
 
     // 6. Verify all 5 canonical stage config rows are rendered
     const discoveryRow = page.getByTestId("stage-config-row-default.discovery");
@@ -72,12 +72,12 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
     await discoveryOrderInput.fill("4");
     await proposalOrderInput.fill("1");
 
-    const saveBtn = adminDialog.getByRole("button", { name: /save pipeline/i });
+    const saveBtn = userDialog.getByRole("button", { name: /save pipeline/i });
     await saveBtn.click();
 
     // Verify pre-proposal rule warning alert is shown
     await expect(
-      adminDialog.getByText(/At least one pre-proposal stage.*must precede Proposal/i),
+      userDialog.getByText(/At least one pre-proposal stage.*must precede Proposal/i),
     ).toBeVisible({ timeout: 5_000 });
 
     // Restore ordering: Discovery -> 1, Proposal -> 4
@@ -104,7 +104,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
     await putResponsePromise;
 
     // Verify dialog closed
-    await expect(adminDialog).not.toBeVisible({ timeout: 10_000 });
+    await expect(userDialog).not.toBeVisible({ timeout: 10_000 });
 
     // 10. Verify dynamic Kanban stage reflection: column title is "Discovery & Scope" with 15% badge
     await expect(
@@ -139,7 +139,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
 
     // 12. Idempotent Restoration: Revert Discovery stage label back to default
     await settingsBtn.click();
-    await expect(adminDialog).toBeVisible({ timeout: 10_000 });
+    await expect(userDialog).toBeVisible({ timeout: 10_000 });
 
     const discoveryRowRestore = page.getByTestId("stage-config-row-default.discovery");
     const discoveryLabelRestore = discoveryRowRestore.locator(
@@ -158,10 +158,10 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
       { timeout: 15_000 },
     );
 
-    const saveBtnRestore = adminDialog.getByRole("button", { name: /save pipeline/i });
+    const saveBtnRestore = userDialog.getByRole("button", { name: /save pipeline/i });
     await saveBtnRestore.click();
     await restorePutPromise;
-    await expect(adminDialog).not.toBeVisible({ timeout: 10_000 });
+    await expect(userDialog).not.toBeVisible({ timeout: 10_000 });
 
     // Verify Kanban reflects restored default label
     await expect(

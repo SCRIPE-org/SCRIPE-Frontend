@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
@@ -111,7 +111,7 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     const runId = Date.now();
 
     // ═══════════════════════════════════════════════════════════════════════
-    // PHASE 1: Authenticate as Ahly CRM Manager / Admin + Non-CRM Button Check
+    // PHASE 1: Authenticate as Ahly CRM Manager / User + Non-CRM Button Check
     // ═══════════════════════════════════════════════════════════════════════
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
@@ -121,7 +121,7 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });

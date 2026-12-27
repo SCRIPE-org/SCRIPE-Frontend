@@ -3,7 +3,7 @@ import * as path from "path";
 import * as fs from "fs";
 import * as crypto from "crypto";
 import {
-  getDevAdminPassword,
+  getDevUserPassword,
   getDevCrmRepPassword,
   getDevCrmManagerPassword,
 } from "./helpers/auth-credentials";
@@ -64,14 +64,14 @@ async function setThemeAndCapture(page: Page, baseName: string) {
 }
 
 test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Light Themes)", () => {
-  test("Complete Founder UAT: Admin lifecycle, Lead intake/qualify/convert, Kanban/CardGrid/SplitPane transitions, Pipeline Admin, RTL, and Sales Rep FLS masking in Dark & Light modes", async ({
+  test("Complete Founder UAT: User lifecycle, Lead intake/qualify/convert, Kanban/CardGrid/SplitPane transitions, Pipeline User, RTL, and Sales Rep FLS masking in Dark & Light modes", async ({
     page,
   }) => {
     test.setTimeout(300_000);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // ═══════════════════════════════════════════════════════════════════════
-    // PHASE 1: Super Admin Login & CRM Overview
+    // PHASE 1: Super User Login & CRM Overview
     // ═══════════════════════════════════════════════════════════════════════
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
@@ -82,7 +82,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
     await expect(passwordInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -296,23 +296,23 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
     // Capture 04: Lead Qualified (Light & Dark)
     await setThemeAndCapture(page, "04_crm_lead_qualified");
 
-    // Link Party
-    const linkPartyBtn = leadCard.getByRole("button", { name: "Link Party" });
-    await expect(linkPartyBtn).toBeVisible({ timeout: 5_000 });
-    await linkPartyBtn.click();
+    // Link Contact
+    const linkContactBtn = leadCard.getByRole("button", { name: "Link Contact" });
+    await expect(linkContactBtn).toBeVisible({ timeout: 5_000 });
+    await linkContactBtn.click();
 
     const linkDialog = page.getByRole("dialog").first();
     await expect(linkDialog).toBeVisible({ timeout: 5_000 });
-    await setThemeAndCapture(page, "04b_crm_link_party_modal");
+    await setThemeAndCapture(page, "04b_crm_link_contact_modal");
 
     const linkResponsePromise = page.waitForResponse(
       (res) =>
-        res.url().includes("/link-party") &&
+        res.url().includes("/link-contact") &&
         res.request().method() === "POST" &&
         res.status() === 200,
       { timeout: 15_000 },
     );
-    const saveLinkBtn = linkDialog.getByRole("button", { name: /link parties/i });
+    const saveLinkBtn = linkDialog.getByRole("button", { name: /link contacts/i });
     await saveLinkBtn.click();
     await linkResponsePromise;
     await expect(linkDialog).not.toBeVisible({ timeout: 10_000 });
@@ -416,7 +416,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
     await setThemeAndCapture(page, "08_crm_opportunity_stage_advanced");
 
     // ═══════════════════════════════════════════════════════════════════════
-    // PHASE 4: Default Pipeline Administration (Super Admin / Manager Only)
+    // PHASE 4: Default Pipeline Operations (Super User / Manager Only)
     // ═══════════════════════════════════════════════════════════════════════
     const pipelineSettingsBtn = page.getByTestId("pipeline-settings-button");
     if (await pipelineSettingsBtn.isVisible()) {
@@ -424,7 +424,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
       const pipelineDialog = page.getByRole("dialog").first();
       await expect(pipelineDialog).toBeVisible({ timeout: 10_000 });
 
-      // Capture 09: Pipeline Settings Admin (Light & Dark)
+      // Capture 09: Pipeline Settings User (Light & Dark)
       await setThemeAndCapture(page, "09_crm_pipeline_settings_admin");
 
       const closeDialogBtn = pipelineDialog.getByRole("button", { name: /close|cancel/i }).first();

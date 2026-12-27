@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * Expanded QA States, Modals, Error/Empty Paths, Server Activity Outcome Filters,
@@ -128,8 +128,8 @@ async function clearSessionPreservingOrigin(page: Page) {
 test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters & Responsive Audit", () => {
   test.describe.configure({ mode: "serial", timeout: 300_000 });
 
-  const password = getDevAdminPassword();
-  const ahlyAdminEmail = "ahly.admin@scripe-dev.local";
+  const password = getDevUserPassword();
+  const ahlyUserEmail = "ahly.admin@scripe-dev.local";
   const serverErrors: Array<{ url: string; status: number }> = [];
   const pageErrors: string[] = [];
 
@@ -150,7 +150,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
     await page.setViewportSize({ width: 1440, height: 900 });
     attachListeners(page);
 
-    await loginViaUi(page, ahlyAdminEmail, password);
+    await loginViaUi(page, ahlyUserEmail, password);
     await page.goto("/account/activity");
     await waitForAppSettled(page);
     await setTheme(page, "light");
@@ -237,7 +237,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
     await page.setViewportSize({ width: 1440, height: 900 });
     attachListeners(page);
 
-    await loginViaUi(page, ahlyAdminEmail, password);
+    await loginViaUi(page, ahlyUserEmail, password);
     await page.goto("/account/dossier");
     await waitForAppSettled(page);
     await setTheme(page, "dark");
@@ -326,7 +326,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
     if (await openGrantBtn.isVisible().catch(() => false)) {
       await openGrantBtn.click();
       await expect(page.getByTestId("colleague-search-input")).toBeVisible({ timeout: 5_000 });
-      await page.getByTestId("colleague-search-input").fill("admin");
+      await page.getByTestId("colleague-search-input").fill("user");
       await page.waitForTimeout(500);
       await safeScreenshot(page, "14_grant_delegation_modal_light.png", false);
       await page.keyboard.press("Escape");
@@ -370,7 +370,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
     await assertNoWhiteOnLime(page, "/login mobile 390 EN Light");
     await safeScreenshot(page, "17_login_mobile390_en_light.png", true);
 
-    await loginViaUi(page, ahlyAdminEmail, password);
+    await loginViaUi(page, ahlyUserEmail, password);
 
     const viewports = [
       { name: "tablet768", width: 768, height: 1024 },
