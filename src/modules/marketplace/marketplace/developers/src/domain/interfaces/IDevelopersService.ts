@@ -68,6 +68,6 @@ export interface IDevelopersService {
   create(payload: CreateDeveloperPayload): Promise<{ id: string }>;
   /** Update a developer profile. */
   update(id: string, payload: UpdateDeveloperPayload): Promise<void>;
-  /** Verify a developer profile (admin action). */
+  /** Verify a developer profile (user action). */
   verify(id: string): Promise<void>;
 }

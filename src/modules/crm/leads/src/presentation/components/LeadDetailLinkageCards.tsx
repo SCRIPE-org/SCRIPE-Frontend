@@ -21,7 +21,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card
         className="p-4 border-nx-line bg-nx-surface space-y-3"
-        data-testid="lead-party-link-card"
+        data-testid="lead-contact-link-card"
       >
         <div className="flex items-center justify-between border-b border-nx-line pb-3">
           <div className="flex items-center gap-2">
@@ -30,7 +30,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
               {t("crmLeads.detail.verifiedLinkageTitle")}
             </h2>
           </div>
-          {lead.organizationPartyId || lead.personPartyId ? (
+          {lead.organizationContactId || lead.personContactId ? (
             <Badge
               variant="outline"
               className="border-success/40 bg-success/10 text-success text-[11px] gap-1"
@@ -55,7 +55,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
               </span>
             </div>
             <Badge variant="outline" className="font-mono text-[11px] border-nx-line">
-              {lead.organizationPartyId
+              {lead.organizationContactId
                 ? t("crmLeads.detail.linkedBadge")
                 : t("crmLeads.detail.pendingBadge")}
             </Badge>
@@ -71,7 +71,7 @@ export function LeadDetailLinkageCards({ lead }: LeadDetailLinkageCardsProps) {
               </span>
             </div>
             <Badge variant="outline" className="font-mono text-[11px] border-nx-line">
-              {lead.personPartyId
+              {lead.personContactId
                 ? t("crmLeads.detail.linkedBadge")
                 : t("crmLeads.detail.pendingBadge")}
             </Badge>

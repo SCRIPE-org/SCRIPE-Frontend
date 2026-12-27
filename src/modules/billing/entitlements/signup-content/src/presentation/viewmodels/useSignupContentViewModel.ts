@@ -42,7 +42,7 @@ export function useSignupContentViewModel() {
   // ── Query ────────────────────────────────────────────────────────────────────
   const contentQuery = useQuery({
     queryKey: [...QUERY_KEY, tenantScope],
-    queryFn: () => signupContentRepository.getAdminContent(),
+    queryFn: () => signupContentRepository.getUserContent(),
     enabled: isScopeReady,
     staleTime: 60 * 1000,
   });

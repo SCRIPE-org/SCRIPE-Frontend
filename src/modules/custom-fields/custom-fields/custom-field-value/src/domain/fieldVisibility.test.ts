@@ -130,7 +130,7 @@ describe("isFieldVisible", () => {
 
   it("hides on an operator this build does not know", () => {
     // A newer backend shipping a ninth operator. Hiding destroys nothing (values are preserved on
-    // save) whereas showing would silently defeat a rule an administrator wrote.
+    // save) whereas showing would silently defeat a rule an operator wrote.
     expect(isFieldVisible([rule("s", "matches", "a")], from({ s: "a" }))).toBe(false);
   });
 

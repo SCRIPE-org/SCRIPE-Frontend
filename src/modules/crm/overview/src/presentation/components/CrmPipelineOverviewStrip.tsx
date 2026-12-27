@@ -18,7 +18,7 @@ export interface CrmPipelineOverviewStripProps {
 }
 
 /**
- * Interactive stage velocity strip on CRM Overview with party-gate cues and currency totals.
+ * Interactive stage velocity strip on CRM Overview with contact-gate cues and currency totals.
  */
 export function CrmPipelineOverviewStrip({
   pipeline,
@@ -120,7 +120,7 @@ export function CrmPipelineOverviewStrip({
           : []
         ).map((stage, idx) => {
           const isSelected = activeFilterStage === stage.key;
-          const isProposalOrAfter = stage.requiresVerifiedParty;
+          const isProposalOrAfter = stage.requiresVerifiedContact;
           const stageColor = resolveDefaultStageColor(stage.key, undefined, stage.sortOrder);
           const colorMeta = STAGE_COLOR_PALETTE[stageColor] ?? STAGE_COLOR_PALETTE.blue;
 
@@ -146,7 +146,7 @@ export function CrmPipelineOverviewStrip({
                 </span>
                 {isProposalOrAfter ? (
                   <span
-                    title={t("crm.pipeline.partyRequiredNotice")}
+                    title={t("crm.pipeline.contactRequiredNotice")}
                     className="flex items-center text-nx-warning-strong"
                   >
                     <Lock className="size-3 text-nx-warning-strong" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function CrmPipelineOverviewStrip({
               {isProposalOrAfter && (
                 <div className="mt-1.5 pt-1 border-t border-nx-line flex items-center gap-1 text-[11px] text-nx-warning-strong font-medium w-full">
                   <ShieldCheck className="size-3 shrink-0" />
-                  <span className="truncate">{t("crm.pipeline.partyGate")}</span>
+                  <span className="truncate">{t("crm.pipeline.contactGate")}</span>
                 </div>
               )}
             </Button>

@@ -70,7 +70,7 @@ function isValidLeafHref(href?: string | null): boolean {
 
 function isScopeCompatible(
   contextScope: LandingTargetContextScope | undefined,
-  workspaceType: "Admin" | "Module" | undefined,
+  workspaceType: "User" | "Module" | undefined,
   scopeMode: LandingTargetScopeMode,
 ): boolean {
   if (scopeMode === "platform_role") {

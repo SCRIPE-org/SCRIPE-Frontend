@@ -8,7 +8,7 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { NAVIGATION_ENDPOINTS } from "./navigation.endpoints";
 import type { LandingTargetScopeMode } from "../../domain/entities/LandingTargetCatalog";
-import type { SetAdminWorkspaceEntryRequestDto } from "../models/WorkspaceEntryPreferenceDto";
+import type { SetUserWorkspaceEntryRequestDto } from "../models/WorkspaceEntryPreferenceDto";
 
 export interface INavigationService {
   getNavigationBootstrap(redirect?: string | null): Promise<Record<string, unknown>>;
@@ -87,7 +87,7 @@ export class NavigationService implements INavigationService {
     target: string,
     rowVersion?: string | null,
   ): Promise<Record<string, unknown>> {
-    const body: SetAdminWorkspaceEntryRequestDto = {
+    const body: SetUserWorkspaceEntryRequestDto = {
       target,
       rowVersion: rowVersion ?? null,
     };

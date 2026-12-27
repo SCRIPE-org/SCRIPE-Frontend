@@ -42,7 +42,7 @@ export class WorkspaceGroupMapper {
       raw.colorChroma != null && Number.isFinite(Number(raw.colorChroma))
         ? Number(raw.colorChroma)
         : null;
-    const wsType = (raw.workspaceType as "Admin" | "Module") ?? "Admin";
+    const wsType = (raw.workspaceType as "User" | "Module") ?? "User";
     const isLocked = Boolean(raw.isLocked ?? false);
     const homeRoute = (raw.homeRoute as string | null | undefined) ?? null;
     const platformHomeRoute = (raw.platformHomeRoute as string | null | undefined) ?? null;

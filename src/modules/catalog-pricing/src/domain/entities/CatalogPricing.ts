@@ -102,7 +102,7 @@ export interface CatalogPriceQuote {
   quoteNumber: string;
   offeringId: string;
   schedulableResourceId: string | null;
-  partyId: string;
+  contactId: string;
   quantity: number;
   requestedStartUtc: string;
   requestedEndUtc: string;
@@ -136,7 +136,7 @@ export interface ListCatalogPriceQuotesParams {
 export interface CalculateCatalogPriceQuoteInput {
   offeringId: string;
   schedulableResourceId?: string | null;
-  partyId: string;
+  contactId: string;
   quantity: number;
   requestedStartUtc: string;
   requestedEndUtc: string;
@@ -196,10 +196,10 @@ export interface CatalogScopeOption {
 }
 
 /** Minimal Contacts customer lookup result for quote calculation. */
-export interface CatalogPartyLookupOption {
+export interface CatalogContactLookupOption {
   id: string;
   displayName: string;
-  partyKind?: string | null;
+  contactKind?: string | null;
   email?: string | null;
   phone?: string | null;
 }

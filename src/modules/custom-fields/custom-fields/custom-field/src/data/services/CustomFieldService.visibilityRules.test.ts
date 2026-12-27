@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { CustomFieldService } from "./CustomFieldService";
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 
 describe("CustomFieldService visibility rules API calls", () => {
   it("getVisibilityRules queries the flat visibility rules endpoint with customFieldId", async () => {
-    const mockRules: FieldVisibilityRuleAdmin[] = [
+    const mockRules: FieldVisibilityRuleUser[] = [
       {
         id: "rule-1",
         expressionJson:

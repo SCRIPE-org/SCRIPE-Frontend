@@ -110,9 +110,9 @@ const mkUser = (id: string, username: string) =>
     id,
     username,
     firstName: username,
-    lastName: "Admin",
+    lastName: "User",
     phoneNumber: "+1000000000",
-    adminTypeName: "Admin",
+    userTypeName: "User",
     tenantId: "tenant-alpha",
   });
 
@@ -133,9 +133,9 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
       permissions: ["System.Audit.Read", "CRM.Deals.Export"],
       roles: [
         {
-          roleId: "r-admin",
-          roleName: "Tenant Admin",
-          roleCode: "TENANT_ADMIN",
+          roleId: "r-user",
+          roleName: "Tenant User",
+          roleCode: "TENANT_USER",
           inheritedPermissions: [],
         },
       ],

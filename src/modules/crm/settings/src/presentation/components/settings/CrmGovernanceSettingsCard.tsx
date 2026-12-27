@@ -238,16 +238,16 @@ export function CrmGovernanceSettingsCard({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
           <div className="rounded-nx-md border border-nx-line bg-nx-ground p-3.5 flex items-start gap-3">
             <Checkbox
-              id="crm-party-gate-toggle"
-              checked={settings.requirePartyOnProposal}
-              onCheckedChange={(c) => settings.setRequirePartyOnProposal(Boolean(c))}
+              id="crm-contact-gate-toggle"
+              checked={settings.requireContactOnProposal}
+              onCheckedChange={(c) => settings.setRequireContactOnProposal(Boolean(c))}
               className="mt-0.5"
             />
             <Label
-              htmlFor="crm-party-gate-toggle"
+              htmlFor="crm-contact-gate-toggle"
               className="text-xs font-semibold text-nx-ink cursor-pointer"
             >
-              {t("crm.settings.governance.requirePartyProposal")}
+              {t("crm.settings.governance.requireContactProposal")}
             </Label>
           </div>
           <div className="rounded-nx-md border border-nx-line bg-nx-ground p-3.5 flex items-start gap-3">

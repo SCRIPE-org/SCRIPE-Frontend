@@ -50,7 +50,7 @@ describe("CSS and branding sanitization containment", () => {
       "https://attacker.example/bg.webp",
       "//evil.com/protocol-relative.png",
       "/api/v1/auth/logout",
-      "/admin/users/export",
+      "/user/users/export",
       "javascript:alert(1)",
       "vbscript:msgbox(1)",
       "data:image/svg+xml;base64,PHN2Zz4=",

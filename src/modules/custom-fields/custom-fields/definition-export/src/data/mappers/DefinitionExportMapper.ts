@@ -8,7 +8,7 @@
  * -------------------------------------------
  * A property dropped on the file direction costs a wrong size or a wrong name in one sentence of the
  * dialog. A property dropped on the ERROR direction costs the `errorCode`, and without the code the
- * row-cap REFUSAL becomes indistinguishable from "something broke" — which sends an admin hunting a
+ * row-cap REFUSAL becomes indistinguishable from "something broke" — which sends a user hunting a
  * fault that does not exist while their real problem (too many definitions in one export) goes
  * unnamed. So `toError` is spelled out property by property, and the test pins it.
  *

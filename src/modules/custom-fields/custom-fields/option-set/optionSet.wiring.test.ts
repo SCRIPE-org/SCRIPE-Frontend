@@ -89,7 +89,7 @@ describe("/custom-fields/option-sets route gate", () => {
 
   it("is gated on its OWN permission, not the parent route's", () => {
     // The discriminating assertion, and the reason this entry is not a copy of the value-types one:
-    // OptionSetsController requires `custom-field-option-sets.view` on every read, so an admin
+    // OptionSetsController requires `custom-field-option-sets.view` on every read, so a user
     // holding only `custom-fields.view` would pass a parent-gated route straight into a 403.
     //
     // Existence is asserted HERE and not left to the sibling case above, because "differs from the
@@ -204,7 +204,7 @@ describe("option-set barrel", () => {
     // because the container's single cached ApiService is what carries `X-Tenant-Context` — and that
     // header decides whether a platform-owned set reads back as writable. A view that could
     // `new OptionSetRepository(new OptionSetService(ownApi))` would be free to disagree with the rest
-    // of the module about which context the admin is in.
+    // of the module about which context the user is in.
     const barrel = (await import("./index")) as Record<string, unknown>;
 
     expect(barrel).not.toHaveProperty("OptionSetService");
@@ -330,7 +330,7 @@ describe("CustomFieldListView Option Sets link (real source)", () => {
 
   it("keeps the gate in the config memo's dependency list", () => {
     // Without this the link keeps its first-render visibility after the permission set resolves,
-    // which for a newly-seeded permission means "hidden from the admin who has it".
+    // which for a newly-seeded permission means "hidden from the user who has it".
     //
     // Anchor on the `config` useMemo call and locate its closing `    ]\n  );` boundary so valid
     // additions to the dependency list after `isPlatformContext` do not break slice extraction.

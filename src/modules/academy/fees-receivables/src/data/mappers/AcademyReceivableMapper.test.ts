@@ -31,7 +31,7 @@ function createModel(
     dueAtUtc: "2026-09-15T00:00:00Z",
     isOverdue: false,
     daysOverdue: 0,
-    payerPartyId: null,
+    payerContactId: null,
     notes: null,
     allocations: [],
     ...overrides,

@@ -1190,7 +1190,7 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     const ahlyDept = (await ahlyDeptsRes.json()).items[0];
     expect(ahlyDept).toBeTruthy();
 
-    // 1. Cross-Tenant Isolation: Desert Falcons Admin MUST NOT read or mutate Al-Ahly resources
+    // 1. Cross-Tenant Isolation: Desert Falcons User MUST NOT read or mutate Al-Ahly resources
     for (const [method, url] of [
       ["GET", `${BACKEND_URL}/api/v1/staff-members/${ahlyStaff.id}`],
       ["GET", `${BACKEND_URL}/api/v1/staff-personal-records/staff/${ahlyStaff.id}`],

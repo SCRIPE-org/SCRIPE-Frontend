@@ -6,13 +6,13 @@ import {
   isObsoleteNavigationItem,
   resolveAdaptiveActiveRoute,
   resolveAdaptiveBreadcrumbs,
-  resolveAdaptivePrimaryAdminKey,
+  resolveAdaptivePrimaryUserKey,
   resolveAdaptiveWorkspaceHomeHref,
   type AdaptiveMenuSourceNode,
 } from "../adaptive-nav-model";
 import { formatBreadcrumbEntityDetailsLabel } from "@core/ui/layout/shared/breadcrumb-entity-label";
 
-const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
+const SAMPLE_USER_TREE: AdaptiveMenuSourceNode[] = [
   {
     id: "overview",
     slug: "overview",
@@ -47,7 +47,7 @@ const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
         slug: "users",
         nameEn: "Users",
         nameAr: "المستخدمون",
-        href: "/admin/users",
+        href: "/user/users",
         icon: "Users",
         order: 1,
         children: [],
@@ -57,7 +57,7 @@ const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
         slug: "roles",
         nameEn: "Roles",
         nameAr: "الأدوار",
-        href: "/admin/roles",
+        href: "/user/roles",
         icon: "KeyRound",
         order: 2,
         children: [],
@@ -151,7 +151,7 @@ const SAMPLE_ADMIN_TREE: AdaptiveMenuSourceNode[] = [
 
 describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolution", () => {
   it("classifies all 5 V04 S02 node kinds and excludes obsolete Customization (EX-01)", () => {
-    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "en" });
+    const tree = buildAdaptiveNavTree(SAMPLE_USER_TREE, { language: "en" });
 
     expect(tree.map((n) => n.id)).toEqual([
       "overview",
@@ -244,7 +244,7 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
   });
 
   it("resolves exact and deep-link F5 active ancestors and auto-hydrates contextual drill-down", () => {
-    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "en" });
+    const tree = buildAdaptiveNavTree(SAMPLE_USER_TREE, { language: "en" });
 
     // Exact match inside deep HRMS drill-down tree
     const deepExact = resolveAdaptiveActiveRoute(tree, "/hrms/payroll/runs");
@@ -261,8 +261,8 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
     expect(detailGuid.activeNodeId).toBe("hrms-payroll-runs");
     expect(detailGuid.drillDownNodeId).toBe("hrms-root");
 
-    // Boundary safety: `/admin/users-archive` must NOT match `/admin/users`
-    const siblingPrefix = resolveAdaptiveActiveRoute(tree, "/admin/users-archive");
+    // Boundary safety: `/user/users-archive` must NOT match `/user/users`
+    const siblingPrefix = resolveAdaptiveActiveRoute(tree, "/user/users-archive");
     expect(siblingPrefix.activeNodeId).toBeNull();
     expect(siblingPrefix.ancestorIds).toEqual([]);
 
@@ -274,17 +274,17 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
   });
 
   it("resolves localized Arabic labels and breadcrumbs including detail IDs and overrides", () => {
-    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "ar" });
+    const tree = buildAdaptiveNavTree(SAMPLE_USER_TREE, { language: "ar" });
     const route = resolveAdaptiveActiveRoute(
       tree,
-      "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      "/user/users/550e8400-e29b-41d4-a716-446655440000",
     );
 
     const crumbs = resolveAdaptiveBreadcrumbs({
       workspaceLabel: "الإدارة",
       workspaceHref: "/overview",
       activeRoute: route,
-      pathname: "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      pathname: "/user/users/550e8400-e29b-41d4-a716-446655440000",
       fallbackDetailsLabel: "التفاصيل",
     });
 
@@ -299,16 +299,16 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
 
     // Custom breadcrumb override takes precedence on leaf
     const overridden = resolveAdaptiveBreadcrumbs({
-      workspaceLabel: "Administration",
+      workspaceLabel: "Operations",
       workspaceHref: "/overview",
       activeRoute: resolveAdaptiveActiveRoute(
-        buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "en" }),
-        "/admin/roles/edit",
+        buildAdaptiveNavTree(SAMPLE_USER_TREE, { language: "en" }),
+        "/user/roles/edit",
       ),
-      pathname: "/admin/roles/edit",
-      breadcrumbOverride: "Platform Admin Role",
+      pathname: "/user/roles/edit",
+      breadcrumbOverride: "Platform User Role",
     });
-    expect(overridden[overridden.length - 1]?.label).toBe("Platform Admin Role");
+    expect(overridden[overridden.length - 1]?.label).toBe("Platform User Role");
   });
 
   it("promotes authorized children beneath retired destinations while filtering retired descendants", () => {
@@ -416,11 +416,11 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
     ]);
   });
 
-  it("resolves entity-singular detail breadcrumbs, workspace start routes, and primary admin key parity", () => {
-    const tree = buildAdaptiveNavTree(SAMPLE_ADMIN_TREE, { language: "ar" });
+  it("resolves entity-singular detail breadcrumbs, workspace start routes, and primary user key parity", () => {
+    const tree = buildAdaptiveNavTree(SAMPLE_USER_TREE, { language: "ar" });
     const guidRoute = resolveAdaptiveActiveRoute(
       tree,
-      "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      "/user/users/550e8400-e29b-41d4-a716-446655440000",
     );
     const mockT = (k: string, params?: Record<string, string | number>) => {
       if (k === "navigation.entitySingulars.users") return "المستخدم";
@@ -434,7 +434,7 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
       workspaceLabel: "الإدارة",
       workspaceHref: "/overview",
       activeRoute: guidRoute,
-      pathname: "/admin/users/550e8400-e29b-41d4-a716-446655440000",
+      pathname: "/user/users/550e8400-e29b-41d4-a716-446655440000",
       fallbackDetailsLabel: "التفاصيل",
       resolveDetailsLabel: (parentSeg) => formatBreadcrumbEntityDetailsLabel(parentSeg, mockT),
     });
@@ -468,22 +468,22 @@ describe("adaptive-nav-model — SCRIPE-823 Navigation Tree & Ancestor Resolutio
     ).toBe("/crm/platform-home");
 
     expect(
-      resolveAdaptivePrimaryAdminKey([
-        { workspaceKey: "crm", isAdminWorkspace: false, isLocked: false, workspaceSortOrder: 1 },
+      resolveAdaptivePrimaryUserKey([
+        { workspaceKey: "crm", isOperationalUserWorkspace: false, isLocked: false, workspaceSortOrder: 1 },
         {
-          workspaceKey: "admin-locked",
-          isAdminWorkspace: true,
+          workspaceKey: "user-locked",
+          isOperationalUserWorkspace: true,
           isLocked: true,
           workspaceSortOrder: 1,
         },
         {
-          workspaceKey: "admin-main",
-          isAdminWorkspace: true,
+          workspaceKey: "user-main",
+          isOperationalUserWorkspace: true,
           isLocked: false,
           workspaceSortOrder: 2,
         },
       ]),
-    ).toBe("admin-main");
+    ).toBe("user-main");
   });
 
   it("preserves live tenant-settings at /customization/branding while pruning retired customization routes", () => {

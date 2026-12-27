@@ -92,11 +92,11 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     const authService = new AuthService(mockApi);
 
     const loginRes = await authService.login(
-      new LoginRequestModel("admin@club.com", "StrongP@ss12", "t-1", "Chrome", true),
+      new LoginRequestModel("user@club.com", "StrongP@ss12", "t-1", "Chrome", true),
     );
     expect(loginRes.accessToken).toBe("jwt-user-login");
 
-    const tfaAdminRes = await authService.verify2FA(
+    const tfaUserRes = await authService.verify2FA(
       new Verify2FARequestModel(
         "",
         null,
@@ -109,9 +109,9 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         "user",
       ),
     );
-    expect(tfaAdminRes.accessToken).toBe("jwt-user-2fa");
+    expect(tfaUserRes.accessToken).toBe("jwt-user-2fa");
 
-    const tfaUserRes = await authService.verify2FA(
+    const tfaCustomerAccountRes = await authService.verify2FA(
       new Verify2FARequestModel(
         "",
         null,
@@ -124,7 +124,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         "customer_account",
       ),
     );
-    expect(tfaUserRes.accessToken).toBe("jwt-customer-account-2fa");
+    expect(tfaCustomerAccountRes.accessToken).toBe("jwt-customer-account-2fa");
 
     const mlRes = await authService.verifyMagicLink("ml-tok", "t-1", "Chrome", true, false);
     expect(mlRes.accessToken).toBe("jwt-magic-link-verify");
@@ -165,11 +165,23 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     const profileRepo = new ProfileRepository(mockApi, profileService);
     const securityRepo = new SecurityRepository(mockApi, profileService);
 
-    const forceRes = await profileRepo.forceChangePassword({
-      newPassword: "NewStrongPassword!123",
-      confirmPassword: "NewStrongPassword!123",
-    });
+    const forceRes = await profileRepo.forceChangePassword(
+      {
+        newPassword: "NewStrongPassword!123",
+        confirmPassword: "NewStrongPassword!123",
+      },
+      "user",
+    );
     expect(forceRes.accessToken).toBe("jwt-force-change-password");
+
+    const customerForce = await profileRepo.forceChangePassword(
+      {
+        newPassword: "CustomerPass#1",
+        confirmPassword: "CustomerPass#1",
+      },
+      "customer_account",
+    );
+    expect(customerForce.accessToken).toBe("jwt-customer-account-force-change-password");
 
     const changeRes = await profileService.changePassword({
       currentPassword: "OldPassword!123",
@@ -192,10 +204,32 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
       "stop-impersonation",
       "workspace-selection",
       "force-change-password",
+      "customer-account-force-change-password",
       "change-password",
       "revoke-other-sessions",
     ]);
     expect(mockApi.postPublic).not.toHaveBeenCalled();
+  });
+
+  it("keeps customer password and MFA calls on their own API family", async () => {
+    setBrowserUrl("http://localhost:3000/account/security");
+    const api = { get: vi.fn(), getPublic: vi.fn(), post: vi.fn() };
+    const service = new AuthService(api as unknown as IApiService);
+    const profile = new ProfileRepository(api as unknown as IApiService);
+    const security = new SecurityRepository(api as unknown as IApiService);
+    const passwords = { newPassword: "Changed#1", confirmPassword: "Changed#1" };
+    await service.getPasswordPolicy({ principalType: "customer_account", tenantId: "tenant-1" });
+    expect([...api.get.mock.calls, ...api.getPublic.mock.calls]).toEqual([
+      ["/v1/auth/customer-account/password-policy", { tenantId: "tenant-1" }],
+    ]);
+    await profile.forceChangePassword(passwords, "customer_account");
+    await security.enableCustomerAccount2FA();
+    await security.confirmCustomerAccount2FA("123456");
+    expect(api.post.mock.calls).toEqual([
+      ["/v1/auth/customer-account/force-change-password", passwords],
+      ["/v1/auth/customer-account/2fa/enable", {}],
+      ["/v1/auth/customer-account/2fa/confirm", { code: "123456" }],
+    ]);
   });
 
   it("binds first-party SSO browser nonce on OIDC/SAML initiation and consumes it on handoff redemption (ASVS V10.2.2)", async () => {

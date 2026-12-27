@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useAuthRefresh } from "../use-auth-refresh";
 import { useAppStore } from "@core/store/useAppStore";
 import { User } from "@modules/auth/core/domain/entities/User";
-import type { AdminRole } from "@core/common/types/permissions";
+import type { UserRole } from "@core/common/types/permissions";
 
 const mockGetCurrentPrincipal = vi.fn();
 
@@ -20,25 +20,25 @@ vi.mock("@core/providers/service-provider", () => ({
 }));
 
 describe("useAuthRefresh — role and permission preservation", () => {
-  const existingRole: AdminRole = {
-    roleId: "role-admin",
-    roleName: "CRM Admin",
-    roleCode: "CrmAdmin",
+  const existingRole: UserRole = {
+    roleId: "role-user",
+    roleName: "CRM User",
+    roleCode: "CrmUser",
     tenantId: "tenant-ahly",
     inheritedPermissions: [],
   };
 
   const initialUser = new User({
     id: "user-123",
-    username: "test.admin",
+    username: "test.user",
     firstName: "Test",
-    lastName: "Admin",
+    lastName: "User",
     phoneNumber: "123",
-    adminTypeName: "Admin",
+    userTypeName: "User",
     permissions: ["crm.leads.view", "crm.opportunities.manage"],
     roles: [existingRole],
     tenantId: "tenant-ahly",
-    isSuperAdmin: true,
+    isSuperUser: true,
   });
 
   beforeEach(() => {
@@ -52,18 +52,18 @@ describe("useAuthRefresh — role and permission preservation", () => {
     });
   });
 
-  it("preserves permissions, roles, tenantId, and isSuperAdmin on successful /auth/user/principal refresh", async () => {
+  it("preserves permissions, roles, tenantId, and isSuperUser on successful /auth/user/principal refresh", async () => {
     const refreshedUser = new User({
       id: "user-123",
-      username: "test.admin",
+      username: "test.user",
       firstName: "Test",
-      lastName: "Admin",
+      lastName: "User",
       phoneNumber: "123",
-      adminTypeName: "Admin",
+      userTypeName: "User",
       permissions: ["crm.leads.view", "crm.opportunities.manage", "crm.activities.log"],
       roles: [existingRole],
       tenantId: "tenant-ahly",
-      isSuperAdmin: true,
+      isSuperUser: true,
     });
 
     mockGetCurrentPrincipal.mockResolvedValueOnce(refreshedUser);
@@ -78,19 +78,19 @@ describe("useAuthRefresh — role and permission preservation", () => {
     expect(storeState.isAuthenticated).toBe(true);
     expect(storeState.user?.id).toBe("user-123");
     expect(storeState.roles).toHaveLength(1);
-    expect(storeState.roles[0].roleCode).toBe("CrmAdmin");
+    expect(storeState.roles[0].roleCode).toBe("CrmUser");
     expect(storeState.permissions).toContain("crm.activities.log");
-    expect(storeState.user?.isSuperAdmin).toBe(true);
+    expect(storeState.user?.isSuperUser).toBe(true);
   });
 
   it("overwrites roles and permissions with empty arrays when backend revokes privileges (zero stale retention)", async () => {
     const userWithoutRoles = new User({
       id: "user-123",
-      username: "test.admin",
+      username: "test.user",
       firstName: "Test",
-      lastName: "Admin",
+      lastName: "User",
       phoneNumber: "123",
-      adminTypeName: "Admin",
+      userTypeName: "User",
       permissions: [],
       roles: [],
       tenantId: "tenant-ahly",

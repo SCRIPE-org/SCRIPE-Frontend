@@ -70,8 +70,8 @@ export class BookingService implements IBookingService {
       BOOKING_ENDPOINTS.RESERVATIONS,
       {
         ...payload,
-        bookerPartyId: null,
-        payerPartyId: null,
+        bookerContactId: null,
+        payerContactId: null,
       },
       idempotencyKey,
     );
@@ -169,12 +169,12 @@ export class BookingService implements IBookingService {
   }
 
   async getCustomerReservations(
-    customerPartyId: string,
+    customerContactId: string,
     page: number = 1,
     pageSize: number = 20,
   ): Promise<PagedCustomerReservations> {
     const url = buildUrl(BOOKING_ENDPOINTS.RESERVATIONS, {
-      customerPartyId: customerPartyId.trim(),
+      customerContactId: customerContactId.trim(),
       page: Math.max(1, page),
       pageSize: Math.max(1, Math.min(pageSize, 100)),
     });

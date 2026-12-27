@@ -36,7 +36,7 @@ export interface TrialOfferingSelectorItem extends ProgramOfferingSummary {
 
 /**
  * ViewModel managing Academy skill trials, active sport rubric fetching,
- * coach evaluations, admin decisions, PBAC permissions, and tenant scoping.
+ * coach evaluations, user decisions, PBAC permissions, and tenant scoping.
  */
 export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRepository) {
   const locator = useAcademyServiceLocator();

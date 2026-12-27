@@ -44,7 +44,7 @@ export interface VenueOverviewUpNextItem {
   reservationNumber: string;
   resourceId: string;
   resourceName: string;
-  customerPartyId: string | null;
+  customerContactId: string | null;
   customerDisplayName: string | null;
   status: Booking360Status;
   startUtc: string;

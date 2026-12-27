@@ -7,7 +7,7 @@ import type { CreatePersonParams } from "../../domain/interfaces/IContactReposit
 import { retryAttachContactPoints } from "../utils/retryAttachContactPoints";
 
 export interface PersonPartialSaveState {
-  partyId: string;
+  contactId: string;
   fullName: string;
   failedPhone?: string;
   failedEmail?: string;
@@ -18,8 +18,8 @@ export interface PersonPartialSaveState {
 export interface UseCreatePersonDialogViewModelArgs {
   onOpenChange: (open: boolean) => void;
   onSubmit: (params: CreatePersonParams) => Promise<string>;
-  onSuccessNavigate?: (partyId: string) => void;
-  existingPartyNames?: string[];
+  onSuccessNavigate?: (contactId: string) => void;
+  existingContactNames?: string[];
 }
 
 /**
@@ -30,7 +30,7 @@ export function useCreatePersonDialogViewModel({
   onOpenChange,
   onSubmit,
   onSuccessNavigate,
-  existingPartyNames = [],
+  existingContactNames = [],
 }: UseCreatePersonDialogViewModelArgs) {
   const { t } = useI18n();
 
@@ -59,8 +59,8 @@ export function useCreatePersonDialogViewModel({
   const isPossibleDuplicate = useMemo(() => {
     const trimmed = fullName.trim().toLowerCase();
     if (!trimmed || trimmed.length < 3) return false;
-    return existingPartyNames.some((name) => name.toLowerCase() === trimmed);
-  }, [fullName, existingPartyNames]);
+    return existingContactNames.some((name) => name.toLowerCase() === trimmed);
+  }, [fullName, existingContactNames]);
 
   const resetForm = () => {
     setFullName("");
@@ -94,10 +94,10 @@ export function useCreatePersonDialogViewModel({
       setRetryError(null);
       await retryAttachContactPoints(partialSaveState);
 
-      const partyId = partialSaveState.partyId;
+      const contactId = partialSaveState.contactId;
       handleClose();
-      if (onSuccessNavigate && partyId) {
-        onSuccessNavigate(partyId);
+      if (onSuccessNavigate && contactId) {
+        onSuccessNavigate(contactId);
       }
     } catch (err: unknown) {
       setRetryError(err instanceof Error ? err.message : "Failed to attach contact points");
@@ -110,14 +110,14 @@ export function useCreatePersonDialogViewModel({
     e.preventDefault();
     const trimmedName = fullName.trim();
     if (!trimmedName) {
-      setError(t("party.dialog.nameRequired") || "Full Name is required");
+      setError(t("contact.dialog.nameRequired") || "Full Name is required");
       return;
     }
 
     try {
       setIsSubmitting(true);
       setError(null);
-      let failedAttachment: { error: Error; partyId: string } | null = null;
+      let failedAttachment: { error: Error; contactId: string } | null = null;
 
       const currentPayload = JSON.stringify({
         fullName: trimmedName,
@@ -147,7 +147,7 @@ export function useCreatePersonDialogViewModel({
       }
       lastPayloadRef.current = currentPayload;
 
-      const partyId = await onSubmit({
+      const contactId = await onSubmit({
         fullName: trimmedName,
         displayName: displayName.trim() || undefined,
         givenName: givenName.trim() || undefined,
@@ -159,35 +159,35 @@ export function useCreatePersonDialogViewModel({
         email: email.trim() || undefined,
         idempotencyKey: currentKey || undefined,
         onContactPointFailure: (err, pId) => {
-          failedAttachment = { error: err, partyId: pId };
+          failedAttachment = { error: err, contactId: pId };
         },
       });
 
       if (failedAttachment) {
         setPartialSaveState({
-          partyId,
+          contactId,
           fullName: trimmedName,
           failedPhone: phone.trim() || undefined,
           failedEmail: email.trim() || undefined,
           idempotencyKey: currentKey || undefined,
           errorMessage:
             (failedAttachment as { error: Error }).error.message ||
-            t("party.dialog.partialSaveDesc") ||
+            t("contact.dialog.partialSaveDesc") ||
             "Contact point service failed to attach",
         });
         return;
       }
 
       handleClose();
-      if (onSuccessNavigate && partyId) {
-        onSuccessNavigate(partyId);
+      if (onSuccessNavigate && contactId) {
+        onSuccessNavigate(contactId);
       }
     } catch (err: unknown) {
       const rawMessage = err instanceof Error ? err.message : "Failed to create person";
       if (rawMessage.includes("QuotaExceeded") || rawMessage.includes("quota")) {
         setError(
-          t("party.errors.quotaExceeded") ||
-            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator.",
+          t("contact.errors.quotaExceeded") ||
+            "Maximum contact profiles limit reached for your tenant subscription. Contact your operator.",
         );
       } else {
         setError(rawMessage);

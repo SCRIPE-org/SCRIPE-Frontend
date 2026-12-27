@@ -28,7 +28,7 @@ export function formatExitFieldLabel(
     return found ? (isAr ? found.labelAr : found.labelEn) : cfKey;
   }
   const map: Record<string, string> = {
-    partyId: t("crmWorkflows.pipelinesPage.exitFieldPartyId"),
+    canonicalContactId: t("crmWorkflows.pipelinesPage.exitFieldContactId"),
     contactId: t("crm.transitionDialog.contactLabel"),
     accountId: t("crm.transitionDialog.accountLabel"),
     ownerUserId: t("crm.transitionDialog.ownerUserLabel"),

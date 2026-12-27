@@ -5,7 +5,7 @@ export interface CrmStageReportItem {
   labelAr: string | null;
   sortOrder: number;
   probabilityPercent: number;
-  requiresVerifiedParty: boolean;
+  requiresVerifiedContact: boolean;
   dealCount: number;
   totalAmount?: number | null;
   weightedForecastAmount?: number | null;

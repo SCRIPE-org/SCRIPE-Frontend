@@ -67,7 +67,7 @@ export interface ConnectAccountResultModel {
 export interface CommissionResponseModel {
   id: string;
   tenantId: string;
-  userSubscriptionId: string;
+  customerAccountSubscriptionId: string;
   stripePaymentIntentId: string;
   grossAmount: number;
   commissionAmount: number;

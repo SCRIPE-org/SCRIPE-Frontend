@@ -57,7 +57,7 @@ export function TenantCommandHeader({
       {/* Left: Breadcrumb, Tenant Badge, and Edit Mode Indicator */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="flex items-center gap-2 text-xs text-nx-ink-3">
-          <span>{t("tenantCommandCenter.administration")}</span>
+          <span>{t("tenantCommandCenter.operations")}</span>
           <span className="rtl:rotate-180">›</span>
           <b className="text-nx-ink">{t("tenantCommandCenter.overview")}</b>
         </div>

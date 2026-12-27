@@ -12,7 +12,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -89,7 +89,7 @@ describe("GenericForm PhoneInput integration", () => {
     render(
       <GenericForm
         fields={fields}
-        initialValues={{ username: "admin_user", phoneNumber: "+201555186702" }}
+        initialValues={{ username: "user_user", phoneNumber: "+201555186702" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
       />,
@@ -104,7 +104,7 @@ describe("GenericForm PhoneInput integration", () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
-        username: "admin_user",
+        username: "user_user",
         phoneNumber: "+201555186702",
       }),
     );
@@ -119,7 +119,7 @@ describe("GenericForm PhoneInput integration", () => {
     render(
       <GenericForm
         fields={fields}
-        initialValues={{ username: "admin_user", phoneNumber: "" }}
+        initialValues={{ username: "user_user", phoneNumber: "" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
       />,
@@ -134,7 +134,7 @@ describe("GenericForm PhoneInput integration", () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
-        username: "admin_user",
+        username: "user_user",
         phoneNumber: "",
       }),
     );

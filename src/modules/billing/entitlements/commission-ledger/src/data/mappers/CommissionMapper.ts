@@ -17,7 +17,7 @@ import {
 const CommissionLedgerEntrySchema = z.object({
   id: uuidField(),
   tenantId: uuidField(),
-  userSubscriptionId: z.string().optional().nullable(),
+  customerAccountSubscriptionId: z.string().optional().nullable(),
   paymentTransactionId: z.string().optional().nullable(),
   commissionInvoiceId: z.string().optional().nullable(),
   gateway: optionalString(),
@@ -49,7 +49,7 @@ export class CommissionMapper {
     const data: CommissionLedgerEntryData = {
       id: validated.id,
       tenantId: validated.tenantId,
-      userSubscriptionId: validated.userSubscriptionId ?? null,
+      customerAccountSubscriptionId: validated.customerAccountSubscriptionId ?? null,
       paymentTransactionId: validated.paymentTransactionId ?? null,
       commissionInvoiceId: validated.commissionInvoiceId ?? null,
       gateway: validated.gateway ?? "",

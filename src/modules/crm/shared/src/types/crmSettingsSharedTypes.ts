@@ -74,7 +74,7 @@ export interface CrmTenantSettingsPayload {
   allowUserCurrencyOverride: boolean;
   snapshotExchangeRateOnDealCreation: boolean;
   stageGateStrictness: CrmStageGateStrictness;
-  requireVerifiedPartyOnProposal: boolean;
+  requireVerifiedContactOnProposal: boolean;
   requireCloseNotesOnWin: boolean;
   defaultLeadSource: string;
   slaLeadResponseHours: number;
@@ -85,7 +85,7 @@ export interface CrmTenantSettingsPayload {
   enableVenueAcademyCommercialHandoff: boolean;
   autoCreateWorkItemsOnStageMove: boolean;
   defaultCommunicationChannel: "email" | "whatsapp" | "in_app";
-  autoSyncPartyKernelOnConvert: boolean;
+  autoSyncContactsOnConvert: boolean;
   customFieldsConfigJson?: string | null;
   workflowCanvasConfigJson?: string | null;
   defaultDealViewMode?: "Kanban" | "Table" | "SplitPane";

@@ -15,7 +15,7 @@
  *  2. INCLUDING A GROUP THE CALLER CANNOT MUTATE. ReorderFieldGroupsCommandHandler
  *     resolves and ownership-checks EVERY item before mutating anything, and a
  *     single inaccessible id fails the whole request with nothing persisted. A
- *     tenant-scoped admin whose payload carries a platform-owned group would
+ *     tenant-scoped user whose payload carries a platform-owned group would
  *     therefore see every reorder silently fail. The tenant-context case below
  *     fails if the filter is removed.
  *
@@ -41,7 +41,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
 
-const permissionState = { isSuperAdmin: false };
+const permissionState = { isSuperUser: false };
 const tenantState = { isInTenantWorld: true };
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => permissionState,
@@ -107,7 +107,7 @@ async function renderReady(groups: FieldGroupJson[]) {
 
 describe("useFieldGroupViewModel — reorder", () => {
   beforeEach(() => {
-    permissionState.isSuperAdmin = false;
+    permissionState.isSuperUser = false;
     tenantState.isInTenantWorld = true;
     vi.clearAllMocks();
   });
@@ -222,7 +222,7 @@ describe("useFieldGroupViewModel — reorder", () => {
     });
 
     it("includes the global group once the caller is a platform principal", async () => {
-      permissionState.isSuperAdmin = true;
+      permissionState.isSuperUser = true;
       tenantState.isInTenantWorld = false;
 
       const { put, result } = await renderReady(MIXED);

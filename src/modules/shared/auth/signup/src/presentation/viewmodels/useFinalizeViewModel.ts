@@ -83,7 +83,7 @@ export function useFinalizeViewModel() {
             firstName: "",
             lastName: "",
             phoneNumber: "",
-            adminTypeName: "",
+            userTypeName: "",
           });
 
         const requireMfa = Boolean(result.requireMfaEnrollment);

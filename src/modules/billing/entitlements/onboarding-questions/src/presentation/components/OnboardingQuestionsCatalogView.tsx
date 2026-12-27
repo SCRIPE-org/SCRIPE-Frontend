@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
- * OnboardingQuestionsCatalogView — Admin CRUD table for onboarding questions.
+ * OnboardingQuestionsCatalogView — User CRUD table for onboarding questions.
  *
  * Wraps GenericCrudView with question-specific column/field configuration.
  * Receives vm, t, language from OnboardingQuestionsView — never accesses DI directly.

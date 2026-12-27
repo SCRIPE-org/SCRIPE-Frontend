@@ -4,7 +4,7 @@
  * Two consumers, both of which ask the same question and neither of which can answer it locally:
  *
  *   - The DEFINITION-level target-type picker on the custom-field definition form, which offers an
- *     admin the types a pin may name.
+ *     user the types a pin may name.
  *   - The VALUE-side picker's type selector (`EntityReferenceCustomFieldControl`), shown when a
  *     definition pinned nothing, so the record editor names the type before the record.
  *
@@ -79,7 +79,7 @@ export const ENTITY_LOOKUP_AVAILABLE_TYPES_QUERY_KEY = [
  * How long the list is treated as fresh.
  *
  * One hour, byte-for-byte the same figure `useCustomFieldViewModel` uses for the entity-type
- * catalogue. The answer is deployment- and permission-scoped, so within one admin session it is
+ * catalogue. The answer is deployment- and permission-scoped, so within one user session it is
  * effectively constant; a shorter window would buy nothing but requests on every modal open.
  */
 const AVAILABLE_TYPES_STALE_TIME_MS = 1000 * 60 * 60;
@@ -91,7 +91,7 @@ export interface UseEntityLookupAvailableTypesArgs {
    *
    * Present for symmetry with `useEntityLookupSearch` and `useFieldGroupOptions`, not because a
    * permission makes the call refusable: `GET /entity-lookup/types` carries only the controller's
-   * `[Authorize]`/`[AdminOnly]`, no `[PermissionRequired]`, and declares no 403 — so unlike
+   * `[Authorize]`/`[UserOnly]`, no `[PermissionRequired]`, and declares no 403 — so unlike
    * `GET /field-groups` there is no role for which fetching it is an error. It exists so a caller that
    * knows the picker can never be shown (a screen with no reference-typed definitions, say) can skip
    * the request outright.

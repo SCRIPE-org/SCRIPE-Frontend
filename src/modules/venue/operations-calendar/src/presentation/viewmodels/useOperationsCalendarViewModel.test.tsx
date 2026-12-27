@@ -41,7 +41,7 @@ const heldBlock = {
   startUtc: "2026-09-09T07:00:00Z",
   endUtc: "2026-09-09T08:00:00Z",
   quantity: 1,
-  customerPartyId: "party-1",
+  customerContactId: "contact-1",
   holdExpiresAtUtc: "2026-09-09T08:30:00Z",
 };
 const day = {
@@ -63,7 +63,7 @@ function makeContainer() {
     customerRepository: {
       getById: vi
         .fn()
-        .mockResolvedValue({ id: "party-1", type: "Person", displayName: "Mona Hassan" }),
+        .mockResolvedValue({ id: "contact-1", type: "Person", displayName: "Mona Hassan" }),
     },
     bookingRepository: { confirm: vi.fn().mockResolvedValue({ reservationId: "reservation-1" }) },
   };

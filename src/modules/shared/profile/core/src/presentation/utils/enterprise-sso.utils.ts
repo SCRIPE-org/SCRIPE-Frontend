@@ -85,7 +85,7 @@ export function formatLinkedTimestamp(
 
 /**
  * Finds persisted external login bindings whose identity provider is no longer present
- * in the active `availableSsoProviders` list (e.g., disabled or deleted by an admin).
+ * in the active `availableSsoProviders` list (e.g., disabled or deleted by a user).
  */
 export function findOrphanedExternalLogins(
   availableProviders: AvailableSsoProvider[],

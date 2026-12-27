@@ -24,7 +24,7 @@ export function useReviewsViewModel() {
 
   // Reviews are scoped to a single app listing (backend requires it —
   // GetAppReviewsQuery has no "all listings" mode). The app-listings list
-  // below feeds the listing-picker so admins can select which app's reviews
+  // below feeds the listing-picker so users can select which app's reviews
   // to moderate; without a selection the query stays disabled (mirrors the
   // developer-picker pattern in useFinancialsViewModel for payouts).
   const appListingsQuery = useQuery({

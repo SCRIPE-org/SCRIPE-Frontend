@@ -127,12 +127,12 @@ export const CRM_RULE_CATALOG_DEFINITIONS: CrmWorkflowRuleCatalogTemplate[] = [
     descriptionAr: "طلب رمز سبب مهيكل وتعليق تدقيق إلزامي قبل إتمام الانتقال.",
   },
   {
-    ruleTypeKey: "validate.verified_party",
+    ruleTypeKey: "validate.verified_contact",
     category: "validate",
-    titleEn: "Validate verified Customer Account / Party linked",
+    titleEn: "Validate verified Customer Account / Contact linked",
     titleAr: "التحقق من ربط حساب عميل موثق",
     descriptionEn:
-      "Ensure a verified Company Account or Individual Party is linked to the Deal/Lead.",
+      "Ensure a verified Company Account or Individual Contact is linked to the Deal/Lead.",
     descriptionAr: "التأكد من ربط حساب شركة أو عميل موثق بالصفقة.",
   },
   {

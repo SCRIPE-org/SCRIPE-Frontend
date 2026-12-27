@@ -62,7 +62,7 @@ export class LandingTargetCatalogMapper {
       workspaceNameAr: nameAr,
       workspaceIcon: String(raw.workspaceIcon ?? "LayoutDashboard"),
       workspaceSortOrder: Number(raw.workspaceSortOrder ?? 0),
-      workspaceType: raw.workspaceType === "Module" ? "Module" : "Admin",
+      workspaceType: raw.workspaceType === "Module" ? "Module" : "User",
       contextScope: parseContextScope(raw.contextScope),
       effectiveHomeRoute,
     };

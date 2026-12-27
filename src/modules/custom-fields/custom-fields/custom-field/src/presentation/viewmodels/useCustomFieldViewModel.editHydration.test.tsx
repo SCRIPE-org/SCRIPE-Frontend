@@ -212,7 +212,7 @@ describe("useCustomFieldViewModel.openEditModal — detail hydration (C-1)", () 
     await waitFor(() => expect(result.current.vm.editingItem).not.toBeNull());
 
     // The real edit-form seed the view uses, then the real write-seam
-    // normalization, then the real update mutation. The admin's edit here is
+    // normalization, then the real update mutation. The user's edit here is
     // the most ordinary one there is: a rename, touching nothing else.
     const formState = buildCustomFieldEditInitialValues(
       result.current.vm.editingItem as CustomField,

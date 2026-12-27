@@ -54,7 +54,7 @@ export function clearAllLocalStorage(): void {
   // Shared theme preference used by the pre-paint bootstrap
   localStorage.removeItem("theme");
   // Legacy key from old implementation
-  localStorage.removeItem("scr_admin_prefs_version");
+  localStorage.removeItem("scr_user_prefs_version");
 
   // Clear SecureTokenService tokens (in-memory + legacy localStorage keys)
   writeAuthStateHintCookie(false);
@@ -64,7 +64,7 @@ export function clearAllLocalStorage(): void {
   usePatOneTimeSecretStore.getState().clearPendingReceipt();
 
   // TARGETED sessionStorage cleanup — NEVER call sessionStorage.clear()!
-  sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+  sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
   sessionStorage.removeItem(STORAGE_KEYS.lastAuthRefresh);
   // Clear impersonation flag so a logout+login never shows a stale banner
   sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
@@ -100,7 +100,7 @@ export function clearSessionOnLoginMount(): void {
   if (typeof window === "undefined") return;
   clearActivePrincipalKey();
   sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
-  sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+  sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
   sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
   sessionStorage.removeItem("scr_tenant_breadcrumbs");
 

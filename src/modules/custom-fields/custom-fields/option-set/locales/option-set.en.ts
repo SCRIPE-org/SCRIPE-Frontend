@@ -3,7 +3,7 @@
  *
  * An option set is a NAMED, VERSIONED list of choices that Select and MultiSelect fields bind to,
  * instead of every field carrying its own inline option list. Two facts about the backend shape
- * almost every string below, and both are things an administrator will get wrong unless the copy
+ * almost every string below, and both are things an operator will get wrong unless the copy
  * says them out loud:
  *
  *  1. **Versions, not edits.** A set's choices live in versions. Exactly one version is Published at
@@ -18,12 +18,12 @@
  * A third rule is enforced by omission: this dictionary offers no wording for DELETING an option.
  * The wire has a `Deleted` option status, but sending it would leave every record already carrying
  * that value needing a per-value remap-or-blank decision, which is not a decision a screen can take
- * on an administrator's behalf. Deactivation is the withdrawal action, and `items.deleteUnavailable`
+ * on an operator's behalf. Deactivation is the withdrawal action, and `items.deleteUnavailable`
  * says so.
  *
  * option-set.ar.ts mirrors this file key for key. The translator here has no defaultValue fallback,
  * so a key that exists in `en` and not in `ar` renders as this raw English string to an
- * Arabic-speaking admin; optionSet.locale.test.ts pins that parity so it cannot drift silently.
+ * Arabic-speaking user; optionSet.locale.test.ts pins that parity so it cannot drift silently.
  */
 
 /**
@@ -46,7 +46,7 @@ export const en = {
     deleteTitle: "Delete Option Set",
     // Spells out the blast radius, because deleting a set is not like deleting a field group: the
     // whole version chain goes with it, and a field bound to one of those versions loses the list it
-    // resolves its choices from. Naming that consequence is the only chance an admin gets to stop.
+    // resolves its choices from. Naming that consequence is the only chance a user gets to stop.
     deleteConfirm:
       'Delete the set "{name}"? Every version of it goes too, including the published one. Any field bound to this set stops resolving its choices, so unbind those fields first if they are still in use.',
     loadFailed: "Couldn't load the option sets.",
@@ -77,7 +77,7 @@ export const en = {
       platformOwned: {
         title: "Platform-owned set — read-only here",
         description:
-          "This set belongs to the platform and is shared with every tenant, which is the whole point of it: you can read it and bind fields to it, but only a platform administrator can change it.",
+          "This set belongs to the platform and is shared with every tenant, which is the whole point of it: you can read it and bind fields to it, but only a platform operator can change it.",
       },
     },
 
@@ -87,14 +87,14 @@ export const en = {
       // Hyphens named alongside underscores because the platform's own seeded sets are keyed
       // `iso-3166-1-countries` and friends, and the create form's `pattern` accepts both. The hint and
       // that pattern have to agree — the browser blocks submit with a generic "match the requested
-      // format", so a hint that named a narrower rule would be the admin's only clue and a wrong one.
+      // format", so a hint that named a narrower rule would be the user's only clue and a wrong one.
       stableKeyHint:
         "Lowercase letters, digits, underscores (_) and hyphens (-). Fixed once the set exists — exports, imports and bindings all match on it.",
       labelEn: "Label (English)",
       labelAr: "Label (Arabic)",
       description: "Description",
       descriptionHint:
-        "Optional. Tells the next administrator what this list is for and who is expected to maintain it.",
+        "Optional. Tells the next operator what this list is for and who is expected to maintain it.",
       isGlobal: "Global (all tenants)",
     },
 
@@ -106,7 +106,7 @@ export const en = {
     },
 
     // Shown on the EDIT form, where the two create-time-only inputs are absent. Saying they are fixed
-    // beats leaving an admin to hunt for a control that was never rendered — the update endpoint
+    // beats leaving a user to hunt for a control that was never rendered — the update endpoint
     // accepts neither field, so there is nothing to enable.
     immutable: {
       stableKey: "The key can't be changed after the set is created.",
@@ -167,7 +167,7 @@ export const en = {
       },
 
       // All four FieldVersionStatus members. The UI never invents a fifth, and never omits one:
-      // an unmapped status would render the raw wire value to an administrator.
+      // an unmapped status would render the raw wire value to an operator.
       status: {
         Draft: "Draft",
         Published: "Published",
@@ -175,9 +175,9 @@ export const en = {
         Archived: "Archived",
       },
 
-      // What each status MEANS for the choices people see, which is the only reason an admin cares.
+      // What each status MEANS for the choices people see, which is the only reason a user cares.
       // "Deprecated" in particular is not "gone" — records that reference it still render, and an
-      // admin who reads it as deleted will go looking for data loss that never happened.
+      // user who reads it as deleted will go looking for data loss that never happened.
       statusHint: {
         Draft: "Editable, and offered to nobody until you publish it.",
         Published: "The live list. Every field bound to this set offers exactly these choices.",
@@ -206,7 +206,7 @@ export const en = {
         title: "Publish version {number}?",
         // Two variants, because the consequence genuinely differs. With an incumbent, publishing is a
         // SWAP: the version named by {current} is deprecated in the same operation, and that is the
-        // part an admin must agree to. Without one, nothing is superseded, and a sentence that
+        // part a user must agree to. Without one, nothing is superseded, and a sentence that
         // claimed otherwise would invent a deprecation that never happened.
         description:
           "Version {number} becomes the list every bound field offers, and version {current} is deprecated in the same step. Deprecated versions stay readable on records that already reference them, so nothing is lost.",
@@ -218,7 +218,7 @@ export const en = {
 
     // ── The items editor, inside one draft version ─────────────────────────────────────────────
     // Keys under `items` mirror the API's `items` array so a UI author can match a key to the wire
-    // field it writes. The COPY says "option", because that is the word for what an administrator is
+    // field it writes. The COPY says "option", because that is the word for what an operator is
     // editing and what an end user will eventually pick.
     items: {
       title: "Options",
@@ -278,7 +278,7 @@ export const en = {
 
       deactivate: "Deactivate option",
       // The withdrawal action's full promise, in one sentence, because the alternative reading —
-      // "this erases the choice from history" — is what stops admins from tidying up a stale list.
+      // "this erases the choice from history" — is what stops users from tidying up a stale list.
       deactivateDescription:
         "Deactivating stops this choice being offered from now on. Records that already use it keep showing it, so no stored value changes and no history is rewritten.",
       reactivate: "Reactivate option",
@@ -299,7 +299,7 @@ export const en = {
       },
 
       // Saving a draft replaces its whole item list in one request, so a half-finished edit is not
-      // partially live anywhere. Worth saying, because it is the reassurance that makes an admin
+      // partially live anywhere. Worth saying, because it is the reassurance that makes a user
       // willing to restructure a list rather than nibble at it.
       unsavedChanges:
         "This draft has unsaved changes. Nothing is offered to anyone until you save, and nothing is live until you publish.",
@@ -328,12 +328,12 @@ export const en = {
 
     // ── Refusals ───────────────────────────────────────────────────────────────────────────────
     // Refusals, not failures. Nothing is broken in any of these cases: the server declined a request
-    // it was right to decline. Copy that said "error" would send an admin hunting a defect in a
+    // it was right to decline. Copy that said "error" would send a user hunting a defect in a
     // working system, so each line names the rule and, where there is one, the way forward.
     refusals: {
       systemManaged: "The platform maintains this set, so it can't be changed here.",
       platformOwned:
-        "This set belongs to the platform. Only a platform administrator can change it.",
+        "This set belongs to the platform. Only a platform operator can change it.",
       notDraft: "Only a draft version can be edited. Create a new draft to change these choices.",
       noDraft: "There's no draft version to publish. Create one and add its options first.",
       alreadyPublished: "This version is already the published one.",
@@ -363,7 +363,7 @@ export const en = {
       deleteFailed: "Couldn't delete the option set.",
       versionCreated: "Draft version created.",
       versionCreateFailed: "Couldn't create the draft version.",
-      // Repeats the draft/publish distinction on success, because saving is the moment an admin is
+      // Repeats the draft/publish distinction on success, because saving is the moment a user is
       // most likely to believe the change went live.
       versionSaved: "Draft saved. It isn't live until you publish it.",
       // Saving a draft replaces its items wholesale, so a rejected save changed nothing at all.

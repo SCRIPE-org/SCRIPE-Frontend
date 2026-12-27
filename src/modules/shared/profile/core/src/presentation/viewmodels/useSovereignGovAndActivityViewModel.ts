@@ -65,7 +65,7 @@ export function useAccountGovernanceSliceViewModel() {
   return {
     governance: data
       ? {
-          isSuperAdmin: Boolean(data.isSuperAdmin),
+          isSuperUser: Boolean(data.isSuperUser),
           isProtected: Boolean(data.isProtected),
           activeTenantName: data.activeTenantName,
           activeBranchName: data.activeBranchName,
@@ -91,7 +91,7 @@ export function useAccountGovernanceSliceViewModel() {
           }),
           delegations: data.delegations.map((d) => ({
             id: d.id,
-            delegateAdminId: d.delegateAdminId,
+            delegateUserId: d.delegateUserId,
             delegateDisplayName: d.delegateDisplayName,
             delegateEmail: d.delegateDisplayName,
             delegationType: d.delegationType,
@@ -110,7 +110,7 @@ export function useAccountGovernanceSliceViewModel() {
     governanceError: error instanceof Error ? error.message : null,
     refetchGovernance: refetch,
     createDelegation: (payload: {
-      delegateAdminId?: string;
+      delegateUserId?: string;
       delegateDisplayName?: string;
       delegateEmail?: string;
       delegationType?: string;
@@ -122,7 +122,7 @@ export function useAccountGovernanceSliceViewModel() {
       reason?: string;
     }) =>
       createDelegationMutation.mutateAsync({
-        delegateAdminId: payload.delegateAdminId ?? "00000000-0000-0000-0000-000000000000",
+        delegateUserId: payload.delegateUserId ?? "00000000-0000-0000-0000-000000000000",
         delegateDisplayName: payload.delegateDisplayName ?? payload.delegateEmail ?? "",
         delegationType: payload.delegationType ?? "ACTING_AS",
         grantedScopes: payload.grantedScopes ?? payload.delegatedPermissions ?? [],
@@ -163,7 +163,7 @@ export function useAccountActivitySliceViewModel(query?: SovereignActivityQuery)
   };
 }
 
-/** Searches administrator colleagues eligible for authority delegation. */
+/** Searches operator colleagues eligible for authority delegation. */
 export function useColleaguesSearchViewModel(query: string, enabled: boolean = true) {
   const tenantScope = useActiveTenantScopeKey();
   const result = useQuery({

@@ -32,7 +32,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -558,7 +558,7 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       await waitFor(() =>
         expect(
-          screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+          screen.getByLabelText(/user\.deferCustomFieldsToSetup|Complete custom fields/i),
         ).toBeInTheDocument(),
       );
       expect(screen.getByLabelText("Nationality")).toBeInTheDocument();
@@ -585,7 +585,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       });
 
       const deferSwitch = await screen.findByLabelText(
-        /admin\.deferCustomFieldsToSetup|Complete custom fields/i,
+        /user\.deferCustomFieldsToSetup|Complete custom fields/i,
       );
       expect(screen.getByLabelText("Nationality")).toBeInTheDocument();
 
@@ -640,16 +640,16 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       await waitFor(() =>
         expect(
-          screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+          screen.getByLabelText(/user\.deferCustomFieldsToSetup|Complete custom fields/i),
         ).toBeInTheDocument(),
       );
 
-      fireEvent.change(screen.getByLabelText("First Name"), { target: { value: "AdminUser" } });
+      fireEvent.change(screen.getByLabelText("First Name"), { target: { value: "UserUser" } });
       fireEvent.click(screen.getByText("common.save"));
 
       await waitFor(() =>
         expect(vm.createItem).toHaveBeenCalledWith(
-          expect.objectContaining({ firstName: "AdminUser", sendSetupEmail: true }),
+          expect.objectContaining({ firstName: "UserUser", sendSetupEmail: true }),
         ),
       );
       expect(extension.saveValues).not.toHaveBeenCalled();
@@ -730,7 +730,7 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       const sendEmailSwitch = await screen.findByLabelText("Send setup email");
       expect(
-        screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+        screen.getByLabelText(/user\.deferCustomFieldsToSetup|Complete custom fields/i),
       ).toBeInTheDocument();
 
       // Toggle sendSetupEmail off
@@ -739,7 +739,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       // Defer switch is hidden
       await waitFor(() =>
         expect(
-          screen.queryByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+          screen.queryByLabelText(/user\.deferCustomFieldsToSetup|Complete custom fields/i),
         ).not.toBeInTheDocument(),
       );
       // Custom fields remain visible
@@ -782,7 +782,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       await waitFor(() => expect(screen.getByLabelText("First Name")).toBeInTheDocument());
       // Defer switch must not be in document
       expect(
-        screen.queryByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+        screen.queryByLabelText(/user\.deferCustomFieldsToSetup|Complete custom fields/i),
       ).not.toBeInTheDocument();
     });
   });
@@ -915,7 +915,7 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
   // Custom-field columns used to be EXEMPT from the FLS column filter, on the
   // stated grounds that a custom field's key had "no relationship to" the screen's
   // static field names. It does: `buildCustomFieldColumn` uses the definition's
-  // real machine key, which is exactly the string an admin types into the
+  // real machine key, which is exactly the string a user types into the
   // restricted-field list and exactly what the server matches on.
   //
   // These cases drive the REAL store (useAppStore.restrictedFields, the shape the
@@ -1016,7 +1016,7 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
     expect(headers).not.toContain("Salary");
   });
 
-  it("hides a restricted custom-field column when the admin typed the key in a different case", async () => {
+  it("hides a restricted custom-field column when the user typed the key in a different case", async () => {
     // The server matches OrdinalIgnoreCase, so the client must too — otherwise the
     // column renders against a server that is already withholding the value, and
     // the blank cells look like missing data rather than security.

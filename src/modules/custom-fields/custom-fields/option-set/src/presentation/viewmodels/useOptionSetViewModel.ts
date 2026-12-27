@@ -46,17 +46,17 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const { tenantScope, isScopeReady } = useModuleQueryScope();
-  const { hasPermission, isSuperAdmin } = usePermissions();
+  const { hasPermission, isSuperUser } = usePermissions();
   const { isInTenantWorld } = useTenantContext();
 
-  const canView = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_VIEW);
-  const canCreate = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_CREATE);
-  const canUpdate = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_UPDATE);
-  const canDelete = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_DELETE);
-  const canPublish = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_PUBLISH);
-  const canBind = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_BIND);
+  const canView = isSuperUser || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_VIEW);
+  const canCreate = isSuperUser || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_CREATE);
+  const canUpdate = isSuperUser || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_UPDATE);
+  const canDelete = isSuperUser || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_DELETE);
+  const canPublish = isSuperUser || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_PUBLISH);
+  const canBind = isSuperUser || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_BIND);
 
-  const isPlatformContext = isSuperAdmin && !isInTenantWorld;
+  const isPlatformContext = isSuperUser && !isInTenantWorld;
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
@@ -225,7 +225,7 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
     isDetailError,
     refetchDetail,
     isPlatformContext,
-    isSuperAdmin,
+    isSuperUser,
     canView,
     canCreate,
     canUpdate,

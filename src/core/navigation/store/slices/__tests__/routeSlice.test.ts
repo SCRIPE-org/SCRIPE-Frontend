@@ -72,7 +72,7 @@ describe("createRouteSlice (Option C unified fail-closed routing)", () => {
       routes: ["/crm/leads", "/roles", "/venue/calendar"],
       workspaceRouteMap: {
         crm: ["/crm/leads"],
-        admin: ["/roles"],
+        user: ["/roles"],
         venue: ["/venue/calendar"],
       },
       routeDescriptors: [
@@ -86,7 +86,7 @@ describe("createRouteSlice (Option C unified fail-closed routing)", () => {
         {
           route: "/roles",
           accessState: "authorized",
-          workspaceKey: "admin",
+          workspaceKey: "user",
           requiredFeature: null,
           requiresTenantContext: false,
         },
@@ -121,19 +121,19 @@ describe("createRouteSlice (Option C unified fail-closed routing)", () => {
     const store = createTestRouteSlice();
     store.getState().setRouteData({
       routes: ["/overview"],
-      workspaceRouteMap: { admin: ["/overview"] },
+      workspaceRouteMap: { user: ["/overview"] },
       routeDescriptors: [
         {
           route: "/overview",
           accessState: "authorized",
-          workspaceKey: "admin",
+          workspaceKey: "user",
           requiredFeature: null,
           requiresTenantContext: false,
         },
         {
           route: "/data-exchange",
           accessState: "tenant_context_required",
-          workspaceKey: "admin",
+          workspaceKey: "user",
           requiredFeature: "DataTransfer.Access",
           requiresTenantContext: true,
         },
@@ -162,7 +162,7 @@ describe("createRouteSlice (Option C unified fail-closed routing)", () => {
     expect(store.getState().getRouteDescriptor("/data-exchange/")).toEqual({
       route: "/data-exchange",
       accessState: "tenant_context_required",
-      workspaceKey: "admin",
+      workspaceKey: "user",
       requiredFeature: "DataTransfer.Access",
       requiresTenantContext: true,
     });

@@ -55,7 +55,7 @@ export class SecurityService implements ISecurityService {
     return this.api.delete<void>(SECURITY_ENDPOINTS.REVOKE_SESSION(tokenId));
   }
 
-  async getAdmins(
+  async getUsers(
     pageSize: number = 100,
   ): Promise<{ items: Array<{ id: string; isTwoFactorEnabled?: boolean }>; totalCount: number }> {
     const url = buildUrl(SECURITY_ENDPOINTS.USERS, { page: 1, pageSize });

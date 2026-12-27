@@ -149,8 +149,8 @@ export function MapRegionalSidebar({ summary, regionNodes = [] }: MapRegionalSid
   const apiRequests = summary?.loginsToday
     ? `${(summary.loginsToday * 42).toLocaleString()} req/min`
     : "1,248 req/min";
-  const activeUsers = summary?.activeAdmins
-    ? `${(summary.activeAdmins * 7).toLocaleString()}`
+  const activeCustomerAccounts = summary?.activeUsers
+    ? `${(summary.activeUsers * 7).toLocaleString()}`
     : "892";
   const backgroundJobs = "156";
   const dataSyncRate = "24.6 MB/s";
@@ -209,9 +209,9 @@ export function MapRegionalSidebar({ summary, regionNodes = [] }: MapRegionalSid
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-nx-ink-3">
               <span className="h-1.5 w-1.5 rounded-full bg-info" />
-              <span>{t("platformCommandCenter.activity.activeUsers") || "Active Users"}</span>
+              <span>{t("platformCommandCenter.activity.activeCustomerAccounts") || "Active Customer Accounts"}</span>
             </span>
-            <span className="font-mono font-semibold text-nx-ink">{activeUsers}</span>
+            <span className="font-mono font-semibold text-nx-ink">{activeCustomerAccounts}</span>
           </div>
 
           <div className="flex items-center justify-between">

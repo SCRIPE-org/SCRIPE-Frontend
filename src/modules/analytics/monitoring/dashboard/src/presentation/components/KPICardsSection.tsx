@@ -52,19 +52,19 @@ interface KpiItem {
 
 const kpiConfig: KpiItem[] = [
   {
-    key: "totalAdmins",
+    key: "totalUsers",
     icon: ShieldCheck,
     tone: "info",
-    labelKey: "dashboard.kpi.totalAdmins",
-    secondaryKey: "activeAdmins",
+    labelKey: "dashboard.kpi.totalUsers",
+    secondaryKey: "activeUsers",
     secondaryLabel: "dashboard.kpi.active",
   },
   {
-    key: "totalUsers",
+    key: "totalCustomerAccounts",
     icon: Users,
     tone: "success",
-    labelKey: "dashboard.kpi.totalUsers",
-    secondaryKey: "activeUsers",
+    labelKey: "dashboard.kpi.totalCustomerAccounts",
+    secondaryKey: "activeCustomerAccounts",
     secondaryLabel: "dashboard.kpi.active",
   },
   {

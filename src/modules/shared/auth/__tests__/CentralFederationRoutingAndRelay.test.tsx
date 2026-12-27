@@ -146,6 +146,21 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("recognizes central sign-in without an explicit auth URL and leaves unrelated hosts outside the platform", () => {
+    vi.stubEnv("VITE_AUTH_URL", "");
+    vi.stubEnv("VITE_APP_URL", "https://portal.example.test");
+    vi.stubEnv("VITE_API_URL", "");
+
+    expect(isPlatformDomain("auth.scripe.org")).toBe(true);
+    expect(isPlatformDomain("auth.example.test")).toBe(false);
+    expect(isPlatformOrigin("auth.scripe.org.example.test")).toBe(false);
+    expect(isPlatformOrigin("nested.club.scripe.org")).toBe(false);
+
+    vi.stubEnv("VITE_APP_URL", "https://admin.eu.example.test");
+    expect(isPlatformDomain("auth.eu.example.test")).toBe(true);
+    expect(isPlatformOrigin("alternate.eu.example.test")).toBe(false);
+  });
+
   it("recognizes central auth.scripe.org & validates cross-origin central/tenant hops while blocking evil/nested hosts (FE-MED-05)", () => {
     vi.stubEnv("VITE_APP_URL", "https://admin.scripe.org");
     vi.stubEnv("VITE_AUTH_URL", "https://auth.scripe.org");
@@ -314,7 +329,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       purpose: "login",
       requiresWorkspaceSelection: true,
       token: "ws-select-tok",
-      email: "admin@club.com",
+      email: "user@club.com",
       returnOrigin: "https://ahly.admin.scripe.org",
       returnPath: "/venue/courts",
       availableWorkspaces: [
@@ -323,7 +338,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
           tenantCode: "AHLY",
           tenantName: "Al Ahly",
           logoUrl: null,
-          isPlatformAdmin: false,
+          isPlatformUser: false,
           isActivated: true,
           isDisabled: false,
           isPasswordVerified: true,
@@ -532,7 +547,11 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     vi.mocked(window.localStorage.getItem).mockReturnValueOnce(
       JSON.stringify({
         version: 2,
-        state: { isAuthenticated: true, user: { id: "adm-other", tenantId: "t-2" } },
+        state: {
+          isAuthenticated: true,
+          principalType: "user",
+          user: { id: "adm-other", tenantId: "t-2" },
+        },
       }),
     );
     const div = detectPrincipalDivergence({
@@ -543,9 +562,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     // Verify divergence also triggers when another tab signs out via Zustand logout() (non-null logged-out JSON)
     const loggedOutJson = JSON.stringify({ state: { isAuthenticated: false, user: null } });
-    vi.mocked(window.localStorage.getItem)
-      .mockReturnValueOnce(loggedOutJson)
-      .mockReturnValueOnce(loggedOutJson);
+    vi.mocked(window.localStorage.getItem).mockReturnValueOnce(loggedOutJson);
     const divAfterLogout = detectPrincipalDivergence({
       storeUser: { id: "adm-1", tenantId: "t-1" },
     });
@@ -596,7 +613,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       requires2FA: true,
       twoFactorPendingToken: "2fa-pend-tok",
       staySignedIn: true,
-      email: "admin@club.com",
+      email: "user@club.com",
       returnOrigin: "https://ahly.admin.scripe.org",
       returnPath: "/portal/bookings",
     });
@@ -629,7 +646,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       purpose: "login",
       requiresWorkspaceSelection: true,
       token: "ws-tok-2",
-      email: "admin@club.com",
+      email: "user@club.com",
       returnOrigin: "https://ahly.admin.scripe.org",
       returnPath: "/portal/bookings",
       availableWorkspaces: [
@@ -638,7 +655,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
           tenantCode: "AHLY",
           tenantName: "Al Ahly",
           logoUrl: null,
-          isPlatformAdmin: false,
+          isPlatformUser: false,
           isActivated: true,
           isDisabled: false,
           isPasswordVerified: true,
@@ -684,7 +701,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       purpose: "login",
       requiresWorkspaceSelection: true,
       token: "ws-cd-tok",
-      email: "admin@cluba.com",
+      email: "user@cluba.com",
       returnOrigin: "https://portal.cluba.com",
       returnPath: "/billing?tab=invoices",
       availableWorkspaces: [
@@ -693,7 +710,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
           tenantCode: "CLUBA",
           tenantName: "Club A",
           logoUrl: null,
-          isPlatformAdmin: false,
+          isPlatformUser: false,
           isActivated: true,
           isDisabled: false,
           isPasswordVerified: true,
@@ -767,7 +784,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         "https://portal.cluba.com/sso/callback?code=post-mfa-code-1&state=post-mfa-state-1&redirect=%2Fbilling%3Ftab%3Dinvoices",
       ),
     );
-    // Must not establish an admin session on auth.scripe.org when bridging to custom domain
+    // Must not establish a user session on auth.scripe.org when bridging to custom domain
     expect(useAppStore.getState().isAuthenticated).toBe(false);
   });
 
@@ -890,7 +907,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       purpose: "login",
       requiresWorkspaceSelection: true,
       token: "ws-ab-tok",
-      email: "admin@multi.com",
+      email: "user@multi.com",
       returnOrigin: "https://portal.cluba.com",
       returnPath: "/club-a/secret",
       availableWorkspaces: [
@@ -899,7 +916,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
           tenantCode: "CLUBB",
           tenantName: "Club B",
           logoUrl: null,
-          isPlatformAdmin: false,
+          isPlatformUser: false,
           isActivated: true,
           isDisabled: false,
           isPasswordVerified: true,

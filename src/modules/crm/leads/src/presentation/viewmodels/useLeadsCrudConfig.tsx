@@ -66,7 +66,7 @@ export interface UseLeadsCrudConfigParams {
   ) => Promise<boolean | void>;
   handleUpdateLeadStatus: (lead: CrmLead, targetStatus: string) => Promise<boolean>;
   openQualifyDialog: (lead: CrmLead) => void;
-  openLinkPartyDialog: (lead: CrmLead) => void;
+  openLinkContactDialog: (lead: CrmLead) => void;
   openConvertDialog: (lead: CrmLead) => void;
   openAssignOwnerDialog?: (lead: CrmLead) => void;
   canAssignOwner?: boolean;
@@ -99,7 +99,7 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
     sumLeadsInBaseCurrency,
     handleLeadStageTransition,
     openQualifyDialog,
-    openLinkPartyDialog,
+    openLinkContactDialog,
     openConvertDialog,
     openAssignOwnerDialog,
     canAssignOwner,
@@ -324,7 +324,7 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
             autoConvertToBase={autoConvertToBase}
             showOriginalCurrencyBadge={showOriginalCurrencyBadge}
             convertAmount={convertAmount}
-            onOpenLinkParty={openLinkPartyDialog}
+            onOpenLinkContact={openLinkContactDialog}
             onOpenConvert={openConvertDialog}
             onOpenAssignOwner={canAssignOwner ? openAssignOwnerDialog : undefined}
             onClaimLead={
@@ -411,9 +411,9 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
             ),
         },
         {
-          label: t("crmLeads.actions.linkParty"),
+          label: t("crmLeads.actions.linkContact"),
           icon: <LinkIcon className="size-3.5" />,
-          onClick: (lead: CrmLead) => openLinkPartyDialog(lead),
+          onClick: (lead: CrmLead) => openLinkContactDialog(lead),
           show: (lead: CrmLead) => lead.status !== "Converted" && lead.status !== "Disqualified",
         },
         {
@@ -459,7 +459,7 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
     handleLeadStageTransition,
     getStageDisplayLabel,
     openQualifyDialog,
-    openLinkPartyDialog,
+    openLinkContactDialog,
     openConvertDialog,
     openAssignOwnerDialog,
     canAssignOwner,

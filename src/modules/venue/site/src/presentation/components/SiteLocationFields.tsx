@@ -63,7 +63,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
     [],
   );
 
-  // Administrative subdivisions (Governorates, Provinces, Emirates, States)
+  // Operational subdivisions (Governorates, Provinces, Emirates, States)
   const stateOptions: GenericSelectOption[] = useMemo(
     () =>
       states.map((s) => ({
@@ -73,7 +73,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
     [states, t],
   );
 
-  // Available cities / districts for the selected administrative division
+  // Available cities / districts for the selected operational division
   const citySuggestions =
     states.length === 0
       ? []
@@ -255,7 +255,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
         </div>
       </div>
 
-      {/* Row 2: Territorial Administrative Division & City / District */}
+      {/* Row 2: Territorial Operational Division & City / District */}
       <div className="grid gap-4 sm:grid-cols-2">
         {/* State / Province / Governorate / Emirate */}
         {territory.states.length > 0 ? (

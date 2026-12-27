@@ -50,8 +50,8 @@ export interface Booking360Reservation {
   requestedStartUtc: string;
   requestedEndUtc: string;
   quantity: number;
-  customerPartyId: string;
-  payerPartyId: string;
+  customerContactId: string;
+  payerContactId: string;
   priceSnapshotId: string | null;
   createdAt: string;
   modifiedAt: string | null;
@@ -66,7 +66,7 @@ export interface Booking360Reservation {
 
 /**
  * Display-only enrichment owned by the Booking 360 composition surface. These deliberately narrow
- * shapes keep the Booking 360 domain independent from Party, Facility Operations, and the other
+ * shapes keep the Booking 360 domain independent from Contact, Facility Operations, and the other
  * Venue submodules' concrete entity classes. The view model maps approved repository results into
  * these values; Booking 360 never becomes an owner of their source data.
  */

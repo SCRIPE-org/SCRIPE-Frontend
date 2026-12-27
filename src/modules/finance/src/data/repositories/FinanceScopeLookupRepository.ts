@@ -1,4 +1,4 @@
-import type { FinancePartyLookupOption, FinanceScopeOption } from "../../domain/entities/Finance";
+import type { FinanceContactLookupOption, FinanceScopeOption } from "../../domain/entities/Finance";
 import type {
   IFinanceScopeLookupRepository,
   IFinanceScopeLookupService,
@@ -22,7 +22,7 @@ export class FinanceScopeLookupRepository implements IFinanceScopeLookupReposito
     return this.service.listDepartments(branchId);
   }
 
-  searchParties(search?: string): Promise<FinancePartyLookupOption[]> {
-    return this.service.searchParties(search);
+  searchContacts(search?: string): Promise<FinanceContactLookupOption[]> {
+    return this.service.searchContacts(search);
   }
 }

@@ -140,7 +140,7 @@ describe("CrmOpportunityService - Lifecycle & Mapper", () => {
       targetStageKey: "default.proposal",
       transitionId: "tr-prop",
       expectedRowVersion: "rv-8",
-      partyId: "party-1",
+      canonicalContactId: "contact-1",
       estimatedAmount: 250000,
     });
 

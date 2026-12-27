@@ -14,7 +14,7 @@ export interface PipelineStageConfig {
   slaTargetDays?: number | null;
   slaDays?: number | null;
   requiredExitFields?: string[];
-  requiresVerifiedParty?: boolean;
+  requiresVerifiedContact?: boolean;
   triggerDealConversion?: boolean;
   propertiesJson?: string | null;
   canvasX?: number | null;

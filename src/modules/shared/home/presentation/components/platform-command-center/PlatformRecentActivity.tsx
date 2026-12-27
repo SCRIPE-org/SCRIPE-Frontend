@@ -38,7 +38,7 @@ const DEFAULT_TABLE_ACTIVITIES: TableActivityRow[] = [
   {
     id: "act-2",
     time: "7 min ago",
-    event: "Admin login",
+    event: "User login",
     tenantName: "Global",
     user: "mohamed@scripe.com",
     severity: "info",
@@ -123,7 +123,7 @@ export function PlatformRecentActivity({
             time: formatTimeAgo(item.timestamp),
             event: item.entityType
               ? `${item.eventType} · ${item.entityType}`
-              : item.eventType || "Administrative event",
+              : item.eventType || "Operational event",
             tenantName:
               (item as { tenantName?: string }).tenantName ||
               (item.tenantId ? `Tenant · ${item.tenantId.slice(0, 8)}` : "Platform"),

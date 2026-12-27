@@ -264,7 +264,7 @@ export function preferredName(
 
 /**
  * Shared Academy React Query scope tuple `(tenantId, userId)` anchored on `useCurrentTenantId()`.
- * Ensures strict tenant isolation across caches when superadmins switch tenant context.
+ * Ensures strict tenant isolation across caches when superusers switch tenant context.
  */
 export function useAcademyScope() {
   const impersonatedTenantId = useCurrentTenantId();

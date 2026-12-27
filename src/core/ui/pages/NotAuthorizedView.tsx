@@ -117,7 +117,7 @@ export default function NotAuthorizedView() {
 
             <div className="flex items-center justify-center gap-2 text-sm text-nx-ink-3">
               <HelpCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <span>{t("notAuthorized.contactAdmin")}</span>
+              <span>{t("notAuthorized.contactUser")}</span>
             </div>
           </CardFooter>
         </Card>

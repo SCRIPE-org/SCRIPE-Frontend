@@ -11,7 +11,7 @@ const { mockInvalidateQueries, mockShowError } = vi.hoisted(() => ({
 
 const mockContactRepo = {
   getProfile: vi.fn(),
-  updatePartyName: vi.fn(),
+  updateContactName: vi.fn(),
   updatePerson: vi.fn(),
   addContactPoint: vi.fn(),
   updateContactPoint: vi.fn(),
@@ -56,7 +56,7 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
   }),
 }));
 
-const testParty = new Contact({
+const testContact = new Contact({
   id: "test-p1",
   type: "Person",
   displayName: "Nasser Al-Dawsari",
@@ -64,7 +64,7 @@ const testParty = new Contact({
 });
 
 let activeTestProfile = new ContactProfile({
-  party: testParty,
+  contact: testContact,
   person: null,
   organization: null,
   contactPoints: [],
@@ -115,7 +115,7 @@ describe("useContactProfileViewModel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     activeTestProfile = new ContactProfile({
-      party: testParty,
+      contact: testContact,
       person: null,
       organization: null,
       contactPoints: [],
@@ -157,7 +157,7 @@ describe("useContactProfileViewModel", () => {
   });
 
   it("dispatches child entity mutations", async () => {
-    mockContactRepo.updatePartyName.mockResolvedValue(undefined);
+    mockContactRepo.updateContactName.mockResolvedValue(undefined);
     mockContactRepo.addContactPoint.mockResolvedValue("contact-id");
     mockContactRepo.updateContactPoint.mockResolvedValue(undefined);
     mockContactRepo.removeContactPoint.mockResolvedValue(undefined);
@@ -172,7 +172,7 @@ describe("useContactProfileViewModel", () => {
     await act(async () => {
       await result.current.handleUpdateName("Nasser Al-Dawsari Updated");
     });
-    expect(mockContactRepo.updatePartyName).toHaveBeenCalledWith(
+    expect(mockContactRepo.updateContactName).toHaveBeenCalledWith(
       "test-p1",
       "Nasser Al-Dawsari Updated",
       { type: "Person", fullName: undefined },
@@ -186,7 +186,7 @@ describe("useContactProfileViewModel", () => {
       });
     });
     expect(mockContactRepo.addContactPoint).toHaveBeenCalledWith({
-      partyId: "test-p1",
+      contactId: "test-p1",
       type: "phone",
       value: "+966500000000",
       isPrimary: true,
@@ -201,7 +201,7 @@ describe("useContactProfileViewModel", () => {
       });
     });
     expect(mockContactRepo.updateContactPoint).toHaveBeenCalledWith("contact-id", {
-      partyId: "test-p1",
+      contactId: "test-p1",
       type: "phone",
       value: "+966500000001",
       isPrimary: false,
@@ -218,7 +218,7 @@ describe("useContactProfileViewModel", () => {
       });
     });
     expect(mockContactRepo.addRole).toHaveBeenCalledWith({
-      partyId: "test-p1",
+      contactId: "test-p1",
       roleType: "Midfielder",
     });
 
@@ -229,13 +229,13 @@ describe("useContactProfileViewModel", () => {
 
     await act(async () => {
       await result.current.handleAddRelationship({
-        targetPartyId: "target-org",
+        targetContactId: "target-org",
         relationshipType: "MemberOf",
       });
     });
     expect(mockContactRepo.addRelationship).toHaveBeenCalledWith({
-      sourcePartyId: "test-p1",
-      targetPartyId: "target-org",
+      sourceContactId: "test-p1",
+      targetContactId: "target-org",
       relationshipType: "MemberOf",
       validFrom: undefined,
       validTo: undefined,
@@ -247,14 +247,14 @@ describe("useContactProfileViewModel", () => {
     expect(mockContactRepo.removeRelationship).toHaveBeenCalledWith("rel-id");
 
     await act(async () => {
-      await result.current.handleDeleteParty();
+      await result.current.handleDeleteContact();
     });
     expect(mockContactRepo.delete).toHaveBeenCalledWith("test-p1");
   });
 
   it("threads canonicalProfile.rowVersion on update and invalidates profile query on 409 conflict", async () => {
     activeTestProfile = new ContactProfile({
-      party: testParty,
+      contact: testContact,
       person: null,
       organization: null,
       contactPoints: [],
@@ -274,7 +274,7 @@ describe("useContactProfileViewModel", () => {
     conflictErr.status = 409;
     conflictErr.details = { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" };
 
-    mockContactRepo.updatePartyName.mockRejectedValueOnce(conflictErr);
+    mockContactRepo.updateContactName.mockRejectedValueOnce(conflictErr);
 
     const { result } = renderHook(() => useContactProfileViewModel("test-p1"));
 
@@ -287,7 +287,7 @@ describe("useContactProfileViewModel", () => {
       }),
     ).rejects.toThrow("The person record has been modified by another user or process");
 
-    expect(mockContactRepo.updatePartyName).toHaveBeenCalledWith("test-p1", "Nasser Conflict", {
+    expect(mockContactRepo.updateContactName).toHaveBeenCalledWith("test-p1", "Nasser Conflict", {
       type: "Person",
       fullName: "Nasser Conflict Full",
       rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
@@ -300,7 +300,7 @@ describe("useContactProfileViewModel", () => {
     });
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "party.toast.concurrencyConflict",
+        title: "contact.toast.concurrencyConflict",
       }),
     );
   });

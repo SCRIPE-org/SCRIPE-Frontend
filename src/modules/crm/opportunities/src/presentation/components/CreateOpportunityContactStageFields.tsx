@@ -11,8 +11,8 @@ import { CrmEntitySearchSelect, type CrmEntitySearchItem } from "@modules/crm/sh
 import type { CreateOpportunityInput, DealKind } from "../../domain/entities/OpportunityEntity";
 
 /** Lookup option representing a Contacts organization/account for an Opportunity. */
-export interface OpportunityPartyOption {
-  partyId: string;
+export interface OpportunityContactOption {
+  canonicalContactId: string;
   accountId?: string;
   label: string;
   subtitle?: string;
@@ -23,7 +23,7 @@ export interface OpportunityStageOption {
   stageKey: string;
   labelEn: string;
   labelAr?: string | null;
-  requiresParty?: boolean;
+  requiresContact?: boolean;
 }
 
 /** Props for `CreateOpportunityContactStageFields`. */
@@ -33,8 +33,8 @@ export interface CreateOpportunityContactStageFieldsProps {
   formData: CreateOpportunityInput;
   onChangeFormData: React.Dispatch<React.SetStateAction<CreateOpportunityInput>>;
   stageOptions: OpportunityStageOption[];
-  selectedPartyLabel?: string;
-  onSelectParty: (val: string, selectedItem?: CrmEntitySearchItem) => void;
+  selectedContactLabel?: string;
+  onSelectContact: (val: string, selectedItem?: CrmEntitySearchItem) => void;
   isProposalOrLater: boolean;
   errors: Record<string, string>;
   customFieldValues: Record<string, unknown>;
@@ -42,15 +42,15 @@ export interface CreateOpportunityContactStageFieldsProps {
   isSubmitting: boolean;
 }
 
-/** Party linkage, stage selection, and custom field controls inside `CreateOpportunityDialog`. */
+/** Contact linkage, stage selection, and custom field controls inside `CreateOpportunityDialog`. */
 export function CreateOpportunityContactStageFields({
   t,
   isRtl,
   formData,
   onChangeFormData,
   stageOptions,
-  selectedPartyLabel,
-  onSelectParty,
+  selectedContactLabel,
+  onSelectContact,
   isProposalOrLater,
   errors,
   customFieldValues,
@@ -105,28 +105,28 @@ export function CreateOpportunityContactStageFields({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="opp-party-id" className="flex items-center gap-1.5">
+        <Label htmlFor="opp-contact-id" className="flex items-center gap-1.5">
           <Building2 className="size-3.5 text-nx-accent" />
-          <span>{t("crmOpportunities.dialogs.create.partyIdLabel")}</span>
+          <span>{t("crmOpportunities.dialogs.create.contactIdLabel")}</span>
           {isProposalOrLater && <span className="text-destructive">*</span>}
         </Label>
         <CrmEntitySearchSelect
-          id="opp-party-id"
-          data-testid="create-opp-party-select"
-          entityKind="party"
-          value={formData.partyId || ""}
-          initialLabel={selectedPartyLabel || undefined}
-          onChange={onSelectParty}
-          placeholder={t("crmOpportunities.dialogs.create.partyIdPlaceholder")}
+          id="opp-contact-id"
+          data-testid="create-opp-contact-select"
+          entityKind="canonicalContact"
+          value={formData.canonicalContactId || ""}
+          initialLabel={selectedContactLabel || undefined}
+          onChange={onSelectContact}
+          placeholder={t("crmOpportunities.dialogs.create.contactIdPlaceholder")}
           enableQuickCreate
           quickCreateDefaultKind="account"
           allowClear
         />
-        {errors.partyId && <p className="text-xs text-destructive">{errors.partyId}</p>}
-        {isProposalOrLater && !formData.partyId && (
+        {errors.canonicalContactId && <p className="text-xs text-destructive">{errors.canonicalContactId}</p>}
+        {isProposalOrLater && !formData.canonicalContactId && (
           <p className="text-xs text-nx-warning-strong flex items-center gap-1 mt-1">
             <AlertTriangle className="size-3" />
-            {t("crmOpportunities.dialogs.create.partyRequiredHint", {
+            {t("crmOpportunities.dialogs.create.contactRequiredHint", {
               defaultValue:
                 "Advancing to Proposal or Negotiation requires a linked Account or Contact.",
             })}

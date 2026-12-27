@@ -95,7 +95,7 @@ export class ProfileService implements IProfileService {
   }
 
   /**
-   * AdminAuthController.RevokeAllSessions binds RefreshTokenRequest.RefreshToken from the
+   * UserAuthController.RevokeAllSessions binds RefreshTokenRequest.RefreshToken from the
    * httpOnly refresh-token cookie via CookieAuthMiddleware — same pattern as
    * AuthService.logout()/refreshToken(), which also POST an empty body.
    */
@@ -118,6 +118,14 @@ export class ProfileService implements IProfileService {
       );
     }
     return this.api.post<{ revokedCount: number }>(PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS, {});
+  }
+
+  async enableCustomerAccount2FA(): Promise<Enable2FAResult> {
+    return this.api.post<Enable2FAResult>(PROFILE_ENDPOINTS.TWO_FA.CUSTOMER_ACCOUNT_ENABLE, {});
+  }
+
+  async confirmCustomerAccount2FA(code: string): Promise<void> {
+    return this.api.post<void>(PROFILE_ENDPOINTS.TWO_FA.CUSTOMER_ACCOUNT_CONFIRM, { code });
   }
 
   async enable2FA(): Promise<Enable2FAResult> {

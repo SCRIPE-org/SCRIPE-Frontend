@@ -19,7 +19,7 @@ function renderPillIcon(icon: string) {
   switch (icon) {
     case "branches":
       return <Building2 className="h-3.5 w-3.5 shrink-0 text-nx-accent" />;
-    case "admins":
+    case "users":
       return <Users className="h-3.5 w-3.5 shrink-0 text-info" />;
     case "plan":
       return <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-nx-accent" />;

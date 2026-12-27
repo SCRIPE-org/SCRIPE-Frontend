@@ -27,7 +27,7 @@ export function SetupStep3Attributes({ vm, hasCustomFields }: SetupStep3Attribut
       <div className="flex items-start gap-3 rounded-xl border border-nx-line bg-nx-raised p-3.5 text-xs text-nx-ink-2">
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-nx-accent" />
         <p>
-          Additional organizational and compliance attributes required for your administrator
+          Additional organizational and compliance attributes required for your operator
           profile. Sensitive fields are end-to-end encrypted.
         </p>
       </div>

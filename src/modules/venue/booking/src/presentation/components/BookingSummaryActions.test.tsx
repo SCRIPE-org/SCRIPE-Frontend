@@ -35,7 +35,7 @@ function state(patch: Partial<BookingWorkspaceState>): BookingWorkspaceState {
       requestedStartUtc: candidate.startUtc,
       requestedEndUtc: candidate.endUtc,
       quantity: 1,
-      customerPartyId: "party-1",
+      customerContactId: "contact-1",
     },
     hold: { bookingHoldId: "hold-1", expiresAtUtc: "2999-09-10T07:15:00Z" },
     errorMessage: null,
@@ -47,7 +47,7 @@ function state(patch: Partial<BookingWorkspaceState>): BookingWorkspaceState {
 const baseProps = {
   t,
   locale: "en",
-  customer: { id: "party-1", type: "Person", displayName: "Mona Hassan" },
+  customer: { id: "contact-1", type: "Person", displayName: "Mona Hassan" },
   canHold: true,
   onHold: vi.fn(),
   onConfirm: vi.fn(),

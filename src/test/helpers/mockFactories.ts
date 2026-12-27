@@ -3,22 +3,22 @@
  * Provides consistent test data shapes matching backend API responses.
  */
 
-export function createMockAdmin(overrides: Partial<MockAdmin> = {}): MockAdmin {
+export function createMockUser(overrides: Partial<MockUser> = {}): MockUser {
   return {
     id: "encrypted-id-1",
-    username: "testadmin",
-    email: "admin@test.com",
+    username: "testuser",
+    email: "user@test.com",
     firstName: "Test",
-    lastName: "Admin",
+    lastName: "User",
     phoneNumber: "+201234567890",
     isActive: true,
-    isSuperAdmin: false,
+    isSuperUser: false,
     isProtected: false,
     isTwoFactorEnabled: false,
     lastLoginAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
     tenantId: "encrypted-tenant-1",
-    roles: [{ id: "role-1", nameEn: "Admin", nameAr: "مدير" }],
+    roles: [{ id: "role-1", nameEn: "User", nameAr: "مدير" }],
     ...overrides,
   };
 }
@@ -51,9 +51,9 @@ export function createMockTenant(overrides: Partial<MockTenant> = {}): MockTenan
 export function createMockRole(overrides: Partial<MockRole> = {}): MockRole {
   return {
     id: "encrypted-role-1",
-    nameEn: "Admin",
+    nameEn: "User",
     nameAr: "مدير",
-    code: "ADMIN",
+    code: "USER",
     isSystem: false,
     isDeletable: true,
     isPermissionLocked: false,
@@ -66,7 +66,7 @@ export function createMockRole(overrides: Partial<MockRole> = {}): MockRole {
 // Types
 // ──────────────────────────────────────────────
 
-interface MockAdmin {
+interface MockUser {
   id: string;
   username: string;
   email: string;
@@ -74,7 +74,7 @@ interface MockAdmin {
   lastName: string;
   phoneNumber: string;
   isActive: boolean;
-  isSuperAdmin: boolean;
+  isSuperUser: boolean;
   isProtected: boolean;
   isTwoFactorEnabled: boolean;
   lastLoginAt: string;

@@ -12,12 +12,12 @@ export interface ContactActivityFilterInfo {
   primaryAccountId: string | null;
 }
 
-/** Resolves party/account references for `?contact=` deep links cleanly. */
+/** Resolves contact/account references for `?contact=` deep links cleanly. */
 export async function resolveContactActivityFilter(
   getContactById:
     | ((id: string) => Promise<{
         id: string;
-        personPartyId?: string | null;
+        personContactId?: string | null;
         primaryAccountId?: string | null;
         personLegalNameEn: string;
         personLegalNameAr?: string | null;
@@ -31,7 +31,7 @@ export async function resolveContactActivityFilter(
   }
   try {
     const contact = await getContactById(contactId);
-    const ids = [contact.id, contact.personPartyId].filter((v): v is string => Boolean(v));
+    const ids = [contact.id, contact.personContactId].filter((v): v is string => Boolean(v));
     const displayName =
       (isRtl && contact.personLegalNameAr
         ? contact.personLegalNameAr
@@ -160,8 +160,8 @@ export function filterActivitiesByDueAndContact(
 
   return items.filter((item) => {
     if (contactFilterIds.length > 0) {
-      const partyMatch = item.partyId && contactFilterIds.includes(item.partyId);
-      if (!partyMatch) return false;
+      const contactMatch = item.canonicalContactId && contactFilterIds.includes(item.canonicalContactId);
+      if (!contactMatch) return false;
     }
 
     if (dueBucket === "all") return true;
@@ -193,8 +193,8 @@ export async function fetchExecutionDeskAccounts(
     | ((params: { page: number; pageSize: number }) => Promise<{
         items?: ReadonlyArray<{
           id: string;
-          partyLegalNameEn: string;
-          partyLegalNameAr?: string | null;
+          contactLegalNameEn: string;
+          contactLegalNameAr?: string | null;
           commercialTierCode?: string | null;
           preferredCurrencyCode?: string | null;
         }>;
@@ -205,8 +205,8 @@ export async function fetchExecutionDeskAccounts(
   const res = await getAccounts({ page: 1, pageSize: 50 });
   return (res.items ?? []).map((acc) => ({
     id: acc.id,
-    nameEn: acc.partyLegalNameEn,
-    nameAr: acc.partyLegalNameAr ?? null,
+    nameEn: acc.contactLegalNameEn,
+    nameAr: acc.contactLegalNameAr ?? null,
     commercialTierCode: acc.commercialTierCode ?? null,
     preferredCurrencyCode: acc.preferredCurrencyCode ?? null,
   }));

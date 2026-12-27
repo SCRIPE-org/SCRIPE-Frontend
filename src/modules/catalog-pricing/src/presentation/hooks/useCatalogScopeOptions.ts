@@ -12,8 +12,8 @@ import { catalogPricingKeys } from "../utils/catalogPricingKeys";
 
 /**
  * Resolves tenant cache scope via `useActiveTenantIdSafe()` (supporting both platform
- * drill-down context and direct tenant-admin login `user.tenantId`) while allowing
- * unauthenticated unit harnesses cleanly and keeping uncontexted platform admins fail-closed.
+ * drill-down context and direct tenant-user login `user.tenantId`) while allowing
+ * unauthenticated unit harnesses cleanly and keeping uncontexted platform users fail-closed.
  */
 export function useCatalogTenantScope(): string | null {
   const activeTenantId = useActiveTenantIdSafe();

@@ -4,7 +4,7 @@
  * SecurityAdvancedShieldSection
  *
  * Sovereign Enterprise Trusted IP CIDR Perimeter Allowlist Manager &
- * Emergency Nuclear Account Lockdown Shield for B2B Administrators.
+ * Emergency Nuclear Account Lockdown Shield for B2B Operators.
  */
 import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";

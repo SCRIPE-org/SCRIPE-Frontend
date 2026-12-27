@@ -17,7 +17,7 @@ export interface ContactStatsCardsProps {
 }
 
 /**
- * Metric filter chips for Contact Directory: Total Parties, People, Organizations.
+ * Metric filter chips for Contact Directory: Total Contacts, People, Organizations.
  */
 export const ContactStatsCards = memo(function ContactStatsCards({
   stats,
@@ -29,7 +29,7 @@ export const ContactStatsCards = memo(function ContactStatsCards({
   const cards = [
     {
       type: "all" as const,
-      label: t("party.directory.totalParties"),
+      label: t("contact.directory.totalContacts"),
       value: stats.total,
       icon: Users,
       activeCardClass: "border-nx-accent bg-nx-accent-wash",
@@ -37,7 +37,7 @@ export const ContactStatsCards = memo(function ContactStatsCards({
     },
     {
       type: "Person" as const,
-      label: t("party.directory.totalPeople"),
+      label: t("contact.directory.totalPeople"),
       value: stats.people,
       icon: User,
       activeCardClass: "border-info/40 bg-info/10",
@@ -45,7 +45,7 @@ export const ContactStatsCards = memo(function ContactStatsCards({
     },
     {
       type: "Organization" as const,
-      label: t("party.directory.totalOrganizations"),
+      label: t("contact.directory.totalOrganizations"),
       value: stats.organizations,
       icon: Building,
       activeCardClass: "border-success/40 bg-success/10",

@@ -44,10 +44,10 @@ export function ProfileRailLayout({
   const authUser = useAppStore((s) => s.user);
   const tenantCode = useAppStore((s) => s.tenantCode);
   const resolvedPrincipal = principalContext ?? profile?.principalContext ?? null;
-  const isPlatformAdmin = resolvedPrincipal
-    ? resolvedPrincipal.principalKind === "PlatformAdmin"
+  const isPlatformUser = resolvedPrincipal
+    ? resolvedPrincipal.principalKind === "PlatformUser"
     : Boolean(authUser && !authUser.tenantId && !tenantCode);
-  const categories = buildProfileRailCategories(t, isPlatformAdmin, featureFlags);
+  const categories = buildProfileRailCategories(t, isPlatformUser, featureFlags);
 
   const isItemActive = (itemHref: string) =>
     pathname === itemHref || pathname.startsWith(`${itemHref}/`);
@@ -74,7 +74,7 @@ export function ProfileRailLayout({
             <ProfileRailIdentityCard
               profile={profile}
               principalContext={principalContext}
-              isPlatformAdmin={isPlatformAdmin}
+              isPlatformUser={isPlatformUser}
               branchOptions={branchOptions}
               activeAcademy={activeAcademy}
               onSwitchAcademy={onSwitchAcademy}

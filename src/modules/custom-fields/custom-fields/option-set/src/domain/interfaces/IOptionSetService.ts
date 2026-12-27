@@ -64,7 +64,7 @@ export interface IOptionSetService {
    *
    * Refused with 409 while ANY field version, IN ANY TENANT, is still bound to any of this set's
    * versions -- the count crosses tenant boundaries on purpose, because a platform set's dependents
-   * live in other tenants. A tenant admin can therefore be blocked by a binding they cannot see.
+   * live in other tenants. A tenant user can therefore be blocked by a binding they cannot see.
    */
   delete(id: string): Promise<void>;
 
@@ -102,7 +102,7 @@ export interface IOptionSetService {
    * First-time bind. 409 when the field version is already bound (use `rebind`), when the target set
    * version is not Published, or when a hand-authored option on that field shares a key with an
    * incoming item -- the refusal names the offending keys, because renaming a local option is a
-   * decision only an admin can take.
+   * decision only a user can take.
    */
   bind(
     fieldVersionId: string,
@@ -116,7 +116,7 @@ export interface IOptionSetService {
    * ever follows a set's newer item list. 409 when the field version is not bound (use `bind`).
    *
    * The destructive one of the three: rows whose source item is absent from the new version get
-   * DEACTIVATED (never deleted), so an admin can withdraw options a tenant is currently offering by
+   * DEACTIVATED (never deleted), so a user can withdraw options a tenant is currently offering by
    * rebinding. Hence the separate `.bind` permission rather than reusing `.update`.
    */
   rebind(

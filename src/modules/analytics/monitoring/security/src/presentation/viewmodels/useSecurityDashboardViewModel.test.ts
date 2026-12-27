@@ -13,7 +13,7 @@ vi.mock("@modules/monitoring/di", () => ({
       getRecentChanges: vi.fn(),
       getSessions: vi.fn(),
       getDashboardSummary: vi.fn(),
-      getAdmins: vi.fn(),
+      getUsers: vi.fn(),
       revokeSession: vi.fn(),
       exportEndpoint: "/api/v1/Dashboard/export/security",
     },
@@ -87,7 +87,7 @@ describe("useSecurityDashboardViewModel", () => {
               ipAddress: "192.168.1.100",
               failedCount: 5,
               latestAttempt: "2026-10-05T08:00:00Z",
-              lastUsername: "admin",
+              lastUsername: "user",
             },
           ],
           isLoading: false,
@@ -102,7 +102,7 @@ describe("useSecurityDashboardViewModel", () => {
               id: "evt-1",
               eventType: "LoginFailed",
               username: "unknown",
-              isAdmin: false,
+              isOperationalUser: false,
               ipAddress: "192.168.1.100",
               isSuccess: false,
               errorMessage: "Invalid credentials",
@@ -134,8 +134,8 @@ describe("useSecurityDashboardViewModel", () => {
       if (key.includes("summary")) {
         return {
           data: {
-            totalAdmins: 10,
-            activeAdmins: 8,
+            totalUsers: 10,
+            activeUsers: 8,
           },
           isLoading: false,
           isRefetching: false,
@@ -172,9 +172,9 @@ describe("useSecurityDashboardViewModel", () => {
     expect(result.current.kpis.authHealthRate).toBe(97.9);
     expect(result.current.kpis.failedLoginsCount).toBe(2);
 
-    // MFA: 1 enabled out of 2 total admins = 50%
+    // MFA: 1 enabled out of 2 total users = 50%
     expect(result.current.kpis.mfaEnabledCount).toBe(1);
-    expect(result.current.kpis.totalAdmins).toBe(2);
+    expect(result.current.kpis.totalUsers).toBe(2);
     expect(result.current.kpis.mfaAdoptionRate).toBe(50);
 
     // Active sessions: 1

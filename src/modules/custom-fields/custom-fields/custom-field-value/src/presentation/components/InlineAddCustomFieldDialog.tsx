@@ -38,14 +38,14 @@ export function InlineAddCustomFieldDialog({
 }) {
   const [open, setOpen] = useState(false);
   const canCreate = usePermission("custom-fields.create");
-  const { isSuperAdmin } = usePermissions();
+  const { isSuperUser } = usePermissions();
   const { isInTenantWorld } = useTenantContext();
   // Verified field visibility fallbacks (delegated to useInlineAddCustomFieldFormFields.ts):
   // 1. placeholderEn: hasPlaceholder ?? true
   // 2. placeholderAr: hasPlaceholder ?? true
   // 3. options: hasOptions ?? false
   // 4. optionSetId: hasOptions ?? false
-  const isPlatformContext = isSuperAdmin && !isInTenantWorld;
+  const isPlatformContext = isSuperUser && !isInTenantWorld;
 
   useModuleLocales(() => import("../../../../custom-field/locales"), "customFields");
   const { t, language } = useI18n();
@@ -63,9 +63,9 @@ export function InlineAddCustomFieldDialog({
     isEmpty: isReferenceTargetTypesEmpty,
   } = useEntityLookupAvailableTypes();
   const canViewOptionSets =
-    usePermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_VIEW) || isSuperAdmin;
+    usePermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_VIEW) || isSuperUser;
   const canBindOptionSets =
-    usePermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_BIND) || isSuperAdmin;
+    usePermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_BIND) || isSuperUser;
   const optionSets = useOptionSetViewModel(null);
   const sets = optionSets.sets;
   const bindableOptionSets = useMemo(() => sets.filter((set) => set.isBindable), [sets]);
@@ -118,7 +118,7 @@ export function InlineAddCustomFieldDialog({
        *    ruling is that field-definition authoring should not be a dialog
        *    launched from a record form at all, ideally its own route. A full
        *    route is disproportionate here specifically -- it would discard
-       *    whatever the admin has already typed into the host record form --
+       *    whatever the user has already typed into the host record form --
        *    which is exactly the case R3 names for falling back to
        *    core/ui/sheet.tsx's non-modal side panel instead of a route.
        */}

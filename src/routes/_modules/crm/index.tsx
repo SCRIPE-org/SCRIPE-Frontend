@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_modules/crm/")({
     routeHead({
       title: "CRM Command Center",
       description:
-        "Enterprise sports operations CRM, deals pipeline, party verification gate, and commercial account management.",
+        "Enterprise sports operations CRM, deals pipeline, contact verification gate, and commercial account management.",
     }),
   pendingComponent: DashboardOverviewPending,
   errorComponent: PageError,

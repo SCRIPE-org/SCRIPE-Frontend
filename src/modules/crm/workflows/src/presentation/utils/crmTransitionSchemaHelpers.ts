@@ -36,8 +36,8 @@ export function buildTransitionSchema(
   return z
     .object({
       transitionId: z.string().optional(),
-      partyId: flags.requiresParty
-        ? z.string().min(1, t("crm.transitionDialog.partyLabel"))
+      canonicalContactId: flags.requiresContact
+        ? z.string().min(1, t("crm.transitionDialog.canonicalContactLabel"))
         : z.string().optional(),
       contactId: flags.requireContactId
         ? z.string().min(1, t("crm.transitionDialog.contactRequired"))
@@ -169,7 +169,7 @@ export function getDefaultTransitionValues(
   }
 
   return {
-    partyId: record?.partyId || record?.organizationPartyId || record?.personPartyId || "",
+    canonicalContactId: record?.canonicalContactId || record?.organizationContactId || record?.personContactId || "",
     contactId: record?.contactId || "",
     accountId: record?.accountId || "",
     ownerUserId: record?.ownerUserId || "",
@@ -211,7 +211,7 @@ export function buildTransitionSubmitPayload(args: {
     targetStageKey: toStageKey,
     transitionId: selectedTransitionId || undefined,
     expectedRowVersion: record.rowVersion,
-    partyId: data.partyId || undefined,
+    canonicalContactId: data.canonicalContactId || undefined,
     accountId: data.accountId || undefined,
     contactId: data.contactId || undefined,
     ownerUserId: data.ownerUserId || undefined,

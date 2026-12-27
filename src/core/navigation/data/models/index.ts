@@ -11,6 +11,6 @@ export type {
   LandingTargetWorkspaceDto,
 } from "./LandingTargetCatalogDto";
 export type {
-  AdminWorkspaceEntryPreferenceDto,
-  SetAdminWorkspaceEntryRequestDto,
+  UserWorkspaceEntryPreferenceDto,
+  SetUserWorkspaceEntryRequestDto,
 } from "./WorkspaceEntryPreferenceDto";

@@ -16,7 +16,7 @@ export interface FinanceListFilter {
   page?: number;
   pageSize?: number;
   reservationId?: string;
-  payerPartyId?: string;
+  payerContactId?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
   branchId?: string;
@@ -123,9 +123,9 @@ export interface FinanceScopeOption {
 }
 
 /**
- * Lightweight Party lookup option from Contacts for invoice/payment payers.
+ * Lightweight Contact lookup option from Contacts for invoice/payment payers.
  */
-export interface FinancePartyLookupOption {
+export interface FinanceContactLookupOption {
   id: string;
   displayName: string;
   email: string | null;

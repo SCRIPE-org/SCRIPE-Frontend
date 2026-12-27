@@ -52,7 +52,7 @@ describe("CrmCustomFieldsStudioCard", () => {
     enableCatalogPricingQuoteHandoff: true,
     enableVenueAcademyCommercialHandoff: true,
     autoCreateWorkItemsOnStageMove: true,
-    autoSyncPartyKernelOnConvert: true,
+    autoSyncContactsOnConvert: true,
     crmCustomFields: [],
     updateDraft: vi.fn(),
     removeCustomField: vi.fn(),

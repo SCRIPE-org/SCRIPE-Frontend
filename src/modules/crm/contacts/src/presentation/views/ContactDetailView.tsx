@@ -123,7 +123,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
                 size="sm"
                 onClick={() =>
                   router.push(
-                    `/crm/opportunities?create=1${contact.primaryAccountId ? `&accountId=${contact.primaryAccountId}` : ""}${contact.personPartyId ? `&partyId=${contact.personPartyId}` : ""}`,
+                    `/crm/opportunities?create=1${contact.primaryAccountId ? `&accountId=${contact.primaryAccountId}` : ""}${contact.personContactId ? `&canonicalContactId=${contact.personContactId}` : ""}`,
                   )
                 }
                 className="h-8 text-xs gap-1.5 border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised"

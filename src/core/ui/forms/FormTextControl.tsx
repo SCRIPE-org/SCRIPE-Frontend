@@ -142,7 +142,7 @@ export function FormTextControl({
           data-dashlane-ignore="true"
           aria-describedby={describedBy}
           aria-invalid={invalid || undefined}
-          showStrengthIndicator={true} // Enable for admin forms
+          showStrengthIndicator={true} // Enable for user forms
         />
       </div>
     );

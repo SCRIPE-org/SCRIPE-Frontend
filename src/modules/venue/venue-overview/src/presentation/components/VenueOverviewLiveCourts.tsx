@@ -82,8 +82,8 @@ function resolveSportBadge(name: string): SportBadgeInfo {
   if (n.includes("volley")) {
     return { label: "Volleyball" };
   }
-  if (n.includes("badminton")) {
-    return { label: "Badminton" };
+  if (n.includes("buserton")) {
+    return { label: "Buserton" };
   }
   if (n.includes("table tennis")) {
     return { label: "Table Tennis" };

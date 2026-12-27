@@ -34,29 +34,29 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
     } catch {
       if (attempt === request.current) {
         setCopiedId(false);
-        toast.error(t("party.profile.copyFailed"));
+        toast.error(t("contact.profile.copyFailed"));
       }
     }
   }
   const checks = (() => {
     if (profile.isPerson) {
       const checks = [
-        { label: t("party.profile.fullName"), passed: !!profile.fullName },
-        { label: t("party.profile.summaryPhone"), passed: !!profile.primaryPhone },
-        { label: t("party.profile.summaryEmail"), passed: !!profile.primaryEmail },
-        { label: t("party.profile.activeRoles"), passed: (profile.roles?.length ?? 0) > 0 },
+        { label: t("contact.profile.fullName"), passed: !!profile.fullName },
+        { label: t("contact.profile.summaryPhone"), passed: !!profile.primaryPhone },
+        { label: t("contact.profile.summaryEmail"), passed: !!profile.primaryEmail },
+        { label: t("contact.profile.activeRoles"), passed: (profile.roles?.length ?? 0) > 0 },
       ];
       return checks;
     } else {
       const checks = [
-        { label: t("party.profile.legalName"), passed: !!profile.legalName },
-        { label: t("party.profile.summaryCommercialName"), passed: !!profile.displayName },
+        { label: t("contact.profile.legalName"), passed: !!profile.legalName },
+        { label: t("contact.profile.summaryCommercialName"), passed: !!profile.displayName },
         {
-          label: t("party.profile.corporateContact"),
+          label: t("contact.profile.corporateContact"),
           passed: !!(profile.primaryPhone || profile.primaryEmail),
         },
         {
-          label: t("party.profile.authorizedRepresentative"),
+          label: t("contact.profile.authorizedRepresentative"),
           passed: representativesList.length > 0,
         },
       ];
@@ -78,7 +78,7 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
                   {profile.displayName}
                 </h1>
                 <Badge variant={profile.isPerson ? "info" : "success"}>
-                  {profile.isPerson ? t("party.types.Person") : t("party.types.Organization")}
+                  {profile.isPerson ? t("contact.types.Person") : t("contact.types.Organization")}
                 </Badge>
               </div>
 
@@ -89,7 +89,7 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
               {/* Canonical Reference & Type Immutability Banner */}
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-nx-ink-3">
                 <div className="bg-nx-raised border-nx-line flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px]">
-                  <span className="opacity-60">{t("party.profile.shortReference")}</span>
+                  <span className="opacity-60">{t("contact.profile.shortReference")}</span>
                   <span className="max-w-[140px] truncate" title={profile.id}>
                     {profile.id.length > 18 ? `${profile.id.slice(0, 12)}…` : profile.id}
                   </span>
@@ -99,8 +99,8 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
                     size="icon"
                     onClick={() => void handleCopyId()}
                     className="ms-0.5 h-4 w-4 p-0 text-nx-ink-3 transition-colors hover:text-nx-ink"
-                    title={t("party.profile.copyCanonicalId")}
-                    aria-label={t("party.profile.copyCanonicalId")}
+                    title={t("contact.profile.copyCanonicalId")}
+                    aria-label={t("contact.profile.copyCanonicalId")}
                   >
                     {copiedId ? (
                       <Check className="h-3 w-3 text-success" />
@@ -113,13 +113,13 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
                 <div className="flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" />
                   <span>
-                    {t("party.profile.createdOn")}: {formatDate(profile.createdAt)}
+                    {t("contact.profile.createdOn")}: {formatDate(profile.createdAt)}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1 text-nx-ink-2">
                   <Lock className="h-3.5 w-3.5 text-nx-ink-3" />
-                  <span>{t("party.profile.immutableType")}</span>
+                  <span>{t("contact.profile.immutableType")}</span>
                 </div>
               </div>
             </div>
@@ -131,7 +131,7 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
             <div className="bg-nx-raised border-nx-line flex w-full flex-col gap-1.5 rounded-xl border p-2.5 sm:w-[220px]">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-nx-ink-2">
-                  {t("party.profile.completenessScore")}
+                  {t("contact.profile.completenessScore")}
                 </span>
                 <span className="font-mono text-xs text-nx-ink-3">
                   {checks.filter((c) => c.passed).length}/{checks.length}
@@ -155,7 +155,7 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
 
             {/* Quick Actions */}
             <div className="flex items-center gap-2">
-              {vm.permissions.canEditParty && (
+              {vm.permissions.canEditContact && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -163,11 +163,11 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
                   className="gap-1.5 text-xs"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
-                  <span>{t("party.profile.editName")}</span>
+                  <span>{t("contact.profile.editName")}</span>
                 </Button>
               )}
 
-              {vm.permissions.canDeleteParty && (
+              {vm.permissions.canDeleteContact && (
                 <Button
                   variant="destructive"
                   size="sm"
@@ -175,7 +175,7 @@ export function ProfileIdentity({ profile, vm, representativesList }: Representa
                   className="gap-1.5 text-xs"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>{t("party.profile.deleteParty")}</span>
+                  <span>{t("contact.profile.deleteContact")}</span>
                 </Button>
               )}
             </div>

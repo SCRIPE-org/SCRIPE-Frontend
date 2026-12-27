@@ -31,7 +31,7 @@ import type { ContactProfile } from "../../../domain/entities/ContactProfile";
 /**
  * Subtype attributes submitted when editing a Contact record.
  */
-export interface EditPartySubmitOptions {
+export interface EditContactSubmitOptions {
   type?: string;
   fullName?: string;
   givenName?: string;
@@ -45,12 +45,12 @@ export interface EditPartySubmitOptions {
 }
 
 interface EditContactProfileDialogProps {
-  party: Contact | null;
+  contact: Contact | null;
   profile?: ContactProfile | null;
   initialFullName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (id: string, displayName: string, options?: EditPartySubmitOptions) => Promise<void>;
+  onSubmit: (id: string, displayName: string, options?: EditContactSubmitOptions) => Promise<void>;
 }
 
 function toDateInputValue(isoOrDate?: string | null): string {
@@ -68,27 +68,27 @@ function toDateInputValue(isoOrDate?: string | null): string {
   return "";
 }
 
-function EditPartyForm({
-  party,
+function EditContactForm({
+  contact,
   profile,
   initialFullName,
   onClose,
   onSubmit,
 }: {
-  party: Contact;
+  contact: Contact;
   profile?: ContactProfile | null;
   initialFullName?: string | null;
   onClose: () => void;
-  onSubmit: (id: string, displayName: string, options?: EditPartySubmitOptions) => Promise<void>;
+  onSubmit: (id: string, displayName: string, options?: EditContactSubmitOptions) => Promise<void>;
 }) {
   const { t } = useI18n();
 
   const resolvedInitialFullName =
-    initialFullName || profile?.fullName || party.fullName || party.displayName;
-  const resolvedInitialLegalName = profile?.legalName || party.legalName || party.displayName;
+    initialFullName || profile?.fullName || contact.fullName || contact.displayName;
+  const resolvedInitialLegalName = profile?.legalName || contact.legalName || contact.displayName;
 
   const [fullName, setFullName] = useState(resolvedInitialFullName);
-  const [displayName, setDisplayName] = useState(party.displayName);
+  const [displayName, setDisplayName] = useState(contact.displayName);
   const [givenName, setGivenName] = useState(
     profile?.person?.givenName || profile?.person?.firstName || "",
   );
@@ -118,7 +118,7 @@ function EditPartyForm({
 
   if (profile?.id && profile.id !== prevProfileId) {
     setPrevProfileId(profile.id);
-    if (party.isPerson && profile.person) {
+    if (contact.isPerson && profile.person) {
       if (!hasEditedFullName && profile.fullName) {
         setFullName(profile.fullName);
       }
@@ -127,7 +127,7 @@ function EditPartyForm({
       setFamilyName(profile.person.familyName || profile.person.lastName || "");
       setDateOfBirth(toDateInputValue(profile.person.dateOfBirth));
       setIsMinor(Boolean(profile.person.isMinor));
-    } else if (party.isOrganization) {
+    } else if (contact.isOrganization) {
       if (profile.legalName) {
         setLegalName(profile.legalName);
       }
@@ -141,25 +141,25 @@ function EditPartyForm({
     const trimmedFullName = fullName.trim();
     const trimmedLegalName = legalName.trim();
 
-    if (party.isPerson && !trimmedFullName) {
-      setError(t("party.dialog.nameRequired") || "Full name is required");
+    if (contact.isPerson && !trimmedFullName) {
+      setError(t("contact.dialog.nameRequired") || "Full name is required");
       return;
     }
-    if (party.isOrganization && !trimmedLegalName && !trimmedDisplayName) {
-      setError(t("party.dialog.legalNameRequired") || "Legal Business Name is required");
+    if (contact.isOrganization && !trimmedLegalName && !trimmedDisplayName) {
+      setError(t("contact.dialog.legalNameRequired") || "Legal Business Name is required");
       return;
     }
     if (!trimmedDisplayName && !trimmedFullName && !trimmedLegalName) {
-      setError(t("party.dialog.nameRequired") || "Display name is required");
+      setError(t("contact.dialog.nameRequired") || "Display name is required");
       return;
     }
 
     try {
       setIsSubmitting(true);
       setError(null);
-      if (party.isPerson) {
-        await onSubmit(party.id, trimmedDisplayName || trimmedFullName, {
-          type: party.type,
+      if (contact.isPerson) {
+        await onSubmit(contact.id, trimmedDisplayName || trimmedFullName, {
+          type: contact.type,
           fullName: trimmedFullName,
           givenName: givenName.trim() || undefined,
           middleNames: middleNames.trim() || undefined,
@@ -168,15 +168,15 @@ function EditPartyForm({
           isMinor,
         });
       } else {
-        await onSubmit(party.id, trimmedDisplayName || trimmedLegalName, {
-          type: party.type,
+        await onSubmit(contact.id, trimmedDisplayName || trimmedLegalName, {
+          type: contact.type,
           legalName: trimmedLegalName || trimmedDisplayName,
           taxId: taxId.trim() || null,
         });
       }
       onClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to update party";
+      const message = err instanceof Error ? err.message : "Failed to update contact";
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -192,10 +192,10 @@ function EditPartyForm({
           </div>
           <div>
             <DialogTitle>
-              {t("party.dialog.editPartyTitle") || t("party.dialog.editNameTitle")}
+              {t("contact.dialog.editContactTitle") || t("contact.dialog.editNameTitle")}
             </DialogTitle>
             <DialogDescription>
-              {t("party.dialog.editPartyDesc") || t("party.dialog.editNameDesc")}
+              {t("contact.dialog.editContactDesc") || t("contact.dialog.editNameDesc")}
             </DialogDescription>
           </div>
         </div>
@@ -214,24 +214,24 @@ function EditPartyForm({
         {/* Immutable Identity Attributes Info */}
         <div className="bg-nx-raised border-nx-line flex items-center justify-between rounded-lg border p-3 text-xs">
           <div className="space-y-1">
-            <span className="block text-nx-ink-3">{t("party.profile.immutableType")}</span>
-            <Badge variant={party.isPerson ? "info" : "success"}>{party.type}</Badge>
+            <span className="block text-nx-ink-3">{t("contact.profile.immutableType")}</span>
+            <Badge variant={contact.isPerson ? "info" : "success"}>{contact.type}</Badge>
           </div>
           <div className="flex items-center gap-1.5 text-nx-ink-3">
             <Lock className="h-3.5 w-3.5" />
-            <span>{t("party.profile.immutableType") || "Immutable contact type"}</span>
+            <span>{t("contact.profile.immutableType") || "Immutable contact type"}</span>
           </div>
         </div>
 
-        {party.isPerson ? (
+        {contact.isPerson ? (
           <>
             <div className="grid gap-2">
-              <Label htmlFor="edit-party-fullname" className="font-medium text-nx-ink">
-                {t("party.dialog.fullName") || "Full Name"}{" "}
+              <Label htmlFor="edit-contact-fullname" className="font-medium text-nx-ink">
+                {t("contact.dialog.fullName") || "Full Name"}{" "}
                 <span className="text-destructive">*</span>
               </Label>
               <Input
-                id="edit-party-fullname"
+                id="edit-contact-fullname"
                 value={fullName}
                 onChange={(e) => {
                   setHasEditedFullName(true);
@@ -245,11 +245,11 @@ function EditPartyForm({
 
             {/* Display Name Input */}
             <div className="grid gap-2">
-              <Label htmlFor="edit-party-name" className="font-medium text-nx-ink">
-                {t("party.dialog.displayName")} <span className="text-destructive">*</span>
+              <Label htmlFor="edit-contact-name" className="font-medium text-nx-ink">
+                {t("contact.dialog.displayName")} <span className="text-destructive">*</span>
               </Label>
               <Input
-                id="edit-party-name"
+                id="edit-contact-name"
                 value={displayName}
                 onChange={(e) => {
                   setDisplayName(e.target.value);
@@ -268,7 +268,7 @@ function EditPartyForm({
                 onClick={() => setShowAdditionalNames(!showAdditionalNames)}
                 className="flex h-auto w-full items-center justify-between p-0 text-xs font-medium text-nx-ink transition-colors hover:bg-transparent hover:text-nx-accent"
               >
-                <span>{t("party.dialog.additionalNames")}</span>
+                <span>{t("contact.dialog.additionalNames")}</span>
                 {showAdditionalNames ? (
                   <ChevronUp className="h-3.5 w-3.5 text-nx-ink-3" />
                 ) : (
@@ -280,7 +280,7 @@ function EditPartyForm({
                 <div className="border-nx-line mt-2 grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-3">
                   <div className="grid gap-1.5">
                     <Label htmlFor="edit-person-given-name" className="text-xs text-nx-ink-2">
-                      {t("party.dialog.givenName")}
+                      {t("contact.dialog.givenName")}
                     </Label>
                     <Input
                       id="edit-person-given-name"
@@ -292,7 +292,7 @@ function EditPartyForm({
                   </div>
                   <div className="grid gap-1.5">
                     <Label htmlFor="edit-person-middle-names" className="text-xs text-nx-ink-2">
-                      {t("party.dialog.middleNames")}
+                      {t("contact.dialog.middleNames")}
                     </Label>
                     <Input
                       id="edit-person-middle-names"
@@ -304,7 +304,7 @@ function EditPartyForm({
                   </div>
                   <div className="grid gap-1.5">
                     <Label htmlFor="edit-person-family-name" className="text-xs text-nx-ink-2">
-                      {t("party.dialog.familyName")}
+                      {t("contact.dialog.familyName")}
                     </Label>
                     <Input
                       id="edit-person-family-name"
@@ -323,7 +323,7 @@ function EditPartyForm({
               <div className="grid gap-2">
                 <Label htmlFor="edit-person-dob" className="flex items-center gap-1.5 text-nx-ink">
                   <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
-                  {t("party.dialog.dob")}
+                  {t("contact.dialog.dob")}
                 </Label>
                 <Input
                   id="edit-person-dob"
@@ -346,7 +346,7 @@ function EditPartyForm({
                   className="flex cursor-pointer items-center gap-1 text-xs text-nx-ink"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-nx-accent" />
-                  {t("party.dialog.isMinorLabel")}
+                  {t("contact.dialog.isMinorLabel")}
                 </Label>
               </div>
             </div>
@@ -356,7 +356,7 @@ function EditPartyForm({
             {/* Organization Legal Name */}
             <div className="grid gap-2">
               <Label htmlFor="edit-org-legal-name" className="font-medium text-nx-ink">
-                {t("party.dialog.legalName")} <span className="text-destructive">*</span>
+                {t("contact.dialog.legalName")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="edit-org-legal-name"
@@ -372,11 +372,11 @@ function EditPartyForm({
 
             {/* Display Name Input */}
             <div className="grid gap-2">
-              <Label htmlFor="edit-party-name" className="font-medium text-nx-ink">
-                {t("party.dialog.displayName")} <span className="text-destructive">*</span>
+              <Label htmlFor="edit-contact-name" className="font-medium text-nx-ink">
+                {t("contact.dialog.displayName")} <span className="text-destructive">*</span>
               </Label>
               <Input
-                id="edit-party-name"
+                id="edit-contact-name"
                 value={displayName}
                 onChange={(e) => {
                   setDisplayName(e.target.value);
@@ -391,13 +391,13 @@ function EditPartyForm({
             <div className="grid gap-2">
               <Label htmlFor="edit-org-tax-id" className="flex items-center gap-1.5 text-nx-ink">
                 <FileText className="h-3.5 w-3.5 text-nx-ink-3" />
-                {t("party.dialog.taxId")}
+                {t("contact.dialog.taxId")}
               </Label>
               <Input
                 id="edit-org-tax-id"
                 value={taxId}
                 onChange={(e) => setTaxId(e.target.value)}
-                placeholder={t("party.dialog.taxIdPlaceholder")}
+                placeholder={t("contact.dialog.taxIdPlaceholder")}
                 disabled={isSubmitting}
               />
             </div>
@@ -407,24 +407,24 @@ function EditPartyForm({
 
       <DialogFooter className="gap-2 sm:gap-0">
         <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
-          {t("party.dialog.cancel")}
+          {t("contact.dialog.cancel")}
         </Button>
         <Button
           type="submit"
           disabled={
             isSubmitting ||
             !displayName.trim() ||
-            (party.isPerson && !fullName.trim()) ||
-            (party.isOrganization && !legalName.trim())
+            (contact.isPerson && !fullName.trim()) ||
+            (contact.isOrganization && !legalName.trim())
           }
         >
           {isSubmitting ? (
             <>
               <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t("party.dialog.save")}...
+              {t("contact.dialog.save")}...
             </>
           ) : (
-            t("party.dialog.save")
+            t("contact.dialog.save")
           )}
         </Button>
       </DialogFooter>
@@ -433,24 +433,24 @@ function EditPartyForm({
 }
 
 /**
- * Modal dialog for editing a party's identity and subtype details.
+ * Modal dialog for editing a contact's identity and subtype details.
  */
 export function EditContactProfileDialog({
-  party,
+  contact,
   profile,
   initialFullName,
   open,
   onOpenChange,
   onSubmit,
 }: EditContactProfileDialogProps) {
-  if (!party) return null;
+  if (!contact) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[540px]">
-        <EditPartyForm
-          key={`${party.id}-${open ? "open" : "closed"}`}
-          party={party}
+        <EditContactForm
+          key={`${contact.id}-${open ? "open" : "closed"}`}
+          contact={contact}
           profile={profile}
           initialFullName={initialFullName}
           onClose={() => onOpenChange(false)}

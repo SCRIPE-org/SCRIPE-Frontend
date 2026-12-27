@@ -1,5 +1,6 @@
 "use client";
 
+import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 export type ActivePrincipalType = "user" | "customer_account";
@@ -28,7 +29,7 @@ export function formatActivePrincipalKey(descriptor: PrincipalIdentityDescriptor
 
 /**
  * Parses a versioned `v2:{principalType}:{tenantId}:{principalId}` key, rejecting unversioned
- * legacy (`user:*`, `admin:*`, `customer_account:*`) and legacy `v2:admin:*` entries.
+ * keys and principal kinds outside the two supported account families.
  */
 export function parseActivePrincipalKey(key: string | null | undefined): {
   principalType: ActivePrincipalType;
@@ -99,49 +100,57 @@ export function clearActivePrincipalKey(): void {
   setActivePrincipalKey(null);
 }
 
-/**
- * Reads persisted `app-storage` v2 principal key (`v2:{principalType}:{tenantId}:{principalId}`)
- * for cross-tab overwrite detection. Rejects unversioned / v1 auth state.
- */
-export function readPersistedAppPrincipalKey(): string | null {
-  if (typeof window === "undefined") return null;
+/** The store and cross-tab checks must agree on which versioned login hints are usable. */
+export const APP_STORAGE_VERSION = 2;
+
+export function persistedPrincipalKey(state: unknown): string | null {
+  const hint = state as {
+    principalType?: unknown;
+    isAuthenticated?: unknown;
+    user?: Partial<CoreAuthUser> | null;
+  } | null;
+  if (hint?.isAuthenticated !== true) return null;
+  const { principalType, user } = hint;
+  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (typeof user?.id !== "string" || !user.id.trim()) return null;
+  if (user.tenantId != null && (typeof user.tenantId !== "string" || !user.tenantId.trim())) {
+    return null;
+  }
+  if (
+    user.isOperationalUser !== undefined &&
+    user.isOperationalUser !== (principalType === "user")
+  ) {
+    return null;
+  }
+  if (
+    principalType === "customer_account" &&
+    (!user.tenantId ||
+      user.isSuperUser ||
+      user.isTenantSuperUser ||
+      (user.permissions != null &&
+        (!Array.isArray(user.permissions) || user.permissions.length > 0)) ||
+      (user.roles != null && (!Array.isArray(user.roles) || user.roles.length > 0)))
+  ) {
+    return null;
+  }
+  return formatActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
+}
+
+// Distinguish unavailable storage from a cleared or incompatible identity in a sibling tab.
+function readStoredPrincipal(): string | null | undefined {
+  if (typeof window === "undefined") return undefined;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEYS.APP_STORE);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as {
-      version?: number;
-      state?: {
-        principalType?: string;
-        isAuthenticated?: boolean;
-        user?: { id?: unknown; tenantId?: unknown } | null;
-      };
-    };
-    if (parsed?.version !== 2) return null;
-    const st = parsed?.state;
-    if (!st?.isAuthenticated || !st.user?.id) return null;
-    return formatActivePrincipalKey({
-      principalType: st.principalType,
-      tenantId: typeof st.user.tenantId === "string" ? st.user.tenantId : null,
-      principalId: String(st.user.id),
-    });
+    if (raw == null) return null;
+    const parsed = JSON.parse(raw) as { version?: unknown; state?: unknown };
+    return parsed?.version === APP_STORAGE_VERSION ? persistedPrincipalKey(parsed.state) : null;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
-function isPersistedAppStoreClearedOrLoggedOut(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.APP_STORE);
-    if (raw === null) return true;
-    const parsed = JSON.parse(raw) as {
-      state?: { isAuthenticated?: boolean; user?: { id?: unknown } | null };
-    };
-    const st = parsed?.state;
-    return st?.isAuthenticated === false || !st?.user?.id;
-  } catch {
-    return false;
-  }
+export function readPersistedAppPrincipalKey(): string | null {
+  return readStoredPrincipal() ?? null;
 }
 
 /**
@@ -161,7 +170,8 @@ export function detectPrincipalDivergence(params: {
   const incomingKey = params.incoming?.principalId
     ? formatActivePrincipalKey(params.incoming)
     : null;
-  const persistedKey = readPersistedAppPrincipalKey();
+  const stored = readStoredPrincipal();
+  const persistedKey = stored ?? null;
   const storeKey = params.storeUser?.id
     ? formatActivePrincipalKey({
         principalType: params.storePrincipalType,
@@ -173,9 +183,7 @@ export function detectPrincipalDivergence(params: {
   const mismatchWithIncoming = Boolean(incomingKey && incomingKey !== tabKey);
   const mismatchWithPersisted = Boolean(persistedKey && persistedKey !== tabKey);
   const mismatchWithStore = Boolean(storeKey && storeKey !== tabKey);
-  const clearedExternally = Boolean(
-    persistedKey === null && storeKey !== null && isPersistedAppStoreClearedOrLoggedOut(),
-  );
+  const clearedExternally = stored === null && storeKey !== null;
 
   return {
     diverged:

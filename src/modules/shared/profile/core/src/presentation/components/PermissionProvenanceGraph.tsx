@@ -33,7 +33,7 @@ export interface PermissionProvenanceGraphProps {
   roles?: string[];
   activeBranch?: string;
   editionName?: string;
-  isPlatformAdmin?: boolean;
+  isPlatformUser?: boolean;
 }
 
 const ACCESS_FILTER_OPTIONS = [
@@ -50,7 +50,7 @@ export function PermissionProvenanceGraph({
   roles = [],
   activeBranch = "",
   editionName = "",
-  isPlatformAdmin = false,
+  isPlatformUser = false,
 }: PermissionProvenanceGraphProps) {
   const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,7 +64,7 @@ export function PermissionProvenanceGraph({
     roles,
     activeBranch,
     editionName,
-    isPlatformAdmin,
+    isPlatformUser,
     t,
   });
   const filteredCaps = filterMappedPermissions(mappedCaps, accessFilter, searchQuery);

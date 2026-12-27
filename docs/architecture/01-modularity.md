@@ -11,14 +11,14 @@ Unlike a standard Vite app where code is scattered by type (components, hooks, p
 ```
 Standard Vite:                    SCRIPE Modular:
 ├── components/                     ├── src/core/          (shared infra)
-│   ├── AdminTable.tsx              └── src/modules/
+│   ├── UserTable.tsx              └── src/modules/
 │   ├── AuthForm.tsx                    ├── auth/          (authentication)
-│   └── TenantCard.tsx                  ├── admin/         (admin management)
+│   └── TenantCard.tsx                  ├── user/         (user management)
 ├── hooks/                              ├── tenant/        (tenant management)
-│   ├── useAdmins.ts                    └── hr/            (HR module)
+│   ├── useUsers.ts                    └── hr/            (HR module)
 │   └── useAuth.ts                          ├── domain/    (entities)
 └── pages/                                  ├── data/      (repositories)
-    ├── admins.tsx                           └── presentation/
+    ├── users.tsx                           └── presentation/
     └── auth.tsx                                ├── viewmodels/
                                                 ├── views/
                                                 └── components/
@@ -31,7 +31,7 @@ Standard Vite:                    SCRIPE Modular:
 ```mermaid
 graph TD
     APP[TanStack Router<br/>src/routes/] --> MOD_A[Module A<br/>Auth]
-    APP --> MOD_B[Module B<br/>Admin]
+    APP --> MOD_B[Module B<br/>User]
     MOD_A --> CORE[Core<br/>src/core/]
     MOD_B --> CORE
     MOD_A --x|❌ FORBIDDEN| MOD_B
@@ -76,7 +76,7 @@ Contains things that **never change** when business rules change:
 Each module is a self-contained clean architecture unit:
 
 ```
-modules/admin/
+modules/user/
 ├── di.ts                          # Dependency injection container
 ├── index.ts                       # Public API (barrel exports)
 └── src/
@@ -101,7 +101,7 @@ When modules need to interact:
 
 | Pattern            | When                              | Example                                          |
 | ------------------ | --------------------------------- | ------------------------------------------------ |
-| **URL Navigation** | Link to another module's page     | `<Link href="/admin/123">View Admin</Link>`      |
+| **URL Navigation** | Link to another module's page     | `<Link href="/user/123">View User</Link>`      |
 | **Shared IDs**     | Reference another module's entity | Store `tenantId: string` (not the Tenant object) |
 | **Domain Events**  | React to another module's action  | Event bus (future, for microservice mode)        |
 | **Core Services**  | Shared functionality              | Both modules use `@core/network/apiService`      |
@@ -118,7 +118,7 @@ import { UserRepository } from "@modules/identity/users/src/data/repositories/Us
 ```typescript
 // Inside auth module — navigate via URL
 import Link from "@core/routing/link";
-<Link href={`/admin/${adminId}`}>View Admin</Link>
+<Link href={`/user/${userId}`}>View User</Link>
 ```
 
 ---

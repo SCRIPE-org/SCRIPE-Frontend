@@ -137,9 +137,9 @@ export function useRailStartPageToggle({
   const [isPending, setIsPending] = useState(false);
   const {
     canAccessPage,
-    isSuperAdmin = false,
-    isPlatformSuperAdmin = false,
-    isTenantSuperAdmin = false,
+    isSuperUser = false,
+    isPlatformSuperUser = false,
+    isTenantSuperUser = false,
   } = usePermissions();
   const navigation = useSafeOptionalNavigation();
   const refreshNavigation = navigation?.refreshNavigation;
@@ -325,8 +325,8 @@ export function useRailStartPageToggle({
     };
   }
 
-  const isEffectiveSuperAdmin = Boolean(isSuperAdmin || isPlatformSuperAdmin || isTenantSuperAdmin);
-  if (activeWorkspace.isEffectiveHomeEnforced && !isEffectiveSuperAdmin) {
+  const isEffectiveSuperUser = Boolean(isSuperUser || isPlatformSuperUser || isTenantSuperUser);
+  if (activeWorkspace.isEffectiveHomeEnforced && !isEffectiveSuperUser) {
     return {
       kind: "locked",
       workspaceName,

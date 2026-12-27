@@ -2,7 +2,7 @@
  * Authorization & Session Sync Utilities
  *
  * Centralizes TanStack Query cache invalidation and session principal + navigation
- * synchronization across RBAC mutations (roles, role permissions, admin roles,
+ * synchronization across RBAC mutations (roles, role permissions, user roles,
  * user group restrictions/roles/members), entitlement mutations (features,
  * overrides, editions, subscriptions), and periodic/context refreshes.
  */
@@ -24,7 +24,7 @@ export interface AuthorizationInvalidationOptions {
 
 /**
  * Clears/invalidates all client caches that encode navigation, tenant feature entitlements,
- * user subscription features, permission catalogs, or account security context.
+ * customer account subscription features, permission catalogs, or account security context.
  */
 export function invalidateAuthorizationCaches(
   queryClient: QueryClient | null | undefined,
@@ -39,7 +39,7 @@ export function invalidateAuthorizationCaches(
     ["navigation"],
     ["entitlements"],
     ["tenant-entitlements"],
-    ["user-subscription", "me"],
+    ["customer-account-subscription", "me"],
     ["permissions"],
     ["tenant-permissions-grouped"],
     ["roleAvailablePermissionsGrouped"],

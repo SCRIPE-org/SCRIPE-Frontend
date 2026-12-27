@@ -91,8 +91,8 @@ export const DEFAULT_ENGINE_MESSAGES_AR: CrmWorkflowEngineMessages = {
 
 /** Record, user, and governance context evaluated against workflow transition rules. */
 export interface RecordTransitionContext {
-  hasVerifiedParty?: boolean;
-  partyId?: string | null;
+  hasVerifiedContact?: boolean;
+  canonicalContactId?: string | null;
   accountId?: string | null;
   contactId?: string | null;
   ownerUserId?: string | null;
@@ -132,14 +132,14 @@ export function isFieldSatisfiedOnRecord(fieldKey: string, ctx?: RecordTransitio
   if (!ctx) return false;
   const key = fieldKey.trim();
   if (
-    key === "partyId" ||
-    key === "verifiedPartyId" ||
-    key === "organizationPartyId" ||
+    key === "canonicalContactId" ||
+    key === "verifiedContactId" ||
+    key === "organizationContactId" ||
     key === "accountId"
   ) {
     return Boolean(
-      ctx.hasVerifiedParty ||
-      (ctx.partyId && ctx.partyId.trim() !== "") ||
+      ctx.hasVerifiedContact ||
+      (ctx.canonicalContactId && ctx.canonicalContactId.trim() !== "") ||
       (ctx.accountId && ctx.accountId.trim() !== ""),
     );
   }
@@ -228,7 +228,7 @@ export function resolveWorkflowTransitionMatch(
       {
         allowRollback: true,
         requiredFieldKeys: toStage.requiredExitFields ? [...toStage.requiredExitFields] : [],
-        requireVerifiedParty: Boolean(toStage.requiresVerifiedParty),
+        requireVerifiedContact: Boolean(toStage.requiresVerifiedContact),
         triggerDealConversion: Boolean(toStage.triggerDealConversion),
       },
     );

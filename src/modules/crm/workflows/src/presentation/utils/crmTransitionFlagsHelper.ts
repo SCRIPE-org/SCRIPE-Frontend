@@ -54,11 +54,11 @@ export function deriveTransitionDialogFlags(
     allFields.has("lossReasonCode") ||
     allFields.has("disqualificationReasonCode"),
   );
-  const requiresParty = Boolean(
-    (evalResult?.requiresVerifiedParty || allFields.has("partyId")) &&
-    !record?.partyId &&
-    !record?.organizationPartyId &&
-    !record?.personPartyId,
+  const requiresContact = Boolean(
+    (evalResult?.requiresVerifiedContact || allFields.has("canonicalContactId")) &&
+    !record?.canonicalContactId &&
+    !record?.organizationContactId &&
+    !record?.personContactId,
   );
   const requiresFinance = Boolean(
     evalResult?.requiresFinancialForecast ||
@@ -123,7 +123,7 @@ export function deriveTransitionDialogFlags(
     requiresReopenReason,
     requiresCloseNotes,
     requiresLossReason,
-    requiresParty,
+    requiresContact,
     requiresFinance,
     isLeadConvert,
     needsContactId,

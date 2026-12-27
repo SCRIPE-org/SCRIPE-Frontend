@@ -33,7 +33,7 @@ export class CommercialPricingService implements ICommercialPricingService {
       {
         offeringId: input.offeringId,
         schedulableResourceId: input.resourceId ?? null,
-        partyId: input.partyId,
+        contactId: input.contactId,
         quantity: input.quantity,
         requestedStartUtc: input.requestedStartUtc,
         requestedEndUtc: input.requestedEndUtc,

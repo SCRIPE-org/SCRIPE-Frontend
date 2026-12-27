@@ -192,7 +192,7 @@ describe("HRMS Phase 05 Sprint 01: Compensation Baseline & Salary History", () =
         expect(comp.status).toBe("Active");
       });
 
-      it("correctly models administrative deduction and cancellation audit", () => {
+      it("correctly models operational deduction and cancellation audit", () => {
         const deduction = new CompensationComponent({
           id: "comp-2",
           staffMemberId: "staff-1",
@@ -209,7 +209,7 @@ describe("HRMS Phase 05 Sprint 01: Compensation Baseline & Salary History", () =
           status: "Cancelled",
           cancellationReason: "Early lump-sum settlement by employee",
           cancelledAt: "2026-03-01T12:00:00Z",
-          cancelledByUserId: "admin-user-1",
+          cancelledByUserId: "user-user-1",
           notes: "Settled at HR desk",
           createdAt: "2026-02-01T00:00:00Z",
         });
@@ -218,7 +218,7 @@ describe("HRMS Phase 05 Sprint 01: Compensation Baseline & Salary History", () =
         expect(deduction.status).toBe("Cancelled");
         expect(deduction.cancellationReason).toBe("Early lump-sum settlement by employee");
         expect(deduction.cancelledAt).toBe("2026-03-01T12:00:00Z");
-        expect(deduction.cancelledByUserId).toBe("admin-user-1");
+        expect(deduction.cancelledByUserId).toBe("user-user-1");
         expect(deduction.isOngoing).toBe(false);
       });
 

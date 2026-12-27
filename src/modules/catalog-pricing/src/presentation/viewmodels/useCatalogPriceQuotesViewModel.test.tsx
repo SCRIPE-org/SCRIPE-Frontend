@@ -55,7 +55,7 @@ describe("useCatalogPriceQuotesViewModel", () => {
       quoteNumber: "Q-2026-0001",
       offeringId: "off-1",
       schedulableResourceId: null,
-      partyId: "party-1",
+      contactId: "contact-1",
       quantity: 2,
       requestedStartUtc: toUtcIso(2),
       requestedEndUtc: toUtcIso(4),
@@ -121,7 +121,7 @@ describe("useCatalogPriceQuotesViewModel", () => {
         listDepartments: vi
           .fn()
           .mockResolvedValue([{ id: "dept-1", name: "Advisory", branchId: "br-1" }]),
-        searchParties: vi.fn().mockResolvedValue([]),
+        searchContacts: vi.fn().mockResolvedValue([]),
       },
     } as never);
 
@@ -139,7 +139,7 @@ describe("useCatalogPriceQuotesViewModel", () => {
 
     act(() => {
       result.current.setSelectedOfferingId("off-1");
-      result.current.setSelectedParty({ id: "party-1", displayName: "Acme Corp" });
+      result.current.setSelectedContact({ id: "contact-1", displayName: "Acme Corp" });
       result.current.setQuantity("2");
       result.current.setBranchId("br-1");
       result.current.setDepartmentId("dept-1");
@@ -157,7 +157,7 @@ describe("useCatalogPriceQuotesViewModel", () => {
       expect.objectContaining({
         offeringId: "off-1",
         schedulableResourceId: null,
-        partyId: "party-1",
+        contactId: "contact-1",
         quantity: 2,
         currencyCode: "USD",
         branchId: "br-1",

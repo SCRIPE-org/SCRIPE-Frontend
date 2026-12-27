@@ -21,6 +21,7 @@ export type SessionEstablishMode =
   | "workspace-selection"
   | "qr-status"
   | "force-change-password"
+  | "customer-account-force-change-password"
   | "change-password"
   | "impersonate"
   | "stop-impersonation"
@@ -70,6 +71,13 @@ const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
     canonicalPath: "/api/v1/auth/oidc/complete-workspace-selection",
     method: "POST",
     defaultPrincipalType: "user",
+  },
+  "customer-account-force-change-password": {
+    canonicalPath: "/api/v1/auth/customer-account/force-change-password",
+    method: "POST",
+    defaultPrincipalType: "customer_account",
+    requiresRefreshInjection: true,
+    forwardAuth: true,
   },
   "force-change-password": {
     canonicalPath: "/api/v1/auth/user/force-change-password",
@@ -204,7 +212,7 @@ export function resolveSessionEstablishPlan(
   }
 
   if (mode === "change-password") {
-    const userId = readSafeTargetId(payload, ["userId", "adminId", "id"]);
+    const userId = readSafeTargetId(payload, ["userId", "id"]);
     if (!userId) {
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
@@ -214,7 +222,7 @@ export function resolveSessionEstablishPlan(
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };
     }
-    const cleanBody = stripEnvelopeKeys(payload, ["userId", "adminId", "id"]);
+    const cleanBody = stripEnvelopeKeys(payload, ["userId", "id"]);
     cleanBody.refreshToken = parsedCookie.refreshToken;
     return {
       ok: true,
@@ -232,7 +240,7 @@ export function resolveSessionEstablishPlan(
   }
 
   if (mode === "impersonate") {
-    const userId = readSafeTargetId(payload, ["userId", "adminId", "id"]);
+    const userId = readSafeTargetId(payload, ["userId", "id"]);
     if (!userId) {
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
@@ -265,7 +273,7 @@ export function resolveSessionEstablishPlan(
 
   if (staticSpec.requiresRefreshInjection) {
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie || parsedCookie.principalType !== "user") {
+    if (!parsedCookie || parsedCookie.principalType !== staticSpec.defaultPrincipalType) {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };

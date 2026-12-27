@@ -252,15 +252,15 @@ export function SettingsView() {
         </div>
       </header>
 
-      {/* M11 Phase E: admin override control */}
-      {!settings.overrideControl.allowAdminOverride && (
+      {/* M11 Phase E: user override control */}
+      {!settings.overrideControl.allowUserOverride && (
         <Alert variant="destructive" className="mt-6">
           <Lock aria-hidden className="h-4 w-4" />
           <AlertTitle>{t("customizer.dashboard.locked.allDisabled")}</AlertTitle>
           <AlertDescription>{t("customizer.dashboard.overrideInfo")}</AlertDescription>
         </Alert>
       )}
-      {settings.overrideControl.allowAdminOverride &&
+      {settings.overrideControl.allowUserOverride &&
         settings.overrideControl.allowedPaths &&
         settings.overrideControl.allowedPaths.length > 0 && (
           <Alert className="mt-6 border-nx-line-hi">

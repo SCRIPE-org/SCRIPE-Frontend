@@ -16,11 +16,11 @@ if (typeof global.ResizeObserver === "undefined") {
   };
 }
 
-const mockPartyRepository = {
+const mockContactRepository = {
   lookupContacts: vi.fn().mockResolvedValue({
     items: [
       {
-        id: "target-party-99",
+        id: "target-contact-99",
         type: "Person",
         displayName: "Sami Al-Jaber",
         fullName: "Sami Al-Jaber",
@@ -32,15 +32,15 @@ const mockPartyRepository = {
 
 vi.mock("../../../../../di", () => ({
   getContactsContainer: () => ({
-    partyRepository: mockPartyRepository,
+    contactRepository: mockContactRepository,
   }),
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     t: (key: string) => {
-      if (key === "party.dialog.enterIdManually") return "Enter ID Manually";
-      if (key === "party.dialog.usePicker") return "Search Directory";
+      if (key === "contact.dialog.enterIdManually") return "Enter ID Manually";
+      if (key === "contact.dialog.usePicker") return "Search Directory";
       return key;
     },
     language: "en",
@@ -70,7 +70,7 @@ describe("EditContactDialog Component", () => {
 
   const testContact = new ContactPoint({
     id: "cp-1",
-    contactId: "party-1",
+    contactId: "contact-1",
     type: "Phone",
     value: "+966500000000",
     isPrimary: true,
@@ -176,7 +176,7 @@ describe("AddRelationshipDialog Component", () => {
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith({
-        targetPartyId: "manual-target-id-456",
+        targetContactId: "manual-target-id-456",
         relationshipType: "Guardian",
         validFrom: undefined,
         validTo: undefined,
@@ -184,7 +184,7 @@ describe("AddRelationshipDialog Component", () => {
     });
   });
 
-  it("blocks submission if target party is not selected or entered", async () => {
+  it("blocks submission if target contact is not selected or entered", async () => {
     const onSubmit = vi.fn();
 
     renderWithClient(
@@ -197,7 +197,7 @@ describe("AddRelationshipDialog Component", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("blocks submission if target party equals current party (self-relationship)", async () => {
+  it("blocks submission if target contact equals current contact (self-relationship)", async () => {
     const onSubmit = vi.fn();
 
     renderWithClient(
@@ -205,7 +205,7 @@ describe("AddRelationshipDialog Component", () => {
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
-        currentPartyId="party-self-123"
+        currentContactId="contact-self-123"
       />,
     );
 
@@ -214,7 +214,7 @@ describe("AddRelationshipDialog Component", () => {
     fireEvent.click(toggleBtn);
 
     const input = document.getElementById("rel-target") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "party-self-123" } });
+    fireEvent.change(input, { target: { value: "contact-self-123" } });
 
     const form = document.querySelector("form") as HTMLFormElement;
     fireEvent.submit(form);
@@ -225,7 +225,7 @@ describe("AddRelationshipDialog Component", () => {
     ).toBeInTheDocument();
   });
 
-  it("blocks Guardian relationship when sourcePartyType is Organization and renders role=alert (C1.1)", async () => {
+  it("blocks Guardian relationship when sourceContactType is Organization and renders role=alert (C1.1)", async () => {
     const onSubmit = vi.fn();
 
     renderWithClient(
@@ -233,8 +233,8 @@ describe("AddRelationshipDialog Component", () => {
         open={true}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
-        currentPartyId="org-source-123"
-        sourcePartyType="Organization"
+        currentContactId="org-source-123"
+        sourceContactType="Organization"
         defaultRelationshipType="Guardian"
       />,
     );

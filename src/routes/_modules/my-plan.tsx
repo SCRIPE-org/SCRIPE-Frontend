@@ -3,7 +3,7 @@ import { routeHead } from "@/shell/route-head";
 import SettingsPending from "@/shell/modules/pending/SettingsPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
-import { MyUserSubscriptionView } from "@modules/entitlements/user-subscriptions/src/presentation/views/MyUserSubscriptionView";
+import { MyCustomerAccountSubscriptionView } from "@modules/entitlements/customer-account-subscriptions/src/presentation/views/MyCustomerAccountSubscriptionView";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 export const Route = createFileRoute("/_modules/my-plan")({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_modules/my-plan")({
 function MyPlanPage() {
   return (
     <ModuleErrorBoundary moduleName="entitlements.mySubscription.title">
-      <MyUserSubscriptionView />
+      <MyCustomerAccountSubscriptionView />
     </ModuleErrorBoundary>
   );
 }

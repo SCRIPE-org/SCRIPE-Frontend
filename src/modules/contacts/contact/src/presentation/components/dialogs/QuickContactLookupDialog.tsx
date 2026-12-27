@@ -30,7 +30,7 @@ import type { ContactLookup } from "../../../domain/entities/Contact";
 export interface QuickContactLookupDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSelectContact: (partyId: string) => void;
+  onSelectContact: (contactId: string) => void;
 }
 
 /**
@@ -78,13 +78,13 @@ export function QuickContactLookupDialog({
     isOpen: open,
   });
 
-  const parties: ContactLookup[] = data?.items ?? [];
+  const contacts: ContactLookup[] = data?.items ?? [];
 
   // Derive effective highlighted index: default to 0 when actively searching, -1 on initial open
   const activeIndex =
-    highlightedIndex >= 0 && highlightedIndex < parties.length
+    highlightedIndex >= 0 && highlightedIndex < contacts.length
       ? highlightedIndex
-      : debouncedSearch.trim().length > 0 && parties.length > 0
+      : debouncedSearch.trim().length > 0 && contacts.length > 0
         ? 0
         : -1;
 
@@ -97,9 +97,9 @@ export function QuickContactLookupDialog({
   }, [activeIndex]);
 
   const handleSelect = useCallback(
-    (partyId: string) => {
+    (contactId: string) => {
       onOpenChange(false);
-      onSelectContact(partyId);
+      onSelectContact(contactId);
     },
     [onOpenChange, onSelectContact],
   );
@@ -111,26 +111,26 @@ export function QuickContactLookupDialog({
       return;
     }
 
-    if (parties.length === 0) return;
+    if (contacts.length === 0) return;
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setHighlightedIndex((prev) => {
         const current = prev >= 0 ? prev : activeIndex;
-        return current < 0 || current >= parties.length - 1 ? 0 : current + 1;
+        return current < 0 || current >= contacts.length - 1 ? 0 : current + 1;
       });
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setHighlightedIndex((prev) => {
         const current = prev >= 0 ? prev : activeIndex;
-        return current <= 0 ? parties.length - 1 : current - 1;
+        return current <= 0 ? contacts.length - 1 : current - 1;
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (activeIndex >= 0 && activeIndex < parties.length) {
-        handleSelect(parties[activeIndex].id);
-      } else if (parties.length > 0) {
-        handleSelect(parties[0].id);
+      if (activeIndex >= 0 && activeIndex < contacts.length) {
+        handleSelect(contacts[activeIndex].id);
+      } else if (contacts.length > 0) {
+        handleSelect(contacts[0].id);
       }
     }
   };
@@ -145,10 +145,10 @@ export function QuickContactLookupDialog({
         data-testid="quick-contact-lookup-dialog"
       >
         <DialogTitle className="sr-only">
-          {t("party.picker.findExisting") || "Quick Contact Lookup"}
+          {t("contact.picker.findExisting") || "Quick Contact Lookup"}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          {t("party.picker.searchPlaceholder") || "Search contacts by name..."}
+          {t("contact.picker.searchPlaceholder") || "Search contacts by name..."}
         </DialogDescription>
 
         {/* ── Top Command Bar ────────────────────────────────────────── */}
@@ -165,15 +165,15 @@ export function QuickContactLookupDialog({
                 setHighlightedIndex(-1);
               }}
               onKeyDown={handleKeyDown}
-              placeholder={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
-              aria-label={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
+              placeholder={t("contact.picker.searchPlaceholder") || "Search contacts by name..."}
+              aria-label={t("contact.picker.searchPlaceholder") || "Search contacts by name..."}
               className="border-nx-line bg-nx-raised h-10 pe-9 ps-9 text-sm text-nx-ink placeholder:text-nx-ink-3 focus-visible:ring-1 focus-visible:ring-nx-accent"
               role="combobox"
               aria-expanded={open}
               aria-haspopup="listbox"
               aria-controls="quick-lookup-listbox"
               aria-activedescendant={
-                activeIndex >= 0 && activeIndex < parties.length
+                activeIndex >= 0 && activeIndex < contacts.length
                   ? `quick-lookup-opt-${activeIndex}`
                   : undefined
               }
@@ -183,7 +183,7 @@ export function QuickContactLookupDialog({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={t("party.picker.clearSelection") || "Clear"}
+                aria-label={t("contact.picker.clearSelection") || "Clear"}
                 className="absolute end-2 top-1/2 h-6 w-6 -translate-y-1/2 p-0 text-nx-ink-3 hover:text-nx-ink"
                 onClick={() => {
                   setSearchTerm("");
@@ -204,7 +204,7 @@ export function QuickContactLookupDialog({
               className="h-6 rounded-full px-2.5 text-[11px]"
               onClick={() => setTypeFilter("all")}
             >
-              {t("party.picker.typeFilterAll") || "All Contacts"}
+              {t("contact.picker.typeFilterAll") || "All Contacts"}
             </Button>
             <Button
               type="button"
@@ -214,7 +214,7 @@ export function QuickContactLookupDialog({
               onClick={() => setTypeFilter("Person")}
             >
               <User className="h-3 w-3" />
-              <span>{t("party.picker.typeFilterPerson") || "People"}</span>
+              <span>{t("contact.picker.typeFilterPerson") || "People"}</span>
             </Button>
             <Button
               type="button"
@@ -224,7 +224,7 @@ export function QuickContactLookupDialog({
               onClick={() => setTypeFilter("Organization")}
             >
               <Building className="h-3 w-3" />
-              <span>{t("party.picker.typeFilterOrg") || "Organizations"}</span>
+              <span>{t("contact.picker.typeFilterOrg") || "Organizations"}</span>
             </Button>
           </div>
         </div>
@@ -247,8 +247,8 @@ export function QuickContactLookupDialog({
               </div>
               <p className="text-xs text-destructive">
                 {queryError instanceof Error && queryError.message.includes("403")
-                  ? t("party.picker.permissionDenied") || "Permission denied"
-                  : t("party.picker.searchError") || "Unable to load contacts"}
+                  ? t("contact.picker.permissionDenied") || "Permission denied"
+                  : t("contact.picker.searchError") || "Unable to load contacts"}
               </p>
               <Button
                 type="button"
@@ -258,24 +258,24 @@ export function QuickContactLookupDialog({
                 onClick={() => refetch()}
               >
                 <RefreshCw className="me-1 h-3 w-3" />
-                <span>{t("party.picker.retry") || "Retry"}</span>
+                <span>{t("contact.picker.retry") || "Retry"}</span>
               </Button>
             </div>
-          ) : parties.length === 0 ? (
+          ) : contacts.length === 0 ? (
             <div className="space-y-2 p-8 text-center text-xs text-nx-ink-3">
               <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-nx-raised text-nx-ink-3">
                 <Search className="h-5 w-5" />
               </div>
               <p className="font-medium text-nx-ink">
-                {t("party.picker.noResults") || "No contacts found"}
+                {t("contact.picker.noResults") || "No contacts found"}
               </p>
               <p className="text-[11px] text-nx-ink-3">
-                {t("party.picker.noResultsDesc") ||
+                {t("contact.picker.noResultsDesc") ||
                   "Try adjusting your query or filter to find matching contacts."}
               </p>
             </div>
           ) : (
-            parties.map((p, idx) => {
+            contacts.map((p, idx) => {
               const isHighlighted = activeIndex === idx;
               return (
                 <Button
@@ -312,8 +312,8 @@ export function QuickContactLookupDialog({
                           className="h-4 border-nx-line px-1 py-0 text-[9px] text-nx-ink-2"
                         >
                           {p.type === "Person"
-                            ? t("party.picker.typeFilterPerson") || "Person"
-                            : t("party.picker.typeFilterOrg") || "Organization"}
+                            ? t("contact.picker.typeFilterPerson") || "Person"
+                            : t("contact.picker.typeFilterOrg") || "Organization"}
                         </Badge>
                       </div>
                       {p.displayName &&
@@ -328,7 +328,7 @@ export function QuickContactLookupDialog({
 
                   <div className="flex items-center gap-1 text-nx-ink-3 transition-colors group-hover:text-nx-accent group-focus-visible:text-nx-accent">
                     <span className="hidden text-[11px] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:inline">
-                      {t("party.directory.viewProfile") || "View Profile"}
+                      {t("contact.directory.viewProfile") || "View Profile"}
                     </span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </div>
@@ -341,7 +341,7 @@ export function QuickContactLookupDialog({
         {/* ── Command Footer Hint Bar ────────────────────────────────── */}
         <div className="flex items-center justify-between border-t border-nx-line bg-nx-raised px-3.5 py-2 text-[11px] text-nx-ink-3">
           <span>
-            {parties.length} {t("party.directory.totalParties") || "contacts"}
+            {contacts.length} {t("contact.directory.totalContacts") || "contacts"}
           </span>
           <div className="flex items-center gap-2.5">
             <span className="hidden sm:inline-flex items-center gap-1">

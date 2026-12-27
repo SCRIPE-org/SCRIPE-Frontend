@@ -14,7 +14,7 @@
  * loaded chunk under `schema/locales`, registered by this component rather than by the host screen,
  * so the host does not have to know that a submodule it merely renders has copy of its own.
  *
- * PERMISSION GATE: `custom-fields.export`, the same permission the endpoint requires. An admin
+ * PERMISSION GATE: `custom-fields.export`, the same permission the endpoint requires. An user
  * without it would get a 403 from the only action this dialog offers, so the button is not rendered
  * at all -- the same choice the "Manage field groups" link beside it makes about a page the caller
  * would be refused.

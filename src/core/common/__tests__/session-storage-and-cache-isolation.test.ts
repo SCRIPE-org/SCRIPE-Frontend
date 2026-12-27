@@ -260,7 +260,7 @@ describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => 
   it("rejects a v2 envelope with no explicit tenant scope", () => {
     useAppStore
       .getState()
-      .setAuth({ id: "admin-alpha", tenantId: null } as never, [], [], true, "user");
+      .setAuth({ id: "user-alpha", tenantId: null } as never, [], [], true, "user");
     expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
     expect(
       JSON.parse(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH) ?? "{}"),
@@ -279,7 +279,7 @@ describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => 
     useAppStore.setState({
       isAuthenticated: true,
       principalType: "user",
-      user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
+      user: { id: "user-alpha", tenantId: "tenant-1" } as never,
     });
     expect(stageDeferredUserSettingsFlush({ themeMode: "dark" })).toBe(true);
 
@@ -287,7 +287,7 @@ describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => 
     useAppStore.setState({
       isAuthenticated: true,
       principalType: "user",
-      user: { id: "admin-beta", tenantId: "tenant-1" } as never,
+      user: { id: "user-beta", tenantId: "tenant-1" } as never,
     });
     expect(consumeDeferredUserSettingsFlush()).toBeNull();
     expect(window.localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH)).toBeNull();
@@ -296,7 +296,7 @@ describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => 
     useAppStore.setState({
       isAuthenticated: true,
       principalType: "user",
-      user: { id: "admin-alpha", tenantId: "tenant-1" } as never,
+      user: { id: "user-alpha", tenantId: "tenant-1" } as never,
     });
     stageDeferredUserSettingsFlush({ interfaceDensity: "compact" });
     broadcastTenantContext("tenant-2");
@@ -307,12 +307,12 @@ describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => 
     window.localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, '{"theme":"light"}');
     expect(consumeDeferredUserSettingsFlush()).toBeNull();
 
-    // Legacy adminSettingsJson envelope -> must discard fail-closed
+    // Legacy userSettingsJson envelope -> must discard fail-closed
     window.localStorage.setItem(
       STORAGE_KEYS.PENDING_SETTINGS_FLUSH,
       JSON.stringify({
         __scripeDeferredFlushV1: true,
-        principalId: "admin-alpha",
+        principalId: "user-alpha",
         tenantId: "tenant-1",
         preferences: { themeMode: "dark" },
         savedAt: Date.now(),
@@ -331,7 +331,7 @@ describe("Principal & tenant-bound deferred user settings flush (LS-01)", () => 
     ).toMatchObject({
       __scripeDeferredFlushV2: true,
       principalType: "user",
-      principalId: "admin-alpha",
+      principalId: "user-alpha",
       tenantId: "tenant-1",
     });
     expect(consumeDeferredUserSettingsFlush()).toEqual({

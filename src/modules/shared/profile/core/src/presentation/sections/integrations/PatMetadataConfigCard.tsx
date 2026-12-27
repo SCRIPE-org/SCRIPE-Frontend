@@ -24,7 +24,7 @@ export interface PatMetadataConfigCardProps {
   tokenName: string;
   description: string;
   expiresInDays: number;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   ownerScopeLabel: string;
   nameError?: string | null;
   onTokenNameChange: (val: string) => void;
@@ -42,7 +42,7 @@ export function PatMetadataConfigCard({
   tokenName,
   description,
   expiresInDays,
-  isPlatformAdmin,
+  isPlatformUser,
   ownerScopeLabel,
   nameError,
   onTokenNameChange,
@@ -98,7 +98,7 @@ export function PatMetadataConfigCard({
             </Label>
             <div className="h-9 px-3 rounded-lg border border-nx-line bg-nx-ground flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                {isPlatformAdmin ? (
+                {isPlatformUser ? (
                   <ShieldCheck className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />
                 ) : (
                   <Building2 className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />
@@ -109,7 +109,7 @@ export function PatMetadataConfigCard({
                 variant="outline"
                 className="text-[11px] border-nx-line text-nx-ink-3 shrink-0"
               >
-                {isPlatformAdmin
+                {isPlatformUser
                   ? t("profile.integrations.ownerKindPlatform")
                   : t("profile.integrations.ownerKindTenant")}
               </Badge>

@@ -3,16 +3,16 @@ import { NAV_STORE_VERSION, useNavigationStore } from "../useNavigationStore";
 import { NavigationData } from "@core/navigation/domain/entities/NavigationData";
 import { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 
-const adminGroup = new WorkspaceGroup({
-  workspaceId: "ws-admin",
-  workspaceKey: "admin",
-  workspaceNameEn: "Admin",
+const userGroup = new WorkspaceGroup({
+  workspaceId: "ws-user",
+  workspaceKey: "user",
+  workspaceNameEn: "User",
   workspaceNameAr: "الإدارة",
   workspaceIcon: "Shield",
   workspaceSortOrder: 1,
   colorHue: null,
   colorChroma: null,
-  workspaceType: "Admin",
+  workspaceType: "User",
   menuItems: [],
   isLocked: false,
   homeRoute: "/overview",
@@ -73,13 +73,13 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     const mergedLegacy = merge(
       {
         version: 3,
-        contextKey: "tenant-old:admin",
-        routesContextKey: "tenant-old:admin",
+        contextKey: "tenant-old:user",
+        routesContextKey: "tenant-old:user",
         allRoutesArray: ["/legacy-stale-route"],
-        workspaceRouteMap: { admin: ["/legacy-stale-route"] },
+        workspaceRouteMap: { user: ["/legacy-stale-route"] },
         routeDescriptorsArray: [],
         routesLoaded: true,
-        activeWorkspaceKey: "admin",
+        activeWorkspaceKey: "user",
         previousWorkspaceKey: null,
         routesLoadedAt: 123456,
       },
@@ -95,7 +95,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     const navData = new NavigationData({
       menuItems: crmGroupWithMenus.menuItems.map((m) => m.toData()),
       routes: ["/crm", "/crm/leads"],
-      workspaceGroups: [adminGroup.toData(), crmGroupWithMenus.toData()],
+      workspaceGroups: [userGroup.toData(), crmGroupWithMenus.toData()],
     });
 
     useNavigationStore.getState().initializeBootstrap(
@@ -157,7 +157,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     const navData = new NavigationData({
       menuItems: crmGroupWithMenus.menuItems.map((m) => m.toData()),
       routes: ["/crm", "/crm/leads"],
-      workspaceGroups: [adminGroup.toData(), crmGroupWithMenus.toData()],
+      workspaceGroups: [userGroup.toData(), crmGroupWithMenus.toData()],
     });
 
     useNavigationStore.getState().initializeBootstrap(
@@ -177,7 +177,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
           fallbackReason: null,
         },
       },
-      "tenant-1:admin",
+      "tenant-1:user",
     );
 
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
@@ -188,7 +188,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     const navData = new NavigationData({
       menuItems: crmGroupWithMenus.menuItems.map((m) => m.toData()),
       routes: ["/crm", "/crm/leads"],
-      workspaceGroups: [adminGroup.toData(), crmGroupWithMenus.toData()],
+      workspaceGroups: [userGroup.toData(), crmGroupWithMenus.toData()],
     });
     const hubBootstrap = {
       navigationData: navData,
@@ -208,12 +208,12 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     };
 
     window.history.replaceState({}, "", "/login");
-    useNavigationStore.getState().initializeBootstrap(hubBootstrap, "tenant-1:admin");
+    useNavigationStore.getState().initializeBootstrap(hubBootstrap, "tenant-1:user");
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
     expect(useNavigationStore.getState().previousWorkspaceKey).toBeNull();
 
     window.history.replaceState({}, "", "/");
-    useNavigationStore.getState().initializeBootstrap(hubBootstrap, "tenant-1:admin");
+    useNavigationStore.getState().initializeBootstrap(hubBootstrap, "tenant-1:user");
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
     expect(useNavigationStore.getState().previousWorkspaceKey).toBeNull();
   });
@@ -227,11 +227,11 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     store.recordRecentWorkspace("t1:a", "academy");
     store.recordRecentWorkspace("t1:a", "hrms");
     store.recordRecentWorkspace("t1:a", "crm"); // deduplicates & promotes to index 0
-    store.recordRecentWorkspace("t1:a", "admin"); // pushes oldest ("venue") out -> cap 4
+    store.recordRecentWorkspace("t1:a", "user"); // pushes oldest ("venue") out -> cap 4
     store.recordRecentWorkspace("platform:a", "plugins");
 
     expect(useNavigationStore.getState().recentWorkspaceKeysByContext["t1:a"]).toEqual([
-      "admin",
+      "user",
       "crm",
       "hrms",
       "academy",
@@ -248,13 +248,13 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
     const merge = useNavigationStore.persist.getOptions().merge!;
     const v4Snapshot = {
       version: NAV_STORE_VERSION,
-      contextKey: "t1:admin",
-      routesContextKey: "t1:admin",
+      contextKey: "t1:user",
+      routesContextKey: "t1:user",
       allRoutesArray: ["/overview", "/hub"],
-      workspaceRouteMap: { admin: ["/overview"] },
+      workspaceRouteMap: { user: ["/overview"] },
       routeDescriptorsArray: [],
       routesLoaded: true,
-      activeWorkspaceKey: "admin",
+      activeWorkspaceKey: "user",
       previousWorkspaceKey: "crm",
       routesLoadedAt: 1700000000000,
     };
@@ -266,6 +266,6 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
 
     window.history.replaceState({}, "", "/overview");
     const overviewMerged = merge(v4Snapshot, useNavigationStore.getState());
-    expect(overviewMerged.activeWorkspaceKey).toBe("admin");
+    expect(overviewMerged.activeWorkspaceKey).toBe("user");
   });
 });

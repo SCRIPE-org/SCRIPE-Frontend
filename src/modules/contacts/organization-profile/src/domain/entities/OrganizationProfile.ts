@@ -47,7 +47,7 @@ export class OrganizationProfile {
   }
 
   /**
-   * Creates an immutable copy of the entity with updated party organization data.
+   * Creates an immutable copy of the entity with updated contact organization data.
    *
    * @param updates - Partial properties to merge into the entity.
    * @returns A new OrganizationProfile instance with updated values.

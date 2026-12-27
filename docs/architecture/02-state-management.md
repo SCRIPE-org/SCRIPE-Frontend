@@ -57,8 +57,8 @@ Reference: `src/core/crud/hooks/`
 ```typescript
 // In ViewModel
 const { data, isLoading, error } = useQuery({
-  queryKey: ["admins", { page, search }], // Cache key
-  queryFn: () => container.adminRepo.getAll({ page, search }),
+  queryKey: ["users", { page, search }], // Cache key
+  queryFn: () => container.userRepo.getAll({ page, search }),
   staleTime: 5 * 60 * 1000, // 5 minutes
 });
 ```
@@ -67,9 +67,9 @@ const { data, isLoading, error } = useQuery({
 
 ```typescript
 const { mutate, isPending } = useMutation({
-  mutationFn: (data) => container.adminRepo.create(data),
+  mutationFn: (data) => container.userRepo.create(data),
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ["admins"] });
+    queryClient.invalidateQueries({ queryKey: ["users"] });
     toast.success(t("common.created"));
   },
 });
@@ -79,12 +79,12 @@ const { mutate, isPending } = useMutation({
 
 ```typescript
 const crud = useCrudViewModel({
-  queryKey: "admins",
+  queryKey: "users",
   endpoints: {
-    getAll: (params) => adminRepo.getAll(params),
-    create: (data) => adminRepo.create(data),
-    update: (id, data) => adminRepo.update(id, data),
-    delete: (id) => adminRepo.delete(id),
+    getAll: (params) => userRepo.getAll(params),
+    create: (data) => userRepo.create(data),
+    update: (id, data) => userRepo.update(id, data),
+    delete: (id) => userRepo.delete(id),
   },
 });
 // Returns: data, isLoading, create, update, delete, pagination

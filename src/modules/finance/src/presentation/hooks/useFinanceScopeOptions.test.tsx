@@ -22,7 +22,7 @@ const mockScopeRepo = {
   listBranches: vi.fn().mockResolvedValue([]),
   listSites: vi.fn().mockResolvedValue([]),
   listDepartments: vi.fn().mockResolvedValue([]),
-  searchParties: vi.fn().mockResolvedValue([]),
+  searchContacts: vi.fn().mockResolvedValue([]),
 };
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -75,7 +75,7 @@ describe("useFinanceTenantScope", () => {
     mockContextTenantId.current = null;
   });
 
-  it("enables Finance overview queries for direct tenant-admin login with user.tenantId and null TenantContext", async () => {
+  it("enables Finance overview queries for direct tenant-user login with user.tenantId and null TenantContext", async () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "user-ahly", tenantId: "t-ahly" } as never,
@@ -95,10 +95,10 @@ describe("useFinanceTenantScope", () => {
     });
   });
 
-  it("keeps Finance queries disabled when authenticated platform admin has neither currentTenant nor user.tenantId", async () => {
+  it("keeps Finance queries disabled when authenticated platform user has neither currentTenant nor user.tenantId", async () => {
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "plat-admin", tenantId: null } as never,
+      user: { id: "plat-user", tenantId: null } as never,
     });
 
     const { result } = renderHook(() => useFinanceTenantScope(), { wrapper });
@@ -115,7 +115,7 @@ describe("useFinanceTenantScope", () => {
   it("prefers TenantContext drill-down tenantId over user.tenantId and falls back to standalone when unauthenticated", () => {
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "plat-admin", tenantId: null } as never,
+      user: { id: "plat-user", tenantId: null } as never,
     });
     mockContextTenantId.current = "t-drilldown";
 

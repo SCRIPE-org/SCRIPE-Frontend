@@ -48,7 +48,7 @@ export const attendanceEn = {
   athleteStatus: "Attendance status for {{name}}",
   reasonOptional: "Attendance reason (optional)",
   reasonRequired: "Attendance reason (required)",
-  medicalHint: "Use an administrative note. Keep medical details private.",
+  medicalHint: "Use an operational note. Keep medical details private.",
   missingReason: "Enter an attendance reason for this status.",
   reasonTooLong: "Use {{max}} characters or fewer.",
   reviewReasons: "Add the required reasons before saving.",
@@ -172,6 +172,6 @@ export const attendanceEn = {
   errOverridePermission: "Insufficient permissions to correct attendance.",
   correctionSavedToast: "Correction successfully saved and audited to official ledger.",
   correctionFailedGeneric: "Correction operation failed.",
-  adminCorrectionFallback: "Administrative correction",
+  userCorrectionFallback: "Operational correction",
   actorShort: "Actor: {{actor}}",
 } as const;

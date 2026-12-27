@@ -37,7 +37,7 @@ interface LeadsKanbanCardItemProps {
   autoConvertToBase: boolean;
   showOriginalCurrencyBadge: boolean;
   convertAmount: (amount: number, from: string, to: string) => number;
-  onOpenLinkParty: (lead: CrmLead) => void;
+  onOpenLinkContact: (lead: CrmLead) => void;
   onOpenConvert: (lead: CrmLead) => void;
   onOpenAssignOwner?: (lead: CrmLead) => void;
   onClaimLead?: (lead: CrmLead) => void;
@@ -55,7 +55,7 @@ export function LeadsKanbanCardItem({
   autoConvertToBase,
   showOriginalCurrencyBadge,
   convertAmount,
-  onOpenLinkParty,
+  onOpenLinkContact,
   onOpenConvert,
   onOpenAssignOwner,
   onClaimLead,
@@ -212,15 +212,15 @@ export function LeadsKanbanCardItem({
               variant="outline"
               size="sm"
               className="h-6 px-1.5 text-[11px] border-nx-line bg-nx-surface text-nx-ink-2 hover:text-nx-ink gap-1"
-              title={t("crmLeads.actions.linkParty")}
+              title={t("crmLeads.actions.linkContact")}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
-                onOpenLinkParty(lead);
+                onOpenLinkContact(lead);
               }}
             >
               <LinkIcon className="size-2.5" />
-              <span>{t("crmLeads.actions.linkParty")}</span>
+              <span>{t("crmLeads.actions.linkContact")}</span>
             </Button>
           )}
           {(lead.status === "Qualified" || lead.status === "New" || lead.status === "Working") &&

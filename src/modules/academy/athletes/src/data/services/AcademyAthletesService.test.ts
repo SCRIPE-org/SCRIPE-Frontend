@@ -100,7 +100,7 @@ describe("AcademyAthletesService", () => {
       id: "ath-adult",
       ...payload,
       isMinor: false,
-      guardianPartyId: null,
+      guardianContactId: null,
       status: "Active",
       participations: [],
     };
@@ -119,7 +119,7 @@ describe("AcademyAthletesService", () => {
 
   it("links sibling athlete via POST /sibling", async () => {
     const payload: LinkSiblingAthletePayload = {
-      guardianPartyId: "guard-uuid-123",
+      guardianContactId: "guard-uuid-123",
       firstNameEn: "Thiago",
       lastNameEn: "Messi",
       firstNameAr: "تياغو",
@@ -150,13 +150,13 @@ describe("AcademyAthletesService", () => {
       undefined,
       { idempotencyKey: "idem-sib-1" },
     );
-    expect(res.guardianPartyId).toBe("guard-uuid-123");
+    expect(res.guardianContactId).toBe("guard-uuid-123");
   });
 
   it("searches guardians via GET /guardians", async () => {
     const mockGuardians = [
       {
-        guardianPartyId: "g1",
+        guardianContactId: "g1",
         guardianName: "Jorge Messi",
         guardianPhone: "+966500000001",
         guardianRelationship: "Father",

@@ -188,7 +188,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     secureTokenService.setAccessToken("active-bearer-jwt");
     await postCustomDomainSessionRelay(
       "/api/auth/session/establish",
-      { mode: "impersonate", adminId: "admin_target_12345" },
+      { mode: "impersonate", userId: "user_target_12345" },
       { sudoToken: "sudo-ticket-xyz" },
     );
     expect(calls[2].headers.Authorization).toBe("Bearer active-bearer-jwt");

@@ -8,12 +8,12 @@ import { AddRelationshipDialog } from "../components/dialogs/AddRelationshipDial
 import type { ContactProfilePanel } from "./ContactProfilePanel";
 export function ProfileDialogs({ profile, vm }: ContactProfilePanel) {
   const router = useRouter();
-  const partyId = profile.id;
+  const contactId = profile.id;
   return (
     <>
       {" "}
       <EditContactProfileDialog
-        party={profile.party}
+        contact={profile.contact}
         profile={profile}
         initialFullName={profile.fullName}
         open={vm.isEditNameOpen}
@@ -33,10 +33,10 @@ export function ProfileDialogs({ profile, vm }: ContactProfilePanel) {
         }}
       />
       <DeleteContactDialog
-        party={profile.party}
+        contact={profile.contact}
         open={vm.isDeleteConfirmOpen}
         onOpenChange={vm.setIsDeleteConfirmOpen}
-        onConfirm={vm.handleDeleteParty}
+        onConfirm={vm.handleDeleteContact}
         onSuccess={() => router.push("/contacts/directory")}
       />
       <AddContactDialog
@@ -59,8 +59,8 @@ export function ProfileDialogs({ profile, vm }: ContactProfilePanel) {
         open={vm.isAddRelationshipOpen}
         onOpenChange={vm.setIsAddRelationshipOpen}
         onSubmit={vm.handleAddRelationship}
-        currentPartyId={partyId}
-        sourcePartyType={profile.type}
+        currentContactId={contactId}
+        sourceContactType={profile.type}
       />
     </>
   );

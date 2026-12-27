@@ -33,7 +33,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 vi.mock("@core/providers/permission-provider", () => ({
-  usePermissions: () => ({ isSuperAdmin: false }),
+  usePermissions: () => ({ isSuperUser: false }),
 }));
 vi.mock("@core/providers/tenant-context-provider", () => ({
   useTenantContext: () => ({ isInTenantWorld: true }),

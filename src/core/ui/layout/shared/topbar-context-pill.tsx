@@ -18,7 +18,7 @@ export interface TopbarContextPillProps {
   canSwitchContext?: boolean;
   /** Accessible aria-label used when the pill acts as a context-switcher button. */
   switchAriaLabel?: string;
-  /** Callback invoked when a permitted administrator opens the context switcher dialog. */
+  /** Callback invoked when a permitted operator opens the context switcher dialog. */
   onOpenSwitcher?: () => void;
   /** Optional class overrides applied to the interactive context-switcher button. */
   buttonClassName?: string;

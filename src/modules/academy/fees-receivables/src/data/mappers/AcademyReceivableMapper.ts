@@ -92,7 +92,7 @@ export class AcademyReceivableMapper {
       dueAtUtc: model.dueAtUtc,
       isOverdue: model.isOverdue,
       daysOverdue: model.daysOverdue,
-      payerPartyId: model.payerPartyId,
+      payerContactId: model.payerContactId,
       notes: model.notes,
       settlementMode: model.settlementMode,
       externalSettlementStatus: model.externalSettlementStatus,

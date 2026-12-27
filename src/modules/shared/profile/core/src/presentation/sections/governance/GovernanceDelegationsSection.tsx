@@ -11,7 +11,7 @@ import { Clock, Plus, Trash2, UserCheck } from "lucide-react";
  */
 export interface GovernanceDelegationItem {
   id: string;
-  delegateAdminId: string;
+  delegateUserId: string;
   delegateDisplayName: string;
   delegateEmail: string;
   delegationType: string;

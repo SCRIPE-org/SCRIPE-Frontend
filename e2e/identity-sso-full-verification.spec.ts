@@ -2,7 +2,7 @@ import { test, expect, type Page, type APIRequestContext } from "@playwright/tes
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE Enterprise Identity, Multi-Tenant SSO & Zero-Trust Verification Suite
@@ -29,8 +29,8 @@ for (const dir of [PRIMARY_SCREENSHOT_DIR, ...MIRROR_SCREENSHOT_DIRS]) {
   }
 }
 
-const AHLY_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
-const PLATFORM_ADMIN_ID = "superadmin";
+const AHLY_USER_EMAIL = "ahly.admin@scripe-dev.local";
+const PLATFORM_USER_ID = "superadmin";
 
 async function safeScreenshot(page: Page, filename: string, fullPage = true) {
   const targetPath = path.join(PRIMARY_SCREENSHOT_DIR, filename);
@@ -187,15 +187,15 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false,
+  isPlatformUser = false,
 ): Promise<{ accessToken: string }> {
-  const key = `${identifier}::${isPlatformAdmin ? "1" : "0"}`;
+  const key = `${identifier}::${isPlatformUser ? "1" : "0"}`;
   const cached = apiLoginCache.get(key);
   if (cached?.accessToken) return cached;
 
   for (let attempt = 0; attempt < 4; attempt++) {
     const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
-      data: { identifier, password, isPlatformAdmin },
+      data: { identifier, password, isPlatformUser },
     });
     if (res.status() === 429 && attempt < 3) {
       const retrySec = Number(res.headers()["retry-after"] || "62");
@@ -225,7 +225,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
   const ahlyStoragePath = path.resolve(process.cwd(), "test-results", ".ahly-auth-state.json");
 
   test.beforeAll(() => {
-    password = getDevAdminPassword();
+    password = getDevUserPassword();
   });
 
   test("Test 1 — Tenant Login SSO Discovery & Fail-Closed (BAM-04, BAM-05)", async ({ page }) => {
@@ -291,9 +291,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await clearBrowserSession(page);
-    const ahlyTok = await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
+    const ahlyTok = await loginViaUi(page, AHLY_USER_EMAIL, password);
     if (ahlyTok) {
-      apiLoginCache.set(`${AHLY_ADMIN_EMAIL}::0`, { accessToken: ahlyTok });
+      apiLoginCache.set(`${AHLY_USER_EMAIL}::0`, { accessToken: ahlyTok });
     }
 
     await page.goto("/account/security");
@@ -379,13 +379,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     const page = await ahlyContext.newPage();
     try {
       if (!fs.existsSync(ahlyStoragePath)) {
-        await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
+        await loginViaUi(page, AHLY_USER_EMAIL, password);
       }
 
       await page.goto("/settings/identity-providers");
       await waitForAppSettled(page);
       if (page.url().includes("/login")) {
-        await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
+        await loginViaUi(page, AHLY_USER_EMAIL, password);
         await page.goto("/settings/identity-providers");
         await waitForAppSettled(page);
       }
@@ -466,19 +466,19 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     }
   });
 
-  test("Test 4 — Platform Sovereign @superadmin /account/security + /tenants/[id] Dual-Surface Governance (BAM-02, BAM-03)", async ({
+  test("Test 4 — Platform Sovereign @superuser /account/security + /tenants/[id] Dual-Surface Governance (BAM-02, BAM-03)", async ({
     page,
     request,
     browser,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await clearBrowserSession(page);
-    const platTok = await loginViaUi(page, PLATFORM_ADMIN_ID, password);
+    const platTok = await loginViaUi(page, PLATFORM_USER_ID, password);
     if (platTok) {
-      apiLoginCache.set(`${PLATFORM_ADMIN_ID}::1`, { accessToken: platTok });
+      apiLoginCache.set(`${PLATFORM_USER_ID}::1`, { accessToken: platTok });
     }
 
-    // 4A. Platform SuperAdmin /account/security shows Connected Enterprise SSO even with 0 linked accounts
+    // 4A. Platform SuperUser /account/security shows Connected Enterprise SSO even with 0 linked accounts
     await page.goto("/account/security");
     await waitForAppSettled(page);
     await setTheme(page, "dark");
@@ -492,10 +492,10 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
 
     await ssoCard.scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
-    await safeScreenshot(page, "02-platform-admin-account-security.png", true);
+    await safeScreenshot(page, "02-platform-user-account-security.png", true);
 
     // 4B. Resolve Al-Ahly encrypted tenant ID from live API
-    const platformApi = await loginViaApi(request, PLATFORM_ADMIN_ID, password, true);
+    const platformApi = await loginViaApi(request, PLATFORM_USER_ID, password, true);
     const tenantsRes = await request.get(`${API_URL}/api/v1/tenants?pageSize=50`, {
       headers: { Authorization: `Bearer ${platformApi.accessToken}` },
     });
@@ -528,7 +528,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     await expect(page.getByRole("button", { name: /Test Connection/i }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Add (Identity )?Provider/i })).toBeVisible();
 
-    await safeScreenshot(page, "06-platform-admin-tenant-detail-idp-tab.png", true);
+    await safeScreenshot(page, "06-platform-user-tenant-detail-idp-tab.png", true);
 
     // 4C. Open Settings -> Edit Settings -> Identity Provider Mode selector
     const settingsTab = page.getByRole("tab", { name: /Settings/i });
@@ -600,7 +600,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
   test("Test 5 — Live OWASP & Runtime Security Smoke Checks (BAM-06..BAM-09)", async ({
     request,
   }) => {
-    const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
+    const ahlySession = await loginViaApi(request, AHLY_USER_EMAIL, password);
 
     async function sendSkippingRateLimit<
       T extends { status(): number; headers(): Record<string, string> },
@@ -631,7 +631,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     // 5B. Legacy direct link endpoint must return 410 Gone
     const legacyLinkRes = await request.post(`${API_URL}/api/v1/auth/user/external-logins/link`, {
       headers: mutationHeaders(ahlySession.accessToken),
-      data: { provider: "google", providerKey: "forged-sub", email: AHLY_ADMIN_EMAIL },
+      data: { provider: "google", providerKey: "forged-sub", email: AHLY_USER_EMAIL },
     });
     expect(legacyLinkRes.status()).toBe(410);
 
@@ -754,23 +754,23 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
 
     try {
       if (!fs.existsSync(ahlyStoragePath)) {
-        const tok = await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
-        if (tok) apiLoginCache.set(`${AHLY_ADMIN_EMAIL}::0`, { accessToken: tok });
+        const tok = await loginViaUi(page, AHLY_USER_EMAIL, password);
+        if (tok) apiLoginCache.set(`${AHLY_USER_EMAIL}::0`, { accessToken: tok });
       } else {
         await page.goto("/account/security");
         await waitForAppSettled(page);
         if (page.url().includes("/login")) {
-          const tok = await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
-          if (tok) apiLoginCache.set(`${AHLY_ADMIN_EMAIL}::0`, { accessToken: tok });
+          const tok = await loginViaUi(page, AHLY_USER_EMAIL, password);
+          if (tok) apiLoginCache.set(`${AHLY_USER_EMAIL}::0`, { accessToken: tok });
         }
       }
 
-      // 6A. Cross-tenant & platform-boundary isolation checks for Tenant Admin (ahly.admin)
-      const tenantAccessToken = (await loginViaApi(request, AHLY_ADMIN_EMAIL, password))
+      // 6A. Cross-tenant & platform-boundary isolation checks for Tenant User (ahly.user)
+      const tenantAccessToken = (await loginViaApi(request, AHLY_USER_EMAIL, password))
         .accessToken;
-      const platformApi = await loginViaApi(request, PLATFORM_ADMIN_ID, password, true);
+      const platformApi = await loginViaApi(request, PLATFORM_USER_ID, password, true);
 
-      // Resolve a sibling competitor tenant (e.g. City / Falcon / Apex) via Platform Admin
+      // Resolve a sibling competitor tenant (e.g. City / Falcon / Apex) via Platform User
       const allTenantsRes = await request.get(`${API_URL}/api/v1/tenants?pageSize=50`, {
         headers: { Authorization: `Bearer ${platformApi.accessToken}` },
       });
@@ -786,7 +786,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       );
       expect(foreignTenant?.id, "Expected at least one non-Ahly tenant in seeded DB").toBeTruthy();
 
-      // 1) Scoped hierarchy query for ahly.admin must NEVER leak foreign tenants (City, Falcon, Apex, etc.)
+      // 1) Scoped hierarchy query for ahly.user must NEVER leak foreign tenants (City, Falcon, Apex, etc.)
       const scopedTenantsRes = await request.get(`${API_URL}/api/v1/tenants?pageSize=50`, {
         headers: { Authorization: `Bearer ${tenantAccessToken}` },
       });
@@ -808,7 +808,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       });
       expect([403, 404]).toContain(foreignDetailRes.status());
 
-      // 3) [PlatformAdminOnly] tenant IdP governance surface must deny tenant admin (403)
+      // 3) [PlatformUserOnly] tenant IdP governance surface must deny tenant user (403)
       const platformIdpSurfaceRes = await request.get(
         `${API_URL}/api/v1/tenants/${foreignTenant!.id}/identity-providers`,
         {
@@ -926,7 +926,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           expect(page.url()).toContain("/login");
 
           // 6D. Passwordless Sign-In using newly registered WebAuthn Passkey + clean teardown
-          await page.locator("#identifier").fill(AHLY_ADMIN_EMAIL);
+          await page.locator("#identifier").fill(AHLY_USER_EMAIL);
           await page.getByTestId("login-passkey-chip").click();
           await expect(page.getByTestId("passkey-authenticate-btn")).toBeVisible({
             timeout: 10_000,

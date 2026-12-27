@@ -31,7 +31,7 @@ export class OperationsCalendarMapper {
       startUtc: dto.startUtc ?? "",
       endUtc: dto.endUtc ?? "",
       quantity: dto.quantity ?? 1,
-      customerPartyId: dto.customerPartyId ?? "",
+      customerContactId: dto.customerContactId ?? "",
       holdExpiresAtUtc: dto.holdExpiresAtUtc ?? null,
     };
   }
@@ -50,7 +50,7 @@ export class OperationsCalendarMapper {
       startUtc,
       endUtc: closure.endUtc ?? "",
       quantity: 1,
-      customerPartyId: "",
+      customerContactId: "",
       holdExpiresAtUtc: null,
     };
   }

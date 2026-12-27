@@ -30,7 +30,7 @@ export class MoneyService implements IMoneyService {
   ): Promise<MoneyPage<MoneyInvoice>> {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filter?.reservationId) query.set("reservationId", filter.reservationId);
-    if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
+    if (filter?.payerContactId) query.set("payerContactId", filter.payerContactId);
     if (filter?.sortBy) query.set("sortBy", filter.sortBy);
     if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
     const res = await this.api.get<MoneyPage<MoneyInvoice>>(
@@ -53,7 +53,7 @@ export class MoneyService implements IMoneyService {
   ): Promise<MoneyPage<MoneyPayment>> {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filter?.reservationId) query.set("reservationId", filter.reservationId);
-    if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
+    if (filter?.payerContactId) query.set("payerContactId", filter.payerContactId);
     if (filter?.sortBy) query.set("sortBy", filter.sortBy);
     if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
     const res = await this.api.get<MoneyPage<MoneyPayment>>(

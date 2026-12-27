@@ -5,7 +5,7 @@
  * UserProfileDropdown — the identity cluster's anchor.
  *
  * Keeps personal self-service navigation strictly separated from permission-gated
- * administrative settings and destructive sign-out:
+ * operational settings and destructive sign-out:
  *  - COLOUR: reads `--nx-*` tokens only (no per-theme branches).
  *  - IDENTITY: avatar + full name + email/username (`<bdi dir="ltr">`) + quiet role chip.
  *  - HIERARCHY: Personal group (`My Profile`, `Preferences`, `Security`) -> optional
@@ -117,7 +117,7 @@ export function UserProfileDropdown({
   };
 
   const displayName = getDisplayName();
-  const roleLabel = user.adminTypeName || (user as any).role || t("common.user");
+  const roleLabel = user.userTypeName || (user as any).role || t("common.user");
   // The account's address is the header's second line; username is the fallback
   // when the account carries no email. Never repeat the display name.
   const emailLine = (user.email || user.username || "").trim();
@@ -319,7 +319,7 @@ export function UserProfileDropdown({
         {/* ── Personal account navigation group ─────────────────────────── */}
         <DropdownMenuGroup>{personalRows.map(renderMenuRow)}</DropdownMenuGroup>
 
-        {/* ── PBAC-gated administrative settings link ───────────────────── */}
+        {/* ── PBAC-gated operational settings link ───────────────────── */}
         {canViewSettings && (
           <>
             <DropdownMenuSeparator />

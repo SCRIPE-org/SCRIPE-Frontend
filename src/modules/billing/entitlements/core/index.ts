@@ -28,8 +28,8 @@ export { RecommendationBadge } from "../editions/src/presentation/components/com
 export { BooleanIndicator } from "../editions/src/presentation/components/comparison/BooleanIndicator";
 export { WizardStepIndicator } from "../editions/src/presentation/components/wizard/WizardStepIndicator";
 
-// User Subscriptions
-export { GatewaySelectionStep } from "../user-subscriptions/src/presentation/components/GatewaySelectionStep";
+// Customer Account Subscriptions
+export { GatewaySelectionStep } from "../customer-account-subscriptions/src/presentation/components/GatewaySelectionStep";
 
 // Payment Gateways
 export { usePaymentGatewaysViewModel } from "../payment-gateways/src/presentation/viewmodels/usePaymentGatewaysViewModel";

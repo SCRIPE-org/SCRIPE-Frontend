@@ -3,7 +3,7 @@
  * Payment Gateway Settings ViewModel
  *
  * Fetches enabled gateways from the backend and exposes them
- * for the settings view. Read-only dashboard for platform admins.
+ * for the settings view. Read-only dashboard for platform users.
  */
 "use client";
 

@@ -57,7 +57,7 @@ export function SecurityDashboardView() {
       entityType: "SecurityEvent",
       entityId: null,
       username: signal.actor || null,
-      isAdmin: false,
+      isOperationalUser: false,
       ipAddress: signal.ipAddress || null,
       isSuccess: signal.status === "success",
       errorMessage: signal.description,

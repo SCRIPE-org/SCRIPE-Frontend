@@ -17,15 +17,15 @@ if (typeof global.ResizeObserver === "undefined") {
 // Polyfill scrollIntoView for jsdom
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
-const mockParties = [
+const mockContacts = [
   {
-    id: "party-001",
+    id: "contact-001",
     type: "Person",
     displayName: "Ahmed Al-Farsi",
     fullName: "Ahmed Mansoor Al-Farsi",
   },
   {
-    id: "party-002",
+    id: "contact-002",
     type: "Organization",
     displayName: "Saudi Logistics Co",
     legalName: "Saudi Logistics Closed Joint Stock Company",
@@ -48,17 +48,17 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
-        "party.picker.findExisting": "Quick Contact Lookup",
-        "party.picker.searchPlaceholder": "Search contacts by name...",
-        "party.picker.typeFilterAll": "All Contacts",
-        "party.picker.typeFilterPerson": "People",
-        "party.picker.typeFilterOrg": "Organizations",
-        "party.picker.noResults": "No contacts found",
-        "party.picker.noResultsDesc": "Try adjusting your query or filter",
-        "party.picker.searchError": "Unable to load contacts",
-        "party.picker.retry": "Retry",
-        "party.directory.viewProfile": "View Profile",
-        "party.directory.totalParties": "contacts",
+        "contact.picker.findExisting": "Quick Contact Lookup",
+        "contact.picker.searchPlaceholder": "Search contacts by name...",
+        "contact.picker.typeFilterAll": "All Contacts",
+        "contact.picker.typeFilterPerson": "People",
+        "contact.picker.typeFilterOrg": "Organizations",
+        "contact.picker.noResults": "No contacts found",
+        "contact.picker.noResultsDesc": "Try adjusting your query or filter",
+        "contact.picker.searchError": "Unable to load contacts",
+        "contact.picker.retry": "Retry",
+        "contact.directory.viewProfile": "View Profile",
+        "contact.directory.totalContacts": "contacts",
       };
       return translations[key] ?? key;
     },
@@ -86,8 +86,8 @@ describe("QuickContactLookupDialog Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockLookupContacts.mockResolvedValue({
-      items: mockParties,
-      totalCount: mockParties.length,
+      items: mockContacts,
+      totalCount: mockContacts.length,
     });
   });
 
@@ -174,7 +174,7 @@ describe("QuickContactLookupDialog Component", () => {
 
     fireEvent.click(screen.getByText("Ahmed Al-Farsi"));
 
-    expect(handleSelect).toHaveBeenCalledWith("party-001");
+    expect(handleSelect).toHaveBeenCalledWith("contact-001");
     expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -213,7 +213,7 @@ describe("QuickContactLookupDialog Component", () => {
     // Press Enter to select highlighted contact
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(handleSelect).toHaveBeenCalledWith("party-002");
+    expect(handleSelect).toHaveBeenCalledWith("contact-002");
     expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -266,8 +266,8 @@ describe("QuickContactLookupDialog Component", () => {
     });
 
     mockLookupContacts.mockResolvedValueOnce({
-      items: mockParties,
-      totalCount: mockParties.length,
+      items: mockContacts,
+      totalCount: mockContacts.length,
     });
 
     fireEvent.click(screen.getByText("Retry"));

@@ -4658,7 +4658,7 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 
 /* Canonical 3-step density ladder in rem (scales proportionally with --font-size-base;
    36 / 44 / 52px rows at the 16px root). Default remains "comfortable" (3.25rem row)
-   matching BE AdminPreference and DataGrid defaults. */
+   matching BE UserPreference and DataGrid defaults. */
 :root,
 html[data-density="comfortable"] {
   --nx-density-row-h: 3.25rem;

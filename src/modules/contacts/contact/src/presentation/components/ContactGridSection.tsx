@@ -26,15 +26,15 @@ import {
 import type { useContactsDirectoryViewModel } from "../viewmodels/useContactsDirectoryViewModel";
 import { localizeContactRole } from "../utils/localizeContactRole";
 
-type ContactsDirectoryItem = ReturnType<typeof useContactsDirectoryViewModel>["parties"][number];
+type ContactsDirectoryItem = ReturnType<typeof useContactsDirectoryViewModel>["contacts"][number];
 
 export interface ContactGridSectionProps {
-  parties: ContactsDirectoryItem[];
+  contacts: ContactsDirectoryItem[];
   formatDate: (isoString?: string) => string;
-  onNavigateToProfile: (partyId: string) => void;
-  onPreviewParty: (party: ContactsDirectoryItem) => void;
-  onEditParty: (party: ContactsDirectoryItem) => void;
-  onDeleteParty: (party: ContactsDirectoryItem) => void;
+  onNavigateToProfile: (contactId: string) => void;
+  onPreviewContact: (contact: ContactsDirectoryItem) => void;
+  onEditContact: (contact: ContactsDirectoryItem) => void;
+  onDeleteContact: (contact: ContactsDirectoryItem) => void;
   canEdit: boolean;
   canDelete: boolean;
 }
@@ -43,12 +43,12 @@ export interface ContactGridSectionProps {
  * Responsive Card Grid presentation for Contact Directory with compact ⋯ actions.
  */
 export const ContactGridSection = memo(function ContactGridSection({
-  parties,
+  contacts,
   formatDate,
   onNavigateToProfile,
-  onPreviewParty,
-  onEditParty,
-  onDeleteParty,
+  onPreviewContact,
+  onEditContact,
+  onDeleteContact,
   canEdit,
   canDelete,
 }: ContactGridSectionProps) {
@@ -57,35 +57,35 @@ export const ContactGridSection = memo(function ContactGridSection({
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {parties.map((party) => {
-        const subtitle = party.isPerson
-          ? party.fullName && party.fullName !== party.displayName
-            ? party.fullName
-            : t("party.types.Person")
-          : party.legalName && party.legalName !== party.displayName
-            ? party.legalName
-            : t("party.types.Organization");
+      {contacts.map((contact) => {
+        const subtitle = contact.isPerson
+          ? contact.fullName && contact.fullName !== contact.displayName
+            ? contact.fullName
+            : t("contact.types.Person")
+          : contact.legalName && contact.legalName !== contact.displayName
+            ? contact.legalName
+            : t("contact.types.Organization");
 
         return (
           <Card
-            key={party.id}
+            key={contact.id}
             className="border-nx-line hover:border-nx-line-hi flex flex-col justify-between transition-colors"
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="bg-nx-accent-wash flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-nx-accent">
-                    {party.initials}
+                    {contact.initials}
                   </div>
                   <div className="min-w-0 flex-1">
                     <CardTitle className="truncate text-base">
                       <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => onNavigateToProfile(party.id)}
+                        onClick={() => onNavigateToProfile(contact.id)}
                         className="h-auto max-w-full justify-start p-0 text-start text-base font-semibold text-nx-ink hover:bg-transparent hover:text-nx-accent"
                       >
-                        <span className="truncate">{party.displayName}</span>
+                        <span className="truncate">{contact.displayName}</span>
                       </Button>
                     </CardTitle>
                     <div className="max-w-[180px] truncate text-xs text-nx-ink-3">{subtitle}</div>
@@ -93,8 +93,8 @@ export const ContactGridSection = memo(function ContactGridSection({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <Badge variant={party.isPerson ? "info" : "success"}>
-                    {party.isPerson ? t("party.types.Person") : t("party.types.Organization")}
+                  <Badge variant={contact.isPerson ? "info" : "success"}>
+                    {contact.isPerson ? t("contact.types.Person") : t("contact.types.Organization")}
                   </Badge>
 
                   <DropdownMenu>
@@ -104,38 +104,38 @@ export const ContactGridSection = memo(function ContactGridSection({
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
-                        aria-label={t("party.columns.actions")}
+                        aria-label={t("contact.columns.actions")}
                       >
                         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align={isAr ? "start" : "end"} className="w-48">
                       <DropdownMenuItem
-                        onClick={() => onPreviewParty(party)}
+                        onClick={() => onPreviewContact(contact)}
                         className="cursor-pointer gap-2"
                       >
                         <Eye className="h-4 w-4 text-nx-info" aria-hidden="true" />
-                        <span>{t("party.directory.quickPreview")}</span>
+                        <span>{t("contact.directory.quickPreview")}</span>
                       </DropdownMenuItem>
 
                       <DropdownMenuItem
-                        onClick={() => onNavigateToProfile(party.id)}
+                        onClick={() => onNavigateToProfile(contact.id)}
                         className="cursor-pointer gap-2"
                       >
                         <ExternalLink
                           className="h-4 w-4 text-nx-accent rtl:scale-x-[-1]"
                           aria-hidden="true"
                         />
-                        <span>{t("party.directory.viewProfile")}</span>
+                        <span>{t("contact.directory.viewProfile")}</span>
                       </DropdownMenuItem>
 
                       {canEdit && (
                         <DropdownMenuItem
-                          onClick={() => onEditParty(party)}
+                          onClick={() => onEditContact(contact)}
                           className="cursor-pointer gap-2"
                         >
                           <Edit3 className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
-                          <span>{t("party.editTitle")}</span>
+                          <span>{t("contact.editTitle")}</span>
                         </DropdownMenuItem>
                       )}
 
@@ -143,11 +143,11 @@ export const ContactGridSection = memo(function ContactGridSection({
                         <>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
-                            onClick={() => onDeleteParty(party)}
+                            onClick={() => onDeleteContact(contact)}
                             className="cursor-pointer gap-2 text-destructive focus:text-destructive"
                           >
                             <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                            <span>{t("party.deleteTitle")}</span>
+                            <span>{t("contact.deleteTitle")}</span>
                           </DropdownMenuItem>
                         </>
                       )}
@@ -158,36 +158,36 @@ export const ContactGridSection = memo(function ContactGridSection({
             </CardHeader>
 
             <CardContent className="space-y-2 pb-3 pt-0 text-xs text-nx-ink-2">
-              {(party.primaryPhone || party.primaryEmail) && (
+              {(contact.primaryPhone || contact.primaryEmail) && (
                 <div className="space-y-1 pb-1">
-                  {party.primaryPhone && (
+                  {contact.primaryPhone && (
                     <div className="flex items-center gap-1.5 text-nx-ink">
                       <Phone className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
                       <a
-                        href={`tel:${party.primaryPhone}`}
+                        href={`tel:${contact.primaryPhone}`}
                         className="truncate font-mono hover:text-nx-accent"
                       >
-                        {party.primaryPhone}
+                        {contact.primaryPhone}
                       </a>
                     </div>
                   )}
-                  {party.primaryEmail && (
+                  {contact.primaryEmail && (
                     <div className="flex items-center gap-1.5 text-nx-ink-2">
                       <Mail className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
                       <a
-                        href={`mailto:${party.primaryEmail}`}
+                        href={`mailto:${contact.primaryEmail}`}
                         className="truncate hover:text-nx-accent"
                       >
-                        {party.primaryEmail}
+                        {contact.primaryEmail}
                       </a>
                     </div>
                   )}
                 </div>
               )}
 
-              {party.roles.length > 0 && (
+              {contact.roles.length > 0 && (
                 <div className="flex flex-wrap gap-1">
-                  {party.roles.map((role) => (
+                  {contact.roles.map((role) => (
                     <Badge key={role} variant="secondary" className="text-[10px]">
                       {localizeContactRole(role, t)}
                     </Badge>
@@ -198,7 +198,7 @@ export const ContactGridSection = memo(function ContactGridSection({
               <div className="flex items-center gap-1.5 text-nx-ink-3">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
-                  {t("party.columns.createdAt")}: {formatDate(party.createdAt)}
+                  {t("contact.columns.createdAt")}: {formatDate(contact.createdAt)}
                 </span>
               </div>
             </CardContent>
@@ -209,21 +209,21 @@ export const ContactGridSection = memo(function ContactGridSection({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => onPreviewParty(party)}
+                  onClick={() => onPreviewContact(contact)}
                   className="gap-1 text-xs text-nx-ink-2 hover:text-nx-accent"
                 >
                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t("party.directory.quickPreview")}</span>
+                  <span>{t("contact.directory.quickPreview")}</span>
                 </Button>
 
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => onNavigateToProfile(party.id)}
+                  onClick={() => onNavigateToProfile(contact.id)}
                   className="gap-1 text-xs text-nx-accent hover:text-nx-accent"
                 >
-                  <span>{t("party.directory.viewProfile")}</span>
+                  <span>{t("contact.directory.viewProfile")}</span>
                   <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                 </Button>
               </div>
@@ -235,8 +235,8 @@ export const ContactGridSection = memo(function ContactGridSection({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-nx-ink-3 hover:text-nx-ink"
-                    onClick={() => onEditParty(party)}
-                    aria-label={`${t("party.editTitle")}: ${party.displayName}`}
+                    onClick={() => onEditContact(contact)}
+                    aria-label={`${t("contact.editTitle")}: ${contact.displayName}`}
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
@@ -247,8 +247,8 @@ export const ContactGridSection = memo(function ContactGridSection({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-nx-ink-3 hover:text-destructive"
-                    onClick={() => onDeleteParty(party)}
-                    aria-label={`${t("party.deleteTitle")}: ${party.displayName}`}
+                    onClick={() => onDeleteContact(contact)}
+                    aria-label={`${t("contact.deleteTitle")}: ${contact.displayName}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>

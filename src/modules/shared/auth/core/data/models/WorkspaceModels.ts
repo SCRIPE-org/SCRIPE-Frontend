@@ -9,7 +9,7 @@ export interface WorkspaceInfoDto {
   tenantCode: string;
   tenantName: string;
   logoUrl: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isActivated: boolean;
 }
 

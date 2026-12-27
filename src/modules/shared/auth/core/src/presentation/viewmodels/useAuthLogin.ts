@@ -29,7 +29,7 @@ export function useAuthLogin() {
       password,
       tenantId,
       tenantCode,
-      isPlatformAdmin,
+      isPlatformUser,
       staySignedIn,
       breakGlass,
     }: {
@@ -37,7 +37,7 @@ export function useAuthLogin() {
       password: string;
       tenantId?: string;
       tenantCode?: string;
-      isPlatformAdmin?: boolean;
+      isPlatformUser?: boolean;
       staySignedIn?: boolean;
       breakGlass?: boolean;
     }) => {
@@ -46,7 +46,7 @@ export function useAuthLogin() {
         identifier,
         password,
         tenantId,
-        isPlatformAdmin,
+        isPlatformUser,
         staySignedIn,
         breakGlass,
       });

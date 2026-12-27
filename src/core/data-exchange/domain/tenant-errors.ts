@@ -50,7 +50,7 @@ function payloadHasTenantRequiredCode(payload: unknown): boolean {
 /**
  * Determines whether an error returned from ApiService or TanStack Query
  * represents the backend 422 `DataTransfer.TenantRequired` guard triggered
- * when a Platform Super Admin accesses tenant-scoped endpoints without an
+ * when a Platform Super User accesses tenant-scoped endpoints without an
  * active tenant workspace selected.
  */
 export function isTenantRequiredError(error: unknown): boolean {

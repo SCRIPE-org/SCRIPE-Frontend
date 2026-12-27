@@ -35,7 +35,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -109,7 +109,7 @@ describe("LeadsView Component", () => {
   let mockGetLeads: ReturnType<typeof vi.fn>;
   let mockCreateLead: ReturnType<typeof vi.fn>;
   let mockQualifyLead: ReturnType<typeof vi.fn>;
-  let mockLinkParty: ReturnType<typeof vi.fn>;
+  let mockLinkContact: ReturnType<typeof vi.fn>;
   let mockConvertLead: ReturnType<typeof vi.fn>;
   let mockClaimLead: ReturnType<typeof vi.fn>;
 
@@ -141,9 +141,9 @@ describe("LeadsView Component", () => {
       id: "lead-1",
       status: "Qualified",
     } as any);
-    mockLinkParty = vi.fn().mockResolvedValue({
+    mockLinkContact = vi.fn().mockResolvedValue({
       id: "lead-1",
-      organizationPartyId: "org-1",
+      organizationContactId: "org-1",
     } as any);
     mockConvertLead = vi.fn().mockResolvedValue({
       opportunityId: "opp-123",
@@ -176,7 +176,7 @@ describe("LeadsView Component", () => {
         updateLead: vi.fn().mockResolvedValue({ id: "lead-002", status: "New" }),
         claimLead: mockClaimLead as any,
         qualifyLead: mockQualifyLead as any,
-        linkParty: mockLinkParty as any,
+        linkContact: mockLinkContact as any,
         convertLead: mockConvertLead as any,
       } as any,
       opportunityService: {} as any,
@@ -306,7 +306,7 @@ describe("LeadsView Component", () => {
     });
   });
 
-  it("renders row action buttons for qualify, party linking, and conversion", async () => {
+  it("renders row action buttons for qualify, contact linking, and conversion", async () => {
     mockGetLeads.mockResolvedValue({
       items: mockLeads,
       totalCount: 3,
@@ -326,9 +326,9 @@ describe("LeadsView Component", () => {
     fireEvent.click(cardGridButton);
 
     await waitFor(() => {
-      // Qualify and Link Party should be visible for non-qualified leads
+      // Qualify and Link Contact should be visible for non-qualified leads
       expect(screen.getAllByText("crmLeads.actions.qualify").length).toBeGreaterThan(0);
-      expect(screen.getAllByText("crmLeads.actions.linkParty").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("crmLeads.actions.linkContact").length).toBeGreaterThan(0);
       // Convert action should be visible for Qualified lead (lead-003)
       expect(screen.getAllByText("crmLeads.actions.convert").length).toBeGreaterThan(0);
     });
@@ -349,7 +349,7 @@ describe("LeadsView Component", () => {
     });
   });
 
-  it("opens LinkContactDialog and calls linkParty on submit", async () => {
+  it("opens LinkContactDialog and calls linkContact on submit", async () => {
     mockGetLeads.mockResolvedValue({
       items: mockLeads,
       totalCount: 3,
@@ -368,21 +368,21 @@ describe("LeadsView Component", () => {
     fireEvent.click(cardGridButton);
 
     await waitFor(() => {
-      expect(screen.getAllByText("crmLeads.actions.linkParty").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("crmLeads.actions.linkContact").length).toBeGreaterThan(0);
     });
 
-    const linkButtons = screen.getAllByText("crmLeads.actions.linkParty");
+    const linkButtons = screen.getAllByText("crmLeads.actions.linkContact");
     fireEvent.click(linkButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByText("crmLeads.partyLink.dialogTitle")).toBeDefined();
+      expect(screen.getByText("crmLeads.contactLink.dialogTitle")).toBeDefined();
     });
 
-    const saveLinkBtn = screen.getByText("crmLeads.partyLink.save");
+    const saveLinkBtn = screen.getByText("crmLeads.contactLink.save");
     fireEvent.click(saveLinkBtn);
 
     await waitFor(() => {
-      expect(mockLinkParty).toHaveBeenCalled();
+      expect(mockLinkContact).toHaveBeenCalled();
     });
   });
 
@@ -509,7 +509,7 @@ describe("LeadsView Component", () => {
         createLead: mockCreateLead as any,
         updateLead: mockUpdateLead as any,
         qualifyLead: mockQualifyLead as any,
-        linkParty: mockLinkParty as any,
+        linkContact: mockLinkContact as any,
         convertLead: mockConvertLead as any,
       } as any,
       opportunityService: {} as any,

@@ -32,12 +32,12 @@ export const ar = {
     memberSavedSuccess: "تم حفظ عضوية الفريق بنجاح",
     memberRevokedSuccess: "تم إلغاء عضوية الفريق بنجاح",
     memberActionFailed: "فشل تحديث عضوية الفريق.",
-    adminUnavailable: "حساب مستخدم",
+    userUnavailable: "حساب مستخدم",
     fields: {
       name: "اسم الفريق",
       department: "القسم",
       actions: "الإجراءات",
-      admin: "عضو الفريق (المستخدم)",
+      user: "عضو الفريق (المستخدم)",
       isLead: "تعيين كقائد للفريق",
       validFrom: "ساري من (UTC)",
       validTo: "ساري حتى (اختياري UTC)",
@@ -46,7 +46,7 @@ export const ar = {
     placeholders: {
       name: "مثال: فريق المبيعات المؤسسية",
       selectDepartment: "اختر القسم...",
-      selectAdmin: "اختر عضو الفريق...",
+      selectUser: "اختر عضو الفريق...",
     },
     hints: {
       isLead:
@@ -57,7 +57,7 @@ export const ar = {
       nameRequired: "اسم الفريق مطلوب.",
       nameMaxLength: "لا يمكن أن يتجاوز اسم الفريق 200 حرف.",
       departmentRequired: "القسم مطلوب.",
-      adminRequired: "اختر عضو الفريق أولاً.",
+      userRequired: "اختر عضو الفريق أولاً.",
       invalidDateWindow: "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.",
     },
   },

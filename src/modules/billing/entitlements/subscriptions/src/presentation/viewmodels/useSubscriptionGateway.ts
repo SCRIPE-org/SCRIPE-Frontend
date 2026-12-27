@@ -7,7 +7,7 @@ import type { SubscriptionListItem } from "../../domain/entities/Subscription";
 
 interface GatewayOptions {
   tenantId: string;
-  tenantAdminEmail: string | undefined;
+  tenantUserEmail: string | undefined;
   targetSubscription: SubscriptionListItem | undefined;
   invalidate: () => Promise<void>;
 }
@@ -15,7 +15,7 @@ interface GatewayOptions {
 /** The subscription view remounts on tenant change. Never present a late portal or checkout result. */
 export function useSubscriptionGateway({
   tenantId,
-  tenantAdminEmail,
+  tenantUserEmail,
   targetSubscription,
   invalidate,
 }: GatewayOptions) {
@@ -137,11 +137,11 @@ export function useSubscriptionGateway({
       if (gatewayAction === "generate") {
         checkoutMutation.mutate({ gatewayOverride: gateway });
       } else if (gatewayAction === "send") {
-        const targetEmail = tenantAdminEmail;
+        const targetEmail = tenantUserEmail;
         if (!targetEmail) {
           showError({
             title: t("common.error"),
-            description: t("billing.errors.noAdminEmail"),
+            description: t("billing.errors.noUserEmail"),
           });
           return;
         }
@@ -151,17 +151,17 @@ export function useSubscriptionGateway({
     generatePaymentLink: () => checkoutMutation.mutate(undefined), // Fallback if no gateway selection
     sendPaymentLink: (email?: string) => {
       // Fallback if no gateway selection
-      const targetEmail = email || tenantAdminEmail;
+      const targetEmail = email || tenantUserEmail;
       if (!targetEmail) {
         showError({
           title: t("common.error"),
-          description: t("billing.errors.noAdminEmail"),
+          description: t("billing.errors.noUserEmail"),
         });
         return;
       }
       checkoutMutation.mutate({ sendToEmail: targetEmail });
     },
-    tenantAdminEmail,
+    tenantUserEmail,
     isSendingPaymentLink: checkoutMutation.isPending,
     openBillingPortal: () => portalMutation.mutate(),
     isOpeningPortal: portalMutation.isPending,

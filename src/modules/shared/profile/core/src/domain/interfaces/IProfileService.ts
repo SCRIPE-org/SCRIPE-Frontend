@@ -28,6 +28,8 @@ export interface IProfileService {
   getSessions(): Promise<ActiveSession[]>;
   revokeSession(tokenId: string, sudoToken?: string): Promise<void>;
   revokeAllSessions(sudoToken?: string): Promise<{ revokedCount: number }>;
+  enableCustomerAccount2FA(): Promise<Enable2FAResult>;
+  confirmCustomerAccount2FA(code: string): Promise<void>;
   enable2FA(): Promise<Enable2FAResult>;
   confirm2FA(code: string): Promise<void>;
   disable2FA(password: string, twoFactorCode: string): Promise<void>;

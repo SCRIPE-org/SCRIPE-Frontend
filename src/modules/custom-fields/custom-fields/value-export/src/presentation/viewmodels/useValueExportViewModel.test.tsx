@@ -59,7 +59,7 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
 const ENTITY_TYPES: EntityTypeInfo[] = [
   {
     key: "contacts.person",
-    owningModule: "Party",
+    owningModule: "Contact",
     displayNameEn: "Person",
     displayNameAr: "شخص",
     permissionResource: "person-profiles",
@@ -190,7 +190,7 @@ describe("useValueExportViewModel — permission filtering", () => {
     expect(result.current.hasNoViewableEntityTypes).toBe(false);
   });
 
-  it("recognises a superadmin wildcard the same way the rest of the app does", async () => {
+  it("recognises a superuser wildcard the same way the rest of the app does", async () => {
     setup(workbook());
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });

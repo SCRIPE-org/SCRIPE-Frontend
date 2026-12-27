@@ -19,7 +19,7 @@ vi.mock("@core/store/useAppStore", () => ({
         lastName: "Moustafa",
         username: "smoustafa",
         email: "seif@scripe.io",
-        adminTypeName: "SuperAdmin",
+        userTypeName: "SuperUser",
         profileImageUrl: null,
       },
     }),

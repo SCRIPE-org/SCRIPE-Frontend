@@ -7,7 +7,7 @@ import {
   WorkItemModel,
   type WorkItemJson,
   type WorkItemListResponseJson,
-  type PagedAssignableAdminsModel,
+  type PagedAssignableUsersModel,
 } from "../models/WorkItemModel";
 import type {
   IWorkItemService,
@@ -68,15 +68,15 @@ export class WorkItemService implements IWorkItemService {
     await this.api.delete(WORK_ITEM_ENDPOINTS.DELETE(id));
   }
 
-  async searchAssignableAdmins(search: string): Promise<PagedAssignableAdminsModel> {
-    // Mirrors LeadsService.searchAssignableAdmins -- same endpoint, same
-    // query shape (small page, active admins only).
-    const url = buildUrl(WORK_ITEM_ENDPOINTS.ADMINS_LIST, {
+  async searchAssignableUsers(search: string): Promise<PagedAssignableUsersModel> {
+    // Mirrors LeadsService.searchAssignableUsers -- same endpoint, same
+    // query shape (small page, active users only).
+    const url = buildUrl(WORK_ITEM_ENDPOINTS.USERS_LIST, {
       page: 1,
       pageSize: 10,
       search: search.trim() || undefined,
       isActive: true,
     });
-    return this.api.get<PagedAssignableAdminsModel>(url);
+    return this.api.get<PagedAssignableUsersModel>(url);
   }
 }

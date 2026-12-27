@@ -66,8 +66,8 @@ export interface IAuthRepository {
     hasPlatformAccess: boolean;
   }>;
   /** Start impersonation — sets httpOnly cookie, returns access token */
-  impersonate(adminId: string): Promise<void>;
-  /** Stop impersonation — restores original admin session */
+  impersonate(userId: string): Promise<void>;
+  /** Stop impersonation — restores original user session */
   stopImpersonation(): Promise<void>;
   /** Abstract the OIDC Consent form parameters generation out of the Presentation layer */
   buildOidcConsentForm(
@@ -93,7 +93,7 @@ export interface IAuthRepository {
     code: string,
     tenantId?: string | null,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean,
+    isPlatformUser?: boolean,
   ): Promise<LoginResponseModel>;
   /** Begin QR sign-in session */
   beginQrSignIn(tenantId?: string | null): Promise<{
@@ -122,6 +122,7 @@ export interface IAuthRepository {
   rejectQrSignIn(sessionToken: string): Promise<void>;
   /** Fetch effective tenant/system password policy for client validation and checklist UI. */
   getPasswordPolicy(params?: {
+    principalType?: "user" | "customer_account";
     tenantId?: string | null;
     tenantCode?: string | null;
     isPublic?: boolean;
@@ -133,7 +134,7 @@ export interface IAuthRepository {
     token: string,
     tenantId?: string,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean,
+    isPlatformUser?: boolean,
   ): Promise<{
     user?: User;
     requires2FA?: boolean;

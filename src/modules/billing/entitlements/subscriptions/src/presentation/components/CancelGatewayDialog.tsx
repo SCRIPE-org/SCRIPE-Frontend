@@ -1,7 +1,7 @@
 /**
  * Cancel Gateway Subscription Dialog
  *
- * Allows admins to cancel a gateway subscription (Stripe, PayPal, Paymob)
+ * Allows users to cancel a gateway subscription (Stripe, PayPal, Paymob)
  * with options for immediate or end-of-period cancellation.
  */
 "use client";

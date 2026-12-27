@@ -119,7 +119,7 @@ export function CorrectionHistory({
                   className="text-xs text-nx-ink [overflow-wrap:anywhere] font-medium"
                   dir="auto"
                 >
-                  {entry.correctionReason || copy("adminCorrectionFallback")}
+                  {entry.correctionReason || copy("userCorrectionFallback")}
                 </div>
                 <div className="text-xs text-nx-ink-3 font-mono truncate">
                   {copy("actorShort", { actor: copy("actorUnavailable") })}

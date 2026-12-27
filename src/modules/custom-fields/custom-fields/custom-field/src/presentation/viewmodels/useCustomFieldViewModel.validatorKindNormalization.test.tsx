@@ -11,8 +11,8 @@
  * `JsonStringEnumConverter`. `""` is neither a JSON `null` nor a real member
  * name, so an unnormalized `""` fails model binding outright -- unlike
  * `options`, which survives `""` today only because `Options` is a plain
- * `string?` column. The admin picker's "no validator" option
- * (CustomFieldListView.tsx) submits `""` when an admin explicitly clears a
+ * `string?` column. The user picker's "no validator" option
+ * (CustomFieldListView.tsx) submits `""` when a user explicitly clears a
  * previously-attached validator, and `generic-form.tsx`'s `submitData` is a
  * raw spread of `formData` with no per-field coercion beyond dates/numbers --
  * so `""` reaches `useCustomFieldViewModel`'s create/update seam verbatim

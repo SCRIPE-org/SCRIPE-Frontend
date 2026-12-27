@@ -18,7 +18,7 @@ import { OverrideService } from "./overrides/src/data/services/OverrideService";
 import { SubscriptionService } from "./subscriptions/src/data/services/SubscriptionService";
 import { BillingService } from "./billing/src/data/services/BillingService";
 import { TenantPlanService } from "./tenant-plans/src/data/services/TenantPlanService";
-import { UserSubscriptionService } from "./user-subscriptions/src/data/services/UserSubscriptionService";
+import { CustomerAccountSubscriptionService } from "./customer-account-subscriptions/src/data/services/CustomerAccountSubscriptionService";
 import { ConnectService } from "./stripe-connect/src/data/services/ConnectService";
 import { PlatformStripeService } from "./platform-stripe/src/data/services/PlatformStripeService";
 import { PlatformStripeRepository } from "./platform-stripe/src/data/repositories/PlatformStripeRepository";
@@ -35,7 +35,7 @@ import { OverrideRepository } from "./overrides/src/data/repositories/OverrideRe
 import { SubscriptionRepository } from "./subscriptions/src/data/repositories/SubscriptionRepository";
 import { BillingRepository } from "./billing/src/data/repositories/BillingRepository";
 import { TenantPlanRepository } from "./tenant-plans/src/data/repositories/TenantPlanRepository";
-import { UserSubscriptionRepository } from "./user-subscriptions/src/data/repositories/UserSubscriptionRepository";
+import { CustomerAccountSubscriptionRepository } from "./customer-account-subscriptions/src/data/repositories/CustomerAccountSubscriptionRepository";
 import { ConnectRepository } from "./stripe-connect/src/data/repositories/ConnectRepository";
 import { AnalyticsRepository } from "./analytics/src/data/repositories/AnalyticsRepository";
 import { CommissionLedgerRepository } from "./commission-ledger/src/data/repositories/CommissionLedgerRepository";
@@ -56,7 +56,7 @@ import type { IOverrideRepository } from "./overrides/src/domain/interfaces/IOve
 import type { ISubscriptionRepository } from "./subscriptions/src/domain/interfaces/ISubscriptionRepository";
 import type { IBillingRepository } from "./billing/src/domain/interfaces/IBillingRepository";
 import type { ITenantPlanRepository } from "./tenant-plans/src/domain/interfaces/ITenantPlanRepository";
-import type { IUserSubscriptionRepository } from "./user-subscriptions/src/domain/interfaces/IUserSubscriptionRepository";
+import type { ICustomerAccountSubscriptionRepository } from "./customer-account-subscriptions/src/domain/interfaces/ICustomerAccountSubscriptionRepository";
 import type { IConnectRepository } from "./stripe-connect/src/domain/interfaces/IConnectRepository";
 import type { IPlatformStripeRepository } from "./platform-stripe/src/domain/interfaces/IPlatformStripeRepository";
 import type { IAnalyticsRepository } from "./analytics/src/domain/interfaces/IAnalyticsRepository";
@@ -74,7 +74,7 @@ import type { IOverrideService } from "./overrides/src/domain/interfaces/IOverri
 import type { ISubscriptionService } from "./subscriptions/src/domain/interfaces/ISubscriptionService";
 import type { IBillingService } from "./billing/src/domain/interfaces/IBillingService";
 import type { ITenantPlanService } from "./tenant-plans/src/domain/interfaces/ITenantPlanService";
-import type { IUserSubscriptionService } from "./user-subscriptions/src/domain/interfaces/IUserSubscriptionService";
+import type { ICustomerAccountSubscriptionService } from "./customer-account-subscriptions/src/domain/interfaces/ICustomerAccountSubscriptionService";
 import type { IConnectService } from "./stripe-connect/src/domain/interfaces/IConnectService";
 import type { IPlatformStripeService } from "./platform-stripe/src/domain/interfaces/IPlatformStripeService";
 import type { IAnalyticsService } from "./analytics/src/domain/interfaces/IAnalyticsService";
@@ -92,7 +92,7 @@ export interface EntitlementsContainer {
   subscriptionRepository: ISubscriptionRepository;
   billingRepository: IBillingRepository;
   tenantPlanRepository: ITenantPlanRepository;
-  userSubscriptionRepository: IUserSubscriptionRepository;
+  customerAccountSubscriptionRepository: ICustomerAccountSubscriptionRepository;
   connectRepository: IConnectRepository;
   platformStripeRepository: IPlatformStripeRepository;
   analyticsRepository: IAnalyticsRepository;
@@ -123,7 +123,7 @@ export function getEntitlementsContainer(): EntitlementsContainer {
       subscriptionRepository: dummyProxy,
       billingRepository: dummyProxy,
       tenantPlanRepository: dummyProxy,
-      userSubscriptionRepository: dummyProxy,
+      customerAccountSubscriptionRepository: dummyProxy,
       connectRepository: dummyProxy,
       platformStripeRepository: dummyProxy,
       analyticsRepository: dummyProxy,
@@ -146,7 +146,7 @@ export function getEntitlementsContainer(): EntitlementsContainer {
     const subscriptionService: ISubscriptionService = new SubscriptionService(apiService);
     const billingService: IBillingService = new BillingService(apiService);
     const tenantPlanService: ITenantPlanService = new TenantPlanService(apiService);
-    const userSubscriptionService: IUserSubscriptionService = new UserSubscriptionService(
+    const customerAccountSubscriptionService: ICustomerAccountSubscriptionService = new CustomerAccountSubscriptionService(
       apiService,
     );
     const connectService: IConnectService = new ConnectService(apiService);
@@ -174,7 +174,7 @@ export function getEntitlementsContainer(): EntitlementsContainer {
       subscriptionRepository: new SubscriptionRepository(subscriptionService),
       billingRepository: new BillingRepository(billingService),
       tenantPlanRepository: new TenantPlanRepository(tenantPlanService),
-      userSubscriptionRepository: new UserSubscriptionRepository(userSubscriptionService),
+      customerAccountSubscriptionRepository: new CustomerAccountSubscriptionRepository(customerAccountSubscriptionService),
       connectRepository: new ConnectRepository(connectService),
       platformStripeRepository: new PlatformStripeRepository(platformStripeService),
       analyticsRepository: new AnalyticsRepository(analyticsService),
@@ -211,8 +211,8 @@ export const entitlementsContainer = {
   get tenantPlanRepository() {
     return getEntitlementsContainer().tenantPlanRepository;
   },
-  get userSubscriptionRepository() {
-    return getEntitlementsContainer().userSubscriptionRepository;
+  get customerAccountSubscriptionRepository() {
+    return getEntitlementsContainer().customerAccountSubscriptionRepository;
   },
   get connectRepository() {
     return getEntitlementsContainer().connectRepository;

@@ -1,9 +1,14 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { CoreAuthUser } from "@core/common/types/auth-user.types";
-import { PermissionCode, AdminRole } from "@core/common/types/permissions";
+import { PermissionCode, UserRole } from "@core/common/types/permissions";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { clearActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
+import {
+  APP_STORAGE_VERSION,
+  clearActivePrincipalKey,
+  persistedPrincipalKey,
+  syncActivePrincipalKey,
+} from "@core/common/active-principal";
 import {
   purgeDynamicBrowserCaches,
   runSessionCleanupCallbacks,
@@ -30,13 +35,13 @@ interface AppState {
   isAuthenticated: boolean;
   isAuthTransitioning: boolean;
   permissions: PermissionCode[];
-  roles: AdminRole[];
+  roles: UserRole[];
   restrictedFields: Record<string, string[]>;
   setUser: (user: CoreAuthUser | null) => void;
   setAuth: (
     user: CoreAuthUser,
     permissions: PermissionCode[],
-    roles: AdminRole[],
+    roles: UserRole[],
     isFreshLogin?: boolean,
     principalType?: "user" | "customer_account",
   ) => void;
@@ -72,6 +77,17 @@ interface AppState {
   // Hydration State
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
+}
+
+function storedPreferences(state: unknown): Pick<AppState, "sidebarOpen" | "density"> {
+  const { sidebarOpen, density } = (state ?? {}) as Partial<AppState>;
+  return {
+    sidebarOpen: typeof sidebarOpen === "boolean" ? sidebarOpen : true,
+    density:
+      density === "compact" || density === "default" || density === "spacious"
+        ? density
+        : "comfortable",
+  };
 }
 
 export const useAppStore = create<AppState>()(
@@ -222,45 +238,20 @@ export const useAppStore = create<AppState>()(
       setHasHydrated: (state) => set({ _hasHydrated: state }),
     }),
     {
-      name: "app-storage",
-      version: 2,
-      migrate: (persistedState, version) => {
-        const persisted = { ...((persistedState as Partial<AppState> | null) ?? {}) };
-        if (version < 2) {
-          return {
-            sidebarOpen: persisted.sidebarOpen ?? true,
-            density: persisted.density ?? "comfortable",
-            user: null,
-            principalType: null,
-            isAuthenticated: false,
-            permissions: [],
-            roles: [],
-            restrictedFields: {},
-            tenantCode: null,
-            subscriptionStatus: null,
-            gracePhase: null,
-            editionName: null,
-            mustChangePassword: false,
-            requireMfaEnrollment: false,
-          };
-        }
-        return {
-          sidebarOpen: persisted.sidebarOpen ?? true,
-          density: persisted.density ?? "comfortable",
-          user: persisted.user ?? null,
-          principalType: persisted.principalType ?? null,
-          isAuthenticated: persisted.isAuthenticated ?? false,
-          permissions: persisted.permissions ?? [],
-          roles: persisted.roles ?? [],
-          restrictedFields: persisted.restrictedFields ?? {},
-          tenantCode: persisted.tenantCode ?? null,
-          subscriptionStatus: persisted.subscriptionStatus ?? null,
-          gracePhase: persisted.gracePhase ?? null,
-          editionName: persisted.editionName ?? null,
-          mustChangePassword: persisted.mustChangePassword ?? false,
-          requireMfaEnrollment: persisted.requireMfaEnrollment ?? false,
-        };
-      },
+      name: STORAGE_KEYS.APP_STORE,
+      version: APP_STORAGE_VERSION,
+      storage: createJSONStorage<Partial<AppState>>(() => window.localStorage, {
+        // Zustand skips migrate for missing and nonnumeric versions. Treat both as legacy.
+        reviver: (key, value) => {
+          if (key !== "" || !value || typeof value !== "object" || !("state" in value))
+            return value;
+          return "version" in value && typeof value.version === "number"
+            ? value
+            : { version: 0, state: value.state };
+        },
+      }),
+      // Unknown future schemas are no more trustworthy than pre-split logins.
+      migrate: storedPreferences,
       partialize: (state) => ({
         // Persist these fields (never persist defaultRedirectPath so stale routes never leak)
         sidebarOpen: state.sidebarOpen,
@@ -279,23 +270,26 @@ export const useAppStore = create<AppState>()(
         requireMfaEnrollment: state.requireMfaEnrollment,
       }),
       merge: (persistedState, currentState) => {
-        const persisted = { ...((persistedState as Partial<AppState> | null) ?? {}) };
-        if (
-          persisted.isAuthenticated &&
-          persisted.principalType !== "user" &&
-          persisted.principalType !== "customer_account"
-        ) {
-          return {
-            ...currentState,
-            sidebarOpen: persisted.sidebarOpen ?? currentState.sidebarOpen,
-            density: persisted.density ?? currentState.density,
-          };
-        }
-        delete persisted.defaultRedirectPath;
-        delete persisted.isAuthTransitioning;
+        const persisted = (persistedState ?? {}) as Partial<AppState>;
+        const valid = persistedPrincipalKey(persisted) !== null;
+        const operational = valid && persisted.principalType === "user";
+        const signedOut = !persisted.isAuthenticated && !persisted.user && !persisted.principalType;
         return {
           ...currentState,
-          ...persisted,
+          ...storedPreferences(persisted),
+          user: valid ? (persisted.user ?? null) : null,
+          principalType: valid ? (persisted.principalType ?? null) : null,
+          isAuthenticated: valid,
+          permissions:
+            operational && Array.isArray(persisted.permissions) ? persisted.permissions : [],
+          roles: operational && Array.isArray(persisted.roles) ? persisted.roles : [],
+          restrictedFields: operational ? (persisted.restrictedFields ?? {}) : {},
+          tenantCode: valid || signedOut ? (persisted.tenantCode ?? null) : null,
+          subscriptionStatus: valid ? (persisted.subscriptionStatus ?? null) : null,
+          gracePhase: valid ? (persisted.gracePhase ?? null) : null,
+          editionName: valid ? (persisted.editionName ?? null) : null,
+          mustChangePassword: valid && persisted.mustChangePassword === true,
+          requireMfaEnrollment: valid && persisted.requireMfaEnrollment === true,
           defaultRedirectPath: "/",
           isAuthTransitioning: false,
         };

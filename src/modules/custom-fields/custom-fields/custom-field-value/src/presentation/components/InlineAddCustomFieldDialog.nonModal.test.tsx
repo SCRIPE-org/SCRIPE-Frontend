@@ -56,7 +56,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   })),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -108,7 +108,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
     render(
       <InlineAddCustomFieldDialog
         entityTypeKey="contacts.person"
-        entityDisplayName="Administrators"
+        entityDisplayName="Operators"
         onCreated={vi.fn()}
       />,
     );

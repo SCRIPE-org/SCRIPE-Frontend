@@ -50,6 +50,7 @@ export interface CustomDomainRelayOptions {
 
 const AUTHENTICATED_ESTABLISH_MODES = new Set<string>([
   "force-change-password",
+  "customer-account-force-change-password",
   "change-password",
   "impersonate",
   "stop-impersonation",

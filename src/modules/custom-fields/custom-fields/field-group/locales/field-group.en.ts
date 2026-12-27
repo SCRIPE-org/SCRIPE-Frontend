@@ -7,7 +7,7 @@ export const en = {
     editTitle: "Edit Field Group",
     deleteTitle: "Delete Field Group",
     // Spells out what delete actually does, because the backend behaviour is
-    // not the one most admins assume: the group is removed and every field
+    // not the one most users assume: the group is removed and every field
     // inside it becomes ungrouped. Nothing is blocked, and no field is deleted.
     deleteConfirm:
       'Delete the group "{name}"? The fields in it are not deleted — they simply become ungrouped and keep all of their data. You can put them into another group afterwards.',

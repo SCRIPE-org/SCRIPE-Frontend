@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Locator, type Page, type Response } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const PSQL_EXE = process.env.PSQL_PATH || "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe";
 const SCREENSHOT_DIR = path.resolve(
@@ -15,14 +15,14 @@ const BACKEND_LOCAL_SETTINGS = path.resolve(
   "../../SCRIPE-Backend/src/Host/API/appsettings.local.json",
 );
 
-// Designated active seeded accounts verified in identity.admins (SCRIPE_UAT)
-const PLATFORM_ADMIN_EMAIL = "admin-seif@scripe.org";
-const PRO_ADMIN_EMAIL = "city.admin@scripe-dev.local";
-const LOCKOUT_ADMIN_EMAIL = "apex.booking@scripe-dev.local";
-const OTP_RESET_ADMIN_EMAIL = "city.admin@scripe-dev.local";
-const MAGIC_LINK_ADMIN_EMAIL = "community.admin@scripe-dev.local";
-const MANDATORY_MFA_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
-const TARGET_DIALOG_ADMIN_EMAIL = "opsadmin@scripe-dev.local";
+// Designated active seeded accounts verified in identity.users (SCRIPE_UAT)
+const PLATFORM_USER_EMAIL = "admin-seif@scripe.org";
+const PRO_USER_EMAIL = "city.admin@scripe-dev.local";
+const LOCKOUT_USER_EMAIL = "apex.booking@scripe-dev.local";
+const OTP_RESET_USER_EMAIL = "city.admin@scripe-dev.local";
+const MAGIC_LINK_USER_EMAIL = "community.admin@scripe-dev.local";
+const MANDATORY_MFA_USER_EMAIL = "ahly.admin@scripe-dev.local";
+const TARGET_DIALOG_USER_EMAIL = "opsadmin@scripe-dev.local";
 
 interface RuntimeBackendConfig {
   verifierKey: string;
@@ -36,7 +36,7 @@ interface RuntimeBackendConfig {
   };
 }
 
-interface AdminCredentialSnapshot {
+interface UserCredentialSnapshot {
   id: string;
   email: string;
   password_hash: string;
@@ -416,7 +416,7 @@ function attachRuntimeErrorMonitor(page: Page) {
 test.describe.serial("Identity Authentication, Recovery & Security Policy Certification", () => {
   let cfg: RuntimeBackendConfig;
   let devPassword: string;
-  let snapshots: Record<string, AdminCredentialSnapshot> = {};
+  let snapshots: Record<string, UserCredentialSnapshot> = {};
   let resetSignedInState: {
     cookies: Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>>;
     localStorageEntries: Array<[string, string]>;
@@ -426,19 +426,19 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
     cfg = loadRuntimeBackendConfig();
-    devPassword = getDevAdminPassword();
+    devPassword = getDevUserPassword();
 
     const targetEmails = Array.from(
       new Set([
-        PLATFORM_ADMIN_EMAIL,
-        PRO_ADMIN_EMAIL,
-        LOCKOUT_ADMIN_EMAIL,
-        OTP_RESET_ADMIN_EMAIL,
-        MAGIC_LINK_ADMIN_EMAIL,
-        MANDATORY_MFA_ADMIN_EMAIL,
+        PLATFORM_USER_EMAIL,
+        PRO_USER_EMAIL,
+        LOCKOUT_USER_EMAIL,
+        OTP_RESET_USER_EMAIL,
+        MAGIC_LINK_USER_EMAIL,
+        MANDATORY_MFA_USER_EMAIL,
       ]),
     );
-    const rows = queryPgJson<AdminCredentialSnapshot>(
+    const rows = queryPgJson<UserCredentialSnapshot>(
       cfg,
       `SELECT id::text, lower(email) AS email, password_hash, password_last_changed::text, failed_login_attempts, lockout_end::text
        FROM identity.users
@@ -450,7 +450,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     }
 
     for (const email of targetEmails) {
-      expect(snapshots[email], `Seeded admin missing in SCRIPE_UAT: ${email}`).toBeTruthy();
+      expect(snapshots[email], `Seeded user missing in SCRIPE_UAT: ${email}`).toBeTruthy();
     }
 
     // Ensure clean pre-test baseline for accounts mutated during lockout/recovery checks
@@ -465,16 +465,16 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
   test.afterAll(() => {
     if (!cfg) return;
     const touchedEmails = [
-      LOCKOUT_ADMIN_EMAIL,
-      OTP_RESET_ADMIN_EMAIL,
-      MAGIC_LINK_ADMIN_EMAIL,
-      PRO_ADMIN_EMAIL,
-      MANDATORY_MFA_ADMIN_EMAIL,
-      PLATFORM_ADMIN_EMAIL,
+      LOCKOUT_USER_EMAIL,
+      OTP_RESET_USER_EMAIL,
+      MAGIC_LINK_USER_EMAIL,
+      PRO_USER_EMAIL,
+      MANDATORY_MFA_USER_EMAIL,
+      PLATFORM_USER_EMAIL,
     ];
 
     for (const email of Array.from(
-      new Set([OTP_RESET_ADMIN_EMAIL, MAGIC_LINK_ADMIN_EMAIL, PRO_ADMIN_EMAIL]),
+      new Set([OTP_RESET_USER_EMAIL, MAGIC_LINK_USER_EMAIL, PRO_USER_EMAIL]),
     )) {
       const snap = snapshots[email];
       if (!snap) continue;
@@ -543,8 +543,8 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await switchUiLanguage(page, "en");
       await toggleAuthTheme(page, "dark");
 
-      // 1A. Platform SuperAdmin login + HttpOnly cookie + hard reload + logout revocation
-      await loginViaUi(page, PLATFORM_ADMIN_EMAIL, devPassword);
+      // 1A. Platform SuperUser login + HttpOnly cookie + hard reload + logout revocation
+      await loginViaUi(page, PLATFORM_USER_EMAIL, devPassword);
       const platformSessionCheck = await page.evaluate(() => ({
         devToken: sessionStorage.getItem("dev_access_token"),
         appStorage: localStorage.getItem("app-storage"),
@@ -574,7 +574,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const remainingRefresh = cookiesAfterLogout.find((c) => c.name === cfg.refreshCookieName);
       expect(!remainingRefresh || remainingRefresh.value === "").toBe(true);
 
-      const platformSnap = snapshots[PLATFORM_ADMIN_EMAIL];
+      const platformSnap = snapshots[PLATFORM_USER_EMAIL];
       const activeTokensAfterLogout = queryPgJson<{ cnt: number }>(
         cfg,
         `SELECT count(*)::int AS cnt FROM identity.refresh_tokens
@@ -582,12 +582,12 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       );
       expect(activeTokensAfterLogout[0]?.cnt ?? -1).toBe(0);
 
-      // 1B. Failed-attempt lockout on Pro tenant test admin (`apex.booking@scripe-dev.local`, threshold = 5)
+      // 1B. Failed-attempt lockout on Pro tenant test user (`apex.booking@scripe-dev.local`, threshold = 5)
       // Pre-seed 2 prior failed attempts so 3 live UI failures cross threshold=5 and 4th probe renders locked minutes
       // while staying within the production RateLimiting__LoginLimit=10 budget across all 5 tests (9/10 Login calls).
       execPg(
         cfg,
-        `UPDATE identity.users SET failed_login_attempts = 2, lockout_end = NULL WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)};`,
+        `UPDATE identity.users SET failed_login_attempts = 2, lockout_end = NULL WHERE lower(email) = ${sqlLiteral(LOCKOUT_USER_EMAIL)};`,
       );
       await resetBrowserSession(page, "en");
       await page.goto("/login", { waitUntil: "domcontentloaded" });
@@ -596,7 +596,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const wrongCandidate = `WrongPass!${Date.now()}#0`;
       for (let attempt = 1; attempt <= 4; attempt++) {
-        await page.locator("#identifier").fill(LOCKOUT_ADMIN_EMAIL);
+        await page.locator("#identifier").fill(LOCKOUT_USER_EMAIL);
         await page.locator("#password").fill(wrongCandidate);
         const failResPromise = page.waitForResponse(
           (res) =>
@@ -628,7 +628,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const lockoutDb = queryPgJson<{ failed_login_attempts: number; lockout_end: string | null }>(
         cfg,
-        `SELECT failed_login_attempts, lockout_end::text FROM identity.users WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)}`,
+        `SELECT failed_login_attempts, lockout_end::text FROM identity.users WHERE lower(email) = ${sqlLiteral(LOCKOUT_USER_EMAIL)}`,
       );
       expect(lockoutDb[0]?.failed_login_attempts).toBeGreaterThanOrEqual(5);
       expect(lockoutDb[0]?.lockout_end).toBeTruthy();
@@ -670,10 +670,10 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         timeout: 10_000,
       });
 
-      // Restart cleanly for valid active Pro admin (`apex.finance@scripe-dev.local`)
+      // Restart cleanly for valid active Pro user (`apex.finance@scripe-dev.local`)
       await page.goto("/forgot-password", { waitUntil: "domcontentloaded" });
       await expect(page.locator("#fp-email")).toBeVisible({ timeout: 20_000 });
-      await page.locator("#fp-email").fill(OTP_RESET_ADMIN_EMAIL);
+      await page.locator("#fp-email").fill(OTP_RESET_USER_EMAIL);
       await page.locator("form button[type='submit']").first().click();
 
       const validOtpBtn = page.getByRole("button", { name: /Verification code/i });
@@ -707,7 +707,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         cfg,
         `SELECT id::text, code, purpose, is_used
          FROM identity.otp_codes
-         WHERE lower(email) = ${sqlLiteral(OTP_RESET_ADMIN_EMAIL)}
+         WHERE lower(email) = ${sqlLiteral(OTP_RESET_USER_EMAIL)}
            AND purpose = 3
            AND is_used = false
          ORDER BY created_at DESC
@@ -718,7 +718,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const sixDigitOtp = invertOtpCode(
         otpRecord.id,
         otpRecord.purpose,
-        OTP_RESET_ADMIN_EMAIL,
+        OTP_RESET_USER_EMAIL,
         otpRecord.code,
         cfg.verifierKey,
       );
@@ -798,7 +798,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const grantAfter422 = queryPgJson<{ is_consumed: boolean }>(
         cfg,
         `SELECT is_consumed FROM identity.password_reset_tokens
-         WHERE normalized_email = ${sqlLiteral(OTP_RESET_ADMIN_EMAIL)}
+         WHERE normalized_email = ${sqlLiteral(OTP_RESET_USER_EMAIL)}
            AND purpose = 'reset-grant'
          ORDER BY created_at DESC LIMIT 1`,
       );
@@ -847,7 +847,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       }
 
       // Verify sign-in succeeds with NEW password, HttpOnly cookie parity, and capture state for Test 3
-      await loginViaUi(page, OTP_RESET_ADMIN_EMAIL, newStrongPassword);
+      await loginViaUi(page, OTP_RESET_USER_EMAIL, newStrongPassword);
       await page.reload({ waitUntil: "networkidle" });
       await waitForAppSettled(page);
       expect(page.url()).not.toContain("/login");
@@ -861,11 +861,11 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         currentPassword: newStrongPassword,
       };
 
-      // 2B. `#token=` fragment arrival + `history.replaceState` URL scrubbing check (`community.admin@scripe-dev.local`)
+      // 2B. Confirm history.replaceState removes the reset token from the URL fragment.
       await resetBrowserSession(page, "en");
       await page.goto("/forgot-password", { waitUntil: "domcontentloaded" });
       await expect(page.locator("#fp-email")).toBeVisible({ timeout: 20_000 });
-      await page.locator("#fp-email").fill(MAGIC_LINK_ADMIN_EMAIL);
+      await page.locator("#fp-email").fill(MAGIC_LINK_USER_EMAIL);
       await page.locator("form button[type='submit']").first().click();
 
       const magicBtn = page.getByRole("button", { name: /Magic link/i });
@@ -884,7 +884,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const magicRows = queryPgJson<{ id: string }>(
         cfg,
         `SELECT id::text FROM identity.password_reset_tokens
-         WHERE normalized_email = ${sqlLiteral(MAGIC_LINK_ADMIN_EMAIL)}
+         WHERE normalized_email = ${sqlLiteral(MAGIC_LINK_USER_EMAIL)}
            AND purpose = 'magic-link'
            AND is_consumed = false
          ORDER BY created_at DESC LIMIT 1`,
@@ -908,7 +908,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         { timeout: 20_000 },
       );
       await page.goto(
-        `/reset-password#token=${encodeURIComponent(rawMagicToken)}&email=${encodeURIComponent(MAGIC_LINK_ADMIN_EMAIL)}&method=magic-link`,
+        `/reset-password#token=${encodeURIComponent(rawMagicToken)}&email=${encodeURIComponent(MAGIC_LINK_USER_EMAIL)}&method=magic-link`,
         { waitUntil: "domcontentloaded" },
       );
       const magicVerifyRes = await magicVerifyPromise;
@@ -963,7 +963,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         }, resetSignedInState.localStorageEntries);
         activeCurrentPassword = resetSignedInState.currentPassword;
       } else {
-        await loginViaUi(page, PRO_ADMIN_EMAIL, devPassword);
+        await loginViaUi(page, PRO_USER_EMAIL, devPassword);
       }
 
       await page.goto("/account/security", { waitUntil: "domcontentloaded" });
@@ -1037,7 +1037,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     }
   });
 
-  test("4. Mandatory 2FA wall (mfa_enroll=true) blocks tenant dashboard bypass on Enterprise AHLY admin and verifies AR/RTL mobile responsiveness", async ({
+  test("4. Mandatory 2FA wall (mfa_enroll=true) blocks tenant dashboard bypass on Enterprise AHLY user and verifies AR/RTL mobile responsiveness", async ({
     page,
   }) => {
     const monitor = attachRuntimeErrorMonitor(page);
@@ -1045,7 +1045,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await page.setViewportSize({ width: 1440, height: 900 });
       await resetBrowserSession(page, "en");
 
-      const { payload } = await loginViaUi(page, MANDATORY_MFA_ADMIN_EMAIL, devPassword, {
+      const { payload } = await loginViaUi(page, MANDATORY_MFA_USER_EMAIL, devPassword, {
         expectPath: /\/account\/security/,
       });
       expect(payload.requireMfaEnrollment).toBe(true);
@@ -1089,14 +1089,14 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
     }
   });
 
-  test("5. Admin management dialog (/users) enforces dynamic tenant password policy without hardcoded defaults", async ({
+  test("5. User management dialog (/users) enforces dynamic tenant password policy without hardcoded defaults", async ({
     page,
   }) => {
     const monitor = attachRuntimeErrorMonitor(page);
     try {
       await page.setViewportSize({ width: 1440, height: 900 });
       await resetBrowserSession(page, "en");
-      await loginViaUi(page, PLATFORM_ADMIN_EMAIL, devPassword);
+      await loginViaUi(page, PLATFORM_USER_EMAIL, devPassword);
 
       const policyResPromise = page.waitForResponse(
         (res) =>
@@ -1122,14 +1122,14 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/users") &&
           res.request().method() === "GET" &&
-          res.url().toLowerCase().includes("opsadmin"),
+          res.url().toLowerCase().includes("opsuser"),
         { timeout: 20_000 },
       );
-      await searchInput.fill("opsadmin");
+      await searchInput.fill("opsuser");
       const searchRes = await searchResPromise;
       expect(searchRes.status()).toBe(200);
 
-      const targetRow = page.locator("tr", { hasText: TARGET_DIALOG_ADMIN_EMAIL }).first();
+      const targetRow = page.locator("tr", { hasText: TARGET_DIALOG_USER_EMAIL }).first();
       await expect(targetRow).toBeVisible({ timeout: 15_000 });
 
       const rowActionsBtn: Locator = targetRow
@@ -1148,7 +1148,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await expect(dialog).not.toContainText("Reset Password Description");
       await expect(dialog).toContainText(/Reset password for|إعادة تعيين كلمة المرور/i);
 
-      const dialogInput = page.locator("#admin-reset-password");
+      const dialogInput = page.locator("#user-reset-password");
       await expect(dialogInput).toBeVisible({ timeout: 10_000 });
       await expect(dialogInput).toHaveValue("");
 
@@ -1166,7 +1166,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         .last();
       await expect(dialogSubmitBtn).toBeDisabled();
 
-      await capturePng(page, "12-admins-reset-password-policy-dialog-en-desktop.png");
+      await capturePng(page, "12-users-reset-password-policy-dialog-en-desktop.png");
 
       await page
         .locator("[role='dialog'] button")
@@ -1174,7 +1174,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         .first()
         .click();
 
-      monitor.assertClean("Test 5 Admins Reset Password Dialog");
+      monitor.assertClean("Test 5 Users Reset Password Dialog");
     } finally {
       monitor.dispose();
     }

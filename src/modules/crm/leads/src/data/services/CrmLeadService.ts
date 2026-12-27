@@ -8,7 +8,7 @@ import type {
   UpdateLeadInput,
   AssignLeadOwnerInput,
   QualifyLeadInput,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
   ConvertLeadInput,
   ConvertLeadResult,
   MoveLeadStageInput,
@@ -18,7 +18,7 @@ import type {
 import { CRM_LEAD_ENDPOINTS } from "./crm-lead.endpoints";
 import { normalizeCrmLeadDto, type LeadApiSuccessResponse } from "./crmLeadServiceHelpers";
 
-/** HTTP API client service for CRM Lead queries, qualification, party linking, and conversion. */
+/** HTTP API client service for CRM Lead queries, qualification, contact linking, and conversion. */
 export class CrmLeadService implements ICrmLeadService {
   constructor(private readonly api: IApiService) {}
 
@@ -123,16 +123,16 @@ export class CrmLeadService implements ICrmLeadService {
   }
 
   /** Links Contacts organization/person and Account records to a CRM Lead. */
-  async linkParty(input: LinkPartyToLeadInput): Promise<CrmLead> {
+  async linkContact(input: LinkContactToLeadInput): Promise<CrmLead> {
     const payload = {
-      organizationPartyId: input.organizationPartyId,
-      personPartyId: input.personPartyId,
+      organizationContactId: input.organizationContactId,
+      personContactId: input.personContactId,
       accountId: input.accountId,
-      createMissingParties: input.createMissingParties ?? true,
+      createMissingContacts: input.createMissingContacts ?? true,
       expectedRowVersion: input.expectedRowVersion ?? "",
     };
     const response = await this.api.post<LeadApiSuccessResponse<CrmLead> | CrmLead>(
-      CRM_LEAD_ENDPOINTS.LINK_PARTY(input.leadId),
+      CRM_LEAD_ENDPOINTS.LINK_CONTACT(input.leadId),
       payload,
       undefined,
       this.withIdempotency("crm-link", input.idempotencyKey),
@@ -175,7 +175,7 @@ export class CrmLeadService implements ICrmLeadService {
       disqualificationReasonCode: input.disqualificationReasonCode,
       expectedRowVersion: input.expectedRowVersion ?? "",
       customFields: input.customFields,
-      partyId: input.partyId,
+      canonicalContactId: input.canonicalContactId,
       accountId: input.accountId,
       contactId: input.contactId,
       ownerUserId: input.ownerUserId,

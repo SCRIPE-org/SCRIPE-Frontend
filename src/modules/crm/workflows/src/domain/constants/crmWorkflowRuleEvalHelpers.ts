@@ -19,8 +19,8 @@ export function resolveContextFieldValue(fieldKey: string, ctx: RecordTransition
   if (key === "targetCloseDate" || key === "expectedCloseDate") {
     return ctx.targetCloseDate;
   }
-  if (key === "partyId" || key === "verifiedPartyId") {
-    return ctx.partyId ?? ctx.accountId;
+  if (key === "canonicalContactId" || key === "verifiedContactId") {
+    return ctx.canonicalContactId ?? ctx.accountId;
   }
 
   return (ctx as Record<string, unknown>)[key];

@@ -6,10 +6,10 @@
  *
  * ONE ENTRY PER GROUP IN THE POSTED BUNDLE, NEVER SUMMARISED AWAY
  * -------------------------------------------------------------------
- * The whole point of this entity is that an admin can see WHICH group was skipped and WHY, not just
+ * The whole point of this entity is that a user can see WHICH group was skipped and WHY, not just
  * how many were. `createdCount`/`skippedCount`/`failedCount` below are getters over `groups` for a
  * one-line summary, never a replacement for rendering every row — collapsing a Skipped group's
- * reason into a count is exactly what would hide the one outcome an admin needs to act on (rename or
+ * reason into a count is exactly what would hide the one outcome a user needs to act on (rename or
  * delete the colliding group, then re-import).
  *
  * WRITE-SHAPED, NOT READ-SHAPED. Unlike every other entity in this module, this one describes the
@@ -56,7 +56,7 @@ export class SchemaImportResult {
   /**
    * True when the posted bundle described no groups at all.
    *
-   * Worth its own state: an admin who picked an empty export (every field in it ungrouped, or
+   * Worth its own state: a user who picked an empty export (every field in it ungrouped, or
    * scoped to an entity type with none) should be told the file had nothing to import, distinctly
    * from a file that DID name groups and had every one of them Skipped or Failed.
    */

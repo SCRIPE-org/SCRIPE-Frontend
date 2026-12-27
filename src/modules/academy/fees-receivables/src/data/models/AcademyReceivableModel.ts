@@ -33,7 +33,7 @@ export interface AcademyFeeReceivableItemModel {
   dueAtUtc?: string | null;
   isOverdue: boolean;
   daysOverdue: number;
-  payerPartyId?: string | null;
+  payerContactId?: string | null;
   notes?: string | null;
   settlementMode?: string;
   externalSettlementStatus?: string;

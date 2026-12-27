@@ -21,7 +21,7 @@ import type {
   FieldHistoryPage,
   FieldUsage,
   FieldVersionsResponse,
-  FieldVisibilityRuleAdmin,
+  FieldVisibilityRuleUser,
   CreateFieldVisibilityRuleRequest,
   UpdateFieldVisibilityRuleRequest,
   ChangeFieldTypeRequest,
@@ -131,8 +131,8 @@ export class CustomFieldService implements ICustomFieldService {
     );
   }
 
-  async getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleAdmin[]> {
-    return this.api.get<FieldVisibilityRuleAdmin[]>(
+  async getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleUser[]> {
+    return this.api.get<FieldVisibilityRuleUser[]>(
       CUSTOM_FIELD_ENDPOINTS.VISIBILITY_RULES(customFieldId),
     );
   }

@@ -19,7 +19,7 @@ export function normalizeDealContactRoleDto(
   return {
     id: dto.id ?? "",
     opportunityId: dto.opportunityId ?? "",
-    contactPartyId: dto.contactPartyId ?? "",
+    canonicalContactId: dto.canonicalContactId ?? "",
     contactName: dto.contactName || dto.contactDisplayName || "",
     contactEmail: dto.contactEmail ?? dto.email ?? null,
     jobTitle: dto.jobTitle ?? null,
@@ -44,7 +44,7 @@ interface RawPipelineStageDto {
   slaTargetDays?: number | null;
   slaDays?: number | null;
   requiredExitFields?: string[];
-  requiresVerifiedParty?: boolean;
+  requiresVerifiedContact?: boolean;
   triggerDealConversion?: boolean;
   propertiesJson?: string | null;
   canvasX?: number | null;
@@ -107,7 +107,7 @@ export function normalizePipelineDefinitionDto(
           slaTargetDays: s.slaTargetDays ?? s.slaDays ?? null,
           slaDays: s.slaDays ?? s.slaTargetDays ?? null,
           requiredExitFields: s.requiredExitFields ?? [],
-          requiresVerifiedParty: s.requiresVerifiedParty ?? false,
+          requiresVerifiedContact: s.requiresVerifiedContact ?? false,
           triggerDealConversion: Boolean(s.triggerDealConversion),
           propertiesJson: s.propertiesJson ?? null,
           canvasX: s.canvasX ?? null,

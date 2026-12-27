@@ -99,7 +99,7 @@ import { vi } from "vitest";
 
 vi.mock("@core/stores/auth-store", () => ({
   useAuthStore: vi.fn(() => ({
-    user: { id: "1", role: "admin" },
+    user: { id: "1", role: "user" },
     isAuthenticated: true,
   })),
 }));

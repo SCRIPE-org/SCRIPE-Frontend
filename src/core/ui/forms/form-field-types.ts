@@ -146,7 +146,7 @@ export interface FieldConfig {
   patternError?: string; // Custom error message when pattern fails
   minLength?: number; // For text inputs
   maxLength?: number; // For text inputs
-  // Policy-driven password support (used by Admin creation & security forms)
+  // Policy-driven password support (used by User creation & security forms)
   passwordPolicy?: PasswordPolicyModel | null;
   passwordPolicyLoading?: boolean;
   passwordPolicyError?: string | null;

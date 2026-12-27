@@ -15,7 +15,7 @@ import type {
 } from "../../domain/interfaces/IStaffMemberRepository";
 import type {
   IStaffMemberService,
-  IdentityUserSearchResult,
+  IdentityAccountSearchResult,
   OptionItem,
 } from "../../domain/interfaces/IStaffMemberService";
 import type { StaffMember } from "../../domain/entities/StaffMember";
@@ -92,8 +92,8 @@ export class StaffMemberRepository implements IStaffMemberRepository {
     return (list ?? []).map((json) => new EmploymentLifecycleChange(json));
   }
 
-  async searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]> {
-    return this.service.searchIdentityUsers(query);
+  async searchIdentityAccounts(query: string): Promise<IdentityAccountSearchResult[]> {
+    return this.service.searchIdentityAccounts(query);
   }
 
   async getBranchOptions(): Promise<OptionItem[]> {

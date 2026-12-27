@@ -2,7 +2,7 @@ import { test, expect, type Page, type APIRequestContext } from "@playwright/tes
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const API_URL = process.env.E2E_API_URL || "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
@@ -170,11 +170,11 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false,
+  isPlatformUser = false,
 ): Promise<{ accessToken: string }> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
-      data: { identifier, password, isPlatformAdmin },
+      data: { identifier, password, isPlatformUser },
     });
     if (res.status() === 429 && attempt < 2) {
       const retryAfterSec = Number(res.headers()["retry-after"] || "30");
@@ -259,11 +259,11 @@ interface AccountIntegrationsApiDto {
 test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Override Integrity", () => {
   test.describe.configure({ mode: "serial", timeout: 240_000 });
 
-  const standardPassword = getDevAdminPassword();
+  const standardPassword = getDevUserPassword();
   const ahlyEmail = "ahly.admin@scripe-dev.local";
   const cityEmail = "city.admin@scripe-dev.local";
   const communityEmail = "community.admin@scripe-dev.local";
-  const platformAdminEmail = "admin-seif@scripe.org";
+  const platformUserEmail = "admin-seif@scripe.org";
 
   const apiErrors: Array<{ url: string; status: number }> = [];
 
@@ -275,7 +275,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     });
   }
 
-  test("Case A — Enterprise (ahly.admin): hidden disabled Rate Limit card, seeded overrides (PAT=10, Venue=50), zero Academy phantom capability", async ({
+  test("Case A — Enterprise (ahly.user): hidden disabled Rate Limit card, seeded overrides (PAT=10, Venue=50), zero Academy phantom capability", async ({
     page,
     request,
   }) => {
@@ -360,7 +360,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     });
   });
 
-  test("Case B — Pro (city.admin): real finite quotas, hidden VacationDelegation UI, and 403 Entitlements.FeatureDisabled on Delegation API", async ({
+  test("Case B — Pro (city.user): real finite quotas, hidden VacationDelegation UI, and 403 Entitlements.FeatureDisabled on Delegation API", async ({
     page,
     request,
   }) => {
@@ -375,13 +375,13 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     const planDto = (await planRes.json()) as AccountPlanApiDto;
 
     const quotaMap = new Map(planDto.quotas.map((q) => [q.quotaCode, q]));
-    const adminsQuota = quotaMap.get("Identity.Users.MaxPerTenant");
+    const usersQuota = quotaMap.get("Identity.Users.MaxPerTenant");
     const rolesQuota = quotaMap.get("Identity.Roles.MaxPerTenant");
     const branchesQuota = quotaMap.get("OrganizationCore.Branches.MaxPerTenant");
     const patQuotaRow = quotaMap.get("Integrations.ApiKeys.MaxPerTenant");
 
-    expect(adminsQuota?.isUnlimited).toBe(false);
-    expect(adminsQuota?.limit).toBe(25);
+    expect(usersQuota?.isUnlimited).toBe(false);
+    expect(usersQuota?.limit).toBe(25);
     expect(rolesQuota?.isUnlimited).toBe(false);
     expect(rolesQuota?.limit).toBe(10);
     expect(branchesQuota?.isUnlimited).toBe(false);
@@ -446,7 +446,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     });
   });
 
-  test("Case C — Starter/Free (community.admin): nav hides Integrations, FeatureUnavailableGate + hidden 2FA/SSO + 403 fail-closed APIs", async ({
+  test("Case C — Starter/Free (community.user): nav hides Integrations, FeatureUnavailableGate + hidden 2FA/SSO + 403 fail-closed APIs", async ({
     page,
     request,
   }) => {
@@ -532,7 +532,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     await page.setViewportSize({ width: 1440, height: 900 });
     trackServerErrors(page);
 
-    const platformSession = await loginViaApi(request, platformAdminEmail, standardPassword, true);
+    const platformSession = await loginViaApi(request, platformUserEmail, standardPassword, true);
     const citySession = await loginViaApi(request, cityEmail, standardPassword, false);
 
     const cityCtxRes = await request.get(`${API_URL}/api/v1/account/context`, {

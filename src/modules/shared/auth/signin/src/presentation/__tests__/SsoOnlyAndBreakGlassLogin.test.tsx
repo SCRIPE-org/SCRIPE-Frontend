@@ -84,7 +84,7 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
   });
 
   it("LoginRequestModel serializes breakGlass=true only when explicitly activated", () => {
-    const standard = new LoginRequestModel("admin@club.com", "pw", "t-1");
+    const standard = new LoginRequestModel("user@club.com", "pw", "t-1");
     expect(standard.toJson().breakGlass).toBeUndefined();
 
     const breakGlass = new LoginRequestModel(

@@ -1,7 +1,7 @@
 /**
  * Plugins — Definitions sub-module locale (English)
  *
- * Platform-admin-only sub-module for managing plugin definitions.
+ * Platform-user-only sub-module for managing plugin definitions.
  * These keys live under the "plugins" namespace to merge cleanly
  * with the primary catalog sub-module keys.
  */

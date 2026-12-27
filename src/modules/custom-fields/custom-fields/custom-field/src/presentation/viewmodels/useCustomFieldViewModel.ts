@@ -24,9 +24,9 @@ import type { CustomField } from "../../domain/entities/CustomField";
  * unlike `options`, which survives `""` only because `Options` is a plain
  * `string?` column. `generic-form.tsx`'s `submitData` is a raw spread of
  * `formData` with no per-field type coercion beyond dates/numbers, and the
- * admin picker's "no validator" option (see CustomFieldListView.tsx) submits
+ * user picker's "no validator" option (see CustomFieldListView.tsx) submits
  * `""` when chosen, so an unnormalized `""` reaches this seam verbatim on
- * every save where an admin explicitly clears a previously-attached
+ * every save where a user explicitly clears a previously-attached
  * validator. `validatorParam` is normalized alongside it for the same
  * hygiene reason and because Oracle already silently coerces `""` to `NULL`
  * on write (TRAP 5) -- sending `null` explicitly keeps the three providers'
@@ -151,7 +151,7 @@ export function useCustomFieldViewModel() {
    *
    * On a failed fetch the modal is deliberately NOT opened. Falling back to
    * the list row would reinstate exactly the silent data loss above, with the
-   * admin given no reason to suspect anything.
+   * user given no reason to suspect anything.
    */
   const openEditModal = useCallback(
     async (item: CustomField) => {

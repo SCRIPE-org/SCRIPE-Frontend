@@ -55,7 +55,7 @@ import {
 
 /**
  * The validator picker (validatorKindRegistry.ts) is scoped to the Text
- * value type only -- CustomFieldListView.tsx's own admin form gates its
+ * value type only -- CustomFieldListView.tsx's own user form gates its
  * validatorKind field with `isVisible: (form) => form.valueType === "Text"`
  * (D4/D5). This is not a field on ValueTypeCatalogEntry itself, so it is
  * mirrored here as the same literal comparison rather than invented as a

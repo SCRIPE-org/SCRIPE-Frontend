@@ -22,9 +22,9 @@ const sampleEntry: SovereignAuditEntry = {
   previousHashShort: "GENESIS",
   entryHashShort: "abc12345",
   payloadJson: JSON.stringify({
-    details: "Administrator updated password",
+    details: "Operator updated password",
     userAgent: "Edge/130",
-    impersonatedBy: "root-admin",
+    impersonatedBy: "root-user",
   }),
 };
 
@@ -45,13 +45,13 @@ describe("activity-console.utils", () => {
     expect(isEntrySuccess({ outcome: "FAILURE", severity: "INFO" })).toBe(false);
     expect(isEntrySuccess({ outcome: "Blocked", severity: "HIGH" })).toBe(false);
     expect(safeParseAuditPayload("{not-json")).toEqual({ raw: "{not-json" });
-    expect(extractAuditSummary(sampleEntry)).toBe("Administrator updated password");
+    expect(extractAuditSummary(sampleEntry)).toBe("Operator updated password");
   });
 
   it("maps SovereignAuditEntry to SecurityAuditEntry using supplied fallback actor", () => {
     const forensic = toForensicEntry(sampleEntry, "Localized Console");
     expect(forensic.userAgent).toBe("Edge/130");
-    expect(forensic.impersonatedBy).toBe("root-admin");
+    expect(forensic.impersonatedBy).toBe("root-user");
     expect(forensic.isSuccess).toBe(true);
 
     const fallback = toForensicEntry({ ...sampleEntry, payloadJson: "{}" }, "Localized Console");

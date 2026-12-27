@@ -56,7 +56,7 @@ export function useProfileDossierViewModel() {
   } | null>(null);
   const [, startTransition] = useTransition();
 
-  // Fetch admin profile (single shared query across ProfileLayout and all child views)
+  // Fetch user profile (single shared query across ProfileLayout and all child views)
   const {
     data: profile,
     isLoading,

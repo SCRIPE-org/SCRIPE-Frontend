@@ -81,7 +81,7 @@ export function ModuleErrorFallback({ moduleName, error, onRetry }: ModuleErrorF
  *
  * @example
  * <ModuleErrorBoundary moduleName="nav.users">
- *   <AdminsView />
+ *   <UsersView />
  * </ModuleErrorBoundary>
  */
 export class ModuleErrorBoundary extends Component<
@@ -136,7 +136,7 @@ export class ModuleErrorBoundary extends Component<
  * Wraps a component with ModuleErrorBoundary.
  *
  * @example
- * export default withModuleErrorBoundary(AdminsView, "nav.users");
+ * export default withModuleErrorBoundary(UsersView, "nav.users");
  */
 export function withModuleErrorBoundary<P extends object>(
   WrappedComponent: React.ComponentType<P>,

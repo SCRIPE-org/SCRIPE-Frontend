@@ -19,14 +19,14 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
       {
         route: "/data-exchange",
         accessState: "tenant_context_required",
-        workspaceKey: "admin",
+        workspaceKey: "user",
         requiredFeature: "DataTransfer.Enabled",
         requiresTenantContext: true,
       },
       {
         route: "/tenants",
         accessState: "platform_context_required",
-        workspaceKey: "admin",
+        workspaceKey: "user",
         requiredFeature: null,
         requiresTenantContext: false,
       },
@@ -40,11 +40,11 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
       {
         route: "/future-gate",
         accessState: "some_unknown_future_state",
-        workspaceKey: "admin",
+        workspaceKey: "user",
       },
       {
         route: "/malformed-missing-state",
-        workspaceKey: "admin",
+        workspaceKey: "user",
       },
       {
         route: "/malformed-nonstring-state",
@@ -119,7 +119,7 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
           {
             route: "/tenants/",
             accessState: "platform_context_required",
-            workspaceKey: "admin",
+            workspaceKey: "user",
             requiredFeature: null,
             requiresTenantContext: false,
           },
@@ -199,7 +199,7 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
     expect(safeLanding?.route).toBe("/hub");
   });
 
-  it("fetchWorkspaceMenu('admin') requests ?workspace=admin while fetchDefaultWorkspace() hits bare /v1/menus/navigation", async () => {
+  it("fetchWorkspaceMenu('user') requests ?workspace=user while fetchDefaultWorkspace() hits bare /v1/menus/navigation", async () => {
     const getMock = vi.fn().mockResolvedValue({
       data: {
         menuItems: [],
@@ -213,8 +213,8 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
     await repo.fetchDefaultWorkspace();
     expect(getMock).toHaveBeenNthCalledWith(1, "/v1/menus/navigation");
 
-    await repo.fetchWorkspaceMenu("admin");
-    expect(getMock).toHaveBeenNthCalledWith(2, "/v1/menus/navigation?workspace=admin");
+    await repo.fetchWorkspaceMenu("user");
+    expect(getMock).toHaveBeenNthCalledWith(2, "/v1/menus/navigation?workspace=user");
 
     await repo.fetchWorkspaceMenu("crm");
     expect(getMock).toHaveBeenNthCalledWith(3, "/v1/menus/navigation?workspace=crm");

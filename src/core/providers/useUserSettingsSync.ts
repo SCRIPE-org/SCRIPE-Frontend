@@ -7,7 +7,7 @@
  * Syncs server-owned personal preferences against `GET/PUT /api/v1/account/preferences`
  * (`UserPreference`) using `RowVersion` optimistic concurrency (`409` refetch-merge-retry).
  * Device-local/cosmetic appearance settings remain preserved in browser `localStorage`
- * (`STORAGE_KEYS.DASHBOARD_SETTINGS`) without writing legacy `adminSettingsJson` or calling
+ * (`STORAGE_KEYS.DASHBOARD_SETTINGS`) without writing legacy `userSettingsJson` or calling
  * `/v1/customization/users/settings`.
  *
  * Edge Cases Handled:
@@ -634,7 +634,7 @@ export function useUserSettingsSync() {
         const updatedCache = applyServerPreferencesToLocalCache(response, skipFields);
         hydratePersonalOwnersFromServer(response, ownersRef.current, skipFields);
         if (updatedCache) {
-          window.dispatchEvent(new Event("admin-settings-loaded"));
+          window.dispatchEvent(new Event("user-settings-loaded"));
           appLogger.info("Personal preferences reconciled from /account/preferences");
         }
       }
@@ -678,7 +678,7 @@ export function useUserSettingsSync() {
       const payloadSize = new Blob([serialized]).size;
       if (payloadSize > MAX_PAYLOAD_BYTES) {
         window.dispatchEvent(
-          new CustomEvent("admin-settings-size-error", {
+          new CustomEvent("user-settings-size-error", {
             detail: {
               message: `Settings payload too large (${Math.round(payloadSize / 1024)}KB / ${MAX_PAYLOAD_BYTES / 1000}KB limit). Some settings may not be saved.`,
             },
@@ -737,7 +737,7 @@ export function useUserSettingsSync() {
                 ...mergedBody,
               };
               if (applyServerPreferencesToLocalCache(mergedServerState)) {
-                window.dispatchEvent(new Event("admin-settings-loaded"));
+                window.dispatchEvent(new Event("user-settings-loaded"));
               }
               hydratePersonalOwnersFromServer(mergedServerState, ownersRef.current);
 
@@ -745,7 +745,7 @@ export function useUserSettingsSync() {
 
               if (overriddenFields.length > 0) {
                 window.dispatchEvent(
-                  new CustomEvent("admin-settings-conflict", {
+                  new CustomEvent("user-settings-conflict", {
                     detail: {
                       message: `Updated from another session: ${overriddenFields.join(", ")}`,
                       fields: overriddenFields,

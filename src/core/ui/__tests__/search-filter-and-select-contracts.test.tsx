@@ -32,7 +32,7 @@ function FormWrappedGenericSelect() {
               <FormLabel>Assigned Role</FormLabel>
               <GenericSelect
                 options={[
-                  { value: "admin", label: "Admin" },
+                  { value: "user", label: "User" },
                   { value: "coach", label: "Coach" },
                 ]}
                 value={field.value}

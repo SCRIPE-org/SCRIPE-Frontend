@@ -134,7 +134,7 @@ it("does not fetch a different tenant's record following a 204 write", async () 
   });
   expect(seen).toEqual(["put"]);
 });
-it("stops retries during backoff even when the admin returns to the original tenant", async () => {
+it("stops retries during backoff even when the user returns to the original tenant", async () => {
   vi.useFakeTimers();
   try {
     const service = new ApiService("/api");
@@ -218,8 +218,8 @@ describe("public session probe timeout and abort classification", () => {
   });
 
   it.each([
-    "/v1/auth/admin/refresh",
-    "/v1/auth/admin/principal",
+    "/v1/auth/retired/refresh",
+    "/v1/auth/retired/principal",
     "/v1/auth/customer-account/principal",
     "/v1/auth/customer-account/login",
     "/v1/auth/user/refresh-other",

@@ -29,11 +29,11 @@ export interface AccountBranchOption {
 }
 
 /**
- * Principal scope metadata distinguishing platform administrators from tenant users.
+ * Principal scope metadata distinguishing platform operators from tenant users.
  */
 export interface AccountPrincipalContext {
-  principalKind: "PlatformAdmin" | "TenantUser";
-  isSuperAdmin: boolean;
+  principalKind: "PlatformUser" | "TenantUser";
+  isSuperUser: boolean;
   controlPlaneLabel: string;
   activeTenantId?: string | null;
   activeTenantName?: string | null;
@@ -218,8 +218,8 @@ export interface PermissionProvenanceNode {
  */
 export interface UserDelegationItem {
   id: string;
-  principalAdminId: string;
-  delegateAdminId: string;
+  principalUserId: string;
+  delegateUserId: string;
   delegateDisplayName: string;
   delegationType: string;
   grantedScopes: string[];
@@ -244,7 +244,7 @@ export interface GovernancePersonaOption {
  * Governance authority slice covering roles, provenance, delegations, and succession.
  */
 export interface SovereignGovernanceSlice {
-  isSuperAdmin?: boolean;
+  isSuperUser?: boolean;
   isProtected?: boolean;
   isDelegationFeatureEnabled: boolean;
   activeTenantName?: string | null;
@@ -259,7 +259,7 @@ export interface SovereignGovernanceSlice {
   effectivePermissions: string[];
   provenanceGraph: PermissionProvenanceNode[];
   delegations: UserDelegationItem[];
-  successionCustodianAdminId?: string | null;
+  successionCustodianUserId?: string | null;
   successionCustodianName?: string | null;
   simulatorPersonas: GovernancePersonaOption[];
 }

@@ -12,7 +12,7 @@ import type {
   CrmLead,
   QualifyLeadInput,
   QualificationDecision,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
   ConvertLeadInput,
   ConvertLeadResult,
   LeadStatus,
@@ -28,7 +28,7 @@ const STANDARD_LEAD_STATUSES = new Set([
   "Disqualified",
 ]);
 
-/** Manages lead qualification, party linking, conversion, and stage-transition modals and handlers. */
+/** Manages lead qualification, contact linking, conversion, and stage-transition modals and handlers. */
 export function useLeadWorkflowActions(
   items: CrmLead[],
   page: number,
@@ -51,7 +51,7 @@ export function useLeadWorkflowActions(
   const [isQualifyOpen, setIsQualifyOpen] = useState(false);
   const [qualifyDefaultDecision, setQualifyDefaultDecision] =
     useState<QualificationDecision>("Qualified");
-  const [isLinkPartyOpen, setIsLinkPartyOpen] = useState(false);
+  const [isLinkContactOpen, setIsLinkContactOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
   const [activeLead, setActiveLead] = useState<CrmLead | null>(null);
 
@@ -66,9 +66,9 @@ export function useLeadWorkflowActions(
     [setSubmitError],
   );
 
-  const handleSetIsLinkPartyOpen = useCallback(
+  const handleSetIsLinkContactOpen = useCallback(
     (open: boolean) => {
-      setIsLinkPartyOpen(open);
+      setIsLinkContactOpen(open);
       if (!open) {
         setSubmitError(null);
         setActiveLead(null);
@@ -98,11 +98,11 @@ export function useLeadWorkflowActions(
     [setSubmitError],
   );
 
-  const openLinkPartyDialog = useCallback(
+  const openLinkContactDialog = useCallback(
     (lead: CrmLead) => {
       setActiveLead(lead);
       setSubmitError(null);
-      setIsLinkPartyOpen(true);
+      setIsLinkContactOpen(true);
     },
     [setSubmitError],
   );
@@ -143,10 +143,10 @@ export function useLeadWorkflowActions(
         .getState()
         .evaluateTransition("lead", fromKey, toKey, {
           ...actorCtx,
-          hasVerifiedParty: Boolean(
-            lead.organizationPartyId || lead.personPartyId || lead.verifiedPartyId,
+          hasVerifiedContact: Boolean(
+            lead.organizationContactId || lead.personContactId || lead.verifiedContactId,
           ),
-          partyId: lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId || null,
+          canonicalContactId: lead.verifiedContactId || lead.organizationContactId || lead.personContactId || null,
           estimatedAmount: lead.estimatedValue ?? null,
           estimatedValue: lead.estimatedValue ?? null,
           targetCloseDate: null,
@@ -269,11 +269,11 @@ export function useLeadWorkflowActions(
     [runDialogMutation],
   );
 
-  const handleLinkParty = useCallback(
-    async (input: LinkPartyToLeadInput): Promise<boolean> => {
+  const handleLinkContact = useCallback(
+    async (input: LinkContactToLeadInput): Promise<boolean> => {
       const res = await runDialogMutation(
-        () => getCrmContainer().leadRepository.linkParty(input),
-        () => setIsLinkPartyOpen(false),
+        () => getCrmContainer().leadRepository.linkContact(input),
+        () => setIsLinkContactOpen(false),
         "Failed to link contact or organization",
       );
       return res !== null;
@@ -291,10 +291,10 @@ export function useLeadWorkflowActions(
     [runDialogMutation],
   );
 
-  const lookupCandidateParties = useCallback(
-    async (query?: string, partyKind?: "Organization" | "Person") => {
+  const lookupCandidateContacts = useCallback(
+    async (query?: string, canonicalContactKind?: "Organization" | "Person") => {
       const container = getCrmContainer();
-      return container.accountRepository.lookupCandidateParties(query, partyKind);
+      return container.accountRepository.lookupCandidateContacts(query, canonicalContactKind);
     },
     [],
   );
@@ -302,20 +302,20 @@ export function useLeadWorkflowActions(
   return {
     isQualifyOpen,
     qualifyDefaultDecision,
-    isLinkPartyOpen,
+    isLinkContactOpen,
     isConvertOpen,
     activeLead,
     setActiveLead,
     setIsQualifyOpen: handleSetIsQualifyOpen,
-    setIsLinkPartyOpen: handleSetIsLinkPartyOpen,
+    setIsLinkContactOpen: handleSetIsLinkContactOpen,
     setIsConvertOpen: handleSetIsConvertOpen,
     openQualifyDialog,
-    openLinkPartyDialog,
+    openLinkContactDialog,
     openConvertDialog,
     handleUpdateLeadStatus,
     handleQualifyLead,
-    handleLinkParty,
+    handleLinkContact,
     handleConvertLead,
-    lookupCandidateParties,
+    lookupCandidateContacts,
   };
 }

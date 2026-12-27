@@ -114,7 +114,7 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
       passwordLastChangedUtc: null,
     });
     mocks.enable2FA.mockResolvedValue({
-      qrCodeUri: "otpauth://totp/SCRIPE:admin?secret=TESTSECRET",
+      qrCodeUri: "otpauth://totp/SCRIPE:user?secret=TESTSECRET",
       manualEntryKey: "TESTSECRET",
       backupCodes: ["ABCD-1111", "EFGH-2222"],
     });

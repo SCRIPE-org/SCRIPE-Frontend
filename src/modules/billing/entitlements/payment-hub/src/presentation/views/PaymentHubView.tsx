@@ -23,9 +23,9 @@ import {
 export function PaymentHubView() {
   const { t } = useI18n();
   const router = useRouter();
-  const { isSuperAdmin } = usePermissions();
+  const { isSuperUser } = usePermissions();
 
-  const superAdminCards = [
+  const superUserCards = [
     {
       title: t("paymentHub.gatewayConfig"),
       description: "Configure platform-level payment gateway integrations for all tenants.",
@@ -58,7 +58,7 @@ export function PaymentHubView() {
     },
   ];
 
-  const tenantAdminCards = [
+  const tenantUserCards = [
     {
       title: t("paymentHub.myCredentials"),
       description: "Configure your PayPal or Paymob API credentials.",
@@ -85,7 +85,7 @@ export function PaymentHubView() {
     },
   ];
 
-  const cards = isSuperAdmin ? superAdminCards : tenantAdminCards;
+  const cards = isSuperUser ? superUserCards : tenantUserCards;
 
   const handleOpen = (href: string) => router.push(href);
 

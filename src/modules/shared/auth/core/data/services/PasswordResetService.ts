@@ -29,7 +29,7 @@ export class PasswordResetService implements IPasswordResetService {
       ...(tenantId ? { tenantId } : {}),
     };
     return this.api.post<{ sent?: boolean; retryAfterSeconds?: number } | void>(
-      AUTH_CORE_ENDPOINTS.ADMIN_REQUEST_PASSWORD_RESET,
+      AUTH_CORE_ENDPOINTS.USER_REQUEST_PASSWORD_RESET,
       request,
     );
   }
@@ -46,7 +46,7 @@ export class PasswordResetService implements IPasswordResetService {
       ...(options?.tenantId ? { tenantId: options.tenantId } : {}),
     };
     const response = await this.api.post<VerifyResetOtpResponseDto>(
-      AUTH_CORE_ENDPOINTS.ADMIN_VERIFY_RESET_OTP,
+      AUTH_CORE_ENDPOINTS.USER_VERIFY_RESET_OTP,
       request,
     );
     return {
@@ -67,6 +67,6 @@ export class PasswordResetService implements IPasswordResetService {
       ...(params.resetGrantToken ? { resetGrantToken: params.resetGrantToken } : {}),
       ...(params.tenantIds ? { tenantIds: params.tenantIds } : {}),
     };
-    await this.api.post(AUTH_CORE_ENDPOINTS.ADMIN_RESET_PASSWORD, request);
+    await this.api.post(AUTH_CORE_ENDPOINTS.USER_RESET_PASSWORD, request);
   }
 }

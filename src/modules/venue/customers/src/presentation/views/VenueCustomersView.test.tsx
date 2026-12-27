@@ -21,7 +21,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "venueCustomers.pagination.customersCount": "customers",
         "venueCustomers.pagination.previous": "Previous",
         "venueCustomers.pagination.next": "Next",
-        "venueCustomers.contact.partyId": "Contact ID",
+        "venueCustomers.contact.contactId": "Contact ID",
         "venueCustomers.bookingHistory.title": "Booking History",
         "venueCustomers.bookingHistory.viewBooking360": "View Booking 360",
       };
@@ -55,7 +55,7 @@ describe("VenueCustomersView", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockSearchParams.delete("partyId");
+    mockSearchParams.delete("contactId");
     mockCustomerRepo.searchPaged.mockResolvedValue({
       items: [
         {
@@ -162,7 +162,7 @@ describe("VenueCustomersView", () => {
     expect(
       bookLinks.some(
         (link) =>
-          link.getAttribute("href") === "/venue/calendar?newBooking=true&customerPartyId=cust-1",
+          link.getAttribute("href") === "/venue/calendar?newBooking=true&customerContactId=cust-1",
       ),
     ).toBe(true);
   });
@@ -186,8 +186,8 @@ describe("VenueCustomersView", () => {
     });
   });
 
-  it("spotlights customer when partyId searchParam is provided", async () => {
-    mockSearchParams.set("partyId", "cust-1");
+  it("spotlights customer when contactId searchParam is provided", async () => {
+    mockSearchParams.set("contactId", "cust-1");
     mockCustomerRepo.getById.mockResolvedValue({
       id: "cust-1",
       displayName: "Ahmed Ali",

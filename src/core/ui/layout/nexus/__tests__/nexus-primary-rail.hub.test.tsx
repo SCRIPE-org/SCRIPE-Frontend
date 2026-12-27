@@ -39,16 +39,16 @@ const crmWorkspace = new WorkspaceGroup({
   accessibleItemCount: 3,
 });
 
-const adminWorkspace = new WorkspaceGroup({
-  workspaceId: "ws-admin",
-  workspaceKey: "admin",
-  workspaceNameEn: "Admin",
+const userWorkspace = new WorkspaceGroup({
+  workspaceId: "ws-user",
+  workspaceKey: "user",
+  workspaceNameEn: "User",
   workspaceNameAr: "الإدارة",
   workspaceIcon: "Shield",
   workspaceSortOrder: 1,
   colorHue: null,
   colorChroma: null,
-  workspaceType: "Admin",
+  workspaceType: "User",
   menuItems: [],
   isLocked: false,
   homeRoute: "/overview",
@@ -85,7 +85,7 @@ vi.mock("@core/providers/workspace-provider", () => ({
     activeRootItem: null,
     setActiveRootItemId: mockSetActiveRootItemId,
     isModuleMode: Boolean(mockActiveWorkspace?.isModuleWorkspace),
-    workspaceGroups: [adminWorkspace, crmWorkspace],
+    workspaceGroups: [userWorkspace, crmWorkspace],
   }),
 }));
 
@@ -199,14 +199,14 @@ describe("NexusPrimaryRail — /hub navigation & null-workspace shell behavior",
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it("hides Back button and admin root items when activeWorkspace is null and rootMenuItems is empty on /hub", () => {
+  it("hides Back button and user root items when activeWorkspace is null and rootMenuItems is empty on /hub", () => {
     mockActiveWorkspace = null;
     mockRootMenuItems = [];
     useNavigationStore.getState().setActiveWorkspace(null);
 
     render(<NexusPrimaryRail onOpenAppLauncher={vi.fn()} />);
 
-    expect(screen.queryByRole("button", { name: "chrome.backToAdmin" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "chrome.backToUser" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Leads" })).toBeNull();
     expect(screen.getByRole("button", { name: "CRM" })).toBeInTheDocument();
   });

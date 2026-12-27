@@ -9,7 +9,7 @@ import type {
   FieldHistoryPage,
   FieldUsage,
   FieldVersionsResponse,
-  FieldVisibilityRuleAdmin,
+  FieldVisibilityRuleUser,
   CreateFieldVisibilityRuleRequest,
   UpdateFieldVisibilityRuleRequest,
   ChangeFieldTypeRequest,
@@ -58,7 +58,7 @@ export interface ICustomFieldRepository {
   createFieldVersionDraft(customFieldId: string): Promise<CreateFieldVersionDraftResult>;
   publishFieldVersion(customFieldId: string): Promise<PublishFieldVersionResult>;
   discardFieldVersionDraft(customFieldId: string): Promise<DiscardFieldVersionDraftResult>;
-  getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleAdmin[]>;
+  getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleUser[]>;
   createVisibilityRule(data: CreateFieldVisibilityRuleRequest): Promise<string>;
   updateVisibilityRule(id: string, data: UpdateFieldVisibilityRuleRequest): Promise<void>;
   deleteVisibilityRule(id: string): Promise<void>;

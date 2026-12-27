@@ -88,7 +88,7 @@ export function TenantSuspendedView({ branding }: TenantSuspendedViewProps) {
             ? t("tenantStatus.canceledDescription") ||
               `The organization "${companyName}" has been canceled. Contact support to reactivate your subscription.`
             : t("tenantStatus.suspendedDescription") ||
-              `The organization "${companyName}" has been temporarily suspended. Please contact your administrator.`}
+              `The organization "${companyName}" has been temporarily suspended. Please contact your operator.`}
         </p>
 
         {/* Reason (if provided) */}

@@ -67,7 +67,7 @@ export function PlatformWorkbench() {
               {t("platformCommandCenter.workbench.title") || "Operational workbench"}
             </CardTitle>
             <CardDescription className="text-xs text-nx-ink-2">
-              {t("platformCommandCenter.workbench.subtitle") || "Common administrative tasks"}
+              {t("platformCommandCenter.workbench.subtitle") || "Common operational tasks"}
             </CardDescription>
           </div>
         </div>

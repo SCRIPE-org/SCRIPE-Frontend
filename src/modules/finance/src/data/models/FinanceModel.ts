@@ -24,7 +24,7 @@ export function normalizeFinanceInvoiceListItem(
     id: String(raw.id ?? ""),
     invoiceNumber: String(raw.invoiceNumber ?? ""),
     status: String(raw.status ?? "Issued"),
-    payerPartyId: String(raw.payerPartyId ?? ""),
+    payerContactId: String(raw.payerContactId ?? ""),
     payerDisplayName: typeof raw.payerDisplayName === "string" ? raw.payerDisplayName : null,
     reservationId: typeof raw.reservationId === "string" ? raw.reservationId : null,
     schedulableResourceId:
@@ -94,7 +94,7 @@ export function normalizeFinanceInvoiceDetail(
   const rawLines = Array.isArray(raw.lines) ? raw.lines : [];
   return {
     ...base,
-    customerPartyId: String(raw.customerPartyId ?? raw.payerPartyId ?? ""),
+    customerContactId: String(raw.customerContactId ?? raw.payerContactId ?? ""),
     priceSnapshotId: typeof raw.priceSnapshotId === "string" ? raw.priceSnapshotId : null,
     facilityResourceProfileId:
       typeof raw.facilityResourceProfileId === "string" ? raw.facilityResourceProfileId : null,
@@ -127,7 +127,7 @@ export function normalizeFinancePayment(
     amount: asNumber(raw.amount),
     allocatedAmount: asNumber(raw.allocatedAmount),
     unallocatedAmount: asNumber(raw.unallocatedAmount),
-    payerPartyId: String(raw.payerPartyId ?? ""),
+    payerContactId: String(raw.payerContactId ?? ""),
     payerDisplayName: typeof raw.payerDisplayName === "string" ? raw.payerDisplayName : null,
     reservationId: typeof raw.reservationId === "string" ? raw.reservationId : null,
     schedulableResourceId:

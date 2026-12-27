@@ -45,7 +45,7 @@ export function useFinanceReceivablesViewModel(messages: FinanceReceivablesMessa
   const canCreatePayment = usePermission(FINANCE_PERMISSIONS.PAYMENTS_CREATE);
   const canAllocatePayment = usePermission(FINANCE_PERMISSIONS.PAYMENT_ALLOCATIONS_UPDATE);
   const canRecordPayment = canCreatePayment && canAllocatePayment;
-  const canSearchParties = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
+  const canSearchContacts = usePermission(SYSTEM_PERMISSIONS.CONTACT_VIEW);
 
   const venueEnabled = useNavigationFeatureEnabled({
     workspaceKey: "venue",
@@ -91,7 +91,7 @@ export function useFinanceReceivablesViewModel(messages: FinanceReceivablesMessa
 
   const issueHook = useFinanceIssueInvoice({
     tenantScope,
-    canSearchParties,
+    canSearchContacts,
     fallbackError,
     validationMessage: issueValidation,
     onIssued: (id) => setInspectedInvoiceId(id),
@@ -142,7 +142,7 @@ export function useFinanceReceivablesViewModel(messages: FinanceReceivablesMessa
     canView,
     canIssueInvoice,
     canRecordPayment,
-    canSearchParties,
+    canSearchContacts,
     venueEnabled,
     scopeOptions,
     page,

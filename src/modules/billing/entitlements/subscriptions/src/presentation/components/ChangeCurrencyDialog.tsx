@@ -1,7 +1,7 @@
 /**
  * Change Currency Dialog
  *
- * Allows admins to change the billing currency for a tenant's active subscription.
+ * Allows users to change the billing currency for a tenant's active subscription.
  * Calls POST /tenants/{tenantId}/subscription/change-currency.
  */
 "use client";

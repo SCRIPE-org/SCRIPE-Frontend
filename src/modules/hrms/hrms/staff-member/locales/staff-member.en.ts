@@ -1,5 +1,6 @@
 export const en = {
   staffMember: {
+    accountFamily: { user: "Operational user", customerAccount: "Customer account" },
     profileErrors: {
       load: "Failed to load employee profile",
       contracts: "Failed to load employment contracts",
@@ -39,7 +40,7 @@ export const en = {
     noItems: "No records found",
     searchPlaceholder: "Search...",
     fields: {
-      identityUserId: "Linked User Account",
+      identityUserId: "Linked account",
       firstName: "First Name",
       lastName: "Last Name",
       email: "Email",
@@ -276,7 +277,7 @@ export const en = {
       none: "None (Independent Revision)",
       changeReason: "Change Reason",
       changeReasonPlaceholder: "e.g., Annual merit revision, promotion, market adjustment",
-      notes: "Administrative Notes",
+      notes: "Operational Notes",
       submitRegister: "Register Rate",
       errorRateRequired: "Amount must be greater than 0.",
       errorFromRequired: "Effective from date is required.",
@@ -298,10 +299,10 @@ export const en = {
       tileCommissions: "Commissions",
       tileCommissionsDesc: "Sales and milestone KPI shares",
       tileDeductions: "Recorded Deductions",
-      tileDeductionsDesc: "Administrative advances & recoveries",
+      tileDeductionsDesc: "Operational advances & recoveries",
       sectionTitle: "Remuneration Components & Deductions",
       sectionSubtitle:
-        "Explicit administrative line items. Does not automate attendance or statutory payroll tax.",
+        "Explicit operational line items. Does not automate attendance or statutory payroll tax.",
       actionAdd: "Add Component",
       emptyComponents: "No allowances, bonuses, or deductions assigned.",
       emptyComponentsDesc: "Click Add Component to register a recurring or one-time line item.",
@@ -522,7 +523,7 @@ export const en = {
       transferSupportingDepartments: "Target Supporting Departments",
       transferEffectiveDate: "Effective Date",
       transferReasonPlaceholder: "e.g. Operational Relocation",
-      transferNotes: "Administrative Notes",
+      transferNotes: "Operational Notes",
       transferNotesPlaceholder: "Additional details...",
       transferProcessing: "Processing...",
       confirmTransfer: "Confirm Transfer",
@@ -689,7 +690,7 @@ export const en = {
       mediaIdLabel: "Media File Reference",
       issueDateLabel: "Issue Date",
       expiryDateLabel: "Expiry Date",
-      confidentialDesc: "Mark as confidential document (restricts visibility to HR & Legal admins)",
+      confidentialDesc: "Mark as confidential document (restricts visibility to HR & Legal users)",
       cancelButton: "Cancel",
       attachButton: "Attach Document",
       uploading: "Uploading...",

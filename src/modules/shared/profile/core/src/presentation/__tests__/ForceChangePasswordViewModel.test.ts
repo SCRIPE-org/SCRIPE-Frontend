@@ -1,6 +1,9 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { render, fireEvent, renderHook, act, waitFor } from "@testing-library/react";
+import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
+import { authBroadcast } from "@core/common/broadcast-auth";
+import { ForceChangePasswordView } from "../views/ForceChangePasswordView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { evaluatePasswordPolicy, type PasswordPolicyModel } from "@core/common/password-policy";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -8,6 +11,9 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { useForceChangePasswordViewModel } from "../viewmodels/useForceChangePasswordViewModel";
 
 const mocks = vi.hoisted(() => ({
+  principalType: "user" as "user" | "customer_account" | null,
+  userId: "adm-1",
+  tenantId: undefined as string | undefined,
   replace: vi.fn(),
   invalidateQueries: vi.fn().mockResolvedValue(undefined),
   clearQueries: vi.fn(),
@@ -28,6 +34,10 @@ const mocks = vi.hoisted(() => ({
   clearRouteData: vi.fn(),
   resetNavigation: vi.fn(),
 }));
+
+vi.mock("@core/ui/logo", () => ({ Logo: () => null }));
+vi.mock("@core/ui/layout/common/theme-switcher", () => ({ NxThemeSwitcher: () => null }));
+vi.mock("@core/ui/layout/common/language-switcher", () => ({ LanguageSwitcher: () => null }));
 
 vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
@@ -73,12 +83,20 @@ vi.mock("@modules/profile/di", () => ({
 
 vi.mock("@core/store/useAppStore", () => {
   const storeState = {
+    get principalType() {
+      return mocks.principalType;
+    },
     user: {
-      id: "adm-1",
-      username: "platform.admin",
-      email: "admin@scripe.test",
+      get id() {
+        return mocks.userId;
+      },
+      get tenantId() {
+        return mocks.tenantId;
+      },
+      username: "platform.user",
+      email: "user@scripe.test",
       permissions: ["customer-accounts.view"],
-      roles: ["SuperAdmin"],
+      roles: ["SuperUser"],
     },
     defaultRedirectPath: "/overview",
     setAuth: mocks.setAuth,
@@ -134,6 +152,9 @@ function createTestWrapper() {
 describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotation)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.principalType = "user";
+    mocks.userId = "adm-1";
+    mocks.tenantId = undefined;
     mocks.getPasswordPolicy.mockResolvedValue(STRICT_POLICY);
     mocks.forceChangePassword.mockResolvedValue({
       defaultRedirectPath: "/",
@@ -146,9 +167,9 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
       value: {
         user: {
           id: "adm-1",
-          username: "platform.admin",
+          username: "platform.user",
           permissions: ["customer-accounts.view"],
-          roles: ["SuperAdmin"],
+          roles: ["SuperUser"],
         },
         defaultRedirectPath: "/",
         subscriptionStatus: "Active",
@@ -158,9 +179,9 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
     });
     mocks.getCurrentPrincipal.mockResolvedValue({
       id: "adm-1",
-      username: "platform.admin",
+      username: "platform.user",
       permissions: ["customer-accounts.view", "Profile.Manage"],
-      roles: ["SuperAdmin"],
+      roles: ["SuperUser"],
     });
     mocks.authLogout.mockResolvedValue(undefined);
   });
@@ -198,10 +219,13 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
       await result.current.handleSubmit();
     });
 
-    expect(mocks.forceChangePassword).toHaveBeenCalledWith({
-      newPassword: "StrongPass#2026",
-      confirmPassword: "StrongPass#2026",
-    });
+    expect(mocks.forceChangePassword).toHaveBeenCalledWith(
+      {
+        newPassword: "StrongPass#2026",
+        confirmPassword: "StrongPass#2026",
+      },
+      "user",
+    );
     expect(mocks.refreshToken).toHaveBeenCalledTimes(1);
     expect(mocks.getCurrentPrincipal).toHaveBeenCalledTimes(1);
     expect(mocks.setAuth).toHaveBeenCalledWith(
@@ -210,8 +234,9 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
         permissions: ["customer-accounts.view", "Profile.Manage"],
       }),
       ["customer-accounts.view", "Profile.Manage"],
-      ["SuperAdmin"],
+      ["SuperUser"],
       false,
+      "user",
     );
     expect(mocks.setMustChangePassword).toHaveBeenCalledWith(false);
     expect(mocks.clearRouteData).toHaveBeenCalledTimes(1);
@@ -219,6 +244,113 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
     expect(mocks.logout).not.toHaveBeenCalled();
     expect(mocks.operationSuccess).toHaveBeenCalledWith("profile.security.passwordChanged");
     expect(mocks.replace).toHaveBeenCalledWith("/");
+  });
+
+  it("keeps the customer family through forced password rotation and mandatory MFA", async () => {
+    mocks.principalType = "customer_account";
+    mocks.refreshToken.mockResolvedValueOnce({ kind: "ok", value: { requireMfaEnrollment: true } });
+    mocks.getCurrentPrincipal.mockResolvedValueOnce({
+      id: "customer-id",
+      permissions: [],
+      roles: [],
+    });
+    const { wrapper } = createTestWrapper();
+    const { result } = renderHook(() => useForceChangePasswordViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.policy).toEqual(STRICT_POLICY));
+    expect(mocks.getPasswordPolicy).toHaveBeenCalledWith(
+      expect.objectContaining({ principalType: "customer_account" }),
+    );
+    act(() => {
+      result.current.setNewPassword("CustomerPass#2026");
+      result.current.setConfirmPassword("CustomerPass#2026");
+    });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
+    expect(mocks.forceChangePassword).toHaveBeenCalledWith(expect.any(Object), "customer_account");
+    expect(mocks.getCurrentPrincipal).toHaveBeenCalledWith("customer_account");
+    expect(mocks.setAuth).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "customer-id" }),
+      [],
+      [],
+      false,
+      "customer_account",
+    );
+    expect(mocks.setRequireMfaEnrollment).toHaveBeenCalledWith(true);
+    expect(mocks.replace).toHaveBeenCalledWith(expect.stringContaining("/account/security"));
+  });
+
+  it.each(["account", "tenant", "family", "new login"])(
+    "discards unsent password fields on a change of %s",
+    async (change) => {
+      mocks.tenantId = "tenant-a";
+      const { wrapper } = createTestWrapper();
+      const view = render(React.createElement(ForceChangePasswordView), { wrapper });
+      const field = (name: string) => view.getByTestId(name) as HTMLInputElement;
+      const submit = () => view.getByTestId("force-change-submit") as HTMLButtonElement;
+      const input = { target: { value: "StrongPass#2026" } };
+      fireEvent.change(field("force-new-password"), input);
+      fireEvent.change(field("force-confirm-password"), input);
+      await waitFor(() => expect(submit().disabled).toBe(false));
+
+      if (change === "account") mocks.userId = "other-account";
+      if (change === "tenant") mocks.tenantId = "tenant-b";
+      if (change === "family") mocks.principalType = "customer_account";
+      if (change === "new login") {
+        act(() => {
+          expect(
+            authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true }),
+          ).toBe(true);
+        });
+      } else {
+        view.rerender(React.createElement(ForceChangePasswordView));
+      }
+
+      expect(field("force-new-password").value).toBe("");
+      expect(field("force-confirm-password").value).toBe("");
+      expect(submit().disabled).toBe(true);
+      fireEvent.click(submit());
+      expect(mocks.forceChangePassword).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects the previous form's submit handler after a replacement login", async () => {
+    const { wrapper } = createTestWrapper();
+    const { result } = renderHook(() => useForceChangePasswordViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.policy).toEqual(STRICT_POLICY));
+    act(() => {
+      result.current.setNewPassword("StrongPass#2026");
+      result.current.setConfirmPassword("StrongPass#2026");
+    });
+    expect(result.current.canSubmit).toBe(true);
+    const submit = result.current.handleSubmit;
+    recordRefreshSuccess();
+    await act(async () => submit());
+    expect(mocks.forceChangePassword).not.toHaveBeenCalled();
+  });
+
+  it("ignores a late customer password response after switching accounts", async () => {
+    mocks.principalType = "customer_account";
+    mocks.forceChangePassword.mockImplementationOnce(async () => {
+      mocks.principalType = "user";
+      throw Object.assign(new Error("Session relay request failed (401)"), {
+        status: 401,
+        details: { errorCode: "PASSWORD_CHANGED_SIGN_IN_REQUIRED" },
+      });
+    });
+    const { wrapper } = createTestWrapper();
+    const { result } = renderHook(() => useForceChangePasswordViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.policy).toEqual(STRICT_POLICY));
+    act(() => {
+      result.current.setNewPassword("StrongPass#2026");
+      result.current.setConfirmPassword("StrongPass#2026");
+    });
+    await act(async () => result.current.handleSubmit());
+    expect(mocks.forceChangePassword).toHaveBeenCalledTimes(1);
+    expect(mocks.refreshToken).not.toHaveBeenCalled();
+    expect(mocks.setAuth).not.toHaveBeenCalled();
+    expect(mocks.logout).not.toHaveBeenCalled();
+    expect(mocks.replace).not.toHaveBeenCalled();
   });
 
   it("clears the forced password form and prompts sign-in when the change committed", async () => {
@@ -345,9 +477,9 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
       value: {
         user: {
           id: "adm-1",
-          username: "platform.admin",
+          username: "platform.user",
           permissions: ["customer-accounts.view"],
-          roles: ["SuperAdmin"],
+          roles: ["SuperUser"],
         },
         defaultRedirectPath: "/",
         subscriptionStatus: "Active",

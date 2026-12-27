@@ -5,12 +5,12 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const PSQL_EXE = process.env.PSQL_PATH || "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe";
 const API_BASE = (process.env.E2E_API_URL || "http://localhost:5035").replace(/\/+$/, "");
 const FE_BASE = "http://localhost:3000";
-const CITY_ADMIN = "city.admin@scripe-dev.local";
+const CITY_USER = "city.admin@scripe-dev.local";
 const BACKEND_LOCAL_SETTINGS = path.resolve(
   __dirname,
   "../../SCRIPE-Backend/src/Host/API/appsettings.local.json",
@@ -202,13 +202,13 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
-            id: "e2e-oauth2-city-admin-sub",
-            sub: "e2e-oauth2-city-admin-sub",
-            oid: "e2e-oauth2-city-admin-sub",
-            email: CITY_ADMIN,
+            id: "e2e-oauth2-city-user-sub",
+            sub: "e2e-oauth2-city-user-sub",
+            oid: "e2e-oauth2-city-user-sub",
+            email: CITY_USER,
             email_verified: true,
             xms_edov: true,
-            name: "City Admin",
+            name: "City User",
           }),
         );
         return;
@@ -221,10 +221,10 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
     try {
       execPg(
         pgEnv,
-        `DELETE FROM identity.external_logins WHERE provider_key = 'e2e-oauth2-city-admin-sub';
+        `DELETE FROM identity.external_logins WHERE provider_key = 'e2e-oauth2-city-user-sub';
          INSERT INTO identity.external_logins (id, user_id, provider_name, provider_key, email, display_name, identity_provider_id, linked_at, is_deleted, is_active, created_at)
-         SELECT gen_random_uuid(), a.id, '${targetProvider.slug}', 'e2e-oauth2-city-admin-sub', a.email, 'City Admin', '${snap!.id}', NOW(), false, true, NOW()
-         FROM identity.users a WHERE a.email = '${CITY_ADMIN}' LIMIT 1;
+         SELECT gen_random_uuid(), a.id, '${targetProvider.slug}', 'e2e-oauth2-city-user-sub', a.email, 'City User', '${snap!.id}', NOW(), false, true, NOW()
+         FROM identity.users a WHERE a.email = '${CITY_USER}' LIMIT 1;
          UPDATE identity.identity_providers SET protocol = 'oauth2', authorization_endpoint = '${mockBase}/authorize', token_endpoint = '${mockBase}/token', user_information_endpoint = '${mockBase}/userinfo', client_id = COALESCE(NULLIF(client_id, ''), 'e2e-client'), client_secret_encrypted = NULL, redirect_uri = '${API_BASE}/api/v1/auth/oidc/callback' WHERE id = '${snap!.id}';`,
       );
 
@@ -286,7 +286,7 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       const sqlStr = (v: string | null) => (v === null ? "NULL" : `'${v.replace(/'/g, "''")}'`);
       execPg(
         pgEnv,
-        `DELETE FROM identity.external_logins WHERE provider_key = 'e2e-oauth2-city-admin-sub';
+        `DELETE FROM identity.external_logins WHERE provider_key = 'e2e-oauth2-city-user-sub';
          UPDATE identity.identity_providers SET protocol = ${sqlStr(snap!.protocol)}, authority = ${sqlStr(snap!.authority)}, authorization_endpoint = ${sqlStr(snap!.authorization_endpoint)}, token_endpoint = ${sqlStr(snap!.token_endpoint)}, user_information_endpoint = ${sqlStr(snap!.user_information_endpoint)}, client_id = ${sqlStr(snap!.client_id)}, client_secret_encrypted = ${sqlStr(snap!.client_secret_encrypted)}, redirect_uri = ${sqlStr(snap!.redirect_uri)} WHERE id = '${snap!.id}';`,
       );
     }
@@ -308,9 +308,9 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       headers: { Origin: FE_BASE, "Sec-Fetch-Site": "same-origin" },
       data: {
         mode: "user-login",
-        identifier: CITY_ADMIN,
-        password: getDevAdminPassword(),
-        isPlatformAdmin: false,
+        identifier: CITY_USER,
+        password: getDevUserPassword(),
+        isPlatformUser: false,
       },
     });
     expect(establishRes.status()).toBe(200);

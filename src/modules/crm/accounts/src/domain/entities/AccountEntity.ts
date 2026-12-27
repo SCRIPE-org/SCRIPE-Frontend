@@ -13,13 +13,13 @@ export class AccountEntity {
   }
 
   /** Linked Contacts organization or person identifier. */
-  get partyId(): string {
-    return this.data.partyId;
+  get canonicalContactId(): string {
+    return this.data.canonicalContactId;
   }
 
   /** Primary English legal name resolved from the linked Contacts record. */
-  get partyLegalNameEn(): string {
-    return this.data.partyLegalNameEn;
+  get contactLegalNameEn(): string {
+    return this.data.contactLegalNameEn;
   }
 
   /**

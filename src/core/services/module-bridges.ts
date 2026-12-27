@@ -15,7 +15,7 @@
  * `@modules/entitlements` were imported by nothing at all, so their keys were never registered.
  * The result was a set of features that looked implemented and silently did nothing:
  *
- *   - subscriptions never fetched the tenant admin email (`enabled: !!tenantRepository` was false)
+ *   - subscriptions never fetched the tenant user email (`enabled: !!tenantRepository` was false)
  *   - the receipt download threw "Download receipt service not available"
  *   - the dashboard theme studio could not persist
  *

@@ -204,7 +204,7 @@ describe("2D Workflow Studio — Directed Wire Creation & Lossless Mapper", () =
       requiredPermission: null,
       blockIfLinkedDealProgressed: false,
       promptForComment: true,
-      requireVerifiedParty: false,
+      requireVerifiedContact: false,
       requireEstimatedAmountPositive: false,
       requireTargetCloseDate: false,
       triggerDealConversion: false,

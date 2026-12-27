@@ -38,8 +38,8 @@ export const en = {
 
     // Assigned To search-select states
     search: {
-      noAdminsFound: "No matching users found",
-      searchingAdmins: "Searching users...",
+      noUsersFound: "No matching users found",
+      searchingUsers: "Searching users...",
     },
 
     // WorkItemStatus enum (0..4)

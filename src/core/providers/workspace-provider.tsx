@@ -32,8 +32,8 @@ interface WorkspaceContextType {
   switchToModuleWorkspaceByKey: (key: string, options?: SetActiveWorkspaceOptions) => void;
   /** Toggle pin state for a workspace. Returns the new isPinned boolean. */
   togglePin: (workspaceKey: string) => Promise<boolean>;
-  /** @deprecated use workspaceGroups.filter(ws => ws.isAdminWorkspace) */
-  adminWorkspaces: WorkspaceGroup[];
+  /** @deprecated use workspaceGroups.filter(ws => ws.isOperationalUserWorkspace) */
+  userWorkspaces: WorkspaceGroup[];
   /** @deprecated use workspaceGroups.filter(ws => ws.isModuleWorkspace) */
   moduleWorkspaces: WorkspaceGroup[];
 }
@@ -63,7 +63,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   // ── Active workspace entity ──
   // Returns null when no workspace is selected (e.g. on the Hub page at "/hub").
   // Previously defaulted to sortedGroups[0], which caused the sidebar to show
-  // the first workspace's items even when the admin hadn't selected one yet.
+  // the first workspace's items even when the user hadn't selected one yet.
   const activeWorkspace = useMemo<WorkspaceGroup | null>(() => {
     if (!activeWorkspaceKey) return null;
     return sortedGroups.find((ws) => ws.workspaceKey === activeWorkspaceKey) ?? null;
@@ -86,8 +86,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   useActiveRootSync(rootMenuItems);
 
   // ── Legacy splits ──
-  const adminWorkspaces = useMemo(
-    () => sortedGroups.filter((ws) => ws.isAdminWorkspace),
+  const userWorkspaces = useMemo(
+    () => sortedGroups.filter((ws) => ws.isOperationalUserWorkspace),
     [sortedGroups],
   );
   const moduleWorkspaces = useMemo(
@@ -158,12 +158,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { setActiveWorkspace } = useWorkspaceActions();
 
   const goBack = useCallback(async () => {
-    const prev = previousWorkspaceKey ?? adminWorkspaces[0]?.workspaceKey;
+    const prev = previousWorkspaceKey ?? userWorkspaces[0]?.workspaceKey;
     if (prev) {
       await setActiveWorkspace(prev, true);
     }
     useNavigationStore.getState().setPreviousWorkspace(null);
-  }, [previousWorkspaceKey, adminWorkspaces, setActiveWorkspace]);
+  }, [previousWorkspaceKey, userWorkspaces, setActiveWorkspace]);
 
   const togglePin = useCallback(async (workspaceKey: string): Promise<boolean> => {
     const { navigationRepository } = getCoreContainer();
@@ -206,7 +206,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       switchToModuleWorkspace,
       switchToModuleWorkspaceByKey,
       togglePin,
-      adminWorkspaces,
+      userWorkspaces,
       moduleWorkspaces,
     }),
     [
@@ -225,7 +225,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       switchToModuleWorkspace,
       switchToModuleWorkspaceByKey,
       togglePin,
-      adminWorkspaces,
+      userWorkspaces,
       moduleWorkspaces,
     ],
   );

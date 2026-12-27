@@ -116,7 +116,7 @@ export function buildUpdatedNotificationRules(
   return updatedRules;
 }
 
-const EMPTY_ADMIN_GUID = "00000000-0000-0000-0000-000000000000";
+const EMPTY_USER_GUID = "00000000-0000-0000-0000-000000000000";
 
 /**
  * Normalizes UI delegation or break-glass classifications into backend-accepted governance action verbs.
@@ -140,17 +140,17 @@ export function resolveGovernanceActionType(delegationType?: string): string {
 export function buildCreateDelegationPayload(
   data: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
 ) {
-  const rawAdminId = (data.delegateAdminId ?? "").trim();
-  const hasValidAdminId = Boolean(rawAdminId && rawAdminId !== EMPTY_ADMIN_GUID);
+  const rawUserId = (data.delegateUserId ?? "").trim();
+  const hasValidUserId = Boolean(rawUserId && rawUserId !== EMPTY_USER_GUID);
   const fallbackTarget = (data.delegateDisplayName ?? "").trim();
   const targetDelegateEmailOrId =
-    hasValidAdminId && rawAdminId.length <= 128
-      ? rawAdminId
-      : (fallbackTarget || rawAdminId).slice(0, 128);
+    hasValidUserId && rawUserId.length <= 128
+      ? rawUserId
+      : (fallbackTarget || rawUserId).slice(0, 128);
 
   return {
     actionType: resolveGovernanceActionType(data.delegationType),
-    ...(hasValidAdminId ? { targetAdminId: rawAdminId } : {}),
+    ...(hasValidUserId ? { targetUserId: rawUserId } : {}),
     targetDelegateEmailOrId,
     permissions: data.grantedScopes,
     startsAtUtc: data.startsAtUtc,

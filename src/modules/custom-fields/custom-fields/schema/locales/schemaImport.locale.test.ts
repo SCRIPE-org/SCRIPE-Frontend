@@ -2,7 +2,7 @@
 //
 // Same structural-parity rule as `schemaExport.locale.test.ts` and `definitionExport.locale.test.ts`:
 // the translation function has NO defaultValue support, so a key present in `en` and missing in
-// `ar` renders as the raw key string to an Arabic-speaking admin.
+// `ar` renders as the raw key string to an Arabic-speaking user.
 import { describe, it, expect } from "vitest";
 import { en } from "./schema.en";
 import { ar } from "./schema.ar";
@@ -55,19 +55,19 @@ describe("schemaImport placeholders", () => {
 });
 
 describe("schemaImport states the collision policy plainly", () => {
-  it("says a collision is left untouched, and reported as Skipped, to an English admin", () => {
+  it("says a collision is left untouched, and reported as Skipped, to an English user", () => {
     expect(en.schemaImport.collisionNote).toMatch(/skipped/i);
     expect(en.schemaImport.collisionNote).toMatch(/nothing is ever overwritten/i);
   });
 
-  it("says the same thing to an Arabic admin", () => {
+  it("says the same thing to an Arabic user", () => {
     // "لا يُستبدَل شيء أبداً" = "nothing is ever overwritten".
     expect(ar.schemaImport.collisionNote).toContain("لا يُستبدَل شيء أبداً");
   });
 });
 
 describe("schemaImport tells the refusal apart from a fault", () => {
-  it("says refused, not failed, to an English admin", () => {
+  it("says refused, not failed, to an English user", () => {
     expect(en.schemaImport.refused.title).toMatch(/refused/i);
     expect(en.schemaImport.refused.title).not.toMatch(/failed|error/i);
   });

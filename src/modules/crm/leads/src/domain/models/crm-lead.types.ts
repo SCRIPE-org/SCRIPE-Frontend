@@ -26,12 +26,12 @@ export interface CrmLead {
   currency: string;
   notes?: string;
   disqualificationReason?: string;
-  verifiedPartyId?: string;
-  partyDisplayName?: string;
+  verifiedContactId?: string;
+  canonicalContactDisplayName?: string;
   primaryContactName?: string;
-  organizationPartyId?: string;
+  organizationContactId?: string;
   organizationDisplayName?: string;
-  personPartyId?: string;
+  personContactId?: string;
   personDisplayName?: string;
   accountId?: string;
   accountDisplayName?: string;
@@ -75,7 +75,7 @@ export interface MoveLeadStageInput {
   expectedRowVersion?: string;
   customFields?: Record<string, string>;
   idempotencyKey?: string;
-  partyId?: string;
+  canonicalContactId?: string;
   accountId?: string;
   contactId?: string;
   ownerUserId?: string;
@@ -147,12 +147,12 @@ export interface QualifyLeadInput {
 }
 
 /** Input payload for linking an organization, person, or account to a CRM Lead. */
-export interface LinkPartyToLeadInput {
+export interface LinkContactToLeadInput {
   leadId: string;
-  organizationPartyId?: string;
-  personPartyId?: string;
+  organizationContactId?: string;
+  personContactId?: string;
   accountId?: string;
-  createMissingParties?: boolean;
+  createMissingContacts?: boolean;
   expectedRowVersion?: string;
   idempotencyKey?: string;
 }
@@ -171,13 +171,13 @@ export interface ConvertLeadInput {
   idempotencyKey?: string;
 }
 
-/** Result returned after converting a CRM Lead into an Opportunity and Party records. */
+/** Result returned after converting a CRM Lead into an Opportunity and Contact records. */
 export interface ConvertLeadResult {
   leadId: string;
   opportunityId: string;
   accountId?: string;
-  organizationPartyId?: string;
-  personPartyId?: string;
+  organizationContactId?: string;
+  personContactId?: string;
   initialStageKey: string;
   convertedAtUtc: string;
 }

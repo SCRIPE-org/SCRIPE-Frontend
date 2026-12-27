@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGenericQuery } from "../hooks/useGenericQuery";
 import { CustomFieldsSection } from "@core/components/custom-fields/CustomFieldsSection";
 import { registerCustomFieldsExtension } from "../customFieldsExtensionRegistry";
-import { registerUserSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
+import { registerCustomerAccountSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
 import { useUserFeatures } from "@core/hooks/use-user-feature";
 
 const { mockTenantId } = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
 describe("Core tenant-scoped query isolation & custom-fields decoupling", () => {
   beforeEach(() => {
     mockTenantId.current = null;
-    registerUserSubscriptionFetcher(null);
+    registerCustomerAccountSubscriptionFetcher(null);
   });
 
   it("isolates useGenericQuery cache entries by active tenant id and preserves baseKey invalidation", async () => {
@@ -72,7 +72,7 @@ describe("Core tenant-scoped query isolation & custom-fields decoupling", () => 
     ]);
   });
 
-  it("uses registered user subscription fetcher bridge and scopes user features by tenant", async () => {
+  it("uses registered customer account subscription fetcher bridge and scopes user features by tenant", async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -80,7 +80,7 @@ describe("Core tenant-scoped query isolation & custom-fields decoupling", () => 
       planName: `plan-${mockTenantId.current ?? "host"}`,
       features: [{ featureKey: "api_access", value: "true", valueType: "Boolean" }],
     }));
-    registerUserSubscriptionFetcher(fetcher);
+    registerCustomerAccountSubscriptionFetcher(fetcher);
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

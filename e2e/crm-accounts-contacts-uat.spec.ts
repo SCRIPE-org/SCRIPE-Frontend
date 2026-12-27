@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
@@ -65,7 +65,7 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // ═══════════════════════════════════════════════════════════════════════
-    // PHASE 1: Authenticate as Ahly CRM Manager / Super Admin
+    // PHASE 1: Authenticate as Ahly CRM Manager / Super User
     // ═══════════════════════════════════════════════════════════════════════
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
@@ -75,7 +75,7 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
 
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     const submitBtn = page.locator("form button[type='submit']").first();
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });

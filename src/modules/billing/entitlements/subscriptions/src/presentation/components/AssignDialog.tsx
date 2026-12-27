@@ -1,7 +1,7 @@
 /**
  * Assign Subscription Dialog
  *
- * Allows admins to assign a new subscription to a tenant.
+ * Allows users to assign a new subscription to a tenant.
  * Supports edition selection, billing cycle, promotions, skip-payment, and currency.
  */
 "use client";

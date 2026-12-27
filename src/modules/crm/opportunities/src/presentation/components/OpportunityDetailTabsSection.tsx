@@ -36,7 +36,7 @@ export interface OpportunityDetailTabsSectionProps {
   readonly submitError: string | null;
   readonly onRequestFulfillmentHandoff: () => void;
   readonly onAddContactRole: (input: {
-    contactPartyId: string;
+    canonicalContactId: string;
     contactName: string;
     stakeholderRole: DealContactRole["stakeholderRole"];
     isPrimary: boolean;

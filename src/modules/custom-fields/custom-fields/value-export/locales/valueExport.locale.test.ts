@@ -2,7 +2,7 @@
 //
 // Same structural-parity rule as `definitionExport.locale.test.ts`: the translation function in
 // this codebase has NO defaultValue support, so a key present in `en` and missing in `ar` renders as
-// the raw key string to an Arabic-speaking admin.
+// the raw key string to an Arabic-speaking user.
 //
 // Content is pinned for the same reasons the definitions export's own suite pins its refusal copy:
 //
@@ -62,36 +62,36 @@ describe("valueExport placeholders", () => {
 });
 
 describe("valueExport tells the truth about the row-cap refusal", () => {
-  it("says the export was refused, not that something failed, to an English admin", () => {
+  it("says the export was refused, not that something failed, to an English user", () => {
     expect(en.valueExport.refused.title).toMatch(/refused/i);
     expect(en.valueExport.refused.title).not.toMatch(/failed|error/i);
     expect(en.valueExport.refused.description).not.toMatch(/failed|error/i);
   });
 
-  it("says the same thing to an Arabic admin", () => {
+  it("says the same thing to an Arabic user", () => {
     // "رُفض" = "was refused".
     expect(ar.valueExport.refused.title).toContain("رُفض");
   });
 });
 
 describe("valueExport names a real remedy for the forbidden refusal", () => {
-  it("points at asking for access, never at retrying, to an English admin", () => {
-    expect(en.valueExport.forbidden.description).toMatch(/administrator|access/i);
+  it("points at asking for access, never at retrying, to an English user", () => {
+    expect(en.valueExport.forbidden.description).toMatch(/operator|access/i);
     expect(en.valueExport.forbidden.description).not.toMatch(/\btry again\b|\bretry\b/i);
   });
 
-  it("says the same thing to an Arabic admin", () => {
-    // "مسؤول" = "an administrator".
+  it("says the same thing to an Arabic user", () => {
+    // "مسؤول" = "an operator".
     expect(ar.valueExport.forbidden.description).toContain("مسؤول");
   });
 });
 
 describe("valueExport's empty state names what would change the answer", () => {
-  it("doesn't just say 'nothing' -- it says what grants access, to an English admin", () => {
-    expect(en.valueExport.noViewableEntityTypes.description).toMatch(/administrator/i);
+  it("doesn't just say 'nothing' -- it says what grants access, to an English user", () => {
+    expect(en.valueExport.noViewableEntityTypes.description).toMatch(/operator/i);
   });
 
-  it("says the same thing to an Arabic admin", () => {
+  it("says the same thing to an Arabic user", () => {
     expect(ar.valueExport.noViewableEntityTypes.description).toContain("مسؤول");
   });
 });

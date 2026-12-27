@@ -160,7 +160,7 @@ export const en = {
       options: "One option per line — Select fields only",
     },
 
-    // Validator picker — Wave 2 Step 2.5 Task 10. Admin-definition-form only
+    // Validator picker — Wave 2 Step 2.5 Task 10. User-definition-form only
     // (D5); appears only for Text fields, mirroring the conditional
     // visibility the Options field above already uses for Select. The
     // closed 13-member set itself is ALL_VALIDATOR_KINDS/VALIDATOR_KIND_CATALOG
@@ -508,7 +508,7 @@ export const en = {
     // both announce as "Record type".
     //
     // `noTargetConfigured` is what that field says before a type is chosen. It
-    // is an INSTRUCTION, not an apology: nothing is broken and no administrator
+    // is an INSTRUCTION, not an apology: nothing is broken and no operator
     // is needed -- there are simply two steps and this names the first. It used
     // to tell the reader to go and set a target on the definition, which was
     // advice a record editor usually cannot act on and, now that the picker
@@ -541,7 +541,7 @@ export const en = {
       typeNoResults: "No record type matches that filter.",
       noTypesAvailable: "There are no record types you can point this field at.",
       noTypesAvailableHint:
-        "Either the modules that own them aren't part of this deployment, or you don't have view access to them — either way, ask your system administrator.",
+        "Either the modules that own them aren't part of this deployment, or you don't have view access to them — either way, ask your system operator.",
       typesFailed: "Couldn't load the record types you can choose from. Please try again.",
       searchPlaceholder: "Type to search...",
       placeholder: "Select a record",
@@ -552,7 +552,7 @@ export const en = {
         "Search considered a bounded candidate set. Refine your search if the record isn't listed.",
       resolving: "Loading the referenced record...",
       forbidden:
-        "The stored value is fine, but you don't have permission to view this type of record, so its name can't be shown. Ask your system administrator to grant you view access.",
+        "The stored value is fine, but you don't have permission to view this type of record, so its name can't be shown. Ask your system operator to grant you view access.",
       missing:
         "The referenced record can't be found. It was deleted, or it belongs to an organisation you can't see — either way this field now points at nothing. Choose a different record, or clear the field.",
       invalid:
@@ -562,16 +562,16 @@ export const en = {
       searchFailed: "Couldn't search for records just now. Please try again.",
       searchForbidden: "You don't have permission to browse this type of record.",
       searchForbiddenHint:
-        "The records are there — your role just can't list them. Ask your system administrator for view access to this record type.",
+        "The records are there — your role just can't list them. Ask your system operator for view access to this record type.",
       searchUnavailable: "This type of record isn't available in this deployment.",
       searchUnavailableHint:
-        "The module that owns it isn't installed here, so there's nothing to list. Ask your system administrator which record types this field can use.",
+        "The module that owns it isn't installed here, so there's nothing to list. Ask your system operator which record types this field can use.",
       retry: "Try again",
       inactiveSuffix: "(inactive)",
       selectedLabel: "Selected record",
     },
 
-    // Definition-level TARGET TYPE picker (Wave 4 follow-up) -- the admin form's counterpart to the
+    // Definition-level TARGET TYPE picker (Wave 4 follow-up) -- the user form's counterpart to the
     // value-side `entityReference` block above. That one is about a stored VALUE; this one is about
     // the DEFINITION saying which entity type its values may point at.
     //
@@ -591,7 +591,7 @@ export const en = {
     // `repointWarning` is the one string in this block that had to be written rather than chosen, and
     // the claim it makes is checked against real backend behaviour, not assumed:
     //   - `UpdateCustomFieldCommandHandler` does not refuse a re-point even when values already exist;
-    //     its own comment says refusing would mean an admin could never correct a mis-pinned field
+    //     its own comment says refusing would mean a user could never correct a mis-pinned field
     //     without first deleting real data.
     //   - Each stored value keeps its OWN target entity type key, so nothing already written becomes
     //     wrong or unreadable -- the pin constrains the NEXT write only.
@@ -600,7 +600,7 @@ export const en = {
     //     returns `customFields.values.referenceTargetTypeMismatch`.
     // So the honest copy is "old values keep working, the next save of one is refused" -- not "this is
     // safe" and not "this will break your data". There is no migration and this form offers none;
-    // saying nothing at all is what would leave an admin to discover the refusal from a record editor
+    // saying nothing at all is what would leave a user to discover the refusal from a record editor
     // weeks later.
     //
     // `noneAvailable` covers the server answering with an EMPTY list, which means "you may not
@@ -612,7 +612,7 @@ export const en = {
     // It also must not name only ONE cause, which is what it used to do. `EntityLookupRegistry.
     // GetAvailableTypes` filters on `Resolve(t.Key) is not null` -- provider composition -- BEFORE it
     // filters on `HasPermission`, so in a split deployment the list is empty for a reason no
-    // permission grant will ever fix, and "ask an administrator for view access" sends the admin to
+    // permission grant will ever fix, and "ask an operator for view access" sends the user to
     // do something that cannot work. The honest shape is the one `entityReference.missing` already
     // uses for the 403/404 merge a few keys above: name both possibilities, claim neither, and say
     // what follows either way.
@@ -623,7 +623,7 @@ export const en = {
       repointWarning:
         "Changing this leaves values already stored alone: each one keeps pointing at the record it points at now, and still reads back correctly. The next save of a record whose value is of the old type will be refused until that value is picked again.",
       noneAvailable:
-        "There are no entity types you can reference. Either the modules that own them aren't part of this deployment, or you don't have view access to them — either way there is nothing to choose from here, and any target type already set on this field is left as it is. Ask your system administrator which record types are available to you.",
+        "There are no entity types you can reference. Either the modules that own them aren't part of this deployment, or you don't have view access to them — either way there is nothing to choose from here, and any target type already set on this field is left as it is. Ask your system operator which record types are available to you.",
       loadFailed:
         "Couldn't load the entity types you can reference. Saving now keeps this field's current target type unchanged.",
     },
@@ -652,12 +652,12 @@ export const en = {
     },
     scopeDescription: {
       platform:
-        "Choose whether this platform definition is inherited by every tenant or stays available only to platform administrators.",
+        "Choose whether this platform definition is inherited by every tenant or stays available only to platform operators.",
       tenant:
         "This definition belongs only to the tenant you are currently viewing. Tenant forms also show inherited global fields.",
     },
 
-    // Shown on the definitions screen when a Super Admin has no tenant
+    // Shown on the definitions screen when a Super User has no tenant
     // context — the exact same form creates a GLOBAL definition here,
     // with no other visual difference from a tenant-scoped one.
     platformContext: {
@@ -667,7 +667,7 @@ export const en = {
     },
 
     // Shown next to the create-time Global switch — only ever rendered for a
-    // Super Admin (see isVisible on the field in both forms that offer it).
+    // Super User (see isVisible on the field in both forms that offer it).
     isGlobalDescription: {
       platformContext: "No tenant is selected, so this definition is always global.",
       tenantContext:

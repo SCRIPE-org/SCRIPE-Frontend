@@ -112,7 +112,7 @@ export const en = {
     forbidden: {
       title: "Access Restricted",
       description:
-        "Platform Observability is strictly restricted to global Platform SuperAdmins with observability.view permission.",
+        "Platform Observability is strictly restricted to global Platform SuperUsers with observability.view permission.",
     },
   },
 };

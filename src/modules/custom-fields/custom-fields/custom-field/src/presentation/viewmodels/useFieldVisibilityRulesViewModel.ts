@@ -1,7 +1,7 @@
 /**
  * Custom Field Visibility Rules ViewModel (Wave 5 row 5.3)
  *
- * Drives the FieldVisibilityRulesDialog administration surface.
+ * Drives the FieldVisibilityRulesDialog operations surface.
  * Wires query and mutation operations for data-driven visibility rules that control
  * when a custom field is shown or hidden on forms based on sibling field values.
  */
@@ -16,7 +16,7 @@ import { toast } from "@core/hooks/use-enhanced-toast";
 import { getCustomFieldsContainer } from "../../../../di";
 import { CUSTOM_FIELDS_PERMISSIONS } from "../../../../permission-constants";
 import type { CustomField } from "../../domain/entities/CustomField";
-import type { FieldVisibilityRuleAdmin } from "../../domain/entities/FieldInsight";
+import type { FieldVisibilityRuleUser } from "../../domain/entities/FieldInsight";
 import type { FieldVisibilityOperator } from "../../../../custom-field-value/src/domain/fieldVisibility";
 
 /**
@@ -282,7 +282,7 @@ export function useFieldVisibilityRulesViewModel() {
     canUpdate,
     canDelete,
 
-    rules: (rulesQuery.data ?? []) as FieldVisibilityRuleAdmin[],
+    rules: (rulesQuery.data ?? []) as FieldVisibilityRuleUser[],
     isRulesLoading: rulesQuery.isFetching,
     isRulesError: rulesQuery.isError,
     rulesErrorMessage: rulesQuery.error instanceof Error ? rulesQuery.error.message : null,

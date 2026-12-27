@@ -77,7 +77,7 @@ function claimsDiffer(
   if (!trimmedBaseline) return false;
   const claimIsUuid = UUID_CLAIM_RE.test(jwtClaim);
   const baselineIsUuid = UUID_CLAIM_RE.test(trimmedBaseline);
-  // Backend AdminResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
+  // Backend UserResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
   if (requireSameIdentifierSpace && claimIsUuid !== baselineIsUuid) return false;
   return claimIsUuid && baselineIsUuid
     ? jwtClaim.toLowerCase() !== trimmedBaseline.toLowerCase()
@@ -127,6 +127,7 @@ interface RecordedBroadcastToken {
   sessionPolicy?: AuthSessionPolicySnapshot;
 }
 
+const sessionGenerationListeners = new Set<() => void>();
 let sessionGeneration = 0;
 let sessionLoginGeneration = 0;
 let inFlightPromise: Promise<CoordinatedRefreshResult<unknown>> | null = null;
@@ -211,7 +212,7 @@ function ensureBroadcastListeners(): void {
   }
   if (typeof authBroadcast?.onLogout === "function") {
     unsubLogoutListener = authBroadcast.onLogout(() => {
-      sessionGeneration += 1;
+      advanceSessionGeneration();
       broadcastLogoutSeq += 1;
       pendingPolicyVerificationToken = null;
       recordedTokenSessionPolicy = null;
@@ -256,6 +257,19 @@ export function isSupersededAuthFlightError(error: unknown): boolean {
     typeof error === "object" &&
     (error as { isSupersededAuthFlight?: unknown }).isSupersededAuthFlight === true,
   );
+}
+
+/** A same-account sign-in in another tab can replace the session without updating app state. */
+export function subscribeSessionAuthGeneration(listener: () => void): () => void {
+  sessionGenerationListeners.add(listener);
+  return () => {
+    sessionGenerationListeners.delete(listener);
+  };
+}
+
+function advanceSessionGeneration(): void {
+  sessionGeneration += 1;
+  for (const listener of sessionGenerationListeners) listener();
 }
 
 /** Returns the monotonically increasing generation counter for the active tab auth session. */
@@ -633,7 +647,7 @@ export function isLoginMountPreservingSiblingSession(): boolean {
 
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */
 export function recordRefreshSuccess(): void {
-  sessionGeneration += 1;
+  advanceSessionGeneration();
   sessionLoginGeneration += 1;
   inFlightPromise = null;
   inFlightGeneration = null;
@@ -678,7 +692,7 @@ export function isLastRefreshFailureTransient(): boolean {
 
 /** Resets coordinator state and tab-owned storage markers while superseding active flights. */
 export function resetSessionRefreshCoordinator(): void {
-  sessionGeneration += 1;
+  advanceSessionGeneration();
   inFlightPromise = null;
   inFlightGeneration = null;
   lastOutcome = null;

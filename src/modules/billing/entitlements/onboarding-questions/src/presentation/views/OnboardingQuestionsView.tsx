@@ -1,5 +1,5 @@
 /**
- * OnboardingQuestionsView — Admin catalog for onboarding engine questions.
+ * OnboardingQuestionsView — User catalog for onboarding engine questions.
  *
  * Loads module locales, delegates CRUD config to OnboardingQuestionsCatalogView.
  */

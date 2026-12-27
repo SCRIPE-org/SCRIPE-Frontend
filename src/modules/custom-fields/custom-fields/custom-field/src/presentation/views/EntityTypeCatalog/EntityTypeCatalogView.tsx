@@ -12,7 +12,7 @@
  * CustomFieldListView. There is no create, edit or delete affordance: entity
  * types are registered by backend modules at startup
  * (`IEntityTypeCatalog.Register`), and no endpoint exists — or should — to
- * mutate them from a tenant admin screen. A CrudConfig here would mean a fake
+ * mutate them from a tenant user screen. A CrudConfig here would mean a fake
  * create form, a fake delete confirm and a fake mutable resource for
  * GenericCrudView's hooks to point at nothing.
  *

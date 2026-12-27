@@ -59,8 +59,8 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
     setIsQualifyOpen,
     qualifyDefaultDecision,
     setQualifyDefaultDecision,
-    isLinkPartyOpen,
-    setIsLinkPartyOpen,
+    isLinkContactOpen,
+    setIsLinkContactOpen,
     isConvertOpen,
     setIsConvertOpen,
     isAssignOwnerOpen,
@@ -71,10 +71,10 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
     handleUpdateLead,
     handleTransitionSubmit,
     handleQualifyLead,
-    handleLinkParty,
+    handleLinkContact,
     handleConvertLead,
     handleAssignLeadOwner,
-    linkPartyBeforeConvert,
+    linkContactBeforeConvert,
   } = useLeadDetailViewModel(leadId);
 
   const activeLeadWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("lead"));
@@ -224,9 +224,9 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
             setSubmitError(null);
             setIsAssignOwnerOpen(true);
           }}
-          onOpenLinkParty={() => {
+          onOpenLinkContact={() => {
             setSubmitError(null);
-            setIsLinkPartyOpen(true);
+            setIsLinkContactOpen(true);
           }}
           onOpenQualify={(decision) => {
             setQualifyDefaultDecision(decision);
@@ -242,7 +242,7 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
         {submitError &&
           !isEditOpen &&
           !isQualifyOpen &&
-          !isLinkPartyOpen &&
+          !isLinkContactOpen &&
           !isConvertOpen &&
           !isAssignOwnerOpen && (
             <Alert
@@ -378,10 +378,10 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
           submitError={submitError}
         />
         <LinkContactDialog
-          open={isLinkPartyOpen}
-          onOpenChange={setIsLinkPartyOpen}
+          open={isLinkContactOpen}
+          onOpenChange={setIsLinkContactOpen}
           lead={lead}
-          onSubmit={handleLinkParty}
+          onSubmit={handleLinkContact}
           isSubmitting={isSubmitting}
           submitError={submitError}
         />
@@ -389,7 +389,7 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
           open={isConvertOpen}
           onOpenChange={setIsConvertOpen}
           lead={lead}
-          onLinkPartyBeforeConvert={linkPartyBeforeConvert}
+          onLinkContactBeforeConvert={linkContactBeforeConvert}
           onSubmit={handleConvertLead}
           isSubmitting={isSubmitting}
           submitError={submitError}

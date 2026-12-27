@@ -7,17 +7,17 @@ type TranslateFn = (key: string) => string;
 export function localizeContactRole(role: string, t: TranslateFn): string {
   switch (role) {
     case "Customer":
-      return t("party.dialog.canonicalRoles.Customer");
+      return t("contact.dialog.canonicalRoles.Customer");
     case "Booker":
-      return t("party.dialog.canonicalRoles.Booker");
+      return t("contact.dialog.canonicalRoles.Booker");
     case "Payer":
-      return t("party.dialog.canonicalRoles.Payer");
+      return t("contact.dialog.canonicalRoles.Payer");
     case "Partner":
-      return t("party.dialog.canonicalRoles.Partner");
+      return t("contact.dialog.canonicalRoles.Partner");
     case "Vendor":
-      return t("party.dialog.canonicalRoles.Vendor");
+      return t("contact.dialog.canonicalRoles.Vendor");
     case "AcademyOrganization":
-      return t("party.dialog.canonicalRoles.AcademyOrganization");
+      return t("contact.dialog.canonicalRoles.AcademyOrganization");
     default:
       return role;
   }

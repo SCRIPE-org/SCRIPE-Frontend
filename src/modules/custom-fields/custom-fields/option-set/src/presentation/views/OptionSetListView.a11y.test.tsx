@@ -98,7 +98,7 @@ const permissionState = { grantAll: true };
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     hasPermission: () => permissionState.grantAll,
-    isSuperAdmin: false,
+    isSuperUser: false,
   }),
 }));
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -454,7 +454,7 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
   it("names the opened version's region from the version heading inside it", async () => {
     await openDraftVersion();
 
-    // The region an admin edits and publishes from. Its heading id was minted and applied with no
+    // The region a user edits and publishes from. Its heading id was minted and applied with no
     // `aria-labelledby` pointing at it, so the group announced with no name while the two sections
     // beside it -- the chain table and the create-draft group -- both had one.
     const openVersion = screen.getByRole("group", {
@@ -548,7 +548,7 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
     fireEvent.click(screen.getByRole("button", { name: "optionSet.versions.publish" }));
 
     // `description`, not `descriptionFirst`: this set HAS a published version, so publishing is a swap
-    // and the incumbent's number is part of what the admin is agreeing to.
+    // and the incumbent's number is part of what the user is agreeing to.
     const dialog = await screen.findByRole("alertdialog", {
       name: "optionSet.versions.publishConfirm.title 3",
     });

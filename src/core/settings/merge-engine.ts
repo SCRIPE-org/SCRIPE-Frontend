@@ -20,35 +20,35 @@ import { defaultSettings, SETTINGS_KEYS } from "./defaults";
 // ── Types ─────────────────────────────────────────────────
 
 export interface OverrideControl {
-  allowAdminOverride: boolean;
+  allowUserOverride: boolean;
   allowedPaths: string[] | null;
-  /** Check if a specific setting key is locked (admin cannot override) */
+  /** Check if a specific setting key is locked (user cannot override) */
   isSettingLocked: (key: string) => boolean;
 }
 
 export interface MergeInput {
   /** Parsed tenant defaults from PREF_DASHBOARD_SETTINGS */
   tenantRaw: Record<string, unknown> | null;
-  /** Parsed admin overrides from DASHBOARD_SETTINGS */
-  adminRaw: Record<string, unknown> | null;
+  /** Parsed user overrides from DASHBOARD_SETTINGS */
+  userRaw: Record<string, unknown> | null;
 }
 
 export interface MergeResult {
   settings: Settings;
   overrideControl: OverrideControl;
-  /** True if admin cache was discarded due to version mismatch */
+  /** True if user cache was discarded due to version mismatch */
   isStale: boolean;
 }
 
 export const DEFAULT_OVERRIDE_CONTROL: OverrideControl = {
-  allowAdminOverride: true,
+  allowUserOverride: true,
   allowedPaths: null,
   isSettingLocked: () => false,
 };
 
 // ── Legacy Stored-Value Migration ─────────────────────────
 //
-// Persisted settings blobs (tenant PREF_DASHBOARD_SETTINGS, cached admin
+// Persisted settings blobs (tenant PREF_DASHBOARD_SETTINGS, cached user
 // DASHBOARD_SETTINGS, user-imported exports) can predate the Wave A–C
 // collapses. Two normalisations keep them loading cleanly:
 //
@@ -200,58 +200,58 @@ export function migrateStoredSettings(raw: Record<string, unknown>): Partial<Set
  */
 export function mergeSettings(input: MergeInput): MergeResult {
   let tenantDefaults: Partial<Settings> = {};
-  let allowAdminOverride = true;
+  let allowUserOverride = true;
   let allowedPaths: string[] | null = null;
   let tenantVersion = 0;
 
   // Layer 3: Tenant defaults (meta keys read from the raw blob, settings
   // fields normalised through the migration)
   if (input.tenantRaw) {
-    const { _allowAdminOverride, _allowedAdminPaths, _settingsVersion } = input.tenantRaw;
+    const { _allowUserOverride, _allowedUserPaths, _settingsVersion } = input.tenantRaw;
     tenantDefaults = migrateStoredSettings(input.tenantRaw);
     tenantVersion = (_settingsVersion as number) ?? 0;
-    if (_allowAdminOverride !== undefined) allowAdminOverride = _allowAdminOverride as boolean;
-    if (_allowedAdminPaths) allowedPaths = _allowedAdminPaths as string[];
+    if (_allowUserOverride !== undefined) allowUserOverride = _allowUserOverride as boolean;
+    if (_allowedUserPaths) allowedPaths = _allowedUserPaths as string[];
   }
 
-  // Layer 4: Admin overrides (filtered by override control + version check)
-  let adminOverrides: Partial<Settings> = {};
+  // Layer 4: User overrides (filtered by override control + version check)
+  let userOverrides: Partial<Settings> = {};
   let isStale = false;
 
-  if (allowAdminOverride && input.adminRaw) {
-    const adminBasedOnVersion = (input.adminRaw._basedOnVersion as number) ?? 0;
-    const adminMigrated = migrateStoredSettings(input.adminRaw) as Record<string, unknown>;
+  if (allowUserOverride && input.userRaw) {
+    const userBasedOnVersion = (input.userRaw._basedOnVersion as number) ?? 0;
+    const userMigrated = migrateStoredSettings(input.userRaw) as Record<string, unknown>;
 
-    if (tenantVersion > adminBasedOnVersion) {
-      // Gap #10: Tenant settings are newer — admin cache is stale
+    if (tenantVersion > userBasedOnVersion) {
+      // Gap #10: Tenant settings are newer — user cache is stale
       isStale = true;
     } else if (allowedPaths && allowedPaths.length > 0) {
       // FILTERED: only whitelisted paths can override
       for (const path of allowedPaths) {
-        if (path in adminMigrated) {
-          (adminOverrides as Record<string, unknown>)[path] = adminMigrated[path];
+        if (path in userMigrated) {
+          (userOverrides as Record<string, unknown>)[path] = userMigrated[path];
         }
-        // colorTheme's satellite flag isn't a path an admin whitelist would ever
+        // colorTheme's satellite flag isn't a path a user whitelist would ever
         // name explicitly, but dropping it here silently un-customizes the
         // color theme on every re-merge. Carry it along whenever colorTheme
         // itself is allowed and present.
-        if (path === "colorTheme" && "colorThemeCustomized" in adminMigrated) {
-          (adminOverrides as Record<string, unknown>).colorThemeCustomized =
-            adminMigrated.colorThemeCustomized;
+        if (path === "colorTheme" && "colorThemeCustomized" in userMigrated) {
+          (userOverrides as Record<string, unknown>).colorThemeCustomized =
+            userMigrated.colorThemeCustomized;
         }
       }
     } else {
       // No path filter = all overrides allowed
-      adminOverrides = adminMigrated as Partial<Settings>;
+      userOverrides = userMigrated as Partial<Settings>;
     }
   }
 
   // Build override control with isSettingLocked helper
   const overrideControl: OverrideControl = {
-    allowAdminOverride,
+    allowUserOverride,
     allowedPaths,
     isSettingLocked: (key: string) => {
-      if (!allowAdminOverride) return true;
+      if (!allowUserOverride) return true;
       if (allowedPaths && allowedPaths.length > 0) {
         return !allowedPaths.includes(key);
       }
@@ -260,7 +260,7 @@ export function mergeSettings(input: MergeInput): MergeResult {
   };
 
   // Final merge: Layer 1 → Layer 3 → Layer 4
-  const settings: Settings = { ...defaultSettings, ...tenantDefaults, ...adminOverrides };
+  const settings: Settings = { ...defaultSettings, ...tenantDefaults, ...userOverrides };
 
   return { settings, overrideControl, isStale };
 }

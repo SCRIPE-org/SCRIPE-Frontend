@@ -320,12 +320,12 @@ export function AuditDetailDrawer({
                           <span className="font-semibold text-nx-ink">
                             {data.username ?? "System"}
                           </span>
-                          {data.isAdmin && (
+                          {data.isOperationalUser && (
                             <Badge
                               variant="outline"
                               className="border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash px-1.5 py-0 text-xs text-nx-accent"
                             >
-                              Admin
+                              User
                             </Badge>
                           )}
                         </div>

@@ -3,7 +3,7 @@
  *
  * Domain entity for one custom-field VALUE export (Wave 6 row 6.4's completion) — the `.xlsx`
  * workbook `GET /v1/custom-fields/values/{entityTypeKey}/export` produces, ready to be written to
- * the admin's disk.
+ * the user's disk.
  *
  * VALUES, NOT DEFINITIONS. This is the data-shaped sibling of `DefinitionExport`: one row per
  * (owner record, field), long format, for records this caller could already browse in a picker for

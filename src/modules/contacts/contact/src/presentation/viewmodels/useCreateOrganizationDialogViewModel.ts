@@ -7,7 +7,7 @@ import type { CreateOrganizationParams } from "../../domain/interfaces/IContactR
 import { retryAttachContactPoints } from "../utils/retryAttachContactPoints";
 
 export interface OrgPartialSaveState {
-  partyId: string;
+  contactId: string;
   legalName: string;
   failedPhone?: string;
   failedEmail?: string;
@@ -18,7 +18,7 @@ export interface OrgPartialSaveState {
 export interface UseCreateOrganizationDialogViewModelArgs {
   onOpenChange: (open: boolean) => void;
   onSubmit: (params: CreateOrganizationParams) => Promise<string>;
-  onSuccessNavigate?: (partyId: string) => void;
+  onSuccessNavigate?: (contactId: string) => void;
 }
 
 /**
@@ -74,10 +74,10 @@ export function useCreateOrganizationDialogViewModel({
       setRetryError(null);
       await retryAttachContactPoints(partialSaveState);
 
-      const partyId = partialSaveState.partyId;
+      const contactId = partialSaveState.contactId;
       handleClose();
-      if (onSuccessNavigate && partyId) {
-        onSuccessNavigate(partyId);
+      if (onSuccessNavigate && contactId) {
+        onSuccessNavigate(contactId);
       }
     } catch (err: unknown) {
       setRetryError(err instanceof Error ? err.message : "Failed to attach contact points");
@@ -90,14 +90,14 @@ export function useCreateOrganizationDialogViewModel({
     e.preventDefault();
     const trimmedLegal = legalName.trim();
     if (!trimmedLegal) {
-      setError(t("party.dialog.legalNameRequired") || "Legal Business Name is required");
+      setError(t("contact.dialog.legalNameRequired") || "Legal Business Name is required");
       return;
     }
 
     try {
       setIsSubmitting(true);
       setError(null);
-      let failedAttachment: { error: Error; partyId: string } | null = null;
+      let failedAttachment: { error: Error; contactId: string } | null = null;
 
       const currentPayload = JSON.stringify({
         legalName: trimmedLegal,
@@ -123,7 +123,7 @@ export function useCreateOrganizationDialogViewModel({
       }
       lastPayloadRef.current = currentPayload;
 
-      const partyId = await onSubmit({
+      const contactId = await onSubmit({
         legalName: trimmedLegal,
         displayName: displayName.trim() || undefined,
         taxId: taxId.trim() || undefined,
@@ -131,28 +131,28 @@ export function useCreateOrganizationDialogViewModel({
         email: email.trim() || undefined,
         idempotencyKey: currentKey || undefined,
         onContactPointFailure: (err, pId) => {
-          failedAttachment = { error: err, partyId: pId };
+          failedAttachment = { error: err, contactId: pId };
         },
       });
 
       if (failedAttachment) {
         setPartialSaveState({
-          partyId,
+          contactId,
           legalName: trimmedLegal,
           failedPhone: phone.trim() || undefined,
           failedEmail: email.trim() || undefined,
           idempotencyKey: currentKey || undefined,
           errorMessage:
             (failedAttachment as { error: Error }).error.message ||
-            t("party.dialog.partialSaveDesc") ||
+            t("contact.dialog.partialSaveDesc") ||
             "Contact point service failed to attach",
         });
         return;
       }
 
       handleClose();
-      if (onSuccessNavigate && partyId) {
-        onSuccessNavigate(partyId);
+      if (onSuccessNavigate && contactId) {
+        onSuccessNavigate(contactId);
       }
     } catch (err: unknown) {
       const rawMessage = err instanceof Error ? err.message : "Failed to create organization";
@@ -162,8 +162,8 @@ export function useCreateOrganizationDialogViewModel({
         rawMessage.includes("quota")
       ) {
         setError(
-          t("party.errors.quotaExceeded") ||
-            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator.",
+          t("contact.errors.quotaExceeded") ||
+            "Maximum contact profiles limit reached for your tenant subscription. Contact your operator.",
         );
       } else {
         setError(rawMessage);

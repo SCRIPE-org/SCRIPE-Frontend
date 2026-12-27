@@ -13,7 +13,7 @@ import type { FieldUsage } from "../../domain/entities/FieldInsight";
  *
  * 1. **Counts labelled from the wrong scope.** For a platform-owned field the caller-scoped and
  *    platform-wide totals differ by orders of magnitude, and nothing about the number itself says
- *    which arrived. Labelling it wrong tells an admin their organisation holds 40,000 values when 300
+ *    which arrived. Labelling it wrong tells a user their organisation holds 40,000 values when 300
  *    are theirs.
  * 2. **The destructive warning re-derived from the counts** instead of read off
  *    `wouldDestroyDataOnDelete`. That flag is true in cases the visible counts do not show — a
@@ -75,7 +75,7 @@ describe("scope labelling", () => {
   });
 
   it("does not label a platform-OWNED field as platform-WIDE", () => {
-    // The trap. A tenant admin asking about an inherited field gets `isPlatformOwned: true` with
+    // The trap. A tenant user asking about an inherited field gets `isPlatformOwned: true` with
     // `isPlatformWideScope: false` — their own count, of a field they do not own. Reading ownership
     // as scope would tell them 300 values is the platform total.
     renderDialog({ isPlatformOwned: true, isPlatformWideScope: false });

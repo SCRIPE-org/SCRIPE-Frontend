@@ -14,7 +14,7 @@ export interface ContactsDirectoryDialogsProps {
   vm: ReturnType<typeof useContactsDirectoryViewModel>;
   isQuickLookupOpen: boolean;
   onQuickLookupOpenChange: (open: boolean) => void;
-  onNavigateToProfile: (partyId: string) => void;
+  onNavigateToProfile: (contactId: string) => void;
 }
 
 /**
@@ -33,7 +33,7 @@ export const ContactsDirectoryDialogs = memo(function ContactsDirectoryDialogs({
         onOpenChange={vm.setIsCreatePersonOpen}
         onSubmit={vm.handleCreatePerson}
         onSuccessNavigate={onNavigateToProfile}
-        existingPartyNames={vm.parties.map((p) => p.displayName)}
+        existingContactNames={vm.contacts.map((p) => p.displayName)}
       />
       <CreateOrganizationDialog
         open={vm.isCreateOrgOpen}
@@ -42,28 +42,28 @@ export const ContactsDirectoryDialogs = memo(function ContactsDirectoryDialogs({
         onSuccessNavigate={onNavigateToProfile}
       />
       <EditContactProfileDialog
-        party={vm.editingParty}
-        profile={vm.editingPartyProfile}
-        initialFullName={vm.editingPartyFullName}
-        open={!!vm.editingParty}
-        onOpenChange={(open) => !open && vm.setEditingParty(null)}
+        contact={vm.editingContact}
+        profile={vm.editingContactProfile}
+        initialFullName={vm.editingContactFullName}
+        open={!!vm.editingContact}
+        onOpenChange={(open) => !open && vm.setEditingContact(null)}
         onSubmit={vm.handleUpdateName}
       />
       <DeleteContactDialog
-        party={vm.deletingParty}
-        open={!!vm.deletingParty}
-        onOpenChange={(open) => !open && vm.setDeletingParty(null)}
+        contact={vm.deletingContact}
+        open={!!vm.deletingContact}
+        onOpenChange={(open) => !open && vm.setDeletingContact(null)}
         onConfirm={vm.handleDelete}
       />
       <ContactQuickPreviewSheet
-        party={vm.previewParty}
-        profile={vm.previewPartyProfile}
-        open={!!vm.previewParty}
-        onOpenChange={(open) => !open && vm.setPreviewParty(null)}
+        contact={vm.previewContact}
+        profile={vm.previewContactProfile}
+        open={!!vm.previewContact}
+        onOpenChange={(open) => !open && vm.setPreviewContact(null)}
         onNavigateToProfile={onNavigateToProfile}
-        onEditParty={(party: Contact) => {
-          vm.setPreviewParty(null);
-          vm.setEditingParty(party);
+        onEditContact={(contact: Contact) => {
+          vm.setPreviewContact(null);
+          vm.setEditingContact(contact);
         }}
       />
       <QuickContactLookupDialog

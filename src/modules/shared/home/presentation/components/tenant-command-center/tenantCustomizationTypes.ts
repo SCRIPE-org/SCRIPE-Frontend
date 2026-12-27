@@ -34,7 +34,7 @@ export interface TenantOverviewWidgetItem {
   widgetId: TenantWidgetId;
   /** Responsive 12-column grid span (3=1/4, 4=1/3, 6=1/2, 8=2/3, 12=Full) */
   colSpan: TenantWidgetColSpan;
-  /** Optional custom title override set by admin */
+  /** Optional custom title override set by user */
   customTitle?: string;
   /** Optional widget-specific configuration properties */
   settings?: Record<string, unknown>;

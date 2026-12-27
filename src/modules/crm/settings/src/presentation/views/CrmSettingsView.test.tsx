@@ -64,7 +64,7 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
       allowUserCurrencyOverride: true,
       snapshotExchangeRateOnDealCreation: true,
       stageGateStrictness: "strict" as const,
-      requireVerifiedPartyOnProposal: true,
+      requireVerifiedContactOnProposal: true,
       requireCloseNotesOnWin: true,
       defaultLeadSource: "Inbound",
       slaLeadResponseHours: 4,
@@ -75,7 +75,7 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
       enableVenueAcademyCommercialHandoff: true,
       autoCreateWorkItemsOnStageMove: true,
       defaultCommunicationChannel: "email" as const,
-      autoSyncPartyKernelOnConvert: true,
+      autoSyncContactsOnConvert: true,
       customFieldsConfigJson: null as string | null,
       rowVersion: "v1",
     };

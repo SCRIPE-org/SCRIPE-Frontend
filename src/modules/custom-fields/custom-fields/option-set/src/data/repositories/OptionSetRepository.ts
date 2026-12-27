@@ -17,7 +17,7 @@
  *  2. Item writes are checked for `FieldOptionStatus.Deleted` at runtime, on top of the type-level
  *     exclusion in `OptionSetItemInput`. The type stops the honest mistake; the throw stops the one
  *     that arrives through a cast, an `as unknown`, or a value parsed from JSON. It has to be a throw
- *     rather than a silent coercion: coercing would make the UI claim it saved what the admin typed
+ *     rather than a silent coercion: coercing would make the UI claim it saved what the user typed
  *     while sending something else, and the alternative -- letting it through -- soft-deletes an
  *     option row that stored values still reference, with no remap-or-blank decision ever taken.
  *     `OptionSetItem.writableStatus` is the supported way to get a safe status out of a loaded item.
@@ -124,7 +124,7 @@ export class OptionSetRepository implements IOptionSetRepository {
    *
    * Spelled out property by property rather than spread, for the same reason the mapper is: a member
    * added to `OptionSetItemInput` and not mapped here would be silently absent from a FULL-REPLACE
-   * payload, which does not read as a missing field -- it reads as the admin having cleared it.
+   * payload, which does not read as a missing field -- it reads as the user having cleared it.
    *
    * The `Deleted` guard lives here rather than in the two callers so that both write paths are covered
    * by one check that cannot be forgotten by a third path added later. Contrast the backend's own

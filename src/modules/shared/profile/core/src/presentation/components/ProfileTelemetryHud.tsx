@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { Card } from "@core/ui/card";
@@ -29,7 +29,7 @@ import { TelemetryHudBadges } from "./TelemetryHudBadges";
 
 /** Props for {@link ProfileTelemetryHud}. */
 export interface ProfileTelemetryHudProps {
-  /** Legacy admin profile fallback used when sovereign context is not yet loaded. */
+  /** Legacy user profile fallback used when sovereign context is not yet loaded. */
   profile?: UserProfile | null;
   /** Sovereign account context containing tenant, staff code, posture score, and session counts. */
   accountContext?: SovereignAccountContext | null;
@@ -67,7 +67,7 @@ export function ProfileTelemetryHud({
   const router = useRouter();
   const [checklistOpen, setChecklistOpen] = useState(false);
   const authUser = useAppStore((s) => s.user);
-  const { isPlatform, isTenant, activeTenantName } = useAdminContext();
+  const { isPlatform, isTenant, activeTenantName } = useUserContext();
 
   const storeSudoActive = useSudoStore((s) => s.isActive);
   const sudoExpiresAtUtc = useSudoStore((s) => s.expiresAtUtc);
@@ -104,8 +104,8 @@ export function ProfileTelemetryHud({
 
   const checklistItems = buildPostureChecklistItems(accountContext, profile, t, security);
   const principalContext = accountContext?.principalContext;
-  const isPlatformAdmin = principalContext
-    ? principalContext.principalKind === "PlatformAdmin"
+  const isPlatformUser = principalContext
+    ? principalContext.principalKind === "PlatformUser"
     : isPlatform && Boolean(authUser);
 
   const isAvailable =
@@ -123,7 +123,7 @@ export function ProfileTelemetryHud({
         ? 1
         : 1;
 
-  const primaryOrgTitle = isPlatformAdmin
+  const primaryOrgTitle = isPlatformUser
     ? principalContext?.controlPlaneLabel || t("profile.hud.globalControlPlane")
     : principalContext?.activeTenantName ||
       accountContext?.clubAffiliation ||
@@ -133,11 +133,11 @@ export function ProfileTelemetryHud({
         ? t("chrome.section.organization", { defaultValue: "Organization" })
         : t("profile.hud.noOrganizationScoped"));
 
-  const secondaryBadgeText = isPlatformAdmin
+  const secondaryBadgeText = isPlatformUser
     ? t("profile.hud.soleRootGuard")
     : accountContext?.editionName || profile?.editionName || "";
 
-  const branchLabel = isPlatformAdmin
+  const branchLabel = isPlatformUser
     ? t("profile.hud.globalControlPlane")
     : accountContext?.activeBranchName ||
       principalContext?.activeBranchName ||

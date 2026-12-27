@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-admin/Loading";
+import Loading from "@/shell/modules/workspace-user/Loading";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { PresetsView } from "@modules/data-transfer";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_modules/data-exchange/presets")({
 
 function DataExchangePresetsPage() {
   return (
-    <ModuleErrorBoundary moduleName="adminDataTransferPresets.title">
+    <ModuleErrorBoundary moduleName="userDataTransferPresets.title">
       <PresetsView />
     </ModuleErrorBoundary>
   );

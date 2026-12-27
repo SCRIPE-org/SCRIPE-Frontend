@@ -22,7 +22,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
 vi.mock("@core/providers/settings-provider", () => ({
   useSettings: () => ({
     autoSave: true,
-    overrideControl: { allowAdminOverride: false, allowedPaths: [] },
+    overrideControl: { allowUserOverride: false, allowedPaths: [] },
     exportSettings: () => "{}",
     importSettings: () => true,
     resetSettings: vi.fn(),

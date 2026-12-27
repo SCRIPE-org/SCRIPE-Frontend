@@ -66,8 +66,8 @@ export function SovereignCommandBar({
   const principalContext =
     principalContextProp !== undefined ? principalContextProp : contextVm?.principalContext;
   const featureFlags = featureFlagsProp !== undefined ? featureFlagsProp : contextVm?.featureFlags;
-  const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
-  const showPlanCommand = !isPlatformAdmin && featureFlags?.planAndQuotasEnabled !== false;
+  const isPlatformUser = principalContext?.principalKind === "PlatformUser";
+  const showPlanCommand = !isPlatformUser && featureFlags?.planAndQuotasEnabled !== false;
   const showIntegrationsCommand = featureFlags?.integrationsEnabled !== false;
 
   useEffect(() => {

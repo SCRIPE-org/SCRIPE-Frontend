@@ -21,7 +21,7 @@ const sampleOpp: CrmOpportunity = {
   title: "Al-Hilal Pitch Upgrade",
   leadId: null,
   accountId: null,
-  partyId: "party-1",
+  canonicalContactId: "contact-1",
   pipelineId: "wf-deal-default",
   stageId: "stg-1",
   stageKey: "default.discovery",

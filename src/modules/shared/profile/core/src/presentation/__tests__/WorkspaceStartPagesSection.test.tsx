@@ -69,12 +69,12 @@ const catalog = new LandingTargetCatalog({
       effectiveHomeRoute: "/venue/calendar",
     },
     {
-      workspaceKey: "admin",
-      workspaceNameEn: "Admin",
+      workspaceKey: "user",
+      workspaceNameEn: "User",
       workspaceNameAr: "الإدارة",
       workspaceIcon: "Shield",
       workspaceSortOrder: 0,
-      workspaceType: "Admin",
+      workspaceType: "User",
       contextScope: "Both",
       effectiveHomeRoute: "/roles",
     },
@@ -91,8 +91,8 @@ const catalog = new LandingTargetCatalog({
   ],
   items: [
     {
-      workspaceKey: "admin",
-      workspaceNameEn: "Admin",
+      workspaceKey: "user",
+      workspaceNameEn: "User",
       workspaceNameAr: "الإدارة",
       contextScope: "Both",
       slug: "overview",
@@ -170,18 +170,18 @@ function makeWorkspace(
 }
 
 describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
-  it("renders scope banner context in <bdi> and shows Super Admin lock immunity note only for super admins", () => {
+  it("renders scope banner context in <bdi> and shows Super User lock immunity note only for super users", () => {
     const { rerender } = render(
-      <AccountScopeBanner t={t} activeContextLabel="Al-Ahly SC" isSuperAdmin={false} />,
+      <AccountScopeBanner t={t} activeContextLabel="Al-Ahly SC" isSuperUser={false} />,
     );
 
     expect(
       screen.getByTestId("account-scope-banner-context").querySelector("bdi"),
     ).toHaveTextContent("Al-Ahly SC");
-    expect(screen.queryByTestId("scope-banner-superadmin-note")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("scope-banner-superuser-note")).not.toBeInTheDocument();
 
-    rerender(<AccountScopeBanner t={t} activeContextLabel="Platform Control Plane" isSuperAdmin />);
-    expect(screen.getByTestId("scope-banner-superadmin-note")).toBeInTheDocument();
+    rerender(<AccountScopeBanner t={t} activeContextLabel="Platform Control Plane" isSuperUser />);
+    expect(screen.getByTestId("scope-banner-superuser-note")).toBeInTheDocument();
   });
 
   it("hides WorkspaceStartPagesSection when <= 1 unlocked operational workspaces exist (ignoring locked & organization-core)", () => {
@@ -196,7 +196,7 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         ]}
         landingTargetCatalog={catalog}
         isImpersonating={false}
-        isSuperAdmin={false}
+        isSuperUser={false}
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={vi.fn()}
         onResetWorkspaceStartPage={vi.fn()}
@@ -216,8 +216,8 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         t={t}
         language="en"
         workspaceGroups={[
-          makeWorkspace("admin", "Admin", {
-            workspaceType: "Admin",
+          makeWorkspace("user", "User", {
+            workspaceType: "User",
             workspaceSortOrder: 0,
             effectiveHomeRoute: "/overview",
             effectiveHomeMenuSlug: "overview",
@@ -249,14 +249,14 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         ]}
         landingTargetCatalog={catalog}
         isImpersonating={false}
-        isSuperAdmin={false}
+        isSuperUser={false}
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={onSet}
         onResetWorkspaceStartPage={onReset}
       />,
     );
 
-    expect(screen.getByTestId("workspace-origin-badge-admin")).toHaveTextContent(
+    expect(screen.getByTestId("workspace-origin-badge-user")).toHaveTextContent(
       "profile.preferences.workspaceOriginDefault",
     );
     expect(screen.getByTestId("workspace-origin-badge-crm")).toHaveTextContent(
@@ -269,18 +269,18 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
       "profile.preferences.workspaceOriginAutoFallback",
     );
 
-    // Enforced row locked for non-SuperAdmin; Default/Auto-fallback rows cannot reset; Custom row CAN change & reset
+    // Enforced row locked for non-SuperUser; Default/Auto-fallback rows cannot reset; Custom row CAN change & reset
     expect(screen.getByTestId("workspace-start-picker-venue")).toBeDisabled();
-    expect(screen.getByTestId("workspace-start-reset-admin")).toBeDisabled();
+    expect(screen.getByTestId("workspace-start-reset-user")).toBeDisabled();
     expect(screen.getByTestId("workspace-start-reset-crm")).toBeEnabled();
 
     fireEvent.click(screen.getByTestId("workspace-start-reset-crm"));
     expect(onReset).toHaveBeenCalledWith("crm", "CRM");
 
-    // Admin row resolves Overview (menu:overview) cleanly instead of Unavailable page
-    const adminPicker = screen.getByTestId("workspace-start-picker-admin");
-    expect(adminPicker).toHaveTextContent("Overview");
-    expect(adminPicker).not.toHaveTextContent("Unavailable");
+    // User row resolves Overview (menu:overview) cleanly instead of Unavailable page
+    const userPicker = screen.getByTestId("workspace-start-picker-user");
+    expect(userPicker).toHaveTextContent("Overview");
+    expect(userPicker).not.toHaveTextContent("Unavailable");
 
     // Pick new start page for CRM cleanly with concise workspace-relative labels
     const crmPicker = screen.getByTestId("workspace-start-picker-crm");
@@ -291,7 +291,7 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
     expect(onSet).toHaveBeenCalledWith("crm", "CRM", "menu:crm-pipeline");
   });
 
-  it("ignores role locks when isSuperAdmin=true, while locking everything read-only when isImpersonating=true", () => {
+  it("ignores role locks when isSuperUser=true, while locking everything read-only when isImpersonating=true", () => {
     const { rerender } = render(
       <WorkspaceStartPagesSection
         t={t}
@@ -312,17 +312,17 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         ]}
         landingTargetCatalog={catalog}
         isImpersonating={false}
-        isSuperAdmin
+        isSuperUser
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={vi.fn()}
         onResetWorkspaceStartPage={vi.fn()}
       />,
     );
 
-    // SuperAdmin overrides role lock on Venue
+    // SuperUser overrides role lock on Venue
     expect(screen.getByTestId("workspace-start-picker-venue")).toBeEnabled();
 
-    // Impersonation locks everything read-only regardless of SuperAdmin
+    // Impersonation locks everything read-only regardless of SuperUser
     rerender(
       <WorkspaceStartPagesSection
         t={t}
@@ -343,7 +343,7 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         ]}
         landingTargetCatalog={catalog}
         isImpersonating
-        isSuperAdmin
+        isSuperUser
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={vi.fn()}
         onResetWorkspaceStartPage={vi.fn()}

@@ -116,7 +116,7 @@ describe("Sovereign CatalogPricing views", () => {
         listBranches: vi.fn(),
         listSites: vi.fn(),
         listDepartments: vi.fn(),
-        searchParties: vi.fn(),
+        searchContacts: vi.fn(),
       },
     } as never);
 
@@ -163,7 +163,7 @@ describe("Sovereign CatalogPricing views", () => {
         listBranches: vi.fn().mockResolvedValue([{ id: "br-1", name: "Downtown HQ", code: "HQ" }]),
         listSites: vi.fn(),
         listDepartments: vi.fn(),
-        searchParties: vi.fn(),
+        searchContacts: vi.fn(),
       },
     } as never);
 
@@ -182,7 +182,7 @@ describe("Sovereign CatalogPricing views", () => {
         listBranches: vi.fn(),
         listSites: vi.fn(),
         listDepartments: vi.fn(),
-        searchParties: vi.fn(),
+        searchContacts: vi.fn(),
       },
     } as never);
 
@@ -212,7 +212,7 @@ describe("Sovereign CatalogPricing views", () => {
         listBranches: vi.fn(),
         listSites: vi.fn(),
         listDepartments: vi.fn(),
-        searchParties: vi.fn(),
+        searchContacts: vi.fn(),
       },
     } as never);
 
@@ -260,7 +260,7 @@ describe("Sovereign CatalogPricing views", () => {
         listBranches: vi.fn(),
         listSites: vi.fn(),
         listDepartments: vi.fn(),
-        searchParties: vi.fn(),
+        searchContacts: vi.fn(),
       },
     } as never);
 

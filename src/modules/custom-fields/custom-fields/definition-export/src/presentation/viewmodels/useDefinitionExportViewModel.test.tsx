@@ -11,7 +11,7 @@
  *  1. **The happy path writes the server's bytes**, under a name mirroring the server's own rule.
  *  2. **THE ROW-CAP REFUSAL READS AS A REFUSAL.** The error body arrives as a Blob because
  *     `responseType: "blob"` applies to failures too, so left unread the server's `VALIDATION_RANGE`
- *     degrades to the string "HTTP 422" and an admin is told a number instead of "this was refused,
+ *     degrades to the string "HTTP 422" and a user is told a number instead of "this was refused,
  *     narrow it". And NOTHING is downloaded.
  *  3. **THE ERROR PATH WRITES NOTHING.** A rejected export that still called `URL.createObjectURL`
  *     would put a truncated or empty file on someone's disk and let them believe it was an export.
@@ -245,7 +245,7 @@ describe("useDefinitionExportViewModel — the row-cap REFUSAL", () => {
       title: "definitionExport.refused.title",
       description: `definitionExport.refused.description:{"max":${MAX_EXPORT_ROWS}}`,
     });
-    // Explicitly NOT the generic failure copy. An admin told "couldn't export" would go looking for a
+    // Explicitly NOT the generic failure copy. An user told "couldn't export" would go looking for a
     // fault in a system that is working exactly as designed.
     expect(toastError).not.toHaveBeenCalledWith(
       expect.objectContaining({ title: "definitionExport.toast.exportFailed" }),
@@ -421,7 +421,7 @@ describe("useDefinitionExportViewModel — an external download manager", () => 
     });
     await waitFor(() => expect(result.current.wasIntercepted).toBe(true));
 
-    // The file IS on disk -- just saved by the manager, not by this app. Telling the admin the export
+    // The file IS on disk -- just saved by the manager, not by this app. Telling the user the export
     // failed would send them to re-run something that already worked.
     expect(result.current.isError).toBe(false);
     expect(result.current.isRowCapRefused).toBe(false);

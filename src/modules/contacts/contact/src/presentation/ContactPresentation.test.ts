@@ -18,7 +18,7 @@ describe("Contact Invariants & Presentation Gates", () => {
       ];
 
       for (const name of complexNames) {
-        const party = new Contact({
+        const contact = new Contact({
           id: "test-id",
           type: "Person",
           displayName: name,
@@ -26,7 +26,7 @@ describe("Contact Invariants & Presentation Gates", () => {
         });
 
         // Exact preservation of entered string without splitting
-        expect(party.displayName).toBe(name);
+        expect(contact.displayName).toBe(name);
       }
     });
 
@@ -38,13 +38,13 @@ describe("Contact Invariants & Presentation Gates", () => {
       ];
 
       for (const { name, expected } of testCases) {
-        const party = new Contact({
+        const contact = new Contact({
           id: "p",
           type: "Person",
           displayName: name,
           createdAt: "2026-03-01T00:00:00Z",
         });
-        expect(party.initials).toBe(expected);
+        expect(contact.initials).toBe(expected);
       }
     });
   });
@@ -53,7 +53,7 @@ describe("Contact Invariants & Presentation Gates", () => {
     it("ensures PersonProfile never falls back to raw contactId when names are empty or null", () => {
       const emptyPerson = new PersonProfile({
         id: "person-id-1",
-        contactId: "encrypted-party-token-xyz9876543210",
+        contactId: "encrypted-contact-token-xyz9876543210",
         firstName: "",
         lastName: "",
         fullName: "",
@@ -63,7 +63,7 @@ describe("Contact Invariants & Presentation Gates", () => {
 
       // Must NOT leak contactId token
       expect(emptyPerson.displayName).toBe("—");
-      expect(emptyPerson.displayName).not.toContain("encrypted-party-token");
+      expect(emptyPerson.displayName).not.toContain("encrypted-contact-token");
       expect(emptyPerson.displayName).not.toBe(emptyPerson.contactId);
     });
 
@@ -91,9 +91,9 @@ describe("Contact Invariants & Presentation Gates", () => {
     });
   });
 
-  describe("ADR-002: Selected Type & PartyId Immutability", () => {
-    it("enforces immutable Contact.Type and PartyId across entity copies", () => {
-      const originalParty = new Contact({
+  describe("ADR-002: Selected Type & ContactId Immutability", () => {
+    it("enforces immutable Contact.Type and ContactId across entity copies", () => {
+      const originalContact = new Contact({
         id: "canonical-guid-1234",
         type: "Person",
         displayName: "Initial Person Name",
@@ -101,18 +101,18 @@ describe("Contact Invariants & Presentation Gates", () => {
       });
 
       // copyWith allows name correction
-      const updatedParty = originalParty.copyWith({
+      const updatedContact = originalContact.copyWith({
         displayName: "Corrected Person Name",
       });
 
       // Identity & Type are preserved
-      expect(updatedParty.id).toBe("canonical-guid-1234");
-      expect(updatedParty.type).toBe("Person");
-      expect(updatedParty.displayName).toBe("Corrected Person Name");
+      expect(updatedContact.id).toBe("canonical-guid-1234");
+      expect(updatedContact.type).toBe("Person");
+      expect(updatedContact.displayName).toBe("Corrected Person Name");
     });
 
     it("ensures ContactProfile respects ADR-002 type locks", () => {
-      const personParty = new Contact({
+      const personContact = new Contact({
         id: "person-canonical-1",
         type: "Person",
         displayName: "Layla Tariq",
@@ -120,7 +120,7 @@ describe("Contact Invariants & Presentation Gates", () => {
       });
 
       const personProfile = new ContactProfile({
-        party: personParty,
+        contact: personContact,
         contactPoints: [],
         roles: [],
         relationships: [],
@@ -130,7 +130,7 @@ describe("Contact Invariants & Presentation Gates", () => {
       expect(personProfile.isPerson).toBe(true);
       expect(personProfile.isOrganization).toBe(false);
 
-      const orgParty = new Contact({
+      const orgContact = new Contact({
         id: "org-canonical-2",
         type: "Organization",
         displayName: "Najd FC Sports Academy",
@@ -138,7 +138,7 @@ describe("Contact Invariants & Presentation Gates", () => {
       });
 
       const orgProfile = new ContactProfile({
-        party: orgParty,
+        contact: orgContact,
         contactPoints: [],
         roles: [],
         relationships: [],
@@ -151,12 +151,12 @@ describe("Contact Invariants & Presentation Gates", () => {
   });
 
   describe("Mutation Error & Success Boundaries", () => {
-    it("handles mutation success returning canonical party ID", async () => {
-      const mockCreateFn = vi.fn().mockResolvedValue("canonical-new-party-id");
+    it("handles mutation success returning canonical contact ID", async () => {
+      const mockCreateFn = vi.fn().mockResolvedValue("canonical-new-contact-id");
       const result = await mockCreateFn({
         displayName: "New Person",
       });
-      expect(result).toBe("canonical-new-party-id");
+      expect(result).toBe("canonical-new-contact-id");
     });
 
     it("handles mutation failure cleanly without corrupting client state", async () => {
@@ -193,20 +193,20 @@ describe("Contact Invariants & Presentation Gates", () => {
     });
 
     it("verifies accurate domain translations for enterprise directory & profiles", () => {
-      expect(en.party.directory.title).toBe("Contacts Directory");
-      expect(ar.party.directory.title).toBe("دليل جهات الاتصال");
+      expect(en.contact.directory.title).toBe("Contacts Directory");
+      expect(ar.contact.directory.title).toBe("دليل جهات الاتصال");
 
-      expect(en.party.types.Person).toBe("Person");
-      expect(ar.party.types.Person).toBe("فرد");
+      expect(en.contact.types.Person).toBe("Person");
+      expect(ar.contact.types.Person).toBe("فرد");
 
-      expect(en.party.types.Organization).toBe("Organization");
-      expect(ar.party.types.Organization).toBe("منظمة");
+      expect(en.contact.types.Organization).toBe("Organization");
+      expect(ar.contact.types.Organization).toBe("منظمة");
 
-      expect(en.party.dialog.editNameDesc).toContain("immutable");
-      expect(ar.party.dialog.editNameDesc).toContain("ثابتين");
+      expect(en.contact.dialog.editNameDesc).toContain("immutable");
+      expect(ar.contact.dialog.editNameDesc).toContain("ثابتين");
 
-      expect(en.party.dialog.fullNameHelp).toContain("Exact human-entered name");
-      expect(ar.party.dialog.fullNameHelp).toContain("يتم حفظ الاسم كما أدخلته بالكامل");
+      expect(en.contact.dialog.fullNameHelp).toContain("Exact human-entered name");
+      expect(ar.contact.dialog.fullNameHelp).toContain("يتم حفظ الاسم كما أدخلته بالكامل");
     });
   });
 });

@@ -32,7 +32,7 @@ function block(patch: Partial<OperationsCalendarBlock>): OperationsCalendarBlock
     startUtc: "2026-09-09T06:00:00Z",
     endUtc: "2026-09-09T07:00:00Z",
     quantity: 1,
-    customerPartyId: "customer-1",
+    customerContactId: "customer-1",
     holdExpiresAtUtc: null,
     ...patch,
   };

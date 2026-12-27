@@ -28,7 +28,7 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
   // JIT fetch if menu data isn't available yet.
   //
   // v2: Uses workspaceRouteMap (authoritative, persisted, works for ALL workspace
-  // types — Admin and Module) instead of the Module-only URL-prefix convention.
+  // types — User and Module) instead of the Module-only URL-prefix convention.
   //
   // Dependencies: pathname + routesLoadedAt. The routesLoadedAt dependency ensures
   // the effect re-fires when Query 1 completes (deep-link-after-login case).
@@ -62,7 +62,7 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
     // ── System pages: treat same as root for workspace activation ────────────
     // Pages like /overview, /settings, /profile are "system-wide" — they don't
     // belong to a specific workspace URL prefix, so workspaceRouteMap won't match them.
-    // If the user lands on one with no active workspace, activate the primary admin
+    // If the user lands on one with no active workspace, activate the primary user
     // workspace so the nav rails remain populated — EXCEPT when resolving fresh "/" login to /hub.
     const isRootOrSystemPage = !normalizedPath || normalizedPath === "/";
     const normalizedLandingRoute = state.landingResolution?.route
@@ -73,11 +73,11 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
 
     if (isRootOrSystemPage) {
       if (!isHubLanding && !activeWorkspaceKey && workspaceGroups.length > 0) {
-        // Pick primary admin workspace (first admin workspace by sort order)
-        const adminWs = workspaceGroups
-          .filter((ws) => ws.isAdminWorkspace)
+        // Pick primary user workspace (first user workspace by sort order)
+        const userWs = workspaceGroups
+          .filter((ws) => ws.isOperationalUserWorkspace)
           .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder)[0];
-        const target = adminWs ?? workspaceGroups[0];
+        const target = userWs ?? workspaceGroups[0];
         if (target) {
           setActiveWorkspace(target.workspaceKey);
           // JIT fetch if needed
@@ -127,14 +127,14 @@ export function useActiveRootSync(rootMenuItems: MenuItem[]) {
       //   (b) workspaceRouteMap is still empty (first load, route map fetch in flight).
       //
       // In case (b), the layout would show an empty secondary rail until the map loads.
-      // Fix: activate the primary admin workspace as a sensible default so the rail
+      // Fix: activate the primary user workspace as a sensible default so the rail
       // remains populated. When the route map loads, routesLoadedAt changes and this
       // effect re-fires, finding the correct workspace and switching if needed.
       if (!activeWorkspaceKey && workspaceGroups.length > 0) {
-        const adminWs = workspaceGroups
-          .filter((ws) => ws.isAdminWorkspace)
+        const userWs = workspaceGroups
+          .filter((ws) => ws.isOperationalUserWorkspace)
           .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder)[0];
-        const target = adminWs ?? workspaceGroups[0];
+        const target = userWs ?? workspaceGroups[0];
         if (target) {
           setActiveWorkspace(target.workspaceKey);
           if (!hasWorkspaceData(target.workspaceKey)) {

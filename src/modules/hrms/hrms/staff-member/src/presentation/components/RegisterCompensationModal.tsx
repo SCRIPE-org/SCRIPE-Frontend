@@ -248,7 +248,7 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
 
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-nx-ink-2">
-              {t("staffMember.compensation.notes") || "Administrative Notes"}
+              {t("staffMember.compensation.notes") || "Operational Notes"}
             </Label>
             <Textarea
               value={notes}

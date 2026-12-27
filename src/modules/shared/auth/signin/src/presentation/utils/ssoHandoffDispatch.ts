@@ -10,7 +10,7 @@ import {
 } from "@core/common/origin-routing";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { secureTokenService } from "@core/common/secure-token-service";
-import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import { useAppStore } from "@core/store/useAppStore";
 import type { SsoCallbackResult } from "@modules/auth/core/domain/entities/SsoProvider";
 import type { User } from "@modules/auth/core/domain/entities/User";
@@ -37,7 +37,7 @@ export interface SsoCallbackDeps {
   setAuth: (
     user: User,
     permissions: PermissionCode[],
-    roles: AdminRole[],
+    roles: UserRole[],
     isFreshLogin?: boolean,
     principalType?: "user" | "customer_account",
   ) => void;
@@ -149,7 +149,7 @@ function resolvePostSsoRedirect(returnPath?: string | null): string | null {
   return null;
 }
 
-/** Returns true when an API error indicates the external identity is not linked to any admin account. */
+/** Returns true when an API error indicates the external identity is not linked to any user account. */
 export function isNoLinkedAccountError(error: unknown): boolean {
   const details = (error as { details?: { error?: string; code?: string } })?.details;
   return (
@@ -186,7 +186,7 @@ async function completeAuthenticatedSession(
   deps.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],
-    (user.roles || []) as AdminRole[],
+    (user.roles || []) as UserRole[],
     true,
     principalType,
   );
@@ -232,7 +232,7 @@ export async function completePrincipalLogin(
 }
 
 /** Completes an authenticated operational user session after OIDC or SAML callback redemption. */
-export async function completeAdminLogin(
+export async function completeUserLogin(
   accessToken: string,
   subscription: SsoSessionMeta,
   deps: SsoCallbackDeps,

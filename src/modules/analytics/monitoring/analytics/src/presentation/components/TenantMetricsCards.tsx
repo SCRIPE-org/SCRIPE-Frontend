@@ -17,7 +17,7 @@ import { Building2, Activity, Users, BarChart3 } from "lucide-react";
 interface MetricsData {
   totalTenants: number;
   activeTenants: number;
-  totalUsers: number;
+  totalCustomerAccounts: number;
   avgUsersPerTenant: number;
 }
 
@@ -48,10 +48,10 @@ const METRIC_CONFIG: {
     labelKey: "tenantAnalytics.metrics.activeTenants",
   },
   {
-    key: "totalUsers",
+    key: "totalCustomerAccounts",
     icon: Users,
     tone: "info",
-    labelKey: "tenantAnalytics.metrics.totalUsers",
+    labelKey: "tenantAnalytics.metrics.totalCustomerAccounts",
   },
   {
     key: "avgUsersPerTenant",

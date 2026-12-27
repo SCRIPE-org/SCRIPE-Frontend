@@ -21,7 +21,7 @@ export interface PasskeyRegistrationCompletionMetadata {
  * Consumed by viewmodels via the DI container.
  */
 export interface IPasskeyRepository {
-  /** List all passkeys for the current admin. */
+  /** List all passkeys for the current user. */
   getAll(): Promise<PasskeyEntity[]>;
 
   /** Begin passkey registration — returns WebAuthn options + challengeToken from backend. */

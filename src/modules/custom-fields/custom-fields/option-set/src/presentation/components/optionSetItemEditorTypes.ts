@@ -23,7 +23,7 @@ export interface OptionSetDraftItem {
   labelAr: string | null;
   color: string | null;
   iconKey: string | null;
-  /** Derived from array position on every commit; the admin never types it. */
+  /** Derived from array position on every commit; the user never types it. */
   sortOrder: number;
   /** `Deleted` is excluded at the type level. */
   status: OptionSetItemWritableStatus;

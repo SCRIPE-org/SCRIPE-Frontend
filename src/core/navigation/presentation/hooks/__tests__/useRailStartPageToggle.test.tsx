@@ -15,9 +15,9 @@ const { mockSetWorkspaceStartPage, mockResetWorkspaceStartPage, mockRefreshNavig
 
 let mockPermissionsState = {
   canAccessPage: () => true,
-  isSuperAdmin: false,
-  isPlatformSuperAdmin: false,
-  isTenantSuperAdmin: false,
+  isSuperUser: false,
+  isPlatformSuperUser: false,
+  isTenantSuperUser: false,
 };
 
 vi.mock("@core/di", () => ({
@@ -95,9 +95,9 @@ describe("useRailStartPageToggle (@core/navigation FE-040 relocated hook)", () =
     sessionStorage.clear();
     mockPermissionsState = {
       canAccessPage: () => true,
-      isSuperAdmin: false,
-      isPlatformSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isSuperUser: false,
+      isPlatformSuperUser: false,
+      isTenantSuperUser: false,
     };
     mockSetWorkspaceStartPage.mockResolvedValue({ route: "/crm/leads" });
     mockResetWorkspaceStartPage.mockResolvedValue(undefined);
@@ -128,7 +128,7 @@ describe("useRailStartPageToggle (@core/navigation FE-040 relocated hook)", () =
     expect(result.current.kind).toBe("hidden");
   });
 
-  it("returns locked state for non-super-admins when effective home is role-enforced", () => {
+  it("returns locked state for non-super-users when effective home is role-enforced", () => {
     const leaf = createLeaf();
     const workspace = createWorkspace({
       menuItems: [leaf],

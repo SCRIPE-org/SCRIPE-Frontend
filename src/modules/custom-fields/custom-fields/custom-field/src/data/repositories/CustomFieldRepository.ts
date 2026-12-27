@@ -16,7 +16,7 @@ import type {
 import type { ICustomFieldService } from "../../domain/interfaces/ICustomFieldService";
 import type { CustomField } from "../../domain/entities/CustomField";
 import type {
-  FieldVisibilityRuleAdmin,
+  FieldVisibilityRuleUser,
   CreateFieldVisibilityRuleRequest,
   UpdateFieldVisibilityRuleRequest,
   ChangeFieldTypeRequest,
@@ -94,7 +94,7 @@ export class CustomFieldRepository implements ICustomFieldRepository {
     return this.service.discardFieldVersionDraft(customFieldId);
   }
 
-  async getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleAdmin[]> {
+  async getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleUser[]> {
     return this.service.getVisibilityRules(customFieldId);
   }
 

@@ -41,7 +41,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useWorkspace } from "@core/providers/workspace-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
 import { useI18n } from "@core/providers/i18n-provider";
 import { toast } from "@core/hooks/use-enhanced-toast";
@@ -137,7 +137,7 @@ const CARD_GRID = "grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(120px,1fr))]"
 // ── Main Component ───────────────────────────────────────────────────────────
 export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) {
   const { workspaceGroups, activeWorkspace, togglePin } = useWorkspace();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const hasTenantContext = Boolean(activeTenantId);
   const { language, direction, t } = useI18n();
   const { switchWorkspace } = useWorkspaceTransitionContext();
@@ -278,11 +278,11 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
 
   const activeWorkspaceKey = activeWorkspace?.workspaceKey;
 
-  const adminItems = useMemo(
+  const userItems = useMemo(
     () =>
       sortByPinThenCatalog(
         filteredWorkspaces.filter(
-          (ws) => ws.isAdminWorkspace && ws.workspaceKey !== activeWorkspaceKey,
+          (ws) => ws.isOperationalUserWorkspace && ws.workspaceKey !== activeWorkspaceKey,
         ),
       ),
     [filteredWorkspaces, sortByPinThenCatalog, activeWorkspaceKey],
@@ -449,12 +449,12 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
 
         {/* ── Content grid ─────────────────────────────────────────────── */}
         <div className="nexus-custom-scrollbar flex-1 overflow-y-auto px-6 pb-5 pt-4">
-          {/* Admin workspaces */}
-          {adminItems.length > 0 && (
+          {/* User workspaces */}
+          {userItems.length > 0 && (
             <section className="mb-6">
-              <SectionLabel label={t("shell.launcher.sections.administration")} />
+              <SectionLabel label={t("shell.launcher.sections.operations")} />
               <div className={CARD_GRID}>
-                {adminItems.map((ws) => {
+                {userItems.map((ws) => {
                   const status = deriveWorkspaceStatus(ws);
                   return (
                     <WorkspaceCard
@@ -555,7 +555,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
               .find((ws) => ws.workspaceKey === upgradeTarget)
               ?.getLocalizedName(language) ?? upgradeTarget
           }
-          // Platform admins (no tenant context) see a locked module because
+          // Platform users (no tenant context) see a locked module because
           // modules require a tenant to be active — show "Select a Tenant"
           // rather than the misleading "Upgrade your plan" copy.
           isNeedsTenant={!hasTenantContext}

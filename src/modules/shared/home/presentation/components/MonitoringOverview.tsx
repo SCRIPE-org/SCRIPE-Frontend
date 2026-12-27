@@ -247,7 +247,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
             title={t("platformCommandCenter.monitoringOverview.auditTitle") || "Audit Log"}
             body={
               t("platformCommandCenter.monitoringOverview.auditBody") ||
-              "Searchable operational and administrative activity history"
+              "Searchable operational and operational activity history"
             }
             icon={ScrollText}
           />

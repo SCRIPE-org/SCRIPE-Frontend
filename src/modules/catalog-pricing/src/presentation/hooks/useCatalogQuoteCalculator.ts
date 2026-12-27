@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCatalogPricingContainer } from "../../../di";
 import type {
   CatalogOfferingSummary,
-  CatalogPartyLookupOption,
+  CatalogContactLookupOption,
   CatalogPriceQuote,
 } from "../../domain/entities/CatalogPricing";
 import { catalogPricingKeys } from "../utils/catalogPricingKeys";
@@ -23,7 +23,7 @@ function defaultDateTimeSlice(offsetMinutes: number): string {
 /** Input configuration for the non-Venue generic Offering price quote calculator hook. */
 export interface UseCatalogQuoteCalculatorOptions {
   tenantScope: string | null;
-  canSearchParties: boolean;
+  canSearchContacts: boolean;
   venueEnabled: boolean;
   publishedOfferings: CatalogOfferingSummary[];
   branchId: string;
@@ -38,12 +38,12 @@ export interface UseCatalogQuoteCalculatorOptions {
 }
 
 /**
- * Manages dialog state, Offering/Party selection, and idempotent quote calculation
+ * Manages dialog state, Offering/Contact selection, and idempotent quote calculation
  * for generic non-Venue Offerings in `useCatalogPriceQuotesViewModel`.
  */
 export function useCatalogQuoteCalculator({
   tenantScope,
-  canSearchParties,
+  canSearchContacts,
   venueEnabled,
   publishedOfferings,
   branchId,
@@ -61,9 +61,9 @@ export function useCatalogQuoteCalculator({
 
   const [calculateDialogOpen, setCalculateDialogOpen] = useState(false);
   const [selectedOfferingId, setSelectedOfferingId] = useState("");
-  const [partySearchQuery, setPartySearchQuery] = useState("");
-  const [selectedParty, setSelectedParty] = useState<CatalogPartyLookupOption | null>(null);
-  const [manualPartyId, setManualPartyId] = useState("");
+  const [contactSearchQuery, setContactSearchQuery] = useState("");
+  const [selectedContact, setSelectedContact] = useState<CatalogContactLookupOption | null>(null);
+  const [manualContactId, setManualContactId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [currencyCode, setCurrencyCode] = useState("USD");
   const [requestedStartUtc, setRequestedStartUtc] = useState(() => defaultDateTimeSlice(60));
@@ -73,10 +73,10 @@ export function useCatalogQuoteCalculator({
 
   const calcIntentRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
-  const partiesQuery = useQuery({
-    queryKey: catalogPricingKeys.parties(tenantScope ?? "none", partySearchQuery.trim()),
-    queryFn: () => scopeLookupRepository.searchParties(partySearchQuery),
-    enabled: Boolean(tenantScope) && canSearchParties && calculateDialogOpen,
+  const contactsQuery = useQuery({
+    queryKey: catalogPricingKeys.contacts(tenantScope ?? "none", contactSearchQuery.trim()),
+    queryFn: () => scopeLookupRepository.searchContacts(contactSearchQuery),
+    enabled: Boolean(tenantScope) && canSearchContacts && calculateDialogOpen,
   });
 
   const selectedOffering = useMemo(
@@ -113,7 +113,7 @@ export function useCatalogQuoteCalculator({
     quote?: CatalogPriceQuote;
     error?: string;
   }> => {
-    const partyId = (selectedParty?.id ?? manualPartyId).trim();
+    const contactId = (selectedContact?.id ?? manualContactId).trim();
     const parsedQty = Number(quantity);
     const startIso = toUtcIso(requestedStartUtc);
     const endIso = toUtcIso(requestedEndUtc);
@@ -122,7 +122,7 @@ export function useCatalogQuoteCalculator({
 
     if (
       !selectedOfferingId.trim() ||
-      !partyId ||
+      !contactId ||
       !Number.isInteger(parsedQty) ||
       parsedQty < 1 ||
       !/^[A-Z]{3}$/.test(normalizedCurrency) ||
@@ -141,7 +141,7 @@ export function useCatalogQuoteCalculator({
     const fingerprint = JSON.stringify([
       selectedOfferingId,
       selectedOffering?.schedulableResourceId ?? null,
-      partyId,
+      contactId,
       parsedQty,
       startIso,
       endIso,
@@ -160,7 +160,7 @@ export function useCatalogQuoteCalculator({
       const quote = await mutateCalculate({
         offeringId: selectedOfferingId.trim(),
         schedulableResourceId: selectedOffering?.schedulableResourceId ?? null,
-        partyId,
+        contactId,
         quantity: parsedQty,
         requestedStartUtc: startIso,
         requestedEndUtc: endIso,
@@ -185,14 +185,14 @@ export function useCatalogQuoteCalculator({
     departmentId,
     expiresAtUtc,
     fallbackError,
-    manualPartyId,
+    manualContactId,
     mutateCalculate,
     quantity,
     requestedEndUtc,
     requestedStartUtc,
     selectedOffering,
     selectedOfferingId,
-    selectedParty,
+    selectedContact,
     siteId,
     validation,
     venueEnabled,
@@ -202,14 +202,14 @@ export function useCatalogQuoteCalculator({
     selectedOffering,
     selectedOfferingId,
     setSelectedOfferingId: handleOfferingSelect,
-    parties: partiesQuery.data ?? [],
-    partiesLoading: partiesQuery.isFetching,
-    partySearchQuery,
-    setPartySearchQuery,
-    selectedParty,
-    setSelectedParty,
-    manualPartyId,
-    setManualPartyId,
+    contacts: contactsQuery.data ?? [],
+    contactsLoading: contactsQuery.isFetching,
+    contactSearchQuery,
+    setContactSearchQuery,
+    selectedContact,
+    setSelectedContact,
+    manualContactId,
+    setManualContactId,
     calculateDialogOpen,
     setCalculateDialogOpen,
     quantity,

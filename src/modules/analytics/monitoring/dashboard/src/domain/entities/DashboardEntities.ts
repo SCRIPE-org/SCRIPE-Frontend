@@ -7,10 +7,10 @@
 
 /** KPI summary counts */
 export interface DashboardSummary {
-  totalAdmins: number;
-  activeAdmins: number;
   totalUsers: number;
   activeUsers: number;
+  totalCustomerAccounts: number;
+  activeCustomerAccounts: number;
   totalTenants: number;
   activeTenants: number;
   totalRoles: number;
@@ -38,7 +38,7 @@ export interface RecentChange {
   entityType: string | null;
   entityId: string | null;
   username: string | null;
-  isAdmin: boolean;
+  isOperationalUser: boolean;
   ipAddress: string | null;
   isSuccess: boolean;
   errorMessage: string | null;

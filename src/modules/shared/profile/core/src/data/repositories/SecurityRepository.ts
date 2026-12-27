@@ -233,6 +233,14 @@ export class SecurityRepository implements ISecurityRepository {
     });
   }
 
+  enableCustomerAccount2FA(): Promise<Enable2FAResult> {
+    return this.profileService.enableCustomerAccount2FA();
+  }
+
+  confirmCustomerAccount2FA(code: string): Promise<void> {
+    return this.profileService.confirmCustomerAccount2FA(code);
+  }
+
   async enable2FA(): Promise<Enable2FAResult> {
     return this.api.post<Enable2FAResult>(PROFILE_ENDPOINTS.TWO_FA.ENABLE, {});
   }

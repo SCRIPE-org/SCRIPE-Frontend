@@ -42,9 +42,9 @@ export function OpportunityCommercialAndCommitteeSection({
   isRtl: boolean;
   stageHistory?: CrmOpportunityStageHistory[];
   contactRoles?: DealContactRole[];
-  onLookupParties?: (q?: string) => Promise<Array<unknown>>;
+  onLookupContacts?: (q?: string) => Promise<Array<unknown>>;
   onAddContactRole?: (input: {
-    contactPartyId: string;
+    canonicalContactId: string;
     contactName: string;
     stakeholderRole: StakeholderRoleType;
     isPrimary: boolean;
@@ -87,8 +87,8 @@ export function OpportunityCommercialAndCommitteeSection({
   const isSlaBreached = dwellDays > slaDays;
 
   const handleAddContactRole = async () => {
-    const targetPartyId = contactId.trim();
-    if (!targetPartyId) {
+    const targetContactId = contactId.trim();
+    if (!targetContactId) {
       setValidationError(t("crmOpportunities.commercialSuite.selectContactRequiredError"));
       return;
     }
@@ -96,11 +96,11 @@ export function OpportunityCommercialAndCommitteeSection({
     const contactName =
       contactDisplayName.trim() ||
       opp.primaryContactName ||
-      opp.partyDisplayName ||
+      opp.canonicalContactDisplayName ||
       t("crmOpportunities.commercialSuite.primaryAccountStakeholder");
     if (onAddContactRole) {
       await onAddContactRole({
-        contactPartyId: targetPartyId,
+        canonicalContactId: targetContactId,
         contactName,
         stakeholderRole,
         isPrimary,
@@ -179,9 +179,9 @@ export function OpportunityCommercialAndCommitteeSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <CrmEntitySearchSelect
-              data-testid="committee-party-select"
+              data-testid="committee-contact-select"
               entityKind="contact"
-              valueMode="partyId"
+              valueMode="canonicalContactId"
               value={contactId}
               initialLabel={contactDisplayName || undefined}
               onChange={(val, item) => {
@@ -306,9 +306,9 @@ export function OpportunityCommercialAndCommitteeSection({
               const displayLabel =
                 r.contactName ||
                 roleExt.contactDisplayName ||
-                opp.partyDisplayName ||
+                opp.canonicalContactDisplayName ||
                 t("crmOpportunities.commercialSuite.primaryAccountStakeholder");
-              const rowKey = r.id || `${r.contactPartyId || "contact"}-${roleLabel}-${idx}`;
+              const rowKey = r.id || `${r.canonicalContactId || "contact"}-${roleLabel}-${idx}`;
               return (
                 <div
                   key={rowKey}

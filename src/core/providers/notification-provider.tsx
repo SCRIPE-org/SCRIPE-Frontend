@@ -91,7 +91,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // MustChangePasswordMiddleware 403s every backend route except a tiny whitelist that
   // does not include /hubs/* — connecting here while mcp=true is a guaranteed failed
   // negotiation on every mount (confirmed live: noisy console errors, zero chance of
-  // success) until the admin changes their password and gets a fresh, non-mcp token.
+  // success) until the user changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
   const actorKey = useAppStore(

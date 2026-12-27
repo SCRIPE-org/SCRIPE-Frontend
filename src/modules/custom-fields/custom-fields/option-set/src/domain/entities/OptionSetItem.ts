@@ -114,7 +114,7 @@ export class OptionSetItem {
    * Draft editing is a full replace, so every item a screen keeps is re-submitted, `status` included.
    * A `Deleted` item cannot be re-submitted as-is: sending `Deleted` asks the backend to soft-delete
    * an option row while stored values may still reference it, and that requires a per-value
-   * remap-or-blank decision no UI is entitled to take on the admin's behalf.
+   * remap-or-blank decision no UI is entitled to take on the user's behalf.
    *
    * So the round trip degrades `Deleted` to `Deactivated` -- the withdrawal that IS expressible, and
    * the state a deleted option was already past. Nothing is silently resurrected: a deactivated item

@@ -99,7 +99,7 @@ export function useClickToBookPayment({
         const extRef = paymentReference.trim() || null;
         const payment = await moneyRepository.recordPayment({
           reservationId: params.targetReservationId,
-          payerPartyId: params.customerId,
+          payerContactId: params.customerId,
           schedulableResourceId: params.resource.id,
           facilityResourceProfileId: profileId,
           amount: params.amount,

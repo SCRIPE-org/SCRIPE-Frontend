@@ -104,8 +104,8 @@ export function DashboardView() {
   const [exportOpen, setExportOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
 
-  const admin = useAppStore((s) => s.user);
-  const name = admin?.firstName || admin?.username || "";
+  const user = useAppStore((s) => s.user);
+  const name = user?.firstName || user?.username || "";
   const resolvedGreeting = {
     text: `${t("dashboard.greeting")}, ${name}`,
     subtitle: t("dashboard.greetingSubtitle"),

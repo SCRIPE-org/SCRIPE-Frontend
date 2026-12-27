@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getCoreContainer } from "@core/di";
 import { DATA_TRANSFER_PERMISSIONS } from "@core/common/types/permissions";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { toast } from "@core/ui/sileo-toast";
@@ -52,7 +52,7 @@ export function useDataExchangeToolbarViewModel({
 }: UseDataExchangeToolbarOptions): UseDataExchangeToolbarReturn {
   const { language, t } = useI18n();
   const { hasPermission } = usePermissions();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
 
   const canViewJobs = hasPermission(DATA_TRANSFER_PERMISSIONS.DATATRANSFER_JOBS_VIEW);
   const canManageJobs = hasPermission(DATA_TRANSFER_PERMISSIONS.DATATRANSFER_JOBS_MANAGE);

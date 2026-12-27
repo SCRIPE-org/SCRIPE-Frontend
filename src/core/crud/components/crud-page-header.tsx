@@ -68,7 +68,7 @@ export function CrudPageHeader({
   const settings = useSettings();
   const isIntegratedToolbar = Boolean(config?.integratedToolbar);
   // The glyph only — PageHeader owns the tile, its size and its single accent
-  // hue. The per-resource colours this used to hand out (success for parties,
+  // hue. The per-resource colours this used to hand out (success for contacts,
   // danger for analytics…) gave each list page an accent found nowhere else in
   // the product, which is the incoherence the shared header exists to end.
   const getPageIcon = (): LucideIcon => {
@@ -78,7 +78,7 @@ export function CrudPageHeader({
     // language.
     const res = config?.resource?.toLowerCase() || "";
 
-    if (res.includes("staff") || res.includes("hrms") || res.includes("party")) return Users;
+    if (res.includes("staff") || res.includes("hrms") || res.includes("contact")) return Users;
     if (res.includes("crm") || res.includes("lead")) return Users;
     if (res.includes("work") || res.includes("task")) return ListTodo;
     if (res.includes("custom") || res.includes("field")) return Sliders;

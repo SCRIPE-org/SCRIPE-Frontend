@@ -20,7 +20,7 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     var ls = window.localStorage;
     var hasOwn = Object.prototype.hasOwnProperty;
     try {
-      ls.removeItem("scr_admin_prefs_version");
+      ls.removeItem("scr_user_prefs_version");
       ls.removeItem("scr_shell_mode");
     } catch (e) {}
 

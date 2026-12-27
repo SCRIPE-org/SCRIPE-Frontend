@@ -39,7 +39,7 @@ export interface StartupPreferencesSectionProps {
 /**
  * Startup & Post-Login Destination section on `/account/preferences`.
  * Persists context-scoped startup preference, displays role enforcement locks,
- * surfaces fallback diagnostics, and stays read-only under admin impersonation.
+ * surfaces fallback diagnostics, and stays read-only under user impersonation.
  */
 export function StartupPreferencesSection({
   t,

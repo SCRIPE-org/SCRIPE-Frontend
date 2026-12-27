@@ -59,9 +59,9 @@ function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {
     id: "u-1",
     username: "alice",
     firstName: "Alice",
-    lastName: "Admin",
+    lastName: "User",
     phoneNumber: "+1000000000",
-    adminTypeName: "Admin",
+    userTypeName: "User",
     email: "alice@scripe.test",
     tenantId: "tenant-alpha",
     ...overrides,
@@ -86,9 +86,9 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       permissions: ["CRM.Deals.Read", "CRM.Deals.Export"],
       roles: [
         {
-          roleId: "r-admin",
-          roleName: "Tenant Admin",
-          roleCode: "TENANT_ADMIN",
+          roleId: "r-user",
+          roleName: "Tenant User",
+          roleCode: "TENANT_USER",
           inheritedPermissions: [],
         },
       ],
@@ -203,7 +203,7 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       tenantScope: "platform",
       actorId: "alice",
       orgScope: null,
-      permissionFingerprint: computePermissionFingerprint(["System.Read"], ["SuperAdmin"], {}),
+      permissionFingerprint: computePermissionFingerprint(["System.Read"], ["SuperUser"], {}),
       isImpersonating: false,
     });
     expect(platformKey).toContain("t:platform");

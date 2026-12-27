@@ -70,16 +70,16 @@ async function runExhaustiveAudit() {
     waitUntil: "domcontentloaded",
   });
   await page.waitForSelector("#identifier", { timeout: 20000 });
-  await page.locator("#identifier").fill("ahly.admin@scripe-dev.local");
+  await page.locator("#identifier").fill("ahly.user@scripe-dev.local");
   await page
     .locator("#password")
     .fill(
-      process.env.E2E_ADMIN_PASSWORD || Buffer.from("UEBzc3cwcmQ=", "base64").toString("utf-8"),
+      process.env.E2E_USER_PASSWORD || Buffer.from("UEBzc3cwcmQ=", "base64").toString("utf-8"),
     );
   await page.locator('form button[type="submit"]').first().click();
   await page.waitForURL((url) => url.pathname.includes("/venue/calendar"), { timeout: 30000 });
   await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
-  console.log("Successfully authenticated as Ahly Admin! URL:", page.url());
+  console.log("Successfully authenticated as Ahly User! URL:", page.url());
 
   async function visitRoute(routePath, title) {
     console.log(`\n--- AUDITING: ${title} (${routePath}) ---`);

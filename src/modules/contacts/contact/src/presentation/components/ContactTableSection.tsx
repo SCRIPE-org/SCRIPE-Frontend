@@ -17,15 +17,15 @@ import { MoreHorizontal, ExternalLink, Edit3, Trash2, Eye, Phone, Mail } from "l
 import type { useContactsDirectoryViewModel } from "../viewmodels/useContactsDirectoryViewModel";
 import { localizeContactRole } from "../utils/localizeContactRole";
 
-type ContactsDirectoryItem = ReturnType<typeof useContactsDirectoryViewModel>["parties"][number];
+type ContactsDirectoryItem = ReturnType<typeof useContactsDirectoryViewModel>["contacts"][number];
 
 export interface ContactTableSectionProps {
-  parties: ContactsDirectoryItem[];
+  contacts: ContactsDirectoryItem[];
   formatDate: (isoString?: string) => string;
-  onNavigateToProfile: (partyId: string) => void;
-  onPreviewParty: (party: ContactsDirectoryItem) => void;
-  onEditParty: (party: ContactsDirectoryItem) => void;
-  onDeleteParty: (party: ContactsDirectoryItem) => void;
+  onNavigateToProfile: (contactId: string) => void;
+  onPreviewContact: (contact: ContactsDirectoryItem) => void;
+  onEditContact: (contact: ContactsDirectoryItem) => void;
+  onDeleteContact: (contact: ContactsDirectoryItem) => void;
   canEdit: boolean;
   canDelete: boolean;
   sortColumn?: string;
@@ -37,12 +37,12 @@ export interface ContactTableSectionProps {
  * Table presentation for Contact Directory with compact ⋯ actions matching /users.
  */
 export const ContactTableSection = memo(function ContactTableSection({
-  parties,
+  contacts,
   formatDate,
   onNavigateToProfile,
-  onPreviewParty,
-  onEditParty,
-  onDeleteParty,
+  onPreviewContact,
+  onEditContact,
+  onDeleteContact,
   canEdit,
   canDelete,
   sortColumn,
@@ -56,40 +56,40 @@ export const ContactTableSection = memo(function ContactTableSection({
     () => [
       {
         key: "displayName",
-        label: t("party.columns.displayName"),
+        label: t("contact.columns.displayName"),
         sortable: true,
         locked: true,
         priority: "core",
-        render: (_value: string, party: ContactsDirectoryItem) => {
-          const subtitle = party.isPerson
-            ? party.fullName && party.fullName !== party.displayName
-              ? party.fullName
-              : t("party.types.Person")
-            : party.legalName && party.legalName !== party.displayName
-              ? party.legalName
-              : t("party.types.Organization");
+        render: (_value: string, contact: ContactsDirectoryItem) => {
+          const subtitle = contact.isPerson
+            ? contact.fullName && contact.fullName !== contact.displayName
+              ? contact.fullName
+              : t("contact.types.Person")
+            : contact.legalName && contact.legalName !== contact.displayName
+              ? contact.legalName
+              : t("contact.types.Organization");
 
           return (
             <CellAvatar
-              name={party.displayName}
+              name={contact.displayName}
               subtitle={subtitle}
-              initials={party.initials}
+              initials={contact.initials}
               size="md"
             />
           );
         },
       },
       {
-        key: "partyType",
-        label: t("party.columns.type"),
+        key: "contactType",
+        label: t("contact.columns.type"),
         priority: "core",
-        render: (_value: unknown, party: ContactsDirectoryItem) => (
+        render: (_value: unknown, contact: ContactsDirectoryItem) => (
           <div className="flex flex-wrap items-center gap-1">
             <CellStatusDot
-              label={party.isPerson ? t("party.types.Person") : t("party.types.Organization")}
-              tone={party.isPerson ? "info" : "success"}
+              label={contact.isPerson ? t("contact.types.Person") : t("contact.types.Organization")}
+              tone={contact.isPerson ? "info" : "success"}
             />
-            {party.roles.slice(0, 2).map((role) => (
+            {contact.roles.slice(0, 2).map((role) => (
               <Badge key={role} variant="secondary" className="text-[11px]">
                 {localizeContactRole(role, t)}
               </Badge>
@@ -99,50 +99,50 @@ export const ContactTableSection = memo(function ContactTableSection({
       },
       {
         key: "primaryPhone",
-        label: t("party.directory.quickContact"),
+        label: t("contact.directory.quickContact"),
         priority: "secondary",
-        render: (_value: unknown, party: ContactsDirectoryItem) => (
+        render: (_value: unknown, contact: ContactsDirectoryItem) => (
           <div className="text-xs text-nx-ink-2">
-            {party.primaryPhone || party.primaryEmail ? (
+            {contact.primaryPhone || contact.primaryEmail ? (
               <div className="flex min-w-0 flex-col gap-0.5">
-                {party.primaryPhone && (
+                {contact.primaryPhone && (
                   <a
-                    href={`tel:${party.primaryPhone}`}
+                    href={`tel:${contact.primaryPhone}`}
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1 truncate font-mono text-nx-ink hover:text-nx-accent"
                   >
                     <Phone className="h-3 w-3 shrink-0 text-nx-ink-3" aria-hidden="true" />
                     <bdi dir="ltr" className="truncate">
-                      {party.primaryPhone}
+                      {contact.primaryPhone}
                     </bdi>
                   </a>
                 )}
-                {party.primaryEmail && (
+                {contact.primaryEmail && (
                   <a
-                    href={`mailto:${party.primaryEmail}`}
+                    href={`mailto:${contact.primaryEmail}`}
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex max-w-[200px] items-center gap-1 truncate text-nx-ink-2 hover:text-nx-accent"
                   >
                     <Mail className="h-3 w-3 shrink-0 text-nx-ink-3" aria-hidden="true" />
                     <bdi dir="ltr" className="truncate">
-                      {party.primaryEmail}
+                      {contact.primaryEmail}
                     </bdi>
                   </a>
                 )}
               </div>
             ) : (
-              <span className="text-nx-ink-3">{t("party.directory.noContactRegistered")}</span>
+              <span className="text-nx-ink-3">{t("contact.directory.noContactRegistered")}</span>
             )}
           </div>
         ),
       },
       {
         key: "createdAt",
-        label: t("party.columns.createdAt"),
+        label: t("contact.columns.createdAt"),
         sortable: true,
         priority: "detail",
-        render: (_value: unknown, party: ContactsDirectoryItem) => (
-          <span className="text-xs text-nx-ink-2 tabular-nums">{formatDate(party.createdAt)}</span>
+        render: (_value: unknown, contact: ContactsDirectoryItem) => (
+          <span className="text-xs text-nx-ink-2 tabular-nums">{formatDate(contact.createdAt)}</span>
         ),
       },
     ],
@@ -152,20 +152,20 @@ export const ContactTableSection = memo(function ContactTableSection({
   return (
     <TanStackCrudTable<ContactsDirectoryItem>
       tableId="contacts.directory"
-      data={parties}
+      data={contacts}
       columns={columns}
       sortColumn={sortColumn}
       sortDirection={sortDirection}
       onSortChange={onSortChange}
-      onRowClick={(party) => onNavigateToProfile(party.id)}
-      getRowHref={(party) => `/contacts/directory/${encodeURIComponent(party.id)}`}
+      onRowClick={(contact) => onNavigateToProfile(contact.id)}
+      getRowHref={(contact) => `/contacts/directory/${encodeURIComponent(contact.id)}`}
       hideToolbar
       hidePagination
       enableColumnVisibility={false}
       enableResponsiveColumns
       overrideTableStyle="minimal"
       stickyActions
-      renderRowActionButtons={(party) => (
+      renderRowActionButtons={(contact) => (
         <div className="flex items-center justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -174,38 +174,38 @@ export const ContactTableSection = memo(function ContactTableSection({
                 size="icon"
                 onClick={(e) => e.stopPropagation()}
                 className="h-8 w-8 text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
-                aria-label={t("party.columns.actions")}
+                aria-label={t("contact.columns.actions")}
               >
                 <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align={isAr ? "start" : "end"} className="w-48">
               <DropdownMenuItem
-                onClick={() => onPreviewParty(party)}
+                onClick={() => onPreviewContact(contact)}
                 className="cursor-pointer gap-2"
               >
                 <Eye className="h-4 w-4 text-nx-info" aria-hidden="true" />
-                <span>{t("party.directory.quickPreview")}</span>
+                <span>{t("contact.directory.quickPreview")}</span>
               </DropdownMenuItem>
 
               <DropdownMenuItem
-                onClick={() => onNavigateToProfile(party.id)}
+                onClick={() => onNavigateToProfile(contact.id)}
                 className="cursor-pointer gap-2"
               >
                 <ExternalLink
                   className="h-4 w-4 text-nx-accent rtl:scale-x-[-1]"
                   aria-hidden="true"
                 />
-                <span>{t("party.directory.viewProfile")}</span>
+                <span>{t("contact.directory.viewProfile")}</span>
               </DropdownMenuItem>
 
               {canEdit && (
                 <DropdownMenuItem
-                  onClick={() => onEditParty(party)}
+                  onClick={() => onEditContact(contact)}
                   className="cursor-pointer gap-2"
                 >
                   <Edit3 className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
-                  <span>{t("party.editTitle")}</span>
+                  <span>{t("contact.editTitle")}</span>
                 </DropdownMenuItem>
               )}
 
@@ -213,11 +213,11 @@ export const ContactTableSection = memo(function ContactTableSection({
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => onDeleteParty(party)}
+                    onClick={() => onDeleteContact(contact)}
                     className="cursor-pointer gap-2 text-destructive focus:text-destructive"
                   >
                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                    <span>{t("party.deleteTitle")}</span>
+                    <span>{t("contact.deleteTitle")}</span>
                   </DropdownMenuItem>
                 </>
               )}

@@ -98,7 +98,7 @@ export function useCrmWorkflowGovernanceQuery() {
           allowUserCurrencyOverride: tenantSettings.allowUserCurrencyOverride,
           snapshotExchangeRateOnDealCreation: tenantSettings.snapshotExchangeRateOnDealCreation,
           stageGateStrictness: tenantSettings.stageGateStrictness,
-          requireVerifiedPartyOnProposal: tenantSettings.requireVerifiedPartyOnProposal,
+          requireVerifiedContactOnProposal: tenantSettings.requireVerifiedContactOnProposal,
           requireCloseNotesOnWin: tenantSettings.requireCloseNotesOnWin,
           defaultLeadSource: tenantSettings.defaultLeadSource,
           slaLeadResponseHours: tenantSettings.slaLeadResponseHours,
@@ -109,7 +109,7 @@ export function useCrmWorkflowGovernanceQuery() {
           enableVenueAcademyCommercialHandoff: tenantSettings.enableVenueAcademyCommercialHandoff,
           autoCreateWorkItemsOnStageMove: tenantSettings.autoCreateWorkItemsOnStageMove,
           defaultCommunicationChannel: tenantSettings.defaultCommunicationChannel,
-          autoSyncPartyKernelOnConvert: tenantSettings.autoSyncPartyKernelOnConvert,
+          autoSyncContactsOnConvert: tenantSettings.autoSyncContactsOnConvert,
           rowVersion: tenantSettings.rowVersion,
           customFieldsConfigJson: JSON.stringify({
             ...nextConfig,

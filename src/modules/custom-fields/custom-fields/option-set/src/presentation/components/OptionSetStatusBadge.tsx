@@ -17,7 +17,7 @@
  * the same rule decides every row below:
  *
  *   - `Deprecated` vs `Archived`. Deprecated was superseded but still INTERPRETS stored values;
- *     Archived is history only and nothing can bind to it. An admin who reads "Deprecated" as
+ *     Archived is history only and nothing can bind to it. An user who reads "Deprecated" as
  *     "Archived" goes looking for data loss that never happened, so Deprecated stays a warning tone
  *     while Archived goes fully quiet.
  *   - `Deactivated` vs `Deleted`. A deactivated option stops being offered and keeps rendering on
@@ -52,7 +52,7 @@ type StatusTone = NonNullable<BadgeProps["variant"]>;
  * Version status -> badge tone.
  *
  * Draft is deliberately the quietest FILLED tone rather than a neutral outline: a draft is a real
- * thing an admin is working on, just not one anybody else can see yet. Published is the only
+ * thing a user is working on, just not one anybody else can see yet. Published is the only
  * success-toned status in the module, because it is the only status that means "this is what users
  * are being offered right now".
  */
@@ -100,7 +100,7 @@ const LABELLED_OPTION_STATUS_KEYS: ReadonlySet<string> = new Set(
  *
  * Returns the raw wire value for anything the dictionary does not cover. `t()` has no default-value
  * option -- it returns the KEY on a miss -- so passing `Deleted` straight through would print
- * "optionSet.items.status.Deleted" to an administrator, which is strictly worse than printing
+ * "optionSet.items.status.Deleted" to an operator, which is strictly worse than printing
  * "Deleted". Same defence FieldHistoryDialog's `labelFor` provides for its open vocabularies.
  */
 function optionStatusLabel(
@@ -135,7 +135,7 @@ export type OptionSetStatusBadgeProps =
  * Renders one option-set status as a badge.
  *
  * Text only -- no icon. A status chip beside an icon that repeats it gives a screen reader two names
- * for one fact, and the four version statuses have no icon vocabulary an admin would recognise
+ * for one fact, and the four version statuses have no icon vocabulary a user would recognise
  * anyway. Colour is never the only carrier: every badge here says its status in words.
  */
 export function OptionSetStatusBadge(props: OptionSetStatusBadgeProps) {
@@ -176,7 +176,7 @@ export type OptionSetStatusHintProps =
 /**
  * One sentence on what a status means for the options users are offered.
  *
- * Worth rendering next to the badge wherever an admin is about to act: "Deprecated" alone reads as
+ * Worth rendering next to the badge wherever a user is about to act: "Deprecated" alone reads as
  * "gone", and the hint is the only thing that says records referencing it still resolve.
  *
  * Returns `null` -- not a fallback sentence -- for a status with no hint key. There is exactly one

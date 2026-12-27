@@ -109,9 +109,9 @@ export function AuditDetailDialog({ open, onClose, data, isLoading }: Props) {
                 value={
                   <span className="flex items-center gap-1.5">
                     {data.username ?? t("common.unknown")}
-                    {data.isAdmin && (
+                    {data.isOperationalUser && (
                       <Badge variant="secondary" className="py-0 text-[10px]">
-                        {t("audit.badges.admin")}
+                        {t("audit.badges.user")}
                       </Badge>
                     )}
                   </span>

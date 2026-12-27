@@ -86,7 +86,7 @@ describe("CrmPipelineAccessDialog", () => {
         principalDisplayName: "Sara Al-Mansour",
         principalSubtitle: "Enterprise Account Executive",
         accessLevel: "Manager",
-        grantedByUserId: "enc_admin_1",
+        grantedByUserId: "enc_user_1",
         createdAtUtc: new Date().toISOString(),
       },
     ]);

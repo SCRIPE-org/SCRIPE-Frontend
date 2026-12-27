@@ -1,12 +1,12 @@
 # Messaging Module
 
-> Email composer, message templates editor, and notification sender — all admin-facing.
+> Email composer, message templates editor, and notification sender — all user-facing.
 
 ---
 
 ## Overview
 
-The messaging module is part of the **System** parent module and provides three sub-modules for admin communication: email composing, message template management, and in-app notification sending. Each follows the SOLID View/ViewModel pattern with clean data layer separation.
+The messaging module is part of the **System** parent module and provides three sub-modules for user communication: email composing, message template management, and in-app notification sending. Each follows the SOLID View/ViewModel pattern with clean data layer separation.
 
 ---
 
@@ -198,7 +198,7 @@ TemplateFormView → useTemplateFormViewModel
 | Feature        | Implementation                            |
 | -------------- | ----------------------------------------- |
 | Send           | Compose and send in-app notifications     |
-| Target search  | Autocomplete for admins + roles           |
+| Target search  | Autocomplete for users + roles           |
 | Type selection | Info, Success, Warning, Error             |
 | Category       | General, Security, System, Activity       |
 | Action URL     | Optional deep-link for notification click |
@@ -208,7 +208,7 @@ TemplateFormView → useTemplateFormViewModel
 **`useNotificationSenderViewModel`** — Orchestrator:
 
 - Compose state (title, body, type, category, target)
-- Target search (admins + roles)
+- Target search (users + roles)
 - Send mutation
 
 ### Data Flow

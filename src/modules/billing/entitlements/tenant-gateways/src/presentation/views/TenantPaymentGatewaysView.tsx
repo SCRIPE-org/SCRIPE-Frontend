@@ -66,7 +66,7 @@ function GatewayIcon({ name, className }: { name: string; className?: string }) 
 }
 
 /**
- * TenantPaymentGatewaysView — Full-page view for tenant admins
+ * TenantPaymentGatewaysView — Full-page view for tenant users
  * to configure, verify, and manage their own payment gateway credentials.
  */
 export function TenantPaymentGatewaysView() {

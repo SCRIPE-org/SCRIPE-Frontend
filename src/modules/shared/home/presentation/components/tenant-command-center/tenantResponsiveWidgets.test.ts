@@ -55,7 +55,7 @@ describe("Tenant Responsive Widgets & Layout Hardening", () => {
 
     for (const pill of liveData.metaPills) {
       expect(pill.icon).not.toContain("?");
-      expect(["branches", "admins", "plan", "healthy"]).toContain(pill.icon);
+      expect(["branches", "users", "plan", "healthy"]).toContain(pill.icon);
     }
   });
 

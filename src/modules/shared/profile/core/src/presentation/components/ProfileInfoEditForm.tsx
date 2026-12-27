@@ -18,8 +18,8 @@ export interface ProfileInfoEditFormProps {
   lastName: string;
   /** Controlled phone number field. */
   phoneNumber: string;
-  /** Read-only administrator role display name. */
-  adminTypeName?: string | null;
+  /** Read-only operator role display name. */
+  userTypeName?: string | null;
   /** Controlled bio textarea value. */
   bio: string;
   /** Validation/server error message to display, if any. */
@@ -54,7 +54,7 @@ export function ProfileInfoEditForm({
   firstName,
   lastName,
   phoneNumber,
-  adminTypeName,
+  userTypeName,
   bio,
   error,
   isSubmitting,
@@ -119,7 +119,7 @@ export function ProfileInfoEditForm({
           <Label>{t("profile.role")}</Label>
           <div className="flex h-10 items-center">
             <Badge variant="secondary" className="text-xs font-semibold">
-              {adminTypeName || t("profile.roleDefault")}
+              {userTypeName || t("profile.roleDefault")}
             </Badge>
           </div>
         </div>

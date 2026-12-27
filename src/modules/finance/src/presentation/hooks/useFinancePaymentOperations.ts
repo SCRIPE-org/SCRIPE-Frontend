@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getFinanceContainer } from "../../../di";
 import type {
   FinanceInvoiceListItem,
-  FinancePartyLookupOption,
+  FinanceContactLookupOption,
   FinancePaymentMethod,
   FinanceScopeLevel,
 } from "../../domain/entities/Finance";
@@ -61,9 +61,9 @@ export function useFinancePaymentOperations({
 
   const [selectedInvoiceId, setSelectedInvoiceId] = useState("");
   const [standaloneMode, setStandaloneMode] = useState(false);
-  const [partySearch, setPartySearch] = useState("");
-  const [selectedParty, setSelectedParty] = useState<FinancePartyLookupOption | null>(null);
-  const [manualPartyId, setManualPartyId] = useState("");
+  const [contactSearch, setContactSearch] = useState("");
+  const [selectedContact, setSelectedContact] = useState<FinanceContactLookupOption | null>(null);
+  const [manualContactId, setManualContactId] = useState("");
   const [currencyCode, setCurrencyCode] = useState("USD");
   const [scopeLevel, setScopeLevel] = useState<FinanceScopeLevel>("Tenant");
   const [recordBranchId, setRecordBranchId] = useState("");
@@ -125,7 +125,7 @@ export function useFinancePaymentOperations({
     )
       .trim()
       .toUpperCase();
-    const standalonePartyId = (selectedParty?.id ?? manualPartyId).trim();
+    const standaloneContactId = (selectedContact?.id ?? manualContactId).trim();
 
     if (
       !canCreatePayment ||
@@ -135,7 +135,7 @@ export function useFinancePaymentOperations({
       !/^[A-Z]{3}$/.test(normalizedCurrency) ||
       (!effectiveStandalone &&
         (!selectedInvoice || numericAmount > selectedInvoice.outstandingAmount)) ||
-      (effectiveStandalone && !standalonePartyId)
+      (effectiveStandalone && !standaloneContactId)
     ) {
       setError(validation);
       return;
@@ -148,7 +148,7 @@ export function useFinancePaymentOperations({
       const { payload, fingerprint } = await buildRecordPaymentDraft({
         effectiveStandalone,
         selectedInvoice,
-        standalonePartyId,
+        standaloneContactId,
         normalizedCurrency,
         method,
         numericAmount,
@@ -215,7 +215,7 @@ export function useFinancePaymentOperations({
     currencyCode,
     fallbackError,
     financeRepository,
-    manualPartyId,
+    manualContactId,
     method,
     reason,
     receiptPending,
@@ -226,7 +226,7 @@ export function useFinancePaymentOperations({
     runInvalidate,
     scopeLevel,
     selectedInvoice,
-    selectedParty,
+    selectedContact,
     standaloneMode,
     validation,
   ]);
@@ -241,12 +241,12 @@ export function useFinancePaymentOperations({
     selectInvoice,
     standaloneMode,
     setStandaloneMode,
-    partySearch,
-    setPartySearch,
-    selectedParty,
-    setSelectedParty,
-    manualPartyId,
-    setManualPartyId,
+    contactSearch,
+    setContactSearch,
+    selectedContact,
+    setSelectedContact,
+    manualContactId,
+    setManualContactId,
     currencyCode,
     setCurrencyCode,
     scopeLevel,

@@ -14,7 +14,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));
@@ -417,7 +417,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     try {
       render(
         <GenericCrudView<{ id: string; name: string; email: string }>
-          title="Administrators"
+          title="Operators"
           viewModel={
             makeViewModel({
               items: [{ id: "adm-1", name: "Remon Ezzat", email: "rezoezzat@gmail.com" }],
@@ -426,8 +426,8 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
           }
           columns={[{ key: "name", label: "Name" }]}
           config={{
-            titleKey: "admin.title",
-            subtitleKey: "admin.description",
+            titleKey: "user.title",
+            subtitleKey: "user.description",
             columns: [{ key: "name", label: "Name" }],
             viewModes: ["CardGrid"],
             deleteService,
@@ -479,7 +479,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     try {
       render(
         <GenericCrudView<{ id: string; name: string }>
-          title="Administrators"
+          title="Operators"
           viewModel={
             makeViewModel({
               items: [{ id: "adm-1", name: "Remon Ezzat" }],
@@ -488,8 +488,8 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
           }
           columns={[{ key: "name", label: "Name" }]}
           config={{
-            titleKey: "admin.title",
-            subtitleKey: "admin.description",
+            titleKey: "user.title",
+            subtitleKey: "user.description",
             columns: [{ key: "name", label: "Name" }],
             viewModes: ["CardGrid"],
             deleteService,

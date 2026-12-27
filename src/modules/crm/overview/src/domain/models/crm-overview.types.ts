@@ -10,7 +10,7 @@ export interface CrmStageSummary {
   count: number;
   value: number;
   sortOrder: number;
-  requiresVerifiedParty: boolean;
+  requiresVerifiedContact: boolean;
 }
 
 /** Commercial pipeline velocity rollup model. */
@@ -37,9 +37,9 @@ export interface CrmKpiStat {
 export interface CrmRecentDeal {
   id: string;
   title: string;
-  partyId?: string;
-  partyName: string;
-  partyVerified: boolean;
+  canonicalContactId?: string;
+  contactName: string;
+  contactVerified: boolean;
   stageKey: CrmStageKey;
   amount: number;
   currency: string;
