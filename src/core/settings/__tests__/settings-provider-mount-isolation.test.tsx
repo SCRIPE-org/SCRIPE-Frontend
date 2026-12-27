@@ -97,7 +97,7 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
 
     // Simulate backend hydration reload events
     await act(async () => {
-      window.dispatchEvent(new CustomEvent("admin-settings-loaded"));
+      window.dispatchEvent(new CustomEvent("user-settings-loaded"));
       window.dispatchEvent(new CustomEvent("tenant-branding-loaded"));
       await new Promise((resolve) => setTimeout(resolve, 25));
     });
@@ -166,12 +166,12 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
     window.removeEventListener("settings-changed", listener);
   });
 
-  it("allows satellite colorThemeCustomized when only colorTheme is in _allowedAdminPaths", async () => {
+  it("allows satellite colorThemeCustomized when only colorTheme is in _allowedUserPaths", async () => {
     storageBacking.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
       JSON.stringify({
-        _allowAdminOverride: true,
-        _allowedAdminPaths: ["colorTheme"],
+        _allowUserOverride: true,
+        _allowedUserPaths: ["colorTheme"],
         colorTheme: "lime",
         colorThemeCustomized: false,
       }),
@@ -221,10 +221,10 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
     window.removeEventListener("settings-changed", listener);
   });
 
-  it("blocks updateSetting, resetSettings, and importSettings when tenant locks admin overrides", async () => {
+  it("blocks updateSetting, resetSettings, and importSettings when tenant locks user overrides", async () => {
     storageBacking.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({ _allowAdminOverride: false, colorTheme: "lime" }),
+      JSON.stringify({ _allowUserOverride: false, colorTheme: "lime" }),
     );
     const settingsChangedSpy = vi.fn();
     window.addEventListener("settings-changed", settingsChangedSpy);
@@ -259,8 +259,8 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
     storageBacking.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
       JSON.stringify({
-        _allowAdminOverride: true,
-        _allowedAdminPaths: ["colorTheme"],
+        _allowUserOverride: true,
+        _allowedUserPaths: ["colorTheme"],
         colorTheme: "lime",
         colorThemeCustomized: false,
       }),
@@ -354,7 +354,7 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
     // Tenant branding arrives with _settingsVersion: 5 -> fresh hydration survives & is promoted
     storageBacking.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({ _settingsVersion: 5, _allowAdminOverride: true }),
+      JSON.stringify({ _settingsVersion: 5, _allowUserOverride: true }),
     );
     await act(async () => {
       window.dispatchEvent(new Event("tenant-branding-loaded"));
@@ -370,7 +370,7 @@ describe("SettingsProvider mount, hydration, and reload PUT isolation", () => {
     // Subsequent tenant bump (5 -> 6) MUST still invalidate the now-stamped cache
     storageBacking.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({ _settingsVersion: 6, _allowAdminOverride: true }),
+      JSON.stringify({ _settingsVersion: 6, _allowUserOverride: true }),
     );
     await act(async () => {
       window.dispatchEvent(new Event("tenant-branding-loaded"));
