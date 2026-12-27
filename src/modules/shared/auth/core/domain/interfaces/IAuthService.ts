@@ -35,7 +35,7 @@ export interface IAuthService {
     signal?: AbortSignal;
   }): Promise<T>;
   discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto>;
-  impersonate(adminId: string): Promise<LoginResponseModel>;
+  impersonate(userId: string): Promise<LoginResponseModel>;
   stopImpersonation(): Promise<LoginResponseModel>;
   buildOidcConsentForm(
     searchParams: URLSearchParams,
@@ -53,7 +53,7 @@ export interface IAuthService {
     tenantId?: string,
     deviceInfo?: string,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean,
+    isPlatformUser?: boolean,
   ): Promise<LoginResponseModel>;
 
   /** Begin WebAuthn/Passkey authentication — get challenge from backend. */
@@ -74,7 +74,7 @@ export interface IAuthService {
     code: string,
     tenantId?: string | null,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean,
+    isPlatformUser?: boolean,
   ): Promise<{
     accessToken: string;
     refreshToken?: string;
@@ -88,7 +88,7 @@ export interface IAuthService {
       tenantCode: string;
       tenantName: string;
       logoUrl: string | null;
-      isPlatformAdmin: boolean;
+      isPlatformUser: boolean;
       isActivated: boolean;
       isDisabled?: boolean;
       disabledReason?: string | null;
@@ -127,8 +127,9 @@ export interface IAuthService {
     requireMfaEnrollment?: boolean;
   }>;
 
-  /** Fetch the effective password policy for an optional tenantId/tenantCode or the signed-in admin's tenant. */
+  /** Fetch the effective password policy for an optional tenantId/tenantCode or the signed-in user's tenant. */
   getPasswordPolicy(params?: {
+    principalType?: "user" | "customer_account";
     tenantId?: string | null;
     tenantCode?: string | null;
     isPublic?: boolean;

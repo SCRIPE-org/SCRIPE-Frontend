@@ -12,11 +12,12 @@ export const AUTH_CORE_ENDPOINTS = {
   IMPERSONATE: (id: string) => `${V1}/auth/user/impersonate/${id}`,
   STOP_IMPERSONATION: `${V1}/auth/user/stop-impersonation`,
   // ── Effective Password Policy ──
+  CUSTOMER_ACCOUNT_PASSWORD_POLICY: `${V1}/auth/customer-account/password-policy`,
   PASSWORD_POLICY: `${V1}/auth/user/password-policy`,
   // ── Operational user password reset ──
-  ADMIN_REQUEST_PASSWORD_RESET: `${V1}/auth/user/request-password-reset`,
-  ADMIN_VERIFY_RESET_OTP: `${V1}/auth/user/verify-reset-otp`,
-  ADMIN_RESET_PASSWORD: `${V1}/auth/user/reset-password`,
+  USER_REQUEST_PASSWORD_RESET: `${V1}/auth/user/request-password-reset`,
+  USER_VERIFY_RESET_OTP: `${V1}/auth/user/verify-reset-otp`,
+  USER_RESET_PASSWORD: `${V1}/auth/user/reset-password`,
   // ── Workspace Discovery — returns all tenants for an email ──
   DISCOVER_WORKSPACES: `${V1}/auth/user/discover-workspaces`,
   TWO_FA: {

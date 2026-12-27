@@ -2,7 +2,7 @@ export interface WorkspaceInfoData {
   tenantCode: string;
   tenantName: string;
   logoUrl: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isActivated: boolean;
   loginUrl: string;
 }
@@ -19,8 +19,8 @@ export class WorkspaceInfo {
   get logoUrl() {
     return this.data.logoUrl;
   }
-  get isPlatformAdmin() {
-    return this.data.isPlatformAdmin;
+  get isPlatformUser() {
+    return this.data.isPlatformUser;
   }
   get isActivated() {
     return this.data.isActivated;
@@ -30,7 +30,7 @@ export class WorkspaceInfo {
   }
 
   get displayName() {
-    return this.isPlatformAdmin ? "Platform Admin" : this.tenantName;
+    return this.isPlatformUser ? "Platform User" : this.tenantName;
   }
 
   copyWith(updates: Partial<WorkspaceInfoData>): WorkspaceInfo {

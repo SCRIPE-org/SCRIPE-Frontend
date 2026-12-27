@@ -178,14 +178,14 @@ export class AuthService implements IAuthService {
     );
   }
 
-  async impersonate(adminId: string): Promise<LoginResponseModel> {
+  async impersonate(userId: string): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
           mode: "impersonate",
-          adminId,
-          id: adminId,
+          userId,
+          id: userId,
         })
-      : await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.IMPERSONATE(adminId), {});
+      : await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.IMPERSONATE(userId), {});
     return LoginResponseModel.fromJson(json);
   }
 
@@ -235,14 +235,14 @@ export class AuthService implements IAuthService {
     tenantId?: string,
     deviceInfo?: string,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false,
+    isPlatformUser: boolean = false,
   ): Promise<LoginResponseModel> {
     const payload = {
       token,
       tenantId: tenantId ?? null,
       deviceInfo: deviceInfo ?? null,
       staySignedIn,
-      isPlatformAdmin,
+      isPlatformUser,
     };
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
@@ -299,7 +299,7 @@ export class AuthService implements IAuthService {
     code: string,
     tenantId?: string | null,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false,
+    isPlatformUser: boolean = false,
   ): Promise<PhoneOtpVerifyResponseDto> {
     const payload = {
       identifier: identifier.trim(),
@@ -307,7 +307,7 @@ export class AuthService implements IAuthService {
       tenantId: tenantId ?? null,
       deviceInfo: typeof window !== "undefined" ? window.navigator.userAgent : null,
       staySignedIn,
-      isPlatformAdmin,
+      isPlatformUser,
     };
     if (isExternalCustomDomain()) {
       return postCustomDomainSessionRelay<PhoneOtpVerifyResponseDto>(
@@ -363,6 +363,7 @@ export class AuthService implements IAuthService {
   }
 
   async getPasswordPolicy(params?: {
+    principalType?: "user" | "customer_account";
     tenantId?: string | null;
     tenantCode?: string | null;
     isPublic?: boolean;
@@ -371,10 +372,14 @@ export class AuthService implements IAuthService {
     if (params?.tenantId) query.tenantId = params.tenantId;
     if (params?.tenantCode) query.tenantCode = params.tenantCode;
 
+    const policyEndpoint =
+      params?.principalType === "customer_account"
+        ? AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_PASSWORD_POLICY
+        : AUTH_CORE_ENDPOINTS.PASSWORD_POLICY;
     if (!params?.isPublic && secureTokenService.hasToken()) {
-      return this.api.get<PasswordPolicyDto>(AUTH_CORE_ENDPOINTS.PASSWORD_POLICY, query);
+      return this.api.get<PasswordPolicyDto>(policyEndpoint, query);
     }
-    return this.api.getPublic<PasswordPolicyDto>(AUTH_CORE_ENDPOINTS.PASSWORD_POLICY, query);
+    return this.api.getPublic<PasswordPolicyDto>(policyEndpoint, query);
   }
 
   async approveQrSignIn(sessionToken: string, deviceInfo?: string): Promise<void> {

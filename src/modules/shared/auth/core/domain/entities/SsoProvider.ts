@@ -70,7 +70,7 @@ export interface SsoWorkspaceListItem {
   tenantCode: string;
   tenantName: string;
   logoUrl?: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isActivated: boolean;
   isDisabled: boolean;
   isPasswordVerified: boolean;

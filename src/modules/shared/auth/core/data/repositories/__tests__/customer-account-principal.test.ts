@@ -46,14 +46,14 @@ describe("customer account self profile", () => {
       profileImageUrl: customer.imageUrl,
       roles: [],
       permissions: [],
-      isAdmin: false,
-      isSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isOperationalUser: false,
+      isSuperUser: false,
+      isTenantSuperUser: false,
     });
     expect(api.get).toHaveBeenCalledWith("/v1/customer-accounts/current");
   });
 
-  it("checks the incoming customer token before replacing an admin session", async () => {
+  it("checks the incoming customer token before replacing a user session", async () => {
     useAppStore.setState({ principalType: "user" });
     const { api, repo } = fixture();
     await repo.getCurrentPrincipal("customer_account", "incoming");
@@ -66,9 +66,9 @@ describe("customer account self profile", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
-  it("preserves the operational principal route on a fresh admin entry", async () => {
+  it("preserves the operational principal route on a fresh user entry", async () => {
     useAppStore.setState({ principalType: "customer_account" });
-    const { api, repo } = fixture({ id: "admin", username: "admin", permissions: ["roles.view"] });
+    const { api, repo } = fixture({ id: "user", username: "user", permissions: ["roles.view"] });
     expect((await repo.getCurrentPrincipal("user")).permissions).toEqual(["roles.view"]);
     expect(api.get).toHaveBeenCalledWith("/v1/auth/user/principal");
   });
@@ -78,10 +78,10 @@ describe("customer account self profile", () => {
     { tenantId: null },
     { id: "" },
     { isActive: false },
-    { roles: ["admin"] },
+    { roles: ["user"] },
     { permissions: ["roles.view"] },
-    { isSuperAdmin: true },
-    { adminTypeName: "Admin" },
+    { isSuperUser: true },
+    { userTypeName: "User" },
   ])("rejects an invalid or privileged customer self response %j", async (override) => {
     const { repo, api } = fixture({ ...customer, ...override });
     await expect(repo.getCurrentPrincipal("customer_account")).rejects.toThrow(
@@ -101,7 +101,7 @@ describe("customer account self profile", () => {
 
   it("never routes an unknown or legacy family to user", async () => {
     const { repo, api } = fixture();
-    await expect(repo.getCurrentPrincipal("admin" as never)).rejects.toThrow(
+    await expect(repo.getCurrentPrincipal("retired" as never)).rejects.toThrow(
       "invalid_principal_type",
     );
     expect(api.get).not.toHaveBeenCalled();
