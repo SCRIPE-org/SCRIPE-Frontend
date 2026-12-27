@@ -38,7 +38,7 @@ export interface LegacyHubTopbarProps {
   onOpenContextSwitcher: () => void;
   /** Optional AI Copilot trigger slot rendered when demo mode is enabled. */
   copilotTrigger?: React.ReactNode;
-  /** Whether the active session is an admin impersonation session. */
+  /** Whether the active session is a user impersonation session. */
   isImpersonating: boolean;
   /** Notifications feed from `useHubPersonalFeeds`. */
   notifications?: HubNotificationsFeed;

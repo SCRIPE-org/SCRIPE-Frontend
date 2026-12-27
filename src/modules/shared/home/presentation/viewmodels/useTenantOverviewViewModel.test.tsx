@@ -820,7 +820,7 @@ describe("useTenantOverviewViewModel Customization", () => {
       summary: {
         status: "success",
         fetchStatus: "idle",
-        data: { totalAdmins: 7, activeAdmins: 6, failedLogins24h: 0 },
+        data: { totalUsers: 7, activeUsers: 6, failedLogins24h: 0 },
         error: null,
         isFetching: false,
         isRefetching: false,
@@ -861,7 +861,7 @@ describe("useTenantOverviewViewModel Customization", () => {
       summary: {
         status: "pending",
         fetchStatus: "fetching",
-        data: { totalAdmins: 7, activeAdmins: 6, failedLogins24h: 0 },
+        data: { totalUsers: 7, activeUsers: 6, failedLogins24h: 0 },
         error: null,
         isFetching: true,
         isPlaceholderData: true,
@@ -1010,7 +1010,7 @@ describe("useTenantOverviewViewModel Customization", () => {
       summary: {
         status: "success",
         fetchStatus: "idle",
-        data: { totalAdmins: 5, activeAdmins: 4, failedLogins24h: 0 },
+        data: { totalUsers: 5, activeUsers: 4, failedLogins24h: 0 },
         error: null,
         isFetching: false,
         isRefetching: false,

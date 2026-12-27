@@ -3,7 +3,7 @@
 /**
  * HomeView (Overview Page Gateway)
  *
- * Resolves active administration context (Platform vs Tenant)
+ * Resolves active operations context (Platform vs Tenant)
  * and renders the corresponding view:
  * - Platform Context: PlatformOverviewView (Platform Command Center)
  * - Tenant Context: TenantOverviewView (Tenant Organization Control Center)
