@@ -10,7 +10,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <PermissionProvider>{children}</PermissionProvider>
 );
 
-describe("PermissionProvider - Superadmin and PBAC security tests", () => {
+describe("PermissionProvider - Superuser and PBAC security tests", () => {
   beforeEach(() => {
     useAppStore.setState({
       permissions: [],
@@ -21,7 +21,7 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
     });
   });
 
-  it("should NOT confer platform superadmin status to a user simply named superadmin", () => {
+  it("should NOT confer platform superuser status to a user simply named superuser", () => {
     useAppStore.setState({
       user: {
         id: "123",
@@ -30,7 +30,7 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
         tenantId: null,
       } as any,
       permissions: ["tenants.view_self" as any],
-      roles: [{ id: "1", roleCode: "TENANT_ADMIN", roleName: "Tenant Admin" }] as any,
+      roles: [{ id: "1", roleCode: "TENANT_USER", roleName: "Tenant User" }] as any,
     });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -39,13 +39,13 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
 
     const { result } = renderHook(() => usePermissions(), { wrapper });
 
-    expect(result.current.isPlatformSuperAdmin).toBe(false);
-    expect(result.current.isSuperAdmin).toBe(false);
+    expect(result.current.isPlatformSuperUser).toBe(false);
+    expect(result.current.isSuperUser).toBe(false);
     expect(result.current.hasPermission("tenants.delete" as any)).toBe(false);
     expect(result.current.hasPermission("tenants.view_self" as any)).toBe(true);
   });
 
-  it("should confer platform superadmin to a server-verified protected admin without tenant", () => {
+  it("should confer platform superuser to a server-verified protected user without tenant", () => {
     useAppStore.setState({
       user: {
         id: "root-1",
@@ -63,21 +63,21 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
 
     const { result } = renderHook(() => usePermissions(), { wrapper });
 
-    expect(result.current.isPlatformSuperAdmin).toBe(true);
-    expect(result.current.isSuperAdmin).toBe(true);
+    expect(result.current.isPlatformSuperUser).toBe(true);
+    expect(result.current.isSuperUser).toBe(true);
     expect(result.current.hasPermission("any.unlisted.permission" as any)).toBe(true);
   });
 
-  it("should never confer platform superadmin to a tenant-scoped user even if isProtected is true", () => {
+  it("should never confer platform superuser to a tenant-scoped user even if isProtected is true", () => {
     useAppStore.setState({
       user: {
-        id: "tenant-admin-1",
+        id: "tenant-user-1",
         username: "superadmin",
         isProtected: true,
         tenantId: "tenant-abc",
       } as any,
       permissions: ["tenants.view_self" as any],
-      roles: [{ id: "2", roleCode: "TENANT_SUPER_ADMIN", roleName: "Tenant Super Admin" }] as any,
+      roles: [{ id: "2", roleCode: "TENANT_SUPER_USER", roleName: "Tenant Super User" }] as any,
     });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -86,22 +86,22 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
 
     const { result } = renderHook(() => usePermissions(), { wrapper });
 
-    expect(result.current.isPlatformSuperAdmin).toBe(false);
-    expect(result.current.isSuperAdmin).toBe(false);
-    expect(result.current.isTenantSuperAdmin).toBe(true);
+    expect(result.current.isPlatformSuperUser).toBe(false);
+    expect(result.current.isSuperUser).toBe(false);
+    expect(result.current.isTenantSuperUser).toBe(true);
   });
 
   it("should evaluate page access with decoupled tenant view vs view_self permissions", () => {
     // User with only tenants.view_self
     useAppStore.setState({
       user: {
-        id: "tenant-admin-1",
-        username: "tenantadmin",
+        id: "tenant-user-1",
+        username: "tenantuser",
         isProtected: false,
         tenantId: "tenant-abc",
       } as any,
       permissions: ["tenants.view_self" as any],
-      roles: [{ id: "2", roleCode: "TENANT_ADMIN", roleName: "Tenant Admin" }] as any,
+      roles: [{ id: "2", roleCode: "TENANT_USER", roleName: "Tenant User" }] as any,
     });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -116,7 +116,7 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
     // Can access own tenant details (/tenants/[id] accepts tenants.view|tenants.view_self|tenants.view_details)
     expect(result.current.canAccessPage("/tenants/tenant-abc")).toBe(true);
 
-    // /overview requires dashboard.view (aligned with IdentityMenuProvider.AdminGroups.cs)
+    // /overview requires dashboard.view (aligned with IdentityMenuProvider.UserGroups.cs)
     expect(result.current.canAccessPage("/overview")).toBe(false);
 
     // Now grant tenants.view and dashboard.view (e.g. platform operator)
@@ -212,16 +212,16 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
   it("enforces aligned PAGE_PERMISSIONS on payouts, analytics events, onboarding rules, customization gallery, sso continue, and tenant audit/security", () => {
     useAppStore.setState({
       user: {
-        id: "tenant-admin-1",
+        id: "tenant-user-1",
         tenantId: "tenant-1",
-        isSuperAdmin: false,
+        isSuperUser: false,
       } as any,
       permissions: [SYSTEM_PERMISSIONS.BILLING_MANAGE, SYSTEM_PERMISSIONS.ANALYTICS_VIEW] as any,
       roles: [
         {
           roleId: "role-ta",
-          roleCode: "TENANT_ADMIN",
-          roleName: "Tenant Admin",
+          roleCode: "TENANT_USER",
+          roleName: "Tenant User",
           inheritedPermissions: [],
         },
       ],

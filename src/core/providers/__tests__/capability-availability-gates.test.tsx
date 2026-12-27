@@ -24,7 +24,7 @@ const {
     isAuthenticated: true,
     isAuthTransitioning: false,
     _hasHydrated: true,
-    user: { username: "admin@scripe-dev.local" },
+    user: { username: "user@scripe-dev.local" },
     permissions: [] as string[],
     subscriptionStatus: "Active",
     mustChangePassword: false,
@@ -40,10 +40,10 @@ const {
 
   const navState = {
     routesLoaded: true,
-    routesContextKey: "tenant-1:admin@scripe-dev.local",
+    routesContextKey: "tenant-1:user@scripe-dev.local",
     routesError: null as string | null,
     routesLoadedAt: 1000,
-    workspaceRouteMap: { overview: ["/overview"], admin: ["/audit"] } as Record<string, string[]>,
+    workspaceRouteMap: { overview: ["/overview"], user: ["/audit"] } as Record<string, string[]>,
     workspaceGroups: [
       {
         workspaceKey: "overview",
@@ -165,14 +165,14 @@ describe("Capability Availability Lifecycle & Direct-URL Recovery (SCRIPE-832)",
     currentLanguage = "en";
     mockHasToken.mockReturnValue(true);
     mockUseAppStore.getState().isAuthenticated = true;
-    mockUseAppStore.getState().user = { username: "admin@scripe-dev.local" };
+    mockUseAppStore.getState().user = { username: "user@scripe-dev.local" };
     mockUserContext.activeTenantId = "tenant-1";
     mockUserContext.isPlatform = false;
     mockUserContext.isTenant = true;
     mockCanAccessPage.mockReturnValue(true);
     const nav = mockUseNavigationStore.getState();
     nav.routesLoaded = true;
-    nav.routesContextKey = "tenant-1:admin@scripe-dev.local";
+    nav.routesContextKey = "tenant-1:user@scripe-dev.local";
     nav.routesError = null;
     nav.isNavSyncedForContext.mockReturnValue(true);
     nav.getRouteDescriptor.mockReturnValue(null);

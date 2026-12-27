@@ -28,7 +28,7 @@ export function normalizeSafeTenantCode(raw: string | null | undefined): string 
 
 /**
  * Normalizes a browser hostname for public domain resolution. Rejects platform
- * root hosts (`localhost`, `admin.scripe.org`, `auth.scripe.org`) and any
+ * root hosts (`localhost`, the workspace host, `auth.scripe.org`) and any
  * malformed or poisoned host values.
  */
 export function normalizeSafeTenantDomain(rawHost: string | null | undefined): string | null {
@@ -121,8 +121,8 @@ function sanitizePublishedAssetUrl(raw: unknown): string | null {
  * Security invariants (`SCRIPE-1120`):
  * - Drops all unpublished draft fields (`draftBrandingJson`, etc.), policy fields
  *   (`passwordPolicy`, `authenticationMode`, `allowOwnerBreakGlassLocalLogin`),
- *   admin override metadata (`allowUserPreferenceOverride`, `allowedUserPreferencePathsJson`,
- *   legacy `allowAdminThemeOverride`, `allowedAdminSettingsJson`),
+ *   user override metadata (`allowUserPreferenceOverride`, `allowedUserPreferencePathsJson`,
+ *   legacy `allowUserThemeOverride`, `allowedUserSettingsJson`),
  *   dashboard layout/theme defaults (`defaultThemeMode`, `defaultLanguage`, `defaultSidebarCollapsed`,
  *   legacy `dashboardThemeJson`), and tenant status/membership
  *   fields so pre-MFA branding never mutates dashboard preferences or leaks policy.
@@ -179,8 +179,8 @@ export function projectSafePublicBranding(
     isSafeMode: false,
     allowUserPreferenceOverride: true,
     allowedUserPreferencePathsJson: null,
-    allowAdminThemeOverride: true,
-    allowedAdminSettingsJson: null,
+    allowUserThemeOverride: true,
+    allowedUserSettingsJson: null,
     settingsVersion: 0,
   };
 }

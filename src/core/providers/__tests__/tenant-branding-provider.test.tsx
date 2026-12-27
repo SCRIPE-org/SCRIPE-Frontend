@@ -18,7 +18,7 @@ const {
   mockApiGetPublic: vi.fn(),
   mockAppState: {
     isAuthenticated: true,
-    user: { username: "admin@club.org" } as { username: string; tenantCode?: string | null } | null,
+    user: { username: "user@club.org" } as { username: string; tenantCode?: string | null } | null,
     requireMfaEnrollment: false,
     mustChangePassword: false,
     tenantCode: null as string | null,
@@ -120,7 +120,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     contextCleanupListeners.clear();
     tokenState.hasToken = true;
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { username: "admin@club.org" };
+    mockAppState.user = { username: "user@club.org" };
     mockAppState.requireMfaEnrollment = false;
     mockAppState.mustChangePassword = false;
     mockAppState.tenantCode = null;
@@ -159,8 +159,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         termsOfServiceUrl: null,
         privacyPolicyUrl: null,
         isSafeMode: false,
-        allowAdminThemeOverride: true,
-        allowedAdminSettingsJson: null,
+        allowUserThemeOverride: true,
+        allowedUserSettingsJson: null,
         settingsVersion: 1,
       })
       .mockResolvedValueOnce({
@@ -177,8 +177,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         termsOfServiceUrl: null,
         privacyPolicyUrl: null,
         isSafeMode: false,
-        allowAdminThemeOverride: false,
-        allowedAdminSettingsJson: JSON.stringify(["colorTheme"]),
+        allowUserThemeOverride: false,
+        allowedUserSettingsJson: JSON.stringify(["colorTheme"]),
         settingsVersion: 2,
       })
       .mockResolvedValueOnce({
@@ -195,8 +195,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         termsOfServiceUrl: null,
         privacyPolicyUrl: null,
         isSafeMode: false,
-        allowAdminThemeOverride: true,
-        allowedAdminSettingsJson: null,
+        allowUserThemeOverride: true,
+        allowedUserSettingsJson: null,
         settingsVersion: 3,
       });
 
@@ -217,8 +217,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     });
     await waitFor(() => {
       const updated = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
-      expect(updated._allowAdminOverride).toBe(false);
-      expect(updated._allowedAdminPaths).toEqual(["colorTheme"]);
+      expect(updated._allowUserOverride).toBe(false);
+      expect(updated._allowedUserPaths).toEqual(["colorTheme"]);
       expect(updated._settingsVersion).toBe(2);
     });
 
@@ -231,7 +231,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       expect(cleared._settingsVersion).toBe(3);
       expect(cleared.colorTheme).toBeUndefined();
       expect(cleared.layoutTemplate).toBeUndefined();
-      expect(cleared._allowAdminOverride).toBe(true);
+      expect(cleared._allowUserOverride).toBe(true);
     });
   });
 
@@ -255,8 +255,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       // Non-public / policy / draft / dashboard-theme fields MUST be stripped pre-MFA:
       draftBrandingJson: '{"secret":"unpublished-draft"}',
       dashboardThemeJson: '{"theme":"dark","layoutTemplate":"sidebar"}',
-      allowAdminThemeOverride: false,
-      allowedAdminSettingsJson: '["colorTheme"]',
+      allowUserThemeOverride: false,
+      allowedUserSettingsJson: '["colorTheme"]',
       passwordPolicy: { minLength: 16 },
       authenticationMode: "SsoOnly",
       status: "suspended",
@@ -354,8 +354,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       termsOfServiceUrl: null,
       privacyPolicyUrl: null,
       isSafeMode: false,
-      allowAdminThemeOverride: true,
-      allowedAdminSettingsJson: null,
+      allowUserThemeOverride: true,
+      allowedUserSettingsJson: null,
       settingsVersion: 4,
     });
 
@@ -441,7 +441,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
 
     // Switch tenant/user realm and re-authenticate under MFA wall -> must NOT leak AHLY branding
     tokenState.hasToken = true;
-    mockAppState.user = { username: "admin@city.org" };
+    mockAppState.user = { username: "user@city.org" };
     mockAppState.tenantCode = "CITY";
     await act(async () => {
       for (const cb of contextCleanupListeners) cb();
@@ -536,8 +536,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       allowedUserPreferencePathsJson: '["themeMode"]',
       dashboardThemeJson: '{"theme":"dark"}',
       draftBrandingJson: '{"unpublished":true}',
-      allowAdminThemeOverride: false,
-      allowedAdminSettingsJson: '["theme"]',
+      allowUserThemeOverride: false,
+      allowedUserSettingsJson: '["theme"]',
       governedThemeMode: "invalid-mode",
       isSafeMode: false,
     });
@@ -556,8 +556,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     expect(projected?.allowUserPreferenceOverride).toBe(true);
     expect(projected?.allowedUserPreferencePathsJson).toBeNull();
     expect(projected?.dashboardThemeJson).toBeNull();
-    expect(projected?.allowedAdminSettingsJson).toBeNull();
-    expect(projected?.allowAdminThemeOverride).toBe(true);
+    expect(projected?.allowedUserSettingsJson).toBeNull();
+    expect(projected?.allowUserThemeOverride).toBe(true);
     expect(projected?.governedThemeMode).toBe("system");
     expect(projected?.settingsVersion).toBe(0);
   });
@@ -583,8 +583,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         language: "en",
         sidebarCollapsed: false,
       }),
-      allowAdminThemeOverride: true,
-      allowedAdminSettingsJson: JSON.stringify(["theme"]),
+      allowUserThemeOverride: true,
+      allowedUserSettingsJson: JSON.stringify(["theme"]),
       termsOfServiceUrl: null,
       privacyPolicyUrl: null,
       isSafeMode: false,
@@ -607,8 +607,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     expect(mirrored.theme).toBe("dark");
     expect(mirrored.language).toBe("ar");
     expect(mirrored.sidebarCollapsed).toBe(true);
-    expect(mirrored._allowAdminOverride).toBe(false);
-    expect(mirrored._allowedAdminPaths).toBeNull();
+    expect(mirrored._allowUserOverride).toBe(false);
+    expect(mirrored._allowedUserPaths).toBeNull();
     expect(mirrored._settingsVersion).toBe(5);
   });
 
@@ -629,7 +629,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         companyName: "Malformed Policy Club",
         allowUserPreferenceOverride: true,
         allowedUserPreferencePathsJson: null,
-        allowedAdminSettingsJson: null,
+        allowedUserSettingsJson: null,
         isSafeMode: false,
         settingsVersion: 3,
       });
@@ -643,8 +643,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     await waitFor(() => {
       const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
       expect(mirrored._settingsVersion).toBe(2);
-      expect(mirrored._allowAdminOverride).toBe(false);
-      expect(mirrored._allowedAdminPaths).toBeNull();
+      expect(mirrored._allowUserOverride).toBe(false);
+      expect(mirrored._allowedUserPaths).toBeNull();
     });
 
     await act(async () => {
@@ -654,8 +654,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     await waitFor(() => {
       const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
       expect(mirrored._settingsVersion).toBe(3);
-      expect(mirrored._allowAdminOverride).toBe(true);
-      expect(mirrored._allowedAdminPaths).toBeNull();
+      expect(mirrored._allowUserOverride).toBe(true);
+      expect(mirrored._allowedUserPaths).toBeNull();
     });
   });
 
@@ -707,7 +707,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       displayName: "Fresh Club",
       primaryColor: "#0EA5E9",
       isSafeMode: false,
-      allowAdminThemeOverride: true,
+      allowUserThemeOverride: true,
       settingsVersion: 2,
     });
 

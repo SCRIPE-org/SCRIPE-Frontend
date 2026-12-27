@@ -132,8 +132,8 @@ describe("ORG-NART-14 SignalR tenant context propagation & reconnect", () => {
       permissions: ["tenants.drill_down"],
       roles: [],
       user: {
-        id: "admin-1",
-        username: "platform.admin",
+        id: "user-1",
+        username: "platform.user",
         isProtected: false,
         tenantId: null,
       } as never,

@@ -273,7 +273,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       });
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -299,7 +299,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     mockGetCurrentPrincipal
       .mockRejectedValueOnce(Object.assign(new Error("Upstream 503"), { status: 503 }))
-      .mockResolvedValueOnce({ id: "user-1", username: "admin", tenantId: "tenant-1" });
+      .mockResolvedValueOnce({ id: "user-1", username: "user", tenantId: "tenant-1" });
 
     render(
       <RouteGuard>
@@ -345,7 +345,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     mockGetCurrentPrincipal
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-      .mockResolvedValueOnce({ id: "user-1", username: "admin", tenantId: "tenant-1" });
+      .mockResolvedValueOnce({ id: "user-1", username: "user", tenantId: "tenant-1" });
 
     render(
       <RouteGuard>
@@ -418,14 +418,14 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
   });
 
   it("does not allow a cached persisted user to bypass getCurrentPrincipal after transient principal failure on Retry", async () => {
-    mockAppState.user = { id: "cached-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "cached-1", username: "user", tenantId: "tenant-1" };
     mockRefreshToken.mockImplementationOnce(async () => {
       mockHasToken.mockReturnValue(true);
       return { kind: "ok", value: { defaultRedirectPath: "/hub" } };
     });
     mockGetCurrentPrincipal
       .mockRejectedValueOnce(Object.assign(new Error("Upstream 503"), { status: 503 }))
-      .mockResolvedValueOnce({ id: "cached-1", username: "admin", tenantId: "tenant-1" });
+      .mockResolvedValueOnce({ id: "cached-1", username: "user", tenantId: "tenant-1" });
 
     render(
       <RouteGuard>
@@ -561,7 +561,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockHasToken.mockReturnValue(true);
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
     await act(async () => {
@@ -771,7 +771,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     // Cached user + requireMfaEnrollment=false must NOT admit protected content when a policy-less
     // TOKEN_REFRESHED installs a token while refresh/policy verification is still in flight OR when it fails.
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     mockAppState.requireMfaEnrollment = false;
     mockHasToken.mockReturnValue(false);
 
@@ -850,7 +850,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -868,7 +868,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     mockPathname = "/login";
     mockHasToken.mockReturnValue(true);
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     coord.markAdoptedTokenPendingPolicyVerification("mock-jwt-token");
     // Simulate real AuthRepository.clearSessionOnLoginMount() behavior if LoginView were allowed to mount.
     mockClearSessionOnLoginMount.mockImplementation(() => {
@@ -927,7 +927,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -1007,7 +1007,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
     await act(async () => {
@@ -1070,7 +1070,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -1145,7 +1145,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolvePrincipal({ id: "user-1", username: "admin", tenantId: "tenant-1" });
+      resolvePrincipal({ id: "user-1", username: "user", tenantId: "tenant-1" });
     });
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
     expect(mockClearSessionOnLoginMount).not.toHaveBeenCalled();
@@ -1183,7 +1183,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     // Sibling broadcasts policy-bearing TOKEN_REFRESHED while this tab is still unauthenticated (`isAuthenticated: false`).
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
     await act(async () => {
@@ -1287,7 +1287,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -1305,7 +1305,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     //    arms pendingPolicyVerificationToken and enters SessionRecoveryView without admitting protected content.
     coord.resetSessionRefreshCoordinator();
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     mockAppState.requireMfaEnrollment = false;
     mockHasToken.mockReturnValue(true);
     mockAccessToken.mockReturnValue("tok-bcast-fail");
@@ -1336,7 +1336,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     //    RouteGuard MUST NOT forceLogout() or wipe token B; it re-runs verification for token B.
     mockPathname = "/crm/leads";
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     mockHasToken.mockReturnValue(true);
     mockAccessToken.mockReturnValue("tok-A");
     coord.markAdoptedTokenPendingPolicyVerification("tok-A");
@@ -1361,7 +1361,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -1398,7 +1398,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       )
       .mockResolvedValueOnce({
         id: "user-1",
-        username: "admin",
+        username: "user",
         tenantId: "tenant-1",
       });
 
@@ -1430,7 +1430,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     async (tenantId) => {
       const coord = await import("@core/auth/session-refresh-coordinator");
       coord.resetSessionRefreshCoordinator();
-      mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+      mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
       mockAccessToken.mockReturnValue("pending-profile-commit");
       mockRefreshToken.mockImplementationOnce(async () => {
         mockHasToken.mockReturnValue(true);
@@ -1438,7 +1438,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       });
       mockGetCurrentPrincipal.mockResolvedValue({
         id: "user-1",
-        username: "admin",
+        username: "user",
         tenantId,
         permissions: [],
         roles: [],
@@ -1487,7 +1487,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     );
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -1521,7 +1521,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     });
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       id: "user-1",
-      username: "admin",
+      username: "user",
       tenantId: "tenant-1",
     });
 
@@ -1543,7 +1543,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     mockPathname = "/crm/leads";
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     mockHasToken.mockReturnValue(false);
     mockAccessToken.mockReturnValue(null);
     mockRefreshToken.mockResolvedValue({
@@ -1574,7 +1574,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     const siblingAppStorage = JSON.stringify({
       state: {
         isAuthenticated: true,
-        user: { id: "user-1", username: "admin", tenantId: "tenant-1" },
+        user: { id: "user-1", username: "user", tenantId: "tenant-1" },
       },
     });
     localStorageMap.set("scr_auth_session_instance", "inst-sibling-pending");
@@ -1582,7 +1582,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     mockPathname = "/login";
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     mockHasToken.mockReturnValue(false);
     mockAccessToken.mockReturnValue(null);
     mockGetSessionInstance.mockReturnValue(null);
@@ -1652,7 +1652,7 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
 
     mockPathname = "/crm/leads";
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { id: "user-1", username: "admin", tenantId: "tenant-1" };
+    mockAppState.user = { id: "user-1", username: "user", tenantId: "tenant-1" };
     mockHasToken.mockReturnValue(false);
     mockAccessToken.mockReturnValue(null);
     mockGetSessionInstance.mockReturnValue("1.inst-A");

@@ -85,6 +85,7 @@ function renderLoadingScreen() {
 }
 
 export function RouteGuard({ children }: RouteGuardProps) {
+  const principalType = useAppStore((state) => state.principalType);
   const isAuthenticated = useAppStore((state) => state.isAuthenticated);
   const isAuthTransitioning = useAppStore((state) => state.isAuthTransitioning ?? false);
   const hasHydrated = useAppStore((state) => state._hasHydrated);
@@ -157,6 +158,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const targetKey = [
     normalizedPath,
     contextKey,
+    principalType ?? "",
     permissionsKey,
     isAuthenticated ? "1" : "0",
     subscriptionStatus ?? "",
@@ -227,6 +229,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           isUnknownRoute,
           contextKey,
           activeTenantId,
+          principalType,
           isAuthenticated,
           isAuthTransitioning,
           hasUser: Boolean(username),

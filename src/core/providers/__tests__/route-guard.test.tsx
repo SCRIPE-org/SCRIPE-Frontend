@@ -40,6 +40,7 @@ const {
   };
 
   const mockAppState = {
+    principalType: "user" as "user" | "customer_account" | null,
     isAuthenticated: true,
     isAuthTransitioning: false,
     _hasHydrated: true,
@@ -47,7 +48,7 @@ const {
     mustChangePassword: false,
     requireMfaEnrollment: false,
     defaultRedirectPath: "/overview",
-    user: { id: "user-1", username: "admin" } as { id: string; username: string } | null,
+    user: { id: "user-1", username: "user" } as { id: string; username: string } | null,
     roles: [] as Array<{ id: string; roleCode: string; roleName: string }>,
     permissions: [] as string[],
     logout: vi.fn(),
@@ -78,7 +79,7 @@ const {
     routeDescriptors: mockRouteDescriptors,
     workspaceRouteMap: {} as Record<string, string[]>,
     routesLoaded: true,
-    routesContextKey: "tenant-1:admin" as string | null,
+    routesContextKey: "tenant-1:user" as string | null,
     routesError: null as string | null,
     isNavSyncedForContext: vi.fn(
       (expectedKey?: string | null) =>
@@ -259,10 +260,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     appState.isAuthTransitioning = false;
     appState._hasHydrated = true;
     appState.subscriptionStatus = null;
+    appState.principalType = "user";
     appState.mustChangePassword = false;
     appState.requireMfaEnrollment = false;
     appState.defaultRedirectPath = "/overview";
-    appState.user = { id: "user-1", username: "admin" };
+    appState.user = { id: "user-1", username: "user" };
     appState.permissions = [];
     appState.roles = [];
 
@@ -271,7 +273,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     mockRouteDescriptors.clear();
     const navState = mockUseNavigationStore.getState();
     navState.routesLoaded = true;
-    navState.routesContextKey = "tenant-1:admin";
+    navState.routesContextKey = "tenant-1:user";
     navState.routesError = null;
     navState.workspaceRouteMap = {};
     navState.hasRouteAccess.mockReset();
@@ -512,7 +514,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     mockUserContext.activeTenantId = null;
     mockUserContext.isPlatform = true;
     mockUserContext.isTenant = false;
-    mockUseNavigationStore.getState().routesContextKey = "platform:admin";
+    mockUseNavigationStore.getState().routesContextKey = "platform:user";
 
     for (const tenantShellRoute of ["/my-plan", "/my-subscription"]) {
       currentPathname = tenantShellRoute;
@@ -534,7 +536,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     mockUserContext.activeTenantId = null;
     mockUserContext.isPlatform = true;
     mockUserContext.isTenant = false;
-    mockUseNavigationStore.getState().routesContextKey = "platform:admin";
+    mockUseNavigationStore.getState().routesContextKey = "platform:user";
     mockRouteDescriptors.clear();
     currentPathname = "/work-items";
 
@@ -742,7 +744,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
   it("routes unauthorized direct /crm deep links to /not-authorized without silent redirect (832-R1)", () => {
     const navState = mockUseNavigationStore.getState();
     navState.hasRouteAccess.mockImplementation((p: string) => p === "/overview");
-    navState.workspaceRouteMap = { admin: ["/overview"] };
+    navState.workspaceRouteMap = { user: ["/overview"] };
     currentPathname = "/crm";
     mockRouteDescriptors.clear();
 
@@ -771,7 +773,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       (p: string) => p === "/overview" || p === "/crm/leads",
     );
     navState.workspaceRouteMap = {
-      admin: ["/overview"],
+      user: ["/overview"],
       crm: ["/crm/leads"],
     };
 
@@ -796,7 +798,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       (p: string) => p === "/overview" || p === "/hrms/employment-records",
     );
     navState.workspaceRouteMap = {
-      admin: ["/overview"],
+      user: ["/overview"],
       hrms: ["/hrms/employment-records"],
     };
 
@@ -1099,12 +1101,12 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
 
     render(
       <RouteGuard>
-        <div data-testid="admins-content">Admins</div>
+        <div data-testid="users-content">Users</div>
       </RouteGuard>,
     );
 
     expect(screen.getByTestId("shell-bootstrap-skeleton")).toBeInTheDocument();
-    expect(screen.queryByTestId("admins-content")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("users-content")).not.toBeInTheDocument();
     expect(mockRouterPush).not.toHaveBeenCalled();
     expect(mockRouterReplace).not.toHaveBeenCalled();
     expect(mockRefreshToken).not.toHaveBeenCalled();
@@ -1185,6 +1187,42 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
 
     expect(screen.getByTestId("security-content")).toBeInTheDocument();
     expect(mockRouterReplace).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["customer_account", "/account/security"],
+    ["customer_account", "/account/dossier"],
+    [null, "/account/security"],
+  ] as const)("denies %s the operational account route %s", (family, path) => {
+    mockUseAppStore.getState().principalType = family;
+    currentPathname = path;
+    render(
+      <RouteGuard>
+        <div data-testid="operator-console" />
+      </RouteGuard>,
+    );
+    expect(screen.queryByTestId("operator-console")).not.toBeInTheDocument();
+    expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
+  });
+
+  it("permits customer enrollment only while mandatory and redirects other account pages to setup", () => {
+    const store = mockUseAppStore.getState();
+    store.principalType = "customer_account";
+    store.requireMfaEnrollment = true;
+    currentPathname = "/account/dossier";
+    const page = () => (
+      <RouteGuard>
+        <div data-testid="enrollment" />
+      </RouteGuard>
+    );
+    const { rerender } = render(page());
+    expect(mockRouterReplace).toHaveBeenCalledWith("/account/security?mfa_enroll=true");
+    currentPathname = "/account/security";
+    rerender(page());
+    expect(screen.getByTestId("enrollment")).toBeInTheDocument();
+    store.requireMfaEnrollment = false;
+    rerender(page());
+    expect(screen.queryByTestId("enrollment")).not.toBeInTheDocument();
   });
 
   it("prioritizes mustChangePassword over requireMfaEnrollment in the auth-wall ordering", () => {

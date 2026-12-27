@@ -119,7 +119,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(init.credentials).toBe("include");
     const parsedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
     expect(parsedBody.themeMode).toBe("dark");
-    expect("adminSettingsJson" in parsedBody).toBe(false);
+    expect("userSettingsJson" in parsedBody).toBe(false);
 
     const headers = init.headers as Record<string, string>;
     expect(headers["Content-Type"]).toBe("application/json");
@@ -370,7 +370,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(mockApiGet).toHaveBeenCalledTimes(2);
   });
 
-  it("preserves all changed personal fields and fresh RowVersion during 409 conflict resolution without sending adminSettingsJson", async () => {
+  it("preserves all changed personal fields and fresh RowVersion during 409 conflict resolution without sending userSettingsJson", async () => {
     vi.useFakeTimers();
     mockApiPut
       .mockRejectedValueOnce(Object.assign(new Error("409 Conflict"), { status: 409 }))
@@ -410,7 +410,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
       expect(mockApiPut.mock.calls[0]?.[0]).toBe("/v1/account/preferences");
       const secondPutArg = mockApiPut.mock.calls[1]?.[1] as Record<string, unknown> | undefined;
       expect(secondPutArg).toBeDefined();
-      expect("adminSettingsJson" in (secondPutArg ?? {})).toBe(false);
+      expect("userSettingsJson" in (secondPutArg ?? {})).toBe(false);
       expect("colorTheme" in (secondPutArg ?? {})).toBe(false);
       expect(secondPutArg?.fontSizeScale).toBe("medium");
       expect(secondPutArg?.interfaceDensity).toBe("compact");
@@ -457,7 +457,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
   it("stamps _basedOnVersion from existing tenant _settingsVersion when branding arrives before preferences", async () => {
     storageMap.set(
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
-      JSON.stringify({ _settingsVersion: 5, _allowAdminOverride: true }),
+      JSON.stringify({ _settingsVersion: 5, _allowUserOverride: true }),
     );
     mockApiGet.mockResolvedValueOnce({
       fontSizeScale: "large",

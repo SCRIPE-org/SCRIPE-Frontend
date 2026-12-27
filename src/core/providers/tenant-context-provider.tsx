@@ -1,7 +1,7 @@
 /**
  * Tenant Context Provider
  *
- * Provides tenant context management for system admins to "enter" a tenant's world
+ * Provides tenant context management for system users to "enter" a tenant's world
  * and manage resources within that tenant's scope, or for multi-tenant members to
  * switch active membership context.
  *
