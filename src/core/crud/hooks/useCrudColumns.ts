@@ -2,7 +2,11 @@ import { useMemo } from "react";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import type { CrudColumn } from "../crud-columns-actions";
 import type { CrudConfig } from "../crud-config";
-import { useCustomFieldColumns } from "../customFieldsExtension";
+import {
+  encodeCustomFieldName,
+  isCrudFieldRestricted,
+  useCustomFieldColumns,
+} from "../customFieldsExtension";
 import {
   createDataGridFieldRestrictionChecker,
   filterAuthorizedDataGridColumns,
@@ -13,7 +17,14 @@ const emptyColumns: never[] = [];
 /** Keep field access tied to the owning screen, including for custom fields. */
 export function useCrudColumns<T>(
   config:
-    | Pick<CrudConfig<T>, "columns" | "resource" | "entityTypeKey" | "customTableProps">
+    | Pick<
+        CrudConfig<T>,
+        | "columns"
+        | "resource"
+        | "entityTypeKey"
+        | "customTableProps"
+        | "typedCustomFieldRestrictions"
+      >
     | undefined,
   propColumns: CrudColumn<T>[] | undefined,
   items: readonly ({ id?: unknown } | null | undefined)[] | undefined,
@@ -36,13 +47,24 @@ export function useCrudColumns<T>(
   );
 
   // Empty pages and derived renderers must retain the same authorized columns.
-  const columns = useMemo(
-    () =>
-      filterAuthorizedDataGridColumns<T>(
-        [...baseColumns, ...customColumns],
-        effectiveIsFieldRestricted,
-      ),
-    [baseColumns, customColumns, effectiveIsFieldRestricted],
-  );
+  const typed = config?.typedCustomFieldRestrictions;
+  const columns = useMemo(() => {
+    // Bulk results carry raw keys. Check the custom subset before a native
+    // column with the same name becomes indistinguishable from it.
+    const visibleCustom = typed
+      ? customColumns.filter(
+          (column) =>
+            !isCrudFieldRestricted(
+              encodeCustomFieldName(String(column.key)),
+              effectiveIsFieldRestricted,
+              true,
+            ),
+        )
+      : customColumns;
+    return filterAuthorizedDataGridColumns<T>(
+      [...baseColumns, ...visibleCustom],
+      effectiveIsFieldRestricted,
+    );
+  }, [baseColumns, customColumns, effectiveIsFieldRestricted, typed]);
   return { columns, isFieldRestricted, effectiveIsFieldRestricted };
 }

@@ -68,6 +68,14 @@ async function readBlobAsText(blob: Blob): Promise<string> {
 describe("DataGrid FLS non-render & non-export security guards", () => {
   const secretBonusKey = encodeCustomFieldName("secretBonus");
 
+  it("keeps untyped grids on their existing raw-key contract", () => {
+    const restricted = createDataGridFieldRestrictionChecker({
+      explicitRestrictedFields: ["CF:Name"],
+    });
+    expect(restricted("name")).toBe(false);
+    expect(restricted(encodeCustomFieldName("name"))).toBe(false);
+  });
+
   const COLUMNS: DataGridColumn<PayrollRecord>[] = [
     { key: "name", label: "Employee", locked: true },
     { key: "department", label: "Department" },

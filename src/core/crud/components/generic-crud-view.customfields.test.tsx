@@ -100,8 +100,60 @@ function registerFakeCustomFieldsExtension(): CustomFieldsExtensionApi {
 
 describe("GenericCrudView + entityTypeKey", () => {
   it.each(["create", "edit"])(
-    "applies merged custom field restrictions to the %s dialog and submission",
+    "keeps readable custom columns but skips custom inputs and stale draft writes on %s",
     async (mode) => {
+      const extension = registerFakeCustomFieldsExtension();
+      const editing = mode === "edit";
+      const item = { id: "existing-record-id" };
+      const vm = makeViewModel({
+        items: [item],
+        isCreateModalOpen: !editing,
+        isEditModalOpen: editing,
+        editingItem: editing ? item : null,
+      });
+      const draft = { __cf__nationality: "stale" };
+      const config: CrudConfig<{ id: string }> = {
+        titleKey: "t",
+        subtitleKey: "s",
+        columns: [{ key: "id", label: "Id" }],
+        resource: "compliance_data_inventory",
+        permissions: { canView: true, canCreate: true, canUpdate: true },
+        entityTypeKey: "compliance.data-inventory",
+        customFieldsReadOnly: true,
+        createFields: [{ name: "fieldName", label: "Field name", type: "text" }],
+        createInitialValues: draft,
+        editInitialValues: () => draft,
+      };
+      render(<GenericCrudView viewModel={vm} config={config} />);
+      fireEvent.change(await screen.findByLabelText("Field name"), {
+        target: { value: "metadata" },
+      });
+      expect.soft(screen.queryByLabelText("Nationality")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText("common.save"));
+      await waitFor(() =>
+        expect(editing ? vm.confirmUpdateSuccess : vm.confirmCreateSuccess).toHaveBeenCalledOnce(),
+      );
+      if (editing) {
+        expect(vm.updateItem).toHaveBeenCalledWith(item.id, { fieldName: "metadata" });
+      } else {
+        expect(vm.createItem).toHaveBeenCalledWith({ fieldName: "metadata" });
+      }
+      expect(extension.getBulkColumnValues).toHaveBeenCalledWith("compliance.data-inventory", [
+        item.id,
+      ]);
+      expect.soft(extension.getFormFields).not.toHaveBeenCalled();
+      expect(extension.saveValues).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["create", "AUDITNOTE"],
+    ["edit", "AUDITNOTE"],
+    ["create", "CF:AuditNote"],
+    ["edit", "CF:AuditNote"],
+  ])(
+    "applies merged custom field restrictions to the %s dialog and submission for %s",
+    async (mode, restriction) => {
       const extension = registerFakeCustomFieldsExtension();
       vi.mocked(extension.getFormFields).mockResolvedValue([
         { name: "__cf__auditNote", label: "Audit note", type: "text" },
@@ -125,7 +177,8 @@ describe("GenericCrudView + entityTypeKey", () => {
         createFields: [{ name: "fieldName", label: "Field name", type: "text" }],
         createInitialValues: draft,
         editInitialValues: () => draft,
-        customTableProps: { restrictedFields: ["AUDITNOTE"] },
+        typedCustomFieldRestrictions: true,
+        customTableProps: { restrictedFields: [restriction] },
       };
       render(<GenericCrudView viewModel={vm} config={config} />);
       fireEvent.change(await screen.findByLabelText("Visible note"), {

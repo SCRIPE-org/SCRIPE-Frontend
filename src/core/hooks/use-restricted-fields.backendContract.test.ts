@@ -33,22 +33,6 @@
  * parser and skip mechanics this file reuses: with no `SCRIPE-Backend` beside this
  * repo the pin suite reports itself SKIPPED rather than passing vacuously. A
  * nonzero skip count is the signal.
- *
- * KNOWN DRIFT, RECORDED RATHER THAN HIDDEN
- * ----------------------------------------
- * Two screens are already wrong, and this pin does not fix them — it fences them.
- * `DsrView` and `InventoryView` both declare `resource: "compliance"`, while the
- * backend registers `compliance_dsr` and `compliance_data_inventory`, and the
- * controllers gate on `compliance_dsr.view` / `compliance_data_inventory.view`. So
- * on those two screens the FLS filter can never fire AND the `canView` fallback
- * resolves to a permission that does not exist, which renders the Lock empty state
- * for every admin without a wildcard grant. See
- * `reports/SCRIPE_Compliance_Screen_Resource_Drift_Finding.md`.
- *
- * Fixing them changes a permission gate on two screens in another module, which is
- * not this slice's business. They are listed below by name, and **the allow-list is
- * asserted to be exactly these two** — so it cannot quietly grow, and removing a
- * fixed entry is a one-line change.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -62,14 +46,11 @@ const BACKEND_ROOT = path.resolve(FRONTEND_ROOT, "../SCRIPE-Backend");
  * Availability anchor: probe a specific known file, not the directory, so a stray
  * empty `SCRIPE-Backend/` folder cannot be mistaken for a real checkout.
  */
-const CORE_CATALOG = path.join(BACKEND_ROOT, "src/Core/Core.Application/CoreEntityTypeCatalog.cs");
-const backendAvailable = fs.existsSync(CORE_CATALOG);
-
-/**
- * Screens whose `resource` does not match their entity type's registered
- * `PermissionResource`. Pre-existing, filed separately, NOT fixed here.
- */
-const KNOWN_DRIFT = new Set(["compliance.dsr", "compliance.data-inventory"]);
+const COMPLIANCE_CATALOG = path.join(
+  BACKEND_ROOT,
+  "src/Modules/Compliance/Compliance.Application/ComplianceEntityTypeCatalog.cs",
+);
+const backendAvailable = fs.existsSync(COMPLIANCE_CATALOG);
 
 const SKIP_DIRS = new Set(["bin", "obj", "node_modules", ".git", ".tanstack", "dist"]);
 
@@ -192,7 +173,7 @@ describe.skipIf(!backendAvailable)(
       expect(parseBackendResources().size).toBeGreaterThanOrEqual(50);
     });
 
-    it("matches every screen's resource against the backend, or the screen is a known-drift exception", () => {
+    it("matches every paired screen's resource against the backend", () => {
       const backend = parseBackendResources();
       const { pairs } = scanFrontendScreens();
       const mismatches: string[] = [];
@@ -202,7 +183,6 @@ describe.skipIf(!backendAvailable)(
         // A screen wired to an unregistered entity type is a different defect, and
         // the entity-screen pin already covers it.
         if (registered === undefined) continue;
-        if (KNOWN_DRIFT.has(pair.entityTypeKey)) continue;
         // Case-insensitive: the server lowercases the map's keys when it builds
         // token data, so that is the comparison that decides whether the lookup hits.
         if (registered.toLowerCase() !== pair.resource.toLowerCase()) {
@@ -216,23 +196,14 @@ describe.skipIf(!backendAvailable)(
       expect(mismatches).toEqual([]);
     });
 
-    it("still has exactly the two known-drift screens, so the exception list cannot quietly grow", () => {
-      const backend = parseBackendResources();
-      const { pairs } = scanFrontendScreens();
-
-      const actuallyDrifting = pairs
-        .filter((pair) => {
-          const registered = backend.get(pair.entityTypeKey);
-          return (
-            registered !== undefined && registered.toLowerCase() !== pair.resource.toLowerCase()
-          );
-        })
-        .map((pair) => pair.entityTypeKey)
-        .sort();
-
-      // If one is fixed, this fails and the allow-list above must shrink with it —
-      // which is the point: a stale exception is indistinguishable from a real one.
-      expect(actuallyDrifting).toEqual([...KNOWN_DRIFT].sort());
+    it.each([
+      ["compliance.data-inventory", "compliance_data_inventory"],
+      ["compliance.dsr", "compliance_dsr"],
+    ])("pairs %s with its registered permission resource", (entityTypeKey, resource) => {
+      expect(parseBackendResources().get(entityTypeKey)).toBe(resource);
+      expect(scanFrontendScreens().pairs).toContainEqual(
+        expect.objectContaining({ entityTypeKey, resource }),
+      );
     });
   },
 );
