@@ -78,6 +78,7 @@ function baseProps(overrides: Partial<React.ComponentProps<typeof SubmitDsrModal
     onOpenChange: vi.fn(),
     onSubmit: vi.fn().mockResolvedValue(undefined),
     isSubmitting: false,
+    canUseCustomFields: true,
     customFieldConfigs: [],
     customFieldsLoading: false,
     customFieldValues: {},
@@ -90,6 +91,15 @@ function baseProps(overrides: Partial<React.ComponentProps<typeof SubmitDsrModal
 describe("SubmitDsrModal + custom fields", () => {
   beforeEach(() => {
     registerFakeCustomFieldsExtension();
+  });
+
+  it("hides stale custom inputs when the caller can only submit the DSR itself", () => {
+    render(
+      <SubmitDsrModal
+        {...baseProps({ canUseCustomFields: false, customFieldConfigs: [PRIORITY_FIELD] })}
+      />,
+    );
+    expect(screen.queryByLabelText("Priority")).not.toBeInTheDocument();
   });
 
   it("renders a labeled input for each custom field definition and reports typing via onCustomFieldChange", async () => {

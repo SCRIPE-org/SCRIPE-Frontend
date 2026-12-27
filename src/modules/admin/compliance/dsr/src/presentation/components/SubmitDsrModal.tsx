@@ -46,6 +46,7 @@ interface SubmitDsrModalProps {
   onOpenChange: (v: boolean) => void;
   onSubmit: (data: SubmitDsrFormData) => Promise<void>;
   isSubmitting: boolean;
+  canUseCustomFields: boolean;
   customFieldConfigs: FieldConfig[];
   customFieldsLoading: boolean;
   customFieldValues: Record<string, unknown>;
@@ -64,6 +65,7 @@ export function SubmitDsrModal({
   onOpenChange,
   onSubmit,
   isSubmitting,
+  canUseCustomFields,
   customFieldConfigs,
   customFieldsLoading,
   customFieldValues,
@@ -174,21 +176,23 @@ export function SubmitDsrModal({
           </Alert>
         )}
 
-        <div className="space-y-3 border-t border-nx-line pt-4">
-          <p className="text-sm font-medium text-nx-ink">{t("compliance.customFieldsSection")}</p>
+        {canUseCustomFields && (
+          <div className="space-y-3 border-t border-nx-line pt-4">
+            <p className="text-sm font-medium text-nx-ink">{t("compliance.customFieldsSection")}</p>
 
-          <CustomFieldsSection
-            configs={customFieldConfigs}
-            values={customFieldValues}
-            onChange={onCustomFieldChange}
-            isLoading={customFieldsLoading}
-            emptyMessage={t("compliance.noCustomFields")}
-            entityTypeKey={DSR_ENTITY_TYPE_KEY}
-            entityDisplayName={t("compliance.dsr")}
-            onFieldCreated={onCustomFieldsCreated}
-            className="space-y-3"
-          />
-        </div>
+            <CustomFieldsSection
+              configs={customFieldConfigs}
+              values={customFieldValues}
+              onChange={onCustomFieldChange}
+              isLoading={customFieldsLoading}
+              emptyMessage={t("compliance.noCustomFields")}
+              entityTypeKey={DSR_ENTITY_TYPE_KEY}
+              entityDisplayName={t("compliance.dsr")}
+              onFieldCreated={onCustomFieldsCreated}
+              className="space-y-3"
+            />
+          </div>
+        )}
 
         <div className="flex justify-end gap-2 border-t border-nx-line pt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
