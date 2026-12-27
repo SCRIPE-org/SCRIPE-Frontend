@@ -104,7 +104,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     );
     mockSearchParams = new URLSearchParams("_tenant=ahly&redirect=%2Fcrm");
     mockVerifyMagicLink.mockResolvedValueOnce({
-      user: { id: "u-1", email: "admin@ahly.club", roles: ["TenantAdmin"], permissions: [] },
+      user: { id: "u-1", email: "user@ahly.club", roles: ["TenantUser"], permissions: [] },
       mustChangePassword: false,
       subscriptionStatus: "Active",
     });
@@ -124,7 +124,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     window.history.replaceState({}, "", "/magic-link?token=secret-query-tok&tenantId=enc_1");
     mockSearchParams = new URLSearchParams("token=secret-query-tok&tenantId=enc_1");
     mockVerifyMagicLink.mockResolvedValueOnce({
-      user: { id: "u-2", email: "u2@ahly.club", roles: ["TenantAdmin"], permissions: [] },
+      user: { id: "u-2", email: "u2@ahly.club", roles: ["TenantUser"], permissions: [] },
     });
 
     const { result } = renderHook(() => useMagicLinkCallbackViewModel());
@@ -148,7 +148,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     render(
       <>
         <CredentialsForm
-          formData={{ identifier: "admin@ahly.club", password: "", staySignedIn: false }}
+          formData={{ identifier: "user@ahly.club", password: "", staySignedIn: false }}
           showPassword={false}
           isLoading={false}
           isFormValid={false}
@@ -159,7 +159,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
           togglePasswordVisibility={vi.fn()}
           handleLogin={vi.fn()}
           isPasswordResetSuccess
-          forgotPasswordHref="/forgot-password?email=admin%40ahly.club&_tenant=AHLY"
+          forgotPasswordHref="/forgot-password?email=user%40ahly.club&_tenant=AHLY"
         />
         <UnactivatedAccountAlert
           t={(k) => k}
@@ -176,7 +176,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     const forgotLink = screen.getByRole("link", { name: "auth.forgotPassword" });
     expect(forgotLink).toHaveAttribute(
       "href",
-      "/forgot-password?email=admin%40ahly.club&_tenant=AHLY",
+      "/forgot-password?email=user%40ahly.club&_tenant=AHLY",
     );
 
     expect(screen.getByText("auth.accountSetup.activationRequiredTitle")).toBeInTheDocument();
@@ -200,7 +200,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     expect(mockVerifyMagicLink).toHaveBeenCalledTimes(1);
 
     resolveVerify({
-      user: { id: "u-strict", email: "strict@ahly.club", roles: ["TenantAdmin"], permissions: [] },
+      user: { id: "u-strict", email: "strict@ahly.club", roles: ["TenantUser"], permissions: [] },
       mustChangePassword: false,
       subscriptionStatus: "Active",
     });

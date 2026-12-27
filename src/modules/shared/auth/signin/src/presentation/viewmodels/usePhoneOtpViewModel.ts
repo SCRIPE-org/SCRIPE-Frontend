@@ -215,13 +215,13 @@ export function usePhoneOtpViewModel(
       setError("");
 
       try {
-        const chosenTenantId = workspace.isPlatformAdmin ? null : workspace.tenantId;
+        const chosenTenantId = workspace.isPlatformUser ? null : workspace.tenantId;
         const result = await authRepository.verifyPhoneOtp(
           phone.trim(),
           code,
           chosenTenantId,
           false,
-          workspace.isPlatformAdmin,
+          workspace.isPlatformUser,
         );
         await handleVerifyOutcome(result);
       } catch (err) {

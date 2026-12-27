@@ -51,7 +51,7 @@ export type WorkspaceCardState =
   | "passwordRequired"
   /** Disabled — tenant suspended / account deactivated */
   | "disabled"
-  /** Setup pending — admin hasn't completed first-time setup */
+  /** Setup pending — user hasn't completed first-time setup */
   | "setupPending";
 
 function getCardState(ws: WorkspaceChoice): WorkspaceCardState {
@@ -121,7 +121,7 @@ export function WorkspaceCard({
     <div
       className={[
         "flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border",
-        ws.isPlatformAdmin
+        ws.isPlatformUser
           ? "border-nx-accent bg-nx-accent-wash text-nx-accent"
           : state === "unlocked"
             ? "border-nx-line bg-nx-raised text-nx-ink-2"
@@ -141,7 +141,7 @@ export function WorkspaceCard({
             e.currentTarget.style.display = "none";
           }}
         />
-      ) : ws.isPlatformAdmin ? (
+      ) : ws.isPlatformUser ? (
         <ShieldCheck className="h-5 w-5" />
       ) : (
         <Building2 className="h-5 w-5" />
@@ -187,7 +187,7 @@ export function WorkspaceCard({
   })();
 
   // ── Platform badge ────────────────────────────────────────────────────────
-  const platformBadge = ws.isPlatformAdmin && (
+  const platformBadge = ws.isPlatformUser && (
     <span className="inline-flex items-center gap-1 rounded-full bg-nx-accent-wash px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-nx-accent">
       <ShieldCheck className="h-2.5 w-2.5" aria-hidden />
       {t("auth.workspaceSelection.platform") || "Platform"}
@@ -369,7 +369,7 @@ export function WorkspaceCard({
         <div className="flex flex-wrap items-center gap-1.5">
           {platformBadge}
           {stateBadge}
-          {state === "unlocked" && !ws.isPlatformAdmin && (
+          {state === "unlocked" && !ws.isPlatformUser && (
             <span className="text-[11px] text-nx-ink-2">{ws.tenantCode}</span>
           )}
         </div>

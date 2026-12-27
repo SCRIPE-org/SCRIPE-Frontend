@@ -132,7 +132,7 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
     setIsSelectingWorkspace(true);
     setSelectionError(undefined);
     try {
-      const targetTenantId = workspace.isPlatformAdmin ? "" : workspace.tenantId;
+      const targetTenantId = workspace.isPlatformUser ? "" : workspace.tenantId;
       const result = await servicesRef.current.ssoRepository.completeWorkspaceSelection(
         workspaceData.token,
         targetTenantId,

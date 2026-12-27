@@ -67,10 +67,10 @@ describe("Passkey Sign-In Contract & Components", () => {
     } as unknown as IApiService;
 
     const service = new AuthService(api);
-    const begin = await service.beginPasskeyAuth("admin@scripe.test", "tenant-1");
+    const begin = await service.beginPasskeyAuth("user@scripe.test", "tenant-1");
 
     expect(api.postPublic).toHaveBeenNthCalledWith(1, AUTH_CORE_ENDPOINTS.PASSKEY.AUTH_BEGIN, {
-      identifier: "admin@scripe.test",
+      identifier: "user@scripe.test",
       tenantId: "tenant-1",
     });
     expect(begin).toMatchObject({

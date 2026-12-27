@@ -1,5 +1,5 @@
 import { resolvePostAuthTargetForOrigin } from "@core/common/origin-routing";
-import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { User } from "@modules/auth/core/domain/entities/User";
 import { buildPostAuthEntryUrl } from "./redirect-safety";
@@ -19,7 +19,7 @@ export interface SsoTwoFactorExecutionParams {
   setAuth: (
     user: User,
     permissions: PermissionCode[],
-    roles: AdminRole[],
+    roles: UserRole[],
     isFreshLogin?: boolean,
     principalType?: "user" | "customer_account",
   ) => void;
@@ -110,7 +110,7 @@ export async function executeSsoTwoFactorVerification(
   params.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],
-    (user.roles || []) as AdminRole[],
+    (user.roles || []) as UserRole[],
     true,
     twoFactorPending.principalType,
   );
