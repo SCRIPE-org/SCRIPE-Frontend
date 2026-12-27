@@ -1092,7 +1092,7 @@ export const en = {
       pending: "Pending",
       role: "Role",
       roles: {
-        admin: "Admin",
+        operator: "Operator",
         user: "User",
         editor: "Editor",
       },

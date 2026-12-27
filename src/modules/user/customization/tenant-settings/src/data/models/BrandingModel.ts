@@ -28,9 +28,9 @@ export interface BrandingResponseJson {
   /** Legacy read-only fallback (never written by FE). */
   dashboardThemeJson?: string | null;
   /** Legacy read-only fallback (never written by FE). */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
   privacyPolicyUrl: string | null;
@@ -42,7 +42,7 @@ export interface BrandingResponseJson {
 export interface AuditLogEntryJson {
   versionNumber: number;
   changeType: string;
-  changedByAdminName: string | null;
+  changedByUserName: string | null;
   changedAt: string;
 }
 
@@ -81,8 +81,8 @@ export class BrandingModel {
     public readonly allowUserPreferenceOverride: boolean,
     public readonly allowedUserPreferencePathsJson: string | null,
     public readonly dashboardThemeJson: string | null,
-    public readonly allowAdminThemeOverride: boolean,
-    public readonly allowedAdminSettingsJson: string | null,
+    public readonly allowUserThemeOverride: boolean,
+    public readonly allowedUserSettingsJson: string | null,
     public readonly loginTextOverridesJson: string | null,
     public readonly termsOfServiceUrl: string | null,
     public readonly privacyPolicyUrl: string | null,
@@ -104,11 +104,11 @@ export class BrandingModel {
       json.defaultThemeMode ?? null,
       json.defaultLanguage ?? null,
       typeof json.defaultSidebarCollapsed === "boolean" ? json.defaultSidebarCollapsed : null,
-      json.allowUserPreferenceOverride ?? json.allowAdminThemeOverride ?? false,
-      json.allowedUserPreferencePathsJson ?? json.allowedAdminSettingsJson ?? null,
+      json.allowUserPreferenceOverride ?? json.allowUserThemeOverride ?? false,
+      json.allowedUserPreferencePathsJson ?? json.allowedUserSettingsJson ?? null,
       json.dashboardThemeJson ?? null,
-      json.allowAdminThemeOverride ?? false,
-      json.allowedAdminSettingsJson ?? null,
+      json.allowUserThemeOverride ?? false,
+      json.allowedUserSettingsJson ?? null,
       json.loginTextOverridesJson,
       json.termsOfServiceUrl,
       json.privacyPolicyUrl,
@@ -134,8 +134,8 @@ export class BrandingModel {
       allowUserPreferenceOverride: this.allowUserPreferenceOverride,
       allowedUserPreferencePathsJson: this.allowedUserPreferencePathsJson,
       dashboardThemeJson: this.dashboardThemeJson,
-      allowAdminThemeOverride: this.allowAdminThemeOverride,
-      allowedAdminSettingsJson: this.allowedAdminSettingsJson,
+      allowUserThemeOverride: this.allowUserThemeOverride,
+      allowedUserSettingsJson: this.allowedUserSettingsJson,
       loginTextOverridesJson: this.loginTextOverridesJson,
       termsOfServiceUrl: this.termsOfServiceUrl,
       privacyPolicyUrl: this.privacyPolicyUrl,
@@ -152,7 +152,7 @@ export class AuditLogEntryModel {
   constructor(
     public readonly versionNumber: number,
     public readonly changeType: string,
-    public readonly changedByAdminName: string | null,
+    public readonly changedByUserName: string | null,
     public readonly changedAt: string,
   ) {}
 
@@ -160,7 +160,7 @@ export class AuditLogEntryModel {
     return new AuditLogEntryModel(
       json.versionNumber,
       json.changeType,
-      json.changedByAdminName,
+      json.changedByUserName,
       json.changedAt,
     );
   }
@@ -169,7 +169,7 @@ export class AuditLogEntryModel {
     return {
       versionNumber: this.versionNumber,
       changeType: this.changeType,
-      changedByAdminName: this.changedByAdminName,
+      changedByUserName: this.changedByUserName,
       changedAt: this.changedAt,
     };
   }

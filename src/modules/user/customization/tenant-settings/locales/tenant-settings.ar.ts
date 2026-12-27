@@ -8,8 +8,8 @@ export const ar = {
     securityDescription: "سياسات كلمة المرور وإعدادات المصادقة",
     branding: "العلامة التجارية",
     brandingDescription: "تخصيص مظهر منظمتك",
-    maxAdmins: "الحد الأقصى للمشرفين",
-    maxAdminsHelp: "الحد الأقصى لعدد المشرفين. -1 غير محدود.",
+    maxUsers: "الحد الأقصى للمشرفين",
+    maxUsersHelp: "الحد الأقصى لعدد المشرفين. -1 غير محدود.",
     maxRoles: "الحد الأقصى للأدوار",
     maxRolesHelp: "الحد الأقصى لعدد الأدوار المخصصة. -1 غير محدود.",
     maxSubTenants: "الحد الأقصى للمستأجرين الفرعيين",
@@ -104,7 +104,7 @@ export const ar = {
     reconcileReloadServer: "إعادة تحميل إعدادات الخادم",
     reconcileKeepMine: "تأكيد المراجعة والاحتفاظ بتعديلات الأمان",
     loadError: "فشل في تحميل الإعدادات",
-    systemAdminMessage:
+    systemUserMessage:
       "مدراء النظام ليس لديهم إعدادات مستأجر. يرجى استخدام صفحة إدارة المستأجرين لتكوين إعدادات مستأجر محدد.",
     customization: {
       draftPublishTitle: "المسودة والنشر",
@@ -137,8 +137,8 @@ export const ar = {
       noHistory: "لا يوجد سجل إصدارات بعد. انشر أول تغيير لتراه هنا.",
       page: "الصفحة",
       totalEntries: "إجمالي السجلات",
-      adminPrefs: "الإعدادات الافتراضية للمستأجر",
-      adminPrefsDesc:
+      userPrefs: "الإعدادات الافتراضية للمستأجر",
+      userPrefsDesc:
         "إعدادات لوحة التحكم الافتراضية لهذا المستأجر. يمكن للمستخدمين تخصيص السمة واللغة من تفضيلات الحساب.",
       theme: "سمة لوحة التحكم",
       themeDark: "داكن",

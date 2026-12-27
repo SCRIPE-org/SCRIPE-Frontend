@@ -31,9 +31,9 @@ export interface BrandingConfigProps {
   allowUserPreferenceOverride?: boolean;
   allowedUserPreferencePathsJson?: string | null;
   /** Legacy read-only fallback (never written by FE). */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
   loginTextOverridesJson: string | null;
 
   // Legal
@@ -99,16 +99,16 @@ export class BrandingConfig {
   }
 
   get allowUserPreferenceOverride(): boolean {
-    return this.props.allowUserPreferenceOverride ?? this.props.allowAdminThemeOverride ?? false;
+    return this.props.allowUserPreferenceOverride ?? this.props.allowUserThemeOverride ?? false;
   }
   get allowedUserPreferencePathsJson(): string | null {
-    return this.props.allowedUserPreferencePathsJson ?? this.props.allowedAdminSettingsJson ?? null;
+    return this.props.allowedUserPreferencePathsJson ?? this.props.allowedUserSettingsJson ?? null;
   }
-  get allowAdminThemeOverride(): boolean {
-    return this.props.allowAdminThemeOverride ?? false;
+  get allowUserThemeOverride(): boolean {
+    return this.props.allowUserThemeOverride ?? false;
   }
-  get allowedAdminSettingsJson(): string | null {
-    return this.props.allowedAdminSettingsJson ?? null;
+  get allowedUserSettingsJson(): string | null {
+    return this.props.allowedUserSettingsJson ?? null;
   }
   get loginTextOverridesJson(): string | null {
     return this.props.loginTextOverridesJson;

@@ -518,7 +518,7 @@ export function useTenantSettingsViewModel() {
   const hasSecurityChanges = securityDirtyKeys.length > 0;
 
   // Save handler — strictly isolates branding/customization saves from security policies
-  // and preserves unresolved policy conflicts until the administrator explicitly reconciles.
+  // and preserves unresolved policy conflicts until the operator explicitly reconciles.
   const saveSettings = useCallback(() => {
     if (dirtyKeyCount === 0) return;
 
@@ -541,7 +541,7 @@ export function useTenantSettingsViewModel() {
     }
 
     const platformManagedFields = new Set<string>([
-      "maxAdmins",
+      "maxUsers",
       "maxRoles",
       "maxSubTenants",
       "auditEnabled",

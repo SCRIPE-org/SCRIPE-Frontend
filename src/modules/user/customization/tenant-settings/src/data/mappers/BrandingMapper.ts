@@ -35,8 +35,8 @@ export class BrandingMapper {
       allowUserPreferenceOverride: model.allowUserPreferenceOverride,
       allowedUserPreferencePathsJson: model.allowedUserPreferencePathsJson,
       dashboardThemeJson: model.dashboardThemeJson,
-      allowAdminThemeOverride: model.allowAdminThemeOverride,
-      allowedAdminSettingsJson: model.allowedAdminSettingsJson,
+      allowUserThemeOverride: model.allowUserThemeOverride,
+      allowedUserSettingsJson: model.allowedUserSettingsJson,
       loginTextOverridesJson: model.loginTextOverridesJson,
       termsOfServiceUrl: model.termsOfServiceUrl,
       privacyPolicyUrl: model.privacyPolicyUrl,
@@ -57,7 +57,7 @@ export class BrandingMapper {
     const props: AuditLogEntryProps = {
       versionNumber: model.versionNumber,
       changeType: model.changeType,
-      changedByAdminName: model.changedByAdminName,
+      changedByUserName: model.changedByUserName,
       changedAt: model.changedAt,
     };
     return new AuditLogEntry(props);

@@ -10,7 +10,7 @@ import type { IdentityProviderMode, TenantAuthenticationMode } from "../types/Se
  */
 export interface TenantSettings {
   // Quotas
-  maxAdmins: number; // -1 = unlimited
+  maxUsers: number; // -1 = unlimited
   maxRoles: number;
   maxSubTenants: number;
 
@@ -57,9 +57,9 @@ export interface TenantSettings {
   /** Legacy read-only fallback (never written by FE). */
   dashboardThemeJson?: string | null;
   /** Legacy read-only fallback (never written by FE). */
-  allowAdminThemeOverride?: boolean;
+  allowUserThemeOverride?: boolean;
   /** Legacy read-only fallback (never written by FE). */
-  allowedAdminSettingsJson?: string | null;
+  allowedUserSettingsJson?: string | null;
   draftBrandingJson: string | null;
   loginTextOverridesJson: string | null;
   termsOfServiceUrl: string | null;
@@ -77,7 +77,7 @@ export interface TenantSettings {
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
 export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
-  maxAdmins: -1,
+  maxUsers: -1,
   maxRoles: -1,
   maxSubTenants: -1,
   passwordMinLength: 8,
@@ -111,8 +111,8 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   allowUserPreferenceOverride: false,
   allowedUserPreferencePathsJson: null,
   dashboardThemeJson: null,
-  allowAdminThemeOverride: false,
-  allowedAdminSettingsJson: null,
+  allowUserThemeOverride: false,
+  allowedUserSettingsJson: null,
   draftBrandingJson: null,
   loginTextOverridesJson: null,
   termsOfServiceUrl: null,

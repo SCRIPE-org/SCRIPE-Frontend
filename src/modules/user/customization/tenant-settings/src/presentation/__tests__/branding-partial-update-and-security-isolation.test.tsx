@@ -145,7 +145,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     vi.restoreAllMocks();
   });
 
-  it("saves ONLY typed tenant display default fields in saveAdminPrefs without writing legacy DashboardThemeJson", async () => {
+  it("saves ONLY typed tenant display default fields in saveUserPrefs without writing legacy DashboardThemeJson", async () => {
     mockTenantSettingsRepo.getMySettings.mockResolvedValue({
       kind: "ok",
       value: {
@@ -169,7 +169,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     await act(async () => {
-      result.current.saveAdminPrefs();
+      result.current.saveUserPrefs();
     });
 
     await waitFor(() => {
@@ -253,15 +253,15 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       allowUserPreferenceOverride: false,
       allowedUserPreferencePathsJson: '["themeMode"]',
       dashboardThemeJson: '{"theme":"light"}',
-      allowAdminThemeOverride: true,
-      allowedAdminSettingsJson: '["colorTheme"]',
+      allowUserThemeOverride: true,
+      allowedUserSettingsJson: '["colorTheme"]',
     }) as Record<string, unknown>;
     for (const secKey of TENANT_SECURITY_POLICY_KEYS) {
       expect(mappedDto[secKey]).toBeUndefined();
     }
     expect("dashboardThemeJson" in mappedDto).toBe(false);
-    expect("allowAdminThemeOverride" in mappedDto).toBe(false);
-    expect("allowedAdminSettingsJson" in mappedDto).toBe(false);
+    expect("allowUserThemeOverride" in mappedDto).toBe(false);
+    expect("allowedUserSettingsJson" in mappedDto).toBe(false);
     expect(mappedDto.defaultThemeMode).toBe("dark");
     expect(mappedDto.defaultLanguage).toBe("ar");
     expect(mappedDto.defaultSidebarCollapsed).toBe(true);
@@ -326,7 +326,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
   });
 
-  it("disables security policy fields when admin lacks tenant_security_policy.update permission", () => {
+  it("disables security policy fields when user lacks tenant_security_policy.update permission", () => {
     const { container } = render(
       <SecuritySection
         settings={DEFAULT_TENANT_SETTINGS}
@@ -360,7 +360,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     });
 
     await act(async () => {
-      result.current.saveAdminPrefs();
+      result.current.saveUserPrefs();
     });
 
     await waitFor(() => {
@@ -428,8 +428,8 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       JSON.stringify({
         layoutTemplate: "split",
         staleRemovedKey: "should-not-resurface",
-        _allowAdminOverride: false,
-        _allowedAdminPaths: ["colorTheme"],
+        _allowUserOverride: false,
+        _allowedUserPaths: ["colorTheme"],
         _settingsVersion: 9,
         theme: "light",
         language: "en",
@@ -457,7 +457,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       custResult.current.updatePrefsField("theme", "dark");
     });
     await act(async () => {
-      custResult.current.saveAdminPrefs();
+      custResult.current.saveUserPrefs();
     });
     await waitFor(() => {
       expect(mockCustomizationService.saveTenantDisplayPrefs).toHaveBeenCalledTimes(1);
@@ -473,16 +473,16 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       defaultSidebarCollapsed: false,
     });
     expect(custSent.staleRemovedKey).toBeUndefined();
-    expect(custSent._allowAdminOverride).toBeUndefined();
-    expect(custSent._allowedAdminPaths).toBeUndefined();
+    expect(custSent._allowUserOverride).toBeUndefined();
+    expect(custSent._allowedUserPaths).toBeUndefined();
     expect(custSent._settingsVersion).toBeUndefined();
 
     // Local browser mirror keeps client enforcement flags intact for SettingsProvider
     const localMirror = JSON.parse(
       storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}",
     );
-    expect(localMirror._allowAdminOverride).toBe(false);
-    expect(localMirror._allowedAdminPaths).toEqual(["colorTheme"]);
+    expect(localMirror._allowUserOverride).toBe(false);
+    expect(localMirror._allowedUserPaths).toEqual(["colorTheme"]);
   });
 
   it("reconciles committed general updates when security save fails, prevents duplicate general writes on retry, and blocks stale RowVersion rebasing", async () => {
@@ -574,7 +574,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(result.current.settings.require2FA).toBe(true);
     expect(result.current.securityConflict?.divergedKeys).toContain("passwordMinLength");
 
-    // Immediate blind retry MUST still be blocked until the administrator explicitly reconciles
+    // Immediate blind retry MUST still be blocked until the operator explicitly reconciles
     await act(async () => {
       result.current.saveSettings();
     });
@@ -938,7 +938,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
     expect(result.current.hasChanges).toBe(false);
   });
 
-  it("raises a security conflict during verifyAndReconcileSettings when another admin changed policy concurrently, keeps live draft conflict diffs synced, and resets confirmation in TenantSettingsView", async () => {
+  it("raises a security conflict during verifyAndReconcileSettings when another user changed policy concurrently, keeps live draft conflict diffs synced, and resets confirmation in TenantSettingsView", async () => {
     const serverV1 = {
       ...DEFAULT_TENANT_SETTINGS,
       companyName: "Initial Co",
@@ -1482,7 +1482,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
         {
           versionNumber: 2,
           changeType: "publish",
-          changedByAdminName: "Admin",
+          changedByUserName: "User",
           changedAt: "2026-12-20T12:00:00Z",
         },
       ],
@@ -1502,7 +1502,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
         viewOnlyHook.result.current.publishBranding(3);
         viewOnlyHook.result.current.discardDraft();
         viewOnlyHook.result.current.rollback(2);
-        viewOnlyHook.result.current.saveAdminPrefs();
+        viewOnlyHook.result.current.saveUserPrefs();
       });
       expect(mockCustomizationService.publishBranding).not.toHaveBeenCalled();
       expect(mockCustomizationService.discardDraft).not.toHaveBeenCalled();
@@ -1531,7 +1531,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       ).not.toBeInTheDocument();
       viewOnlyRender.unmount();
 
-      // 2. Impersonating admin with permissions -> still fails closed on all mutations
+      // 2. Impersonating user with permissions -> still fails closed on all mutations
       mockPermissionOverrides.map.set("tenant_settings.update", true);
       mockUserContext.isImpersonating = true;
 
@@ -1541,7 +1541,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
         impHook.result.current.publishBranding(3);
         impHook.result.current.discardDraft();
         impHook.result.current.rollback(2);
-        impHook.result.current.saveAdminPrefs();
+        impHook.result.current.saveUserPrefs();
       });
       expect(mockCustomizationService.publishBranding).not.toHaveBeenCalled();
       expect(mockCustomizationService.discardDraft).not.toHaveBeenCalled();
@@ -1549,7 +1549,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       expect(mockCustomizationService.saveTenantDisplayPrefs).not.toHaveBeenCalled();
       impHook.unmount();
 
-      // 3. Authorized non-impersonated admin -> sees Publish, Discard Draft & Restore
+      // 3. Authorized non-impersonated user -> sees Publish, Discard Draft & Restore
       mockUserContext.isImpersonating = false;
       const authorizedRender = render(
         <CustomizationSection
@@ -1586,8 +1586,8 @@ describe("Branding partial-update preservation and security-policy endpoint isol
       STORAGE_KEYS.PREF_DASHBOARD_SETTINGS,
       JSON.stringify({
         spacingSize: "spacious",
-        _allowAdminOverride: false,
-        _allowedAdminPaths: ["colorTheme"],
+        _allowUserOverride: false,
+        _allowedUserPaths: ["colorTheme"],
         _settingsVersion: 7,
       }),
     );
@@ -1620,7 +1620,7 @@ describe("Branding partial-update preservation and security-policy endpoint isol
         result.current.updatePrefsField("sidebarCollapsed", true);
       });
       act(() => {
-        result.current.saveAdminPrefs();
+        result.current.saveUserPrefs();
       });
 
       await waitFor(() => {
@@ -1643,8 +1643,8 @@ describe("Branding partial-update preservation and security-policy endpoint isol
         expect(mirrored.language).toBe("ar");
         expect(mirrored.sidebarCollapsed).toBe(true);
         expect(mirrored.spacingSize).toBe("spacious");
-        expect(mirrored._allowAdminOverride).toBe(false);
-        expect(mirrored._allowedAdminPaths).toEqual(["colorTheme"]);
+        expect(mirrored._allowUserOverride).toBe(false);
+        expect(mirrored._allowedUserPaths).toEqual(["colorTheme"]);
         expect(mirrored._settingsVersion).toBe(7);
       });
     } finally {

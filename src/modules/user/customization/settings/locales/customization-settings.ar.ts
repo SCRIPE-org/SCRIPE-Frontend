@@ -720,7 +720,7 @@ export const ar = {
       pending: "قيد الانتظار",
       role: "الدور",
       roles: {
-        admin: "مسؤول",
+        operator: "المشغّل",
         user: "مستخدم",
         editor: "محرر",
       },

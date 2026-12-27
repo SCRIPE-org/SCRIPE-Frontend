@@ -1,7 +1,7 @@
 /**
  * Quotas Section Component
  *
- * Section for tenant quota settings (maxAdmins, maxRoles, maxSubTenants).
+ * Section for tenant quota settings (maxUsers, maxRoles, maxSubTenants).
  * Pure UI - receives all data and handlers from parent view via props.
  */
 "use client";
@@ -45,15 +45,15 @@ export function QuotasSection({ settings, updateField, readOnly = false }: Quota
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-3">
         <div className="space-y-2">
-          <Label htmlFor="maxAdmins">{t("tenantSettings.maxAdmins")}</Label>
+          <Label htmlFor="maxUsers">{t("tenantSettings.maxUsers")}</Label>
           <Input
-            id="maxAdmins"
+            id="maxUsers"
             type="number"
             disabled={readOnly}
-            value={settings.maxAdmins}
-            onChange={(e) => updateField("maxAdmins", parseInt(e.target.value, 10) || -1)}
+            value={settings.maxUsers}
+            onChange={(e) => updateField("maxUsers", parseInt(e.target.value, 10) || -1)}
           />
-          <p className="text-xs text-nx-ink-3">{t("tenantSettings.maxAdminsHelp")}</p>
+          <p className="text-xs text-nx-ink-3">{t("tenantSettings.maxUsersHelp")}</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="maxRoles">{t("tenantSettings.maxRoles")}</Label>

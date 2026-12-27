@@ -17,7 +17,7 @@ export const TenantSettingsMapper = {
    */
   toDomain(model: TenantSettingsModel): TenantSettings {
     return {
-      maxAdmins: model.maxAdmins,
+      maxUsers: model.maxUsers,
       maxRoles: model.maxRoles,
       maxSubTenants: model.maxSubTenants,
       passwordMinLength: model.passwordMinLength,
@@ -50,12 +50,12 @@ export const TenantSettingsMapper = {
       defaultSidebarCollapsed:
         typeof model.defaultSidebarCollapsed === "boolean" ? model.defaultSidebarCollapsed : null,
       allowUserPreferenceOverride:
-        model.allowUserPreferenceOverride ?? model.allowAdminThemeOverride ?? false,
+        model.allowUserPreferenceOverride ?? model.allowUserThemeOverride ?? false,
       allowedUserPreferencePathsJson:
-        model.allowedUserPreferencePathsJson ?? model.allowedAdminSettingsJson ?? null,
+        model.allowedUserPreferencePathsJson ?? model.allowedUserSettingsJson ?? null,
       dashboardThemeJson: model.dashboardThemeJson ?? null,
-      allowAdminThemeOverride: model.allowAdminThemeOverride ?? false,
-      allowedAdminSettingsJson: model.allowedAdminSettingsJson ?? null,
+      allowUserThemeOverride: model.allowUserThemeOverride ?? false,
+      allowedUserSettingsJson: model.allowedUserSettingsJson ?? null,
       draftBrandingJson: model.draftBrandingJson,
       loginTextOverridesJson: model.loginTextOverridesJson,
       termsOfServiceUrl: model.termsOfServiceUrl,
@@ -74,7 +74,7 @@ export const TenantSettingsMapper = {
    */
   toCustomizationRequest(entity: Partial<TenantSettings>): UpdateTenantSettingsRequest {
     return {
-      maxAdmins: entity.maxAdmins,
+      maxUsers: entity.maxUsers,
       maxRoles: entity.maxRoles,
       maxSubTenants: entity.maxSubTenants,
       auditEnabled: entity.auditEnabled,

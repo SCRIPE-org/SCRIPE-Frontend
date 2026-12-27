@@ -34,7 +34,7 @@ function changeTypeTone(changeType: string): CellStatusDotTone {
 }
 
 /**
- * CustomizationSection — Unpublished Draft Lifecycle + Audit Log + Admin Preferences.
+ * CustomizationSection — Unpublished Draft Lifecycle + Audit Log + User Preferences.
  * Basic branding saves directly via the main settings form (`SCRIPE-825` lean governed branding).
  */
 export function CustomizationSection({ settings }: CustomizationSectionProps) {
@@ -66,11 +66,11 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
         ),
       },
       {
-        key: "changedByAdminName",
+        key: "changedByUserName",
         label: c("changedBy"),
         priority: "secondary",
         render: (_val, entry) => (
-          <span className="text-nx-ink-2">{entry.changedByAdminName || "—"}</span>
+          <span className="text-nx-ink-2">{entry.changedByUserName || "—"}</span>
         ),
       },
       {
@@ -141,7 +141,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
         </CardHeader>
         <CardContent>
           <TanStackCrudTable
-            tableId="admin.tenant-settings.audit"
+            tableId="user.tenant-settings.audit"
             data={vm.auditLog?.items ?? []}
             columns={auditColumns}
             loading={vm.isAuditLogLoading}
@@ -180,9 +180,9 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5" aria-hidden="true" />
-            {c("adminPrefs")}
+            {c("userPrefs")}
           </CardTitle>
-          <CardDescription>{c("adminPrefsDesc")}</CardDescription>
+          <CardDescription>{c("userPrefsDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <>
@@ -239,9 +239,9 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
 
             {/* Save Button with Success Animation */}
             <Button
-              onClick={vm.saveAdminPrefs}
+              onClick={vm.saveUserPrefs}
               disabled={(!vm.isPrefsChanged && !vm.isSaveSuccess) || !vm.canUpdateSettings}
-              loading={vm.isSavingAdminPrefs}
+              loading={vm.isSavingUserPrefs}
               size="sm"
               className={
                 vm.isSaveSuccess
@@ -249,7 +249,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
                   : "transition-colors duration-nx-panel ease-nx-enter motion-reduce:transition-none"
               }
             >
-              {!vm.isSavingAdminPrefs &&
+              {!vm.isSavingUserPrefs &&
                 (vm.isSaveSuccess ? (
                   <>
                     <CheckCircle2 className="me-2 h-4 w-4" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
                     {c("savePreferences")}
                   </>
                 ))}
-              {vm.isSavingAdminPrefs && c("savingPreferences")}
+              {vm.isSavingUserPrefs && c("savingPreferences")}
             </Button>
           </>
         </CardContent>

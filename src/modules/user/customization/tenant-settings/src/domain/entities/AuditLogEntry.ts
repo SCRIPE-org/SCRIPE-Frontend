@@ -15,7 +15,7 @@ import { formatDateTimeUtc } from "@core/common/utils";
 export interface AuditLogEntryProps {
   versionNumber: number;
   changeType: string;
-  changedByAdminName: string | null;
+  changedByUserName: string | null;
   changedAt: string;
 }
 
@@ -35,8 +35,8 @@ export class AuditLogEntry {
   get changeType(): string {
     return this.props.changeType;
   }
-  get changedByAdminName(): string | null {
-    return this.props.changedByAdminName;
+  get changedByUserName(): string | null {
+    return this.props.changedByUserName;
   }
   get changedAt(): string {
     return this.props.changedAt;

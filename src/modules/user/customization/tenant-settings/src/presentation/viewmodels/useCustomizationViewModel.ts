@@ -277,8 +277,8 @@ export function useCustomizationViewModel() {
     rollback: (targetVersion: number) =>
       canUpdateSettings && rollbackMutation.mutate(targetVersion),
     isRollingBack: rollbackMutation.isPending,
-    saveAdminPrefs: () => canUpdateSettings && saveDisplayPrefsMutation.mutate(prefsForm),
-    isSavingAdminPrefs: saveDisplayPrefsMutation.isPending,
+    saveUserPrefs: () => canUpdateSettings && saveDisplayPrefsMutation.mutate(prefsForm),
+    isSavingUserPrefs: saveDisplayPrefsMutation.isPending,
     isSaveSuccess,
   };
 }

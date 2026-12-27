@@ -8,8 +8,8 @@ export const en = {
     securityDescription: "Password policies and authentication settings",
     branding: "Branding",
     brandingDescription: "Customize your organization's appearance",
-    maxAdmins: "Max Admins",
-    maxAdminsHelp: "Maximum number of administrators. -1 for unlimited.",
+    maxUsers: "Max Users",
+    maxUsersHelp: "Maximum number of operators. -1 for unlimited.",
     maxRoles: "Max Roles",
     maxRolesHelp: "Maximum number of custom roles. -1 for unlimited.",
     maxSubTenants: "Max Sub-Tenants",
@@ -51,7 +51,7 @@ export const en = {
       "Controls whether standard local password sign-in is permitted alongside federated SSO.",
     authenticationModeHybrid: "Hybrid (Local Password + SSO)",
     authenticationModeHybridDesc:
-      "Users and administrators can sign in using local passwords or configured SSO identity providers.",
+      "Users and operators can sign in using local passwords or configured SSO identity providers.",
     authenticationModeSsoOnly: "SSO Only (Federated Required)",
     authenticationModeSsoOnlyDesc:
       "Standard local password login and self-service password recovery are disabled; federated SSO is required.",
@@ -62,7 +62,7 @@ export const en = {
       "Permits eligible workspace owners to use an audited emergency local sign-in fallback if your SSO provider is unreachable.",
     platformManaged: "Platform Managed",
     quotasReadOnlyNotice:
-      "Resource quotas are managed by the platform administrator and are read-only for organization admins.",
+      "Resource quotas are managed by the platform operator and are read-only for organization users.",
     auditEnabled: "Enable Audit Logging",
     auditEnabledHelp: "Track all user actions in audit log.",
     auditRetentionDays: "Audit Retention (Days)",
@@ -106,8 +106,8 @@ export const en = {
     reconcileReloadServer: "Reload Server Settings",
     reconcileKeepMine: "Acknowledge & Keep My Security Edits",
     loadError: "Failed to load settings",
-    systemAdminMessage:
-      "System administrators do not have tenant settings. Please use the tenant management page to configure specific tenant settings.",
+    systemUserMessage:
+      "System operators do not have tenant settings. Please use the tenant management page to configure specific tenant settings.",
     customization: {
       draftPublishTitle: "Draft & Publish",
       draftPublishDesc: "Manage your branding draft lifecycle",
@@ -139,8 +139,8 @@ export const en = {
       noHistory: "No version history yet. Publish your first change to see it here.",
       page: "Page",
       totalEntries: "total entries",
-      adminPrefs: "Tenant Default Preferences",
-      adminPrefsDesc:
+      userPrefs: "Tenant Default Preferences",
+      userPrefsDesc:
         "Default dashboard settings for this tenant. Users can override theme and language in Account Preferences.",
       theme: "Dashboard Theme",
       themeDark: "Dark",
@@ -164,7 +164,7 @@ export const en = {
       published: "Published",
       publish: "Publish",
       versionConflict:
-        "Version conflict - another admin published changes. Please refresh and try again.",
+        "Version conflict - another user published changes. Please refresh and try again.",
       loginLayout: "Login Page Layout",
       layoutDescription: "Choose how your login page is structured. Changes preview instantly.",
       branding: "Branding",

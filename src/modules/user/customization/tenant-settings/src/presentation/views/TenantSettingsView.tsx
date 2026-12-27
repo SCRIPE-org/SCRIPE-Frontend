@@ -30,9 +30,9 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
  * - Section components handle specific concerns
  *
  * Modes (backend-driven):
- * - "my"     → Tenant admin editing own settings
- * - "system" → System admin editing platform defaults
- * - "tenant" → System admin drilldown into a tenant
+ * - "my"     → Tenant user editing own settings
+ * - "system" → System user editing platform defaults
+ * - "tenant" → System user drilldown into a tenant
  */
 export function TenantSettingsView() {
   useModuleLocales(() => import("../../../locales"), "tenant-settings");

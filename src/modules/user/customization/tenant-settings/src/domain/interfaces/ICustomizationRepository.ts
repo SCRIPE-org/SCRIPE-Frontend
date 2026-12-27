@@ -37,10 +37,10 @@ export interface ICustomizationRepository {
 
   // ── Tenant-Scoped (Drilldown) ──
 
-  /** Get a specific tenant's branding config (super admin drilldown) */
+  /** Get a specific tenant's branding config (super user drilldown) */
   getTenantBrandingById(tenantId: string): Promise<BrandingConfig>;
 
-  /** Update a specific tenant's settings (super admin drilldown) */
+  /** Update a specific tenant's settings (super user drilldown) */
   updateTenantSettingsById(tenantId: string, data: Record<string, unknown>): Promise<void>;
 
   // ── Audit Log ──
