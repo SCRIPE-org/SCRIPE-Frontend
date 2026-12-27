@@ -1062,7 +1062,7 @@ test.describe
       await waitForAppSettled(page);
       await expect(page.getByText(/10 \/ 10/)).toBeVisible({ timeout: 15_000 });
 
-      // Step C: Mandatory MFA wall (ahly.admin@scripe-dev.local) zero-403 UI & AR RTL mobile 390x844
+      // Step C. Verify the required MFA screen without 403 responses in Arabic RTL at 390x844.
       await resetBrowserSession(page, "en");
       monitor.clearForbiddenResponses();
       await loginViaUi(page, MANDATORY_MFA_USER_EMAIL, devPassword, {
