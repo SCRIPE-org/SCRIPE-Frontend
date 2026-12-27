@@ -3,7 +3,7 @@
 /**
  * Audit View
  *
- * Professional investigation-oriented platform audit console for SCRIPE Super Admins
+ * Professional investigation-oriented platform audit console for SCRIPE Super Users
  * and tenant compliance officers.
  * Conforms strictly to SCRIPE Monitoring Information Architecture:
  * Monitoring → Audit Log
@@ -78,7 +78,7 @@ export function AuditView() {
               </h2>
               <p className="text-xs text-nx-ink-3">
                 {t("audit.results.description") ||
-                  "Chronological ledger of security, administrative, and data mutations."}
+                  "Chronological ledger of security, operational, and data mutations."}
               </p>
             </div>
             {vm.logs.data && (

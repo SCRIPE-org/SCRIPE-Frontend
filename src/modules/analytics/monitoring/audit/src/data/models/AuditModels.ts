@@ -13,7 +13,7 @@ export interface AuditLogEntryDto {
   entityType: string | null;
   entityId: string | null;
   username: string | null;
-  isAdmin: boolean;
+  isOperationalUser: boolean;
   ipAddress: string | null;
   isSuccess: boolean;
   errorMessage: string | null;
@@ -36,7 +36,7 @@ export interface AuditLogDetailDto {
   changedProperties: string | null;
   username: string | null;
   userId: string | null;
-  isAdmin: boolean;
+  isOperationalUser: boolean;
   ipAddress: string | null;
   userAgent: string | null;
   correlationId: string | null;
@@ -80,7 +80,7 @@ export interface TopAuditUserDto {
   username: string;
   totalActions: number;
   lastActivity: string;
-  isAdmin: boolean;
+  isOperationalUser: boolean;
 }
 
 /**

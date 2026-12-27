@@ -116,7 +116,7 @@ export const AuditLogTable = memo(function AuditLogTable({
   const { t } = useI18n();
 
   const columns = useMemo<DataGridColumn<AuditLogEntry>[]>(() => {
-    const adminLabel = t("audit.badges.admin") || "Admin";
+    const userLabel = t("audit.badges.user") || "User";
     const successLabel = t("audit.filters.success") || "Success";
 
     return [
@@ -138,7 +138,7 @@ export const AuditLogTable = memo(function AuditLogTable({
         render: (_, log) => (
           <CellAvatar
             name={log.username ?? "System"}
-            subtitle={log.isAdmin ? adminLabel : undefined}
+            subtitle={log.isOperationalUser ? userLabel : undefined}
             size="sm"
           />
         ),

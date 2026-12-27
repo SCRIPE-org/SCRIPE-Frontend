@@ -26,10 +26,10 @@ import type {
 export class AnalyticsMapper {
   static toSummary(dto: AnalyticsSummaryDto): AnalyticsSummary {
     return {
-      totalAdmins: dto.totalAdmins ?? 0,
-      activeAdmins: dto.activeAdmins ?? 0,
       totalUsers: dto.totalUsers ?? 0,
       activeUsers: dto.activeUsers ?? 0,
+      totalCustomerAccounts: dto.totalCustomerAccounts ?? 0,
+      activeCustomerAccounts: dto.activeCustomerAccounts ?? 0,
       totalTenants: dto.totalTenants ?? 0,
       activeTenants: dto.activeTenants ?? 0,
       totalRoles: dto.totalRoles ?? 0,

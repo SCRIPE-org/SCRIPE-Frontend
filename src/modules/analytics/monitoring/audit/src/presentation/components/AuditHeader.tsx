@@ -69,7 +69,7 @@ export function AuditHeader({
     ? t("audit.header.platformSubtitle") ||
       "Comprehensive platform event stream, access verification, and cross-tenant compliance records."
     : t("audit.header.tenantSubtitle", { tenant: resolvedTenantName }) ||
-      `Recorded administrative mutations, security authentications, and governance records for ${resolvedTenantName}.`;
+      `Recorded operational mutations, security authentications, and governance records for ${resolvedTenantName}.`;
 
   const conn = connectionStyles[connectionState];
 

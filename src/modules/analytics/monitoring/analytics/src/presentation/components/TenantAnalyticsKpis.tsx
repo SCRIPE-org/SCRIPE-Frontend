@@ -21,7 +21,7 @@ interface KpiData {
   suspendedTenants: number;
   suspendedPercentage: number;
   churnRate: number;
-  totalUsers: number;
+  totalCustomerAccounts: number;
   loginsToday: number;
 }
 
