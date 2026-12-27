@@ -17,12 +17,12 @@ export function useTeamMembersViewModel(teamId: string | null) {
   const queryClient = useQueryClient();
   const tenantScope = useActiveTenantScopeKey();
   const { activeTenantId } = useUserContext();
-  const { isPlatformSuperAdmin, hasPermission } = usePermissions();
+  const { isPlatformSuperUser, hasPermission } = usePermissions();
   const repo = organizationCoreContainer.teamRepository;
   const [mutationError, setMutationError] = useState<string | null>(null);
 
   const canReadUsers =
-    isPlatformSuperAdmin || hasPermission(SYSTEM_PERMISSIONS.USERS_VIEW ?? "users.view");
+    isPlatformSuperUser || hasPermission(SYSTEM_PERMISSIONS.USERS_VIEW ?? "users.view");
 
   const membersQuery = useQuery<TeamMember[]>({
     queryKey: ["organization-team-members", tenantScope, teamId],
