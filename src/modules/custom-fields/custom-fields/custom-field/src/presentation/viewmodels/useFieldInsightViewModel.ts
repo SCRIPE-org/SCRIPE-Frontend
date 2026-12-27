@@ -52,7 +52,7 @@ export function useFieldInsightViewModel() {
     queryKey: ["customField", "usage", usageFieldId, tenantScope],
     queryFn: () => customFieldRepository.getUsage(usageFieldId!),
     enabled: isScopeReady && usageFieldId !== null,
-    // Also uncached, and here it is load-bearing: a stale count is the one input an admin must not
+    // Also uncached, and here it is load-bearing: a stale count is the one input a user must not
     // be given before confirming a destructive delete.
     staleTime: 0,
     gcTime: 0,

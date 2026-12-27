@@ -9,7 +9,7 @@
 // The gate is CUSTOM_FIELD_VIEW rather than a new permission because the
 // page's only data source is GET /api/v1/custom-fields/entity-types, which
 // the backend's CustomFieldsController decorates
-// [PermissionRequired("custom-fields.view")] -- so an admin who can already
+// [PermissionRequired("custom-fields.view")] -- so a user who can already
 // reach /custom-fields can already read exactly this list, and gating harder
 // here would hide a page whose data they are entitled to.
 import { describe, it, expect } from "vitest";

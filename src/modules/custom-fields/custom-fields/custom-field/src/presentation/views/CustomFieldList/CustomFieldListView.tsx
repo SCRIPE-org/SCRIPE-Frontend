@@ -2,7 +2,7 @@
 /**
  * Custom Field List View
  *
- * Primary administrative view for managing custom field definitions.
+ * Primary operational view for managing custom field definitions.
  * Provides definition listing, filtering, create/edit workflows, and action dialogs.
  */
 "use client";
@@ -140,18 +140,18 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
   const { t, language } = useI18n();
   const { vm, entityTypes, isEntityTypesError, refetchEntityTypes, keyStatus } =
     useCustomFieldViewModel();
-  const { isSuperAdmin } = usePermissions();
+  const { isSuperUser } = usePermissions();
   const { isInTenantWorld } = useTenantContext();
-  const isPlatformContext = isSuperAdmin && !isInTenantWorld;
+  const isPlatformContext = isSuperUser && !isInTenantWorld;
 
   const [createEntityTypeKey, setCreateEntityTypeKey] = useState("");
   const activeEntityTypeKey =
     vm.isEditModalOpen && vm.editingItem ? vm.editingItem.entityTypeKey : createEntityTypeKey;
 
-  const subFeatures = useCustomFieldSubFeatures(isSuperAdmin);
+  const subFeatures = useCustomFieldSubFeatures(isSuperUser);
   const canViewOptionSets =
-    usePermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_VIEW) || isSuperAdmin;
-  const canManageKeys = usePermission(CUSTOM_FIELDS_PERMISSIONS.MANAGE_KEYS) || isSuperAdmin;
+    usePermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_VIEW) || isSuperUser;
+  const canManageKeys = usePermission(CUSTOM_FIELDS_PERMISSIONS.MANAGE_KEYS) || isSuperUser;
   const { canViewFieldGroups, canViewHistory, canViewUsage, canUpdate, canDelete } = subFeatures;
 
   const {

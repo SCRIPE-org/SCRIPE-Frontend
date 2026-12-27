@@ -7,7 +7,7 @@
  *     Draft and a Deprecated one. Red if this picked the first entry (the newest, whatever its
  *     status) or the last, instead of filtering on status.
  *  2. The picker's set list is `OptionSet.isBindable` (has a published version) ONLY. Red if
- *     `bindableSets` returned every readable set, which would let an admin pick a set with no
+ *     `bindableSets` returned every readable set, which would let a user pick a set with no
  *     published version and have the bind refused server-side with no explanation offered here.
  *  3. `bind`/`rebind`/`unbind` each call the correspondingly-named repository method, with the
  *     RESOLVED field version id (not the custom field's own id, and not the draft's id when a
@@ -46,12 +46,12 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-const permissionState = { granted: new Set<string>(), isSuperAdmin: false };
+const permissionState = { granted: new Set<string>(), isSuperUser: false };
 const tenantState = { isInTenantWorld: true };
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({
     hasPermission: (permission: string) => permissionState.granted.has(permission),
-    isSuperAdmin: permissionState.isSuperAdmin,
+    isSuperUser: permissionState.isSuperUser,
   }),
 }));
 vi.mock("@core/providers/tenant-context-provider", () => ({
@@ -164,7 +164,7 @@ beforeEach(() => {
     "custom-field-option-sets.view",
     "custom-field-option-sets.bind",
   ]);
-  permissionState.isSuperAdmin = false;
+  permissionState.isSuperUser = false;
   tenantState.isInTenantWorld = true;
   vi.clearAllMocks();
 });

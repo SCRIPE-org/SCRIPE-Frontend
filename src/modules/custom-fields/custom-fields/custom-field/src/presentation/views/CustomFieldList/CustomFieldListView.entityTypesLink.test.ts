@@ -4,7 +4,7 @@
 // backend-seeded, out of this row's frontend-only scope), so its only entry
 // point is a link on this screen's own customHeaderContent — the same
 // arrangement rows 5.4 and 5.2 already made for the value-types catalog and
-// the field-groups admin. Reads the real source rather than fully mounting
+// the field-groups user. Reads the real source rather than fully mounting
 // CustomFieldListView, matching this file's siblings
 // (CustomFieldListView.valueTypesLink.test.ts,
 // CustomFieldListView.optionsVisibility.test.tsx), because fully rendering

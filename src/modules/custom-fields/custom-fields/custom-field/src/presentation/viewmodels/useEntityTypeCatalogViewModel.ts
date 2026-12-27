@@ -8,7 +8,7 @@
  *
  * Shares the exact query key `["customFields", "entityTypes"]` with
  * `useCustomFieldViewModel` on purpose: both read the same immutable
- * process-lifetime registry, and an admin arriving here from the definitions
+ * process-lifetime registry, and a user arriving here from the definitions
  * screen should hit the warm cache rather than refetch. The 1-hour staleTime
  * is copied from there for the same reason.
  */

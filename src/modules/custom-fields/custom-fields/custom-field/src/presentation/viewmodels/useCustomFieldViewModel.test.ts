@@ -70,7 +70,7 @@ describe("useCustomFieldViewModel", () => {
       data: [
         {
           key: "contacts.person",
-          owningModule: "party",
+          owningModule: "contact",
           displayNameEn: "Person",
           displayNameAr: "شخص",
         },
