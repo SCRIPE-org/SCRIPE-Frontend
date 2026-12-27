@@ -248,7 +248,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     isFieldRestricted: dialogFieldRestricted,
     effectiveIsFieldRestricted,
   });
-  const { customFieldsForEdit } = dialogFields;
+  const { customFieldsForEdit, writableEntityTypeKey } = dialogFields;
 
   const { pagination, search } = resolveCrudQuery(props, viewModel);
 
@@ -818,7 +818,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   fields={hostFields}
                   submitDisabled={Boolean(
                     intent === "edit" &&
-                    config?.entityTypeKey &&
+                    writableEntityTypeKey &&
                     (!customFieldsForEdit.isReady || customFieldsForEdit.error),
                   )}
                   initialValues={
@@ -831,7 +831,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     const recordId = crudRecordId(record);
                     if (!recordId || typeof viewModel?.updateItem !== "function") return;
                     if (
-                      config?.entityTypeKey &&
+                      writableEntityTypeKey &&
                       (!customFieldsForEdit.isReady || customFieldsForEdit.error)
                     ) {
                       return;
@@ -840,7 +840,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                       recordId,
                       data,
                       discovery: customFieldsForEdit,
-                      entityTypeKey: config?.entityTypeKey,
+                      typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
+                      entityTypeKey: writableEntityTypeKey,
                       isRestricted: (key) =>
                         effectiveIsFieldRestricted(key) || isFieldRestricted(key),
                       closeHost: closeDetailDrawerImmediate,

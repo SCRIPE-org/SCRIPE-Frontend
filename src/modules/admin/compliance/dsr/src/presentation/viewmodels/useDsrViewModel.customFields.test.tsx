@@ -8,7 +8,11 @@ import {
 } from "@core/crud/customFieldsExtension";
 
 const { mockSubmit, mockSuccessToast, mockErrorToast, mockUseAppStore } = vi.hoisted(() => {
-  const mockAppState = { tenantCode: "test-tenant" };
+  const mockAppState = {
+    tenantCode: "test-tenant",
+    restrictedFields: {} as Record<string, string[]>,
+    permissions: new Set<string>(),
+  };
   const mockUseAppStore = Object.assign(
     (selector?: (state: typeof mockAppState) => unknown) =>
       typeof selector === "function" ? selector(mockAppState) : mockAppState,
@@ -35,7 +39,9 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
 }));
 
 vi.mock("@core/hooks/use-permissions", () => ({
-  usePermissions: () => ({ hasPermission: () => true }),
+  usePermissions: () => ({
+    hasPermission: (key: string) => mockUseAppStore.getState().permissions.has(key),
+  }),
 }));
 
 vi.mock("@core/store/useAppStore", () => ({
@@ -103,9 +109,99 @@ const REGULATION_FIELD = {
 
 describe("useDsrViewModel + custom fields", () => {
   beforeEach(() => {
+    mockUseAppStore.getState().restrictedFields = {};
+    mockUseAppStore.getState().permissions = new Set([
+      "compliance_dsr.view",
+      "compliance_dsr.create",
+      "compliance_dsr.update",
+    ]);
     mockSubmit.mockReset();
     mockSuccessToast.mockClear();
     mockErrorToast.mockClear();
+  });
+
+  it.each(["compliance_dsr.update", "compliance_dsr.view"])(
+    "keeps the base DSR submission independent when %s is absent",
+    async (missing) => {
+      mockUseAppStore.getState().permissions.delete(missing);
+      mockSubmit.mockResolvedValue("new-dsr-id");
+      const extension = registerFakeCustomFieldsExtension({
+        getFormFields: vi.fn().mockResolvedValue([PRIORITY_FIELD]),
+      });
+      const { result } = renderHook(() => useDsrViewModel(), { wrapper });
+      await waitFor(() => expect(result.current.customFieldsLoading).toBe(false));
+
+      expect(result.current.canCreate).toBe(true);
+      expect(result.current.getConfigBase().entityTypeKey).toBe(
+        missing === "compliance_dsr.view" ? undefined : DSR_ENTITY_TYPE_KEY,
+      );
+      await act(async () => result.current.handleSubmit(SUBMIT_DATA));
+      expect(mockSubmit).toHaveBeenCalledTimes(1);
+      expect(extension.saveValues).not.toHaveBeenCalled();
+      expect(extension.getFormFields).not.toHaveBeenCalled();
+      expect(result.current.customFieldConfigs).toEqual([]);
+    },
+  );
+
+  it("does not grant DSR creation to a custom-field editor", () => {
+    mockUseAppStore.getState().permissions.delete("compliance_dsr.create");
+    const extension = registerFakeCustomFieldsExtension();
+    const { result } = renderHook(() => useDsrViewModel(), { wrapper });
+    expect(result.current.canCreate).toBe(false);
+    expect(extension.getFormFields).not.toHaveBeenCalled();
+  });
+
+  it("omits hidden defaults and untouched nulls, retaining only editable keys", async () => {
+    mockUseAppStore.getState().restrictedFields = {
+      COMPLIANCE_DSR: ["internal"],
+      ComplianceDsr: [" CF: reviewer "],
+      compliance: ["AuDiT"],
+      compliance_data_inventory: ["priority"],
+    };
+    mockSubmit.mockResolvedValue("new-dsr-id");
+    const extension = registerFakeCustomFieldsExtension({
+      getFormFields: vi
+        .fn()
+        .mockResolvedValue([
+          PRIORITY_FIELD,
+          { ...PRIORITY_FIELD, name: "__cf__internal", defaultValue: "hidden" },
+          { ...PRIORITY_FIELD, name: "__cf__reviewer" },
+          { ...PRIORITY_FIELD, name: "__cf__audit" },
+        ]),
+    });
+    const { result } = renderHook(() => useDsrViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.customFieldsLoading).toBe(false));
+    act(() => {
+      result.current.updateCustomFieldValue("__cf__priority", "High");
+      result.current.updateCustomFieldValue("__cf__audit", "stale");
+    });
+    expect(result.current.customFieldValues).toEqual({ __cf__priority: "High" });
+    await act(async () => result.current.handleSubmit(SUBMIT_DATA));
+
+    expect(extension.saveValues).toHaveBeenCalledWith(DSR_ENTITY_TYPE_KEY, "new-dsr-id", {
+      priority: "High",
+    });
+    expect(result.current.customFieldConfigs).toEqual([PRIORITY_FIELD]);
+    expect(result.current.getConfigBase().customTableProps?.restrictedFields).toEqual(
+      expect.arrayContaining(["internal", "cf:reviewer", "audit"]),
+    );
+  });
+
+  it("drops a draft from the dialog and the request if the field becomes restricted", async () => {
+    mockSubmit.mockResolvedValue("new-dsr-id");
+    const extension = registerFakeCustomFieldsExtension({
+      getFormFields: vi.fn().mockResolvedValue([PRIORITY_FIELD]),
+    });
+    const { result, rerender } = renderHook(() => useDsrViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.customFieldConfigs).toEqual([PRIORITY_FIELD]));
+    act(() => result.current.updateCustomFieldValue("__cf__priority", "High"));
+    mockUseAppStore.getState().restrictedFields = { compliance_dsr: ["cf:priority"] };
+    rerender();
+    expect(result.current.customFieldConfigs).toEqual([]);
+    expect(result.current.customFieldValues).toEqual({});
+    await act(async () => result.current.handleSubmit(SUBMIT_DATA));
+    expect(mockSubmit).toHaveBeenCalledTimes(1);
+    expect(extension.saveValues).not.toHaveBeenCalled();
   });
 
   it("fetches custom field definitions with no ownerId (DSR has no edit form)", async () => {

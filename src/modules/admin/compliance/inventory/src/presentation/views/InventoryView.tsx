@@ -26,10 +26,6 @@ export function InventoryView() {
       titleKey: "compliance.dataInventory",
       subtitleKey: "compliance.dataInventoryDesc",
       integratedToolbar: true,
-      // Registered in the backend's ComplianceEntityTypeCatalog -- must match
-      // exactly. Create/edit both route through GenericCrudView's own modal
-      // here, so this one line is all the wiring this screen needs.
-      entityTypeKey: "compliance.data-inventory",
       columns: [
         {
           key: "moduleName",

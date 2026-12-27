@@ -24,6 +24,7 @@ export function DsrView() {
     setSubmitOpen,
     handleSubmit,
     isSubmitting,
+    canUseCustomFields,
     customFieldConfigs,
     customFieldsLoading,
     customFieldValues,
@@ -41,8 +42,6 @@ export function DsrView() {
       return {
         titleKey: "compliance.dsrTitle",
         subtitleKey: "compliance.noDsrsDesc",
-        resource: "compliance",
-        entityTypeKey: "compliance.dsr",
         integratedToolbar: true,
         columns: base.columns ?? [],
         ...base,
@@ -61,6 +60,7 @@ export function DsrView() {
         onOpenChange={setSubmitOpen}
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
+        canUseCustomFields={canUseCustomFields}
         customFieldConfigs={customFieldConfigs}
         customFieldsLoading={customFieldsLoading}
         customFieldValues={customFieldValues}

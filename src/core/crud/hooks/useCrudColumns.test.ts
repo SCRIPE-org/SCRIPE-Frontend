@@ -17,6 +17,41 @@ afterEach(() => {
 });
 
 describe("useCrudColumns", () => {
+  it.each([true, false])(
+    "distinguishes typed custom masks from native columns with opt-in %s",
+    (typedCustomFieldRestrictions) => {
+      vi.mocked(useCustomFieldColumns).mockReturnValue({
+        columns: [
+          { key: "name", label: "Custom name" },
+          { key: "secret", label: "Secret" },
+          { key: "visible", label: "Visible" },
+        ],
+        isLoading: false,
+        error: null,
+      });
+      const { result } = renderHook(() =>
+        useCrudColumns(
+          {
+            entityTypeKey: typedCustomFieldRestrictions
+              ? "compliance.data-inventory"
+              : "hrms.employee",
+            resource: typedCustomFieldRestrictions ? "compliance_data_inventory" : "hrms.payroll",
+            typedCustomFieldRestrictions,
+            columns: [{ key: "name", label: "Native name" }],
+            customTableProps: { restrictedFields: ["CF:Name", "secret"] },
+          },
+          undefined,
+          [{ id: "a" }],
+        ),
+      );
+      expect(result.current.columns.map((column) => column.label)).toEqual(
+        typedCustomFieldRestrictions
+          ? ["Native name", "Visible"]
+          : ["Native name", "Custom name", "Visible"],
+      );
+    },
+  );
+
   it("uses live screen restrictions for aliases and custom keys alongside explicit table limits", () => {
     const custom = [
       { key: "bonus", label: "Bonus" },
