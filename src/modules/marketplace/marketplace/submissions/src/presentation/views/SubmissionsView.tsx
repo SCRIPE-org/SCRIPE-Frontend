@@ -39,9 +39,9 @@ type PendingAction = { type: "reject" | "revisions"; submission: AppSubmission }
  * Rejecting a submission (and requesting revisions) is irreversible from the
  * developer's point of view — it fires a notification carrying a reviewer
  * note. Both actions are routed through a real confirmation step with a real
- * Textarea, so the admin always confirms the action and always writes their
+ * Textarea, so the user always confirms the action and always writes their
  * own note; neither action fires on the first click, and neither ever
- * submits a note on the admin's behalf.
+ * submits a note on the user's behalf.
  */
 export function SubmissionsView() {
   const vm = useSubmissionsViewModel();
