@@ -2,7 +2,7 @@
  * Entitlements Module Permissions
  *
  * Covers: Editions, Features, Subscriptions, Billing, Invoices,
- * Tenant Plans, User Subscriptions, Promotions, Stripe Connect,
+ * Tenant Plans, Customer Account Subscriptions, Promotions, Stripe Connect,
  * Commissions, Payment Gateways, Revenue Analytics
  */
 export const ENTITLEMENTS_PERMISSIONS = {
@@ -46,11 +46,11 @@ export const ENTITLEMENTS_PERMISSIONS = {
   TENANT_FEATURE_DEFINITIONS_UPDATE: "tenant_feature_definitions.update",
   TENANT_FEATURE_DEFINITIONS_DELETE: "tenant_feature_definitions.delete",
 
-  // ── User Subscriptions (Tier 2) ────────────────────────
-  USER_SUBSCRIPTIONS_VIEW: "user_subscriptions.view",
-  USER_SUBSCRIPTIONS_CREATE: "user_subscriptions.create",
-  USER_SUBSCRIPTIONS_UPDATE: "user_subscriptions.update",
-  USER_SUBSCRIPTIONS_DELETE: "user_subscriptions.delete",
+  // ── Customer Account Subscriptions (Tier 2) ────────────────────────
+  CUSTOMER_ACCOUNT_SUBSCRIPTIONS_VIEW: "customer_account_subscriptions.view",
+  CUSTOMER_ACCOUNT_SUBSCRIPTIONS_CREATE: "customer_account_subscriptions.create",
+  CUSTOMER_ACCOUNT_SUBSCRIPTIONS_UPDATE: "customer_account_subscriptions.update",
+  CUSTOMER_ACCOUNT_SUBSCRIPTIONS_DELETE: "customer_account_subscriptions.delete",
 
   // ── Tenant Plan Promotions (Tier 2) ────────────────────
   TENANT_PLAN_PROMOTIONS_VIEW: "tenant_plan_promotions.view",
@@ -74,7 +74,7 @@ export const ENTITLEMENTS_PERMISSIONS = {
   TENANT_STRIPE_CONNECT_VIEW: "tenant_stripe_connect.view",
   TENANT_STRIPE_CONNECT_MANAGE: "tenant_stripe_connect.manage",
 
-  // ── Platform Stripe Dashboard (system admins) ──────────
+  // ── Platform Stripe Dashboard (system users) ──────────
   PLATFORM_STRIPE_VIEW: "platform_stripe.view",
 
   // ── Revenue Analytics ──────────────────────────────────

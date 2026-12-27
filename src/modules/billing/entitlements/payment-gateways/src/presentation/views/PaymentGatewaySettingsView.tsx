@@ -2,7 +2,7 @@
 /**
  * Payment Gateway Settings View
  *
- * Premium settings page for platform super-admins to view all
+ * Premium settings page for platform super-users to view all
  * configured payment gateways, their status, and feature matrix.
  */
 "use client";

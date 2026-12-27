@@ -35,7 +35,7 @@ import { WizardStepReview } from "../components/wizard/WizardStepReview";
  * - Synchronizes with i18n locales via hook-based lazy translation loaders.
  * - Integrates with a themed stepper indicator and maps back-and-forth wizard navigation using the edition create view-model.
  *
- * @returns A structured layout combining design system components (@core/ui/*) to guide the admin through edition setup.
+ * @returns A structured layout combining design system components (@core/ui/*) to guide the user through edition setup.
  */
 export function EditionWizardView() {
   useModuleLocales(() => import("../../../locales"), "editions");

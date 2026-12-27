@@ -1,7 +1,7 @@
 /**
  * Features ViewModel
  *
- * Context-aware: system administrators manage the complete feature catalog;
+ * Context-aware: system operators manage the complete feature catalog;
  * tenant contexts see their resolved, read-only feature values.
  */
 "use client";
@@ -71,7 +71,7 @@ export type FeatureCatalogViewModel = Omit<
 export function useFeaturesViewModel() {
   const { featureRepository } = entitlementsContainer;
 
-  // System admins have no tenant in their JWT. Drill-down/impersonation moves
+  // System users have no tenant in their JWT. Drill-down/impersonation moves
   // them into the effective tenant view and must disable the catalog request.
   const userTenantId = useAppStore((state) => state.user?.tenantId);
   const { isInTenantWorld } = useTenantContext();

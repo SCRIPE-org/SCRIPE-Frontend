@@ -1,5 +1,5 @@
 /**
- * RecommendationRulesView — Admin catalog for onboarding engine recommendation rules.
+ * RecommendationRulesView — User catalog for onboarding engine recommendation rules.
  *
  * Loads module locales, delegates CRUD config to RecommendationRulesCatalogView.
  */
