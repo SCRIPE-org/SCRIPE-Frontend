@@ -861,7 +861,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         currentPassword: newStrongPassword,
       };
 
-      // 2B. `#token=` fragment arrival + `history.replaceState` URL scrubbing check (`community.admin@scripe-dev.local`)
+      // 2B. Confirm history.replaceState removes the reset token from the URL fragment.
       await resetBrowserSession(page, "en");
       await page.goto("/forgot-password", { waitUntil: "domcontentloaded" });
       await expect(page.locator("#fp-email")).toBeVisible({ timeout: 20_000 });

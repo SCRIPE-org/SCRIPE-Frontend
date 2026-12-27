@@ -635,7 +635,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       label: "/account/plan",
     });
 
-    // 3B. Platform SuperUser (admin-seif@scripe.org) strictly separated from Tenant Club/Plan
+    // 3B. Keep platform user access separate from tenant club and plan settings.
     const platContext: BrowserContext = await browser.newContext({
       viewport: { width: 1440, height: 900 },
     });

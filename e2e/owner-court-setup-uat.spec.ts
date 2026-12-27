@@ -8,7 +8,7 @@ import { getDevUserPassword } from "./helpers/auth-credentials";
  * SCRIPE VENUE — OWNER MANUAL UAT PREPARATION & FIRST-TIME COURT SETUP
  *
  * Real runtime unmocked browser journey:
- * 1. Log in to tenant AHLY (Al-Ahly) as ahly.admin@scripe-dev.local.
+ * 1. Sign in to the AHLY tenant as its designated operational user.
  * 2. Create a new Facility & completely new Court via First-Time Setup Wizard.
  * 3. Configure operating hours, slot policy, publication, and rental pricing.
  * 4. Verify Court reaches Ready state and inspect Court Details.

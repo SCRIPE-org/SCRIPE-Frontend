@@ -84,7 +84,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
             items: [
               {
                 id: "adm-target-1",
-                email: "target.admin@scripe-dev.local",
+                email: "target.user@example.test",
                 username: "target.user",
                 firstName: "Target",
                 lastName: "User",
@@ -121,7 +121,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
         body: JSON.stringify({
           isSuccess: true,
           value: {
-            email: "invited.admin@scripe-dev.local",
+            email: "invited.user@example.test",
             username: "invited.user",
             requiresPassword: true,
             isExpired: false,

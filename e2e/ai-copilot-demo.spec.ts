@@ -97,7 +97,7 @@ async function setupAuthenticatedShell(page: Page) {
             user: {
               id: "usr-demo-01",
               username: "mokawloon.user",
-              email: "admin@mokawloon-demo.local",
+              email: "mokawloon.user@example.test",
               firstName: "Karim",
               lastName: "Nasser",
               roles: ["SuperUser"],
@@ -149,7 +149,7 @@ async function setupAuthenticatedShell(page: Page) {
           user: {
             id: "usr-demo-01",
             username: "mokawloon.user",
-            email: "admin@mokawloon-demo.local",
+            email: "mokawloon.user@example.test",
             firstName: "Karim",
             lastName: "Nasser",
             roles: ["SuperUser"],

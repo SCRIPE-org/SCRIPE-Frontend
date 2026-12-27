@@ -200,7 +200,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     });
 
     // Perform primary User authentication once
-    console.log("[SETUP] Authenticating as User (ahly.admin@scripe-dev.local)...");
+    console.log("[SETUP] Signing in as the venue user...");
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue");
     await page.waitForLoadState("domcontentloaded");
 
