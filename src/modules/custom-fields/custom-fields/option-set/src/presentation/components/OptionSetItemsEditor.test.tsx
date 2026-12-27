@@ -10,7 +10,7 @@
  *      list just comes back in an order nobody chose. The assertions below check the EMITTED
  *      `sortOrder` values, not the rendered row numbers, because the rendered number is 1-based
  *      display text and the wire value is what the server stores.
- *   2. A duplicate key that reaches the server is a 400 after the admin has typed a whole list. The
+ *   2. A duplicate key that reaches the server is a 400 after the user has typed a whole list. The
  *      backend compares keys CASE-INSENSITIVELY (its validator refuses a list holding both `u18` and
  *      `U18`), so a check that only caught exact matches would look like it worked.
  *   3. `FieldOptionStatus.Deleted` must never leave this UI. Sending it soft-deletes an option row
@@ -262,7 +262,7 @@ describe("duplicate keys", () => {
       row({ key: "high", labelEn: "Also high" }),
     ]);
 
-    // Both rows are flagged, not just the second: an admin fixes whichever one is wrong, and marking
+    // Both rows are flagged, not just the second: a user fixes whichever one is wrong, and marking
     // only the later occurrence points at the wrong row half the time.
     const messages = screen.getAllByText('optionSet.items.validation.duplicateKey:{"key":"high"}');
     expect(messages).toHaveLength(2);
@@ -280,7 +280,7 @@ describe("duplicate keys", () => {
   it("refuses keys that differ only by case, because the server does", () => {
     renderEditor([row({ key: "u18", labelEn: "U18" }), row({ key: "U18", labelEn: "Under 18" })]);
 
-    // Each message quotes the key AS TYPED in its own row, so the admin can see which spelling is
+    // Each message quotes the key AS TYPED in its own row, so the user can see which spelling is
     // where -- one shared lowercased string would hide that.
     expect(
       screen.getByText('optionSet.items.validation.duplicateKey:{"key":"u18"}'),
@@ -410,7 +410,7 @@ describe("the save payload", () => {
 
   it("trims all five text fields, not only the two the request requires", () => {
     // The colour and the icon key are opaque strings to the backend, so `" amber "` is stored WITH
-    // its spaces if the payload passes it through -- and then never matches the `amber` an admin
+    // its spaces if the payload passes it through -- and then never matches the `amber` a user
     // typed on the next version. There is one normalisation for all five fields for that reason.
     const inputs = toOptionSetItemInputs([
       row({
@@ -446,7 +446,7 @@ describe("the save payload", () => {
   });
 
   it("collapses a whitespace-only optional to null, the same spelling of absent as an empty one", () => {
-    // `""` is a VALUE to the backend, and so is `"   "`. Both mean "not provided" to an admin.
+    // `""` is a VALUE to the backend, and so is `"   "`. Both mean "not provided" to a user.
     const inputs = toOptionSetItemInputs([row({ key: "a", labelEn: "A", color: "   " })]);
 
     expect(inputs[0].color).toBeNull();
@@ -584,10 +584,10 @@ describe("a version nobody may edit", () => {
 });
 
 describe("the column hints", () => {
-  it("renders the key, colour and icon hints an admin needs before typing", () => {
+  it("renders the key, colour and icon hints a user needs before typing", () => {
     renderEditor([row({ key: "high", labelEn: "High" })]);
 
-    // The key hint is the one that matters: it is where an admin is told that renaming a key in a
+    // The key hint is the one that matters: it is where a user is told that renaming a key in a
     // later version orphans the values recorded under the old one.
     expect(screen.getByText("optionSet.items.fields.keyHint")).toBeInTheDocument();
     expect(screen.getByText("optionSet.items.fields.colorHint")).toBeInTheDocument();

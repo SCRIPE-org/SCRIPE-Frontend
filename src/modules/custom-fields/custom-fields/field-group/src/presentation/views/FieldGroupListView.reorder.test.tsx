@@ -11,7 +11,7 @@
  * drag handlers left behind, every case here fails.
  *
  * `t` resolves against the REAL en dictionaries rather than echoing raw keys,
- * so the delete-confirmation assertion checks the actual sentence an admin
+ * so the delete-confirmation assertion checks the actual sentence a user
  * reads (fields are ungrouped, not deleted) instead of merely proving that some
  * key was passed to some prop.
  *
@@ -72,7 +72,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-const permissionState = { isSuperAdmin: false };
+const permissionState = { isSuperUser: false };
 const tenantState = { isInTenantWorld: true };
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => permissionState,
@@ -171,7 +171,7 @@ async function renderWithEntityType() {
 
 describe("FieldGroupListView — reorder without dragging", () => {
   beforeEach(() => {
-    permissionState.isSuperAdmin = false;
+    permissionState.isSuperUser = false;
     tenantState.isInTenantWorld = true;
     vi.clearAllMocks();
     repository.getByEntityType.mockResolvedValue([
@@ -234,7 +234,7 @@ describe("FieldGroupListView — reorder without dragging", () => {
     expect(moveDowns[2]).toBeDisabled();
   });
 
-  it("offers no move, edit or delete control on a platform-owned group a tenant admin cannot mutate", async () => {
+  it("offers no move, edit or delete control on a platform-owned group a tenant user cannot mutate", async () => {
     repository.getByEntityType.mockResolvedValue([
       makeGroup("global-1", "Platform group", 0, true),
       makeGroup("a", "Alpha", 1),
@@ -254,7 +254,7 @@ describe("FieldGroupListView — reorder without dragging", () => {
 
 describe("FieldGroupListView — inline create/edit panel", () => {
   beforeEach(() => {
-    permissionState.isSuperAdmin = false;
+    permissionState.isSuperUser = false;
     tenantState.isInTenantWorld = true;
     vi.clearAllMocks();
     repository.getByEntityType.mockResolvedValue([makeGroup("a", "Alpha", 4)]);
@@ -345,7 +345,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
   });
 
   it("never offers the scope switch on EDIT, even to a platform principal", async () => {
-    permissionState.isSuperAdmin = true;
+    permissionState.isSuperUser = true;
     tenantState.isInTenantWorld = false;
     await renderWithEntityType();
 
@@ -366,7 +366,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
 
 describe("FieldGroupListView — delete confirmation", () => {
   beforeEach(() => {
-    permissionState.isSuperAdmin = false;
+    permissionState.isSuperUser = false;
     tenantState.isInTenantWorld = true;
     vi.clearAllMocks();
     repository.getByEntityType.mockResolvedValue([makeGroup("a", "Alpha", 0)]);
@@ -390,7 +390,7 @@ describe("FieldGroupListView — delete confirmation", () => {
     const dialog = await screen.findByRole("alertdialog");
 
     // The backend ungroups every member field in the same SaveChanges call and
-    // never blocks or cascades. An admin who is not told that will reasonably
+    // never blocks or cascades. An user who is not told that will reasonably
     // assume the fields go with the group.
     expect(dialog.textContent).toMatch(/not deleted/i);
     expect(dialog.textContent).toMatch(/ungrouped/i);
@@ -465,7 +465,7 @@ describe("FieldGroupListView — delete confirmation", () => {
     await waitFor(() => expect(repository.reorder).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2));
 
-    // The panel is still open, still headed "Edit", and the admin's typed value
+    // The panel is still open, still headed "Edit", and the user's typed value
     // is still there — the remount key follows the id, not the resolved row.
     expect(
       screen.getByRole("heading", { name: translate("fieldGroup.editTitle") }),

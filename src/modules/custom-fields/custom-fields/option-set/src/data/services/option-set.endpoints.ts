@@ -70,7 +70,7 @@ export const OPTION_SET_ENDPOINTS = {
   /**
    * `POST "versions/{versionId}/publish"` -- promotes a Draft and demotes the incumbent Published
    * version. Does NOT move any bound field: fields stay pinned to the version they were bound to
-   * until an admin rebinds them.
+   * until a user rebinds them.
    */
   PUBLISH_VERSION: (versionId: string) => `${BASE}/versions/${versionId}/publish`,
   /** `POST "bindings/{fieldVersionId}"` -- first-time bind. 409 if already bound. */

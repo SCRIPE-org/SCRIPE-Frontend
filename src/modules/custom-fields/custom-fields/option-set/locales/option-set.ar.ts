@@ -3,7 +3,7 @@
  *
  * A strict key-for-key mirror of option-set.en.ts. The mirror is a hard requirement rather than a
  * nicety: the translator in this codebase has no defaultValue fallback, so any key present in `en`
- * and missing here renders the raw English sentence to an Arabic-speaking administrator, and nothing
+ * and missing here renders the raw English sentence to an Arabic-speaking operator, and nothing
  * else in the suite would notice. optionSet.locale.test.ts asserts the two key sets are identical.
  *
  * Translation decisions worth recording, because a later editor would otherwise "correct" them:
