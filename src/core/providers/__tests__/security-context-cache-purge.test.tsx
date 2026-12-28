@@ -86,6 +86,32 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
     if (origSS) Object.defineProperty(window, "sessionStorage", origSS);
   });
 
+  it.each([
+    ["user", "customer_account"],
+    ["customer_account", "user"],
+  ] as const)("isolates the same ID from %s to %s when only the family changes", (from, to) => {
+    useAppStore.setState({ principalType: from });
+    const client = new QueryClient();
+    const cleanup = ensureContextCacheIsolation(client);
+    try {
+      const epoch = getContextCacheEpoch();
+      client.setQueryData(["private"], "prior record");
+      client.setQueryData(["public", "catalog"], "shared");
+      useAppStore.setState({
+        user: new User({ ...useAppStore.getState().user!, id: "refreshed-ciphertext" }),
+      });
+      expect(getContextCacheEpoch()).toBe(epoch);
+      expect(client.getQueryData(["private"])).toBe("prior record");
+      useAppStore.setState({ principalType: to });
+      expect(getContextCacheEpoch()).toBeGreaterThan(epoch);
+      expect(client.getQueryData(["private"])).toBeUndefined();
+      expect(client.getQueryData(["public", "catalog"])).toBe("shared");
+    } finally {
+      cleanup();
+      client.clear();
+    }
+  });
+
   it("purges React Query, Zustand stores, and all F-SEC-006 preference keys while keeping pre-auth signup state", () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(["crm", "leads", "t:tenant-alpha"], { items: ["secret-a"] });

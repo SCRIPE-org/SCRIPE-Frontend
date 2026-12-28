@@ -27,7 +27,10 @@ import {
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { authBroadcast } from "@core/common/broadcast-auth";
-import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import {
+  computePermissionFingerprint,
+  selectScopedActorKey,
+} from "@core/cache/effective-query-scope";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -79,10 +82,15 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   // success) until the user changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
-  const actorKey = useAppStore(
-    (s) =>
-      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : ""),
-  );
+  const actorKey = useAppStore(selectScopedActorKey);
+  // Clear the previous actor's view before descendants render. Connection
+  // teardown in the effect runs only after that first render.
+  const [previousActor, setPreviousActor] = useState(actorKey);
+  if (previousActor !== actorKey) {
+    setPreviousActor(actorKey);
+    setConnection(null);
+    setConnectionState("disconnected");
+  }
   const permissions = useAppStore((s) => s.permissions);
   const roles = useAppStore((s) => s.roles);
   const restrictedFields = useAppStore((s) => s.restrictedFields);
@@ -132,6 +140,9 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     if (!token) return;
 
     const epoch = connectEpochRef.current;
+    const isCurrent = () =>
+      epoch === connectEpochRef.current &&
+      selectScopedActorKey(useAppStore.getState()) === actorKey;
 
     try {
       isConnectingRef.current = true;
@@ -139,7 +150,8 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
       const conn = new HubConnectionBuilder()
         .withUrl(hubUrl, {
-          accessTokenFactory: () => secureTokenService.getAccessToken() ?? "",
+          accessTokenFactory: () =>
+            isCurrent() ? (secureTokenService.getAccessToken() ?? "") : "",
           ...(activeTenantId ? { headers: { "X-Tenant-Context": activeTenantId } } : {}),
         })
         .withAutomaticReconnect({
@@ -153,11 +165,11 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
       // Lifecycle handlers
       conn.onreconnecting(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         setConnectionState("reconnecting");
       });
       conn.onreconnected(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         setConnectionState("connected");
       });
       conn.onclose(() => {
@@ -170,7 +182,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
       await conn.start();
 
-      if (epoch !== connectEpochRef.current) {
+      if (!isCurrent()) {
         await conn.stop().catch(() => {});
         return;
       }
@@ -181,14 +193,14 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
       setConnectionState("connected");
       isConnectingRef.current = false;
     } catch {
-      if (epoch === connectEpochRef.current) {
+      if (isCurrent()) {
         setConnectionState("disconnected");
         setConnection(null);
         connectionRef.current = null;
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId]);
+  }, [hubUrl, activeTenantId, actorKey]);
 
   // Auto-connect on auth, token, or tenant context change; disconnect on switch/logout/unmount
   useEffect(() => {

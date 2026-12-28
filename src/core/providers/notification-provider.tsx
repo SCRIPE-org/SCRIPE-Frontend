@@ -29,7 +29,10 @@ import {
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { authBroadcast } from "@core/common/broadcast-auth";
-import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import {
+  computePermissionFingerprint,
+  selectScopedActorKey,
+} from "@core/cache/effective-query-scope";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -94,10 +97,17 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // success) until the user changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
-  const actorKey = useAppStore(
-    (s) =>
-      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : ""),
-  );
+  const actorKey = useAppStore(selectScopedActorKey);
+  // Clear the previous actor's view before descendants render. Connection
+  // teardown in the effect runs only after that first render.
+  const [previousActor, setPreviousActor] = useState(actorKey);
+  if (previousActor !== actorKey) {
+    setPreviousActor(actorKey);
+    setConnection(null);
+    setConnectionState("disconnected");
+    setUnreadCount(0);
+    setLatestNotification(null);
+  }
   const permissions = useAppStore((s) => s.permissions);
   const roles = useAppStore((s) => s.roles);
   const restrictedFields = useAppStore((s) => s.restrictedFields);
@@ -150,6 +160,9 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     }
 
     const epoch = connectEpochRef.current;
+    const isCurrent = () =>
+      epoch === connectEpochRef.current &&
+      selectScopedActorKey(useAppStore.getState()) === actorKey;
 
     try {
       isConnectingRef.current = true;
@@ -159,7 +172,8 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       const conn = new HubConnectionBuilder()
         .withUrl(hubUrl, {
-          accessTokenFactory: () => secureTokenService.getAccessToken() ?? "",
+          accessTokenFactory: () =>
+            isCurrent() ? (secureTokenService.getAccessToken() ?? "") : "",
           ...(activeTenantId ? { headers: { "X-Tenant-Context": activeTenantId } } : {}),
         })
         .withAutomaticReconnect({
@@ -171,24 +185,24 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       // Register event handlers BEFORE start()
       conn.on(HUB_EVENTS.UNREAD_COUNT_UPDATED, (count: number) => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] ⚡ UnreadCountUpdated →", count);
         setUnreadCount(count);
       });
 
       conn.on(HUB_EVENTS.RECEIVE_NOTIFICATION, (dto: NotificationPushPayload) => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] 📬 ReceiveNotification →", dto.title);
         setLatestNotification(dto);
       });
 
       conn.onreconnecting(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] 🔄 Reconnecting...");
         setConnectionState("reconnecting");
       });
       conn.onreconnected(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] ✅ Reconnected");
         setConnectionState("connected");
       });
@@ -203,7 +217,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       await conn.start();
 
-      if (epoch !== connectEpochRef.current) {
+      if (!isCurrent()) {
         await conn.stop().catch(() => {});
         return;
       }
@@ -216,14 +230,14 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       appLogger.debug("[NotifHub] ✅ Connected to", hubUrl);
     } catch (err) {
       appLogger.error("[NotifHub] ❌ Connection FAILED:", err);
-      if (epoch === connectEpochRef.current) {
+      if (isCurrent()) {
         setConnectionState("disconnected");
         setConnection(null);
         connectionRef.current = null;
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId]);
+  }, [hubUrl, activeTenantId, actorKey]);
 
   // ── Auto-connect on auth, token, or tenant context change ──────
 
