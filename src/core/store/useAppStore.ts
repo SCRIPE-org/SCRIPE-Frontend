@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { CoreAuthUser } from "@core/common/types/auth-user.types";
+import { isPrincipalType, type PrincipalType } from "@core/common/principal-type";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
 import { PermissionCode, UserRole } from "@core/common/types/permissions";
 import { secureTokenService } from "@core/common/secure-token-service";
 import {
@@ -24,6 +25,17 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 
+type FreshLoginPolicy = Pick<
+  AppState,
+  | "requireMfaEnrollment"
+  | "mustChangePassword"
+  | "tenantCode"
+  | "defaultRedirectPath"
+  | "subscriptionStatus"
+  | "gracePhase"
+  | "editionName"
+>;
+
 interface AppState {
   // Sidebar State
   sidebarOpen: boolean;
@@ -37,20 +49,21 @@ interface AppState {
   // A new verification supersedes a rejected record even for the same principal.
   verificationId?: string;
   // Auth State
-  user: CoreAuthUser | null;
-  principalType: "user" | "customer_account" | null;
+  user: SessionProfile | null;
+  principalType: PrincipalType | null;
   isAuthenticated: boolean;
   isAuthTransitioning: boolean;
   permissions: PermissionCode[];
   roles: UserRole[];
   restrictedFields: Record<string, string[]>;
-  setUser: (user: CoreAuthUser | null) => void;
+  setUser: (user: SessionProfile | null) => void;
   setAuth: (
-    user: CoreAuthUser,
+    user: SessionProfile,
     permissions: PermissionCode[],
     roles: UserRole[],
     isFreshLogin?: boolean,
-    principalType?: "user" | "customer_account",
+    principalType?: PrincipalType,
+    freshLoginPolicy?: FreshLoginPolicy,
   ) => void;
   invalidateWorkspacePrincipal: () => void;
   beginSessionTransition: () => void;
@@ -195,14 +208,17 @@ export const useAppStore = create<AppState>()(
       roles: [],
       restrictedFields: {},
       setUser: (user) => set({ user, isAuthenticated: !!user, isAuthTransitioning: false }),
-      // ... existing code in setAuth ...
-      setAuth: (
-        user,
-        permissions,
-        roles,
-        isFreshLogin = false,
-        principalType = isFreshLogin ? "user" : (get().principalType ?? "user"),
-      ) => {
+      setAuth: (user, permissions, roles, isFreshLogin = false, expectedType, policy) => {
+        const principalType = user?.principalType ?? expectedType;
+        if (
+          !isPrincipalType(principalType) ||
+          (expectedType !== undefined && expectedType !== principalType) ||
+          (!isFreshLogin && get().principalType != null && get().principalType !== principalType) ||
+          !persistedPrincipalKey({ isAuthenticated: true, user, principalType }) ||
+          (principalType === "customer_account" && (permissions?.length || roles?.length))
+        ) {
+          throw new Error("invalid_session_principal");
+        }
         writeAuthStateHintCookie(true);
         // Mark this as a fresh login session — DashboardLayout uses this to
         // show the welcome loader instead of a plain shimmer. sessionStorage
@@ -213,13 +229,9 @@ export const useAppStore = create<AppState>()(
           } catch {
             /* ignore */
           }
-          if (user?.id) {
-            syncActivePrincipalKey({
-              principalType,
-              tenantId: user.tenantId ?? null,
-              principalId: String(user.id),
-            });
-          }
+        }
+        if (isFreshLogin || !getActivePrincipalKey()) {
+          syncActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
         }
         set(() => {
           const resolvedRoles =
@@ -243,6 +255,18 @@ export const useAppStore = create<AppState>()(
             permissions: resolvedPermissions,
             roles: resolvedRoles,
             restrictedFields: resolvedRestrictedFields,
+            // Never publish fresh grants before their policy or spread arbitrary caller state.
+            ...(isFreshLogin && policy
+              ? {
+                  requireMfaEnrollment: policy.requireMfaEnrollment,
+                  mustChangePassword: policy.mustChangePassword,
+                  tenantCode: policy.tenantCode,
+                  defaultRedirectPath: policy.defaultRedirectPath,
+                  subscriptionStatus: policy.subscriptionStatus,
+                  gracePhase: policy.gracePhase,
+                  editionName: policy.editionName,
+                }
+              : {}),
           };
         });
         rejectedInMemory = null;

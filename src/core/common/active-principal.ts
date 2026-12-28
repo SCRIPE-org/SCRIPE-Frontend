@@ -1,6 +1,6 @@
 "use client";
 
-import type { CoreAuthUser } from "@core/common/types/auth-user.types";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 import { isPrincipalType, type PrincipalType } from "./principal-type";
@@ -109,7 +109,7 @@ export function persistedPrincipalKey(state: unknown): string | null {
   const hint = state as {
     principalType?: unknown;
     isAuthenticated?: unknown;
-    user?: Partial<CoreAuthUser> | null;
+    user?: Partial<SessionProfile> | null;
   } | null;
   if (hint?.isAuthenticated !== true) return null;
   const { principalType, user } = hint;
@@ -118,6 +118,7 @@ export function persistedPrincipalKey(state: unknown): string | null {
   if (user.tenantId != null && (typeof user.tenantId !== "string" || !user.tenantId.trim())) {
     return null;
   }
+  if (user.principalType !== undefined && user.principalType !== principalType) return null;
   if (
     user.isOperationalUser !== undefined &&
     user.isOperationalUser !== (principalType === "user")
@@ -127,6 +128,8 @@ export function persistedPrincipalKey(state: unknown): string | null {
   if (
     principalType === "customer_account" &&
     (!user.tenantId ||
+      user.role ||
+      (user.restrictedFields != null && Object.keys(user.restrictedFields).length > 0) ||
       user.isSuperUser ||
       user.isTenantSuperUser ||
       (user.permissions != null &&

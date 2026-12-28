@@ -10,10 +10,15 @@ import {
 } from "@core/common/origin-routing";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { secureTokenService } from "@core/common/secure-token-service";
+import {
+  createSessionSupersededError,
+  getSessionAuthGeneration,
+  recordRefreshSuccess,
+} from "@core/auth/session-refresh-coordinator";
 import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import { useAppStore } from "@core/store/useAppStore";
 import type { SsoCallbackResult } from "@modules/auth/core/domain/entities/SsoProvider";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import type { WorkspaceChoice } from "@modules/auth/core/domain/errors/AuthErrors";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { ISsoRepository } from "@modules/auth/core/domain/interfaces/ISsoRepository";
@@ -35,7 +40,7 @@ export interface SsoCallbackDeps {
   authRepository: IAuthRepository;
   ssoRepository: ISsoRepository;
   setAuth: (
-    user: User,
+    user: SessionPrincipal,
     permissions: PermissionCode[],
     roles: UserRole[],
     isFreshLogin?: boolean,
@@ -96,7 +101,7 @@ function resolveCurrentTenantCode(): string | null {
 
 /** Syncs the per-tab principal identity key and emits a scoped LOGIN_SUCCESS broadcast. */
 export function emitSsoLoginBroadcast(
-  user: User,
+  user: SessionPrincipal,
   principalType: "user" | "customer_account" = "user",
 ): void {
   const principalId = user?.id ? String(user.id) : null;
@@ -176,13 +181,12 @@ async function completeAuthenticatedSession(
   deps: SsoCallbackDeps,
   setters: SsoCallbackSetters,
 ): Promise<void> {
-  // The new family owns this callback even if the previous tab session was an operational user.
-  const customer =
-    principalType === "customer_account"
-      ? await deps.authRepository.getCurrentPrincipal(principalType, accessToken)
-      : null;
-  secureTokenService.setAccessToken(accessToken);
-  const user = customer ?? (await deps.authRepository.getCurrentPrincipal("user"));
+  const generation = getSessionAuthGeneration();
+  const user = await deps.authRepository.getCurrentPrincipal(principalType, accessToken);
+  if (generation !== getSessionAuthGeneration()) throw createSessionSupersededError();
+  if (!secureTokenService.setAccessToken(accessToken)) throw new Error("invalid_principal_token");
+  recordRefreshSuccess();
+  const installedGeneration = getSessionAuthGeneration();
   deps.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],
@@ -203,7 +207,11 @@ async function completeAuthenticatedSession(
   deps.setMustChangePassword?.(mustChange);
   deps.setRequireMfaEnrollment?.(requireMfa);
   deps.operationSuccess(deps.t("auth.welcomeBack"));
-  if (!mustChange && !requireMfa && (principalType !== "user" || meta.status !== "PendingPayment")) {
+  if (
+    !mustChange &&
+    !requireMfa &&
+    (principalType !== "user" || meta.status !== "PendingPayment")
+  ) {
     deps.invalidateQueries();
   }
   const targetPath = resolvePostAuthTargetForOrigin(
@@ -217,7 +225,9 @@ async function completeAuthenticatedSession(
     meta.returnOrigin,
   );
   setters.setState("success");
-  setTimeout(() => setters.redirectTo(targetPath), 300);
+  setTimeout(() => {
+    if (installedGeneration === getSessionAuthGeneration()) setters.redirectTo(targetPath);
+  }, 300);
 }
 
 /** Completes an authenticated operational user or customer account session after SSO/handoff redemption. */

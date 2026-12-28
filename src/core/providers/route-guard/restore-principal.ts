@@ -1,7 +1,6 @@
 import { commitGuardPrincipal } from "./commit-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { getActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
 import {
   classifyAuthSessionFailure,
@@ -80,13 +79,6 @@ export async function restoreGuardPrincipal(
         return;
       }
       appLogger.debug("[RouteGuard] Session restored");
-      if (!getActivePrincipalKey()) {
-        syncActivePrincipalKey({
-          principalType: useAppStore.getState().principalType,
-          tenantId: user.tenantId ?? null,
-          principalId: String(user.id),
-        });
-      }
       const recordedPolicyAtRestore = activeTokenAtRestore
         ? getRecordedTokenSessionPolicy(activeTokenAtRestore)
         : null;

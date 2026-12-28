@@ -24,7 +24,7 @@ import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { LoginRequest, LoginResponse } from "../../domain/entities/Auth";
-import { User } from "../../domain/entities/User";
+import { SessionPrincipal } from "../../domain/entities/SessionPrincipal";
 import type {
   PasskeyAuthBeginOptions,
   PasskeyAuthVerifyResult,
@@ -54,6 +54,7 @@ import {
 } from "../utils/auth-storage-cleanup";
 import { ImpersonationRepository } from "./ImpersonationRepository";
 import {
+  createSessionSupersededError,
   getSessionAuthGeneration,
   isLoginMountPreservingSiblingSession,
   markLoginMountPreserveSiblingSession,
@@ -75,6 +76,22 @@ export class AuthRepository implements IAuthRepository {
     this.impersonation = new ImpersonationRepository(service);
   }
 
+  private async verifyIssuedSession(
+    accessToken: string,
+    principalType: "user" | "customer_account",
+    inlineProfile: unknown,
+    generation: number,
+  ): Promise<SessionPrincipal> {
+    const inline = principalType === "user" ? AuthMapper.userFromUnknown(inlineProfile) : null;
+    const principal = inline ?? (await this.getCurrentPrincipal(principalType, accessToken));
+    if (generation !== getSessionAuthGeneration()) throw createSessionSupersededError();
+    if (!secureTokenService.setAccessToken(accessToken)) throw new Error("invalid_principal_token");
+    this.refreshMarkers.clear();
+    authBroadcast.rotateSessionInstanceId?.();
+    recordRefreshSuccess();
+    return principal;
+  }
+
   async login(credentials: LoginRequest): Promise<LoginResult> {
     const requestModel = new LoginRequestModel(
       credentials.identifier,
@@ -86,6 +103,7 @@ export class AuthRepository implements IAuthRepository {
       credentials.breakGlass,
     );
 
+    const generation = getSessionAuthGeneration();
     const responseModel = await this.service.login(requestModel);
 
     appLogger.auth("Login response received");
@@ -120,19 +138,12 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.refreshMarkers.clear();
-      authBroadcast.rotateSessionInstanceId?.();
-      recordRefreshSuccess();
-      secureTokenService.setAccessToken(responseModel.accessToken);
-
-      let user: User;
-      const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
-      if (mappedUser) {
-        user = mappedUser;
-      } else {
-        user = await this.getCurrentPrincipal("user");
-      }
-
+      const user = await this.verifyIssuedSession(
+        responseModel.accessToken,
+        "user",
+        responseModel.userProfile,
+        generation,
+      );
       return {
         user,
         mustChangePassword: responseModel.mustChangePassword ?? false,
@@ -170,6 +181,7 @@ export class AuthRepository implements IAuthRepository {
       options?.returnPath ?? null,
       options?.principalType ?? "user",
     );
+    const generation = getSessionAuthGeneration();
     const responseModel = await this.service.verify2FA(requestModel);
     const isCustomer = requestModel.principalType === "customer_account";
 
@@ -179,7 +191,7 @@ export class AuthRepository implements IAuthRepository {
       return {
         user:
           (isCustomer ? null : AuthMapper.userFromUnknown(responseModel.userProfile)) ??
-          (null as unknown as User),
+          (null as unknown as SessionPrincipal),
         mustChangePassword: responseModel.mustChangePassword ?? false,
         requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
         subscriptionStatus: responseModel.subscriptionStatus ?? null,
@@ -196,16 +208,12 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      // Check the customer self profile before publishing the token or rotating a session.
-      const profile = isCustomer
-        ? await this.getCurrentPrincipal("customer_account", responseModel.accessToken)
-        : AuthMapper.userFromUnknown(responseModel.userProfile);
-      this.refreshMarkers.clear();
-      authBroadcast.rotateSessionInstanceId?.();
-      recordRefreshSuccess();
-      secureTokenService.setAccessToken(responseModel.accessToken);
-      const user = profile ?? (await this.getCurrentPrincipal("user"));
-
+      const user = await this.verifyIssuedSession(
+        responseModel.accessToken,
+        requestModel.principalType,
+        responseModel.userProfile,
+        generation,
+      );
       return {
         user,
         mustChangePassword: responseModel.mustChangePassword ?? false,
@@ -270,7 +278,7 @@ export class AuthRepository implements IAuthRepository {
   async getCurrentPrincipal(
     principalType: "user" | "customer_account" = useAppStore.getState().principalType ?? "user",
     accessToken?: string,
-  ): Promise<User> {
+  ): Promise<SessionPrincipal> {
     try {
       if (principalType === "customer_account") {
         const profile = await this.service.getCurrentPrincipal<CustomerAccountProfileJson | string>(
@@ -282,7 +290,14 @@ export class AuthRepository implements IAuthRepository {
         return AuthMapper.customerAccountFromJson(profile);
       }
       if (principalType !== "user") throw new Error("invalid_principal_type");
-      const response = await this.service.getCurrentPrincipal<UserProfileJson | string>();
+      const response =
+        accessToken === undefined
+          ? await this.service.getCurrentPrincipal<UserProfileJson | string>()
+          : await this.service.getCurrentPrincipal<UserProfileJson | string>({
+              principalType,
+              skipAuthRefresh: true,
+              accessToken,
+            });
       return AuthMapper.userFromJson(response);
     } catch (error) {
       appLogger.error("Failed to get current user:", error);
@@ -479,6 +494,7 @@ export class AuthRepository implements IAuthRepository {
     staySignedIn: boolean = false,
     isPlatformUser: boolean = false,
   ) {
+    const generation = getSessionAuthGeneration();
     const responseModel = await this.service.verifyMagicLink(
       token,
       tenantId,
@@ -520,19 +536,12 @@ export class AuthRepository implements IAuthRepository {
     }
 
     if (responseModel.accessToken) {
-      this.refreshMarkers.clear();
-      authBroadcast.rotateSessionInstanceId?.();
-      recordRefreshSuccess();
-      secureTokenService.setAccessToken(responseModel.accessToken);
-
-      let user: User;
-      const mappedUser = AuthMapper.userFromUnknown(responseModel.userProfile);
-      if (mappedUser) {
-        user = mappedUser;
-      } else {
-        user = await this.getCurrentPrincipal("user");
-      }
-
+      const user = await this.verifyIssuedSession(
+        responseModel.accessToken,
+        "user",
+        responseModel.userProfile,
+        generation,
+      );
       return {
         user,
         requires2FA: false,

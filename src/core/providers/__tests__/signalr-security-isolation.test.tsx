@@ -7,7 +7,7 @@ import {
 } from "@core/providers/notification-provider";
 import { SignalRProvider, useSignalRContext } from "@core/providers/signalr-provider";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 interface MockConn {
   url: string;
@@ -110,7 +110,8 @@ vi.mock("@core/hooks/use-active-tenant-scope", () => ({
 }));
 
 const mkUser = (id: string, username: string) =>
-  new User({
+  new SessionPrincipal({
+    principalType: "user",
     id,
     username,
     firstName: username,

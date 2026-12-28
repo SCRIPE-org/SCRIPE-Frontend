@@ -89,7 +89,7 @@ describe("authBroadcast Set listeners & cross-tab impersonation invalidation", (
     useAppStore
       .getState()
       .setAuth(
-        { id: "user-1", username: "user1", permissions: ["user"] } as never,
+        { principalType: "user", id: "user-1", username: "user1", permissions: ["user"] } as never,
         ["user"],
         [],
         false,

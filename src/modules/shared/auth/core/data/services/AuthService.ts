@@ -136,6 +136,12 @@ export class AuthService implements IAuthService {
     ) {
       throw new Error("missing_customer_account_token");
     }
+    if (
+      options?.accessToken !== undefined &&
+      (!options.accessToken.trim() || typeof this.api.getPublic !== "function")
+    ) {
+      throw new Error("invalid_principal_token");
+    }
     if (options?.skipAuthRefresh && typeof this.api.getPublic === "function") {
       const token = options.accessToken ?? secureTokenService.getAccessToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : undefined;

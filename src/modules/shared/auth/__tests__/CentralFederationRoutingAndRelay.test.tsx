@@ -404,6 +404,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     mockRepoLogout.mockResolvedValue(undefined);
     useAppStore.getState().setAuth(
       {
+        principalType: "user",
         id: "adm-1",
         tenantId: "t-ahly",
         username: "ahly_admin",
@@ -440,6 +441,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     useAppStore.getState().setAuth(
       {
+        principalType: "user",
         id: "adm-1",
         tenantId: "t-ahly",
         username: "ahly_admin",
@@ -501,14 +503,19 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   it("emits scoped logout broadcast from AuthRepository.logout and verifies buildPostAuthEntryUrl order", async () => {
     setBrowserUrl("https://admin.scripe.org/overview");
     syncActivePrincipalKey({ principalType: "user", tenantId: "t-1", principalId: "adm-9" });
-    useAppStore
-      .getState()
-      .setAuth(
-        { id: "adm-9", tenantId: "t-1", username: "nina", roles: [], permissions: [] } as never,
-        [],
-        [],
-        true,
-      );
+    useAppStore.getState().setAuth(
+      {
+        principalType: "user",
+        id: "adm-9",
+        tenantId: "t-1",
+        username: "nina",
+        roles: [],
+        permissions: [],
+      } as never,
+      [],
+      [],
+      true,
+    );
     useAppStore.getState().setTenantCode("AHLY");
 
     const svcLogout = vi.fn().mockResolvedValue(undefined);

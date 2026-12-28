@@ -8,7 +8,7 @@ import {
 import { useAppStore } from "@core/store/useAppStore";
 import { advanceContextCacheEpoch } from "@core/cache/context-epoch-fence";
 import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
-import type { CoreAuthUser } from "@core/common/types/auth-user.types";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
 import {
   getBaseApiService,
   getModuleApiService,
@@ -24,7 +24,7 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { ERROR_CODES } from "@core/common/error-handler";
 
 describe("principal refresh ownership", () => {
-  const account: CoreAuthUser = {
+  const account: SessionProfile = {
     id: "operator-1",
     username: "operator",
     firstName: "Test",
@@ -33,6 +33,7 @@ describe("principal refresh ownership", () => {
     userTypeName: "User",
     fullName: "Test User",
     displayName: "Test User",
+    principalType: "user",
     isOperationalUser: true,
     tenantId: "A",
     permissions: ["initial"],
@@ -48,7 +49,7 @@ describe("principal refresh ownership", () => {
   });
 
   function pendingRefresh(targetTenantId = "A") {
-    const request = Promise.withResolvers<CoreAuthUser>();
+    const request = Promise.withResolvers<SessionProfile>();
     const refreshNavigation = vi.fn();
     const settled = syncCurrentSessionAuthorization({
       authRepository: { getCurrentPrincipal: () => request.promise },
@@ -106,10 +107,28 @@ describe("principal refresh ownership", () => {
 
   it("does not replace a customer account holding the same ID", async () => {
     const request = pendingRefresh();
-    useAppStore.getState().setAuth(account, ["customer"], [], false, "customer_account");
+    useAppStore.getState().setAuth(
+      {
+        ...account,
+        principalType: "customer_account",
+        isOperationalUser: false,
+        permissions: [],
+        roles: [],
+        tenantId: "tenant-1",
+      },
+      [],
+      [],
+      true,
+      "customer_account",
+    );
     request.resolve(account);
     await request.settled;
-    expect(useAppStore.getState().permissions).toEqual(["customer"]);
+    expect(useAppStore.getState()).toMatchObject({
+      principalType: "customer_account",
+      user: { id: account.id, isOperationalUser: false },
+      permissions: [],
+      roles: [],
+    });
     expect(request.refreshNavigation).not.toHaveBeenCalled();
   });
 

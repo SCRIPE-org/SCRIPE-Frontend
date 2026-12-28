@@ -66,6 +66,26 @@ describe("customer account self profile", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
+  it("checks an incoming signup token against the operational profile without refreshing the old session", async () => {
+    const { api, repo } = fixture({
+      id: "owner",
+      username: "owner",
+      tenantId: "org",
+      permissions: [],
+    });
+    const profile = await repo.getCurrentPrincipal("user", "new-owner-token");
+    expect(profile.principalType).toBe("user");
+    expect(api.getPublic).toHaveBeenCalledWith(
+      "/v1/auth/user/principal",
+      undefined,
+      expect.anything(),
+      { headers: { Authorization: "Bearer new-owner-token" } },
+    );
+    expect(api.get).not.toHaveBeenCalled();
+    await expect(repo.getCurrentPrincipal("user", "")).rejects.toThrow("invalid_principal_token");
+    expect(api.getPublic).toHaveBeenCalledTimes(1);
+  });
+
   it("preserves the operational principal route on a fresh user entry", async () => {
     useAppStore.setState({ principalType: "customer_account" });
     const { api, repo } = fixture({ id: "user", username: "user", permissions: ["roles.view"] });
@@ -104,6 +124,18 @@ describe("customer account self profile", () => {
     await expect(repo.getCurrentPrincipal("retired" as never)).rejects.toThrow(
       "invalid_principal_type",
     );
+    expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it("does not publish an incoming operational token when verification fails", async () => {
+    const { repo, service, api } = fixture({ id: "", permissions: [] });
+    secureTokenService.setAccessToken("previous");
+    vi.spyOn(service, "verify2FA").mockResolvedValue({
+      accessToken: "fresh",
+      expiresAt: "",
+    } as Awaited<ReturnType<AuthService["verify2FA"]>>);
+    await expect(repo.verify2FA("owner", null, "123456", undefined, "pending")).rejects.toThrow();
+    expect(secureTokenService.getAccessToken()).toBe("previous");
     expect(api.get).not.toHaveBeenCalled();
   });
 

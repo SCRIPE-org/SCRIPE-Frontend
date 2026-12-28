@@ -112,7 +112,7 @@ describe("ImpersonationRepository session & store cleanup", () => {
     useAppStore
       .getState()
       .setAuth(
-        { id: "user-prev", username: "prev", permissions: ["all"] } as never,
+        { principalType: "user", id: "user-prev", username: "prev", permissions: ["all"] } as never,
         ["all"],
         [],
         false,

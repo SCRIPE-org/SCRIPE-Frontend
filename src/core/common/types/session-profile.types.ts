@@ -1,11 +1,12 @@
+import type { PrincipalType } from "../principal-type";
 import type { UserRole } from "./permissions";
 
 /**
- * Core-level authenticated user payload contract (`FE-039` dependency inversion).
- * Implemented by `@modules/auth`'s `User` entity so `@core/store/useAppStore` and core hooks
+ * Core-level authenticated session payload contract (`FE-039` dependency inversion).
+ * Implemented by `@modules/auth`'s `SessionPrincipal` entity so `@core/store/useAppStore` and core hooks
  * stay decoupled from module-specific entity classes.
  */
-export interface CoreAuthUserData {
+export interface SessionProfileData {
   id: string;
   username: string;
   firstName: string;
@@ -26,9 +27,10 @@ export interface CoreAuthUserData {
 }
 
 /**
- * Core-level authenticated user interface consumed across `@core/store` and shell UI.
+ * Core-level authenticated session interface consumed across `@core/store` and shell UI.
  */
-export interface CoreAuthUser extends CoreAuthUserData {
+export interface SessionProfile extends SessionProfileData {
+  readonly principalType: PrincipalType;
   readonly id: string;
   readonly username: string;
   readonly firstName: string;
@@ -49,5 +51,5 @@ export interface CoreAuthUser extends CoreAuthUserData {
   readonly displayName: string;
   readonly isOperationalUser: boolean;
   /** Returns a shallow-updated user instance/copy (may be undefined on raw persisted objects before rehydration). */
-  update?: (updates: Partial<CoreAuthUserData>) => CoreAuthUser;
+  update?: (updates: Partial<SessionProfileData>) => SessionProfile;
 }
