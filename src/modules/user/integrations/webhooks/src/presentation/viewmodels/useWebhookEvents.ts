@@ -79,7 +79,7 @@ export function useWebhookEvents(
   const selectedKeys = new Set(selectedEvents);
   const selectedCount = [...catalogKeys].filter((key) => selectedKeys.has(key)).length;
   const allSelected = catalogKeys.size > 0 && selectedCount === catalogKeys.size;
-  const retainedEvents = availableEvents
+  const retainedEvents = !isLoadingEvents
     ? [...new Set([...savedEvents, ...selectedKeys])].filter((key) => !catalogKeys.has(key))
     : [];
 

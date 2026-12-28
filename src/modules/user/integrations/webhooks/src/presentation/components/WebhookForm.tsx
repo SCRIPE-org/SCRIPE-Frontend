@@ -42,10 +42,11 @@ interface WebhookFormProps {
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
 export function WebhookForm(props: WebhookFormProps) {
-  const { tenantScope } = useModuleQueryScope();
-  if (!props.open) return null;
+  const { tenantScope, epoch, isScopeReady } = useModuleQueryScope();
+  if (!props.open || !isScopeReady) return null;
   const owner = JSON.stringify([
     tenantScope,
+    epoch,
     props.mode,
     props.webhook?.tenantId,
     props.webhook?.id,

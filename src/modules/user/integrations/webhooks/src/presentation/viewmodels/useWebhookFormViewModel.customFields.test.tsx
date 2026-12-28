@@ -7,6 +7,7 @@ import {
   registerCustomFieldsExtension,
   type CustomFieldsExtensionApi,
 } from "@core/crud/customFieldsExtension";
+import { advanceContextCacheEpoch } from "@core/cache/context-epoch-fence";
 import { WebhookSubscription } from "../../domain/entities/Webhook";
 
 const { mockCreate, mockUpdate, mockGetAvailableEvents, mockSuccessToast, mockErrorToast } =
@@ -117,6 +118,58 @@ describe("useWebhookFormViewModel + custom fields", () => {
     mockGetAvailableEvents.mockReset().mockResolvedValue([]);
     mockSuccessToast.mockClear();
     mockErrorToast.mockClear();
+  });
+
+  it.each(["unmount", "epoch"] as const)(
+    "stops deferred writes and callbacks after %s",
+    async (change) => {
+      const extension = registerFakeCustomFieldsExtension({
+        getFormFields: vi.fn().mockResolvedValue([PRIORITY_FIELD]),
+      });
+      const onSuccess = vi.fn();
+      const webhook = makeWebhook();
+      let finish!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      mockUpdate.mockReturnValueOnce(pending);
+      const { result, unmount } = renderHook(
+        () => useWebhookFormViewModel({ mode: "edit", webhook, onSuccess }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.customFieldConfigs).toHaveLength(1));
+      act(() => result.current.updateCustomFieldValue(PRIORITY_FIELD.name, "high"));
+      let submission!: Promise<void>;
+      act(() => {
+        submission = result.current.handleSubmit();
+      });
+      await waitFor(() => expect(mockUpdate).toHaveBeenCalledOnce());
+      if (change === "unmount") unmount();
+      else
+        act(() => {
+          advanceContextCacheEpoch();
+        });
+      await act(async () => {
+        finish();
+        await submission;
+      });
+      expect(extension.saveValues).not.toHaveBeenCalled();
+      expect(mockSuccessToast).not.toHaveBeenCalled();
+      expect(onSuccess).not.toHaveBeenCalled();
+    },
+  );
+
+  it("keeps saved IDs visible after the event catalog fails", async () => {
+    registerFakeCustomFieldsExtension();
+    mockGetAvailableEvents.mockRejectedValueOnce(new Error("Unavailable"));
+    const webhook = makeWebhook({ events: ["previous.event"] });
+    const { result } = renderHook(() => useWebhookFormViewModel({ mode: "edit", webhook }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isLoadingEvents).toBe(false));
+    expect(result.current.retainedEvents).toEqual(webhook.events);
+    act(() => result.current.selectAll());
+    expect(result.current.selectedEvents).toEqual(webhook.events);
   });
 
   it("hydrates an existing subscription and preserves a draft on an equivalent refresh", () => {

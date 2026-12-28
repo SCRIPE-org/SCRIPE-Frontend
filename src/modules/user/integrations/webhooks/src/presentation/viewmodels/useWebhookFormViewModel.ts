@@ -6,7 +6,8 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { getContextCacheEpoch, isContextEpochStale } from "@core/cache/context-epoch-fence";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -103,93 +104,90 @@ export function useWebhookFormViewModel({
     selectionChanged && record && !sameSelection(initial.events, record.events);
 
   // ─── Mutations ───────────────────────────────────────────
+  // The keyed editor owns both writes. A delayed response cannot start a
+  // custom-field save or close a different editor after a scope transition.
+  const [epoch] = useState(getContextCacheEpoch);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const isCurrent = () => mounted.current && !isContextEpochStale(epoch);
   const createMutation = useMutation({
-    mutationFn: (data: CreateWebhookRequest) => webhookRepository.create(data),
-    onError: (err: Error) => {
-      toastError({
-        title: t("common.error"),
-        description: err.message,
-      });
-    },
+    mutationFn: (data: CreateWebhookRequest) =>
+      isCurrent() ? webhookRepository.create(data) : Promise.resolve(undefined),
   });
-
   const updateMutation = useMutation({
-    mutationFn: (data: UpdateWebhookRequest) => webhookRepository.update(webhook!.id, data),
-    onError: (err: Error) => {
-      toastError({
-        title: t("common.error"),
-        description: err.message,
-      });
-    },
+    mutationFn: (data: UpdateWebhookRequest) =>
+      isCurrent() ? webhookRepository.update(webhook!.id, data) : Promise.resolve(undefined),
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ─── Submit handler ──────────────────────────────────────
   const handleSubmit = async () => {
-    if (mode === "edit" && (!record || selectionConflict)) return;
+    if (!isCurrent() || isSubmitting || (mode === "edit" && (!record || selectionConflict))) return;
     setIsSubmitting(true);
     try {
-      if (mode === "create") {
-        let created: WebhookSubscription;
-        try {
-          created = await createMutation.mutateAsync({
+      let ownerId: string;
+      try {
+        const details = {
+          description: description || undefined,
+          scope,
+          maxRetries,
+          maxConsecutiveFailures,
+        };
+        if (mode === "create") {
+          const created = await createMutation.mutateAsync({
+            ...details,
             url,
-            description: description || undefined,
             events: selectedEvents,
-            scope,
-            maxRetries,
-            maxConsecutiveFailures,
           });
-        } catch {
-          return;
-        }
-        try {
-          await saveCustomFieldValues(created.id);
-        } catch (err) {
-          toastError({
-            title:
-              err instanceof CustomFieldValidationError
-                ? err.message
-                : t("webhooks.customFieldsSaveError"),
-          });
-          return;
-        }
-        queryClient.invalidateQueries({ queryKey: webhookKeys.all });
-        success({ title: t("webhooks.created"), description: t("webhooks.createdDesc") });
-        onSuccess?.();
-      } else {
-        try {
+          if (!created) return;
+          ownerId = created.id;
+        } else {
+          if (!record) return;
+          ownerId = record.id;
           await updateMutation.mutateAsync({
+            ...details,
             url: url || undefined,
-            description: description || undefined,
-            // Omit unchanged selectors so a metadata edit cannot replay a stale list.
+            // A metadata edit must not replay a stale event list.
             events: selectionChanged && selectedEvents.length > 0 ? selectedEvents : undefined,
-            scope,
-            maxRetries,
-            maxConsecutiveFailures,
           });
-        } catch {
-          return;
         }
-        try {
-          await saveCustomFieldValues(webhook!.id);
-        } catch (err) {
+      } catch (err) {
+        if (isCurrent())
+          toastError({
+            title: t("common.error"),
+            description: err instanceof Error ? err.message : t("common.error"),
+          });
+        return;
+      }
+      if (!isCurrent()) return;
+      try {
+        await saveCustomFieldValues(ownerId);
+      } catch (err) {
+        if (isCurrent())
           toastError({
             title:
               err instanceof CustomFieldValidationError
                 ? err.message
                 : t("webhooks.customFieldsSaveError"),
           });
-          return;
-        }
-        queryClient.invalidateQueries({ queryKey: webhookKeys.all });
-        queryClient.invalidateQueries({ queryKey: webhookKeys.detail(webhook!.id) });
-        success({ title: t("webhooks.updated"), description: t("webhooks.updatedDesc") });
-        onSuccess?.();
+        return;
       }
+      if (!isCurrent()) return;
+      queryClient.invalidateQueries({ queryKey: webhookKeys.all });
+      if (mode === "edit") {
+        queryClient.invalidateQueries({ queryKey: webhookKeys.detail(ownerId) });
+        success({ title: t("webhooks.updated"), description: t("webhooks.updatedDesc") });
+      } else {
+        success({ title: t("webhooks.created"), description: t("webhooks.createdDesc") });
+      }
+      onSuccess?.();
     } finally {
-      setIsSubmitting(false);
+      if (isCurrent()) setIsSubmitting(false);
     }
   };
 
