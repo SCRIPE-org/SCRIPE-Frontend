@@ -53,6 +53,15 @@ describe("useAuthRefresh — role and permission preservation", () => {
     });
   });
 
+  it("leaves home recovery to the route guard while the principal is absent", async () => {
+    const { result } = renderHook(() => useAuthRefresh({ enabled: false }));
+    act(() => useAppStore.getState().invalidateWorkspacePrincipal());
+    await act(async () => {
+      await result.current.refresh();
+    });
+    expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
+  });
+
   it.each(["success", "denied"])(
     "discards a delayed periodic result (%s) after a workspace refresh starts",
     async (outcome) => {

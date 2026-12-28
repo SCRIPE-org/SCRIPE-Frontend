@@ -269,7 +269,9 @@ export class ApiService implements IApiService {
         await decodeBlobErrorResponse(error);
 
         if (error.response?.status === 403) {
-          if (tenantChanged()) return Promise.reject(createSessionSupersededError());
+          // The actor may have changed while the error body was being decoded.
+          if (originalRequest?._tenantRevision !== undefined)
+            this.requireCurrentOwner(originalRequest);
           return handleForbidden(error, this.axiosInstance, this.tenantContextId, () =>
             this.setTenantContext(null),
           );

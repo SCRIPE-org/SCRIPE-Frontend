@@ -6,6 +6,9 @@ import { TenantContextProvider, useTenantContext } from "../tenant-context-provi
 import { PermissionProvider } from "../permission-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
+import { detectPrincipalDivergence, syncActivePrincipalKey } from "@core/common/active-principal";
+import { beginPrincipalRefresh } from "@core/hooks/use-authorization-sync";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 const mockApiService = {
@@ -67,6 +70,9 @@ describe("TenantContextProvider", () => {
     useAppStore.setState({
       isAuthenticated: true,
       _hasHydrated: true,
+      mustChangePassword: false,
+      requireMfaEnrollment: false,
+      principalType: "user",
       permissions: ["tenants.drill_down"],
       roles: [],
       user: {
@@ -235,6 +241,165 @@ describe("TenantContextProvider", () => {
 
     expect(sessionStorage.getItem(STORAGE_KEYS.tenant_context)).not.toBeNull();
     expect(mockBroadcastTenantContext).toHaveBeenLastCalledWith("member-tenant-5");
+  });
+
+  it("does not publish a workspace rejection as a sibling logout or persist rejected grants", () => {
+    const home = useAppStore.getState().user!;
+    const key = syncActivePrincipalKey({ principalType: "user", principalId: home.id });
+    useAppStore.setState({
+      principalType: "user",
+      mustChangePassword: true,
+      requireMfaEnrollment: true,
+    });
+    useAppStore.getState().invalidateWorkspacePrincipal();
+    const record = vi
+      .mocked(localStorage.setItem)
+      .mock.calls.filter(([name]) => name === STORAGE_KEYS.APP_STORE)
+      .at(-1)![1];
+    expect(JSON.parse(record).state).toMatchObject({
+      user: null,
+      permissions: [],
+      restrictedFields: {},
+      roles: [],
+      mustChangePassword: true,
+      requireMfaEnrollment: true,
+    });
+    const sibling = { storePrincipalType: "user", storeUser: home };
+    vi.mocked(localStorage.getItem).mockReturnValueOnce(record);
+    expect(detectPrincipalDivergence(sibling)).toEqual({ diverged: false, persistedKey: key });
+    vi.mocked(localStorage.getItem).mockReturnValueOnce(null);
+    expect(detectPrincipalDivergence(sibling).diverged).toBe(true);
+    vi.mocked(localStorage.getItem).mockReturnValueOnce(
+      record.replace(key!, "v2:user:platform:different"),
+    );
+    expect(detectPrincipalDivergence(sibling).diverged).toBe(true);
+  });
+
+  it("keeps an existing sibling session intact if the rejecting tab has no storage key", () => {
+    const home = useAppStore.getState().user!;
+    useAppStore.getState().invalidateWorkspacePrincipal();
+    const record = vi
+      .mocked(localStorage.setItem)
+      .mock.calls.filter(([key]) => key === STORAGE_KEYS.APP_STORE)
+      .at(-1)![1];
+    syncActivePrincipalKey({ principalType: "user", principalId: home.id });
+    vi.mocked(localStorage.getItem).mockReturnValueOnce(record);
+    expect(
+      detectPrincipalDivergence({ storePrincipalType: "user", storeUser: home }).diverged,
+    ).toBe(false);
+  });
+
+  it("does not overwrite a sibling's pending verification when a keyless tab hydrates", async () => {
+    syncActivePrincipalKey({ principalType: "user", principalId: "platform-user-1" });
+    useAppStore.getState().invalidateWorkspacePrincipal();
+    const record = vi
+      .mocked(localStorage.setItem)
+      .mock.calls.filter(([key]) => key === STORAGE_KEYS.APP_STORE)
+      .at(-1)![1];
+    sessionStorage.clear();
+    vi.mocked(localStorage.getItem).mockImplementation((key) =>
+      key === STORAGE_KEYS.APP_STORE ? record : null,
+    );
+    vi.mocked(localStorage.setItem).mockClear();
+    try {
+      await act(async () => {
+        await useAppStore.persist.rehydrate();
+      });
+      expect(useAppStore.getState()).toMatchObject({
+        _hasHydrated: true,
+        user: null,
+        isAuthenticated: false,
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+      });
+      expect(localStorage.setItem).not.toHaveBeenCalledWith(
+        STORAGE_KEYS.APP_STORE,
+        expect.anything(),
+      );
+    } finally {
+      vi.mocked(localStorage.getItem).mockReset();
+    }
+  });
+
+  it("purges rejected data even if browser storage throws", async () => {
+    const { result } = renderHook(() => useTenantContext(), {
+      wrapper: createWrapper(queryClient),
+    });
+    queryClient.setQueryData(["employees", "A"], { id: "old" });
+    vi.mocked(localStorage.setItem).mockImplementation((name) => {
+      if (name === STORAGE_KEYS.APP_STORE) throw new Error("Quota exceeded");
+    });
+    try {
+      await act(async () => notifyTenantContextRejected());
+      expect(useAppStore.getState().user).toBeNull();
+      expect(queryClient.getQueryData(["employees", "A"])).toBeUndefined();
+      expect(result.current.canEnterTenantWorld).toBe(false);
+    } finally {
+      vi.mocked(localStorage.setItem).mockReset();
+    }
+  });
+
+  it("discards a rejected principal before home verification and fences old refreshes", async () => {
+    const home = useAppStore.getState().user!;
+    const rejected = {
+      ...home,
+      tenantId: "A",
+      permissions: ["identity_context.switch", "employees.view"],
+      restrictedFields: { employees: ["salary"] },
+      roles: [{ roleId: "A", roleName: "A", roleCode: "A", inheritedPermissions: [] }],
+    };
+    useAppStore.getState().setAuth(rejected, rejected.permissions, rejected.roles);
+    sessionStorage.setItem(
+      STORAGE_KEYS.tenant_context,
+      JSON.stringify({ id: "A", name: "A", switchMode: "membership" }),
+    );
+    const { result } = renderHook(() => useTenantContext(), {
+      wrapper: createWrapper(queryClient),
+    });
+    const ownsOldRefresh = beginPrincipalRefresh();
+    queryClient.setQueryData(["employees", "A"], { id: "old" });
+    expect(result.current.currentTenant?.id).toBe("A");
+    await act(async () => {
+      notifyTenantContextRejected();
+      expect(useAppStore.getState()).toMatchObject({
+        isAuthenticated: true,
+        isAuthTransitioning: false,
+        principalType: "user",
+        user: null,
+        roles: [],
+        permissions: [],
+        restrictedFields: {},
+      });
+    });
+    expect(result.current.currentTenant).toBeNull();
+    expect(result.current.canSwitchMembership).toBe(false);
+    expect(queryClient.getQueryData(["employees", "A"])).toBeUndefined();
+    expect(mockApiService.setTenantContext).toHaveBeenLastCalledWith(null);
+    expect(ownsOldRefresh()).toBe(false);
+
+    // Only a verified home principal can restore switch rights.
+    act(() => useAppStore.getState().setAuth(home, ["identity_context.switch"], []));
+    expect(result.current.canSwitchMembership).toBe(true);
+    mockGetCurrentPrincipal.mockResolvedValueOnce({
+      ...home,
+      tenantId: "B",
+      permissions: ["identity_context.switch"],
+      roles: [],
+      restrictedFields: { employees: ["phone"] },
+    });
+    await act(async () => {
+      result.current.enterTenantWorld(
+        { id: "B", name: "B" },
+        { mode: "membership", redirectTo: null },
+      );
+    });
+    expect(useAppStore.getState()).toMatchObject({
+      user: { tenantId: "B" },
+      roles: [],
+      permissions: ["identity_context.switch"],
+      restrictedFields: { employees: ["phone"] },
+    });
   });
 
   it.each(["success", "denied"])(

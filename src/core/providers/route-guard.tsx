@@ -24,6 +24,7 @@
  *     rendered inside `<DashboardLayout>` without mounting the blocked page component.
  */
 
+import { isSiblingWorkspaceRecoveryPending } from "@core/common/active-principal";
 import { useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -326,7 +327,14 @@ export function RouteGuard({ children }: RouteGuardProps) {
         case "login":
           appLogger.debug("[RouteGuard] Not authenticated → /login");
           setPendingPrincipalVerification(false);
-          forceLogout();
+          // A clean tab has no local session to end. Do not erase another tab's recovery.
+          if (
+            useAppStore.getState().user ||
+            useAppStore.getState().principalType ||
+            !isSiblingWorkspaceRecoveryPending()
+          ) {
+            forceLogout();
+          }
           navRouter.push(buildLoginRedirectUrl(normalizedPath));
           return;
         case "pending_payment":

@@ -136,17 +136,70 @@ export function persistedPrincipalKey(state: unknown): string | null {
   return formatActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
 }
 
+// A rejected workspace requires verification in this tab, not a logout in every tab.
+// A pending hint may confirm the existing login only. It never supplies a user or rights.
+function pendingWorkspaceHint(state: unknown) {
+  const hint = state as Partial<Record<string, unknown>> | null;
+  if (hint?.isAuthenticated !== true || hint.user !== null) return null;
+  if (hint.principalType !== "user" && hint.principalType !== "customer_account") return null;
+  if (
+    !Array.isArray(hint.permissions) ||
+    hint.permissions.length ||
+    !Array.isArray(hint.roles) ||
+    hint.roles.length ||
+    !hint.restrictedFields ||
+    typeof hint.restrictedFields !== "object" ||
+    Array.isArray(hint.restrictedFields) ||
+    Object.keys(hint.restrictedFields).length
+  )
+    return null;
+  const marker = hint.pendingWorkspaceKey;
+  if (
+    marker !== null &&
+    (typeof marker !== "string" ||
+      parseActivePrincipalKey(marker)?.principalType !== hint.principalType)
+  )
+    return null;
+  return { key: marker, principalType: hint.principalType };
+}
+
+function pendingPrincipal(state: unknown): string | null | undefined {
+  const hint = pendingWorkspaceHint(state);
+  if (!hint) return null;
+  const key = getActivePrincipalKey();
+  if (!key || hint.principalType !== parseActivePrincipalKey(key)?.principalType) return null;
+  // A tab without session storage cannot confirm a login or signal a logout.
+  if (hint.key === null) return undefined;
+  return hint.key === key ? key : null;
+}
+
+export function matchingPendingPrincipalKey(state: unknown): string | null {
+  return pendingPrincipal(state) ?? null;
+}
+
 // Distinguish unavailable storage from a cleared or incompatible identity in a sibling tab.
-function readStoredPrincipal(): string | null | undefined {
+function readStoredState(): unknown {
   if (typeof window === "undefined") return undefined;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEYS.APP_STORE);
     if (raw == null) return null;
     const parsed = JSON.parse(raw) as { version?: unknown; state?: unknown };
-    return parsed?.version === APP_STORAGE_VERSION ? persistedPrincipalKey(parsed.state) : null;
+    if (parsed?.version !== APP_STORAGE_VERSION) return null;
+    return parsed.state ?? null;
   } catch {
     return undefined;
   }
+}
+
+function readStoredPrincipal(): string | null | undefined {
+  const state = readStoredState();
+  if (state === undefined) return undefined;
+  return persistedPrincipalKey(state) ?? pendingPrincipal(state);
+}
+
+/** A login redirect in a new tab cannot end another tab's in-flight verification. */
+export function isSiblingWorkspaceRecoveryPending(): boolean {
+  return !getActivePrincipalKey() && pendingWorkspaceHint(readStoredState()) !== null;
 }
 
 export function readPersistedAppPrincipalKey(): string | null {

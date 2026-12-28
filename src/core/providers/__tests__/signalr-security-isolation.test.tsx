@@ -148,6 +148,34 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
     });
   });
 
+  it("holds both hubs disconnected until a rejected workspace principal is replaced", async () => {
+    const mounted = render(
+      <SignalRProvider>
+        <NotificationSignalRProvider>
+          <div />
+        </NotificationSignalRProvider>
+      </SignalRProvider>,
+    );
+    try {
+      await waitFor(() => expect(signalRState.connections).toHaveLength(2));
+      const original = [...signalRState.connections];
+      act(() => useAppStore.getState().invalidateWorkspacePrincipal());
+      await act(async () => {
+        for (const listener of signalRState.tokenListeners) listener();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      });
+      expect(signalRState.connections).toHaveLength(2);
+      for (const hub of original) {
+        expect(hub.stop).toHaveBeenCalled();
+        expect(hub.accessTokenFactory()).toBe("");
+      }
+      act(() => useAppStore.setState({ user: mkUser("home", "alice") }));
+      await waitFor(() => expect(signalRState.connections).toHaveLength(4));
+    } finally {
+      mounted.unmount();
+    }
+  });
+
   it.each([
     ["user", "customer_account"],
     ["customer_account", "user"],

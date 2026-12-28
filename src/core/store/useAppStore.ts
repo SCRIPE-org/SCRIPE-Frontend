@@ -5,6 +5,8 @@ import { PermissionCode, UserRole } from "@core/common/types/permissions";
 import { secureTokenService } from "@core/common/secure-token-service";
 import {
   APP_STORAGE_VERSION,
+  getActivePrincipalKey,
+  matchingPendingPrincipalKey,
   clearActivePrincipalKey,
   persistedPrincipalKey,
   syncActivePrincipalKey,
@@ -45,6 +47,7 @@ interface AppState {
     isFreshLogin?: boolean,
     principalType?: "user" | "customer_account",
   ) => void;
+  invalidateWorkspacePrincipal: () => void;
   beginSessionTransition: () => void;
   logout: () => void;
 
@@ -159,6 +162,18 @@ export const useAppStore = create<AppState>()(
           };
         });
       },
+      invalidateWorkspacePrincipal: () => {
+        // RouteGuard restores the home principal using the existing session family.
+        // Keep MFA and password requirements in force during verification.
+        try {
+          set({ user: null, roles: [], permissions: [], restrictedFields: {} });
+        } catch (error) {
+          // Persistence can fail after the in-memory store has already been scrubbed.
+          if (get().user !== null) throw error;
+        }
+        useSudoStore.getState().reset();
+        usePatOneTimeSecretStore.getState().clearPendingReceipt();
+      },
       beginSessionTransition: () => {
         writeAuthStateHintCookie(true);
         clearActivePrincipalKey();
@@ -257,6 +272,9 @@ export const useAppStore = create<AppState>()(
         sidebarOpen: state.sidebarOpen,
         density: state.density,
         user: state.user,
+        ...(state.isAuthenticated && !state.user && !state.isAuthTransitioning
+          ? { pendingWorkspaceKey: getActivePrincipalKey() }
+          : {}),
         principalType: state.principalType,
         isAuthenticated: state.isAuthenticated,
         permissions: state.permissions,
@@ -272,24 +290,27 @@ export const useAppStore = create<AppState>()(
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<AppState>;
         const valid = persistedPrincipalKey(persisted) !== null;
+        const knownSession = valid || matchingPendingPrincipalKey(persisted) !== null;
         const operational = valid && persisted.principalType === "user";
         const signedOut = !persisted.isAuthenticated && !persisted.user && !persisted.principalType;
         return {
           ...currentState,
           ...storedPreferences(persisted),
+          // Hydration is a read. A new tab must not publish a logout to siblings.
+          _hasHydrated: true,
           user: valid ? (persisted.user ?? null) : null,
-          principalType: valid ? (persisted.principalType ?? null) : null,
-          isAuthenticated: valid,
+          principalType: knownSession ? (persisted.principalType ?? null) : null,
+          isAuthenticated: knownSession,
           permissions:
             operational && Array.isArray(persisted.permissions) ? persisted.permissions : [],
           roles: operational && Array.isArray(persisted.roles) ? persisted.roles : [],
           restrictedFields: operational ? (persisted.restrictedFields ?? {}) : {},
-          tenantCode: valid || signedOut ? (persisted.tenantCode ?? null) : null,
-          subscriptionStatus: valid ? (persisted.subscriptionStatus ?? null) : null,
-          gracePhase: valid ? (persisted.gracePhase ?? null) : null,
-          editionName: valid ? (persisted.editionName ?? null) : null,
-          mustChangePassword: valid && persisted.mustChangePassword === true,
-          requireMfaEnrollment: valid && persisted.requireMfaEnrollment === true,
+          tenantCode: knownSession || signedOut ? (persisted.tenantCode ?? null) : null,
+          subscriptionStatus: knownSession ? (persisted.subscriptionStatus ?? null) : null,
+          gracePhase: knownSession ? (persisted.gracePhase ?? null) : null,
+          editionName: knownSession ? (persisted.editionName ?? null) : null,
+          mustChangePassword: knownSession && persisted.mustChangePassword === true,
+          requireMfaEnrollment: knownSession && persisted.requireMfaEnrollment === true,
           defaultRedirectPath: "/",
           isAuthTransitioning: false,
         };
@@ -300,7 +321,7 @@ export const useAppStore = create<AppState>()(
         // call /auth/refresh to validate the httpOnly cookie and get a new token.
         // Do NOT call logout() here — that would clear the Zustand auth state
         // before the route-guard has a chance to silently refresh.
-        state?.setHasHydrated(true);
+        if (state && !state._hasHydrated) state.setHasHydrated(true);
 
         // Sidebar pref fallback: if no persisted sidebar state, check tenant pref
         if (typeof window !== "undefined") {
