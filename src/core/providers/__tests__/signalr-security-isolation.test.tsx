@@ -218,6 +218,87 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
     },
   );
 
+  it.each(["permission", "role", "restricted field"])(
+    "expires both hubs and captured updates on a %s downgrade",
+    async (change) => {
+      useAppStore.setState({ principalType: "user" });
+      const frames: unknown[] = [];
+      let capture = false;
+      let hub!: ReturnType<typeof useNotificationHub>;
+      function Probe() {
+        useAppStore((s) => s.permissions);
+        useAppStore((s) => s.roles);
+        useAppStore((s) => s.restrictedFields);
+        hub = useNotificationHub();
+        const audit = useSignalRContext();
+        if (capture)
+          frames.push([
+            hub.unreadCount,
+            hub.latestNotification?.id,
+            hub.connection,
+            audit.connection,
+          ]);
+        return null;
+      }
+      const mounted = render(
+        <SignalRProvider>
+          <NotificationSignalRProvider>
+            <Probe />
+          </NotificationSignalRProvider>
+        </SignalRProvider>,
+      );
+      try {
+        const connected = () => signalRState.connections.filter((c) => c.state === 2);
+        await waitFor(() => expect(connected()).toHaveLength(2));
+        const old = connected();
+        const notifications = old.find((c) => c.url.includes("/hubs/notifications"))!;
+        act(() => {
+          notifications.emit("UnreadCountUpdated", 25);
+          notifications.emit("ReceiveNotification", { id: "before", title: "before" });
+        });
+        const savedSetter = hub.setUnreadCount;
+        signalRState.token = "refreshed";
+        act(() =>
+          useAppStore.setState((s) => ({
+            permissions: [...s.permissions].reverse(),
+            roles: [...s.roles],
+          })),
+        );
+        expect(connected()).toEqual(old);
+        for (const conn of old) expect(conn.accessTokenFactory()).toBe("refreshed");
+        expect(hub.unreadCount).toBe(25);
+
+        let oldTokens: string[] = [];
+        capture = true;
+        act(() => {
+          if (change === "permission") useAppStore.setState({ permissions: ["System.Audit.Read"] });
+          if (change === "role") useAppStore.setState({ roles: [] });
+          if (change === "restricted field")
+            useAppStore.setState({ restrictedFields: { contacts: ["phoneNumber"] } });
+          oldTokens = old.map((c) => c.accessTokenFactory());
+        });
+        capture = false;
+        expect.soft(oldTokens).toEqual(["", ""]);
+        expect.soft(frames[0]).toEqual([0, undefined, null, null]);
+        await waitFor(() => expect(connected()).toHaveLength(2));
+        for (const conn of old) expect(conn.stop).toHaveBeenCalled();
+        const active = connected().find((c) => c.url.includes("/hubs/notifications"))!;
+        act(() => active.emit("UnreadCountUpdated", 7));
+        act(() => {
+          notifications.emit("UnreadCountUpdated", 99);
+          notifications.emit("ReceiveNotification", { id: "stale", title: "stale" });
+          savedSetter(0);
+        });
+        expect(hub.latestNotification).toBeNull();
+        expect(hub.unreadCount).toBe(7);
+        act(() => hub.setUnreadCount((count) => count - 1));
+        expect(hub.unreadCount).toBe(6);
+      } finally {
+        mounted.unmount();
+      }
+    },
+  );
+
   it("tears down SignalR & NotificationHub on actor swap, permission downgrade, MFA gate, and skips preview routes", async () => {
     let hubReadout = { unreadCount: -1, latestNotification: null as unknown };
     function Probe() {

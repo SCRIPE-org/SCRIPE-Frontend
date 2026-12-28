@@ -83,14 +83,6 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
   const actorKey = useAppStore(selectScopedActorKey);
-  // Clear the previous actor's view before descendants render. Connection
-  // teardown in the effect runs only after that first render.
-  const [previousActor, setPreviousActor] = useState(actorKey);
-  if (previousActor !== actorKey) {
-    setPreviousActor(actorKey);
-    setConnection(null);
-    setConnectionState("disconnected");
-  }
   const permissions = useAppStore((s) => s.permissions);
   const roles = useAppStore((s) => s.roles);
   const restrictedFields = useAppStore((s) => s.restrictedFields);
@@ -98,6 +90,20 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     () => computePermissionFingerprint(permissions, roles, restrictedFields),
     [permissions, roles, restrictedFields],
   );
+  const activeTenantId = useActiveTenantIdSafe();
+  // Clear the previous scope before descendants render. Effect cleanup is too
+  // late for the first render after an authorization change.
+  const [owner, setOwner] = useState({ actorKey, authorizationEpoch, activeTenantId });
+  if (
+    owner.actorKey !== actorKey ||
+    owner.authorizationEpoch !== authorizationEpoch ||
+    owner.activeTenantId !== activeTenantId
+  ) {
+    setOwner({ actorKey, authorizationEpoch, activeTenantId });
+    setConnection(null);
+    setConnectionState("disconnected");
+  }
+
   const [isImpersonating, setIsImpersonating] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -113,7 +119,6 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     });
   }, []);
 
-  const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
   const isNonHubRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
@@ -140,9 +145,15 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     if (!token) return;
 
     const epoch = connectEpochRef.current;
-    const isCurrent = () =>
-      epoch === connectEpochRef.current &&
-      selectScopedActorKey(useAppStore.getState()) === actorKey;
+    const isCurrent = () => {
+      if (epoch !== connectEpochRef.current) return false;
+      const state = useAppStore.getState();
+      return (
+        selectScopedActorKey(state) === actorKey &&
+        computePermissionFingerprint(state.permissions, state.roles, state.restrictedFields) ===
+          authorizationEpoch
+      );
+    };
 
     try {
       isConnectingRef.current = true;
@@ -200,7 +211,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId, actorKey]);
+  }, [hubUrl, activeTenantId, actorKey, authorizationEpoch]);
 
   // Auto-connect on auth, token, or tenant context change; disconnect on switch/logout/unmount
   useEffect(() => {

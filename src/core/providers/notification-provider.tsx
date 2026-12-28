@@ -85,7 +85,6 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   const [connectionState, setConnectionState] = useState<
     "disconnected" | "connecting" | "connected" | "reconnecting"
   >("disconnected");
-  const [unreadCount, setUnreadCount] = useState(0);
   const [latestNotification, setLatestNotification] = useState<NotificationPushPayload | null>(
     null,
   );
@@ -98,16 +97,6 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
   const actorKey = useAppStore(selectScopedActorKey);
-  // Clear the previous actor's view before descendants render. Connection
-  // teardown in the effect runs only after that first render.
-  const [previousActor, setPreviousActor] = useState(actorKey);
-  if (previousActor !== actorKey) {
-    setPreviousActor(actorKey);
-    setConnection(null);
-    setConnectionState("disconnected");
-    setUnreadCount(0);
-    setLatestNotification(null);
-  }
   const permissions = useAppStore((s) => s.permissions);
   const roles = useAppStore((s) => s.roles);
   const restrictedFields = useAppStore((s) => s.restrictedFields);
@@ -115,6 +104,36 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     () => computePermissionFingerprint(permissions, roles, restrictedFields),
     [permissions, roles, restrictedFields],
   );
+  const activeTenantId = useActiveTenantIdSafe();
+  // Clear the previous scope before descendants render. Effect cleanup is too
+  // late for the first render after an authorization change.
+  const [badge, setBadge] = useState({
+    owner: { actorKey, authorizationEpoch, activeTenantId },
+    unreadCount: 0,
+  });
+  const { owner, unreadCount } = badge;
+  if (
+    owner.actorKey !== actorKey ||
+    owner.authorizationEpoch !== authorizationEpoch ||
+    owner.activeTenantId !== activeTenantId
+  ) {
+    setBadge({ owner: { actorKey, authorizationEpoch, activeTenantId }, unreadCount: 0 });
+    setConnection(null);
+    setConnectionState("disconnected");
+    setLatestNotification(null);
+  }
+  // A consumer can finish an asynchronous read after its original scope is gone.
+  const setUnreadCount = useCallback(
+    (update: React.SetStateAction<number>) => {
+      setBadge((previous) => {
+        if (previous.owner !== owner) return previous;
+        const count = typeof update === "function" ? update(previous.unreadCount) : update;
+        return previous.unreadCount === count ? previous : { owner, unreadCount: count };
+      });
+    },
+    [owner],
+  );
+
   const [isImpersonating, setIsImpersonating] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -130,7 +149,6 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     });
   }, []);
 
-  const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
   const isNonHubRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
@@ -160,9 +178,15 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     }
 
     const epoch = connectEpochRef.current;
-    const isCurrent = () =>
-      epoch === connectEpochRef.current &&
-      selectScopedActorKey(useAppStore.getState()) === actorKey;
+    const isCurrent = () => {
+      if (epoch !== connectEpochRef.current) return false;
+      const state = useAppStore.getState();
+      return (
+        selectScopedActorKey(state) === actorKey &&
+        computePermissionFingerprint(state.permissions, state.roles, state.restrictedFields) ===
+          authorizationEpoch
+      );
+    };
 
     try {
       isConnectingRef.current = true;
@@ -237,7 +261,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId, actorKey]);
+  }, [hubUrl, activeTenantId, actorKey, authorizationEpoch, setUnreadCount]);
 
   // ── Auto-connect on auth, token, or tenant context change ──────
 
@@ -312,6 +336,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     activeTenantId,
     actorKey,
     authorizationEpoch,
+    setUnreadCount,
     isImpersonating,
     connect,
   ]);
@@ -324,7 +349,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       latestNotification,
       setUnreadCount,
     }),
-    [connection, connectionState, unreadCount, latestNotification],
+    [connection, connectionState, unreadCount, latestNotification, setUnreadCount],
   );
 
   return (
