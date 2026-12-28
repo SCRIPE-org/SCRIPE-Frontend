@@ -5,7 +5,11 @@ import {
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { getActivePrincipalKey } from "@core/common/active-principal";
+import {
+  APP_STORAGE_VERSION,
+  detectPrincipalDivergence,
+  getActivePrincipalKey,
+} from "@core/common/active-principal";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { commitSignupSession } from "./commitSignupSession";
@@ -153,6 +157,68 @@ describe("operational signup session", () => {
       }
     },
   );
+  it("detects a sibling replacement after signup could not persist the owner", async () => {
+    let record: string | null = null;
+    const read = vi
+      .spyOn(localStorage, "getItem")
+      .mockImplementation((key) => (key === STORAGE_KEYS.APP_STORE ? record : null));
+    vi.mocked(localStorage.setItem).mockImplementation((key) => {
+      if (key === STORAGE_KEYS.APP_STORE) throw new DOMException("quota", "QuotaExceededError");
+    });
+    try {
+      expect(
+        await commitSignupSession(
+          { accessToken: "issued", user: owner },
+          { getCurrentPrincipal: vi.fn() },
+          getSignInGeneration(),
+        ),
+      ).toBe("committed");
+      const { user, principalType } = useAppStore.getState();
+      const active = { storeUser: user, storePrincipalType: principalType };
+      expect(getActivePrincipalKey()).toBeNull();
+      expect(detectPrincipalDivergence(active).diverged).toBe(false);
+      expect(detectPrincipalDivergence({ ...active, storageChanged: true }).diverged).toBe(true);
+      record = JSON.stringify({
+        version: APP_STORAGE_VERSION,
+        state: {
+          isAuthenticated: true,
+          principalType,
+          user: null,
+          pendingWorkspaceKey: "v2:user:org:owner",
+          permissions: [],
+          roles: [],
+          restrictedFields: {},
+        },
+      });
+      expect(detectPrincipalDivergence({ ...active, storageChanged: true }).diverged).toBe(false);
+      const sibling = { id: "sibling", tenantId: "org", principalType: "user" };
+      record = JSON.stringify({
+        version: APP_STORAGE_VERSION,
+        state: { isAuthenticated: true, user: sibling, principalType: "user" },
+      });
+      for (const storageChanged of [true, false]) {
+        expect(detectPrincipalDivergence({ ...active, storageChanged })).toEqual({
+          diverged: true,
+          persistedKey: "v2:user:org:sibling",
+        });
+      }
+      // A stale record left by the failed write cannot supply grants on reload.
+      const hydrate = useAppStore.persist.getOptions().merge!;
+      const pending = hydrate(
+        {
+          user: sibling,
+          isAuthenticated: true,
+          principalType: "user",
+          permissions: ["users.view"],
+        },
+        useAppStore.getState(),
+      );
+      expect(pending).toMatchObject({ user: null, permissions: [] });
+    } finally {
+      read.mockRestore();
+    }
+  });
+
   it("returns to sign-in if the store rejected the owner before publication", async () => {
     const { setAuth } = useAppStore.getState();
     useAppStore.setState({

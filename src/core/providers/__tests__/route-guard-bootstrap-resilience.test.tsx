@@ -1,5 +1,6 @@
 /** RouteGuard transient recovery and post-refresh principal failure resilience tests. */
 import React from "react";
+import { syncActivePrincipalKey } from "@core/common/active-principal";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransientSessionRefreshError } from "@core/auth/auth-failure-classifier";
@@ -767,6 +768,46 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  it.each([false, true])(
+    "keeps a sibling hint unverified across repeated focus (bound=%s)",
+    async (bound) => {
+      const current = { id: "owner", username: "owner", tenantId: "tenant-1" };
+      mockAppState.user = current;
+      mockHasToken.mockReturnValue(true);
+      if (bound) {
+        syncActivePrincipalKey({
+          principalType: "user",
+          tenantId: current.tenantId,
+          principalId: current.id,
+        });
+      }
+      render(
+        <RouteGuard>
+          <div data-testid="protected-session">Protected</div>
+        </RouteGuard>,
+      );
+      await screen.findByTestId("protected-session");
+      localStorageMap.set(
+        "app-storage",
+        JSON.stringify({
+          version: 2,
+          state: {
+            isAuthenticated: true,
+            principalType: "user",
+            user: { id: "other", tenantId: "tenant-1" },
+            permissions: ["users.view"],
+          },
+        }),
+      );
+      for (let count = 0; count < 2; count++) {
+        fireEvent.focus(window);
+        expect(sessionStorage.getItem("scr_active_principal_key")).toBeNull();
+      }
+      expect(mockQueryClear).toHaveBeenCalled();
+      expect(mockForceLogout).not.toHaveBeenCalled();
+    },
+  );
+
   it("skips upstream logout on Recovery Sign Out when a sibling already installed a same-account or foreign session cookie", async () => {
     // 1. Same-account sibling replacement ("1.old" -> "2.new") skips upstream /logout and preserves cookie.
     mockAppState.user = { id: "user-b", username: "bob", tenantId: "tenant-1" };
@@ -833,13 +874,25 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
       mockHasToken.mockReturnValue(true);
       return { kind: "ok", value: { defaultRedirectPath: "/overview" } };
     });
-    mockGetCurrentPrincipal.mockResolvedValueOnce({
-      id: "user-c",
-      username: "charlie",
-      tenantId: "tenant-1",
+    const profile = Promise.withResolvers<{ id: string; username: string; tenantId: string }>();
+    mockGetCurrentPrincipal.mockReturnValueOnce(profile.promise);
+    // Mirror the real store's binding point. A persisted sibling hint alone cannot bind this tab.
+    mockAppState.setAuth.mockImplementationOnce((user) => {
+      mockAppState.user = user;
+      syncActivePrincipalKey({
+        principalType: "user",
+        tenantId: user.tenantId,
+        principalId: user.id,
+      });
     });
     fireEvent.click(screen.getByTestId("session-recovery-signout"));
     await waitFor(() => expect(mockQueryClear).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1));
+    expect(sessionStorage.getItem("scr_active_principal_key")).toBeNull();
+    expect(screen.queryByTestId("protected-session")).not.toBeInTheDocument();
+    await act(async () => {
+      profile.resolve({ id: "user-c", username: "charlie", tenantId: "tenant-1" });
+    });
     await waitFor(() => expect(screen.getByTestId("protected-session")).toBeInTheDocument());
     expect(mockLogout).not.toHaveBeenCalled();
     expect(mockForceLogout).not.toHaveBeenCalled();

@@ -5,7 +5,11 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { detectPrincipalDivergence, setActivePrincipalKey } from "@core/common/active-principal";
+import {
+  detectPrincipalDivergence,
+  getActivePrincipalKey,
+  clearActivePrincipalKey,
+} from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
 import { authBroadcast, type AuthBroadcastScope } from "@core/common/broadcast-auth";
 import {
@@ -49,7 +53,10 @@ export function useGuardBroadcast(
 
       if (persistedKey) {
         recordRefreshSuccess();
-        setActivePrincipalKey(persistedKey);
+        // A shared record can signal a switch, but only a verified profile can
+        // bind a new identity. Keep cached grants unavailable during refresh.
+        const marker = getActivePrincipalKey();
+        if (marker && marker !== persistedKey) clearActivePrincipalKey();
         authBroadcast.setSessionInstanceId?.(
           incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null,
         );
