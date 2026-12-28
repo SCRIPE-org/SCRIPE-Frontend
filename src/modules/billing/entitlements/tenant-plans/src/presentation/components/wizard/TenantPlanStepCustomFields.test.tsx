@@ -21,7 +21,7 @@ import {
   registerCustomFieldsExtension,
   type CustomFieldsExtensionApi,
 } from "@core/crud/customFieldsExtension";
-import { CustomFieldsSection as CustomFieldsSectionImpl } from "@/modules/custom-fields/custom-fields/custom-field/src/presentation/components/CustomFieldsSection";
+import { CustomFieldsSection as CustomFieldsSectionImpl } from "@modules/custom-fields/custom-field/src/presentation/components/CustomFieldsSection";
 import { TenantPlanStepCustomFields } from "./TenantPlanStepCustomFields";
 
 registerCustomFieldsExtension({

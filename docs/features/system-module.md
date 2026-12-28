@@ -6,30 +6,29 @@
 
 ## Overview
 
-The System module is a **parent module** that contains all system operations sub-modules. Each sub-module is fully self-contained following the SOLID View/ViewModel pattern. The parent module provides shared navigation and layout.
+Administration groups identity, analytics, communication and other operational tools. The protected shell provides navigation and layout. Compliance owns its own workspace.
 
 ---
 
 ## Sub-Module Inventory
 
 ```
-modules/system/
-├── user/              # User management CRUD
-├── analytics/          # Analytics dashboard (charts, trends)
-├── audit/              # Audit log viewer
-├── customization/      # Login Customizer Studio (branding, tokens, accessibility)
-├── dashboard/          # Main dashboard (KPIs, charts)
-├── menus/              # Menu management (tree, drag-drop)
-├── messaging/          # Email composer, templates, notifications
-│   ├── email-composer/
-│   ├── message-templates/
-│   └── notification-sender/
-├── permissions/        # Permission viewer (read-only)
-├── recycle-bin/        # Recycle bin (restore deleted items)
-├── roles/              # Role management CRUD + permissions
-├── security/           # Security dashboard
-├── tenants/            # Tenant management CRUD
-└── tenant-settings/    # Tenant settings
+src/modules/administration/
+├── analytics/
+├── communication/
+├── custom-fields/
+├── customization/
+├── data-transfer/
+├── ecosystem/
+├── identity/
+│   ├── customer-accounts/
+│   ├── roles/
+│   ├── tenants/
+│   └── users/
+├── integrations/
+├── media/
+├── monitoring/
+└── organization-core/
 ```
 
 ---
@@ -236,7 +235,7 @@ View → ViewModel → Repository → API Service → Backend
 The pathless `_modules` layout hosts protected pages. The roles list uses `/roles` and a role record uses a path such as `/roles/42`. See the [component guide](../architecture/components.md) for the detail route.
 
 ```text
-src/routes/_modules/
+src/routes/_modules/(administration)/
 ├── users.tsx
 ├── analytics/index.tsx
 ├── audit.tsx
@@ -252,7 +251,7 @@ src/routes/_modules/
 ├── communication/
 │   ├── message-composer.tsx
 │   └── notifications.tsx
-├── customization/menus/index.tsx
+├── customization/branding.tsx
 └── settings/permissions.tsx
 ```
 

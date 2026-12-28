@@ -33,12 +33,12 @@ src/
 └── modules/        # 17 Isolated Domain Sub-Modules
 ```
 
-| Domain Group                 | Sub-Modules (`src/modules/`)                                              |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| **Platform Core & Identity** | `user`, `organization-core`, `contacts`, `shared`                    |
-| **Commercial & Operations**  | `billing`, `catalog-pricing`, `crm`, `finance`, `hrms`, `work-management` |
-| **Extensibility & Insights** | `analytics`, `custom-fields`, `marketplace`, `media`, `plugins`           |
-| **Sports & Verticals**       | `academy`, `venue`                                                        |
+| Domain group | Workspaces under `src/modules/` |
+| --- | --- |
+| Platform | `administration`, `compliance`, `contacts`, `shared` |
+| Commercial and operations | `billing`, `catalog-pricing`, `crm`, `finance`, `hrms`, `work-management` |
+| Extensibility | `marketplace`, `plugins` |
+| Sports | `academy`, `venue` |
 
 Each sub-module follows Clean Architecture separation (`di.ts`, `index.ts`, `domain/`, `data/`, `presentation/viewmodels|views|components`).
 
@@ -71,7 +71,7 @@ scripe dev frontend
 
 The operations app uses port 3000. The Docs Portal runs on 3002. Configure `VITE_APP_URL`, `VITE_API_URL` and `VITE_DOCS_URL` for each environment. The local API is http://localhost:5035/api. Leave optional module URLs blank when using the monolith. Rename old public settings in local profiles and CI to use the `VITE_` prefix, preserving each suffix and its case. Supply the same public settings at build time and when starting the Node process. The standalone host reads its process environment directly. Never use a `VITE_` prefix for server credentials or session secrets.
 
-Define pages directly in `src/routes/**/*.tsx` with `createFileRoute`. Put protected pages under `src/routes/_modules/`. Keep shared React layouts, views and styles in `src/shell/`. Session handlers live in `server/session/`. The TanStack Router Vite plugin updates `src/routeTree.gen.ts` on dev and build. Commit only the source routes. The generated tree is ignored. Run `pnpm routes:generate` for a standalone refresh. Tests and type checking regenerate it automatically. Keep application navigation in `@core/routing` and classify access in `src/core/config/app-route-manifest.ts` and `PAGE_PERMISSIONS`. See the [route and component guide](docs/architecture/components.md) for an example. Install Playwright Chromium for browser checks.
+Define pages directly in `src/routes/**/*.tsx` with `createFileRoute`. Put protected pages under `src/routes/_modules/({workspace})/`. Match the owning directory in `src/modules/`. Include the group in typed route IDs and omit it from URLs, navigation and permission entries. Keep shared React layouts, views and styles in `src/shell/`. Session handlers live in `server/session/`. The TanStack Router Vite plugin updates `src/routeTree.gen.ts` on dev and build. Commit only the source routes. The generated tree is ignored. Run `pnpm routes:generate` for a standalone refresh. Tests and type checking regenerate it automatically. Keep application navigation in `@core/routing` and classify access in `src/core/config/app-route-manifest.ts` and `PAGE_PERMISSIONS`. See the [route and component guide](docs/architecture/components.md) for an example. Install Playwright Chromium for browser checks.
 
 The route file is the source of truth. For example, `src/routes/_auth/login.tsx` serves `/login`. The `_auth` prefix creates a pathless layout. A segment such as `$id.tsx` supplies a route parameter. Prefix colocated helpers with `-` to exclude them. The generated tree gives `src/router.tsx` its runtime hierarchy and TypeScript its route types. After a fresh checkout, run `pnpm routes:generate` before using bare `tsc` or `vitest`. CI compares the Vite and CLI outputs. Never hand-edit or force-add the generated file.
 
