@@ -177,19 +177,19 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     });
 
     const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
-    instance.defaults.adapter = make401Adapter(async (attempt) => {
-      if (attempt === 1) {
-        const cfg = { url: "/v1/leads", headers: new AxiosHeaders() };
-        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+    let attempts = 0;
+    instance.defaults.adapter = async (config) => {
+      if (++attempts === 1) {
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config, undefined, {
           status: 401,
           statusText: "Unauthorized",
           headers: {},
-          config: cfg as never,
+          config,
           data: { message: "Expired access token" },
         });
       }
-      return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config: {} };
-    });
+      return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config };
+    };
 
     const pGuard = repo.refreshToken();
     const pApi = api.get<{ ok: boolean }>("/v1/leads");

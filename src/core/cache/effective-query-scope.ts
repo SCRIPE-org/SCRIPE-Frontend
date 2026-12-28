@@ -70,6 +70,14 @@ function readImpersonatingSafe(): boolean {
   }
 }
 
+/** Keep the stable login identity across ciphertext rotation, but separate account families. */
+export function selectScopedActorKey(
+  state: Pick<ReturnType<typeof useAppStore.getState>, "user" | "principalType">,
+): string | null {
+  const actor = unwrapStoreActorId(state);
+  return actor ? `${actor}:${state.principalType ?? "unknown"}` : null;
+}
+
 /**
  * React hook resolving the active 5-plane security scope for TanStack Query keys.
  */
@@ -91,14 +99,7 @@ export function useEffectiveQueryScope(
     useAppStore((s) => s.isAuthTransitioning),
     "isAuthTransitioning",
   );
-  const actorId = unwrapStoreActorId(
-    useAppStore(
-      (s) =>
-        s.user?.username?.trim() ||
-        s.user?.email?.trim() ||
-        (s.user?.id ? String(s.user.id) : null),
-    ),
-  );
+  const actorId = unwrapStoreActorId(useAppStore(selectScopedActorKey));
   const permissions = unwrapStoreSelectorArray<string>(
     useAppStore((s) => s.permissions),
     "permissions",

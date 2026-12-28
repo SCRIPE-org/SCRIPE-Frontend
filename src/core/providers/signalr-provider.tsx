@@ -16,6 +16,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useCallback,
 } from "react";
 import { usePathname } from "@core/routing/navigation";
@@ -27,7 +28,11 @@ import {
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { authBroadcast } from "@core/common/broadcast-auth";
-import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import {
+  computePermissionFingerprint,
+  selectScopedActorKey,
+} from "@core/cache/effective-query-scope";
+import { getContextCacheEpoch, subscribeContextCacheEpoch } from "@core/cache/context-epoch-fence";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -79,10 +84,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   // success) until the user changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
-  const actorKey = useAppStore(
-    (s) =>
-      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : ""),
-  );
+  const actorKey = useAppStore(selectScopedActorKey);
   const permissions = useAppStore((s) => s.permissions);
   const roles = useAppStore((s) => s.roles);
   const restrictedFields = useAppStore((s) => s.restrictedFields);
@@ -90,6 +92,32 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     () => computePermissionFingerprint(permissions, roles, restrictedFields),
     [permissions, roles, restrictedFields],
   );
+  const activeTenantId = useActiveTenantIdSafe();
+  // The synchronous tenant broadcast can switch away and back before React renders.
+  const contextEpoch = useSyncExternalStore(
+    subscribeContextCacheEpoch,
+    getContextCacheEpoch,
+    () => 0,
+  );
+  // Clear the previous scope before descendants render. Effect cleanup is too
+  // late for the first render after an authorization change.
+  const [owner, setOwner] = useState({
+    actorKey,
+    authorizationEpoch,
+    activeTenantId,
+    contextEpoch,
+  });
+  if (
+    owner.actorKey !== actorKey ||
+    owner.authorizationEpoch !== authorizationEpoch ||
+    owner.activeTenantId !== activeTenantId ||
+    owner.contextEpoch !== contextEpoch
+  ) {
+    setOwner({ actorKey, authorizationEpoch, activeTenantId, contextEpoch });
+    setConnection(null);
+    setConnectionState("disconnected");
+  }
+
   const [isImpersonating, setIsImpersonating] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -105,7 +133,6 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     });
   }, []);
 
-  const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
   const isNonHubRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
@@ -118,6 +145,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   const hubUrl = getHubUrl(hubPath);
 
   const connect = useCallback(async () => {
+    if (contextEpoch !== getContextCacheEpoch()) return;
     // Guard: skip if already connected, connecting, or a connect() call is in-flight
     if (
       isConnectingRef.current ||
@@ -132,6 +160,16 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     if (!token) return;
 
     const epoch = connectEpochRef.current;
+    const isCurrent = () => {
+      if (epoch !== connectEpochRef.current || contextEpoch !== getContextCacheEpoch())
+        return false;
+      const state = useAppStore.getState();
+      return (
+        selectScopedActorKey(state) === actorKey &&
+        computePermissionFingerprint(state.permissions, state.roles, state.restrictedFields) ===
+          authorizationEpoch
+      );
+    };
 
     try {
       isConnectingRef.current = true;
@@ -139,7 +177,8 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
       const conn = new HubConnectionBuilder()
         .withUrl(hubUrl, {
-          accessTokenFactory: () => secureTokenService.getAccessToken() ?? "",
+          accessTokenFactory: () =>
+            isCurrent() ? (secureTokenService.getAccessToken() ?? "") : "",
           ...(activeTenantId ? { headers: { "X-Tenant-Context": activeTenantId } } : {}),
         })
         .withAutomaticReconnect({
@@ -153,11 +192,11 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
       // Lifecycle handlers
       conn.onreconnecting(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         setConnectionState("reconnecting");
       });
       conn.onreconnected(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         setConnectionState("connected");
       });
       conn.onclose(() => {
@@ -170,7 +209,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
       await conn.start();
 
-      if (epoch !== connectEpochRef.current) {
+      if (!isCurrent()) {
         await conn.stop().catch(() => {});
         return;
       }
@@ -181,14 +220,14 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
       setConnectionState("connected");
       isConnectingRef.current = false;
     } catch {
-      if (epoch === connectEpochRef.current) {
+      if (isCurrent()) {
         setConnectionState("disconnected");
         setConnection(null);
         connectionRef.current = null;
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId]);
+  }, [hubUrl, activeTenantId, contextEpoch, actorKey, authorizationEpoch]);
 
   // Auto-connect on auth, token, or tenant context change; disconnect on switch/logout/unmount
   useEffect(() => {

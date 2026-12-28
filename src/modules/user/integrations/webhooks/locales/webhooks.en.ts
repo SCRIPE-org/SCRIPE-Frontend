@@ -19,6 +19,10 @@ export const en = {
     eventsRequired: "Select at least one event",
     selectEvents: "Select events to subscribe to",
     selected: "selected",
+    eventsChanged:
+      "Saved events changed while you were editing. Reopen the form to review the latest selection.",
+    retainedEvents:
+      "Saved events outside this catalog. Select all and Deselect all only affect catalog events.",
     selectAll: "Select all",
     deselectAll: "Deselect all",
     statusLabel: "Status",
