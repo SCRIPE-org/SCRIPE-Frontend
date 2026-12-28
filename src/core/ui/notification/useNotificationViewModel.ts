@@ -13,7 +13,10 @@
  * 4. This viewmodel reads those values from the provider context
  */
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
+import { isContextEpochStale } from "@core/cache/context-epoch-fence";
+import { useModuleQueryScope } from "@core/cache/use-module-query-scope";
+import { useAppStore } from "@core/store/useAppStore";
 import { notificationBellContainer } from "@core/notification/di";
 import { SecureTokenService } from "@core/common/secure-token-service";
 import { useNotificationHub } from "@core/providers/notification-provider";
@@ -43,24 +46,55 @@ export function useNotificationViewModel(): NotificationViewModel {
   const [isError, setIsError] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Pure WebSocket — all data comes from the provider
+  // The provider owns unread counts and push delivery. Lists are fetched on demand.
   const hub = useNotificationHub();
-  const unreadCount = hub.unreadCount;
+  const { tenantScope, isScopeReady, epoch } = useModuleQueryScope({ requireAuth: true });
+  const principalType = useAppStore((s) => s.principalType);
+  const ready = isScopeReady && !!principalType;
   const latestNotification = hub.latestNotification;
 
   const repo = notificationBellContainer.notificationBellRepository;
-  const mountedRef = useRef(true);
+  // The shell can stay mounted when the active account changes. Clear its
+  // local list before the next owner renders, even when both accounts share an ID.
+  const [owner, setOwner] = useState({ tenantScope, epoch, principalType });
+  const sameOwner =
+    owner.tenantScope === tenantScope &&
+    owner.epoch === epoch &&
+    owner.principalType === principalType;
+  if (!sameOwner) {
+    setOwner({ tenantScope, epoch, principalType });
+    setNotifications([]);
+    setIsLoading(false);
+    setIsError(false);
+    setIsOpen(false);
+  }
 
-  useEffect(() => {
-    mountedRef.current = true;
+  // Compare the mounted owner by reference so leaving and returning to the
+  // same account cannot revive callbacks captured by an earlier session.
+  const liveOwner = useRef<typeof owner | null>(null);
+  useLayoutEffect(() => {
+    liveOwner.current = ready ? owner : null;
     return () => {
-      mountedRef.current = false;
+      liveOwner.current = null;
     };
-  }, []);
+  }, [owner, ready]);
+  const isCurrent = useCallback(() => {
+    const state = useAppStore.getState();
+    return (
+      liveOwner.current === owner &&
+      !isContextEpochStale(owner.epoch) &&
+      state.isAuthenticated &&
+      !state.isAuthTransitioning &&
+      state.principalType === owner.principalType
+    );
+  }, [owner]);
 
   // ─── Handle new notification from WebSocket ────────────────────
+  const lastPush = useRef<typeof latestNotification>(null);
   useEffect(() => {
-    if (!latestNotification) return;
+    if (lastPush.current === latestNotification) return;
+    lastPush.current = latestNotification;
+    if (!latestNotification || !isCurrent()) return;
     const item: NotificationItem = {
       id: latestNotification.id,
       title: latestNotification.title,
@@ -74,35 +108,37 @@ export function useNotificationViewModel(): NotificationViewModel {
       metadataJson: null,
     };
     queueMicrotask(() => {
-      setNotifications((prev) => [item, ...prev].slice(0, 20));
+      if (isCurrent()) setNotifications((prev) => [item, ...prev].slice(0, 20));
     });
-  }, [latestNotification]);
+  }, [latestNotification, isCurrent]);
 
   // ─── Fetch notification list (only when dropdown opens) ────────
   const fetchList = useCallback(async () => {
     const token = SecureTokenService.getAccessToken();
-    if (!token) return;
+    if (!token || !isCurrent()) return;
     setIsLoading(true);
     try {
       const data = await repo.getNotifications({ pageSize: 10 });
-      if (mountedRef.current) {
+      if (isCurrent()) {
         setNotifications(data.items);
         setIsError(false);
       }
     } catch {
       // Distinguish "failed to load" from "genuinely no notifications" — the panel
       // must not silently render an empty state when the fetch itself failed.
-      if (mountedRef.current) setIsError(true);
+      if (isCurrent()) setIsError(true);
     } finally {
-      if (mountedRef.current) setIsLoading(false);
+      if (isCurrent()) setIsLoading(false);
     }
-  }, [repo]);
+  }, [repo, isCurrent]);
 
   // ─── Actions ──────────────────────────────────────────────────
   const markAsRead = useCallback(
     async (id: string) => {
+      if (!isCurrent()) return;
       try {
         await repo.markAsRead(id);
+        if (!isCurrent()) return;
         setNotifications((prev) =>
           prev.map((n) =>
             n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n,
@@ -113,12 +149,14 @@ export function useNotificationViewModel(): NotificationViewModel {
         /* silently fail */
       }
     },
-    [repo, hub],
+    [repo, hub, isCurrent],
   );
 
   const markAllAsRead = useCallback(async () => {
+    if (!isCurrent()) return;
     try {
       await repo.markAllAsRead();
+      if (!isCurrent()) return;
       setNotifications((prev) =>
         prev.map((n) => ({ ...n, isRead: true, readAt: new Date().toISOString() })),
       );
@@ -126,28 +164,29 @@ export function useNotificationViewModel(): NotificationViewModel {
     } catch {
       /* silently fail */
     }
-  }, [repo, hub]);
+  }, [repo, hub, isCurrent]);
 
   const toggleOpen = useCallback(() => {
-    setIsOpen((prev) => {
-      const next = !prev;
-      if (next) fetchList();
-      return next;
-    });
-  }, [fetchList]);
+    if (!isCurrent()) return;
+    setIsOpen(!isOpen);
+    if (!isOpen) void fetchList();
+  }, [fetchList, isOpen, isCurrent]);
 
-  const close = useCallback(() => setIsOpen(false), []);
+  const close = useCallback(() => {
+    if (isCurrent()) setIsOpen(false);
+  }, [isCurrent]);
 
   const refresh = useCallback(() => {
     if (isOpen) fetchList();
   }, [fetchList, isOpen]);
 
+  const visible = sameOwner && ready;
   return {
-    notifications,
-    unreadCount,
-    isLoading,
-    isError,
-    isOpen,
+    notifications: visible ? notifications : [],
+    unreadCount: visible ? hub.unreadCount : 0,
+    isLoading: visible && isLoading,
+    isError: visible && isError,
+    isOpen: visible && isOpen,
     toggleOpen,
     close,
     markAsRead,
