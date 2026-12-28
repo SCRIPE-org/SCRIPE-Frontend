@@ -29,13 +29,13 @@ export function GeneratedSecretAlert({
 
   return (
     <div className="space-y-3 rounded-nx-lg border border-success/30 bg-success/10 p-4 duration-nx-standard animate-in fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-success">
           <KeyRound className="h-4 w-4 text-success" aria-hidden="true" />
           {t("oauthApps.newSecretGenerated")}
         </h3>
         <Button variant="outline" size="sm" onClick={onClear} className="h-8 text-xs">
-          {isCreateMode ? t("common.continue") : t("common.dismiss")}
+          {isCreateMode ? t("oauthApps.viewDetails") : t("common.dismiss")}
         </Button>
       </div>
       <p className="text-xs text-success">{t("oauthApps.secretWarning")}</p>

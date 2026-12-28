@@ -9,12 +9,12 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 const credential = { id: "record", clientId: "public-identifier", secret: "illustrative-value" };
 
-it("keeps the one-time detail readable in RTL with only a continue action", () => {
+it("keeps the one-time detail readable in RTL with only a view details action", () => {
   const clear = vi.fn();
   render(<GeneratedSecretAlert generatedSecret={credential} isCreateMode onClear={clear} />);
   expect(screen.getByText(credential.secret).getAttribute("dir")).toBe("ltr");
   expect(screen.getAllByRole("button")).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "common.continue" }));
+  fireEvent.click(screen.getByRole("button", { name: "oauthApps.viewDetails" }));
   expect(clear).toHaveBeenCalledOnce();
 });
 
