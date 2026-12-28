@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readPersistedAppPrincipalKey } from "@core/common/active-principal";
+import { readPersistedAppPrincipalKey, setActivePrincipalKey } from "@core/common/active-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   buildPostAuthEntryUrl,
@@ -174,12 +174,35 @@ describe("useAppStore session persistence", () => {
     expect(readPersistedAppPrincipalKey()).toBeNull();
   });
 
+  it.each([null, "v2:user:t-1:other", "v2:customer_account:t-1:account-1"])(
+    "withholds cached identity and permissions until verification for tab key %s",
+    async (key) => {
+      const raw = JSON.stringify({ version: 2, state: login });
+      localStorage.setItem("app-storage", raw);
+      setActivePrincipalKey(key);
+      await useAppStore.persist.rehydrate();
+      expect(useAppStore.getState()).toMatchObject({
+        isAuthenticated: true,
+        principalType: "user",
+        user: null,
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+        tenantCode: null,
+        mustChangePassword: true,
+        requireMfaEnrollment: true,
+      });
+      expect(localStorage.getItem("app-storage")).toBe(raw);
+    },
+  );
+
   it.each(["customer_account", "user"])(
     "restores v2 %s login hints and mandatory locks without changing family",
     async (principalType) => {
       const state = { ...login, principalType };
       localStorage.setItem("app-storage", JSON.stringify({ version: 2, state }));
       const expectedKey = "v2:" + principalType + ":t-1:account-1";
+      setActivePrincipalKey(expectedKey);
       expect(readPersistedAppPrincipalKey()).toBe(expectedKey);
       await useAppStore.persist.rehydrate();
       expect(useAppStore.getState()).toMatchObject(

@@ -362,8 +362,12 @@ export const useAppStore = create<AppState>()(
       }),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<AppState>;
-        const valid = canRestorePrincipal(persistedPrincipalKey(persisted));
-        const knownSession = valid || matchingPendingPrincipalKey(persisted) !== null;
+        const key = persistedPrincipalKey(persisted);
+        const loginHint = canRestorePrincipal(key);
+        // A fresh tab has no proof this record survived workspace verification.
+        // Keep the session family and mandatory locks for the cookie refresh only.
+        const valid = loginHint && key === getActivePrincipalKey();
+        const knownSession = loginHint || matchingPendingPrincipalKey(persisted) !== null;
         const operational = valid && persisted.principalType === "user";
         const signedOut = !persisted.isAuthenticated && !persisted.user && !persisted.principalType;
         return {
@@ -378,10 +382,10 @@ export const useAppStore = create<AppState>()(
             operational && Array.isArray(persisted.permissions) ? persisted.permissions : [],
           roles: operational && Array.isArray(persisted.roles) ? persisted.roles : [],
           restrictedFields: operational ? (persisted.restrictedFields ?? {}) : {},
-          tenantCode: knownSession || signedOut ? (persisted.tenantCode ?? null) : null,
-          subscriptionStatus: knownSession ? (persisted.subscriptionStatus ?? null) : null,
-          gracePhase: knownSession ? (persisted.gracePhase ?? null) : null,
-          editionName: knownSession ? (persisted.editionName ?? null) : null,
+          tenantCode: valid || signedOut ? (persisted.tenantCode ?? null) : null,
+          subscriptionStatus: valid ? (persisted.subscriptionStatus ?? null) : null,
+          gracePhase: valid ? (persisted.gracePhase ?? null) : null,
+          editionName: valid ? (persisted.editionName ?? null) : null,
           mustChangePassword: knownSession && persisted.mustChangePassword === true,
           requireMfaEnrollment: knownSession && persisted.requireMfaEnrollment === true,
           defaultRedirectPath: "/",
