@@ -3,6 +3,8 @@
 import axios, {
   AxiosInstance,
   AxiosError,
+  type AxiosResponse,
+  type AxiosRequestTransformer,
   AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from "axios";
@@ -114,6 +116,21 @@ export class ApiService implements IApiService {
       withCredentials: !isExternalCustomDomain(),
     });
 
+    // Axios can yield between request interceptors and transport dispatch.
+    // Its final synchronous transform also runs on a 401 replay.
+    const requireOwner = this.requireCurrentOwner.bind(this);
+    const guardDispatch: AxiosRequestTransformer = function (data: unknown) {
+      requireOwner(this);
+      return data;
+    };
+    for (const client of [this.axiosInstance, this.axiosPublic]) {
+      const transforms = client.defaults.transformRequest ?? [];
+      client.defaults.transformRequest = [
+        ...(Array.isArray(transforms) ? transforms : [transforms]),
+        guardDispatch,
+      ];
+    }
+
     this.setupAuthenticatedRequests();
     this.setupAuthenticatedResponses();
     this.setupPublicInterceptors();
@@ -126,6 +143,15 @@ export class ApiService implements IApiService {
     return Boolean(url && url.startsWith("/api/auth/session/"));
   }
 
+  private trackRequest(config: TrackedAuthRequestConfig): void {
+    config._tenantRevision ??= this.tenantRevision;
+    if (config._authSessionGen === undefined) {
+      config._authSessionGen = getSessionAuthGeneration();
+      config._authPrincipalKey = getActivePrincipalKey();
+    }
+    this.requireCurrentOwner(config);
+  }
+
   /**
    * Setup request and response interceptors
    */
@@ -133,14 +159,7 @@ export class ApiService implements IApiService {
     // Request interceptor - add auth token and tenant context
     this.axiosInstance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        const trackedConfig = config as TrackedAuthRequestConfig;
-        trackedConfig._tenantRevision ??= this.tenantRevision;
-        if (trackedConfig._tenantRevision !== this.tenantRevision)
-          throw createSessionSupersededError();
-        if (trackedConfig._authSessionGen === undefined) {
-          trackedConfig._authSessionGen = getSessionAuthGeneration();
-          trackedConfig._authPrincipalKey = getActivePrincipalKey();
-        }
+        this.trackRequest(config);
         config.withCredentials = this.resolveRequestWithCredentials(config.url);
         const token = this.getAuthToken();
         if (token) {
@@ -189,17 +208,30 @@ export class ApiService implements IApiService {
       (error) => Promise.reject(error),
     );
   }
+
+  private requireCurrentOwner(request: TrackedAuthRequestConfig): void {
+    if (
+      request._tenantRevision !== this.tenantRevision ||
+      request._authSessionGen !== getSessionAuthGeneration() ||
+      request._authPrincipalKey !== getActivePrincipalKey()
+    )
+      throw createSessionSupersededError();
+  }
+
+  private acceptResponse(response: AxiosResponse) {
+    // Public login and authenticated calls share the same in-memory CSRF marker.
+    // Discard superseded bodies and headers before either can affect the new session.
+    this.requireCurrentOwner(response.config);
+
+    const freshCsrfToken = response.headers["x-csrf-token"];
+    if (freshCsrfToken) setCsrfToken(freshCsrfToken);
+    appLogger.api(`Success: ${response.status}`);
+    return response;
+  }
+
   private setupAuthenticatedResponses(): void {
     this.axiosInstance.interceptors.response.use(
-      (response) => {
-        // S0.15: Capture fresh HMAC-signed CSRF token from every response.
-        // Backend rotates it on every response; we always use the latest.
-        const freshCsrfToken = response.headers["x-csrf-token"];
-        if (freshCsrfToken) setCsrfToken(freshCsrfToken);
-
-        appLogger.api(`Success: ${response.status}`);
-        return response;
-      },
+      (response) => this.acceptResponse(response),
       async (error: AxiosError) => {
         if (isSupersededAuthFlightError(error)) return Promise.reject(error);
         // Caller-initiated cancellation is control flow, not an API failure.
@@ -254,6 +286,7 @@ export class ApiService implements IApiService {
   }
   private setupPublicInterceptors(): void {
     this.axiosPublic.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+      this.trackRequest(config);
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
       if (
         (!config.timeout || config.timeout <= 0) &&
@@ -279,16 +312,9 @@ export class ApiService implements IApiService {
     });
 
     this.axiosPublic.interceptors.response.use(
-      (response) => {
-        // S0.15: Also capture CSRF token from public responses (e.g., login).
-        // This seeds the token before any authenticated mutations.
-        const freshCsrfToken = response.headers["x-csrf-token"];
-        if (freshCsrfToken) setCsrfToken(freshCsrfToken);
-
-        appLogger.api(`Success: ${response.status}`);
-        return response;
-      },
+      (response) => this.acceptResponse(response),
       async (error: AxiosError) => {
+        if (isSupersededAuthFlightError(error)) return Promise.reject(error);
         if (axios.isCancel(error) || error.config?.signal?.aborted) {
           if (
             error.config?.signal?.aborted &&
@@ -360,7 +386,12 @@ export class ApiService implements IApiService {
     params?: Record<string, unknown>,
     options?: MutationRequestOptions,
   ) {
-    return { ...buildConfig(signal, params, options), _tenantRevision: this.tenantRevision };
+    return {
+      ...buildConfig(signal, params, options),
+      _tenantRevision: this.tenantRevision,
+      _authSessionGen: getSessionAuthGeneration(),
+      _authPrincipalKey: getActivePrincipalKey(),
+    };
   }
   // ============================================
   // Authenticated Methods

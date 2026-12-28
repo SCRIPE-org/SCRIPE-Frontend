@@ -1,3 +1,5 @@
+import { getActivePrincipalKey, setActivePrincipalKey } from "@core/common/active-principal";
+import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { InternalAxiosRequestConfig } from "axios";
 import { AxiosError, AxiosHeaders, type AxiosInstance } from "axios";
@@ -244,5 +246,123 @@ describe("public session probe timeout and abort classification", () => {
       name: "CanceledError",
       code: "ERR_CANCELED",
     });
+  });
+});
+
+describe("API response ownership", () => {
+  function fixture() {
+    const service = new ApiService("/api");
+    const clients = service as unknown as {
+      axiosInstance: AxiosInstance;
+      axiosPublic: AxiosInstance;
+    };
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const mutations: unknown[] = [];
+    for (const client of [clients.axiosInstance, clients.axiosPublic]) {
+      client.defaults.adapter = async (config) => {
+        const url = config.url;
+        if (url === "/held") {
+          started.resolve();
+          await release.promise;
+        }
+        if (url === "/mutation") mutations.push(config.headers.get("X-CSRF-Token"));
+        const marker =
+          url === "/held"
+            ? "old-response"
+            : url === "/login"
+              ? "anonymous-login"
+              : "active-response";
+        return {
+          config,
+          data: { marker },
+          headers: new AxiosHeaders({ "x-csrf-token": marker }),
+          status: 200,
+          statusText: "OK",
+        };
+      };
+    }
+    return { service, started, release, mutations };
+  }
+
+  it.each([
+    ["authenticated", "family"],
+    ["authenticated", "generation"],
+    ["authenticated", "tenant"],
+    ["public", "family"],
+    ["public", "generation"],
+    ["public", "tenant"],
+  ])(
+    "discards a late %s success after a %s change before adopting its CSRF marker",
+    async (kind, change) => {
+      const original = getActivePrincipalKey();
+      try {
+        const { service, started, release, mutations } = fixture();
+        setActivePrincipalKey("v2:user:t-1:actor");
+        service.setTenantContext("tenant-a");
+        const previous = kind === "public" ? service.getPublic("/held") : service.get("/held");
+        await started.promise;
+        if (change === "family") setActivePrincipalKey("v2:customer_account:t-1:actor");
+        if (change === "generation") recordRefreshSuccess();
+        if (change === "tenant") {
+          service.setTenantContext("tenant-b");
+          service.setTenantContext("tenant-a");
+        }
+        await service.get("/current");
+        release.resolve();
+        const [outcome] = await Promise.allSettled([previous]);
+        await service.post("/mutation", {});
+        expect(mutations).toEqual(["active-response"]);
+        expect(outcome).toMatchObject({
+          status: "rejected",
+          reason: { code: "SESSION_SUPERSEDED" },
+        });
+      } finally {
+        setActivePrincipalKey(original);
+      }
+    },
+  );
+
+  it.each([
+    ["authenticated", "generation", "queued"],
+    ["authenticated", "family", "queued"],
+    ["public", "generation", "queued"],
+    ["public", "family", "queued"],
+    ["authenticated", "generation", "intercepted"],
+    ["authenticated", "family", "intercepted"],
+    ["public", "generation", "intercepted"],
+    ["public", "family", "intercepted"],
+  ])("never sends the %s mutation after a %s change while %s", async (kind, change, stage) => {
+    const original = getActivePrincipalKey();
+    try {
+      const { service, mutations } = fixture();
+      setActivePrincipalKey("v2:user:t-1:actor");
+      const sent =
+        kind === "public" ? service.postPublic("/mutation", {}) : service.post("/mutation", {});
+      if (stage === "intercepted") await Promise.resolve();
+      if (change === "family") setActivePrincipalKey("v2:customer_account:t-1:actor");
+      else recordRefreshSuccess();
+      await expect(sent).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+      expect(mutations).toEqual([]);
+    } finally {
+      setActivePrincipalKey(original);
+    }
+  });
+
+  it("seeds a login while anonymous and rotates the same session's marker normally", async () => {
+    const original = getActivePrincipalKey();
+    try {
+      const { service, mutations } = fixture();
+      setActivePrincipalKey(null);
+      await service.postPublic("/login", {});
+      setActivePrincipalKey("v2:user:t-1:actor");
+      recordRefreshSuccess();
+      await service.post("/mutation", {});
+      await service.get("/current");
+      await service.post("/mutation", {});
+      expect(mutations).toEqual(["anonymous-login", "active-response"]);
+    } finally {
+      setActivePrincipalKey(original);
+    }
   });
 });

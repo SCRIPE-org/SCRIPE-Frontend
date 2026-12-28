@@ -18,6 +18,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useCallback,
 } from "react";
 import { usePathname } from "@core/routing/navigation";
@@ -29,7 +30,11 @@ import {
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { authBroadcast } from "@core/common/broadcast-auth";
-import { computePermissionFingerprint } from "@core/cache/effective-query-scope";
+import {
+  computePermissionFingerprint,
+  selectScopedActorKey,
+} from "@core/cache/effective-query-scope";
+import { getContextCacheEpoch, subscribeContextCacheEpoch } from "@core/cache/context-epoch-fence";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -82,7 +87,6 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   const [connectionState, setConnectionState] = useState<
     "disconnected" | "connecting" | "connected" | "reconnecting"
   >("disconnected");
-  const [unreadCount, setUnreadCount] = useState(0);
   const [latestNotification, setLatestNotification] = useState<NotificationPushPayload | null>(
     null,
   );
@@ -94,10 +98,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // success) until the user changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
   const requireMfaEnrollment = useAppStore((s) => Boolean(s.requireMfaEnrollment));
-  const actorKey = useAppStore(
-    (s) =>
-      s.user?.username?.trim() || s.user?.email?.trim() || (s.user?.id ? String(s.user.id) : ""),
-  );
+  const actorKey = useAppStore(selectScopedActorKey);
   const permissions = useAppStore((s) => s.permissions);
   const roles = useAppStore((s) => s.roles);
   const restrictedFields = useAppStore((s) => s.restrictedFields);
@@ -105,6 +106,46 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     () => computePermissionFingerprint(permissions, roles, restrictedFields),
     [permissions, roles, restrictedFields],
   );
+  const activeTenantId = useActiveTenantIdSafe();
+  // The synchronous tenant broadcast can switch away and back before React renders.
+  const contextEpoch = useSyncExternalStore(
+    subscribeContextCacheEpoch,
+    getContextCacheEpoch,
+    () => 0,
+  );
+  // Clear the previous scope before descendants render. Effect cleanup is too
+  // late for the first render after an authorization change.
+  const [badge, setBadge] = useState({
+    owner: { actorKey, authorizationEpoch, activeTenantId, contextEpoch },
+    unreadCount: 0,
+  });
+  const { owner, unreadCount } = badge;
+  if (
+    owner.actorKey !== actorKey ||
+    owner.authorizationEpoch !== authorizationEpoch ||
+    owner.activeTenantId !== activeTenantId ||
+    owner.contextEpoch !== contextEpoch
+  ) {
+    setBadge({
+      owner: { actorKey, authorizationEpoch, activeTenantId, contextEpoch },
+      unreadCount: 0,
+    });
+    setConnection(null);
+    setConnectionState("disconnected");
+    setLatestNotification(null);
+  }
+  // A consumer can finish an asynchronous read after its original scope is gone.
+  const setUnreadCount = useCallback(
+    (update: React.SetStateAction<number>) => {
+      setBadge((previous) => {
+        if (previous.owner !== owner) return previous;
+        const count = typeof update === "function" ? update(previous.unreadCount) : update;
+        return previous.unreadCount === count ? previous : { owner, unreadCount: count };
+      });
+    },
+    [owner],
+  );
+
   const [isImpersonating, setIsImpersonating] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -120,7 +161,6 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     });
   }, []);
 
-  const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
   const isNonHubRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
@@ -133,6 +173,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // ── Connect (mirrors SignalRProvider.connect exactly) ────────────
 
   const connect = useCallback(async () => {
+    if (contextEpoch !== getContextCacheEpoch()) return;
     if (
       isConnectingRef.current ||
       connectionRef.current?.state === HubConnectionState.Connected ||
@@ -150,6 +191,16 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     }
 
     const epoch = connectEpochRef.current;
+    const isCurrent = () => {
+      if (epoch !== connectEpochRef.current || contextEpoch !== getContextCacheEpoch())
+        return false;
+      const state = useAppStore.getState();
+      return (
+        selectScopedActorKey(state) === actorKey &&
+        computePermissionFingerprint(state.permissions, state.roles, state.restrictedFields) ===
+          authorizationEpoch
+      );
+    };
 
     try {
       isConnectingRef.current = true;
@@ -159,7 +210,8 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       const conn = new HubConnectionBuilder()
         .withUrl(hubUrl, {
-          accessTokenFactory: () => secureTokenService.getAccessToken() ?? "",
+          accessTokenFactory: () =>
+            isCurrent() ? (secureTokenService.getAccessToken() ?? "") : "",
           ...(activeTenantId ? { headers: { "X-Tenant-Context": activeTenantId } } : {}),
         })
         .withAutomaticReconnect({
@@ -171,24 +223,24 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       // Register event handlers BEFORE start()
       conn.on(HUB_EVENTS.UNREAD_COUNT_UPDATED, (count: number) => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] ⚡ UnreadCountUpdated →", count);
         setUnreadCount(count);
       });
 
       conn.on(HUB_EVENTS.RECEIVE_NOTIFICATION, (dto: NotificationPushPayload) => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] 📬 ReceiveNotification →", dto.title);
         setLatestNotification(dto);
       });
 
       conn.onreconnecting(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] 🔄 Reconnecting...");
         setConnectionState("reconnecting");
       });
       conn.onreconnected(() => {
-        if (epoch !== connectEpochRef.current) return;
+        if (!isCurrent()) return;
         appLogger.debug("[NotifHub] ✅ Reconnected");
         setConnectionState("connected");
       });
@@ -203,7 +255,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
       await conn.start();
 
-      if (epoch !== connectEpochRef.current) {
+      if (!isCurrent()) {
         await conn.stop().catch(() => {});
         return;
       }
@@ -216,14 +268,14 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       appLogger.debug("[NotifHub] ✅ Connected to", hubUrl);
     } catch (err) {
       appLogger.error("[NotifHub] ❌ Connection FAILED:", err);
-      if (epoch === connectEpochRef.current) {
+      if (isCurrent()) {
         setConnectionState("disconnected");
         setConnection(null);
         connectionRef.current = null;
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId]);
+  }, [hubUrl, activeTenantId, contextEpoch, actorKey, authorizationEpoch, setUnreadCount]);
 
   // ── Auto-connect on auth, token, or tenant context change ──────
 
@@ -298,6 +350,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     activeTenantId,
     actorKey,
     authorizationEpoch,
+    setUnreadCount,
     isImpersonating,
     connect,
   ]);
@@ -310,7 +363,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       latestNotification,
       setUnreadCount,
     }),
-    [connection, connectionState, unreadCount, latestNotification],
+    [connection, connectionState, unreadCount, latestNotification, setUnreadCount],
   );
 
   return (
