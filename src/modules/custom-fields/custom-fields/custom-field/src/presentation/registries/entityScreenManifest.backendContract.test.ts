@@ -23,30 +23,10 @@
  * express at all: a frontend screen wired to a key the registry does not
  * carry, whose values API calls would 400 on an unregistered entity type.
  *
- * HONEST LIMIT — read before trusting a green run
- * -----------------------------------------------
- * These repos are separate git submodules of one superproject. In the normal
- * checkout `SCRIPE-Backend` sits beside `SCRIPE-Frontend`, and then this file
- * parses the real C# and fails on any drift. In a frontend-only checkout
- * those files do not exist, and the pin suite reports itself SKIPPED rather
- * than passing vacuously.
- *
- * Three things say WHICH of the two states a given run was in, so an unpinned
- * run cannot be mistaken for coverage — verified in that order of strength:
- *
- *   1. the skip COUNT. Pinned: "9 passed". Unpinned: "1 passed | 8 skipped".
- *      This repo's suite has no other skipped test, so any nonzero skip count
- *      is the signal, and it survives every reporter including the bare
- *      default one;
- *   2. a stderr line from the always-running availability test below, naming
- *      the path it looked in. Printed by the `dot` and `verbose` reporters;
- *      vitest 4's `default` reporter collapses console output on a passing
- *      file, which is why the count above is the primary signal and not this;
- *   3. the pin suite's own NAME, which spells out "SKIPPED: no SCRIPE-Backend
- *      checkout" next to each skipped case under `verbose`.
- *
- * That is the one improvement on `validatorKindRegistry.backendContract.test.ts`,
- * whose shape this file otherwise reuses wholesale.
+ * Run with SCRIPE-Backend beside SCRIPE-Frontend to verify the C# catalogs.
+ * A frontend-only checkout reports a warning and skips the catalog assertions.
+ * When backend modules are present, the availability test requires the core
+ * project marker so a stale path cannot silently disable those assertions.
  *
  * The parser self-tests below exist for the other failure mode: a regex that
  * silently matched nothing, or that skipped the registrations written in a
@@ -77,9 +57,9 @@ const BACKEND_ROOT = path.resolve(FRONTEND_ROOT, "../SCRIPE-Backend");
  * specific known file rather than the directory, so a stray empty
  * `SCRIPE-Backend/` folder cannot be mistaken for a real checkout.
  */
-const CORE_CATALOG = path.join(BACKEND_ROOT, "src/Core/Core.Application/CoreEntityTypeCatalog.cs");
+const CORE_PROJECT = path.join(BACKEND_ROOT, "src/Core/Core.Application/Core.Application.csproj");
 
-const backendAvailable = fs.existsSync(CORE_CATALOG);
+const backendAvailable = fs.existsSync(CORE_PROJECT);
 
 /** Directories with no catalogs in them and a lot of files. */
 const SKIP_DIRS = new Set(["bin", "obj", "Migrations", ".git", "node_modules"]);
@@ -180,31 +160,17 @@ function parseRegistrations(files: string[]): {
   return { registrations, rawCallCount };
 }
 
-/**
- * Always runs, in both states — this is what makes the two states legible.
- *
- * `describe.skip` alone leaves vitest's DEFAULT reporter printing a bare
- * "8 skipped" and nothing about why; console output from a fully-skipped file
- * is swallowed with it, so a top-level `console.warn` would not survive
- * either. A suite that actually executes does get its console output
- * attributed and printed, so the unpinned case announces itself by name and
- * by the path it looked in. The pinned case stays silent — a green run should
- * not shout.
- */
 describe("entityScreenManifest cross-repo pin availability", () => {
-  it("reports whether hasFrontendScreen is verified or unverified in this run", () => {
-    if (!backendAvailable) {
+  it("requires the backend project marker when module sources are present", () => {
+    if (fs.existsSync(path.join(BACKEND_ROOT, "src/Modules"))) {
+      expect(backendAvailable, `Missing backend project marker at ${CORE_PROJECT}`).toBe(true);
+    } else if (!backendAvailable) {
       console.warn(
         `[entityScreenManifest] SKIPPING the cross-repo hasFrontendScreen drift check: ` +
           `no SCRIPE-Backend checkout at ${BACKEND_ROOT}. ` +
           `hasFrontendScreen is UNVERIFIED in this run.`,
       );
     }
-    // Asserts nothing about which state we are in — either is legitimate.
-    // The point of this test is the announcement above, and that the
-    // availability probe itself resolved to a real boolean rather than
-    // throwing on a malformed path.
-    expect(typeof backendAvailable).toBe("boolean");
   });
 });
 
