@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { webhookEventLabel } from "../webhookEventLabel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Input } from "@core/ui/input";
@@ -21,6 +22,7 @@ interface WebhookFormEventsSectionProps {
  */
 export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) {
   const { t } = useI18n();
+  const controlId = useId();
 
   return (
     <section className="space-y-5">
@@ -39,18 +41,47 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
         </div>
         <div className="flex items-center gap-2">
           <Badge
-            variant={vm.selectedEvents.length > 0 ? "default" : "secondary"}
+            variant={vm.selectedCount > 0 ? "default" : "secondary"}
             className="text-xs tabular-nums"
           >
-            {vm.selectedEvents.length} / {vm.availableEvents.length} {t("webhooks.selected")}
+            <bdi dir="ltr">
+              {vm.selectedCount} / {vm.availableEvents.length}
+            </bdi>{" "}
+            {t("webhooks.selected")}
           </Badge>
-          <Button variant="ghost" size="sm" className="h-7 px-2.5 text-xs" onClick={vm.selectAll}>
-            {vm.selectedEvents.length === vm.availableEvents.length
-              ? t("webhooks.deselectAll")
-              : t("webhooks.selectAll")}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2.5 text-xs"
+            disabled={!vm.availableEvents.length}
+            onClick={vm.selectAll}
+          >
+            {vm.allSelected ? t("webhooks.deselectAll") : t("webhooks.selectAll")}
           </Button>
         </div>
       </div>
+
+      {vm.retainedEvents.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs text-nx-ink-2">{t("webhooks.retainedEvents")}</p>
+          {vm.retainedEvents.map((key) => (
+            <label
+              key={key}
+              htmlFor={`${controlId}-retained-${key}`}
+              className="flex items-center gap-2 text-sm text-nx-ink"
+            >
+              <Checkbox
+                id={`${controlId}-retained-${key}`}
+                checked={vm.selectedEvents.includes(key)}
+                onCheckedChange={() => vm.toggleEvent(key)}
+              />
+              <span className="break-all font-mono" dir="ltr">
+                {key}
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
 
       {/* Event search filter */}
       <div className="relative">
@@ -108,7 +139,9 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                           variant={selectedCount > 0 ? "default" : "outline"}
                           className="me-1 ms-auto text-xs tabular-nums"
                         >
-                          {selectedCount} / {events.length}
+                          <bdi dir="ltr">
+                            {selectedCount} / {events.length}
+                          </bdi>
                         </Badge>
                       </div>
                     </AccordionTrigger>
@@ -120,6 +153,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                         return (
                           <label
                             key={event.key}
+                            htmlFor={`${controlId}-catalog-${event.key}`}
                             className={`flex cursor-pointer items-start gap-3 rounded-nx-md p-2.5 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none ${
                               isSelected
                                 ? "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
@@ -127,6 +161,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                             }`}
                           >
                             <Checkbox
+                              id={`${controlId}-catalog-${event.key}`}
                               checked={isSelected}
                               onCheckedChange={() => vm.toggleEvent(event.key)}
                               className="mt-0.5"
