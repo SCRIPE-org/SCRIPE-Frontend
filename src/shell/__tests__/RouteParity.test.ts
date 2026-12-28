@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,18 @@ import { redirectPage as dashboard } from "../modules/workspace-administration/a
 import { redirectPage as jobs } from "../modules/workspace-hrms/hrms/jobs/redirect";
 import { redirectPage as booking } from "../modules/workspace-venue/venue/bookings/new/redirect";
 import { routeHead } from "../route-head";
+
+function sourceFiles(directory: string) {
+  return readdirSync(resolve(directory), { recursive: true, encoding: "utf8" }).map((path) =>
+    path.replaceAll("\\", "/"),
+  );
+}
+
+function routeFiles(directory: string) {
+  return sourceFiles(directory).filter(
+    (path) => path.endsWith(".tsx") && !path.split("/").some((s) => s.startsWith("-")),
+  );
+}
 
 function redirectOptions(load: () => void) {
   try {
@@ -20,10 +32,7 @@ function redirectOptions(load: () => void) {
 
 describe("Application route contracts", () => {
   it("registers every native file route in the generated tree", () => {
-    const files = readdirSync(resolve("src/routes"), { recursive: true, encoding: "utf8" })
-      .map((path) => path.replaceAll("\\", "/"))
-      .filter((path) => path.endsWith(".tsx") && !path.split("/").some((s) => s.startsWith("-")))
-      .map((file) => "./routes/" + file.slice(0, -4));
+    const files = routeFiles("src/routes").map((file) => "./routes/" + file.slice(0, -4));
     const tree = readFileSync(resolve("src/routeTree.gen.ts"), "utf8");
     const imports = [...tree.matchAll(/from ["'](\.\/routes\/[^"']+)["']/g)].map(
       (match) => match[1],
@@ -37,21 +46,21 @@ describe("Application route contracts", () => {
   });
 
   it("requires every protected route to belong to a feature workspace", () => {
-    const files = readdirSync(resolve("src/routes/_modules"), {
-      recursive: true,
-      encoding: "utf8",
-    })
-      .map((path) => path.replaceAll("\\", "/"))
-      .filter((path) => path.endsWith(".tsx") && !path.split("/").some((s) => s.startsWith("-")));
-    const workspaces = new Set<string>();
-    for (const file of files) {
-      const group = /^\(([a-z][a-z0-9-]*)\)\/(.+)$/.exec(file);
-      expect(group, file).not.toBeNull();
-      if (group) workspaces.add(group[1]);
-    }
-    for (const name of workspaces) {
-      expect(statSync(resolve("src/modules", name)).isDirectory(), name).toBe(true);
-    }
+    const files = routeFiles("src/routes/_modules");
+    const groups = new Set(
+      files.map((file) => {
+        const group = /^\(([a-z][a-z0-9-]*)\)\//.exec(file);
+        expect(group, file).not.toBeNull();
+        return group?.[1];
+      }),
+    );
+    // Ignore folders left behind by editor caches when a workspace moves.
+    const workspaces = new Set(
+      sourceFiles("src/modules")
+        .filter((file) => /\.tsx?$/.test(file))
+        .map((file) => file.split("/")[0]),
+    );
+    expect([...groups].sort()).toEqual([...workspaces].sort());
     expect(files).toEqual(
       expect.arrayContaining([
         "(shared)/index.tsx",

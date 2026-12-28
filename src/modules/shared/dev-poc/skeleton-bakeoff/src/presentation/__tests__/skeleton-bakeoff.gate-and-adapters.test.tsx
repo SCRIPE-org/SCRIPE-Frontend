@@ -124,10 +124,7 @@ describe("Skeleton Bakeoff Prod-404 Gate & Adapter Primitives", () => {
 
     // Candidate B explicitly shuts off its !important pulse under OS prefers-reduced-motion (#4907510259)
     const cssSource = readFileSync(
-      resolve(
-        process.cwd(),
-        "src/modules/dev-poc/skeleton-bakeoff/src/presentation/styles/skeleton-bakeoff.module.css",
-      ),
+      resolve(import.meta.dirname, "../styles/skeleton-bakeoff.module.css"),
       "utf8",
     );
     const reducedMotionBlocks: string[] = [];
