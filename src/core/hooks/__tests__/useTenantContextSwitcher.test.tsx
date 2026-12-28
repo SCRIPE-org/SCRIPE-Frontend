@@ -379,11 +379,13 @@ describe("useTenantContextSwitcher", () => {
     sessionStorage.setItem(STORAGE_KEYS.lastAuthRefresh, "1700000000000");
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       _hasHydrated: true,
       permissions: ["identity_context.switch", "crm.leads.view"],
       roles: [],
       user: {
         id: "user-3",
+        principalType: "user",
         username: "multi.org.user",
         isProtected: false,
         tenantId: "home-t",
@@ -400,6 +402,7 @@ describe("useTenantContextSwitcher", () => {
     ]);
     mockApiService.post.mockResolvedValue(undefined);
     mockGetCurrentPrincipal.mockResolvedValue({
+      principalType: "user",
       id: "user-3",
       username: "multi.org.user",
       isProtected: false,
@@ -435,6 +438,11 @@ describe("useTenantContextSwitcher", () => {
     expect(sessionStorage.getItem(STORAGE_KEYS.lastAuthRefresh)).toBeNull();
     await waitFor(() => {
       expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+      expect(useAppStore.getState().user).toMatchObject({
+        id: "user-3",
+        principalType: "user",
+        tenantId: "enc-m-9",
+      });
     });
     expect(useAppStore.getState().permissions).toEqual([
       "venue.courts.view",
