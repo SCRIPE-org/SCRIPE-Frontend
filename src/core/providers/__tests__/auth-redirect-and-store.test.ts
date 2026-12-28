@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readPersistedAppPrincipalKey } from "@core/common/active-principal";
+import { readPersistedAppPrincipalKey, setActivePrincipalKey } from "@core/common/active-principal";
+import { authBroadcast } from "@core/common/broadcast-auth";
+import { forceLogout } from "../route-guard/session-exit";
+import { detectPrincipalDivergence } from "@core/common/active-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   buildPostAuthEntryUrl,
@@ -174,12 +177,190 @@ describe("useAppStore session persistence", () => {
     expect(readPersistedAppPrincipalKey()).toBeNull();
   });
 
+  it("distinguishes focus after local cleanup from a sibling storage notification", () => {
+    setActivePrincipalKey("v2:user:t-1:account-1");
+    localStorage.removeItem("app-storage");
+    const pending = { storePrincipalType: "user", storeUser: null };
+    expect(detectPrincipalDivergence(pending).diverged).toBe(false);
+    expect(detectPrincipalDivergence({ ...pending, storageChanged: true }).diverged).toBe(true);
+    expect(detectPrincipalDivergence({ ...pending, storeUser: login.user }).diverged).toBe(true);
+  });
+
+  it.each([true, false])(
+    "preserves another login through forced exit (write denied %s)",
+    (deny) => {
+      const user = { ...login.user, username: "old" };
+      useAppStore.getState().setAuth(user as never, [], [], true);
+      const replacement = JSON.stringify({
+        version: 2,
+        state: {
+          ...login,
+          user: { ...login.user, id: "another" },
+        },
+      });
+      localStorage.setItem("app-storage", replacement);
+      const write = vi.mocked(localStorage.setItem);
+      const normal = write.getMockImplementation()!;
+      if (deny)
+        write.mockImplementation((k, v) => {
+          if (k === "app-storage") throw new Error("read only");
+          normal(k, v);
+        });
+      try {
+        forceLogout();
+        expect(useAppStore.getState().user).toBeNull();
+        expect(localStorage.getItem("app-storage")).toBe(replacement);
+      } finally {
+        write.mockImplementation(normal);
+      }
+    },
+  );
+
+  it.each(["LOGOUT", "IMPERSONATION_START"])(
+    "keeps a newer sibling login on %s while clearing this tab",
+    (type) => {
+      useAppStore.getState().setAuth({ ...login.user, username: "old" } as never, [], [], true);
+      const raw = JSON.stringify({
+        version: 2,
+        state: { ...login, user: { ...login.user, id: "new" } },
+      });
+      localStorage.setItem("app-storage", raw);
+      try {
+        (authBroadcast as unknown as { handleMessage: (evt: unknown) => void }).handleMessage({
+          type,
+        });
+        expect(useAppStore.getState().user).toBeNull();
+        expect(localStorage.getItem("app-storage")).toBe(raw);
+      } finally {
+        sessionStorage.clear();
+      }
+    },
+  );
+
+  it("preserves a newer verification for the same principal during stale logout", () => {
+    useAppStore.getState().setAuth({ ...login.user, username: "old" } as never, [], [], true);
+    const newer = JSON.parse(localStorage.getItem("app-storage")!);
+    newer.state.verificationId = "sibling-login";
+    const raw = JSON.stringify(newer);
+    localStorage.setItem("app-storage", raw);
+    forceLogout();
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+    expect(localStorage.getItem("app-storage")).toBe(raw);
+  });
+
+  it("signs out an owned pending session even after clearing the active tab key", () => {
+    useAppStore.getState().setAuth({ ...login.user, username: "old" } as never, [], [], true);
+    useAppStore.getState().invalidateWorkspacePrincipal();
+    expect(JSON.parse(localStorage.getItem("app-storage")!).state.pendingWorkspaceKey).toBe(
+      "v2:user:t-1:account-1",
+    );
+    forceLogout();
+    expect(localStorage.getItem("app-storage")).toBeNull();
+  });
+
+  it.each(["unreadable", "newer"])(
+    "withholds rejected grants when the pending write is skipped (%s)",
+    async (mode) => {
+      const user = { ...login.user, username: "old" };
+      useAppStore.getState().setAuth(user as never, ["users.view"] as never, [], true);
+      const read = vi.mocked(localStorage.getItem);
+      const normal = read.getMockImplementation()!;
+      const raw = JSON.parse(localStorage.getItem("app-storage")!);
+      if (mode === "newer") {
+        raw.state.verificationId = "sibling";
+        localStorage.setItem("app-storage", JSON.stringify(raw));
+      } else {
+        read.mockImplementation((k) => {
+          if (k === "app-storage") throw new Error("read denied");
+          return normal(k);
+        });
+      }
+      try {
+        useAppStore.getState().invalidateWorkspacePrincipal();
+        read.mockImplementation(normal);
+        await useAppStore.persist.rehydrate();
+        expect(JSON.parse(localStorage.getItem("app-storage")!)).toEqual(raw);
+        expect(useAppStore.getState()).toMatchObject({
+          isAuthenticated: mode === "newer",
+          user: null,
+          permissions: [],
+          roles: [],
+          restrictedFields: {},
+        });
+      } finally {
+        read.mockImplementation(normal);
+        useAppStore.getState().setAuth(user as never, [], [], true);
+      }
+    },
+  );
+
+  it("permits verification of a new login for a previously rejected identity", async () => {
+    const verified = { ...login.user, username: "verified" };
+    useAppStore.getState().setAuth(verified as never, [], [], true);
+    const original = localStorage.getItem("app-storage")!;
+    const write = vi.mocked(localStorage.setItem);
+    const remove = vi.mocked(localStorage.removeItem);
+    const normalWrite = write.getMockImplementation()!;
+    const normalRemove = remove.getMockImplementation()!;
+    write.mockImplementation((k, v) => {
+      if (k === "app-storage") throw new Error("denied");
+      normalWrite(k, v);
+    });
+    remove.mockImplementation((k) => {
+      if (k === "app-storage") throw new Error("denied");
+      normalRemove(k);
+    });
+    try {
+      useAppStore.getState().invalidateWorkspacePrincipal();
+      await useAppStore.persist.rehydrate();
+      expect(useAppStore.getState().user).toBeNull();
+      expect(useAppStore.getState().isAuthenticated).toBe(false);
+    } finally {
+      write.mockImplementation(normalWrite);
+      remove.mockImplementation(normalRemove);
+    }
+    const sibling = JSON.parse(original);
+    sibling.state.verificationId = "new-session";
+    localStorage.setItem("app-storage", JSON.stringify(sibling));
+    await useAppStore.persist.rehydrate();
+    expect(useAppStore.getState().isAuthenticated).toBe(true);
+    expect(useAppStore.getState().user).toBeNull();
+    expect(useAppStore.getState().permissions).toEqual([]);
+    useAppStore.getState().setAuth(verified as never, [], [], true);
+    expect(JSON.parse(localStorage.getItem("app-storage")!).state.verificationId).not.toBe(
+      JSON.parse(original).state.verificationId,
+    );
+  });
+
+  it.each([null, "v2:user:t-1:other", "v2:customer_account:t-1:account-1"])(
+    "withholds cached identity and permissions until verification for tab key %s",
+    async (key) => {
+      const raw = JSON.stringify({ version: 2, state: login });
+      localStorage.setItem("app-storage", raw);
+      setActivePrincipalKey(key);
+      await useAppStore.persist.rehydrate();
+      expect(useAppStore.getState()).toMatchObject({
+        isAuthenticated: true,
+        principalType: "user",
+        user: null,
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+        tenantCode: null,
+        mustChangePassword: true,
+        requireMfaEnrollment: true,
+      });
+      expect(localStorage.getItem("app-storage")).toBe(raw);
+    },
+  );
+
   it.each(["customer_account", "user"])(
     "restores v2 %s login hints and mandatory locks without changing family",
     async (principalType) => {
       const state = { ...login, principalType };
       localStorage.setItem("app-storage", JSON.stringify({ version: 2, state }));
       const expectedKey = "v2:" + principalType + ":t-1:account-1";
+      setActivePrincipalKey(expectedKey);
       expect(readPersistedAppPrincipalKey()).toBe(expectedKey);
       await useAppStore.persist.rehydrate();
       expect(useAppStore.getState()).toMatchObject(

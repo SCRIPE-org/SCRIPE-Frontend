@@ -23,6 +23,8 @@ export const STORAGE_KEYS = {
   // ── Auth State ─────────────────────────────────────────────────────────────
   /** Zustand persist key for primary app/auth store */
   APP_STORE: "app-storage",
+  /** Tab-local fallback when a rejected workspace cannot be cleared from shared storage. */
+  REJECTED_WORKSPACE_KEY: "scr_rejected_workspace_key",
   /** Tenant context (tenantId + tenantName for drilldown) */
   tenant_context: "scr_tenant_ctx",
   /** Auth state cookie — derived from BRAND config */

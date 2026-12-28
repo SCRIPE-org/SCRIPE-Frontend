@@ -154,7 +154,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
     isSigningOut,
     transientSessionFailure,
   } = useGuardSession();
-  const { hasRedirectedRef, setCheckTrigger, setPendingPrincipalVerification } = controls;
+  const {
+    hasRedirectedRef,
+    clearedBySiblingRef,
+    setCheckTrigger,
+    setPendingPrincipalVerification,
+  } = controls;
   const sessionRecoveryScopeKey = `${contextKey}:${isAuthenticated ? "1" : "0"}`;
   const targetKey = [
     normalizedPath,
@@ -281,6 +286,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
   useEffect(() => {
     if (!isMounted || authLoading) return;
+    if (isAuthenticated) clearedBySiblingRef.current = false;
 
     // Ensure expired tokens are cleared in effect scope rather than during render.
     if (tokenExpired) {
@@ -329,9 +335,10 @@ export function RouteGuard({ children }: RouteGuardProps) {
           setPendingPrincipalVerification(false);
           // A clean tab has no local session to end. Do not erase another tab's recovery.
           if (
-            useAppStore.getState().user ||
-            useAppStore.getState().principalType ||
-            !isSiblingWorkspaceRecoveryPending()
+            !clearedBySiblingRef.current &&
+            (useAppStore.getState().user ||
+              useAppStore.getState().principalType ||
+              !isSiblingWorkspaceRecoveryPending())
           ) {
             forceLogout();
           }
@@ -384,6 +391,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   }, [
     isMounted,
     authLoading,
+    isAuthenticated,
     tokenExpired,
     targetKey,
     sessionRecoveryScopeKey,
@@ -394,6 +402,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     isSupersededLoginReleased,
     controls,
     hasRedirectedRef,
+    clearedBySiblingRef,
     setPendingPrincipalVerification,
   ]);
 
