@@ -4,6 +4,7 @@ import axios, {
   AxiosInstance,
   AxiosError,
   type AxiosResponse,
+  type AxiosRequestTransformer,
   AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from "axios";
@@ -115,6 +116,21 @@ export class ApiService implements IApiService {
       withCredentials: !isExternalCustomDomain(),
     });
 
+    // Axios can yield between request interceptors and transport dispatch.
+    // Its final synchronous transform also runs on a 401 replay.
+    const requireOwner = this.requireCurrentOwner.bind(this);
+    const guardDispatch: AxiosRequestTransformer = function (data: unknown) {
+      requireOwner(this);
+      return data;
+    };
+    for (const client of [this.axiosInstance, this.axiosPublic]) {
+      const transforms = client.defaults.transformRequest ?? [];
+      client.defaults.transformRequest = [
+        ...(Array.isArray(transforms) ? transforms : [transforms]),
+        guardDispatch,
+      ];
+    }
+
     this.setupAuthenticatedRequests();
     this.setupAuthenticatedResponses();
     this.setupPublicInterceptors();
@@ -129,11 +145,11 @@ export class ApiService implements IApiService {
 
   private trackRequest(config: TrackedAuthRequestConfig): void {
     config._tenantRevision ??= this.tenantRevision;
-    if (config._tenantRevision !== this.tenantRevision) throw createSessionSupersededError();
     if (config._authSessionGen === undefined) {
       config._authSessionGen = getSessionAuthGeneration();
       config._authPrincipalKey = getActivePrincipalKey();
     }
+    this.requireCurrentOwner(config);
   }
 
   /**
@@ -192,16 +208,20 @@ export class ApiService implements IApiService {
       (error) => Promise.reject(error),
     );
   }
-  private acceptResponse(response: AxiosResponse) {
-    const request = response.config as TrackedAuthRequestConfig;
-    // Public login and authenticated calls share the same in-memory CSRF marker.
-    // Discard superseded bodies and headers before either can affect the new session.
+
+  private requireCurrentOwner(request: TrackedAuthRequestConfig): void {
     if (
       request._tenantRevision !== this.tenantRevision ||
       request._authSessionGen !== getSessionAuthGeneration() ||
       request._authPrincipalKey !== getActivePrincipalKey()
     )
       throw createSessionSupersededError();
+  }
+
+  private acceptResponse(response: AxiosResponse) {
+    // Public login and authenticated calls share the same in-memory CSRF marker.
+    // Discard superseded bodies and headers before either can affect the new session.
+    this.requireCurrentOwner(response.config);
 
     const freshCsrfToken = response.headers["x-csrf-token"];
     if (freshCsrfToken) setCsrfToken(freshCsrfToken);
@@ -294,6 +314,7 @@ export class ApiService implements IApiService {
     this.axiosPublic.interceptors.response.use(
       (response) => this.acceptResponse(response),
       async (error: AxiosError) => {
+        if (isSupersededAuthFlightError(error)) return Promise.reject(error);
         if (axios.isCancel(error) || error.config?.signal?.aborted) {
           if (
             error.config?.signal?.aborted &&

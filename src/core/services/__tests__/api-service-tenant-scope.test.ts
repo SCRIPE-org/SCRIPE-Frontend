@@ -323,6 +323,32 @@ describe("API response ownership", () => {
     },
   );
 
+  it.each([
+    ["authenticated", "generation", "queued"],
+    ["authenticated", "family", "queued"],
+    ["public", "generation", "queued"],
+    ["public", "family", "queued"],
+    ["authenticated", "generation", "intercepted"],
+    ["authenticated", "family", "intercepted"],
+    ["public", "generation", "intercepted"],
+    ["public", "family", "intercepted"],
+  ])("never sends the %s mutation after a %s change while %s", async (kind, change, stage) => {
+    const original = getActivePrincipalKey();
+    try {
+      const { service, mutations } = fixture();
+      setActivePrincipalKey("v2:user:t-1:actor");
+      const sent =
+        kind === "public" ? service.postPublic("/mutation", {}) : service.post("/mutation", {});
+      if (stage === "intercepted") await Promise.resolve();
+      if (change === "family") setActivePrincipalKey("v2:customer_account:t-1:actor");
+      else recordRefreshSuccess();
+      await expect(sent).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+      expect(mutations).toEqual([]);
+    } finally {
+      setActivePrincipalKey(original);
+    }
+  });
+
   it("seeds a login while anonymous and rotates the same session's marker normally", async () => {
     const original = getActivePrincipalKey();
     try {
