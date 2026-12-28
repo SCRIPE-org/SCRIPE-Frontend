@@ -16,6 +16,7 @@ import { useServices } from "@core/providers/service-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { performUnifiedContextPurge } from "@core/cache/context-cache-orchestrator";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { broadcastTenantContext } from "@core/services/api-factory";
@@ -275,24 +276,20 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
   // React to 403 TENANT_CONTEXT_* / TENANT_ISOLATION_VIOLATION rejections from any API client
   useEffect(() => {
     return subscribeTenantContextRejected(() => {
+      setCurrentTenant(null);
+      setBreadcrumbs([]);
       apiService.setTenantContext(null);
       broadcastTenantContext(null);
+      useAppStore.getState().invalidateWorkspacePrincipal();
+      performUnifiedContextPurge(queryClient, "tenant-switch", {
+        preservePublicQueries: true,
+        clearStoresAndPreferences: false,
+        clearTransitionStores: true,
+      });
       clearNavigationCaches();
       useNavigationStore.getState().reset();
       clearAllDataExchangeCaches();
       useDataExchangeJobsStore.getState().reset();
-      invalidateAuthorizationCaches(queryClient, {
-        tenantId: null,
-        purgeSensitiveCaches: true,
-      });
-      queryClient.removeQueries({
-        predicate: (q) => !Array.isArray(q.queryKey) || q.queryKey[0] !== "tenant-context",
-      });
-      queryClient.invalidateQueries();
-      queueMicrotask(() => {
-        setCurrentTenant(null);
-        setBreadcrumbs([]);
-      });
     });
   }, [apiService, queryClient]);
 

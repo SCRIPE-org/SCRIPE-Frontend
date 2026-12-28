@@ -59,7 +59,7 @@ export function useAuthRefresh(options: UseAuthRefreshOptions = {}) {
    * Refresh user data from the backend
    */
   const refreshUserData = useCallback(async () => {
-    if (!isAuthenticated || isRefreshing.current) return;
+    if (!isAuthenticated || !useAppStore.getState().user || isRefreshing.current) return;
 
     const isCurrent = beginPrincipalRefresh();
     if (!isCurrent()) return;

@@ -136,6 +136,34 @@ export function persistedPrincipalKey(state: unknown): string | null {
   return formatActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
 }
 
+// A rejected workspace requires verification in this tab, not a logout in every tab.
+// A pending hint may confirm the existing login only. It never supplies a user or rights.
+function pendingPrincipal(state: unknown): string | null | undefined {
+  const hint = state as Partial<Record<string, unknown>> | null;
+  if (hint?.isAuthenticated !== true || hint.user !== null) return null;
+  if (hint.principalType !== "user" && hint.principalType !== "customer_account") return null;
+  if (
+    !Array.isArray(hint.permissions) ||
+    hint.permissions.length ||
+    !Array.isArray(hint.roles) ||
+    hint.roles.length ||
+    !hint.restrictedFields ||
+    typeof hint.restrictedFields !== "object" ||
+    Array.isArray(hint.restrictedFields) ||
+    Object.keys(hint.restrictedFields).length
+  )
+    return null;
+  const key = getActivePrincipalKey();
+  if (!key || hint.principalType !== parseActivePrincipalKey(key)?.principalType) return null;
+  // A tab without session storage cannot confirm a login or signal a logout.
+  if (hint.pendingWorkspaceKey === null) return undefined;
+  return hint.pendingWorkspaceKey === key ? key : null;
+}
+
+export function matchingPendingPrincipalKey(state: unknown): string | null {
+  return pendingPrincipal(state) ?? null;
+}
+
 // Distinguish unavailable storage from a cleared or incompatible identity in a sibling tab.
 function readStoredPrincipal(): string | null | undefined {
   if (typeof window === "undefined") return undefined;
@@ -143,7 +171,8 @@ function readStoredPrincipal(): string | null | undefined {
     const raw = window.localStorage.getItem(STORAGE_KEYS.APP_STORE);
     if (raw == null) return null;
     const parsed = JSON.parse(raw) as { version?: unknown; state?: unknown };
-    return parsed?.version === APP_STORAGE_VERSION ? persistedPrincipalKey(parsed.state) : null;
+    if (parsed?.version !== APP_STORAGE_VERSION) return null;
+    return persistedPrincipalKey(parsed.state) ?? pendingPrincipal(parsed.state);
   } catch {
     return undefined;
   }

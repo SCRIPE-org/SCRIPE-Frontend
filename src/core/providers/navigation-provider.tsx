@@ -116,6 +116,7 @@ function isSessionActiveForNavFetch(): boolean {
   const appState = typeof useAppStore?.getState === "function" ? useAppStore.getState() : null;
   return Boolean(
     appState?.isAuthenticated &&
+    appState.user?.username &&
     !appState.isAuthTransitioning &&
     !appState.mustChangePassword &&
     !appState.requireMfaEnrollment &&
@@ -226,6 +227,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const isReady =
     hasHydrated &&
     isAuthenticated &&
+    Boolean(userId) &&
     !isAuthTransitioning &&
     !mustChangePassword &&
     !requireMfaEnrollment &&

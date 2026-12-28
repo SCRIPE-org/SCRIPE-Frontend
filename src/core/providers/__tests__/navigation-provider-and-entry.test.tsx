@@ -592,6 +592,31 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
     expect(mockFetchNavigationBootstrap).toHaveBeenCalledTimes(1);
   });
 
+  it("waits for a verified principal before fetching navigation with an existing session", async () => {
+    const home = useAppStore.getState().user;
+    expect(home).toBeTruthy();
+    useAppStore.setState({ isAuthenticated: true, _hasHydrated: true, user: null });
+    const client = new QueryClient();
+    const mounted = render(
+      <QueryClientProvider client={client}>
+        <NavigationProvider>
+          <div />
+        </NavigationProvider>
+      </QueryClientProvider>,
+    );
+    try {
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockFetchNavigationBootstrap).not.toHaveBeenCalled();
+      act(() => useAppStore.setState({ user: home }));
+      await waitFor(() => expect(mockFetchNavigationBootstrap).toHaveBeenCalled());
+    } finally {
+      mounted.unmount();
+      client.clear();
+    }
+  });
+
   it("never fires 401 boot workspace fetch when access token is missing or cleared by a child effect during session transition", () => {
     const userStub = new WorkspaceGroup({
       workspaceId: "ws-user",
