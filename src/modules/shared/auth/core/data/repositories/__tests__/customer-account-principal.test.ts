@@ -127,6 +127,22 @@ describe("customer account self profile", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
+  it("discards a profile returned after store-only revocation", async () => {
+    const { repo, service, api } = fixture();
+    vi.spyOn(service, "verify2FA").mockResolvedValue({
+      accessToken: "late",
+      expiresAt: "",
+    } as Awaited<ReturnType<AuthService["verify2FA"]>>);
+    api.getPublic.mockImplementationOnce(async () => {
+      useAppStore.getState().logout();
+      return { id: "former", username: "former", permissions: ["roles.view"] };
+    });
+    await expect(repo.verify2FA("former", null, "123456", undefined, "pending")).rejects.toThrow();
+    expect(api.getPublic).toHaveBeenCalledOnce();
+    expect(secureTokenService.getAccessToken()).toBeFalsy();
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+  });
+
   it("does not publish an incoming operational token when verification fails", async () => {
     const { repo, service, api } = fixture({ id: "", permissions: [] });
     secureTokenService.setAccessToken("previous");

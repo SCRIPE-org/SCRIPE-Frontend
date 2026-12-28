@@ -1,9 +1,6 @@
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { SignupResult } from "../../domain/entities";
-import {
-  getSessionAuthGeneration,
-  recordRefreshSuccess,
-} from "@core/auth/session-refresh-coordinator";
+import { getSignInGeneration, recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
 import { clearActivePrincipalKey } from "@core/common/active-principal";
 import { getSafeRedirectPath } from "@core/common/redirect-safety";
 import { authBroadcast } from "@core/common/broadcast-auth";
@@ -18,7 +15,7 @@ export async function commitSignupSession(
   generation: number,
   cancelled?: () => boolean,
 ): Promise<"committed" | "sign_in" | "superseded"> {
-  const stale = () => cancelled?.() || generation !== getSessionAuthGeneration();
+  const stale = () => cancelled?.() || generation !== getSignInGeneration();
   if (stale()) return "superseded";
   const token = result.accessToken;
   if (!token?.trim()) return "sign_in";
@@ -52,16 +49,16 @@ export async function commitSignupSession(
   if (!secureTokenService.setAccessToken(token)) return "sign_in";
   authBroadcast.rotateSessionInstanceId();
   recordRefreshSuccess();
-  const installed = getSessionAuthGeneration();
+  const installed = getSignInGeneration();
   const previous = useAppStore.getState();
   try {
     previous.setAuth(owner, owner.permissions ?? [], owner.roles ?? [], true, "user", policy);
   } catch {
     // Zustand may throw after notifying subscribers. Never hydrate an older record's grants.
-    if (installed !== getSessionAuthGeneration()) return "superseded";
+    if (installed !== getSignInGeneration()) return "superseded";
     clearActivePrincipalKey();
   }
-  if (installed !== getSessionAuthGeneration()) return "superseded";
+  if (installed !== getSignInGeneration()) return "superseded";
   const current = useAppStore.getState();
   if (
     current === previous ||

@@ -56,6 +56,7 @@ import { ImpersonationRepository } from "./ImpersonationRepository";
 import {
   createSessionSupersededError,
   getSessionAuthGeneration,
+  getSignInGeneration,
   isLoginMountPreservingSiblingSession,
   markLoginMountPreserveSiblingSession,
   recordRefreshSuccess,
@@ -84,7 +85,7 @@ export class AuthRepository implements IAuthRepository {
   ): Promise<SessionPrincipal> {
     const inline = principalType === "user" ? AuthMapper.userFromUnknown(inlineProfile) : null;
     const principal = inline ?? (await this.getCurrentPrincipal(principalType, accessToken));
-    if (generation !== getSessionAuthGeneration()) throw createSessionSupersededError();
+    if (generation !== getSignInGeneration()) throw createSessionSupersededError();
     if (!secureTokenService.setAccessToken(accessToken)) throw new Error("invalid_principal_token");
     this.refreshMarkers.clear();
     authBroadcast.rotateSessionInstanceId?.();
@@ -103,7 +104,7 @@ export class AuthRepository implements IAuthRepository {
       credentials.breakGlass,
     );
 
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     const responseModel = await this.service.login(requestModel);
 
     appLogger.auth("Login response received");
@@ -181,7 +182,7 @@ export class AuthRepository implements IAuthRepository {
       options?.returnPath ?? null,
       options?.principalType ?? "user",
     );
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     const responseModel = await this.service.verify2FA(requestModel);
     const isCustomer = requestModel.principalType === "customer_account";
 
@@ -494,7 +495,7 @@ export class AuthRepository implements IAuthRepository {
     staySignedIn: boolean = false,
     isPlatformUser: boolean = false,
   ) {
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     const responseModel = await this.service.verifyMagicLink(
       token,
       tenantId,

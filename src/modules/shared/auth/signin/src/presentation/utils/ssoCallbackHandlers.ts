@@ -4,7 +4,7 @@
  * Plain async functions accepting injected dependencies (no React hooks) so they are
  * independently testable. Delegates session completion and handoff routing to `ssoHandoffDispatch`.
  */
-import { getSessionAuthGeneration } from "@core/auth/session-refresh-coordinator";
+import { getSignInGeneration } from "@core/auth/session-refresh-coordinator";
 import { resolvePostAuthTargetForOrigin } from "@core/common/origin-routing";
 import {
   buildVerifiedCrossOriginCallbackUrl,
@@ -216,9 +216,9 @@ export async function handleOidcCallback(
     typeof window !== "undefined" && window.sessionStorage.getItem("sso_linking") === "true";
 
   try {
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     const result = await deps.ssoRepository.completeCallback(code, stateParam);
-    if (generation !== getSessionAuthGeneration()) return;
+    if (generation !== getSignInGeneration()) return;
     clearLegacySsoStorage();
     await dispatchCallbackResult(result, deps, setters);
   } catch (error) {
@@ -276,9 +276,9 @@ export async function handleSamlCallback(
   }
 
   try {
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     const result = await deps.ssoRepository.completeSamlCallback(code, state);
-    if (generation !== getSessionAuthGeneration()) return;
+    if (generation !== getSignInGeneration()) return;
     await dispatchCallbackResult(result, deps, setters);
   } catch (error) {
     const outcome = mapApiErrorToSsoOutcome(error, deps.t);

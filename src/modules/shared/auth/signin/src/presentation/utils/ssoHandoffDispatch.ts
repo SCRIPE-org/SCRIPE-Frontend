@@ -12,7 +12,7 @@ import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { secureTokenService } from "@core/common/secure-token-service";
 import {
   createSessionSupersededError,
-  getSessionAuthGeneration,
+  getSignInGeneration,
   recordRefreshSuccess,
 } from "@core/auth/session-refresh-coordinator";
 import type { UserRole, PermissionCode } from "@core/common/types/permissions";
@@ -181,12 +181,12 @@ async function completeAuthenticatedSession(
   deps: SsoCallbackDeps,
   setters: SsoCallbackSetters,
 ): Promise<void> {
-  const generation = getSessionAuthGeneration();
+  const generation = getSignInGeneration();
   const user = await deps.authRepository.getCurrentPrincipal(principalType, accessToken);
-  if (generation !== getSessionAuthGeneration()) throw createSessionSupersededError();
+  if (generation !== getSignInGeneration()) throw createSessionSupersededError();
   if (!secureTokenService.setAccessToken(accessToken)) throw new Error("invalid_principal_token");
   recordRefreshSuccess();
-  const installedGeneration = getSessionAuthGeneration();
+  const installedGeneration = getSignInGeneration();
   deps.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],
@@ -226,7 +226,7 @@ async function completeAuthenticatedSession(
   );
   setters.setState("success");
   setTimeout(() => {
-    if (installedGeneration === getSessionAuthGeneration()) setters.redirectTo(targetPath);
+    if (installedGeneration === getSignInGeneration()) setters.redirectTo(targetPath);
   }, 300);
 }
 

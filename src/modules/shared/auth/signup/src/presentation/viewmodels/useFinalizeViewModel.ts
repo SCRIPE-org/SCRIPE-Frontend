@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { getSessionAuthGeneration } from "@core/auth/session-refresh-coordinator";
+import { getSignInGeneration } from "@core/auth/session-refresh-coordinator";
 import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
 import { useAppStore } from "@core/store/useAppStore";
 import { commitSignupSession } from "./commitSignupSession";
@@ -97,9 +97,9 @@ export function useFinalizeViewModel() {
         }
 
         setPhase("success");
-        const installed = getSessionAuthGeneration();
+        const installed = getSignInGeneration();
         timerRef.current = setTimeout(() => {
-          if (!signal.aborted && installed === getSessionAuthGeneration())
+          if (!signal.aborted && installed === getSignInGeneration())
             router.replace(safeRedirectPath);
         }, 1800);
       } catch (err: unknown) {
@@ -123,7 +123,7 @@ export function useFinalizeViewModel() {
     async function poll(generation: number, signal: AbortSignal) {
       function obsolete() {
         if (signal.aborted) return true;
-        if (generation === getSessionAuthGeneration()) return false;
+        if (generation === getSignInGeneration()) return false;
         setPhase("consumed");
         return true;
       }
@@ -245,7 +245,7 @@ export function useFinalizeViewModel() {
 
     startedAtRef.current = Date.now();
     const attempt = new AbortController();
-    void pollOnce(getSessionAuthGeneration(), attempt.signal);
+    void pollOnce(getSignInGeneration(), attempt.signal);
 
     return () => {
       attempt.abort();

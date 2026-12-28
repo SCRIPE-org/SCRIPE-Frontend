@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import {
-  getSessionAuthGeneration,
+  getSignInGeneration,
   resetSessionRefreshCoordinator,
 } from "@core/auth/session-refresh-coordinator";
 import { secureTokenService } from "@core/common/secure-token-service";
@@ -38,7 +38,7 @@ describe("operational signup session", () => {
         await commitSignupSession(
           { accessToken: "issued", user: embedded ? owner : null },
           { getCurrentPrincipal },
-          getSessionAuthGeneration(),
+          getSignInGeneration(),
         ),
       ).toBe("committed");
       if (embedded) expect(getCurrentPrincipal).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe("operational signup session", () => {
       await commitSignupSession(
         { accessToken: "issued", user },
         { getCurrentPrincipal },
-        getSessionAuthGeneration(),
+        getSignInGeneration(),
       ),
     ).toBe("sign_in");
     expect(useAppStore.getState()).toBe(original);
@@ -75,7 +75,7 @@ describe("operational signup session", () => {
   it("rejects empty tokens or a storage failure before publishing grants", async () => {
     const getCurrentPrincipal = vi.fn();
     const original = useAppStore.getState();
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     expect(
       await commitSignupSession(
         { accessToken: "", user: null },
@@ -140,7 +140,7 @@ describe("operational signup session", () => {
           await commitSignupSession(
             completed,
             { getCurrentPrincipal: vi.fn() },
-            getSessionAuthGeneration(),
+            getSignInGeneration(),
           ),
         ).toBe("committed");
         expect(writes).toBe(1);
@@ -165,7 +165,7 @@ describe("operational signup session", () => {
         await commitSignupSession(
           { accessToken: "issued", user: owner },
           { getCurrentPrincipal: vi.fn() },
-          getSessionAuthGeneration(),
+          getSignInGeneration(),
         ),
       ).toBe("sign_in");
       expect(secureTokenService.getAccessToken()).toBeNull();
@@ -212,7 +212,7 @@ describe("operational signup session", () => {
         await commitSignupSession(
           { accessToken: "issued", user: owner },
           { getCurrentPrincipal: vi.fn() },
-          getSessionAuthGeneration(),
+          getSignInGeneration(),
         ),
       ).toBe("superseded");
       expect(useAppStore.getState().user).toBe(replacement);
@@ -226,7 +226,7 @@ describe("operational signup session", () => {
     const pending = commitSignupSession(
       { accessToken: "issued", user: null },
       { getCurrentPrincipal: () => request.promise },
-      getSessionAuthGeneration(),
+      getSignInGeneration(),
     );
     resetSessionRefreshCoordinator();
     secureTokenService.setAccessToken("newer");

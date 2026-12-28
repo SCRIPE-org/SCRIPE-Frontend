@@ -20,7 +20,7 @@ import { useRouter } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
-import { getSessionAuthGeneration } from "@core/auth/session-refresh-coordinator";
+import { getSignInGeneration } from "@core/auth/session-refresh-coordinator";
 import { authContainer } from "@modules/auth/di";
 import { commitSignupSession } from "../commitSignupSession";
 import type {
@@ -82,10 +82,10 @@ export function useSignupProvisioning({
     isProvisioningRef.current = true;
     const attempt = new AbortController();
     activeAttempt.current = attempt;
-    const generation = getSessionAuthGeneration();
+    const generation = getSignInGeneration();
     function obsolete() {
       if (attempt.signal.aborted) return true;
-      if (generation === getSessionAuthGeneration()) return false;
+      if (generation === getSignInGeneration()) return false;
       setIsLoading(false);
       router.replace("/");
       return true;
@@ -211,16 +211,16 @@ export function useSignupProvisioning({
       // simply wipes old data; fresh queries will fire when the dashboard mounts.
       queryClient.clear();
 
-      const installed = getSessionAuthGeneration();
+      const installed = getSignInGeneration();
       setProvisioningStep(4);
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      if (attempt.signal.aborted || installed !== getSessionAuthGeneration()) return;
+      if (attempt.signal.aborted || installed !== getSignInGeneration()) return;
       repository.clearPersistedWizardState();
       setStep("complete");
 
       setTimeout(() => {
-        if (!attempt.signal.aborted && installed === getSessionAuthGeneration())
+        if (!attempt.signal.aborted && installed === getSignInGeneration())
           router.replace(safeRedirectPath);
       }, 1500);
     } catch (err: unknown) {
