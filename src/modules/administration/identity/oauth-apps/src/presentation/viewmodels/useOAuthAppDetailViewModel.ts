@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { useOAuthCredential } from "./useOAuthCredential";
 import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { identityContainer } from "@modules/identity/di";
@@ -98,13 +99,9 @@ export function useOAuthAppDetailViewModel(appId?: string) {
   const [form, setForm] = useState<OAuthAppFormState>(DEFAULT_STATE);
   const [isDirty, setIsDirty] = useState(false);
 
-  // Track generated secret (one-time display)
-  interface GeneratedSecret {
-    id?: string;
-    clientId: string;
-    secret: string;
-  }
-  const [generatedSecret, setGeneratedSecret] = useState<GeneratedSecret | null>(null);
+  const credential = useOAuthCredential(appId, () => {
+    void queryClient.invalidateQueries({ queryKey: oauthAppKeys.all });
+  });
 
   // ─── Fetch existing app ───────────────────────
   const {
@@ -201,13 +198,18 @@ export function useOAuthAppDetailViewModel(appId?: string) {
   }, []);
 
   // ─── Save (Create / Update) ──────────────────
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      const cleanUris = form.redirectUris.filter((u) => u.trim() !== "");
-      const cleanPostLogoutUris = form.postLogoutRedirectUris.filter((u) => u.trim() !== "");
+  function save() {
+    if (!isCreateMode) {
+      updateMutation.mutate();
+      return;
+    }
+    const cleanUris = form.redirectUris.filter((u) => u.trim() !== "");
+    const cleanPostLogoutUris = form.postLogoutRedirectUris.filter((u) => u.trim() !== "");
 
-      if (isCreateMode) {
-        const result = await oauthAppRepository.create({
+    void credential.issue(
+      undefined,
+      () =>
+        oauthAppRepository.create({
           displayName: form.displayName,
           clientType: form.clientType,
           protocol: form.protocol,
@@ -224,79 +226,56 @@ export function useOAuthAppDetailViewModel(appId?: string) {
           samlAcsUrl: form.samlAcsUrl || undefined,
           samlSpEntityId: form.samlSpEntityId || undefined,
           samlSpCertificate: form.samlSpCertificate || undefined,
-        });
-        return result;
-      } else {
-        await oauthAppRepository.update(appId!, {
-          displayName: form.displayName,
-          protocol: form.protocol,
-          redirectUris: cleanUris,
-          postLogoutRedirectUris: cleanPostLogoutUris,
-          allowedScopes: form.allowedScopes || undefined,
-          allowedGrantTypes: form.allowedGrantTypes || undefined,
-          requireConsent: form.requireConsent,
-          requirePkce: form.requirePkce,
-          logoUri: form.logoUri || undefined,
-          description: form.description || undefined,
-          accessTokenLifetimeMinutes: form.accessTokenLifetimeMinutes,
-          refreshTokenLifetimeDays: form.refreshTokenLifetimeDays,
-          samlAcsUrl: form.samlAcsUrl || undefined,
-          samlSpEntityId: form.samlSpEntityId || undefined,
-          samlSpCertificate: form.samlSpCertificate || undefined,
-        });
-        return null;
-      }
+        }),
+      (result) => {
+        if (!result.id?.trim() || !result.clientId?.trim()) return undefined;
+        if (
+          form.clientType === "confidential"
+            ? !result.clientSecret?.trim()
+            : result.clientSecret != null
+        )
+          return undefined;
+        setIsDirty(false);
+        success({ title: t("oauthApps.created"), description: t("oauthApps.createdDesc") });
+        if (!result.clientSecret) {
+          router.push(`/settings/oauth-apps/${result.id}`);
+          return null;
+        }
+        return { id: result.id, clientId: result.clientId, secret: result.clientSecret };
+      },
+    );
+  }
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      const cleanUris = form.redirectUris.filter((u) => u.trim() !== "");
+      const cleanPostLogoutUris = form.postLogoutRedirectUris.filter((u) => u.trim() !== "");
+
+      await oauthAppRepository.update(appId!, {
+        displayName: form.displayName,
+        protocol: form.protocol,
+        redirectUris: cleanUris,
+        postLogoutRedirectUris: cleanPostLogoutUris,
+        allowedScopes: form.allowedScopes || undefined,
+        allowedGrantTypes: form.allowedGrantTypes || undefined,
+        requireConsent: form.requireConsent,
+        requirePkce: form.requirePkce,
+        logoUri: form.logoUri || undefined,
+        description: form.description || undefined,
+        accessTokenLifetimeMinutes: form.accessTokenLifetimeMinutes,
+        refreshTokenLifetimeDays: form.refreshTokenLifetimeDays,
+        samlAcsUrl: form.samlAcsUrl || undefined,
+        samlSpEntityId: form.samlSpEntityId || undefined,
+        samlSpCertificate: form.samlSpCertificate || undefined,
+      });
     },
-    onSuccess: (result) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: oauthAppKeys.all });
       setIsDirty(false);
-      if (isCreateMode && result) {
-        success({
-          title: t("oauthApps.created"),
-          description: t("oauthApps.createdDesc"),
-        });
-
-        // If a secret was generated (confidential client), show the dialog instead of navigating away immediately
-        if (result.clientSecret) {
-          setGeneratedSecret({
-            id: result.id,
-            clientId: result.clientId,
-            secret: result.clientSecret,
-          });
-          // Navigation happens in the clearGeneratedSecret callback in the view
-        } else {
-          router.push(`/settings/oauth-apps/${result.id}`);
-        }
-      } else {
-        success({
-          title: t("oauthApps.updated"),
-          description: t("oauthApps.updatedDesc"),
-        });
-        queryClient.invalidateQueries({ queryKey: oauthAppKeys.detail(appId!) });
-      }
-    },
-    onError: (err: Error) => {
-      if (isSudoCancelledError(err)) return;
-      toastError({
-        title: t("common.error"),
-        description: err.message,
-      });
-    },
-  });
-
-  // ─── Regenerate Secret ────────────────────────
-  const regenerateSecretMutation = useMutation({
-    mutationFn: () => oauthAppRepository.regenerateSecret(appId!),
-    onSuccess: (result) => {
-      setGeneratedSecret({
-        clientId: result.clientId,
-        secret: result.newClientSecret,
-      });
-      queryClient.invalidateQueries({ queryKey: oauthAppKeys.all });
       success({
-        title: t("oauthApps.secretRegenerated"),
-        description: t("oauthApps.secretRegeneratedDesc"),
+        title: t("oauthApps.updated"),
+        description: t("oauthApps.updatedDesc"),
       });
+      queryClient.invalidateQueries({ queryKey: oauthAppKeys.detail(appId!) });
     },
     onError: (err: Error) => {
       if (isSudoCancelledError(err)) return;
@@ -371,13 +350,15 @@ export function useOAuthAppDetailViewModel(appId?: string) {
     updatePostLogoutUri,
 
     // Actions
-    save: () => saveMutation.mutate(),
-    isSaving: saveMutation.isPending,
-    regenerateSecret: () => regenerateSecretMutation.mutate(),
-    isRegenerating: regenerateSecretMutation.isPending,
-    generatedSecret,
+    save,
+    isSaving: updateMutation.isPending || (isCreateMode && !!credential.pending),
+    regenerateSecret: () => {
+      if (appId) credential.rotate(appId);
+    },
+    isRegenerating: !!credential.pending?.id,
+    generatedSecret: credential.generatedSecret,
     clearGeneratedSecret: (redirectId?: string) => {
-      setGeneratedSecret(null);
+      credential.clearGeneratedSecret();
       if (redirectId) {
         router.push(`/settings/oauth-apps/${redirectId}`);
       }
