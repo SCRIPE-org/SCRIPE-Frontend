@@ -16,6 +16,7 @@ import {
   type AuthBroadcastScope,
   type AuthSessionPolicySnapshot,
 } from "@core/common/broadcast-auth";
+import { isPrincipalType } from "@core/common/principal-type";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
@@ -130,8 +131,11 @@ interface RecordedBroadcastToken {
 const sessionGenerationListeners = new Set<() => void>();
 let sessionGeneration = 0;
 let sessionLoginGeneration = 0;
-let inFlightPromise: Promise<CoordinatedRefreshResult<unknown>> | null = null;
-let inFlightGeneration: number | null = null;
+let inFlight: {
+  promise: Promise<CoordinatedRefreshResult<unknown>>;
+  generation: number;
+  scope?: AuthBroadcastScope;
+} | null = null;
 let lastOutcome: SessionRefreshOutcomeSnapshot | null = null;
 let lastBroadcastToken: RecordedBroadcastToken | null = null;
 let lastCoordinatedRefreshToken: string | null = null;
@@ -152,6 +156,7 @@ function notifyPendingWakeups(): void {
 }
 
 function areScopesCompatible(a?: AuthBroadcastScope, b?: AuthBroadcastScope): boolean {
+  if ((a?.principalType ?? null) !== (b?.principalType ?? null)) return false;
   if (!a || !b) return true;
   if (a.origin && b.origin && a.origin !== b.origin) return false;
   if (a.tenantId && b.tenantId && a.tenantId !== b.tenantId) return false;
@@ -393,9 +398,17 @@ export async function coordinateSessionRefresh<TResult>(
   deps: CoordinateRefreshDeps<TResult>,
 ): Promise<CoordinatedRefreshResult<TResult>> {
   ensureBroadcastListeners();
-  if (inFlightPromise && inFlightGeneration === sessionGeneration) {
+  const scope = deps.scope;
+  if (
+    (scope?.principalId || scope?.principalType != null) &&
+    !isPrincipalType(scope.principalType)
+  ) {
+    throw createSessionSupersededError();
+  }
+  if (inFlight?.generation === sessionGeneration) {
+    if (!areScopesCompatible(inFlight.scope, scope)) throw createSessionSupersededError();
     appLogger.auth("[SessionRefreshCoordinator] Joining existing in-tab refresh flight");
-    return inFlightPromise as Promise<CoordinatedRefreshResult<TResult>>;
+    return inFlight.promise as Promise<CoordinatedRefreshResult<TResult>>;
   }
 
   const capturedGeneration = sessionGeneration;
@@ -422,14 +435,14 @@ export async function coordinateSessionRefresh<TResult>(
       const tabPrincipalNow = getActivePrincipalKey();
       const expectedScopeKey = deps.scope?.principalId
         ? formatActivePrincipalKey({
-            principalType: deps.scope.principalType ?? "user",
+            principalType: deps.scope.principalType,
             tenantId: deps.scope.tenantId ?? null,
             principalId: deps.scope.principalId,
           })
         : null;
       if (
         (tabPrincipalNow && persistedPrincipalNow !== tabPrincipalNow) ||
-        (expectedScopeKey && persistedPrincipalNow !== expectedScopeKey)
+        (deps.scope?.principalId && persistedPrincipalNow !== expectedScopeKey)
       ) {
         throw createSessionSupersededError();
       }
@@ -539,18 +552,14 @@ export async function coordinateSessionRefresh<TResult>(
     },
   );
 
-  inFlightPromise = flight as Promise<CoordinatedRefreshResult<unknown>>;
-  inFlightGeneration = capturedGeneration;
+  inFlight = { promise: flight, generation: capturedGeneration, scope };
   try {
     return await flight;
   } catch (error) {
     assertActiveGeneration();
     throw error;
   } finally {
-    if (inFlightPromise === flight) {
-      inFlightPromise = null;
-      inFlightGeneration = null;
-    }
+    if (inFlight?.promise === flight) inFlight = null;
   }
 }
 
@@ -649,8 +658,7 @@ export function isLoginMountPreservingSiblingSession(): boolean {
 export function recordRefreshSuccess(): void {
   advanceSessionGeneration();
   sessionLoginGeneration += 1;
-  inFlightPromise = null;
-  inFlightGeneration = null;
+  inFlight = null;
   pendingPolicyVerificationToken = null;
   recordedTokenSessionPolicy = null;
   preserveSiblingOnNextLoginMount = false;
@@ -693,8 +701,7 @@ export function isLastRefreshFailureTransient(): boolean {
 /** Resets coordinator state and tab-owned storage markers while superseding active flights. */
 export function resetSessionRefreshCoordinator(): void {
   advanceSessionGeneration();
-  inFlightPromise = null;
-  inFlightGeneration = null;
+  inFlight = null;
   lastOutcome = null;
   pendingPolicyVerificationToken = null;
   recordedTokenSessionPolicy = null;

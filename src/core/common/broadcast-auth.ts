@@ -6,6 +6,7 @@
  * principals in another tab never silently corrupt the active tab's state.
  */
 
+import { isPrincipalType } from "./principal-type";
 import { secureTokenService } from "./secure-token-service";
 import {
   runSessionCleanupCallbacks,
@@ -51,7 +52,7 @@ export interface AuthBroadcastScope {
   tenantCode?: string | null;
   principalId?: string | null;
   principalUsername?: string | null;
-  principalType?: "user" | "customer_account" | string | null;
+  principalType?: string | null;
   sessionInstanceId?: string | null;
   logoutScope?: "app" | "central";
 }
@@ -161,16 +162,22 @@ class AuthBroadcastService {
   private isCompatibleTenantAndPrincipal(
     scope: AuthBroadcastScope | undefined,
     allowCentralOverride = false,
-    options?: { ignoreSessionInstance?: boolean },
+    options?: { ignoreSessionInstance?: boolean; token?: boolean },
   ): boolean {
     if (!this.isMatchingOrigin(scope)) return false;
     if (allowCentralOverride && scope?.logoutScope === "central") return true;
-    if (!scope) return true;
-
     const appState = useAppStore.getState();
     const effectiveKey = this.getCurrentPrincipalKeyFromState();
     const parsedKey = parseActivePrincipalKey(effectiveKey);
-    const currentType = parsedKey?.principalType ?? null;
+    const currentType = parsedKey?.principalType ?? appState.principalType;
+    if (options?.token) {
+      // Only an unbound bootstrap can accept an unbound refresh.
+      if (appState.user?.id && !isPrincipalType(appState.principalType)) return false;
+      if (parsedKey && appState.principalType !== parsedKey.principalType) return false;
+      if (scope?.principalId && !isPrincipalType(scope.principalType)) return false;
+      if ((scope?.principalType ?? null) !== (currentType ?? null)) return false;
+    }
+    if (!scope) return true;
     const currentTenantId = parsedKey?.tenantId ?? null;
     const currentPrincipalId = parsedKey?.principalId ?? null;
     if (scope.principalType && currentType && scope.principalType !== currentType) return false;
@@ -282,7 +289,7 @@ class AuthBroadcastService {
         break;
 
       case "TOKEN_REFRESHED":
-        if (!this.isCompatibleTenantAndPrincipal(event.scope, false)) {
+        if (!this.isCompatibleTenantAndPrincipal(event.scope, false, { token: true })) {
           appLogger.debug("[AuthBroadcast] Ignored foreign-origin/foreign-tenant TOKEN_REFRESHED");
           return;
         }
