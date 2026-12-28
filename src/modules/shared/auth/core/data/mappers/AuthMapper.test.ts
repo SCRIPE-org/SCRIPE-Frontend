@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { AuthMapper } from "./AuthMapper";
-import { User } from "../../domain/entities/User";
+import { SessionPrincipal } from "../../domain/entities/SessionPrincipal";
 import { LoginResponseModel, type UserProfileJson } from "../models/AuthModel";
 import { Verify2FAResponseModel } from "../models/TwoFactorModels";
 
@@ -52,10 +52,50 @@ describe("AuthMapper", () => {
     expect(AuthMapper.userFromJson(profile).isSuperUser).toBe(false);
   });
 
-  it("maps /auth/user/principal profile JSON into User entity with full roles and permissions preservation", () => {
+  it.each([
+    { principalType: "customer_account" },
+    { principalType: null },
+    { isOperationalUser: false },
+    { id: "" },
+  ])("rejects an incompatible operational profile %j", (overrides) => {
+    const profile = { ...samplePrincipalJson, ...overrides };
+    expect(() => AuthMapper.userFromJson(profile as never)).toThrow("invalid_user_profile");
+    expect(AuthMapper.userFromUnknown(profile)).toBeNull();
+  });
+
+  it("preserves account type across profile updates and rejects contradictory customer payloads", () => {
+    const payload = {
+      id: "one",
+      username: "name",
+      tenantId: "org",
+      isActive: true,
+      isEmailVerified: true,
+      isPhoneVerified: false,
+    };
+    const customer = AuthMapper.customerAccountFromJson(payload);
+    expect(customer.update({ firstName: "New" })).toMatchObject({
+      principalType: "customer_account",
+      isOperationalUser: false,
+    });
+    expect(AuthMapper.userFromJson(samplePrincipalJson)).toMatchObject({
+      principalType: "user",
+      isOperationalUser: true,
+    });
+    for (const extra of [
+      { principalType: "user" },
+      { isOperationalUser: true },
+      { restrictedFields: { Contact: ["salary"] } },
+    ]) {
+      expect(() => AuthMapper.customerAccountFromJson({ ...payload, ...extra })).toThrow(
+        "invalid_customer_account_profile",
+      );
+    }
+  });
+
+  it("maps /auth/user/principal profile JSON into SessionPrincipal entity with full roles and permissions preservation", () => {
     const user = AuthMapper.userFromJson(samplePrincipalJson);
 
-    expect(user).toBeInstanceOf(User);
+    expect(user).toBeInstanceOf(SessionPrincipal);
     expect(user.id).toBe("user-guid-001");
     expect(user.username).toBe("ahly.user");
     expect(user.firstName).toBe("Amr");
@@ -115,7 +155,7 @@ describe("AuthMapper", () => {
     expect(AuthMapper.userFromUnknown("{")).toBeNull();
   });
 
-  it("userFromUnknown correctly resolves User instances, strings, objects, and nulls", () => {
+  it("userFromUnknown correctly resolves SessionPrincipal instances, strings, objects, and nulls", () => {
     const userInstance = AuthMapper.userFromJson(samplePrincipalJson);
     expect(AuthMapper.userFromUnknown(userInstance)).toBe(userInstance);
 

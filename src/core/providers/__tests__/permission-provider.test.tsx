@@ -2,12 +2,12 @@ import React from "react";
 import { renderHook } from "@testing-library/react";
 import { describe, it, expect, beforeEach } from "vitest";
 import { PermissionProvider, usePermissions } from "../permission-provider";
-import type { CoreAuthUser } from "@core/common/types/auth-user.types";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { matchesManifestPattern } from "@core/config/app-route-manifest";
 import { useAppStore } from "@core/store/useAppStore";
 
-const operationalUser: CoreAuthUser = {
+const operationalUser: SessionProfile = {
   id: "operator-1",
   username: "operator",
   tenantId: null,
@@ -17,6 +17,7 @@ const operationalUser: CoreAuthUser = {
   displayName: "operator",
   phoneNumber: "",
   userTypeName: "",
+  principalType: "user",
   isOperationalUser: true,
 };
 

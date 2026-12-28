@@ -130,6 +130,7 @@ interface RecordedBroadcastToken {
 
 const sessionGenerationListeners = new Set<() => void>();
 let sessionGeneration = 0;
+let signInGeneration = 0;
 let sessionLoginGeneration = 0;
 let inFlight: {
   promise: Promise<CoordinatedRefreshResult<unknown>>;
@@ -274,12 +275,18 @@ export function subscribeSessionAuthGeneration(listener: () => void): () => void
 
 function advanceSessionGeneration(): void {
   sessionGeneration += 1;
+  signInGeneration += 1;
   for (const listener of sessionGenerationListeners) listener();
 }
 
 /** Returns the monotonically increasing generation counter for the active tab auth session. */
 export function getSessionAuthGeneration(): number {
   return sessionGeneration;
+}
+
+/** Pending sign-ins also expire on store-only revocation, without interrupting a coordinated 401 retry. */
+export function getSignInGeneration(): number {
+  return signInGeneration;
 }
 
 /** Returns the most recent access token obtained specifically via refresh coordination. */
@@ -728,6 +735,7 @@ if (typeof authBroadcast?.onSessionInstanceReconciled === "function") {
 if (typeof registerSessionCleanupCallback === "function") {
   // Clear cached adoption tokens on store/storage cleanup without bumping sessionGeneration mid-401 or unsubscribing logout listeners.
   registerSessionCleanupCallback(() => {
+    signInGeneration += 1;
     pendingPolicyVerificationToken = null;
     recordedTokenSessionPolicy = null;
     lastBroadcastToken = null;

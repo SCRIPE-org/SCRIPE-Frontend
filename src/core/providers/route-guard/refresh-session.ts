@@ -1,7 +1,6 @@
 import { commitGuardPrincipal } from "./commit-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { getActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
 import {
   classifyAuthSessionFailure,
@@ -144,13 +143,6 @@ export async function refreshGuardSession(
           isRefreshingRef.current = false;
           setCheckTrigger((prev) => prev + 1);
           return;
-        }
-        if (!getActivePrincipalKey()) {
-          syncActivePrincipalKey({
-            principalType: useAppStore.getState().principalType,
-            tenantId: user.tenantId ?? null,
-            principalId: String(user.id),
-          });
         }
         const finalPolicy =
           (activeTokenAtPrincipal ? getRecordedTokenSessionPolicy(activeTokenAtPrincipal) : null) ??

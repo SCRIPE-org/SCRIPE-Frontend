@@ -5,6 +5,7 @@ import { useRouter } from "@core/routing/navigation";
 import { useAppStore } from "@core/store/useAppStore";
 import { useQueryClient } from "@tanstack/react-query";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { getSignInGeneration, recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
 import { useServices } from "@core/providers/service-provider";
 import { buildPostAuthEntryUrl } from "../utils/redirect-safety";
 
@@ -58,18 +59,19 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
         return;
       }
       if (!result.accessToken) {
-        secureTokenService.clearTokens();
         router.replace("/login");
         return;
       }
+      let generation = getSignInGeneration();
+      let installed = false;
       try {
-        // 1. Persist the access token
-        secureTokenService.setAccessToken(result.accessToken);
+        const user = await authRepository.getCurrentPrincipal("user", result.accessToken);
+        if (generation !== getSignInGeneration()) return;
+        installed = secureTokenService.setAccessToken(result.accessToken);
+        if (!installed) throw new Error("invalid_principal_token");
+        recordRefreshSuccess();
+        generation = getSignInGeneration();
 
-        // 2. Fetch user profile from /auth/user/principal — returns permissions and roles
-        const user = await authRepository.getCurrentPrincipal("user");
-
-        // 3. Hydrate full auth store including explicit roles, subscription, and password/MFA gates
         setAuth(user, user.permissions || [], user.roles || [], true);
         setSubscriptionInfo(
           result.subscriptionStatus ?? null,
@@ -83,12 +85,12 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
         setRequireMfaEnrollment?.(requireMfa);
         setDefaultRedirectPath("/");
 
-        // 4. Invalidate stale queries so protected pages load fresh data
+        // Invalidate stale queries so protected pages load fresh data
         if (!mustChange && !requireMfa && result.subscriptionStatus !== "PendingPayment") {
           queryClient.invalidateQueries();
         }
 
-        // 5. Enforce Tier 0 gates or hand off to "/" bootstrap resolver (preserving ?redirect=)
+        // Enforce Tier 0 gates or hand off to "/" bootstrap resolver (preserving ?redirect=)
         const queryRedirect =
           typeof window !== "undefined"
             ? new URLSearchParams(window.location.search).get("redirect")
@@ -105,7 +107,9 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
           router.replace(targetPath);
         }
       } catch {
-        secureTokenService.clearTokens();
+        if (generation !== getSignInGeneration()) return;
+        if (installed && secureTokenService.getAccessToken() === result.accessToken)
+          secureTokenService.clearTokens();
         router.replace("/login");
       }
     },

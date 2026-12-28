@@ -15,7 +15,7 @@ import { getSessionLoginGeneration } from "@core/auth/session-refresh-coordinato
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { getRegisteredAuthServices } from "@core/services/auth-container-registry";
 import { appLogger } from "@core/common/logger";
-import type { CoreAuthUser as User } from "@core/common/types/auth-user.types";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
 
 export interface AuthorizationInvalidationOptions {
   /** Target tenant affected by the mutation, if tenant-scoped. */
@@ -68,7 +68,7 @@ export function invalidateAuthorizationCaches(
 
 /** Minimal auth repository contract required for live principal refresh. */
 export interface PrincipalRefreshRepository {
-  getCurrentPrincipal: () => Promise<User>;
+  getCurrentPrincipal: () => Promise<SessionProfile>;
 }
 
 /**
@@ -77,7 +77,7 @@ export interface PrincipalRefreshRepository {
  *
  * @returns `true` if effective permissions, roles, tenant, or restricted fields changed.
  */
-export function applyRefreshedPrincipal(user: User): boolean {
+export function applyRefreshedPrincipal(user: SessionProfile): boolean {
   if (!user || !user.id) {
     return false;
   }

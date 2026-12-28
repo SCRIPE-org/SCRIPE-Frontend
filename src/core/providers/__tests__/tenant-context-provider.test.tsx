@@ -78,6 +78,7 @@ describe("TenantContextProvider", () => {
       permissions: ["tenants.drill_down"],
       roles: [],
       user: {
+        principalType: "user",
         id: "platform-user-1",
         username: "platform.user",
         isProtected: false,
@@ -351,7 +352,7 @@ describe("TenantContextProvider", () => {
         if (blocked) {
           // A later home login can commit in memory while storage is still read-only.
           expect(() =>
-            useAppStore.getState().setAuth({ ...user, id: "home-user" }, [], []),
+            useAppStore.getState().setAuth({ ...user, id: "home-user" }, [], [], false, "user"),
           ).toThrow("Quota exceeded");
           expect(useAppStore.getState().user?.id).toBe("home-user");
           useAppStore.getState().logout();
@@ -415,7 +416,7 @@ describe("TenantContextProvider", () => {
       restrictedFields: { employees: ["salary"] },
       roles: [{ roleId: "A", roleName: "A", roleCode: "A", inheritedPermissions: [] }],
     };
-    useAppStore.getState().setAuth(rejected, rejected.permissions, rejected.roles);
+    useAppStore.getState().setAuth(rejected, rejected.permissions, rejected.roles, false, "user");
     sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
       JSON.stringify({ id: "A", name: "A", switchMode: "membership" }),
@@ -445,7 +446,7 @@ describe("TenantContextProvider", () => {
     expect(ownsOldRefresh()).toBe(false);
 
     // Only a verified home principal can restore switch rights.
-    act(() => useAppStore.getState().setAuth(home, ["identity_context.switch"], []));
+    act(() => useAppStore.getState().setAuth(home, ["identity_context.switch"], [], false, "user"));
     expect(result.current.canSwitchMembership).toBe(true);
     mockGetCurrentPrincipal.mockResolvedValueOnce({
       ...home,
@@ -529,6 +530,7 @@ describe("TenantContextProvider", () => {
         },
       ],
       user: {
+        principalType: "user",
         id: "sa-1",
         username: "user",
         isProtected: true,
@@ -537,6 +539,7 @@ describe("TenantContextProvider", () => {
     });
 
     mockGetCurrentPrincipal.mockResolvedValue({
+      principalType: "user",
       id: "sa-1",
       username: "user",
       isProtected: true,

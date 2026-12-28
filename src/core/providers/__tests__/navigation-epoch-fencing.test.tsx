@@ -13,7 +13,7 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { NavigationData } from "@core/navigation/domain/entities/NavigationData";
 import { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const mockFetchBootstrap = vi.fn();
 const mockFetchWorkspaceMenu = vi.fn();
@@ -109,7 +109,8 @@ function buildBootstrapFixture() {
 
 function seedSession(permissions = ["CRM.Leads.Read"]) {
   useAppStore.setState({
-    user: new User({
+    user: new SessionPrincipal({
+      principalType: "user",
       id: "u-1",
       username: "alice",
       firstName: "Alice",
