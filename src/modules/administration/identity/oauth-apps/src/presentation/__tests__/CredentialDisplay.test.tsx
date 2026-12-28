@@ -15,7 +15,7 @@ it("keeps the one-time detail readable in RTL with only a continue action", () =
   expect(screen.getByText(credential.secret).getAttribute("dir")).toBe("ltr");
   expect(screen.getAllByRole("button")).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "common.continue" }));
-  expect(clear).toHaveBeenCalledWith("record");
+  expect(clear).toHaveBeenCalledOnce();
 });
 
 it("allows clipboard access only for the public client ID and clears the dialog on dismissal", () => {

@@ -30,6 +30,7 @@ export function useOAuthCredential(appId: string | undefined, refresh: () => voi
   const [pending, setPending] = useState<{ id?: string } | null>(null);
   const live = useRef<typeof owner | null>(null);
   const locked = useRef(false);
+  const activeReveal = useRef<IssuedCredential | null>(null);
 
   // Discard the reveal before rendering a different scope or record.
   if (
@@ -48,6 +49,7 @@ export function useOAuthCredential(appId: string | undefined, refresh: () => voi
     locked.current = false;
     return () => {
       live.current = null;
+      activeReveal.current = null;
     };
   }, [owner]);
 
@@ -56,9 +58,11 @@ export function useOAuthCredential(appId: string | undefined, refresh: () => voi
   }
 
   function clearGeneratedSecret() {
-    if (!current() || !generatedSecret) return;
+    if (!current() || !generatedSecret || activeReveal.current !== generatedSecret) return false;
+    activeReveal.current = null;
     locked.current = false;
     setSecret(null);
+    return true;
   }
 
   async function issue<T>(
@@ -82,6 +86,7 @@ export function useOAuthCredential(appId: string | undefined, refresh: () => voi
         return;
       }
       issued = credential !== null;
+      activeReveal.current = credential;
       setSecret(credential);
       refresh();
     } catch (cause) {

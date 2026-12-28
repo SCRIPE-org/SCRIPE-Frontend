@@ -13,7 +13,7 @@ interface GeneratedSecret {
 interface GeneratedSecretAlertProps {
   generatedSecret: GeneratedSecret;
   isCreateMode: boolean;
-  onClear: (redirectId?: string) => void;
+  onClear: () => void;
 }
 
 /**
@@ -34,12 +34,7 @@ export function GeneratedSecretAlert({
           <KeyRound className="h-4 w-4 text-success" aria-hidden="true" />
           {t("oauthApps.newSecretGenerated")}
         </h3>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onClear(isCreateMode && generatedSecret ? generatedSecret.id : undefined)}
-          className="h-8 text-xs"
-        >
+        <Button variant="outline" size="sm" onClick={onClear} className="h-8 text-xs">
           {isCreateMode ? t("common.continue") : t("common.dismiss")}
         </Button>
       </div>

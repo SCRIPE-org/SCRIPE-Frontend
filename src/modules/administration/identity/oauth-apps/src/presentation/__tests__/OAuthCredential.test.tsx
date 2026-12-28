@@ -66,7 +66,7 @@ describe("OAuth credential lifetime", () => {
     await waitFor(() => expect(result.current.generatedSecret?.secret).toBe(marker));
     expect(push).not.toHaveBeenCalled();
     act(() => {
-      result.current.clearGeneratedSecret("record");
+      result.current.clearGeneratedSecret();
     });
     expect(result.current.generatedSecret).toBeNull();
     expect(push).toHaveBeenCalledWith("/settings/oauth-apps/record");
@@ -231,5 +231,20 @@ describe("OAuth credential lifetime", () => {
     expect(failure).toHaveBeenCalledOnce();
     expect(success).not.toHaveBeenCalled();
     expect(result.current.generatedSecret).toBeNull();
+  });
+  it("does not navigate from a dismissed or stale creation result", async () => {
+    const { wrapper } = setup();
+    const { result, rerender } = renderHook(() => useOAuthAppDetailViewModel(), { wrapper });
+    await act(async () => {
+      result.current.save();
+    });
+    expect(result.current.generatedSecret?.id).toBe("record");
+    const staleContinue = result.current.clearGeneratedSecret;
+    scope.epoch++;
+    rerender();
+    act(() => {
+      staleContinue();
+    });
+    expect(push).not.toHaveBeenCalled();
   });
 });

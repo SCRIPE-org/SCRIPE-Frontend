@@ -357,8 +357,9 @@ export function useOAuthAppDetailViewModel(appId?: string) {
     },
     isRegenerating: !!credential.pending?.id,
     generatedSecret: credential.generatedSecret,
-    clearGeneratedSecret: (redirectId?: string) => {
-      credential.clearGeneratedSecret();
+    clearGeneratedSecret: () => {
+      const redirectId = credential.generatedSecret?.id;
+      if (!credential.clearGeneratedSecret()) return;
       if (redirectId) {
         router.push(`/settings/oauth-apps/${redirectId}`);
       }
