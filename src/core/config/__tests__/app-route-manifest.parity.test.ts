@@ -157,7 +157,7 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
     history.back();
     await app.load();
     expect(app.state.location.search).toEqual({ seasonId: "001", filter: ["a", "b"] });
-    expect(app.state.matches.at(-1)?.routeId).toBe("/_modules/academy/seasons");
+    expect(app.state.matches.at(-1)?.routeId).toBe("/_modules/(academy)/academy/seasons");
     history.destroy();
   });
 

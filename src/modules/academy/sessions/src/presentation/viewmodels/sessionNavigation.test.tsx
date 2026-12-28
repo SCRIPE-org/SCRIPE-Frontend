@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { Route } from "@/routes/_modules/academy/sessions/index";
+import { Route } from "@/routes/_modules/(academy)/academy/sessions/index";
 import { useTransitionSession } from "./useSessionsViewModel";
 
 vi.mock("@modules/academy/sessions", () => ({ SessionsListView: () => null }));
