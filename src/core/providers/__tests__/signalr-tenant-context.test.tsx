@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ensureContextCacheIsolation, getContextCacheEpoch } from "@core/cache";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { HUB_EVENTS } from "@core/common/constants/signalr";
@@ -21,6 +22,7 @@ const mocks = vi.hoisted(() => {
     createdConnections,
     tokenSubscribeCallbacks: new Set<() => void>(),
     hasToken: true,
+    token: "jwt-access-token",
   };
 });
 
@@ -31,7 +33,7 @@ vi.mock("@core/routing/navigation", () => ({
 
 vi.mock("@core/common/secure-token-service", () => ({
   secureTokenService: {
-    getAccessToken: () => (mocks.hasToken ? "jwt-access-token" : null),
+    getAccessToken: () => (mocks.hasToken ? mocks.token : null),
     hasToken: () => mocks.hasToken,
     subscribe: (cb: () => void) => {
       mocks.tokenSubscribeCallbacks.add(cb);
@@ -52,11 +54,9 @@ vi.mock("@core/providers/service-provider", () => ({
 vi.mock("@microsoft/signalr", () => {
   class FakeBuilder {
     private currentUrl = "";
-    private currentOptions: Record<string, unknown> = {};
 
     withUrl(url: string, options: Record<string, unknown>) {
       this.currentUrl = url;
-      this.currentOptions = options;
       mocks.withUrlCalls.push({ url, options });
       return this;
     }
@@ -107,8 +107,10 @@ import { NotificationSignalRProvider, useNotificationHub } from "../notification
 import { TenantContextProvider, useTenantContext } from "../tenant-context-provider";
 import { PermissionProvider } from "../permission-provider";
 
-function createTestWrapper(children: React.ReactNode) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function createTestWrapper(
+  children: React.ReactNode,
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return (
     <QueryClientProvider client={qc}>
       <PermissionProvider>
@@ -123,6 +125,7 @@ describe("ORG-NART-14 SignalR tenant context propagation & reconnect", () => {
     mocks.withUrlCalls.length = 0;
     mocks.createdConnections.length = 0;
     mocks.hasToken = true;
+    mocks.token = "jwt-access-token";
     sessionStorage.clear();
     localStorage.clear();
     useAppStore.setState({
@@ -144,6 +147,85 @@ describe("ORG-NART-14 SignalR tenant context propagation & reconnect", () => {
     sessionStorage.clear();
     vi.clearAllMocks();
   });
+
+  it.each([false, true])(
+    "invalidates callbacks inside the tenant switch before cleanup (return to A: %s)",
+    async (returnToA) => {
+      const client = new QueryClient();
+      const dispose = ensureContextCacheIsolation(client);
+      let hub!: ReturnType<typeof useNotificationHub>;
+      let switchTenant!: (id: string) => void;
+      function Probe() {
+        const { enterTenantWorld } = useTenantContext();
+        switchTenant = (id) => enterTenantWorld({ id, name: id }, { redirectTo: null });
+        hub = useNotificationHub();
+        return null;
+      }
+      const a = "enc-tenant-a";
+      const b = "enc-tenant-b";
+      sessionStorage.setItem(
+        STORAGE_KEYS.tenant_context,
+        JSON.stringify({ id: a, name: a, switchMode: "drill_down" }),
+      );
+      const mounted = render(
+        createTestWrapper(
+          <SignalRProvider>
+            <NotificationSignalRProvider>
+              <Probe />
+            </NotificationSignalRProvider>
+          </SignalRProvider>,
+          client,
+        ),
+      );
+      try {
+        await waitFor(() => expect(mocks.createdConnections).toHaveLength(2));
+        const previous = mocks.createdConnections.slice();
+        const oldNotification = previous.find((c) => c.url.includes("/notifications"))!;
+        const oldTokens = mocks.withUrlCalls.map(
+          (call) => call.options.accessTokenFactory as () => string,
+        );
+        const oldSetter = hub.setUnreadCount;
+        const initialEpoch = getContextCacheEpoch();
+        act(() => {
+          oldNotification.handlers[HUB_EVENTS.UNREAD_COUNT_UPDATED]?.(25);
+          mocks.token = "rotated";
+          mocks.tokenSubscribeCallbacks.forEach((cb) => cb());
+        });
+        expect(getContextCacheEpoch()).toBe(initialEpoch);
+        expect(hub.unreadCount).toBe(25);
+        expect(oldTokens.map((get) => get())).toEqual(["rotated", "rotated"]);
+        expect(mocks.createdConnections).toHaveLength(2);
+        act(() => {
+          switchTenant(b);
+          if (returnToA) switchTenant(a);
+          expect(getContextCacheEpoch()).toBeGreaterThan(initialEpoch);
+          expect.soft(oldTokens.map((get) => get())).toEqual(["", ""]);
+          oldNotification.handlers[HUB_EVENTS.UNREAD_COUNT_UPDATED]?.(99);
+          oldNotification.handlers[HUB_EVENTS.RECEIVE_NOTIFICATION]?.({ id: "old", title: "old" });
+        });
+        expect(hub.unreadCount).toBe(0);
+        expect(hub.latestNotification).toBeNull();
+        await waitFor(() => expect(mocks.createdConnections).toHaveLength(4));
+        for (const conn of previous) expect(conn.stop).toHaveBeenCalled();
+        for (const call of mocks.withUrlCalls.slice(2)) {
+          expect(call.options.headers).toEqual({ "X-Tenant-Context": returnToA ? a : b });
+          expect((call.options.accessTokenFactory as () => string)()).toBe("rotated");
+        }
+        const current = mocks.createdConnections
+          .slice(2)
+          .find((c) => c.url.includes("/notifications"))!;
+        act(() => {
+          current.handlers[HUB_EVENTS.UNREAD_COUNT_UPDATED]?.(7);
+          oldSetter(0);
+        });
+        expect(hub.unreadCount).toBe(7);
+      } finally {
+        mounted.unmount();
+        dispose();
+        client.clear();
+      }
+    },
+  );
 
   it("sends X-Tenant-Context on SignalR negotiate and reconnects + clears unread state on switch", async () => {
     let switchFn: ReturnType<typeof useTenantContext>["enterTenantWorld"] | null = null;

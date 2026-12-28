@@ -18,6 +18,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useCallback,
 } from "react";
 import { usePathname } from "@core/routing/navigation";
@@ -33,6 +34,7 @@ import {
   computePermissionFingerprint,
   selectScopedActorKey,
 } from "@core/cache/effective-query-scope";
+import { getContextCacheEpoch, subscribeContextCacheEpoch } from "@core/cache/context-epoch-fence";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -105,19 +107,29 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     [permissions, roles, restrictedFields],
   );
   const activeTenantId = useActiveTenantIdSafe();
+  // The synchronous tenant broadcast can switch away and back before React renders.
+  const contextEpoch = useSyncExternalStore(
+    subscribeContextCacheEpoch,
+    getContextCacheEpoch,
+    () => 0,
+  );
   // Clear the previous scope before descendants render. Effect cleanup is too
   // late for the first render after an authorization change.
   const [badge, setBadge] = useState({
-    owner: { actorKey, authorizationEpoch, activeTenantId },
+    owner: { actorKey, authorizationEpoch, activeTenantId, contextEpoch },
     unreadCount: 0,
   });
   const { owner, unreadCount } = badge;
   if (
     owner.actorKey !== actorKey ||
     owner.authorizationEpoch !== authorizationEpoch ||
-    owner.activeTenantId !== activeTenantId
+    owner.activeTenantId !== activeTenantId ||
+    owner.contextEpoch !== contextEpoch
   ) {
-    setBadge({ owner: { actorKey, authorizationEpoch, activeTenantId }, unreadCount: 0 });
+    setBadge({
+      owner: { actorKey, authorizationEpoch, activeTenantId, contextEpoch },
+      unreadCount: 0,
+    });
     setConnection(null);
     setConnectionState("disconnected");
     setLatestNotification(null);
@@ -161,6 +173,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // ── Connect (mirrors SignalRProvider.connect exactly) ────────────
 
   const connect = useCallback(async () => {
+    if (contextEpoch !== getContextCacheEpoch()) return;
     if (
       isConnectingRef.current ||
       connectionRef.current?.state === HubConnectionState.Connected ||
@@ -179,7 +192,8 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
 
     const epoch = connectEpochRef.current;
     const isCurrent = () => {
-      if (epoch !== connectEpochRef.current) return false;
+      if (epoch !== connectEpochRef.current || contextEpoch !== getContextCacheEpoch())
+        return false;
       const state = useAppStore.getState();
       return (
         selectScopedActorKey(state) === actorKey &&
@@ -261,7 +275,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId, actorKey, authorizationEpoch, setUnreadCount]);
+  }, [hubUrl, activeTenantId, contextEpoch, actorKey, authorizationEpoch, setUnreadCount]);
 
   // ── Auto-connect on auth, token, or tenant context change ──────
 

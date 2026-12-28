@@ -16,6 +16,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useCallback,
 } from "react";
 import { usePathname } from "@core/routing/navigation";
@@ -31,6 +32,7 @@ import {
   computePermissionFingerprint,
   selectScopedActorKey,
 } from "@core/cache/effective-query-scope";
+import { getContextCacheEpoch, subscribeContextCacheEpoch } from "@core/cache/context-epoch-fence";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
@@ -91,15 +93,27 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     [permissions, roles, restrictedFields],
   );
   const activeTenantId = useActiveTenantIdSafe();
+  // The synchronous tenant broadcast can switch away and back before React renders.
+  const contextEpoch = useSyncExternalStore(
+    subscribeContextCacheEpoch,
+    getContextCacheEpoch,
+    () => 0,
+  );
   // Clear the previous scope before descendants render. Effect cleanup is too
   // late for the first render after an authorization change.
-  const [owner, setOwner] = useState({ actorKey, authorizationEpoch, activeTenantId });
+  const [owner, setOwner] = useState({
+    actorKey,
+    authorizationEpoch,
+    activeTenantId,
+    contextEpoch,
+  });
   if (
     owner.actorKey !== actorKey ||
     owner.authorizationEpoch !== authorizationEpoch ||
-    owner.activeTenantId !== activeTenantId
+    owner.activeTenantId !== activeTenantId ||
+    owner.contextEpoch !== contextEpoch
   ) {
-    setOwner({ actorKey, authorizationEpoch, activeTenantId });
+    setOwner({ actorKey, authorizationEpoch, activeTenantId, contextEpoch });
     setConnection(null);
     setConnectionState("disconnected");
   }
@@ -131,6 +145,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   const hubUrl = getHubUrl(hubPath);
 
   const connect = useCallback(async () => {
+    if (contextEpoch !== getContextCacheEpoch()) return;
     // Guard: skip if already connected, connecting, or a connect() call is in-flight
     if (
       isConnectingRef.current ||
@@ -146,7 +161,8 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
 
     const epoch = connectEpochRef.current;
     const isCurrent = () => {
-      if (epoch !== connectEpochRef.current) return false;
+      if (epoch !== connectEpochRef.current || contextEpoch !== getContextCacheEpoch())
+        return false;
       const state = useAppStore.getState();
       return (
         selectScopedActorKey(state) === actorKey &&
@@ -211,7 +227,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
         isConnectingRef.current = false;
       }
     }
-  }, [hubUrl, activeTenantId, actorKey, authorizationEpoch]);
+  }, [hubUrl, activeTenantId, contextEpoch, actorKey, authorizationEpoch]);
 
   // Auto-connect on auth, token, or tenant context change; disconnect on switch/logout/unmount
   useEffect(() => {
