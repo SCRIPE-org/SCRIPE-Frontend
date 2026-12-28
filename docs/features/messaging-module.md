@@ -227,7 +227,7 @@ NotificationSenderView → useNotificationSenderViewModel
 ## Route Registration
 
 ```
-src/routes/_modules/communication/
+src/routes/_modules/(administration)/communication/
 ├── message-composer.tsx
 ├── notifications.tsx
 └── templates/

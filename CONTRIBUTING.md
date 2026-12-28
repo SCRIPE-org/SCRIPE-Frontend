@@ -16,7 +16,7 @@
 
 ## 2. Strict 5-Layer SOLID MVVM Architecture
 
-All product features live inside isolated domain sub-modules under `src/modules/<domain>/`:
+All product features live inside isolated domain sub-modules under `src/modules/<workspace>/<module>/`:
 
 ```text
 View (pure UI, <= 300 lines)
@@ -39,7 +39,7 @@ View (pure UI, <= 300 lines)
 
 ### Adding a page
 
-Define pages directly in `src/routes/**/*.tsx` with `createFileRoute`. Put protected pages under `src/routes/_modules/`. Keep shared React layouts, views and styles in `src/shell/`. Session handlers live in `server/session/`. The TanStack Router Vite plugin updates `src/routeTree.gen.ts` on dev and build. Commit only the source routes. The generated tree is ignored. Run `pnpm routes:generate` for a standalone refresh. Tests and type checking regenerate it automatically. Verify route parity in Vitest, then check direct navigation, refresh, menu access, permissions and RTL. See [route components and module views](docs/architecture/components.md). Install Playwright Chromium for host checks.
+Define pages directly in `src/routes/**/*.tsx` with `createFileRoute`. Put protected pages under `src/routes/_modules/({workspace})/`. Match the owning directory in `src/modules/`. Include the group in typed route IDs and omit it from URLs, navigation and permission entries. Keep shared React layouts, views and styles in `src/shell/`. Session handlers live in `server/session/`. The TanStack Router Vite plugin updates `src/routeTree.gen.ts` on dev and build. Commit only the source routes. The generated tree is ignored. Run `pnpm routes:generate` for a standalone refresh. Tests and type checking regenerate it automatically. Verify route parity in Vitest, then check direct navigation, refresh, menu access, permissions and RTL. See [route components and module views](docs/architecture/components.md). Install Playwright Chromium for host checks.
 
 ---
 

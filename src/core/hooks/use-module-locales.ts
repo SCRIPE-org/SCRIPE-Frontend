@@ -16,14 +16,14 @@ import { appLogger } from "../common/logger";
  * - Language switching becomes instant with zero UI flash.
  *
  * @param loader - Returns a dynamic import, e.g.:
- *   () => import("@modules/system/tenants/locales")
+ *   () => import("@modules/identity/tenants/locales")
  * @param moduleKey - Unique deduplication key, e.g.: "system.tenants"
  *
  * @example
  * ```tsx
  * // In a view or layout component:
  * useModuleLocales(
- *   () => import("@modules/system/tenants/locales"),
+ *   () => import("@modules/identity/tenants/locales"),
  *   "system.tenants"
  * );
  * ```
