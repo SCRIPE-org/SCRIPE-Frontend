@@ -2,7 +2,7 @@ import { parseCookie, stringifySetCookie } from "cookie";
 import {
   isPrincipalType as isValidPrincipalType,
   type PrincipalType,
-} from "../common/principal-type";
+} from "../common/principal-type.ts";
 
 export const RELAY_COOKIE_PROD = "__Host-scripe_refresh_v2";
 export const RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_v2";
