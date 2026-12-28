@@ -8,7 +8,7 @@ import { secureTokenService } from "@core/common/secure-token-service";
 import {
   detectPrincipalDivergence,
   getActivePrincipalKey,
-  setActivePrincipalKey,
+  clearActivePrincipalKey,
 } from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
 import { authBroadcast, type AuthBroadcastScope } from "@core/common/broadcast-auth";
@@ -53,9 +53,10 @@ export function useGuardBroadcast(
 
       if (persistedKey) {
         recordRefreshSuccess();
-        // A keyless tab may be seeing an older record left by a failed write.
-        // Leave it unbound so hydration withholds grants until server verification.
-        if (getActivePrincipalKey()) setActivePrincipalKey(persistedKey);
+        // A shared record can signal a switch, but only a verified profile can
+        // bind a new identity. Keep cached grants unavailable during refresh.
+        const marker = getActivePrincipalKey();
+        if (marker && marker !== persistedKey) clearActivePrincipalKey();
         authBroadcast.setSessionInstanceId?.(
           incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null,
         );
