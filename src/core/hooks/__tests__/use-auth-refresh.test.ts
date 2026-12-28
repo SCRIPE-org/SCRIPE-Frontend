@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useAuthRefresh } from "../use-auth-refresh";
+import { syncCurrentSessionAuthorization } from "../use-authorization-sync";
 import { useAppStore } from "@core/store/useAppStore";
 import { User } from "@modules/auth/core/domain/entities/User";
 import type { UserRole } from "@core/common/types/permissions";
@@ -51,6 +52,36 @@ describe("useAuthRefresh — role and permission preservation", () => {
       restrictedFields: {},
     });
   });
+
+  it.each(["success", "denied"])(
+    "discards a delayed periodic result (%s) after a workspace refresh starts",
+    async (outcome) => {
+      const periodic = Promise.withResolvers<User>();
+      const workspace = Promise.withResolvers<User>();
+      mockGetCurrentPrincipal.mockReturnValueOnce(periodic.promise);
+      const { result } = renderHook(() => useAuthRefresh({ enabled: false }));
+      const pending = result.current.refresh();
+      const switched = syncCurrentSessionAuthorization({
+        authRepository: { getCurrentPrincipal: () => workspace.promise },
+        forcePrincipalFetch: true,
+        targetTenantId: "tenant-B",
+      });
+
+      await act(async () => {
+        if (outcome === "denied") periodic.reject({ status: 401 });
+        else periodic.resolve(initialUser.update({ permissions: ["stale"] }));
+        await pending;
+      });
+      expect(useAppStore.getState().isAuthenticated).toBe(true);
+      expect(useAppStore.getState().permissions).toEqual(initialUser.permissions);
+
+      await act(async () => {
+        workspace.resolve(initialUser.update({ tenantId: "tenant-B", permissions: ["current"] }));
+        await switched;
+      });
+      expect(useAppStore.getState().permissions).toEqual(["current"]);
+    },
+  );
 
   it("preserves permissions, roles, tenantId, and isSuperUser on successful /auth/user/principal refresh", async () => {
     const refreshedUser = new User({

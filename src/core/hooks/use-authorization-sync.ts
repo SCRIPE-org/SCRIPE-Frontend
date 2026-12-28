@@ -10,6 +10,8 @@
 
 import type { QueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
+import { getContextCacheEpoch, isContextEpochStale } from "@core/cache/context-epoch-fence";
+import { getSessionLoginGeneration } from "@core/auth/session-refresh-coordinator";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { getRegisteredAuthServices } from "@core/services/auth-container-registry";
 import { appLogger } from "@core/common/logger";
@@ -120,6 +122,32 @@ async function resolveDefaultAuthRepository(): Promise<PrincipalRefreshRepositor
   }
 }
 
+// Principal writes target one tab-wide store. Overlapping refreshes can share a
+// cache epoch, including a return to the original workspace before either settles.
+let latestPrincipalRequest = 0;
+
+/** Check ownership after each await, including rejected and out-of-order refreshes. */
+export function beginPrincipalRefresh(): () => boolean {
+  const state = useAppStore.getState();
+  const request = ++latestPrincipalRequest;
+  const epoch = getContextCacheEpoch();
+  const login = getSessionLoginGeneration();
+
+  return () => {
+    const current = useAppStore.getState();
+    return (
+      request === latestPrincipalRequest &&
+      !isContextEpochStale(epoch) &&
+      getSessionLoginGeneration() === login &&
+      current.isAuthenticated &&
+      !current.isAuthTransitioning &&
+      current.principalType === state.principalType &&
+      current.user?.id === state.user?.id &&
+      current.user?.tenantId === state.user?.tenantId
+    );
+  };
+}
+
 /**
  * Refreshes the current user's principal, authorization caches, and workspace navigation
  * immediately after a permission, role, group, feature, or subscription mutation.
@@ -152,14 +180,18 @@ export async function syncCurrentSessionAuthorization(params: {
     targetTenantId === activeTenantId;
 
   if (!skipPrincipalFetch && affectsActiveTenant && state.isAuthenticated) {
+    const isCurrent = beginPrincipalRefresh();
     const resolvedAuthRepo = authRepository ?? (await resolveDefaultAuthRepository());
+    if (!isCurrent()) return;
     if (resolvedAuthRepo) {
       try {
         const freshPrincipal = await resolvedAuthRepo.getCurrentPrincipal();
+        if (!isCurrent()) return;
         if (freshPrincipal && freshPrincipal.id) {
           applyRefreshedPrincipal(freshPrincipal);
         }
       } catch (error) {
+        if (!isCurrent()) return;
         if (isAuthRevocationError(error)) {
           useAppStore.getState().logout();
           useNavigationStore.getState().reset();

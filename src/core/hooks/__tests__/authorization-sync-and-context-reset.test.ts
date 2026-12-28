@@ -1,7 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import type { IApiService } from "@core/interfaces/api.interface";
-import { invalidateAuthorizationCaches } from "../use-authorization-sync";
+import {
+  invalidateAuthorizationCaches,
+  syncCurrentSessionAuthorization,
+} from "../use-authorization-sync";
+import { useAppStore } from "@core/store/useAppStore";
+import { advanceContextCacheEpoch } from "@core/cache/context-epoch-fence";
+import { recordRefreshSuccess } from "@core/auth/session-refresh-coordinator";
+import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 import {
   getBaseApiService,
   getModuleApiService,
@@ -15,6 +22,125 @@ import {
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { ERROR_CODES } from "@core/common/error-handler";
+
+describe("principal refresh ownership", () => {
+  const account: CoreAuthUser = {
+    id: "operator-1",
+    username: "operator",
+    firstName: "Test",
+    lastName: "User",
+    phoneNumber: "",
+    userTypeName: "User",
+    fullName: "Test User",
+    displayName: "Test User",
+    isOperationalUser: true,
+    tenantId: "A",
+    permissions: ["initial"],
+  };
+
+  beforeEach(() => {
+    useAppStore.getState().setAuth(account, ["initial"], [], false, "user");
+  });
+
+  afterEach(() => {
+    useAppStore.getState().logout();
+    vi.restoreAllMocks();
+  });
+
+  function pendingRefresh(targetTenantId = "A") {
+    const request = Promise.withResolvers<CoreAuthUser>();
+    const refreshNavigation = vi.fn();
+    const settled = syncCurrentSessionAuthorization({
+      authRepository: { getCurrentPrincipal: () => request.promise },
+      targetTenantId,
+      forcePrincipalFetch: true,
+      refreshNavigation,
+    });
+    return { ...request, settled, refreshNavigation };
+  }
+
+  it("ignores both earlier requests on A to B to A before the latest A returns", async () => {
+    const first = pendingRefresh();
+    const middle = pendingRefresh("B");
+    const latest = pendingRefresh();
+    first.resolve({ ...account, permissions: ["stale"] });
+    middle.reject({ status: 401 });
+    await Promise.all([first.settled, middle.settled]);
+    expect(useAppStore.getState().permissions).toEqual(["initial"]);
+    expect(first.refreshNavigation).not.toHaveBeenCalled();
+    expect(middle.refreshNavigation).not.toHaveBeenCalled();
+
+    latest.resolve({ ...account, id: "rotated-id", permissions: [] });
+    await latest.settled;
+    expect(useAppStore.getState().user?.id).toBe("rotated-id");
+    expect(useAppStore.getState().permissions).toEqual([]);
+    expect(latest.refreshNavigation).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not restore a signed-out account or its navigation", async () => {
+    const request = pendingRefresh();
+    useAppStore.getState().logout();
+    request.resolve(account);
+    await request.settled;
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+
+  it("ignores revocation from the previous login even when the actor is unchanged", async () => {
+    const request = pendingRefresh();
+    recordRefreshSuccess();
+    request.reject({ status: 401 });
+    await request.settled;
+    expect(useAppStore.getState().isAuthenticated).toBe(true);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+
+  it("drops a stale denial after the context epoch changes", async () => {
+    const request = pendingRefresh();
+    advanceContextCacheEpoch();
+    request.reject({ status: 403 });
+    await request.settled;
+    expect(useAppStore.getState().isAuthenticated).toBe(true);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+
+  it("does not replace a customer account holding the same ID", async () => {
+    const request = pendingRefresh();
+    useAppStore.getState().setAuth(account, ["customer"], [], false, "customer_account");
+    request.resolve(account);
+    await request.settled;
+    expect(useAppStore.getState().permissions).toEqual(["customer"]);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+
+  it("still applies an active denial after a profile update creates a new user object", async () => {
+    const request = pendingRefresh();
+    useAppStore.getState().setAuth({ ...account, displayName: "Updated" }, ["initial"], []);
+    request.reject({ status: 403 });
+    await request.settled;
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+
+  it("drops a response after another actor takes over in the same workspace", async () => {
+    const request = pendingRefresh();
+    useAppStore
+      .getState()
+      .setAuth({ ...account, id: "operator-2", username: "second" }, ["other"], []);
+    request.resolve(account);
+    await request.settled;
+    expect(useAppStore.getState().permissions).toEqual(["other"]);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+
+  it.each([401, 403])("still revokes the active session on %s", async (status) => {
+    const request = pendingRefresh();
+    request.reject({ response: { status } });
+    await request.settled;
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+    expect(request.refreshNavigation).not.toHaveBeenCalled();
+  });
+});
 
 function readTenantContext(service: IApiService): string | null {
   return (service as unknown as { getTenantContext: () => string | null }).getTenantContext();
