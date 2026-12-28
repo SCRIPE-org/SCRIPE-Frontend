@@ -4,12 +4,16 @@ import React, { useState } from "react";
 import { AlertTriangle, AlertCircle, UserX } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
-import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
+import {
+  getHrmsDateLocale,
+  toLocalDateInputValue,
+} from "../../../../shared/utils/hrmsDateFormat";
 import type { ConfirmAbsenceRequest } from "../../domain/entities/AttendanceRecord";
 
 interface ConfirmAbsenceModalProps {
@@ -33,15 +37,16 @@ export function ConfirmAbsenceModal({
   defaultDate,
   staffName,
 }: ConfirmAbsenceModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [staffMemberId, setStaffMemberId] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(() => toLocalDateInputValue());
   const [reason, setReason] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
 
   React.useEffect(() => {
-    if (defaultStaffMemberId) setStaffMemberId(defaultStaffMemberId);
-    if (defaultDate) setDate(defaultDate);
+    if (!isOpen) return;
+    setStaffMemberId(defaultStaffMemberId ?? "");
+    setDate(defaultDate ?? toLocalDateInputValue());
     setReason("");
     setLocalError(null);
   }, [defaultStaffMemberId, defaultDate, isOpen]);
@@ -133,12 +138,12 @@ export function ConfirmAbsenceModal({
             <Label className="text-xs text-nx-ink-2">
               {t("attendance.absenceModal.workdayDateLabel")}
             </Label>
-            <Input
-              type="date"
+            <DatePicker
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
               required
-              className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono"
+              locale={getHrmsDateLocale(language)}
+              aria-label={t("attendance.absenceModal.workdayDateLabel")}
             />
           </div>
 

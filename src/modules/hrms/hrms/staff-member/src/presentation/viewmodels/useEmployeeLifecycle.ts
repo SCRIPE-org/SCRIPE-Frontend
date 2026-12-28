@@ -190,6 +190,10 @@ export function useEmployeeLifecycle(
         queryKey: ["employees", tenantScope],
         refetchType: "all",
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms-overview", tenantScope],
+        refetchType: "all",
+      });
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["hrms", tenantScope, "options", "managers"],
@@ -226,6 +230,10 @@ export function useEmployeeLifecycle(
         queryKey: ["employees", tenantScope],
         refetchType: "all",
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms-overview", tenantScope],
+        refetchType: "all",
+      });
       await loadEmployee();
       await refreshHistory?.();
     } catch (err: unknown) {
@@ -253,6 +261,10 @@ export function useEmployeeLifecycle(
       if (!isCurrent()) return;
       await queryClient.invalidateQueries({
         queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms-overview", tenantScope],
         refetchType: "all",
       });
       if (!isCurrent()) return;

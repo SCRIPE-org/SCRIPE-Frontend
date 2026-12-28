@@ -50,8 +50,7 @@ export function StaffMemberSearchPicker(props: StaffMemberSearchPickerProps) {
     activeOnly = false,
   } = props;
   const tenantId = useCurrentTenantId();
-  const { language } = useI18n();
-  const isAr = language === "ar";
+  const { t } = useI18n();
   const [options, setOptions] = useState<GenericSelectOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +72,11 @@ export function StaffMemberSearchPicker(props: StaffMemberSearchPickerProps) {
         );
       } catch (err: unknown) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load employees");
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("staffMember.pickers.loadEmployeesError"),
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -94,12 +97,11 @@ export function StaffMemberSearchPicker(props: StaffMemberSearchPickerProps) {
   };
 
   const resolvedPlaceholder =
-    placeholder ?? (isAr ? "اختر موظفًا..." : "Select employee...");
+    placeholder ?? t("staffMember.pickers.selectEmployee");
   const resolvedSearchPlaceholder =
-    searchPlaceholder ??
-    (isAr ? "ابحث بالاسم أو كود الموظف..." : "Search by name or employee code...");
-  const noResultsText = isAr ? "لم يتم العثور على موظفين" : "No employees found";
-  const searchingText = isAr ? "جارٍ البحث..." : "Searching...";
+    searchPlaceholder ?? t("staffMember.pickers.searchEmployee");
+  const noResultsText = t("staffMember.pickers.noEmployees");
+  const searchingText = t("staffMember.pickers.searching");
 
   if (props.multiple) {
     return (
@@ -170,8 +172,7 @@ export function WorkScheduleSearchPicker({
   "aria-label"?: string;
 }) {
   const tenantId = useCurrentTenantId();
-  const { language } = useI18n();
-  const isAr = language === "ar";
+  const { t } = useI18n();
   const [options, setOptions] = useState<GenericSelectOption[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -205,10 +206,10 @@ export function WorkScheduleSearchPicker({
       loading={loading}
       disabled={disabled}
       allowClear
-      placeholder={placeholder ?? (isAr ? "اختر جدول عمل..." : "Select work schedule...")}
-      searchPlaceholder={isAr ? "ابحث باسم أو كود الجدول..." : "Search schedule name or code..."}
-      noResultsText={isAr ? "لا توجد جداول عمل" : "No work schedules found"}
-      aria-label={ariaLabel ?? (isAr ? "جدول العمل" : "Work schedule")}
+      placeholder={placeholder ?? t("staffMember.pickers.selectSchedule")}
+      searchPlaceholder={t("staffMember.pickers.searchSchedule")}
+      noResultsText={t("staffMember.pickers.noSchedules")}
+      aria-label={ariaLabel ?? t("staffMember.pickers.workScheduleLabel")}
     />
   );
 }
@@ -232,8 +233,7 @@ export function ShiftTemplateSearchPicker({
   "aria-label"?: string;
 }) {
   const tenantId = useCurrentTenantId();
-  const { language } = useI18n();
-  const isAr = language === "ar";
+  const { t } = useI18n();
   const [options, setOptions] = useState<GenericSelectOption[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -267,10 +267,10 @@ export function ShiftTemplateSearchPicker({
       loading={loading}
       disabled={disabled}
       allowClear
-      placeholder={placeholder ?? (isAr ? "اختر قالب وردية..." : "Select shift template...")}
-      searchPlaceholder={isAr ? "ابحث باسم أو كود الوردية..." : "Search shift name or code..."}
-      noResultsText={isAr ? "لا توجد ورديات" : "No shift templates found"}
-      aria-label={ariaLabel ?? (isAr ? "قالب الوردية" : "Shift template")}
+      placeholder={placeholder ?? t("staffMember.pickers.selectShift")}
+      searchPlaceholder={t("staffMember.pickers.searchShift")}
+      noResultsText={t("staffMember.pickers.noShifts")}
+      aria-label={ariaLabel ?? t("staffMember.pickers.shiftTemplateLabel")}
     />
   );
 }

@@ -4,6 +4,12 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { hrmsContainer } from "@modules/hrms/di";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
+import {
+  DAILY_WAGE_STATUS_MAP,
+  MUSTER_STATE_MAP,
+  resolveEnumCode,
+} from "../../../../shared/utils/enumNormalize";
 
 export interface DailyWageFormState {
   staffMemberId: string;
@@ -20,7 +26,7 @@ const createInitialForm = (): DailyWageFormState => ({
   staffMemberId: "",
   projectId: "",
   constructionSiteId: "",
-  workDate: new Date().toISOString().slice(0, 10),
+  workDate: toLocalDateInputValue(),
   payableUnits: "1",
   overtimeUnits: "0",
   dailyRateOverride: "",
@@ -80,15 +86,25 @@ export function useDailyWagesViewModel() {
   const musterSubmitM = useMutation({
     mutationFn: () => {
       const crew = musterCrewQ.data ?? [];
-      const rows = crew.map((c) => {
-        const d = musterDraft[c.staffMemberId];
-        return {
-          staffMemberId: c.staffMemberId,
-          state: d?.state ?? 1,
-          overtimeUnits: Number(d?.overtimeUnits ?? c.existingOvertimeUnits ?? 0),
-          notes: d?.notes || c.notes || undefined,
-        };
-      });
+      // Exclude already-locked rows and preserve each worker's suggestedState when untouched
+      const rows = crew
+        .filter((c) => {
+          const existingSt =
+            c.existingStatus !== null && c.existingStatus !== undefined
+              ? resolveEnumCode(c.existingStatus, DAILY_WAGE_STATUS_MAP)
+              : -1;
+          return existingSt !== 2 && existingSt !== 4;
+        })
+        .map((c) => {
+          const d = musterDraft[c.staffMemberId];
+          const suggested = resolveEnumCode(c.suggestedState, MUSTER_STATE_MAP, 1);
+          return {
+            staffMemberId: c.staffMemberId,
+            state: d?.state ?? suggested,
+            overtimeUnits: Number(d?.overtimeUnits ?? c.existingOvertimeUnits ?? 0),
+            notes: d?.notes || c.notes || undefined,
+          };
+        });
       return hrmsContainer.contractingFinanceOpsRepository.submitMuster({
         projectId: musterProjectId,
         constructionSiteId: musterSiteId,

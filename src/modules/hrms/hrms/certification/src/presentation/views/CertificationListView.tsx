@@ -16,7 +16,7 @@ import { useCertificationViewModel } from "../viewmodels/useCertificationViewMod
 import type { Certification } from "../../domain/entities/Certification";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, toDateInputSlice } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
 import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
@@ -196,8 +196,8 @@ export const CertificationListView = React.memo(function CertificationListView()
       staffMemberId: item.staffMemberId,
       name: item.name,
       issuer: item.issuer,
-      issuedOn: item.issuedOn,
-      expiresOn: item.expiresOn,
+      issuedOn: toDateInputSlice(item.issuedOn),
+      expiresOn: toDateInputSlice(item.expiresOn),
     }),
     getItemDisplayName: (item: Certification) => item.name,
     deleteService: (id: string) => vm.deleteItem(id),

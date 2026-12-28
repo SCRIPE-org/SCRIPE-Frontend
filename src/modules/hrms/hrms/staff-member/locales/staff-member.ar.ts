@@ -1,5 +1,20 @@
 export const ar = {
   staffMember: {
+    pickers: {
+      loadEmployeesError: "تعذر تحميل قائمة الموظفين",
+      selectEmployee: "اختر موظفًا...",
+      searchEmployee: "ابحث بالاسم أو كود الموظف...",
+      noEmployees: "لم يتم العثور على موظفين",
+      searching: "جارٍ البحث...",
+      selectSchedule: "اختر جدول عمل...",
+      searchSchedule: "ابحث باسم أو كود الجدول...",
+      noSchedules: "لا توجد جداول عمل",
+      workScheduleLabel: "جدول العمل",
+      selectShift: "اختر قالب وردية...",
+      searchShift: "ابحث باسم أو كود الوردية...",
+      noShifts: "لا توجد ورديات",
+      shiftTemplateLabel: "قالب الوردية",
+    },
     profileErrors: {
       load: "تعذر تحميل ملف الموظف",
       contracts: "تعذر تحميل عقود العمل",
@@ -414,6 +429,7 @@ export const ar = {
       noDepartmentsForBranch: "لا توجد أقسام نشطة لهذا الفرع.",
       manageDepartmentsLink: "إدارة الأقسام",
       departmentLoadError: "تعذر تحميل الأقسام لهذا الفرع.",
+      createError: "تعذر إنشاء ملف الموظف. يرجى التحقق من البيانات المطلوبة.",
       jobPosition: "الوظيفة",
       selectPosition: "اختر الوظيفة...",
       jobGrade: "الدرجة الوظيفية (اختياري)",
@@ -730,6 +746,7 @@ export const ar = {
       uploadedAt: "تاريخ الرفع",
       deleteConfirmTitle: "حذف المستند",
       deleteConfirmPrompt: "هل أنت متأكد من رغبتك في حذف هذا المستند نهائياً؟",
+      deleteFailed: "فشل حذف المستند. يرجى المحاولة مرة أخرى.",
       confidential: "سري ومقيد",
       expired: "منتهي الصلاحية",
       expiringSoon: "ينتهي قريباً",

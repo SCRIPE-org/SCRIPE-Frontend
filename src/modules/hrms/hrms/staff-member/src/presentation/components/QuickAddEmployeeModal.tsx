@@ -81,6 +81,28 @@ export function QuickAddEmployeeModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    setFullName("");
+    setEmail("");
+    setPhone("");
+    setHomeBranchId("");
+    setPrimaryDepartmentId("");
+    setJobDefinitionId("");
+    setJobGradeId("");
+    setDirectManagerId("");
+    setHireDate(formatDateLocal(new Date()));
+    setIsActive(true);
+    setShowContracting(false);
+    setWorkerCategory("0");
+    setTradeSpecialty("");
+    setSubcontractorName("");
+    setSubcontractReference("");
+    setIsSubjectToSocialInsurance(true);
+    setErrorMessage(null);
+    setIsSubmitting(false);
+  }, [isOpen]);
+
   const tenantScope = useCurrentTenantId() ?? "platform";
   const branchDepartmentsQuery = useQuery<OptionItem[]>({
     queryKey: ["hrms", tenantScope, "quick-add", "departments", homeBranchId],
@@ -142,7 +164,7 @@ export function QuickAddEmployeeModal({
       };
 
       if (!onCreateEmployee) {
-        throw new Error("Employee creation handler is unavailable.");
+        throw new Error(t("staffMember.quickAdd.createError"));
       }
 
       const newId = await onCreateEmployee(payload);
@@ -151,9 +173,7 @@ export function QuickAddEmployeeModal({
       router.push(`/hrms/employees/${newId}`);
     } catch (err: unknown) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Failed to create employee profile. Please check requirements.";
+        err instanceof Error ? err.message : t("staffMember.quickAdd.createError");
       setErrorMessage(message);
     } finally {
       setIsSubmitting(false);
@@ -357,14 +377,15 @@ export function QuickAddEmployeeModal({
 
               {/* Optional Collapsible Contracting Classification */}
               <div className="sm:col-span-2 rounded-lg border border-nx-line">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => setShowContracting((v) => !v)}
-                  className="flex w-full items-center justify-between px-3 py-2.5 text-start text-xs font-medium text-nx-ink hover:bg-nx-raised"
+                  className="flex h-auto w-full items-center justify-between rounded-lg px-3 py-2.5 text-start text-xs font-medium text-nx-ink hover:bg-nx-raised"
                 >
                   <span>{t("staffMember.quickAdd.contractingSection")}</span>
                   <span className="text-nx-ink-3">{showContracting ? "−" : "+"}</span>
-                </button>
+                </Button>
                 {showContracting && (
                   <div className="grid grid-cols-1 gap-3 border-t border-nx-line p-3 sm:grid-cols-2">
                     <div className="space-y-1.5">

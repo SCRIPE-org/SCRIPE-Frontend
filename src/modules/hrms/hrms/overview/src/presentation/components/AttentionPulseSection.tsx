@@ -65,7 +65,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 <span>{t("hrms.overview.expiringContracts") || "Expiring Contracts"}</span>
               </div>
               <Badge className="border-warning/20 bg-warning/10 text-warning text-xs font-mono">
-                {attention.contractsExpiring30DaysCount} in 30d
+                {t("hrms.overview.attIn30d", { count: attention.contractsExpiring30DaysCount })}
               </Badge>
             </div>
             <p className="mt-2 text-xs text-nx-ink-3">
@@ -85,7 +85,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                       {c.staffName}
                     </span>
                     <span className="font-mono text-warning text-[11px] font-semibold">
-                      {c.daysRemaining}d left
+                      {t("hrms.overview.attDaysLeft", { count: c.daysRemaining })}
                     </span>
                   </div>
                 ))}
@@ -106,8 +106,8 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
                 onClick={onOpenContractsReport}
               >
-                <span>{t("hrms.overview.viewReport") || "Full Report"}</span>
-                <ArrowRight className="h-3 w-3 ms-1" />
+                <span>{t("hrms.overview.viewReport")}</span>
+                <ArrowRight className="h-3 w-3 ms-1 rtl:rotate-180" />
               </Button>
             )}
             <Link

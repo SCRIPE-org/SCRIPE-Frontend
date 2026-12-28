@@ -1,13 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
+import { DatePicker } from "@core/ui/date-picker";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { hrmsContainer } from "../../../../di";
+import {
+  getHrmsDateLocale,
+  toDateInputSlice,
+} from "../../../../shared/utils/hrmsDateFormat";
 import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
+
+const NATIONAL_BRANCH_VALUE = "__national__";
 
 interface Props {
   holiday: PublicHoliday | null;
@@ -18,13 +29,32 @@ interface Props {
 }
 
 export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoading }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const tenantId = useCurrentTenantId() ?? "platform";
 
   const [nameEn, setNameEn] = useState<string>(holiday?.nameEn ?? "");
   const [nameAr, setNameAr] = useState<string>(holiday?.nameAr ?? "");
-  const [date, setDate] = useState<string>(holiday?.date.split("T")[0] ?? "");
+  const [date, setDate] = useState<string>(toDateInputSlice(holiday?.date));
   const [branchId, setBranchId] = useState<string>(holiday?.branchId ?? "");
   const [isActive, setIsActive] = useState<boolean>(holiday?.isActive ?? true);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setNameEn(holiday?.nameEn ?? "");
+    setNameAr(holiday?.nameAr ?? "");
+    setDate(toDateInputSlice(holiday?.date));
+    setBranchId(holiday?.branchId ?? "");
+    setIsActive(holiday?.isActive ?? true);
+  }, [isOpen, holiday]);
+
+  const branchesQuery = useQuery({
+    queryKey: ["hrms", tenantId, "branch-options"],
+    queryFn: () => hrmsContainer.staffMemberRepository.getBranchOptions(),
+    enabled: isOpen,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+  const branches = branchesQuery.data ?? [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,6 +90,7 @@ export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoadi
               value={nameEn}
               onChange={(e) => setNameEn(e.target.value)}
               required
+              dir="ltr"
               className="border-nx-line bg-nx-raised text-nx-ink"
             />
           </div>
@@ -82,13 +113,13 @@ export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoadi
             <Label htmlFor="hol-date" className="text-xs text-nx-ink-2">
               {t("leaves.modals.holiday.date")}
             </Label>
-            <Input
+            <DatePicker
               id="hol-date"
-              type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
               required
-              className="border-nx-line bg-nx-raised text-nx-ink"
+              locale={getHrmsDateLocale(language)}
+              aria-label={t("leaves.modals.holiday.date")}
             />
           </div>
 
@@ -96,13 +127,34 @@ export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoadi
             <Label htmlFor="hol-branch" className="text-xs text-nx-ink-2">
               {t("leaves.modals.holiday.branch")}
             </Label>
-            <Input
-              id="hol-branch"
-              value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-              placeholder={t("leaves.common.nationalHoliday")}
-              className="border-nx-line bg-nx-raised text-nx-ink"
-            />
+            <Select
+              value={branchId || NATIONAL_BRANCH_VALUE}
+              onValueChange={(val) =>
+                setBranchId(val === NATIONAL_BRANCH_VALUE ? "" : val)
+              }
+            >
+              <SelectTrigger
+                id="hol-branch"
+                className="border-nx-line bg-nx-raised text-nx-ink"
+              >
+                <SelectValue placeholder={t("leaves.holidays.allBranches")} />
+              </SelectTrigger>
+              <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                <SelectItem value={NATIONAL_BRANCH_VALUE}>
+                  {t("leaves.holidays.allBranches")}
+                </SelectItem>
+                {branches.map((branch) => (
+                  <SelectItem key={branch.id} value={branch.id}>
+                    {branch.name}
+                  </SelectItem>
+                ))}
+                {branchId && !branches.some((b) => b.id === branchId) && (
+                  <SelectItem value={branchId}>
+                    {t("leaves.holidays.selectedBranch")}
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex items-center gap-2 pt-1">
@@ -128,7 +180,7 @@ export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoadi
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !nameEn.trim() || !date.trim()}
+              disabled={isLoading || !nameEn.trim() || !nameAr.trim() || !date.trim()}
               className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.save")}

@@ -127,6 +127,9 @@ export const ar = {
         actions: "الإجراءات",
       },
       allBranches: "وطنية (كافة الفروع)",
+      selectedBranch: "الفرع المحدد",
+      deleteTitle: "حذف العطلة الرسمية",
+      deleteConfirm: "هل أنت متأكد من حذف العطلة \"{name}\"؟",
       empty: "لا توجد عطلات رسمية مسجلة لهذه السنة الميلادية.",
     },
     scheduleAware: {

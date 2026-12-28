@@ -331,11 +331,12 @@ export function PayrollManagementView() {
               </div>
               <div className="mt-2">
                 <span className="font-mono text-xl font-bold text-nx-ink">
-                  EGP{" "}
-                  {vm.selectedRun.totalGrossEarnings.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {canViewSensitive && !vm.selectedRun.isRedacted
+                    ? `${vm.selectedRun.currency ?? "EGP"} ${vm.selectedRun.totalGrossEarnings.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
+                    : "••••••"}
                 </span>
                 <p className="text-[11px] text-nx-ink-3 mt-0.5">
                   {t("hrms.payroll.acrossStaffCount", { count: vm.selectedRun.totalStaffCount })}
@@ -354,11 +355,12 @@ export function PayrollManagementView() {
               </div>
               <div className="mt-2">
                 <span className="font-mono text-xl font-bold text-nx-ink">
-                  EGP{" "}
-                  {vm.selectedRun.totalNetPay.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {canViewSensitive && !vm.selectedRun.isRedacted
+                    ? `${vm.selectedRun.currency ?? "EGP"} ${vm.selectedRun.totalNetPay.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
+                    : "••••••"}
                 </span>
                 <p className="text-[11px] text-nx-ink-3 mt-0.5">
                   {t("hrms.payroll.netPayableAfterWithholdings")}

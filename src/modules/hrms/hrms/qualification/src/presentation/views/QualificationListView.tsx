@@ -16,7 +16,7 @@ import { useQualificationViewModel } from "../viewmodels/useQualificationViewMod
 import type { Qualification } from "../../domain/entities/Qualification";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, toDateInputSlice } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
 import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
@@ -170,7 +170,7 @@ export const QualificationListView = React.memo(function QualificationListView()
       staffMemberId: item.staffMemberId,
       title: item.title,
       institution: item.institution,
-      awardedOn: item.awardedOn,
+      awardedOn: toDateInputSlice(item.awardedOn),
     }),
     getItemDisplayName: (item: Qualification) => item.title,
     deleteService: (id: string) => vm.deleteItem(id),

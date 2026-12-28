@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -41,6 +41,7 @@ import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { Checkbox } from "@core/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
@@ -54,6 +55,7 @@ interface Props {
 
 export function EmployeePersonalAndDocsTabs({ vm }: Props) {
   const { t, language } = useI18n();
+  const [docToDelete, setDocToDelete] = useState<string | null>(null);
   return (
     <>
       {vm.activeTab === "personal" && (
@@ -448,9 +450,10 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => vm.handleDeleteDocument(doc.id)}
+                        onClick={() => setDocToDelete(doc.id)}
                         className="h-8 px-2 text-destructive hover:bg-nx-raised"
                         title={t("staffMember.documentsSection.delete")}
+                        aria-label={t("staffMember.documentsSection.delete")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -460,6 +463,22 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
               </div>
             </Card>
           )}
+          <ConfirmationDialog
+            open={!!docToDelete}
+            onOpenChange={(open) => {
+              if (!open) setDocToDelete(null);
+            }}
+            title={t("staffMember.documentsSection.deleteConfirmTitle")}
+            description={t("staffMember.documentsSection.deleteConfirmPrompt")}
+            confirmText={t("staffMember.documentsSection.delete")}
+            cancelText={t("staffMember.documentsSection.cancelButton")}
+            variant="destructive"
+            onConfirm={() => {
+              if (!docToDelete) return;
+              void vm.handleDeleteDocument(docToDelete);
+              setDocToDelete(null);
+            }}
+          />
         </div>
       )}
     </>

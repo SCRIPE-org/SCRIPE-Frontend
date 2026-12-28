@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { hrmsContainer } from "../../../../di";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import {
   HrmsOverview,
   WorkforceCensusItem,
@@ -12,14 +14,12 @@ import {
 
 export function useHrmsOverviewViewModel() {
   const tenantId = useCurrentTenantId();
+  const queryClient = useQueryClient();
   const repo = hrmsContainer.hrmsOverviewRepository;
   const staffRepo = hrmsContainer.staffMemberRepository;
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = toLocalDateInputValue();
 
-  const [overview, setOverview] = useState<HrmsOverview | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const [asOfDate, setAsOfDate] = useState<string>(todayStr);
@@ -49,7 +49,6 @@ export function useHrmsOverviewViewModel() {
   useEffect(() => {
     if (prevTenantRef.current === tenantId) return;
     prevTenantRef.current = tenantId;
-    setOverview(null);
     setWorkforceCensus(null);
     setExpiringContracts(null);
     setBranches([]);
@@ -69,24 +68,26 @@ export function useHrmsOverviewViewModel() {
     loadBranches();
   }, [staffRepo, tenantId]);
 
-  // Load Overview Data
-  const loadOverview = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
+  // Load Overview Data via TanStack Query so cross-screen invalidations refresh dashboard live
+  const overviewQuery = useQuery<HrmsOverview>({
+    queryKey: ["hrms-overview", tenantId ?? "global", asOfDate, selectedBranchId || "all"],
+    queryFn: async () => {
       const data = await repo.getOverview(asOfDate, selectedBranchId || undefined);
-      setOverview(data);
       setLastUpdated(new Date());
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load HR Overview");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [repo, asOfDate, selectedBranchId, tenantId]);
+      return data;
+    },
+  });
+  const overview = overviewQuery.data ?? null;
+  const isLoading = overviewQuery.isLoading || overviewQuery.isFetching;
+  const error = overviewQuery.error
+    ? overviewQuery.error instanceof Error
+      ? overviewQuery.error.message
+      : "Failed to load HR Overview"
+    : null;
 
-  useEffect(() => {
-    loadOverview();
-  }, [loadOverview]);
+  const loadOverview = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantId ?? "global"] });
+  }, [queryClient, tenantId]);
 
   // Load Workforce Census Report
   const loadWorkforceCensus = useCallback(

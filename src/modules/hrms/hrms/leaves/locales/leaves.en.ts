@@ -128,6 +128,9 @@ export const en = {
         actions: "Actions",
       },
       allBranches: "National (All Branches)",
+      selectedBranch: "Selected Branch",
+      deleteTitle: "Delete Public Holiday",
+      deleteConfirm: "Are you sure you want to delete \"{name}\"?",
       empty: "No public holidays registered for this calendar year.",
     },
     scheduleAware: {

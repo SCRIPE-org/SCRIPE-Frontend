@@ -51,6 +51,7 @@ export function useEmployeeLeaves(id: string, isCurrent: () => boolean) {
       await loadLeaves();
     } catch (err: unknown) {
       setLeaveError(err instanceof Error ? err.message : t("staffMember.profileErrors.request"));
+      throw err;
     } finally {
       setIsSubmittingLeave(false);
     }

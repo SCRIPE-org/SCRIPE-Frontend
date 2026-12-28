@@ -251,6 +251,16 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                     <SelectItem value="Active">{t("staffMember.status.active")}</SelectItem>
+                    {vm.formData.status === "PendingStart" && (
+                      <SelectItem value="PendingStart">
+                        {t("staffMember.status.pendingStart")}
+                      </SelectItem>
+                    )}
+                    {vm.formData.status === "Probation" && (
+                      <SelectItem value="Probation">
+                        {t("staffMember.status.probation")}
+                      </SelectItem>
+                    )}
                     <SelectItem value="OnLeave">{t("staffMember.status.onLeave")}</SelectItem>
                     <SelectItem value="Inactive">{t("staffMember.status.inactive")}</SelectItem>
                     <SelectItem value="Terminated">{t("staffMember.status.terminated")}</SelectItem>

@@ -55,6 +55,7 @@ function EmployeeProfileContent({ id }: EmployeeProfileViewProps) {
     vm.employee?.jobTitle ||
     t("staffMember.profile.unassigned");
 
+  const canUpdateStaff = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_UPDATE);
   const canViewCompensation = usePermission(HRMS_PERMISSIONS.COMPENSATION_VIEW);
   const canManageCompensation = usePermission(HRMS_PERMISSIONS.COMPENSATION_MANAGE);
   const canManageComponents = usePermission(HRMS_PERMISSIONS.COMPENSATION_COMPONENT_MANAGE);
@@ -216,10 +217,12 @@ function EmployeeProfileContent({ id }: EmployeeProfileViewProps) {
           {t("staffMember.profile.backToEmployees")}
         </Button>
 
-        <Button onClick={vm.openEditModal} className="font-medium gap-2">
-          <Edit3 className="h-4 w-4" />
-          {t("staffMember.profile.editProfile")}
-        </Button>
+        {canUpdateStaff && (
+          <Button onClick={vm.openEditModal} className="font-medium gap-2">
+            <Edit3 className="h-4 w-4" />
+            {t("staffMember.profile.editProfile")}
+          </Button>
+        )}
       </div>
 
       {/* 2. Unified Employee Header Card */}

@@ -44,6 +44,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import { renderEmployeeStatusBadge, type EmployeeProfileVm } from "./profile-types";
 
@@ -61,6 +63,7 @@ export function EmployeeOverviewAndEmploymentTabs({
   officialJobPositionTitle,
 }: Props) {
   const { t, language } = useI18n();
+  const canUpdateStaff = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_UPDATE);
   const { employee } = vm;
   if (!employee) return null;
   const getStatusBadge = (status: string) => renderEmployeeStatusBadge(status, t);
@@ -341,6 +344,7 @@ export function EmployeeOverviewAndEmploymentTabs({
           </div>
 
           {/* Card: Lifecycle & HR Actions */}
+          {canUpdateStaff && (
           <Card className="border-nx-line bg-nx-surface p-5 text-nx-ink">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-nx-ink-3 mb-2">
               {t("staffMember.profile.hrLifecycleActions")}
@@ -407,6 +411,7 @@ export function EmployeeOverviewAndEmploymentTabs({
               </Button>
             </div>
           </Card>
+          )}
         </div>
       )}
     </>

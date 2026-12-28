@@ -321,8 +321,18 @@ export function useEmployeeProfileViewModel(id: string) {
 
     try {
       const updatedFullName = formData.fullName.trim() || null;
-      const updatedFirstName = formData.firstName.trim() || updatedFullName || null;
-      const updatedLastName = formData.lastName.trim() || null;
+      const initialFullName = (
+        employee.fullName ||
+        `${employee.firstName ?? ""} ${employee.lastName ?? ""}`.trim()
+      ).trim();
+      const fullNameChanged = (updatedFullName ?? "") !== initialFullName;
+      let updatedFirstName = formData.firstName.trim() || updatedFullName || null;
+      let updatedLastName = formData.lastName.trim() || null;
+      if (fullNameChanged && updatedFullName) {
+        const splitIdx = updatedFullName.indexOf(" ");
+        updatedFirstName = splitIdx > 0 ? updatedFullName.slice(0, splitIdx).trim() : updatedFullName;
+        updatedLastName = splitIdx > 0 ? updatedFullName.slice(splitIdx + 1).trim() : "";
+      }
 
       const filteredAdditionalDepartmentIds = formData.additionalDepartmentIds.filter(
         (deptId) => deptId !== formData.primaryDepartmentId,
@@ -335,6 +345,8 @@ export function useEmployeeProfileViewModel(id: string) {
           ? fromDateInputValue(formData.hireDate)
           : null
         : employee.hireDate;
+
+      const nextIsActive = !["Inactive", "Ended", "Terminated"].includes(formData.status);
 
       await repo.update(employee.id, {
         fullName: updatedFullName,
@@ -350,7 +362,7 @@ export function useEmployeeProfileViewModel(id: string) {
         jobGradeId: formData.jobGradeId || "",
         directManagerId: formData.directManagerId || "",
         status: formData.status,
-        isActive: formData.status === "Active",
+        isActive: nextIsActive,
         rowVersion: employee.rowVersion ?? null,
       });
 
@@ -492,6 +504,7 @@ export function useEmployeeProfileViewModel(id: string) {
         void leaves.loadLeaves();
         break;
       case "compensation":
+        void contracts.loadContracts();
         void pay.loadCompensation();
         void pay.loadCompensationComponents();
         break;

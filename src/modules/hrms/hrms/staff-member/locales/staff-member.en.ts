@@ -1,5 +1,20 @@
 export const en = {
   staffMember: {
+    pickers: {
+      loadEmployeesError: "Failed to load employees",
+      selectEmployee: "Select employee...",
+      searchEmployee: "Search by name or employee code...",
+      noEmployees: "No employees found",
+      searching: "Searching...",
+      selectSchedule: "Select work schedule...",
+      searchSchedule: "Search schedule name or code...",
+      noSchedules: "No work schedules found",
+      workScheduleLabel: "Work schedule",
+      selectShift: "Select shift template...",
+      searchShift: "Search shift name or code...",
+      noShifts: "No shift templates found",
+      shiftTemplateLabel: "Shift template",
+    },
     profileErrors: {
       load: "Failed to load employee profile",
       contracts: "Failed to load employment contracts",
@@ -420,6 +435,7 @@ export const en = {
       noDepartmentsForBranch: "No active departments found for this branch.",
       manageDepartmentsLink: "Manage departments",
       departmentLoadError: "Unable to load departments for this branch.",
+      createError: "Unable to create employee profile. Please check the required fields.",
       jobPosition: "Job Position",
       selectPosition: "Select position...",
       jobGrade: "Job Grade (Optional)",
@@ -740,6 +756,7 @@ export const en = {
       uploadedAt: "Uploaded At",
       deleteConfirmTitle: "Delete Document",
       deleteConfirmPrompt: "Are you sure you want to delete this document?",
+      deleteFailed: "Failed to delete document. Please try again.",
       confidential: "Confidential",
       expired: "Expired",
       expiringSoon: "Expiring Soon",

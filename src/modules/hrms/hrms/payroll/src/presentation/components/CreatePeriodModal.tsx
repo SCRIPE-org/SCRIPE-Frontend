@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import type { CreatePayrollPeriodRequest } from "../../domain/entities/PayrollEntities";
 
 interface Props {
@@ -15,7 +17,7 @@ interface Props {
 }
 
 export function CreatePeriodModal({ isOpen, onClose, onSubmit }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const [periodName, setPeriodName] = useState<string>("");
   const [startDate, setStartDate] = useState<string>("");
@@ -23,6 +25,16 @@ export function CreatePeriodModal({ isOpen, onClose, onSubmit }: Props) {
   const [notes, setNotes] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setPeriodName("");
+    setStartDate("");
+    setEndDate("");
+    setNotes("");
+    setErrorMessage("");
+    setIsSubmitting(false);
+  }, [isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,22 +105,24 @@ export function CreatePeriodModal({ isOpen, onClose, onSubmit }: Props) {
               <Label className="text-xs font-medium text-nx-ink-2">
                 {t("hrms.payroll.startDate")} *
               </Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                onChange={setStartDate}
                 required
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("hrms.payroll.startDate")}
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-nx-ink-2">
                 {t("hrms.payroll.endDate")} *
               </Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                onChange={setEndDate}
                 required
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("hrms.payroll.endDate")}
               />
             </div>
           </div>

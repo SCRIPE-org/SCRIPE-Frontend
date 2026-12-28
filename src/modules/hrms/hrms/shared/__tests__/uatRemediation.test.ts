@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { JobGradeModel } from "../../jobs/src/data/models/JobGradeModel";
 import { resolveDefaultAttendanceTimezone } from "../utils/attendanceTimezone";
-import { formatHrmsDate, formatHrmsDateTime, getHrmsDateLocale } from "../utils/hrmsDateFormat";
+import {
+  formatHrmsDate,
+  formatHrmsDateTime,
+  formatTimeInTimezone,
+  getHrmsDateLocale,
+  toDateInputSlice,
+  toLocalDateInputValue,
+  zonedLocalDateTimeToIso,
+} from "../utils/hrmsDateFormat";
 import { PayrollRun } from "../../payroll/src/domain/entities/PayrollEntities";
 import { ar as staffAr } from "../../staff-member/locales/staff-member.ar";
 import { en as staffEn } from "../../staff-member/locales/staff-member.en";
@@ -11,6 +19,12 @@ import { en as compEn } from "../../staff-competency/locales/staff-competency.en
 import { ar as compAr } from "../../staff-competency/locales/staff-competency.ar";
 import { en as qualEn } from "../../qualification/locales/qualification.en";
 import { ar as qualAr } from "../../qualification/locales/qualification.ar";
+import { en as leavesEn } from "../../leaves/locales/leaves.en";
+import { ar as leavesAr } from "../../leaves/locales/leaves.ar";
+import { en as overviewEn } from "../../overview/locales/overview.en";
+import { ar as overviewAr } from "../../overview/locales/overview.ar";
+import { en as payrollEn } from "../../payroll/locales/payroll.en";
+import { ar as payrollAr } from "../../payroll/locales/payroll.ar";
 
 describe("HRMS UAT Remediation Regressions", () => {
   it("H1: JobGradeModel maps backend sortOrder into frontend level cleanly", () => {
@@ -80,5 +94,36 @@ describe("HRMS UAT Remediation Regressions", () => {
     expect(new PayrollRun({ ...base, status: "ReadyForApproval" }).isDraft).toBe(true);
     expect(new PayrollRun({ ...base, status: "Finalized" }).isDraft).toBe(false);
     expect(new PayrollRun({ ...base, status: "Finalized" }).isFinalized).toBe(true);
+  });
+
+  it("Autonomous QA: timezone-safe date and time helpers handle Cairo winter offset and slicing", () => {
+    expect(toLocalDateInputValue(new Date(2026, 0, 5, 0, 15, 0))).toBe("2026-01-05");
+    expect(toDateInputSlice("2026-12-28T09:30:00Z")).toBe("2026-12-28");
+    expect(toDateInputSlice(null)).toBe("");
+    // Africa/Cairo is UTC+2 in December (winter time)
+    expect(formatTimeInTimezone("2026-12-28T07:30:00Z", "Africa/Cairo")).toBe("09:30");
+    expect(zonedLocalDateTimeToIso("2026-12-28", "09:30", "Africa/Cairo")).toBe(
+      "2026-12-28T07:30:00.000Z",
+    );
+  });
+
+  it("Autonomous QA: newly localized picker, holiday, overview, and payroll modal keys have EN/AR parity", () => {
+    expect(Object.keys(staffEn.staffMember.pickers).sort()).toEqual(
+      Object.keys(staffAr.staffMember.pickers).sort(),
+    );
+    expect(staffEn.staffMember.quickAdd.createError).toBeTruthy();
+    expect(staffAr.staffMember.quickAdd.createError).toBeTruthy();
+    expect(staffEn.staffMember.documentsSection.deleteFailed).toBeTruthy();
+    expect(staffAr.staffMember.documentsSection.deleteFailed).toBeTruthy();
+    expect(leavesEn.leaves.holidays.deleteTitle).toBeTruthy();
+    expect(leavesAr.leaves.holidays.deleteTitle).toBeTruthy();
+    expect(leavesEn.leaves.holidays.selectedBranch).toBeTruthy();
+    expect(leavesAr.leaves.holidays.selectedBranch).toBeTruthy();
+    expect(overviewEn.hrms.overview.asOfDate).toBeTruthy();
+    expect(overviewAr.hrms.overview.asOfDate).toBeTruthy();
+    expect(payrollEn.hrms.payroll.finalizeError).toBeTruthy();
+    expect(payrollAr.hrms.payroll.finalizeError).toBeTruthy();
+    expect(payrollEn.hrms.payroll.paymentError).toBeTruthy();
+    expect(payrollAr.hrms.payroll.paymentError).toBeTruthy();
   });
 });

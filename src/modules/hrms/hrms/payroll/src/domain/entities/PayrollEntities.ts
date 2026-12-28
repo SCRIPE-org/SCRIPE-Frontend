@@ -314,6 +314,12 @@ export class PayrollRun {
   get notes(): string | undefined {
     return this.data.notes;
   }
+  get isRedacted(): boolean {
+    return Boolean(this.data.isRedacted);
+  }
+  get currency(): string | undefined {
+    return this.data.currency;
+  }
 
   get finalizedBy(): string | undefined {
     return this.data.finalizedBy;

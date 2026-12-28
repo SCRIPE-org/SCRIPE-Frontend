@@ -7,6 +7,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
 
 interface Props {
@@ -26,7 +27,7 @@ export function LeaveDecisionModal({
   action,
   request,
 }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [reason, setReason] = useState<string>("");
 
   if (!action || !request) return null;
@@ -68,10 +69,15 @@ export function LeaveDecisionModal({
           </div>
 
           <div className="flex items-center justify-between text-xs text-nx-ink-2">
-            <span>{request.leaveTypeNameEn}</span>
+            <span>
+              {language === "ar" && request.leaveTypeNameAr
+                ? request.leaveTypeNameAr
+                : request.leaveTypeNameEn}
+            </span>
             <span className="font-mono font-medium">
-              {request.totalDays} {t("leaves.common.days")} ({request.startDate} → {request.endDate}
-              )
+              {request.totalDays} {t("leaves.common.days")} (
+              {formatHrmsDate(request.startDate, language)} →{" "}
+              {formatHrmsDate(request.endDate, language)})
             </span>
           </div>
 

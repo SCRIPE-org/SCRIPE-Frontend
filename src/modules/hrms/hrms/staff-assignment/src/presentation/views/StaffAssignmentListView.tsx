@@ -16,7 +16,7 @@ import { useStaffAssignmentViewModel } from "../viewmodels/useStaffAssignmentVie
 import type { StaffAssignment } from "../../domain/entities/StaffAssignment";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, toDateInputSlice } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
 import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
@@ -208,8 +208,8 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       staffMemberId: item.staffMemberId,
       organizationUnitId: item.organizationUnitId,
       assignmentType: item.assignmentType,
-      validFrom: item.validFrom,
-      validTo: item.validTo,
+      validFrom: toDateInputSlice(item.validFrom),
+      validTo: toDateInputSlice(item.validTo),
     }),
     // StaffAssignment is a pure join between a staff member and an org unit —
     // it has no name-shaped field of its own, so the FK remains the most
