@@ -1,8 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { readPersistedAppPrincipalKey, setActivePrincipalKey } from "@core/common/active-principal";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { forceLogout } from "../route-guard/session-exit";
-import { detectPrincipalDivergence } from "@core/common/active-principal";
+import {
+  getActivePrincipalKey,
+  readPersistedAppPrincipalKey,
+  setActivePrincipalKey,
+  detectPrincipalDivergence,
+  formatActivePrincipalKey,
+  parseActivePrincipalKey,
+} from "@core/common/active-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   buildPostAuthEntryUrl,
@@ -68,6 +74,27 @@ describe("redirect-safety hardening", () => {
   });
 });
 
+describe("explicit account identity", () => {
+  const identity = { principalId: "same-id", tenantId: "tenant" };
+
+  it.each([null, undefined, "", "retired", "USER"])(
+    "does not infer an operational principal for an untyped or invalid family (%s)",
+    (principalType) => {
+      expect(formatActivePrincipalKey({ ...identity, principalType })).toBeNull();
+    },
+  );
+
+  it("keeps the two verified account families separate for identical identifiers", () => {
+    const employee = { ...identity, principalType: "user" };
+    const customer = { ...identity, principalType: "customer_account" };
+    const a = formatActivePrincipalKey(employee);
+    const b = formatActivePrincipalKey(customer);
+    expect(a).not.toBe(b);
+    expect(parseActivePrincipalKey(a)).toEqual(employee);
+    expect(parseActivePrincipalKey(b)).toEqual(customer);
+  });
+});
+
 describe("useAppStore session persistence", () => {
   beforeEach(() => {
     const storage = new Map<string, string>();
@@ -104,6 +131,39 @@ describe("useAppStore session persistence", () => {
     expect(merged.tenantCode).toBe("AHLY");
   });
 
+  it.each(["user", "customer_account"] as const)(
+    "binds a cold %s restore to the verified profile and rejects a different family",
+    (principalType) => {
+      useAppStore.getState().logout();
+      const user = {
+        id: "one",
+        tenantId: "org",
+        principalType,
+        isOperationalUser: principalType === "user",
+      };
+      const store = useAppStore.getState();
+      store.setAuth(user as never, [], []);
+      expect(getActivePrincipalKey()).toBe(`v2:${principalType}:org:one`);
+      const verified = useAppStore.getState();
+      const other = principalType === "user" ? "customer_account" : "user";
+      expect(() =>
+        verified.setAuth(
+          { ...user, principalType: other, isOperationalUser: other === "user" } as never,
+          [],
+          [],
+        ),
+      ).toThrow("invalid_session_principal");
+      expect(getActivePrincipalKey()).toBe(`v2:${principalType}:org:one`);
+      expect(useAppStore.getState()).toBe(verified);
+      setActivePrincipalKey(`v2:${other}:org:one`);
+      expect(
+        detectPrincipalDivergence({ storePrincipalType: principalType, storeUser: user }).diverged,
+      ).toBe(true);
+      setActivePrincipalKey(null);
+      useAppStore.getState().logout();
+    },
+  );
+
   const login = {
     sidebarOpen: false,
     density: "compact",
@@ -117,6 +177,50 @@ describe("useAppStore session persistence", () => {
     mustChangePassword: true,
     requireMfaEnrollment: true,
   };
+
+  it.each([
+    { name: "missing type", profile: { id: "one" } },
+    { name: "empty ID", profile: { id: "", principalType: "user" } },
+    {
+      name: "contradictory type",
+      profile: { id: "one", principalType: "user", isOperationalUser: false },
+    },
+    { name: "customer without tenant", profile: { id: "one", principalType: "customer_account" } },
+  ])("rejects $name before committing a login", ({ profile }) => {
+    const before = useAppStore.getState();
+    vi.mocked(localStorage.setItem).mockClear();
+    expect(() => before.setAuth(profile as never, [], [], true)).toThrow(
+      "invalid_session_principal",
+    );
+    expect(useAppStore.getState()).toBe(before);
+    expect(localStorage.setItem).not.toHaveBeenCalled();
+  });
+
+  it("does not give customer accounts operational grants or relabel them as staff", () => {
+    const customer = {
+      ...login.user,
+      principalType: "customer_account",
+      isOperationalUser: false,
+      roles: [],
+      permissions: [],
+    } as const;
+    const before = useAppStore.getState();
+    expect(() => before.setAuth(customer as never, ["users.view"] as never, [], true)).toThrow(
+      "invalid_session_principal",
+    );
+    expect(() => before.setAuth(customer as never, [], [], true, "user")).toThrow(
+      "invalid_session_principal",
+    );
+    expect(useAppStore.getState()).toBe(before);
+    before.setAuth(customer as never, [], [], true);
+    expect(useAppStore.getState()).toMatchObject({
+      principalType: "customer_account",
+      roles: [],
+      permissions: [],
+      restrictedFields: {},
+    });
+    useAppStore.getState().logout();
+  });
 
   it.each([undefined, null, "2", 0, 1, 3])(
     "restores only preferences when app-storage version is %s",
@@ -189,7 +293,7 @@ describe("useAppStore session persistence", () => {
   it.each([true, false])(
     "preserves another login through forced exit (write denied %s)",
     (deny) => {
-      const user = { ...login.user, username: "old" };
+      const user = { ...login.user, principalType: "user", username: "old" };
       useAppStore.getState().setAuth(user as never, [], [], true);
       const replacement = JSON.stringify({
         version: 2,
@@ -219,7 +323,9 @@ describe("useAppStore session persistence", () => {
   it.each(["LOGOUT", "IMPERSONATION_START"])(
     "keeps a newer sibling login on %s while clearing this tab",
     (type) => {
-      useAppStore.getState().setAuth({ ...login.user, username: "old" } as never, [], [], true);
+      useAppStore
+        .getState()
+        .setAuth({ ...login.user, principalType: "user", username: "old" } as never, [], [], true);
       const raw = JSON.stringify({
         version: 2,
         state: { ...login, user: { ...login.user, id: "new" } },
@@ -238,7 +344,9 @@ describe("useAppStore session persistence", () => {
   );
 
   it("preserves a newer verification for the same principal during stale logout", () => {
-    useAppStore.getState().setAuth({ ...login.user, username: "old" } as never, [], [], true);
+    useAppStore
+      .getState()
+      .setAuth({ ...login.user, principalType: "user", username: "old" } as never, [], [], true);
     const newer = JSON.parse(localStorage.getItem("app-storage")!);
     newer.state.verificationId = "sibling-login";
     const raw = JSON.stringify(newer);
@@ -249,7 +357,9 @@ describe("useAppStore session persistence", () => {
   });
 
   it("signs out an owned pending session even after clearing the active tab key", () => {
-    useAppStore.getState().setAuth({ ...login.user, username: "old" } as never, [], [], true);
+    useAppStore
+      .getState()
+      .setAuth({ ...login.user, principalType: "user", username: "old" } as never, [], [], true);
     useAppStore.getState().invalidateWorkspacePrincipal();
     expect(JSON.parse(localStorage.getItem("app-storage")!).state.pendingWorkspaceKey).toBe(
       "v2:user:t-1:account-1",
@@ -261,7 +371,7 @@ describe("useAppStore session persistence", () => {
   it.each(["unreadable", "newer"])(
     "withholds rejected grants when the pending write is skipped (%s)",
     async (mode) => {
-      const user = { ...login.user, username: "old" };
+      const user = { ...login.user, principalType: "user", username: "old" };
       useAppStore.getState().setAuth(user as never, ["users.view"] as never, [], true);
       const read = vi.mocked(localStorage.getItem);
       const normal = read.getMockImplementation()!;
@@ -295,7 +405,7 @@ describe("useAppStore session persistence", () => {
   );
 
   it("permits verification of a new login for a previously rejected identity", async () => {
-    const verified = { ...login.user, username: "verified" };
+    const verified = { ...login.user, principalType: "user", username: "verified" };
     useAppStore.getState().setAuth(verified as never, [], [], true);
     const original = localStorage.getItem("app-storage")!;
     const write = vi.mocked(localStorage.setItem);
@@ -380,6 +490,7 @@ describe("useAppStore.setAuth empty array preservation", () => {
 
   it("replaces previous permissions and restrictedFields with explicit empty values instead of inheriting stale state", () => {
     const initialUser = {
+      principalType: "user",
       id: "u-1",
       username: "user",
       roles: [{ id: "r-1", roleCode: "USER", roleName: "User" }],
@@ -394,6 +505,7 @@ describe("useAppStore.setAuth empty array preservation", () => {
     expect(useAppStore.getState().restrictedFields).toEqual({ Contact: ["salary"] });
 
     const updatedUser = {
+      principalType: "user",
       id: "u-1",
       username: "user",
       roles: [],

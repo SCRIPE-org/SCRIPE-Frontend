@@ -14,7 +14,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useServices } from "@core/providers/service-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { extractAndScrubMagicLinkToken } from "../utils/magicLinkUrl";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import type { WorkspaceChoice } from "@modules/auth/core/domain/errors/AuthErrors";
 import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import { buildPostAuthEntryUrl } from "../utils/redirect-safety";
@@ -46,7 +46,7 @@ export interface UseMagicLinkCallbackViewModelReturn {
 }
 
 interface SessionPayload {
-  user: User;
+  user: SessionPrincipal;
   mustChangePassword?: boolean;
   requireMfaEnrollment?: boolean;
   subscriptionStatus?: string | null;

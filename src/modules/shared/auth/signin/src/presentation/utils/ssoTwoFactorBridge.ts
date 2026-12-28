@@ -1,7 +1,7 @@
 import { resolvePostAuthTargetForOrigin } from "@core/common/origin-routing";
 import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import { buildPostAuthEntryUrl } from "./redirect-safety";
 import {
   buildVerifiedCrossOriginCallbackUrl,
@@ -17,7 +17,7 @@ export interface SsoTwoFactorExecutionParams {
   handoffContext: { returnOrigin?: string | null; returnPath?: string | null };
   queryRedirect?: string | null;
   setAuth: (
-    user: User,
+    user: SessionPrincipal,
     permissions: PermissionCode[],
     roles: UserRole[],
     isFreshLogin?: boolean,

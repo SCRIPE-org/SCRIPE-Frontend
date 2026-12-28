@@ -1,6 +1,6 @@
 import { LoginRequest, LoginResponse } from "../entities/Auth";
 import type { PasswordPolicyModel } from "@core/common/password-policy";
-import { User } from "../entities/User";
+import { SessionPrincipal } from "../entities/SessionPrincipal";
 import type { WorkspaceInfo } from "../entities/WorkspaceInfo";
 import { Result } from "@core/common/types/result";
 import type {
@@ -25,9 +25,9 @@ export interface Verify2FAOptions {
   principalType?: "user" | "customer_account";
 }
 
-/** Result of a successful login, carrying subscription metadata alongside the User */
+/** Result of a successful login, carrying subscription metadata alongside the SessionPrincipal */
 export interface LoginResult {
-  user: User;
+  user: SessionPrincipal;
   mustChangePassword: boolean;
   requireMfaEnrollment?: boolean;
   subscriptionStatus: string | null;
@@ -54,7 +54,7 @@ export interface IAuthRepository {
   getCurrentPrincipal(
     principalType?: "user" | "customer_account",
     accessToken?: string,
-  ): Promise<User>;
+  ): Promise<SessionPrincipal>;
   hasToken(): boolean;
   refreshToken(options?: {
     skipAdapterCleanupMarker?: boolean;
@@ -136,7 +136,7 @@ export interface IAuthRepository {
     staySignedIn?: boolean,
     isPlatformUser?: boolean,
   ): Promise<{
-    user?: User;
+    user?: SessionPrincipal;
     requires2FA?: boolean;
     twoFactorPendingToken?: string | null;
     staySignedIn?: boolean;

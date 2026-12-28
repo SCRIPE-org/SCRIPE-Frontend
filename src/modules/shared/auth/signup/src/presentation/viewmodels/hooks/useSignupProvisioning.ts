@@ -15,14 +15,14 @@
 //  - The signupRef token is stored for the finalize page's polling.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
-import { buildPostAuthEntryUrl, getSafeRedirectPath } from "@core/common/redirect-safety";
-import { secureTokenService } from "@core/common/secure-token-service";
-import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
+import { getSignInGeneration } from "@core/auth/session-refresh-coordinator";
+import { authContainer } from "@modules/auth/di";
+import { commitSignupSession } from "../commitSignupSession";
 import type {
   ISignupRepository,
   ContactSalesPayload,
@@ -72,19 +72,24 @@ export function useSignupProvisioning({
   const queryClient = useQueryClient();
   const { t } = useI18n();
 
-  const setAuth = useAppStore((s) => s.setAuth);
-  const setSubscriptionInfo = useAppStore((s) => s.setSubscriptionInfo);
-  const setMustChangePassword = useAppStore((s) => s.setMustChangePassword);
-  const setRequireMfaEnrollment = useAppStore((s) => s.setRequireMfaEnrollment);
-  const setDefaultRedirectPath = useAppStore((s) => s.setDefaultRedirectPath);
-  const setTenantCode = useAppStore((s) => s.setTenantCode);
-
   const isProvisioningRef = useRef(false);
+  const activeAttempt = useRef<AbortController | null>(null);
+  useEffect(() => () => activeAttempt.current?.abort(), []);
 
   // ── Registration (Review step → confirm button) ──────────────────────────
   const startProvisioning = useCallback(async () => {
     if (isProvisioningRef.current) return;
     isProvisioningRef.current = true;
+    const attempt = new AbortController();
+    activeAttempt.current = attempt;
+    const generation = getSignInGeneration();
+    function obsolete() {
+      if (attempt.signal.aborted) return true;
+      if (generation === getSignInGeneration()) return false;
+      setIsLoading(false);
+      router.replace("/");
+      return true;
+    }
 
     const isFreeFlow = (selectedPlan?.checkoutMode ?? "free") === "free";
 
@@ -100,6 +105,7 @@ export function useSignupProvisioning({
       if (isFreeFlow) {
         setProvisioningStep(1);
         await new Promise((resolve) => setTimeout(resolve, 400));
+        if (obsolete()) return;
         setProvisioningStep(2);
       }
 
@@ -113,6 +119,7 @@ export function useSignupProvisioning({
         if (existingRef) {
           try {
             const statusResult = await repository.getStatus(existingRef);
+            if (obsolete()) return;
             if (statusResult.status === "awaiting_payment") {
               const billingCycleStr = wizardData.billingCycle === "Annual" ? "yearly" : "monthly";
               const changePlanResult = await repository.changePlan({
@@ -127,6 +134,7 @@ export function useSignupProvisioning({
             // Status check failed — fall through to normal register
           }
         }
+        if (obsolete()) return;
         if (pendingCheckoutUrl !== undefined) {
           const safeCheckoutUrl = getSafeCheckoutUrl(pendingCheckoutUrl);
           if (!safeCheckoutUrl) {
@@ -161,6 +169,7 @@ export function useSignupProvisioning({
       });
 
       // ── CHECKOUT MODE: hand off to Stripe ───────────────────────────────
+      if (obsolete()) return;
       if (result.mode === "checkout") {
         const safeCheckoutUrl = getSafeCheckoutUrl(result.checkoutUrl);
         if (!safeCheckoutUrl || !result.signupRef) {
@@ -179,18 +188,16 @@ export function useSignupProvisioning({
       }
 
       // ── ACTIVE MODE (free): tokens issued immediately ────────────────────
-      secureTokenService.setAccessToken(result.accessToken ?? "");
-
-      const user =
-        result.user ??
-        new User({
-          id: "",
-          username: wizardData.email.split("@")[0] || "user",
-          firstName: wizardData.fullName.split(" ")[0] || "",
-          lastName: wizardData.fullName.split(" ").slice(1).join(" ") || "",
-          phoneNumber: "",
-          userTypeName: "",
-        });
+      const outcome = await commitSignupSession(
+        result,
+        authContainer.authRepository,
+        generation,
+        () => attempt.signal.aborted,
+      );
+      if (outcome !== "committed") {
+        if (!attempt.signal.aborted) router.replace(outcome === "sign_in" ? "/login" : "/");
+        return;
+      }
 
       const requireMfa = Boolean(result.requireMfaEnrollment);
       const safeRedirectPath = buildPostAuthEntryUrl({
@@ -198,28 +205,26 @@ export function useSignupProvisioning({
         requireMfaEnrollment: requireMfa,
         redirect: result.redirectUrl,
       });
-      setAuth(user, user.permissions ?? [], [], true);
-      if (result.tenantCode) setTenantCode(result.tenantCode);
-      setSubscriptionInfo(null, null, null);
-      setMustChangePassword(false);
-      setRequireMfaEnrollment?.(requireMfa);
-      setDefaultRedirectPath(getSafeRedirectPath(result.redirectUrl, "/"));
       // Clear stale query cache — do NOT use invalidateQueries() here because
       // it triggers immediate refetches before the refresh-token cookie is
       // fully established, causing 401 → logout race conditions. clear()
       // simply wipes old data; fresh queries will fire when the dashboard mounts.
       queryClient.clear();
 
+      const installed = getSignInGeneration();
       setProvisioningStep(4);
       await new Promise((resolve) => setTimeout(resolve, 500));
 
+      if (attempt.signal.aborted || installed !== getSignInGeneration()) return;
       repository.clearPersistedWizardState();
       setStep("complete");
 
       setTimeout(() => {
-        router.replace(safeRedirectPath);
+        if (!attempt.signal.aborted && installed === getSignInGeneration())
+          router.replace(safeRedirectPath);
       }, 1500);
     } catch (err: unknown) {
+      if (obsolete()) return;
       isProvisioningRef.current = false;
       setIsLoading(false);
       setStep(isFreeFlow ? "workspace" : "review");
@@ -236,12 +241,6 @@ export function useSignupProvisioning({
     repository,
     router,
     queryClient,
-    setAuth,
-    setSubscriptionInfo,
-    setMustChangePassword,
-    setRequireMfaEnrollment,
-    setDefaultRedirectPath,
-    setTenantCode,
     setStep,
     setError,
     setIsLoading,

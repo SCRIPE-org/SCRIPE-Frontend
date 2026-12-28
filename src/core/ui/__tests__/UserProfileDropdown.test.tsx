@@ -83,6 +83,7 @@ describe("UserProfileDropdown (FE-039 decoupled logout bridge & PBAC cleanup)", 
         fullName: "Seif Moustafa",
         displayName: "Seif Moustafa",
         tenantId: "tenant-1",
+        principalType: "user",
         isOperationalUser: true,
       },
       permissions: [],
@@ -91,7 +92,7 @@ describe("UserProfileDropdown (FE-039 decoupled logout bridge & PBAC cleanup)", 
     });
   });
 
-  it("renders CoreAuthUser profile identity, personal self-service rows without PermissionProvider, hides System/Tenant Settings, and delegates sign-out", () => {
+  it("renders SessionProfile profile identity, personal self-service rows without PermissionProvider, hides System/Tenant Settings, and delegates sign-out", () => {
     render(<UserProfileDropdown showName={true} />);
 
     expect(screen.getAllByText("Seif Moustafa").length).toBeGreaterThan(0);

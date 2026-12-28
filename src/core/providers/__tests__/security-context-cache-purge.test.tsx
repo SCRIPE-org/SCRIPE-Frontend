@@ -11,7 +11,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useCurrencyPreference } from "@core/store/useCurrencyPreference";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useCrmWorkflowsStore } from "@modules/crm/workflows/src/presentation/stores/useCrmWorkflowsStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 function makeJwtWithTenant(tenantId?: string | null): string {
   const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))
@@ -57,7 +57,8 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       configurable: true,
     });
     useAppStore.setState({
-      user: new User({
+      user: new SessionPrincipal({
+        principalType: "user",
         id: "u-1",
         username: "alice",
         firstName: "Alice",
@@ -98,7 +99,7 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       client.setQueryData(["private"], "prior record");
       client.setQueryData(["public", "catalog"], "shared");
       useAppStore.setState({
-        user: new User({ ...useAppStore.getState().user!, id: "refreshed-ciphertext" }),
+        user: new SessionPrincipal({ ...useAppStore.getState().user!, id: "refreshed-ciphertext" }),
       });
       expect(getContextCacheEpoch()).toBe(epoch);
       expect(client.getQueryData(["private"])).toBe("prior record");
@@ -174,7 +175,8 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
     secureTokenService.setAccessToken(makeJwtWithTenant(tenantGuidA));
     useAppStore.setState({
       tenantCode: "AHLY",
-      user: new User({
+      user: new SessionPrincipal({
+        principalType: "user",
         id: "enc-user-1",
         username: "alice",
         firstName: "Alice",
@@ -193,7 +195,8 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
 
       // Periodic /auth/user/principal refresh rotates AES-GCM ciphertext for the SAME tenant
       useAppStore.setState({
-        user: new User({
+        user: new SessionPrincipal({
+          principalType: "user",
           id: "enc-user-2",
           username: "alice",
           firstName: "Alice",
@@ -212,7 +215,8 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       secureTokenService.setAccessToken(makeJwtWithTenant(tenantGuidB));
       useAppStore.setState({
         tenantCode: "ZAMALEK",
-        user: new User({
+        user: new SessionPrincipal({
+          principalType: "user",
           id: "enc-user-3",
           username: "alice",
           firstName: "Alice",

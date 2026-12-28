@@ -19,7 +19,7 @@ import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const mockTenantCtx = {
   hasContext: true,
@@ -55,8 +55,11 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   },
 }));
 
-function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {}): User {
-  return new User({
+function buildUser(
+  overrides: Partial<ConstructorParameters<typeof SessionPrincipal>[0]> = {},
+): SessionPrincipal {
+  return new SessionPrincipal({
+    principalType: "user",
     id: "u-1",
     username: "alice",
     firstName: "Alice",
