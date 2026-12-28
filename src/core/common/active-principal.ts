@@ -168,10 +168,12 @@ function pendingWorkspaceHint(state: unknown) {
   return { key: marker, principalType: hint.principalType };
 }
 
-function pendingPrincipal(state: unknown): string | null | undefined {
+function pendingPrincipal(
+  state: unknown,
+  key = getActivePrincipalKey(),
+): string | null | undefined {
   const hint = pendingWorkspaceHint(state);
   if (!hint) return null;
-  const key = getActivePrincipalKey();
   if (!key || hint.principalType !== parseActivePrincipalKey(key)?.principalType) return null;
   // A tab without session storage cannot confirm a login or signal a logout.
   if (hint.key === null) return undefined;
@@ -225,10 +227,10 @@ export function ownsStoredLogin(owner: StoredLoginOwner): boolean {
   return typeof revision !== "string" || revision === owner.verificationId;
 }
 
-function readStoredPrincipal(): string | null | undefined {
+function readStoredPrincipal(comparisonKey?: string): string | null | undefined {
   const state = readStoredState();
   if (state === undefined) return undefined;
-  return persistedPrincipalKey(state) ?? pendingPrincipal(state);
+  return persistedPrincipalKey(state) ?? pendingPrincipal(state, comparisonKey);
 }
 
 /** A login redirect in a new tab cannot end another tab's in-flight verification. */
@@ -250,7 +252,18 @@ export function detectPrincipalDivergence(params: {
   incoming?: PrincipalIdentityDescriptor | null;
   storageChanged?: boolean;
 }): { diverged: boolean; persistedKey: string | null } {
-  const tabKey = getActivePrincipalKey();
+  const storeKey = params.storeUser?.id
+    ? formatActivePrincipalKey({
+        principalType: params.storePrincipalType,
+        tenantId: typeof params.storeUser.tenantId === "string" ? params.storeUser.tenantId : null,
+        principalId: String(params.storeUser.id),
+      })
+    : null;
+
+  // A failed shared write can leave a verified session in memory without a
+  // reload marker. Use it for comparison only, never to authorize hydration.
+  const marker = getActivePrincipalKey();
+  const tabKey = marker ?? storeKey;
   if (!tabKey) {
     // Keyless tabs cannot infer a logout from focus alone. An explicit sibling
     // storage change still cancels a pending verification after logout.
@@ -270,24 +283,19 @@ export function detectPrincipalDivergence(params: {
   const incomingKey = params.incoming?.principalId
     ? formatActivePrincipalKey(params.incoming)
     : null;
-  const stored = readStoredPrincipal();
+  const stored = readStoredPrincipal(tabKey);
   const persistedKey = stored ?? null;
-  const storeKey = params.storeUser?.id
-    ? formatActivePrincipalKey({
-        principalType: params.storePrincipalType,
-        tenantId: typeof params.storeUser.tenantId === "string" ? params.storeUser.tenantId : null,
-        principalId: String(params.storeUser.id),
-      })
-    : null;
-
   const mismatchWithIncoming = Boolean(params.incoming?.principalId && incomingKey !== tabKey);
   const mismatchWithPersisted = Boolean(persistedKey && persistedKey !== tabKey);
   const mismatchWithStore = Boolean(params.storeUser?.id && storeKey !== tabKey);
   // During workspace verification the tab still owns its login, but has no user yet.
-  // A missing record is a logout. Unavailable storage returns undefined instead.
+  // Without a marker, a missing record on focus can be our own failed write.
+  // An explicit removal still signs the tab out. Unavailable storage is undefined.
   const pending = params.storeUser === null && isPrincipalType(params.storePrincipalType);
   const clearedExternally =
-    stored === null && (storeKey !== null || (pending && params.storageChanged === true));
+    stored === null &&
+    ((marker !== null && storeKey !== null) ||
+      (params.storageChanged === true && (pending || storeKey !== null)));
 
   return {
     diverged:
