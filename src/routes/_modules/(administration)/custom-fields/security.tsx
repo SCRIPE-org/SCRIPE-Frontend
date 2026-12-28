@@ -10,7 +10,7 @@ import NotFound from "@/shell/modules/NotFound";
  * Gated by custom-fields.manage-keys permission.
  */
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
-import { KeyManagementTab } from "@/modules/custom-fields/custom-fields/key-management";
+import { KeyManagementTab } from "@modules/custom-fields/key-management";
 
 export const Route = createFileRoute("/_modules/(administration)/custom-fields/security")({
   component: CustomFieldsSecurityPage,

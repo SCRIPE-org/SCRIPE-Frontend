@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-user/Loading";
+import Loading from "@/shell/modules/pending/DirectoryPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 import { IdentityProvidersView } from "@modules/identity/identity-providers";

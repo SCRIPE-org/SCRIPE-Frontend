@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeHead } from "@/shell/route-head";
-import Loading from "@/shell/modules/workspace-custom-fields/Loading";
+import Loading from "@/shell/modules/workspace-administration/custom-fields/Loading";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
 /**

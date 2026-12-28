@@ -6,7 +6,7 @@
  * - Data layer: models, mappers, services, repositories
  * - Presentation layer: viewmodels, views
  *
- * NOTE: Service and Repository registered in @modules/system/di.ts
+ * NOTE: Service and Repository registered in @modules/customization/di.ts
  */
 
 // Public view

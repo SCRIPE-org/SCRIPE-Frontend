@@ -4,12 +4,12 @@ import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 
 /**
- * Route-level loading fallback for the workspace-user group (tenants,
+ * Route-level loading fallback for directory pages (tenants,
  * users, roles, audit, compliance, ...) — overwhelmingly list/table pages,
  * so the placeholder is a page-header shape over a stack of row slabs.
  * Static fill steps only; absence of data does not pulse.
  */
-export default function WorkspaceUserLoading() {
+export default function DirectoryPending() {
   const { t } = useI18n();
 
   return (

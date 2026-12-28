@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 import { redirectPage as account } from "../account/account/redirect";
-import { redirectPage as dashboard } from "../modules/workspace-analytics/dashboard/redirect";
+import { redirectPage as dashboard } from "../modules/workspace-administration/analytics/dashboard/redirect";
 import { redirectPage as jobs } from "../modules/workspace-hrms/hrms/jobs/redirect";
 import { redirectPage as booking } from "../modules/workspace-venue/venue/bookings/new/redirect";
 import { routeHead } from "../route-head";
