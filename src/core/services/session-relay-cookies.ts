@@ -1,19 +1,20 @@
 import { parseCookie, stringifySetCookie } from "cookie";
+import {
+  isPrincipalType as isValidPrincipalType,
+  type PrincipalType,
+} from "../common/principal-type.ts";
 
 export const RELAY_COOKIE_PROD = "__Host-scripe_refresh_v2";
 export const RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_v2";
 export const LEGACY_RELAY_COOKIE_PROD = "__Host-scripe_refresh_token";
 export const LEGACY_RELAY_COOKIE_DEV_HTTP = "scripe_custom_refresh_token";
 
-export type RelayPrincipalType = "user" | "customer_account";
+export type RelayPrincipalType = PrincipalType;
+export { isValidPrincipalType };
 
 export interface ParsedRelayCookie {
   principalType: RelayPrincipalType;
   refreshToken: string;
-}
-
-export function isValidPrincipalType(value: unknown): value is RelayPrincipalType {
-  return value === "user" || value === "customer_account";
 }
 
 export function readRelayCookie(

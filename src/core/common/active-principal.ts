@@ -3,14 +3,12 @@
 import type { CoreAuthUser } from "@core/common/types/auth-user.types";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
-export type ActivePrincipalType = "user" | "customer_account";
+import { isPrincipalType, type PrincipalType } from "./principal-type";
 
-function isPrincipalType(value: unknown): value is ActivePrincipalType {
-  return value === "user" || value === "customer_account";
-}
+export type ActivePrincipalType = PrincipalType;
 
 export interface PrincipalIdentityDescriptor {
-  principalType?: ActivePrincipalType | string | null;
+  principalType?: string | null;
   tenantId?: string | null;
   principalId?: string | null;
 }
@@ -25,7 +23,7 @@ const ACTIVE_PRINCIPAL_KEY_PREFIX = "v2:";
 export function formatActivePrincipalKey(descriptor: PrincipalIdentityDescriptor): string | null {
   const principalId = descriptor.principalId?.trim();
   if (!principalId) return null;
-  const principalType = descriptor.principalType ?? "user";
+  const { principalType } = descriptor;
   if (!isPrincipalType(principalType)) return null;
   const tenantSegment = descriptor.tenantId?.trim() || "platform";
   return `${ACTIVE_PRINCIPAL_KEY_PREFIX}${principalType}:${tenantSegment}:${principalId}`;
@@ -279,9 +277,9 @@ export function detectPrincipalDivergence(params: {
       })
     : null;
 
-  const mismatchWithIncoming = Boolean(incomingKey && incomingKey !== tabKey);
+  const mismatchWithIncoming = Boolean(params.incoming?.principalId && incomingKey !== tabKey);
   const mismatchWithPersisted = Boolean(persistedKey && persistedKey !== tabKey);
-  const mismatchWithStore = Boolean(storeKey && storeKey !== tabKey);
+  const mismatchWithStore = Boolean(params.storeUser?.id && storeKey !== tabKey);
   // During workspace verification the tab still owns its login, but has no user yet.
   // A missing record is a logout. Unavailable storage returns undefined instead.
   const pending = params.storeUser === null && isPrincipalType(params.storePrincipalType);

@@ -2,7 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readPersistedAppPrincipalKey, setActivePrincipalKey } from "@core/common/active-principal";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { forceLogout } from "../route-guard/session-exit";
-import { detectPrincipalDivergence } from "@core/common/active-principal";
+import {
+  detectPrincipalDivergence,
+  formatActivePrincipalKey,
+  parseActivePrincipalKey,
+} from "@core/common/active-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   buildPostAuthEntryUrl,
@@ -65,6 +69,27 @@ describe("redirect-safety hardening", () => {
         redirect: "https://evil.example/steal",
       }),
     ).toBe("/");
+  });
+});
+
+describe("explicit account identity", () => {
+  const identity = { principalId: "same-id", tenantId: "tenant" };
+
+  it.each([null, undefined, "", "retired", "USER"])(
+    "does not infer an operational principal for an untyped or invalid family (%s)",
+    (principalType) => {
+      expect(formatActivePrincipalKey({ ...identity, principalType })).toBeNull();
+    },
+  );
+
+  it("keeps the two verified account families separate for identical identifiers", () => {
+    const employee = { ...identity, principalType: "user" };
+    const customer = { ...identity, principalType: "customer_account" };
+    const a = formatActivePrincipalKey(employee);
+    const b = formatActivePrincipalKey(customer);
+    expect(a).not.toBe(b);
+    expect(parseActivePrincipalKey(a)).toEqual(employee);
+    expect(parseActivePrincipalKey(b)).toEqual(customer);
   });
 });
 
