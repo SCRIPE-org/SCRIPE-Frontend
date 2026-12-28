@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { getActivePrincipalKey, persistedPrincipalKey } from "@core/common/active-principal";
 import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { clampColumnWidth } from "./dataGridUtils";
@@ -255,17 +256,28 @@ export function reconcileDataGridPreferences<TItem>(
   return result;
 }
 
-function readPreferencesFromStorage(storageKey: string | null): unknown {
+const ACTIVITY_TABLE = "user.apikeys.activity";
+const RETAINED_ACTIVITY_TABLE = "admin.apikeys.activity";
+
+function readPreferencesFromStorage(
+  storageKey: string | null,
+  fallbackKey: string | null,
+): unknown {
   if (!storageKey || typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw =
+      window.localStorage.getItem(storageKey) ??
+      (fallbackKey ? window.localStorage.getItem(fallbackKey) : null);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-function writePreferencesToStorage(storageKey: string | null, prefs: DataGridPreferences): void {
+function writePreferencesToStorage(
+  storageKey: string | null,
+  prefs: DataGridPreferences | null,
+): void {
   if (!storageKey || typeof window === "undefined") return;
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(prefs));
@@ -274,7 +286,9 @@ function writePreferencesToStorage(storageKey: string | null, prefs: DataGridPre
   }
 }
 
-function removePreferencesFromStorage(storageKey: string | null): void {
+function removePreferencesFromStorage(storageKey: string | null, fallbackKey: string | null): void {
+  // Persist an explicit reset so a later mount cannot resurrect the retained layout.
+  if (fallbackKey) return writePreferencesToStorage(storageKey, null);
   if (!storageKey || typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(storageKey);
@@ -304,16 +318,46 @@ export function useDataGridPreferences<TItem = unknown>({
   const resolvedTenantId = tenantId ?? userContext?.activeTenantId ?? storeUser?.tenantId ?? null;
   const resolvedUserId = userId ?? storeUser?.id ?? storeUser?.username ?? null;
 
-  const storageKey = useMemo(
-    () =>
-      buildDataGridPreferencesKey({
-        tenantId: resolvedTenantId,
-        userId: resolvedUserId,
-        tableId,
-        persistPreferences,
-      }),
-    [resolvedTenantId, resolvedUserId, tableId, persistPreferences],
+  const table = tableId?.trim();
+  const activityPrincipal = useAppStore((s) =>
+    table === ACTIVITY_TABLE &&
+    persistPreferences &&
+    s.principalType === "user" &&
+    !s.isAuthTransitioning
+      ? persistedPrincipalKey(s)
+      : null,
   );
+  // Neither key contains a principal family. A customer account with the same
+  // tenant and ID must not see or reset an operational user's layout.
+  const ownsActivity =
+    !!activityPrincipal &&
+    activityPrincipal === getActivePrincipalKey() &&
+    resolvedTenantId === userContext?.activeTenantId &&
+    !!resolvedUserId &&
+    resolvedUserId === storeUser?.id &&
+    resolvedUserId.trim() === resolvedUserId &&
+    !resolvedUserId.includes(":") &&
+    resolvedUserId !== "anon";
+
+  // Platform and drill-down sessions keep their current preferences. Recovery
+  // additionally requires the user's own explicit, unambiguous tenant.
+  const ownsRetainedActivity =
+    ownsActivity &&
+    !!resolvedTenantId &&
+    resolvedTenantId === storeUser?.tenantId &&
+    resolvedTenantId.trim() === resolvedTenantId &&
+    !resolvedTenantId.includes(":") &&
+    resolvedTenantId !== "default" &&
+    resolvedTenantId !== "platform";
+
+  const scope = { tenantId: resolvedTenantId, userId: resolvedUserId, persistPreferences };
+  const storageKey =
+    table === RETAINED_ACTIVITY_TABLE || (table === ACTIVITY_TABLE && !ownsActivity)
+      ? null
+      : buildDataGridPreferencesKey({ ...scope, tableId });
+  const fallbackKey = ownsRetainedActivity
+    ? buildDataGridPreferencesKey({ ...scope, tableId: RETAINED_ACTIVITY_TABLE })
+    : null;
 
   const columnsSignature = useMemo(
     () =>
@@ -332,27 +376,46 @@ export function useDataGridPreferences<TItem = unknown>({
   );
 
   const [preferences, setPreferences] = useState<DataGridPreferences>(() => {
-    const stored = readPreferencesFromStorage(storageKey);
+    const stored = readPreferencesFromStorage(storageKey, fallbackKey);
     return reconcileDataGridPreferences(stored, columns, defaults);
   });
 
-  const [prevStorageKey, setPrevStorageKey] = useState(storageKey);
+  const [owner, setOwner] = useState({ storageKey, fallbackKey });
+  // Keep the owner object specific to this mount of the layout. Work scheduled by
+  // a previous owner must also expire when switching away and back to the same key.
+  const liveOwner = useRef<typeof owner | null>(owner);
+  useLayoutEffect(() => {
+    liveOwner.current = owner;
+    return () => {
+      liveOwner.current = null;
+    };
+  }, [owner]);
+  const isCurrent = useCallback(() => {
+    if (liveOwner.current !== owner) return false;
+    if (table !== ACTIVITY_TABLE || !owner.storageKey) return true;
+    const state = useAppStore.getState();
+    return (
+      !state.isAuthTransitioning &&
+      persistedPrincipalKey(state) === activityPrincipal &&
+      getActivePrincipalKey() === activityPrincipal
+    );
+  }, [owner, activityPrincipal, table]);
   const [prevColumnsSignature, setPrevColumnsSignature] = useState(columnsSignature);
   const [prevDefaultDensity, setPrevDefaultDensity] = useState(defaultDensity);
   const [hasStoredOverride, setHasStoredOverride] = useState<boolean>(
-    () => readPreferencesFromStorage(storageKey) !== null,
+    () => readPreferencesFromStorage(storageKey, fallbackKey) !== null,
   );
   const [persistRequest, setPersistRequest] = useState<{
-    action: "idle" | "write" | "remove";
+    action: "idle" | "write";
     seq: number;
   }>({ action: "idle", seq: 0 });
   const lastHandledSeqRef = useRef(0);
 
-  if (storageKey !== prevStorageKey) {
-    setPrevStorageKey(storageKey);
+  if (storageKey !== owner.storageKey || fallbackKey !== owner.fallbackKey) {
+    setOwner({ storageKey, fallbackKey });
     setPrevColumnsSignature(columnsSignature);
     setPrevDefaultDensity(defaultDensity);
-    const stored = readPreferencesFromStorage(storageKey);
+    const stored = readPreferencesFromStorage(storageKey, fallbackKey);
     setHasStoredOverride(stored !== null);
     setPersistRequest((prev) => ({ action: "idle", seq: prev.seq }));
     setPreferences(reconcileDataGridPreferences(stored, columns, defaults));
@@ -386,12 +449,10 @@ export function useDataGridPreferences<TItem = unknown>({
   useEffect(() => {
     if (persistRequest.seq === lastHandledSeqRef.current) return;
     lastHandledSeqRef.current = persistRequest.seq;
-    if (persistRequest.action === "write") {
-      writePreferencesToStorage(storageKey, preferences);
-    } else if (persistRequest.action === "remove") {
-      removePreferencesFromStorage(storageKey);
+    if (persistRequest.action === "write" && isCurrent()) {
+      writePreferencesToStorage(owner.storageKey, preferences);
     }
-  }, [persistRequest, preferences, storageKey]);
+  }, [persistRequest, preferences, owner, isCurrent]);
 
   const setColumnVisibility = useCallback(
     (
@@ -399,6 +460,7 @@ export function useDataGridPreferences<TItem = unknown>({
         | Record<string, boolean>
         | ((prev: Record<string, boolean>) => Record<string, boolean>),
     ) => {
+      if (!isCurrent()) return;
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
       setPreferences((prev) => {
@@ -416,11 +478,12 @@ export function useDataGridPreferences<TItem = unknown>({
         return { ...prev, columnVisibility: normalized };
       });
     },
-    [columns],
+    [columns, isCurrent],
   );
 
   const setColumnOrder = useCallback(
     (updater: string[] | ((prev: string[]) => string[])) => {
+      if (!isCurrent()) return;
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
       setPreferences((prev) => {
@@ -433,13 +496,14 @@ export function useDataGridPreferences<TItem = unknown>({
         return { ...prev, columnOrder: reconciled.columnOrder };
       });
     },
-    [columns, defaults],
+    [columns, defaults, isCurrent],
   );
 
   const setColumnSizing = useCallback(
     (
       updater: Record<string, number> | ((prev: Record<string, number>) => Record<string, number>),
     ) => {
+      if (!isCurrent()) return;
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
       setPreferences((prev) => {
@@ -452,7 +516,7 @@ export function useDataGridPreferences<TItem = unknown>({
         return { ...prev, columnSizing: reconciled.columnSizing };
       });
     },
-    [columns, defaults],
+    [columns, defaults, isCurrent],
   );
 
   const setColumnPinning = useCallback(
@@ -461,6 +525,7 @@ export function useDataGridPreferences<TItem = unknown>({
         | Record<string, DataGridColumnPin>
         | ((prev: Record<string, DataGridColumnPin>) => Record<string, DataGridColumnPin>),
     ) => {
+      if (!isCurrent()) return;
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
       setPreferences((prev) => {
@@ -476,7 +541,7 @@ export function useDataGridPreferences<TItem = unknown>({
         return nextPrefs;
       });
     },
-    [columns],
+    [columns, isCurrent],
   );
 
   const applyColumnDraft = useCallback(
@@ -486,6 +551,7 @@ export function useDataGridPreferences<TItem = unknown>({
       columnPinning?: Record<string, DataGridColumnPin>;
       resetSizing?: boolean;
     }) => {
+      if (!isCurrent()) return;
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
       setPreferences((prev) =>
@@ -502,43 +568,56 @@ export function useDataGridPreferences<TItem = unknown>({
         ),
       );
     },
-    [columns, defaults],
+    [columns, defaults, isCurrent],
   );
 
-  const setDensity = useCallback((density: DataGridDensity) => {
-    const normalized = normalizeDataGridDensity(density, "comfortable");
-    setHasStoredOverride(true);
-    setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
-    setPreferences((prev) =>
-      prev.density === normalized ? prev : { ...prev, density: normalized },
-    );
-  }, []);
-
-  const setViewMode = useCallback((viewMode: string | undefined) => {
-    if (viewMode !== undefined) {
+  const setDensity = useCallback(
+    (density: DataGridDensity) => {
+      if (!isCurrent()) return;
+      const normalized = normalizeDataGridDensity(density, "comfortable");
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
-    }
-    setPreferences((prev) => {
-      if (viewMode === undefined) {
-        if (prev.viewMode === undefined) return prev;
-        const next = { ...prev };
-        delete next.viewMode;
-        return next;
-      }
-      return prev.viewMode === viewMode ? prev : { ...prev, viewMode };
-    });
-  }, []);
+      setPreferences((prev) =>
+        prev.density === normalized ? prev : { ...prev, density: normalized },
+      );
+    },
+    [isCurrent],
+  );
 
-  const setSummaryExpanded = useCallback((summaryExpanded: boolean | undefined) => {
-    setHasStoredOverride(true);
-    setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
-    setPreferences((prev) =>
-      prev.summaryExpanded === summaryExpanded ? prev : { ...prev, summaryExpanded },
-    );
-  }, []);
+  const setViewMode = useCallback(
+    (viewMode: string | undefined) => {
+      if (!isCurrent()) return;
+      if (viewMode !== undefined) {
+        setHasStoredOverride(true);
+        setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
+      }
+      setPreferences((prev) => {
+        if (viewMode === undefined) {
+          if (prev.viewMode === undefined) return prev;
+          const next = { ...prev };
+          delete next.viewMode;
+          return next;
+        }
+        return prev.viewMode === viewMode ? prev : { ...prev, viewMode };
+      });
+    },
+    [isCurrent],
+  );
+
+  const setSummaryExpanded = useCallback(
+    (summaryExpanded: boolean | undefined) => {
+      if (!isCurrent()) return;
+      setHasStoredOverride(true);
+      setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
+      setPreferences((prev) =>
+        prev.summaryExpanded === summaryExpanded ? prev : { ...prev, summaryExpanded },
+      );
+    },
+    [isCurrent],
+  );
 
   const resetColumns = useCallback(() => {
+    if (!isCurrent()) return;
     const { columnVisibility, columnOrder } = buildDefaultColumnState(columns);
     setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
     setPreferences((prev) => {
@@ -551,14 +630,15 @@ export function useDataGridPreferences<TItem = unknown>({
       delete next.columnPinning;
       return next;
     });
-  }, [columns]);
+  }, [columns, isCurrent]);
 
   const resetPreferences = useCallback(() => {
+    if (!isCurrent()) return;
     setHasStoredOverride(false);
-    setPersistRequest((prev) => ({ action: "remove", seq: prev.seq + 1 }));
-    removePreferencesFromStorage(storageKey);
+    setPersistRequest((prev) => ({ action: "idle", seq: prev.seq }));
+    removePreferencesFromStorage(storageKey, fallbackKey);
     setPreferences(buildDefaultDataGridPreferences(columns, defaults));
-  }, [columns, defaults, storageKey]);
+  }, [columns, defaults, storageKey, fallbackKey, isCurrent]);
 
   return {
     queryOwner: JSON.stringify([resolvedTenantId, resolvedUserId]),

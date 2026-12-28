@@ -5,12 +5,13 @@ import {
   NotificationSignalRProvider,
   useNotificationHub,
 } from "@core/providers/notification-provider";
-import { SignalRProvider } from "@core/providers/signalr-provider";
+import { SignalRProvider, useSignalRContext } from "@core/providers/signalr-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { User } from "@modules/auth/core/domain/entities/User";
 
 interface MockConn {
   url: string;
+  accessTokenFactory: () => string;
   state: number;
   start: ReturnType<typeof vi.fn>;
   stop: ReturnType<typeof vi.fn>;
@@ -40,7 +41,9 @@ vi.mock("@microsoft/signalr", () => {
   const HubConnectionState = { Disconnected: 0, Connecting: 1, Connected: 2, Reconnecting: 4 };
   class MockHubConnectionBuilder {
     private url = "";
-    withUrl(url: string) {
+    private accessTokenFactory = () => "";
+    withUrl(url: string, options: { accessTokenFactory: () => string }) {
+      this.accessTokenFactory = options.accessTokenFactory;
       this.url = url;
       return this;
     }
@@ -54,6 +57,7 @@ vi.mock("@microsoft/signalr", () => {
       const handlers = new Map<string, (payload: unknown) => void>();
       const conn: MockConn = {
         url: this.url,
+        accessTokenFactory: this.accessTokenFactory,
         state: HubConnectionState.Disconnected,
         start: vi.fn(async () => {
           conn.state = HubConnectionState.Connected;
@@ -143,6 +147,157 @@ describe("SEC-FE-05 SignalR & NotificationHub actor, authorization, MFA & previe
       _hasHydrated: true,
     });
   });
+
+  it.each([
+    ["user", "customer_account"],
+    ["customer_account", "user"],
+  ] as const)(
+    "isolates the same ID from %s to %s across both hubs and discards late frames",
+    async (from, to) => {
+      useAppStore.setState({ principalType: from });
+      const frames: unknown[] = [];
+      function Probe() {
+        const family = useAppStore((s) => s.principalType);
+        const hub = useNotificationHub();
+        const audit = useSignalRContext();
+        if (family === to)
+          frames.push([
+            hub.unreadCount,
+            hub.latestNotification?.id,
+            hub.connection,
+            audit.connection,
+          ]);
+        return null;
+      }
+      const mounted = render(
+        <SignalRProvider>
+          <NotificationSignalRProvider>
+            <Probe />
+          </NotificationSignalRProvider>
+        </SignalRProvider>,
+      );
+      try {
+        const pair = () => signalRState.connections.filter((c) => c.state === 2);
+        await waitFor(() => expect(pair()).toHaveLength(2));
+        const previous = pair();
+        const oldNotifications = previous.find((c) => c.url.includes("/hubs/notifications"))!;
+        act(() => {
+          oldNotifications.emit("UnreadCountUpdated", 25);
+          oldNotifications.emit("ReceiveNotification", { id: "before", title: "before" });
+          useAppStore.setState({ user: mkUser("refreshed-ciphertext", "alice") });
+        });
+        expect(pair()).toEqual(previous);
+        act(() => {
+          useAppStore.setState({ principalType: to });
+          // The store changes before React tears down the previous hubs.
+          for (const conn of previous) expect(conn.accessTokenFactory()).toBe("");
+        });
+        expect(frames.length).toBeGreaterThan(0);
+        for (const frame of frames) expect(frame).toEqual([0, undefined, null, null]);
+        for (const conn of previous) expect(conn.stop).toHaveBeenCalled();
+        await waitFor(() => expect(pair()).toHaveLength(2));
+        for (const conn of pair()) expect(conn.accessTokenFactory()).toBe(signalRState.token);
+        const current = pair().find((c) => c.url.includes("/hubs/notifications"))!;
+        act(() => {
+          current.emit("UnreadCountUpdated", 7);
+          current.emit("ReceiveNotification", { id: "active", title: "active" });
+        });
+        act(() => {
+          oldNotifications.emit("UnreadCountUpdated", 99);
+          oldNotifications.emit("ReceiveNotification", { id: "retired", title: "retired" });
+        });
+        expect(frames.at(-1)).toEqual([
+          7,
+          "active",
+          current,
+          pair().find((c) => c.url.includes("/hubs/audit")),
+        ]);
+      } finally {
+        mounted.unmount();
+      }
+    },
+  );
+
+  it.each(["permission", "role", "restricted field"])(
+    "expires both hubs and captured updates on a %s downgrade",
+    async (change) => {
+      useAppStore.setState({ principalType: "user" });
+      const frames: unknown[] = [];
+      let capture = false;
+      let hub!: ReturnType<typeof useNotificationHub>;
+      function Probe() {
+        useAppStore((s) => s.permissions);
+        useAppStore((s) => s.roles);
+        useAppStore((s) => s.restrictedFields);
+        hub = useNotificationHub();
+        const audit = useSignalRContext();
+        if (capture)
+          frames.push([
+            hub.unreadCount,
+            hub.latestNotification?.id,
+            hub.connection,
+            audit.connection,
+          ]);
+        return null;
+      }
+      const mounted = render(
+        <SignalRProvider>
+          <NotificationSignalRProvider>
+            <Probe />
+          </NotificationSignalRProvider>
+        </SignalRProvider>,
+      );
+      try {
+        const connected = () => signalRState.connections.filter((c) => c.state === 2);
+        await waitFor(() => expect(connected()).toHaveLength(2));
+        const old = connected();
+        const notifications = old.find((c) => c.url.includes("/hubs/notifications"))!;
+        act(() => {
+          notifications.emit("UnreadCountUpdated", 25);
+          notifications.emit("ReceiveNotification", { id: "before", title: "before" });
+        });
+        const savedSetter = hub.setUnreadCount;
+        signalRState.token = "refreshed";
+        act(() =>
+          useAppStore.setState((s) => ({
+            permissions: [...s.permissions].reverse(),
+            roles: [...s.roles],
+          })),
+        );
+        expect(connected()).toEqual(old);
+        for (const conn of old) expect(conn.accessTokenFactory()).toBe("refreshed");
+        expect(hub.unreadCount).toBe(25);
+
+        let oldTokens: string[] = [];
+        capture = true;
+        act(() => {
+          if (change === "permission") useAppStore.setState({ permissions: ["System.Audit.Read"] });
+          if (change === "role") useAppStore.setState({ roles: [] });
+          if (change === "restricted field")
+            useAppStore.setState({ restrictedFields: { contacts: ["phoneNumber"] } });
+          oldTokens = old.map((c) => c.accessTokenFactory());
+        });
+        capture = false;
+        expect.soft(oldTokens).toEqual(["", ""]);
+        expect.soft(frames[0]).toEqual([0, undefined, null, null]);
+        await waitFor(() => expect(connected()).toHaveLength(2));
+        for (const conn of old) expect(conn.stop).toHaveBeenCalled();
+        const active = connected().find((c) => c.url.includes("/hubs/notifications"))!;
+        act(() => active.emit("UnreadCountUpdated", 7));
+        act(() => {
+          notifications.emit("UnreadCountUpdated", 99);
+          notifications.emit("ReceiveNotification", { id: "stale", title: "stale" });
+          savedSetter(0);
+        });
+        expect(hub.latestNotification).toBeNull();
+        expect(hub.unreadCount).toBe(7);
+        act(() => hub.setUnreadCount((count) => count - 1));
+        expect(hub.unreadCount).toBe(6);
+      } finally {
+        mounted.unmount();
+      }
+    },
+  );
 
   it("tears down SignalR & NotificationHub on actor swap, permission downgrade, MFA gate, and skips preview routes", async () => {
     let hubReadout = { unreadCount: -1, latestNotification: null as unknown };

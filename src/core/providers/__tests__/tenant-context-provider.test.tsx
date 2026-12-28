@@ -237,6 +237,52 @@ describe("TenantContextProvider", () => {
     expect(mockBroadcastTenantContext).toHaveBeenLastCalledWith("member-tenant-5");
   });
 
+  it.each(["success", "denied"])(
+    "keeps workspace B when workspace A settles last with %s",
+    async (outcome) => {
+      const first = Promise.withResolvers<unknown>();
+      const account = useAppStore.getState().user!;
+      const principal = (id: string) => ({
+        ...account,
+        tenantId: id,
+        permissions: ["tenants.drill_down", "read." + id],
+        roles: [{ roleId: id, roleName: id, roleCode: id, inheritedPermissions: [] }],
+        restrictedFields: { contacts: [id] },
+      });
+      mockGetCurrentPrincipal
+        .mockReturnValueOnce(first.promise)
+        .mockResolvedValueOnce(principal("B"));
+      const { result } = renderHook(() => useTenantContext(), {
+        wrapper: createWrapper(queryClient),
+      });
+      await act(async () => {
+        for (const id of ["A", "B"]) {
+          result.current.enterTenantWorld({ id, name: id }, { redirectTo: null });
+        }
+      });
+      expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(2);
+      expect(useAppStore.getState().user?.tenantId).toBe("B");
+
+      await act(async () => {
+        if (outcome === "denied") first.reject({ status: 403 });
+        else first.resolve(principal("A"));
+      });
+
+      expect(mockApiService.setTenantContext).toHaveBeenLastCalledWith("B");
+      expect(mockBroadcastTenantContext).toHaveBeenLastCalledWith("B");
+      expect(JSON.parse(sessionStorage.getItem(STORAGE_KEYS.tenant_context)!)).toMatchObject({
+        id: "B",
+      });
+      expect(useAppStore.getState()).toMatchObject({
+        isAuthenticated: true,
+        user: { tenantId: "B" },
+        roles: principal("B").roles,
+        permissions: principal("B").permissions,
+        restrictedFields: principal("B").restrictedFields,
+      });
+    },
+  );
+
   it("resyncs principal and clears lastAuthRefresh immediately when switching with redirectTo: null", async () => {
     sessionStorage.setItem(STORAGE_KEYS.lastAuthRefresh, "1700000000000");
     useAppStore.setState({

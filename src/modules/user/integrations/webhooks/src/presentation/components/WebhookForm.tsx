@@ -8,6 +8,7 @@
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
+import { useModuleQueryScope } from "@core/cache";
 import { useWebhookFormViewModel } from "../viewmodels/useWebhookFormViewModel";
 import { Button } from "@core/ui/button";
 import { Separator } from "@core/ui/separator";
@@ -40,7 +41,20 @@ interface WebhookFormProps {
  * Presentation UI component rendering the webhook form.
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
-export function WebhookForm({ mode, webhook, open, onOpenChange, onSuccess }: WebhookFormProps) {
+export function WebhookForm(props: WebhookFormProps) {
+  const { tenantScope, epoch, isScopeReady } = useModuleQueryScope();
+  if (!props.open || !isScopeReady) return null;
+  const owner = JSON.stringify([
+    tenantScope,
+    epoch,
+    props.mode,
+    props.webhook?.tenantId,
+    props.webhook?.id,
+  ]);
+  return <WebhookFormSession key={owner} {...props} />;
+}
+
+function WebhookFormSession({ mode, webhook, open, onOpenChange, onSuccess }: WebhookFormProps) {
   const { t } = useI18n();
   const vm = useWebhookFormViewModel({ mode, webhook, onSuccess });
 
