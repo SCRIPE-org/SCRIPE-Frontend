@@ -6,7 +6,9 @@ import NotFound from "@/shell/modules/NotFound";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { Booking360View } from "@modules/venue/booking-360/src/presentation/views/Booking360View";
 
-export const Route = createFileRoute("/_modules/(venue)/_workspace-venue/venue/bookings/$reservationId")({
+export const Route = createFileRoute(
+  "/_modules/(venue)/_workspace-venue/venue/bookings/$reservationId",
+)({
   component: BookingDetailPage,
   head: () =>
     routeHead({

@@ -6,7 +6,9 @@ import NotFound from "@/shell/modules/NotFound";
 import { CustomerAccountSubscriptionsView } from "@modules/entitlements/customer-account-subscriptions";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
-export const Route = createFileRoute("/_modules/(billing)/entitlements/customer-account-subscriptions")({
+export const Route = createFileRoute(
+  "/_modules/(billing)/entitlements/customer-account-subscriptions",
+)({
   component: CustomerAccountSubscriptionsPage,
   head: () =>
     routeHead({

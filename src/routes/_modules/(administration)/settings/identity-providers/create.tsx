@@ -6,7 +6,9 @@ import NotFound from "@/shell/modules/NotFound";
 import { IdentityProviderDetailView } from "@modules/identity/identity-providers";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
-export const Route = createFileRoute("/_modules/(administration)/settings/identity-providers/create")({
+export const Route = createFileRoute(
+  "/_modules/(administration)/settings/identity-providers/create",
+)({
   component: IdentityProviderCreatePage,
   head: () =>
     routeHead({

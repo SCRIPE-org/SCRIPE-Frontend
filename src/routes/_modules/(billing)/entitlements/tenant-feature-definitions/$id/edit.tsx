@@ -6,7 +6,9 @@ import NotFound from "@/shell/modules/NotFound";
 import { FeatureDefinitionFormView } from "@modules/entitlements/tenant-plans";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
-export const Route = createFileRoute("/_modules/(billing)/entitlements/tenant-feature-definitions/$id/edit")({
+export const Route = createFileRoute(
+  "/_modules/(billing)/entitlements/tenant-feature-definitions/$id/edit",
+)({
   component: EditFeatureDefinitionPage,
   head: () =>
     routeHead({
