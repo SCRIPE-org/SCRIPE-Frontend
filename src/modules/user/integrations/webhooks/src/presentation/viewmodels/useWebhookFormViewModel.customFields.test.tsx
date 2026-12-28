@@ -42,6 +42,21 @@ vi.mock("@modules/integrations/di", () => ({
 }));
 
 import { useWebhookFormViewModel, WEBHOOK_ENTITY_TYPE_KEY } from "./useWebhookFormViewModel";
+import { webhookKeys } from "./useWebhooksViewModel";
+
+function withCachedWebhook(webhook: WebhookSubscription) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const listKey = webhookKeys.list({});
+  const detailKey = webhookKeys.detail(webhook.id);
+  client.setQueryData(listKey, [webhook]);
+  client.setQueryData(detailKey, webhook);
+  return {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+    invalidated: () => [listKey, detailKey].map((key) => client.getQueryState(key)?.isInvalidated),
+  };
+}
 
 function wrapper({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({
@@ -132,10 +147,11 @@ describe("useWebhookFormViewModel + custom fields", () => {
       const pending = new Promise<void>((resolve) => {
         finish = resolve;
       });
+      const cache = withCachedWebhook(webhook);
       mockUpdate.mockReturnValueOnce(pending);
       const { result, unmount } = renderHook(
         () => useWebhookFormViewModel({ mode: "edit", webhook, onSuccess }),
-        { wrapper },
+        { wrapper: cache.wrapper },
       );
       await waitFor(() => expect(result.current.customFieldConfigs).toHaveLength(1));
       act(() => result.current.updateCustomFieldValue(PRIORITY_FIELD.name, "high"));
@@ -153,11 +169,75 @@ describe("useWebhookFormViewModel + custom fields", () => {
         finish();
         await submission;
       });
+      expect(cache.invalidated()).toEqual([change === "unmount", change === "unmount"]);
+      expect(mockErrorToast).not.toHaveBeenCalled();
       expect(extension.saveValues).not.toHaveBeenCalled();
       expect(mockSuccessToast).not.toHaveBeenCalled();
       expect(onSuccess).not.toHaveBeenCalled();
     },
   );
+
+  it("retries custom fields without replaying a committed selection after refetch", async () => {
+    const initial = makeWebhook({ events: ["user_subscription.created"] });
+    const updated = makeWebhook({ events: ["customer_account_subscription.created"] });
+    const cache = withCachedWebhook(initial);
+    const extension = registerFakeCustomFieldsExtension({
+      getFormFields: vi.fn().mockResolvedValue([PRIORITY_FIELD]),
+      saveValues: vi.fn().mockRejectedValueOnce(new Error("failed")).mockResolvedValue(undefined),
+    });
+    mockUpdate.mockResolvedValue(undefined);
+    const { result, rerender } = renderHook(
+      (webhook) => useWebhookFormViewModel({ mode: "edit", webhook }),
+      { wrapper: cache.wrapper, initialProps: initial },
+    );
+    await waitFor(() => expect(result.current.customFieldConfigs).toHaveLength(1));
+    act(() => {
+      result.current.setSelectedEvents(updated.events);
+      result.current.updateCustomFieldValue(PRIORITY_FIELD.name, "high");
+    });
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenCalledWith(
+      initial.id,
+      expect.objectContaining({ events: updated.events }),
+    );
+    expect(mockErrorToast).toHaveBeenCalledWith({ title: "webhooks.customFieldsSaveError" });
+    expect(mockSuccessToast).not.toHaveBeenCalled();
+    rerender(updated);
+    expect(result.current.eventsError).toBeUndefined();
+    expect(result.current.isValid).toBe(true);
+    expect(cache.invalidated()).toEqual([true, true]);
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenNthCalledWith(
+      2,
+      initial.id,
+      expect.objectContaining({ events: undefined }),
+    );
+    expect(extension.saveValues).toHaveBeenCalledTimes(2);
+    expect(mockSuccessToast).toHaveBeenCalledOnce();
+    rerender(makeWebhook({ events: ["another.event"] }));
+    act(() => result.current.toggleEvent("draft.event"));
+    expect(result.current.eventsError).toBe("webhooks.eventsChanged");
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenCalledTimes(2);
+  });
+
+  it("retains the original baseline and cache after a rejected selector update", async () => {
+    const initial = makeWebhook();
+    const cache = withCachedWebhook(initial);
+    registerFakeCustomFieldsExtension();
+    mockUpdate.mockRejectedValueOnce(new Error("failed"));
+    const { result, rerender } = renderHook(
+      (webhook) => useWebhookFormViewModel({ mode: "edit", webhook }),
+      { wrapper: cache.wrapper, initialProps: initial },
+    );
+    act(() => result.current.toggleEvent("draft.event"));
+    await act(async () => result.current.handleSubmit());
+    expect(cache.invalidated()).toEqual([false, false]);
+    rerender(makeWebhook({ events: ["external.event"] }));
+    expect(result.current.eventsError).toBe("webhooks.eventsChanged");
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenCalledOnce();
+  });
 
   it("keeps saved IDs visible after the event catalog fails", async () => {
     registerFakeCustomFieldsExtension();

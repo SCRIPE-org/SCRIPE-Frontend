@@ -120,8 +120,11 @@ export function useWebhookFormViewModel({
       isCurrent() ? webhookRepository.create(data) : Promise.resolve(undefined),
   });
   const updateMutation = useMutation({
-    mutationFn: (data: UpdateWebhookRequest) =>
-      isCurrent() ? webhookRepository.update(webhook!.id, data) : Promise.resolve(undefined),
+    mutationFn: async (data: UpdateWebhookRequest) => {
+      if (!isCurrent() || !record) return false;
+      await webhookRepository.update(record.id, data);
+      return true;
+    },
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -149,12 +152,19 @@ export function useWebhookFormViewModel({
         } else {
           if (!record) return;
           ownerId = record.id;
-          await updateMutation.mutateAsync({
+          // A metadata edit must not replay a stale event list.
+          const events = selectionChanged && selectedEvents.length > 0 ? selectedEvents : undefined;
+          const committed = await updateMutation.mutateAsync({
             ...details,
             url: url || undefined,
-            // A metadata edit must not replay a stale event list.
-            events: selectionChanged && selectedEvents.length > 0 ? selectedEvents : undefined,
+            events,
           });
+          if (!committed) return;
+          // Custom fields are a separate write. A retry must compare with the selection
+          // already committed by this editor, even if that second write fails.
+          if (events && isCurrent()) {
+            setInitial({ id: record.id, tenantId: record.tenantId, events });
+          }
         }
       } catch (err) {
         if (isCurrent())
@@ -164,6 +174,10 @@ export function useWebhookFormViewModel({
           });
         return;
       }
+      // The list and detail share this prefix. Closing the editor does not undo
+      // the repository commit, but a new security context owns a different cache.
+      if (isContextEpochStale(epoch)) return;
+      void queryClient.invalidateQueries({ queryKey: webhookKeys.all });
       if (!isCurrent()) return;
       try {
         await saveCustomFieldValues(ownerId);
@@ -178,9 +192,7 @@ export function useWebhookFormViewModel({
         return;
       }
       if (!isCurrent()) return;
-      queryClient.invalidateQueries({ queryKey: webhookKeys.all });
       if (mode === "edit") {
-        queryClient.invalidateQueries({ queryKey: webhookKeys.detail(ownerId) });
         success({ title: t("webhooks.updated"), description: t("webhooks.updatedDesc") });
       } else {
         success({ title: t("webhooks.created"), description: t("webhooks.createdDesc") });
