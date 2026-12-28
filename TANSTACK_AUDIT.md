@@ -11,7 +11,11 @@ Reviewed on 20 December 2026 against the local MMC-Frontend checkout. The implem
 | Table and virtual lists | Shared Table v8 adapter and two Virtual consumers                            | Shared Table v8 adapter, no useVirtualizer matches                                   | SCRIPE now uses stable item keys, measures table rows and binds the scroll viewport at layout. Grouped or expanded detail rows use normal rendering. Expanded large lists can cost more until collapsed. |
 | Developer tools         | Query Devtools                                                               | Router and React devtools packages                                                   | Additional development panels are optional. No development-only UI is introduced in the production portal.                                                                                               |
 
-## Package decisions
+## Workspace routing update, 28 December 2026
+
+The frontend now uses React and React DOM 19.3.1, Vite 8.4.6, TanStack React Router 1.172.1, router plugin 1.170.3 and router CLI 1.168.4. These were the stable npm releases checked on this date. See [workspace route ownership](docs/architecture/components.md#choose-the-workspace) for the file convention. The generated tree retained all 236 full paths and 228 navigation destinations. The earlier comparison below records the versions measured at the time.
+
+## Package decisions, 20 December 2026
 
 Registry checks found Router 1.171.0, router plugin 1.170.1, CLI 1.168.2, React 19.3.1, Vite 8.4.4, TypeScript 7.1.2 and Tailwind 4.3.5 current. Updated Query 5.108.8 and its Devtools 5.107.1 to 5.108.9 and Virtual 3.15.3 to 3.15.4. Both applications declare Table v8. Retain 8.21.3 pending a separate migration to 9.3.1 with sorting, selection, grouped rows, keyboard navigation, saved layouts, RTL resizing and virtual scroll verification.
 

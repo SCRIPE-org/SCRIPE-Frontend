@@ -16,7 +16,7 @@ import { SeasonCreateDialog } from "./SeasonCreateDialog";
 import { SeasonCatalog } from "./SeasonCatalog";
 export { validateCreateSeason, type CreateSeasonValidationInput } from "./SeasonCreateDialog";
 
-const seasonsRoute = getRouteApi("/_modules/academy/seasons");
+const seasonsRoute = getRouteApi("/_modules/(academy)/academy/seasons");
 
 export function AcademySeasonsView() {
   useModuleLocales(() => import("../../../locales"), "academy.seasons");

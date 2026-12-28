@@ -63,7 +63,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = () => {};
 }
 
-import { CustomFieldsSection } from "@/modules/custom-fields/custom-fields/custom-field";
+import { CustomFieldsSection } from "@modules/custom-fields/custom-field";
 import { DefinitionsView } from "../views/DefinitionsView";
 import { DEFINITION_ENTITY_TYPE_KEY } from "../viewmodels/useDefinitionsViewModel";
 

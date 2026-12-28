@@ -18,7 +18,7 @@ import {
   registerCustomFieldsExtension,
   type CustomFieldsExtensionApi,
 } from "@core/crud/customFieldsExtension";
-import { CustomFieldsSection } from "@/modules/custom-fields/custom-fields/custom-field";
+import { CustomFieldsSection } from "@modules/custom-fields/custom-field";
 import { DefinitionFormDialog } from "./DefinitionFormDialog";
 
 vi.mock("@core/providers/i18n-provider", () => ({
