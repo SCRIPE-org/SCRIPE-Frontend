@@ -32,6 +32,11 @@ import { useWebhookEvents } from "./useWebhookEvents";
  */
 export { WEBHOOK_ENTITY_TYPE_KEY, type UseWebhookFormViewModelOptions, isValidWebhookUrl };
 
+function sameSelection(left: readonly string[], right: readonly string[]) {
+  const keys = new Set(left);
+  return keys.size === new Set(right).size && right.every((key) => keys.has(key));
+}
+
 /**
  * React hook/ViewModel orchestrating state and data flows for webhook subscription forms.
  *
@@ -58,16 +63,20 @@ export function useWebhookFormViewModel({
   const [maxRetries, setMaxRetries] = useState(3);
   const [maxConsecutiveFailures, setMaxConsecutiveFailures] = useState(10);
 
-  // Populate form when editing (render-time state-sync)
-  const [prevWebhook, setPrevWebhook] = useState(webhook);
-  if (mode === "edit" && webhook && webhook !== prevWebhook) {
-    setPrevWebhook(webhook);
-    setUrl(webhook.url);
-    setDescription(webhook.description || "");
-    setSelectedEvents(webhook.events || []);
-    setScope(webhook.scope || (isPlatformScope ? "platform_only" : "tenant_only"));
-    setMaxRetries(webhook.maxRetries);
-    setMaxConsecutiveFailures(webhook.maxConsecutiveFailures);
+  // Initialize preloaded records too. A refetch of the same owner must not replace a draft.
+  const record = mode === "edit" ? webhook : null;
+  const [initial, setInitial] = useState<Pick<
+    WebhookSubscription,
+    "id" | "tenantId" | "events"
+  > | null>(null);
+  if (record?.id !== initial?.id || record?.tenantId !== initial?.tenantId) {
+    setInitial(record ? { id: record.id, tenantId: record.tenantId, events: record.events } : null);
+    setUrl(record?.url ?? "");
+    setDescription(record?.description ?? "");
+    setSelectedEvents(record?.events ?? []);
+    setScope(record?.scope || (isPlatformScope ? "platform_only" : "tenant_only"));
+    setMaxRetries(record?.maxRetries ?? 3);
+    setMaxConsecutiveFailures(record?.maxConsecutiveFailures ?? 10);
   }
 
   // ─── Custom Fields ─────────────────────────────────────────
@@ -77,6 +86,9 @@ export function useWebhookFormViewModel({
   // ─── Events catalog & filtering ───────────────────────────
   const {
     availableEvents,
+    selectedCount,
+    allSelected,
+    retainedEvents,
     isLoadingEvents,
     eventSearchTerm,
     setEventSearchTerm,
@@ -84,7 +96,11 @@ export function useWebhookFormViewModel({
     toggleEvent,
     selectAllInCategory,
     selectAll,
-  } = useWebhookEvents(selectedEvents, setSelectedEvents);
+  } = useWebhookEvents(selectedEvents, setSelectedEvents, initial?.events);
+
+  const selectionChanged = initial !== null && !sameSelection(initial.events, selectedEvents);
+  const selectionConflict =
+    selectionChanged && record && !sameSelection(initial.events, record.events);
 
   // ─── Mutations ───────────────────────────────────────────
   const createMutation = useMutation({
@@ -111,6 +127,7 @@ export function useWebhookFormViewModel({
 
   // ─── Submit handler ──────────────────────────────────────
   const handleSubmit = async () => {
+    if (mode === "edit" && (!record || selectionConflict)) return;
     setIsSubmitting(true);
     try {
       if (mode === "create") {
@@ -146,7 +163,8 @@ export function useWebhookFormViewModel({
           await updateMutation.mutateAsync({
             url: url || undefined,
             description: description || undefined,
-            events: selectedEvents.length > 0 ? selectedEvents : undefined,
+            // Omit unchanged selectors so a metadata edit cannot replay a stale list.
+            events: selectionChanged && selectedEvents.length > 0 ? selectedEvents : undefined,
             scope,
             maxRetries,
             maxConsecutiveFailures,
@@ -176,12 +194,20 @@ export function useWebhookFormViewModel({
   };
 
   // ─── Validation ──────────────────────────────────────────
-  const isValid = url.trim().length > 0 && selectedEvents.length > 0 && isValidWebhookUrl(url);
+  const isValid =
+    !selectionConflict &&
+    url.trim().length > 0 &&
+    selectedEvents.length > 0 &&
+    isValidWebhookUrl(url);
 
   const urlError =
     url.length > 0 && !isValidWebhookUrl(url) ? t("webhooks.urlHttpsRequired") : undefined;
 
-  const eventsError = selectedEvents.length === 0 ? t("webhooks.eventsRequired") : undefined;
+  const eventsError = selectionConflict
+    ? t("webhooks.eventsChanged")
+    : selectedEvents.length === 0
+      ? t("webhooks.eventsRequired")
+      : undefined;
 
   return {
     // Form fields
@@ -201,6 +227,9 @@ export function useWebhookFormViewModel({
 
     // Event catalog
     availableEvents: availableEvents ?? [],
+    selectedCount,
+    allSelected,
+    retainedEvents,
     eventsByCategory,
     isLoadingEvents,
     eventSearchTerm,

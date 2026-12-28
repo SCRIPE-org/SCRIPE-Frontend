@@ -119,6 +119,94 @@ describe("useWebhookFormViewModel + custom fields", () => {
     mockErrorToast.mockClear();
   });
 
+  it("hydrates an existing subscription and preserves a draft on an equivalent refresh", () => {
+    registerFakeCustomFieldsExtension();
+    const initial = makeWebhook({ description: "original", events: ["user_subscription.created"] });
+    const { result, rerender } = renderHook(
+      (webhook) => useWebhookFormViewModel({ mode: "edit", webhook }),
+      { wrapper, initialProps: initial },
+    );
+    expect(result.current.url).toBe(initial.url);
+    expect(result.current.selectedEvents).toEqual(initial.events);
+    act(() => result.current.setDescription("draft"));
+    rerender(makeWebhook({ description: "original", events: [...initial.events] }));
+    expect(result.current.description).toBe("draft");
+    rerender(makeWebhook({ tenantId: "other", description: "another tenant" }));
+    expect(result.current.description).toBe("another tenant");
+    rerender(makeWebhook({ id: "other", description: "different subscription" }));
+    expect(result.current.description).toBe("different subscription");
+  });
+
+  it("keeps historical selectors on bulk edits and sends exactly the intended events", async () => {
+    registerFakeCustomFieldsExtension();
+    const archived = "user_subscription.created";
+    const current = "customer_account_subscription.created";
+    const webhook = makeWebhook({ events: [archived] });
+    mockGetAvailableEvents.mockResolvedValue([{ key: current, category: "subscriptions" }]);
+    mockUpdate.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useWebhookFormViewModel({ mode: "edit", webhook }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.availableEvents).toHaveLength(1));
+    act(() => result.current.selectAll());
+    expect(result.current.selectedEvents).toEqual([archived, current]);
+    act(() => result.current.selectAll());
+    expect(result.current.selectedEvents).toEqual([archived]);
+    act(() => result.current.selectAllInCategory("subscriptions"));
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenCalledWith(
+      webhook.id,
+      expect.objectContaining({ events: [archived, current] }),
+    );
+    expect(webhook.events).toEqual([archived]);
+  });
+
+  it("never clears stored selectors while the available catalog is empty", async () => {
+    registerFakeCustomFieldsExtension();
+    const webhook = makeWebhook({ events: ["*", "unavailable.event"] });
+    const { result } = renderHook(() => useWebhookFormViewModel({ mode: "edit", webhook }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isLoadingEvents).toBe(false));
+    act(() => result.current.selectAll());
+    expect(result.current.selectedEvents).toEqual(webhook.events);
+  });
+
+  it("omits unedited events on a metadata save and blocks conflicting selection changes", async () => {
+    registerFakeCustomFieldsExtension();
+    const initial = makeWebhook({ events: ["previous.event"] });
+    const { result, rerender } = renderHook(
+      (webhook) => useWebhookFormViewModel({ mode: "edit", webhook }),
+      { wrapper, initialProps: initial },
+    );
+    act(() => result.current.setDescription("draft"));
+    rerender(makeWebhook({ events: ["server.event"] }));
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenCalledWith(
+      initial.id,
+      expect.objectContaining({ description: "draft", events: undefined }),
+    );
+    act(() => result.current.toggleEvent("another.event"));
+    expect(result.current.isValid).toBe(false);
+    expect(result.current.eventsError).toBe("webhooks.eventsChanged");
+    await act(async () => result.current.handleSubmit());
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps unavailable keys visible after an explicit removal so the draft can be restored", async () => {
+    registerFakeCustomFieldsExtension();
+    const webhook = makeWebhook({ events: ["previous.event"] });
+    const { result } = renderHook(() => useWebhookFormViewModel({ mode: "edit", webhook }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.retainedEvents).toEqual(webhook.events));
+    act(() => result.current.toggleEvent("previous.event"));
+    expect(result.current.selectedEvents).toEqual([]);
+    expect(result.current.retainedEvents).toEqual(webhook.events);
+    act(() => result.current.toggleEvent("previous.event"));
+    expect(result.current.selectedEvents).toEqual(webhook.events);
+  });
+
   it("fetches custom field definitions with no ownerId in create mode", async () => {
     const extension = registerFakeCustomFieldsExtension({
       getFormFields: vi.fn().mockResolvedValue([PRIORITY_FIELD]),

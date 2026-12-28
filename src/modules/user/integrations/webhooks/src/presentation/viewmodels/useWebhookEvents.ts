@@ -14,11 +14,13 @@ import type { WebhookEventType } from "../../domain/entities/Webhook";
  *
  * @param selectedEvents Currently selected event key strings.
  * @param setSelectedEvents State setter dispatch for selected event keys.
+ * @param savedEvents Original keys kept visible for explicit removal or restoration.
  * @returns Filtered categories, loading state, search controls, and selection mutators.
  */
 export function useWebhookEvents(
   selectedEvents: string[],
   setSelectedEvents: React.Dispatch<React.SetStateAction<string[]>>,
+  savedEvents: readonly string[] = [],
 ) {
   const { webhookRepository } = integrationsContainer;
   const { tenantScope, isScopeReady } = useModuleQueryScope();
@@ -72,13 +74,33 @@ export function useWebhookEvents(
     });
   };
 
+  // A subscription can retain keys that are no longer offered by the catalog.
+  const catalogKeys = new Set(availableEvents?.map((event) => event.key));
+  const selectedKeys = new Set(selectedEvents);
+  const selectedCount = [...catalogKeys].filter((key) => selectedKeys.has(key)).length;
+  const allSelected = catalogKeys.size > 0 && selectedCount === catalogKeys.size;
+  const retainedEvents = availableEvents
+    ? [...new Set([...savedEvents, ...selectedKeys])].filter((key) => !catalogKeys.has(key))
+    : [];
+
   const selectAll = () => {
-    const allKeys = (availableEvents ?? []).map((e) => e.key);
-    setSelectedEvents((prev) => (prev.length === allKeys.length ? [] : allKeys));
+    if (!catalogKeys.size) return;
+    setSelectedEvents((prev) => {
+      const selection = new Set(prev);
+      const remove = [...catalogKeys].every((key) => selection.has(key));
+      for (const key of catalogKeys) {
+        if (remove) selection.delete(key);
+        else selection.add(key);
+      }
+      return [...selection];
+    });
   };
 
   return {
     availableEvents,
+    selectedCount,
+    allSelected,
+    retainedEvents,
     isLoadingEvents,
     eventSearchTerm,
     setEventSearchTerm,
