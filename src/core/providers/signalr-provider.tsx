@@ -145,7 +145,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
   const hubUrl = getHubUrl(hubPath);
 
   const connect = useCallback(async () => {
-    if (contextEpoch !== getContextCacheEpoch()) return;
+    if (!actorKey || contextEpoch !== getContextCacheEpoch()) return;
     // Guard: skip if already connected, connecting, or a connect() call is in-flight
     if (
       isConnectingRef.current ||
@@ -239,6 +239,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
     const checkAndConnect = () => {
       if (
         isAuthenticated &&
+        actorKey &&
         secureTokenService.hasToken() &&
         !mustChangePassword &&
         !requireMfaEnrollment
@@ -248,7 +249,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
           connectTimer = null;
           void connect();
         }, 0);
-      } else if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) {
+      } else if (!isAuthenticated || !actorKey || mustChangePassword || requireMfaEnrollment) {
         // User logged out, must change password, or requires MFA enrollment — tear down connection
         if (connectTimer) {
           clearTimeout(connectTimer);

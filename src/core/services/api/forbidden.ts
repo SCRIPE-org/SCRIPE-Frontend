@@ -44,10 +44,15 @@ export async function handleForbidden(
     appLogger.warn(
       "Tenant isolation violation (TENANT_ISOLATION_VIOLATION) — clearing stale tenant context if present",
     );
-    if (typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEYS.tenant_context)) {
-      clearTenant();
-      notifyTenantContextRejected();
-    } else if (tenantContextId) {
+    let hasContext = Boolean(tenantContextId);
+    if (!hasContext && typeof window !== "undefined") {
+      try {
+        hasContext = Boolean(window.sessionStorage.getItem(STORAGE_KEYS.tenant_context));
+      } catch {
+        // An inaccessible storage hint cannot establish an active workspace.
+      }
+    }
+    if (hasContext) {
       clearTenant();
       notifyTenantContextRejected();
     }

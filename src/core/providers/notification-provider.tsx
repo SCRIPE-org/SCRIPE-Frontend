@@ -173,7 +173,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // ── Connect (mirrors SignalRProvider.connect exactly) ────────────
 
   const connect = useCallback(async () => {
-    if (contextEpoch !== getContextCacheEpoch()) return;
+    if (!actorKey || contextEpoch !== getContextCacheEpoch()) return;
     if (
       isConnectingRef.current ||
       connectionRef.current?.state === HubConnectionState.Connected ||
@@ -288,6 +288,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     const checkAndConnect = () => {
       if (
         isAuthenticated &&
+        actorKey &&
         secureTokenService.hasToken() &&
         !mustChangePassword &&
         !requireMfaEnrollment
@@ -298,7 +299,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
           connectTimer = null;
           void connect();
         }, 0);
-      } else if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) {
+      } else if (!isAuthenticated || !actorKey || mustChangePassword || requireMfaEnrollment) {
         appLogger.debug(
           "[NotifHub] isAuthenticated=false, mustChangePassword=true, or requireMfaEnrollment=true — tearing down",
         );

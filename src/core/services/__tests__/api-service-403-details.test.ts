@@ -269,6 +269,28 @@ describe("ApiService 403 handling", () => {
       vi.mocked(localStorage.getItem).mockReset();
     });
 
+    it("clears live isolation context even when session storage is blocked", async () => {
+      service.setTenantContext("stale-tenant-id");
+      const read = vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+        throw new DOMException("Storage blocked", "SecurityError");
+      });
+      try {
+        const rejection = await rejectionOf(
+          handler,
+          forbiddenError({
+            errorCode: ERROR_CODES.TENANT_ISOLATION_VIOLATION,
+          }),
+        );
+        expect(service.getTenantContext()).toBeNull();
+        expect(rejection).toMatchObject({
+          status: 403,
+          code: ERROR_CODES.TENANT_ISOLATION_VIOLATION,
+        });
+      } finally {
+        read.mockRestore();
+      }
+    });
+
     it("clears stale X-Tenant-Context and rejects with EN localized message on errorCode match", async () => {
       vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
         key === STORAGE_KEYS.LANGUAGE ? "en" : null,
