@@ -175,7 +175,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
               >
                 <span>{t("hrms.overview.manageLeaves") || "Review in Leaves"}</span>
-                <ArrowRight className="h-3 w-3 ms-1" />
+                <ArrowRight className="h-3 w-3 ms-1 rtl:rotate-180" />
               </Button>
             </Link>
           </div>
