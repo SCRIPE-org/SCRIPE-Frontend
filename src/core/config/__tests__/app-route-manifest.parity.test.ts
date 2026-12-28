@@ -112,6 +112,21 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with TanStack route desti
   const pagePermissionKeys = Object.keys(PAGE_PERMISSIONS);
   const pagePermissionSet = new Set(pagePermissionKeys);
 
+  it.each([
+    ["/users", "/_modules/(administration)/users"],
+    ["/customer-accounts", "/_modules/(administration)/customer-accounts"],
+    ["/roles/42", "/_modules/(administration)/roles/$id"],
+    ["/compliance/data-inventory", "/_modules/(compliance)/compliance/data-inventory"],
+    ["/contacts", "/_modules/(contacts)/contacts/"],
+    ["/my-plan", "/_modules/(billing)/my-plan"],
+    ["/venue/calendar", "/_modules/(venue)/_workspace-venue/venue/calendar"],
+  ])("keeps %s inside the authenticated shell with a pathless group", (url, id) => {
+    const matches = router.matchRoutes(url);
+    expect(matches.map((match) => match.routeId)).toContain("/_modules");
+    expect(matches.at(-1)?.routeId).toBe(id);
+    expect(matches.at(-1)?.pathname.replace(/\/$/, "")).toBe(url);
+  });
+
   it("matches a public deep link and preserves opaque filters through navigation", async () => {
     const history = createMemoryHistory({
       initialEntries: ["/academy/card/00123?filter=001&filter=false"],

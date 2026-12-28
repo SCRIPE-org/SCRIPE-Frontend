@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
@@ -34,6 +34,34 @@ describe("Application route contracts", () => {
     expect(files.filter((file) => /\[[^/]+\]|\/page$/.test(file))).toEqual([]);
     const options = JSON.parse(readFileSync(resolve("tsr.config.json"), "utf8"));
     expect(options).toMatchObject({ routeFileIgnorePrefix: "-", autoCodeSplitting: true });
+  });
+
+  it("requires every protected route to belong to a feature workspace", () => {
+    const files = readdirSync(resolve("src/routes/_modules"), {
+      recursive: true,
+      encoding: "utf8",
+    })
+      .map((path) => path.replaceAll("\\", "/"))
+      .filter((path) => path.endsWith(".tsx") && !path.split("/").some((s) => s.startsWith("-")));
+    const workspaces = new Set<string>();
+    for (const file of files) {
+      const group = /^\(([a-z][a-z0-9-]*)\)\/(.+)$/.exec(file);
+      expect(group, file).not.toBeNull();
+      if (group) workspaces.add(group[1]);
+    }
+    for (const name of workspaces) {
+      expect(statSync(resolve("src/modules", name)).isDirectory(), name).toBe(true);
+    }
+    expect(files).toEqual(
+      expect.arrayContaining([
+        "(shared)/index.tsx",
+        "(administration)/users.tsx",
+        "(administration)/customer-accounts.tsx",
+        "(compliance)/compliance/data-inventory.tsx",
+        "(contacts)/contacts/index.tsx",
+        "(billing)/my-plan.tsx",
+      ]),
+    );
   });
 
   it.each([
