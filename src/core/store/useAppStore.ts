@@ -7,6 +7,8 @@ import {
   APP_STORAGE_VERSION,
   getActivePrincipalKey,
   matchingPendingPrincipalKey,
+  ownsStoredLogin,
+  type StoredLoginOwner,
   clearActivePrincipalKey,
   persistedPrincipalKey,
   readPersistedAppPrincipalKey,
@@ -32,6 +34,8 @@ interface AppState {
   density: "compact" | "default" | "comfortable" | "spacious";
   setDensity: (density: "compact" | "default" | "comfortable" | "spacious") => void;
 
+  // A new verification supersedes a rejected record even for the same principal.
+  verificationId?: string;
   // Auth State
   user: CoreAuthUser | null;
   principalType: "user" | "customer_account" | null;
@@ -95,20 +99,32 @@ function storedPreferences(state: unknown): Pick<AppState, "sidebarOpen" | "dens
 }
 
 let rejectedInMemory: string | null = null;
+// Zustand writes synchronously. Preserve the pre-change identity until the
+// guarded write finishes, even if resetting the store clears the tab key.
+let writeOwner: (StoredLoginOwner & { rejecting?: boolean }) | undefined;
 
-function disregardRejectedPrincipal(key: string | null, pending?: AppState) {
+function recordMarker(key: string, verificationId?: string) {
+  return verificationId ? JSON.stringify([key, verificationId]) : key;
+}
+
+function disregardRejectedPrincipal(
+  key: string | null,
+  verificationId: string | undefined,
+  pending?: AppState,
+) {
   if (!key || typeof window === "undefined") return;
   // Never remove a different login that replaced the rejected principal.
   const storedKey = readPersistedAppPrincipalKey();
   // A later failed logout for a different in-memory user must preserve the
   // block on the record that is actually on disk.
-  if (storedKey && storedKey !== key) return;
+  if (storedKey && !ownsStoredLogin({ key, verificationId })) return;
   if (storedKey === key) {
     if (pending) {
       try {
         // A smaller hint can still fit under quota without publishing a sibling logout.
         const state = {
           user: null,
+          verificationId,
           principalType: pending.principalType,
           isAuthenticated: true,
           pendingWorkspaceKey: getActivePrincipalKey(),
@@ -134,20 +150,29 @@ function disregardRejectedPrincipal(key: string | null, pending?: AppState) {
       // Shared storage may be readable but read-only.
     }
   }
-  rejectedInMemory = key;
+  rememberRejectedRecord(key, verificationId);
+}
+
+function rememberRejectedRecord(key: string, verificationId?: string) {
+  rejectedInMemory = recordMarker(key, verificationId);
   try {
-    window.sessionStorage.setItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY, key);
+    window.sessionStorage.setItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY, rejectedInMemory);
   } catch {
     // Keep the in-memory block even when the browser denies both writes.
   }
 }
 
-function canRestorePrincipal(key: string | null) {
-  if (!key || key === rejectedInMemory || typeof window === "undefined") return false;
+function restorePolicy(key: string | null, verificationId?: string) {
+  if (!key || typeof window === "undefined") return "reject";
   try {
-    return window.sessionStorage.getItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY) !== key;
+    const marker = recordMarker(key, verificationId);
+    const stored = window.sessionStorage.getItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY);
+    if (marker === rejectedInMemory || marker === stored) return "reject";
+    // A replacement may start a fresh check, but cannot supply cached grants.
+    if (rejectedInMemory || stored || key !== getActivePrincipalKey()) return "verify";
+    return "restore";
   } catch {
-    return false;
+    return "reject";
   }
 }
 
@@ -210,6 +235,7 @@ export const useAppStore = create<AppState>()(
               : {};
 
           return {
+            verificationId: globalThis.crypto?.randomUUID?.(),
             user,
             principalType,
             isAuthenticated: true,
@@ -229,14 +255,18 @@ export const useAppStore = create<AppState>()(
       },
       invalidateWorkspacePrincipal: () => {
         const rejectedKey = persistedPrincipalKey(get());
+        const verificationId = get().verificationId;
         // RouteGuard restores the home principal using the existing session family.
         // Keep MFA and password requirements in force during verification.
+        writeOwner = { key: rejectedKey, verificationId, rejecting: true };
         try {
           set({ user: null, roles: [], permissions: [], restrictedFields: {} });
         } catch (error) {
           // Persistence can fail after the in-memory store has already been scrubbed.
           if (get().user !== null) throw error;
-          disregardRejectedPrincipal(rejectedKey, get());
+          disregardRejectedPrincipal(rejectedKey, verificationId, get());
+        } finally {
+          writeOwner = undefined;
         }
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
@@ -265,15 +295,18 @@ export const useAppStore = create<AppState>()(
         });
       },
       logout: () => {
-        const signedOutKey = persistedPrincipalKey(get());
+        const signedOutKey = persistedPrincipalKey(get()) ?? getActivePrincipalKey();
+        const verificationId = get().verificationId;
         writeAuthStateHintCookie(false);
         clearActivePrincipalKey();
         // Also clear tokens, sudo elevation, and ephemeral PAT secrets when logging out from store
         secureTokenService.clearTokens();
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
+        writeOwner = { key: signedOutKey, verificationId };
         try {
           set({
+            verificationId: undefined,
             user: null,
             principalType: null,
             isAuthenticated: false,
@@ -291,7 +324,9 @@ export const useAppStore = create<AppState>()(
           });
         } catch (error) {
           if (get().isAuthenticated || get().user !== null) throw error;
-          disregardRejectedPrincipal(signedOutKey);
+          disregardRejectedPrincipal(signedOutKey, verificationId);
+        } finally {
+          writeOwner = undefined;
         }
         runSessionCleanupCallbacks();
         sweepScopedSessionStorageOnLogout();
@@ -328,22 +363,41 @@ export const useAppStore = create<AppState>()(
     {
       name: STORAGE_KEYS.APP_STORE,
       version: APP_STORAGE_VERSION,
-      storage: createJSONStorage<Partial<AppState>>(() => window.localStorage, {
-        // Zustand skips migrate for missing and nonnumeric versions. Treat both as legacy.
-        reviver: (key, value) => {
-          if (key !== "" || !value || typeof value !== "object" || !("state" in value))
-            return value;
-          return "version" in value && typeof value.version === "number"
-            ? value
-            : { version: 0, state: value.state };
+      storage: createJSONStorage<Partial<AppState>>(
+        () => {
+          const storage = window.localStorage;
+          return {
+            getItem: (name) => storage.getItem(name),
+            removeItem: (name) => storage.removeItem(name),
+            setItem: (name, value) => {
+              if (!writeOwner || ownsStoredLogin(writeOwner)) {
+                storage.setItem(name, value);
+              } else if (writeOwner.rejecting && writeOwner.key) {
+                // A skipped write leaves the old record intact, including when
+                // reads were temporarily unavailable. Never trust it on reload.
+                rememberRejectedRecord(writeOwner.key, writeOwner.verificationId);
+              }
+            },
+          };
         },
-      }),
+        {
+          // Zustand skips migrate for missing and nonnumeric versions. Treat both as legacy.
+          reviver: (key, value) => {
+            if (key !== "" || !value || typeof value !== "object" || !("state" in value))
+              return value;
+            return "version" in value && typeof value.version === "number"
+              ? value
+              : { version: 0, state: value.state };
+          },
+        },
+      ),
       // Unknown future schemas are no more trustworthy than pre-split logins.
       migrate: storedPreferences,
       partialize: (state) => ({
         // Persist these fields (never persist defaultRedirectPath so stale routes never leak)
         sidebarOpen: state.sidebarOpen,
         density: state.density,
+        verificationId: state.verificationId,
         user: state.user,
         ...(state.isAuthenticated && !state.user && !state.isAuthTransitioning
           ? { pendingWorkspaceKey: getActivePrincipalKey() }
@@ -363,11 +417,13 @@ export const useAppStore = create<AppState>()(
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<AppState>;
         const key = persistedPrincipalKey(persisted);
-        const loginHint = canRestorePrincipal(key);
+        const verificationId =
+          typeof persisted.verificationId === "string" ? persisted.verificationId : undefined;
+        const policy = restorePolicy(key, verificationId);
         // A fresh tab has no proof this record survived workspace verification.
         // Keep the session family and mandatory locks for the cookie refresh only.
-        const valid = loginHint && key === getActivePrincipalKey();
-        const knownSession = loginHint || matchingPendingPrincipalKey(persisted) !== null;
+        const valid = policy === "restore";
+        const knownSession = policy !== "reject" || matchingPendingPrincipalKey(persisted) !== null;
         const operational = valid && persisted.principalType === "user";
         const signedOut = !persisted.isAuthenticated && !persisted.user && !persisted.principalType;
         return {
@@ -375,6 +431,7 @@ export const useAppStore = create<AppState>()(
           ...storedPreferences(persisted),
           // Hydration is a read. A new tab must not publish a logout to siblings.
           _hasHydrated: true,
+          verificationId: knownSession ? verificationId : undefined,
           user: valid ? (persisted.user ?? null) : null,
           principalType: knownSession ? (persisted.principalType ?? null) : null,
           isAuthenticated: knownSession,

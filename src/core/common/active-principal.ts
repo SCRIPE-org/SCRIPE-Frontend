@@ -195,6 +195,35 @@ function readStoredState(): unknown {
   }
 }
 
+/** Logout already cleared memory. Never erase a login that replaced it in storage. */
+export function removeSignedOutAppRecord(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const state = readStoredState();
+    if (state === undefined || persistedPrincipalKey(state) || pendingWorkspaceHint(state)) return;
+    window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+  } catch {
+    // Tab cleanup must finish even if storage is unavailable.
+  }
+}
+
+export interface StoredLoginOwner {
+  key: string | null;
+  verificationId?: string;
+}
+
+/** Compare the identity before a pending or signed-out write replaces shared state. */
+export function ownsStoredLogin(owner: StoredLoginOwner): boolean {
+  const state = readStoredState();
+  if (state === undefined) return false;
+  const pending = pendingWorkspaceHint(state);
+  const key = persistedPrincipalKey(state) ?? pending?.key;
+  if (!key) return !pending;
+  if (owner.key !== key) return false;
+  const revision = (state as { verificationId?: unknown }).verificationId;
+  return typeof revision !== "string" || revision === owner.verificationId;
+}
+
 function readStoredPrincipal(): string | null | undefined {
   const state = readStoredState();
   if (state === undefined) return undefined;
@@ -256,7 +285,8 @@ export function detectPrincipalDivergence(params: {
   // During workspace verification the tab still owns its login, but has no user yet.
   // A missing record is a logout. Unavailable storage returns undefined instead.
   const pending = params.storeUser === null && isPrincipalType(params.storePrincipalType);
-  const clearedExternally = stored === null && (storeKey !== null || pending);
+  const clearedExternally =
+    stored === null && (storeKey !== null || (pending && params.storageChanged === true));
 
   return {
     diverged:
