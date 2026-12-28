@@ -44,7 +44,10 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
             variant={vm.selectedCount > 0 ? "default" : "secondary"}
             className="text-xs tabular-nums"
           >
-            {vm.selectedCount} / {vm.availableEvents.length} {t("webhooks.selected")}
+            <bdi dir="ltr">
+              {vm.selectedCount} / {vm.availableEvents.length}
+            </bdi>{" "}
+            {t("webhooks.selected")}
           </Badge>
           <Button
             variant="ghost"
@@ -136,7 +139,9 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                           variant={selectedCount > 0 ? "default" : "outline"}
                           className="me-1 ms-auto text-xs tabular-nums"
                         >
-                          {selectedCount} / {events.length}
+                          <bdi dir="ltr">
+                            {selectedCount} / {events.length}
+                          </bdi>
                         </Badge>
                       </div>
                     </AccordionTrigger>
