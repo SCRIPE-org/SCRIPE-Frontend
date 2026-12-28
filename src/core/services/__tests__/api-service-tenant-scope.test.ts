@@ -121,6 +121,30 @@ it("does not clear the replacement tenant when a prior context is rejected", asy
   await expect(service.get("/records")).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
   expect(service.getTenantContext()).toBe("tenant-b");
 });
+it("ignores a workspace rejection from a replaced principal in the same tenant", async () => {
+  const previous = getActivePrincipalKey();
+  const service = new ApiService("/api");
+  service.setTenantContext("tenant-a");
+  const client = (service as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
+  try {
+    setActivePrincipalKey("v2:user:tenant-a:first");
+    client.defaults.adapter = async (config) => {
+      setActivePrincipalKey("v2:user:tenant-a:replacement");
+      throw new AxiosError("Forbidden", AxiosError.ERR_BAD_REQUEST, config, undefined, {
+        config,
+        headers: new AxiosHeaders(),
+        status: 403,
+        statusText: "Forbidden",
+        data: { error: "TENANT_CONTEXT_OUT_OF_SCOPE" },
+      });
+    };
+    await expect(service.get("/records")).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(service.getTenantContext()).toBe("tenant-a");
+  } finally {
+    setActivePrincipalKey(previous);
+  }
+});
+
 it("does not fetch a different tenant's record following a 204 write", async () => {
   const service = new ApiService("/api");
   service.setTenantContext("tenant-a");

@@ -374,6 +374,45 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
+  it("redirects a signed-out tab without ending a sibling's pending workspace recovery", () => {
+    const app = mockUseAppStore.getState();
+    app.isAuthenticated = false;
+    app.user = null;
+    app.principalType = null;
+    mockHasToken.mockReturnValue(false);
+    currentPathname = "/venue";
+    sessionStorage.clear();
+    const pending = JSON.stringify({
+      version: 2,
+      state: {
+        pendingWorkspaceKey: "v2:user:platform:sibling",
+        principalType: "user",
+        user: null,
+        isAuthenticated: true,
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+      },
+    });
+    vi.mocked(localStorage.getItem).mockImplementation((key) =>
+      key === STORAGE_KEYS.APP_STORE ? pending : null,
+    );
+    try {
+      render(
+        <RouteGuard>
+          <div data-testid="venue-content" />
+        </RouteGuard>,
+      );
+      expect(screen.queryByTestId("venue-content")).not.toBeInTheDocument();
+      expect(mockRouterPush).toHaveBeenCalledWith("/login?redirect=%2Fvenue");
+      expect(mockRefreshToken).not.toHaveBeenCalled();
+      expect(app.logout).not.toHaveBeenCalled();
+      expect(localStorage.removeItem).not.toHaveBeenCalledWith(STORAGE_KEYS.APP_STORE);
+    } finally {
+      vi.mocked(localStorage.getItem).mockReset();
+    }
+  });
+
   it("redirects unauthenticated access on protected routes to /login with safe encoded ?redirect= target", () => {
     mockUseAppStore.getState().isAuthenticated = false;
     mockHasToken.mockReturnValue(false);

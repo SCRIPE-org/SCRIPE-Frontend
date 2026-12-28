@@ -63,6 +63,7 @@ export function useGuardSession() {
   }, []);
 
   const hasRedirectedRef = useRef(false);
+  const clearedBySiblingRef = useRef(false);
   const isRefreshingRef = useRef(false);
   const isRestoringPrincipalRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -79,6 +80,7 @@ export function useGuardSession() {
   const controls = useMemo(
     () => ({
       hasRedirectedRef,
+      clearedBySiblingRef,
       isRefreshingRef,
       isRestoringPrincipalRef,
       isMountedRef,

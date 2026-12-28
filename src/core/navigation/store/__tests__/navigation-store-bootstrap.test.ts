@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NAV_STORE_VERSION, useNavigationStore } from "../useNavigationStore";
 import { NavigationData } from "@core/navigation/domain/entities/NavigationData";
 import { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
@@ -60,6 +60,16 @@ const crmGroupWithMenus = new WorkspaceGroup({
 });
 
 describe("useNavigationStore v4 — single-pass bootstrap, migration & recent workspaces", () => {
+  it("resets in-memory routes even when the browser refuses navigation writes", () => {
+    useNavigationStore.setState({ allRoutes: new Set(["/private"]), routesLoaded: true });
+    vi.mocked(localStorage.setItem).mockImplementationOnce(() => {
+      throw new Error("Quota exceeded");
+    });
+    expect(() => useNavigationStore.getState().reset()).not.toThrow();
+    expect(useNavigationStore.getState().allRoutes.size).toBe(0);
+    expect(useNavigationStore.getState().routesLoaded).toBe(false);
+  });
+
   beforeEach(() => {
     localStorage.clear();
     useNavigationStore.getState().reset();

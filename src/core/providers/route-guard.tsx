@@ -24,6 +24,7 @@
  *     rendered inside `<DashboardLayout>` without mounting the blocked page component.
  */
 
+import { isSiblingWorkspaceRecoveryPending } from "@core/common/active-principal";
 import { useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -153,7 +154,12 @@ export function RouteGuard({ children }: RouteGuardProps) {
     isSigningOut,
     transientSessionFailure,
   } = useGuardSession();
-  const { hasRedirectedRef, setCheckTrigger, setPendingPrincipalVerification } = controls;
+  const {
+    hasRedirectedRef,
+    clearedBySiblingRef,
+    setCheckTrigger,
+    setPendingPrincipalVerification,
+  } = controls;
   const sessionRecoveryScopeKey = `${contextKey}:${isAuthenticated ? "1" : "0"}`;
   const targetKey = [
     normalizedPath,
@@ -280,6 +286,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
   useEffect(() => {
     if (!isMounted || authLoading) return;
+    if (isAuthenticated) clearedBySiblingRef.current = false;
 
     // Ensure expired tokens are cleared in effect scope rather than during render.
     if (tokenExpired) {
@@ -326,7 +333,15 @@ export function RouteGuard({ children }: RouteGuardProps) {
         case "login":
           appLogger.debug("[RouteGuard] Not authenticated → /login");
           setPendingPrincipalVerification(false);
-          forceLogout();
+          // A clean tab has no local session to end. Do not erase another tab's recovery.
+          if (
+            !clearedBySiblingRef.current &&
+            (useAppStore.getState().user ||
+              useAppStore.getState().principalType ||
+              !isSiblingWorkspaceRecoveryPending())
+          ) {
+            forceLogout();
+          }
           navRouter.push(buildLoginRedirectUrl(normalizedPath));
           return;
         case "pending_payment":
@@ -376,6 +391,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   }, [
     isMounted,
     authLoading,
+    isAuthenticated,
     tokenExpired,
     targetKey,
     sessionRecoveryScopeKey,
@@ -386,6 +402,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     isSupersededLoginReleased,
     controls,
     hasRedirectedRef,
+    clearedBySiblingRef,
     setPendingPrincipalVerification,
   ]);
 

@@ -5,6 +5,10 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 export type ActivePrincipalType = "user" | "customer_account";
 
+function isPrincipalType(value: unknown): value is ActivePrincipalType {
+  return value === "user" || value === "customer_account";
+}
+
 export interface PrincipalIdentityDescriptor {
   principalType?: ActivePrincipalType | string | null;
   tenantId?: string | null;
@@ -22,7 +26,7 @@ export function formatActivePrincipalKey(descriptor: PrincipalIdentityDescriptor
   const principalId = descriptor.principalId?.trim();
   if (!principalId) return null;
   const principalType = descriptor.principalType ?? "user";
-  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (!isPrincipalType(principalType)) return null;
   const tenantSegment = descriptor.tenantId?.trim() || "platform";
   return `${ACTIVE_PRINCIPAL_KEY_PREFIX}${principalType}:${tenantSegment}:${principalId}`;
 }
@@ -42,7 +46,7 @@ export function parseActivePrincipalKey(key: string | null | undefined): {
   const secondSep = firstSep >= 0 ? rest.indexOf(":", firstSep + 1) : -1;
   if (firstSep <= 0 || secondSep <= firstSep + 1 || secondSep >= rest.length - 1) return null;
   const principalType = rest.slice(0, firstSep);
-  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (!isPrincipalType(principalType)) return null;
   const tenantSegment = rest.slice(firstSep + 1, secondSep);
   const principalId = rest.slice(secondSep + 1);
   return {
@@ -111,7 +115,7 @@ export function persistedPrincipalKey(state: unknown): string | null {
   } | null;
   if (hint?.isAuthenticated !== true) return null;
   const { principalType, user } = hint;
-  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (!isPrincipalType(principalType)) return null;
   if (typeof user?.id !== "string" || !user.id.trim()) return null;
   if (user.tenantId != null && (typeof user.tenantId !== "string" || !user.tenantId.trim())) {
     return null;
@@ -136,17 +140,99 @@ export function persistedPrincipalKey(state: unknown): string | null {
   return formatActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
 }
 
+// A rejected workspace requires verification in this tab, not a logout in every tab.
+// A pending hint may confirm the existing login only. It never supplies a user or rights.
+function pendingWorkspaceHint(state: unknown) {
+  const hint = state as Partial<Record<string, unknown>> | null;
+  if (hint?.isAuthenticated !== true || hint.user !== null) return null;
+  if (!isPrincipalType(hint.principalType)) return null;
+  if (
+    !Array.isArray(hint.permissions) ||
+    hint.permissions.length ||
+    !Array.isArray(hint.roles) ||
+    hint.roles.length ||
+    !hint.restrictedFields ||
+    typeof hint.restrictedFields !== "object" ||
+    Array.isArray(hint.restrictedFields) ||
+    Object.keys(hint.restrictedFields).length
+  )
+    return null;
+  const marker = hint.pendingWorkspaceKey;
+  if (
+    marker !== null &&
+    (typeof marker !== "string" ||
+      parseActivePrincipalKey(marker)?.principalType !== hint.principalType)
+  )
+    return null;
+  return { key: marker, principalType: hint.principalType };
+}
+
+function pendingPrincipal(state: unknown): string | null | undefined {
+  const hint = pendingWorkspaceHint(state);
+  if (!hint) return null;
+  const key = getActivePrincipalKey();
+  if (!key || hint.principalType !== parseActivePrincipalKey(key)?.principalType) return null;
+  // A tab without session storage cannot confirm a login or signal a logout.
+  if (hint.key === null) return undefined;
+  return hint.key === key ? key : null;
+}
+
+export function matchingPendingPrincipalKey(state: unknown): string | null {
+  return pendingPrincipal(state) ?? null;
+}
+
 // Distinguish unavailable storage from a cleared or incompatible identity in a sibling tab.
-function readStoredPrincipal(): string | null | undefined {
+function readStoredState(): unknown {
   if (typeof window === "undefined") return undefined;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEYS.APP_STORE);
     if (raw == null) return null;
     const parsed = JSON.parse(raw) as { version?: unknown; state?: unknown };
-    return parsed?.version === APP_STORAGE_VERSION ? persistedPrincipalKey(parsed.state) : null;
+    if (parsed?.version !== APP_STORAGE_VERSION) return null;
+    return parsed.state ?? null;
   } catch {
     return undefined;
   }
+}
+
+/** Logout already cleared memory. Never erase a login that replaced it in storage. */
+export function removeSignedOutAppRecord(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const state = readStoredState();
+    if (state === undefined || persistedPrincipalKey(state) || pendingWorkspaceHint(state)) return;
+    window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+  } catch {
+    // Tab cleanup must finish even if storage is unavailable.
+  }
+}
+
+export interface StoredLoginOwner {
+  key: string | null;
+  verificationId?: string;
+}
+
+/** Compare the identity before a pending or signed-out write replaces shared state. */
+export function ownsStoredLogin(owner: StoredLoginOwner): boolean {
+  const state = readStoredState();
+  if (state === undefined) return false;
+  const pending = pendingWorkspaceHint(state);
+  const key = persistedPrincipalKey(state) ?? pending?.key;
+  if (!key) return !pending;
+  if (owner.key !== key) return false;
+  const revision = (state as { verificationId?: unknown }).verificationId;
+  return typeof revision !== "string" || revision === owner.verificationId;
+}
+
+function readStoredPrincipal(): string | null | undefined {
+  const state = readStoredState();
+  if (state === undefined) return undefined;
+  return persistedPrincipalKey(state) ?? pendingPrincipal(state);
+}
+
+/** A login redirect in a new tab cannot end another tab's in-flight verification. */
+export function isSiblingWorkspaceRecoveryPending(): boolean {
+  return !getActivePrincipalKey() && pendingWorkspaceHint(readStoredState()) !== null;
 }
 
 export function readPersistedAppPrincipalKey(): string | null {
@@ -161,9 +247,22 @@ export function detectPrincipalDivergence(params: {
   storePrincipalType?: string | null;
   storeUser?: { id?: unknown; tenantId?: unknown } | null;
   incoming?: PrincipalIdentityDescriptor | null;
+  storageChanged?: boolean;
 }): { diverged: boolean; persistedKey: string | null } {
   const tabKey = getActivePrincipalKey();
   if (!tabKey) {
+    // Keyless tabs cannot infer a logout from focus alone. An explicit sibling
+    // storage change still cancels a pending verification after logout.
+    if (
+      params.storageChanged &&
+      params.storeUser === null &&
+      isPrincipalType(params.storePrincipalType)
+    ) {
+      const state = readStoredState();
+      if (state !== undefined && !pendingWorkspaceHint(state) && !persistedPrincipalKey(state)) {
+        return { diverged: true, persistedKey: null };
+      }
+    }
     return { diverged: false, persistedKey: null };
   }
 
@@ -183,7 +282,11 @@ export function detectPrincipalDivergence(params: {
   const mismatchWithIncoming = Boolean(incomingKey && incomingKey !== tabKey);
   const mismatchWithPersisted = Boolean(persistedKey && persistedKey !== tabKey);
   const mismatchWithStore = Boolean(storeKey && storeKey !== tabKey);
-  const clearedExternally = stored === null && storeKey !== null;
+  // During workspace verification the tab still owns its login, but has no user yet.
+  // A missing record is a logout. Unavailable storage returns undefined instead.
+  const pending = params.storeUser === null && isPrincipalType(params.storePrincipalType);
+  const clearedExternally =
+    stored === null && (storeKey !== null || (pending && params.storageChanged === true));
 
   return {
     diverged:
