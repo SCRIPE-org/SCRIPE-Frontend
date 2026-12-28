@@ -5,7 +5,11 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { detectPrincipalDivergence, setActivePrincipalKey } from "@core/common/active-principal";
+import {
+  detectPrincipalDivergence,
+  getActivePrincipalKey,
+  setActivePrincipalKey,
+} from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
 import { authBroadcast, type AuthBroadcastScope } from "@core/common/broadcast-auth";
 import {
@@ -49,7 +53,9 @@ export function useGuardBroadcast(
 
       if (persistedKey) {
         recordRefreshSuccess();
-        setActivePrincipalKey(persistedKey);
+        // A keyless tab may be seeing an older record left by a failed write.
+        // Leave it unbound so hydration withholds grants until server verification.
+        if (getActivePrincipalKey()) setActivePrincipalKey(persistedKey);
         authBroadcast.setSessionInstanceId?.(
           incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null,
         );
