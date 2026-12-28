@@ -327,28 +327,35 @@ export function useDataGridPreferences<TItem = unknown>({
       ? persistedPrincipalKey(s)
       : null,
   );
-  // The old table ID was scoped by tenant and actor, without a principal family.
-  // Never infer ownership from an override, a username, or a shared default.
+  // Neither key contains a principal family. A customer account with the same
+  // tenant and ID must not see or reset an operational user's layout.
   const ownsActivity =
     !!activityPrincipal &&
     activityPrincipal === getActivePrincipalKey() &&
-    !!resolvedTenantId &&
     resolvedTenantId === userContext?.activeTenantId &&
-    resolvedTenantId === storeUser?.tenantId &&
-    resolvedTenantId.trim() === resolvedTenantId &&
-    !resolvedTenantId.includes(":") &&
-    resolvedTenantId !== "default" &&
-    resolvedTenantId !== "platform" &&
     !!resolvedUserId &&
     resolvedUserId === storeUser?.id &&
     resolvedUserId.trim() === resolvedUserId &&
     !resolvedUserId.includes(":") &&
     resolvedUserId !== "anon";
 
+  // Platform and drill-down sessions keep their current preferences. Recovery
+  // additionally requires the user's own explicit, unambiguous tenant.
+  const ownsRetainedActivity =
+    ownsActivity &&
+    !!resolvedTenantId &&
+    resolvedTenantId === storeUser?.tenantId &&
+    resolvedTenantId.trim() === resolvedTenantId &&
+    !resolvedTenantId.includes(":") &&
+    resolvedTenantId !== "default" &&
+    resolvedTenantId !== "platform";
+
   const scope = { tenantId: resolvedTenantId, userId: resolvedUserId, persistPreferences };
   const storageKey =
-    table === RETAINED_ACTIVITY_TABLE ? null : buildDataGridPreferencesKey({ ...scope, tableId });
-  const fallbackKey = ownsActivity
+    table === RETAINED_ACTIVITY_TABLE || (table === ACTIVITY_TABLE && !ownsActivity)
+      ? null
+      : buildDataGridPreferencesKey({ ...scope, tableId });
+  const fallbackKey = ownsRetainedActivity
     ? buildDataGridPreferencesKey({ ...scope, tableId: RETAINED_ACTIVITY_TABLE })
     : null;
 
@@ -385,14 +392,14 @@ export function useDataGridPreferences<TItem = unknown>({
   }, [owner]);
   const isCurrent = useCallback(() => {
     if (liveOwner.current !== owner) return false;
-    if (!owner.fallbackKey) return true;
+    if (table !== ACTIVITY_TABLE || !owner.storageKey) return true;
     const state = useAppStore.getState();
     return (
       !state.isAuthTransitioning &&
       persistedPrincipalKey(state) === activityPrincipal &&
       getActivePrincipalKey() === activityPrincipal
     );
-  }, [owner, activityPrincipal]);
+  }, [owner, activityPrincipal, table]);
   const [prevColumnsSignature, setPrevColumnsSignature] = useState(columnsSignature);
   const [prevDefaultDensity, setPrevDefaultDensity] = useState(defaultDensity);
   const [hasStoredOverride, setHasStoredOverride] = useState<boolean>(

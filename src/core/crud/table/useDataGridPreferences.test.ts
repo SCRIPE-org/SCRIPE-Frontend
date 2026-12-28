@@ -322,6 +322,31 @@ describe("useDataGridPreferences", () => {
       expect(mount().result.current.preferences.density).toBe("default");
     });
 
+    it("protects the current layout from a customer account with the same tenant and ID", () => {
+      const mounted = mount();
+      act(() => mounted.result.current.setDensity("default"));
+      const saved = memoryStore.get(currentKey);
+      expect(saved).toBeDefined();
+      vi.mocked(window.localStorage.getItem).mockClear();
+      act(() => {
+        setActivePrincipalKey("v2:customer_account:tenant-a:operator-a");
+        useAppStore.setState({ principalType: "customer_account" });
+      });
+      expect(mounted.result.current.preferences.density).toBe("comfortable");
+      expect(mounted.result.current.storageKey).toBeNull();
+      act(() => mounted.result.current.setDensity("compact"));
+      act(() => mounted.result.current.resetPreferences());
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(currentKey);
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(historicalKey);
+      expect(memoryStore.get(currentKey)).toBe(saved);
+      act(() => {
+        setActivePrincipalKey("v2:user:tenant-a:operator-a");
+        useAppStore.setState({ principalType: "user" });
+      });
+      expect(mounted.result.current.preferences.density).toBe("default");
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+    });
+
     it("drops a recovered layout on family change and restores only for its original owner", () => {
       const mounted = mount();
       expect(mounted.result.current.preferences.density).toBe("compact");
