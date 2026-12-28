@@ -12,7 +12,7 @@ import { useQrSignInViewModel } from "../viewmodels/useQrSignInViewModel";
 import { getSafeRedirectPath } from "../utils/redirect-safety";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { ISsoRepository } from "@modules/auth/core/domain/interfaces/ISsoRepository";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const {
   mockSetAccessToken,
@@ -157,6 +157,7 @@ function buildDeps(): {
 describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, BAM-06, BAM-09, BAM-10)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSetAccessToken.mockReturnValue(true);
     sessionStorage.clear();
   });
 
@@ -264,7 +265,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       email: "user@ahly.club",
       permissions: ["tenants.view"],
       roles: ["TenantUser"],
-    } as unknown as User);
+    } as unknown as SessionPrincipal);
 
     const { result } = renderHook(() => useTokenLogin());
 
@@ -366,7 +367,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       id: "adm-sso",
       permissions: ["dashboard.view"],
       roles: ["TenantUser"],
-    } as unknown as User);
+    } as unknown as SessionPrincipal);
 
     await completeUserLogin(
       "sso-jwt-1",
@@ -399,6 +400,31 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     vi.useRealTimers();
   });
 
+  it("discards an older profile response when a newer login completes", async () => {
+    vi.useFakeTimers();
+    try {
+      const ctx = buildDeps();
+      let release!: (user: unknown) => void;
+      ctx.getCurrentPrincipal
+        .mockReturnValueOnce(
+          new Promise((resolve) => {
+            release = resolve;
+          }),
+        )
+        .mockResolvedValueOnce({ id: "new", principalType: "user", permissions: [], roles: [] });
+      const old = completeUserLogin("old-token", {}, ctx.deps, ctx.setters);
+      await completeUserLogin("new-token", {}, ctx.deps, ctx.setters);
+      release({ id: "old", principalType: "user", permissions: ["stale"], roles: [] });
+      await expect(old).rejects.toThrow();
+      expect(mockSetAccessToken.mock.calls).toEqual([["new-token"]]);
+      expect(ctx.deps.setAuth).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(350);
+      expect(ctx.redirectTo).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("redirect-safety allows validated backend OIDC/SAML resume paths while blocking arbitrary external and javascript URLs", () => {
     expect(getSafeRedirectPath("http://localhost:5035/connect/authorize?client_id=app1")).toBe(
       "http://localhost:5035/connect/authorize?client_id=app1",
@@ -425,7 +451,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       id: "member-1",
       permissions: ["portal.view"],
       roles: ["Member"],
-    } as unknown as User);
+    } as unknown as SessionPrincipal);
     ctx.completeCallback.mockResolvedValueOnce({
       type: "customer_account",
       accessToken: "user-sso-jwt",
@@ -456,7 +482,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       id: "user-1",
       permissions: ["customer-accounts.view"],
       roles: ["TenantUser"],
-    } as unknown as User);
+    } as unknown as SessionPrincipal);
     ctx.completeCallback.mockResolvedValueOnce({
       type: "user",
       accessToken: "user-sso-jwt",

@@ -3,7 +3,7 @@
 // Signup Domain Entities
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 // ─── Wizard navigation ───────────────────────────────────────────────────────
 
@@ -308,7 +308,7 @@ export interface SignupResult {
   tenantCode: string | null;
   tenantName: string | null;
   redirectUrl: string | null;
-  user: User | null;
+  user: SessionPrincipal | null;
 
   // ── mode === "checkout" ──
   /** Stripe-hosted checkout URL — redirect with window.location.href */
@@ -350,7 +350,7 @@ export interface SignupCompleteResult {
   tenantCode: string;
   tenantName: string;
   redirectUrl: string;
-  user: User | null;
+  user: SessionPrincipal | null;
   requireMfaEnrollment?: boolean;
 }
 

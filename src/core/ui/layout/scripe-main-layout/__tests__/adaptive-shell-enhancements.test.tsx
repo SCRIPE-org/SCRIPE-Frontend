@@ -300,6 +300,7 @@ describe("ScripeMainLayout Enhancements & Sidebar Polish (SCRIPE-836)", () => {
         phoneNumber: "+201000000000",
         userTypeName: "User",
         tenantId: "tenant-ahly-1",
+        principalType: "user",
         isOperationalUser: true,
       },
     });

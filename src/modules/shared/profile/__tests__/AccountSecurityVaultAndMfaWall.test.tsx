@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import { mapSecuritySlice } from "@modules/profile/core/src/data/mappers/SovereignAccountIdentityMapper";
 import type { SovereignSecuritySlice } from "@modules/profile/core/src/domain/entities/SovereignAccountEntities";
 import { useSecurityVaultViewModel } from "@modules/profile/core/src/presentation/viewmodels/useSecurityVaultViewModel";
@@ -332,7 +332,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
       username: "customer",
       tenantId: "tenant",
       isOperationalUser: false,
-    } as User;
+    } as SessionPrincipal;
     useAppStore.setState({
       user: customer,
       principalType: "customer_account",
@@ -369,7 +369,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         username: "customer",
         tenantId: "tenant",
         isOperationalUser: false,
-      } as User,
+      } as SessionPrincipal,
       principalType: "customer_account",
       isAuthenticated: true,
       requireMfaEnrollment: true,
@@ -519,7 +519,8 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
   });
 
   it("gates blocked account queries, renders identity fallbacks cleanly, and hides non-enrollment controls behind mfa_enroll wall", async () => {
-    const tenantUser = new User({
+    const tenantUser = new SessionPrincipal({
+      principalType: "user",
       id: "user-1",
       username: "karim.user",
       firstName: "Karim",

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useAuthRefresh } from "../use-auth-refresh";
 import { syncCurrentSessionAuthorization } from "../use-authorization-sync";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import type { UserRole } from "@core/common/types/permissions";
 
 const mockGetCurrentPrincipal = vi.fn();
@@ -29,7 +29,8 @@ describe("useAuthRefresh — role and permission preservation", () => {
     inheritedPermissions: [],
   };
 
-  const initialUser = new User({
+  const initialUser = new SessionPrincipal({
+    principalType: "user",
     id: "user-123",
     username: "test.user",
     firstName: "Test",
@@ -65,8 +66,8 @@ describe("useAuthRefresh — role and permission preservation", () => {
   it.each(["success", "denied"])(
     "discards a delayed periodic result (%s) after a workspace refresh starts",
     async (outcome) => {
-      const periodic = Promise.withResolvers<User>();
-      const workspace = Promise.withResolvers<User>();
+      const periodic = Promise.withResolvers<SessionPrincipal>();
+      const workspace = Promise.withResolvers<SessionPrincipal>();
       mockGetCurrentPrincipal.mockReturnValueOnce(periodic.promise);
       const { result } = renderHook(() => useAuthRefresh({ enabled: false }));
       const pending = result.current.refresh();
@@ -93,7 +94,8 @@ describe("useAuthRefresh — role and permission preservation", () => {
   );
 
   it("preserves permissions, roles, tenantId, and isSuperUser on successful /auth/user/principal refresh", async () => {
-    const refreshedUser = new User({
+    const refreshedUser = new SessionPrincipal({
+      principalType: "user",
       id: "user-123",
       username: "test.user",
       firstName: "Test",
@@ -124,7 +126,8 @@ describe("useAuthRefresh — role and permission preservation", () => {
   });
 
   it("overwrites roles and permissions with empty arrays when backend revokes privileges (zero stale retention)", async () => {
-    const userWithoutRoles = new User({
+    const userWithoutRoles = new SessionPrincipal({
+      principalType: "user",
       id: "user-123",
       username: "test.user",
       firstName: "Test",

@@ -8,7 +8,7 @@ import type {
 } from "@core/notification/entities/NotificationItem";
 import type { NotificationPushPayload } from "@core/providers/notification-provider";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import { useNotificationViewModel } from "../useNotificationViewModel";
 
 const { repo, hub } = vi.hoisted(() => ({
@@ -46,7 +46,8 @@ function page(title: string): NotificationListResponse {
   return { items: [item(title)], pageSize: 10, pageNumber: 1, totalCount: 1 };
 }
 function user(id = "actor", tenantId = "tenant-a") {
-  return new User({
+  return new SessionPrincipal({
+    principalType: "user",
     id,
     username: "alice",
     firstName: "Alice",

@@ -103,7 +103,12 @@ describe("AccountLayout Sign Out", () => {
     useNavigationStore.getState().reset();
     useAppStore
       .getState()
-      .setAuth({ id: "user-1", username: "seif", displayName: "Seif" } as never, [], [], true);
+      .setAuth(
+        { principalType: "user", id: "user-1", username: "seif", displayName: "Seif" } as never,
+        [],
+        [],
+        true,
+      );
     useSudoStore.getState().markVerified({
       sudoToken: "sudo-jwt",
       expiresAtUtc: new Date(Date.now() + 300_000).toISOString(),

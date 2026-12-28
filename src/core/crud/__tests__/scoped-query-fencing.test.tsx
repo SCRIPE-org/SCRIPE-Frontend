@@ -12,7 +12,7 @@ import { useGenericQuery } from "@core/crud/hooks/useGenericQuery";
 import { useTreeViewModel } from "@core/hooks/use-tree-view-model";
 import type { PaginatedResult } from "@core/crud/types";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const mockTenantState = {
   currentTenantId: null as string | null,
@@ -52,8 +52,9 @@ function makeWrapper(client: QueryClient) {
   );
 }
 
-function buildUser(id: string, username: string, tenantId: string | null): User {
-  return new User({
+function buildUser(id: string, username: string, tenantId: string | null): SessionPrincipal {
+  return new SessionPrincipal({
+    principalType: "user",
     id,
     username,
     firstName: username,
