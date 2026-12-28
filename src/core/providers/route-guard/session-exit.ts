@@ -2,7 +2,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { ALL_AUTH_PAGES } from "./route-access";
-import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { removeSignedOutAppRecord } from "@core/common/active-principal";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { appLogger } from "@core/common/logger";
@@ -16,15 +16,9 @@ export function forceLogout() {
   useSudoStore.getState().reset();
   usePatOneTimeSecretStore.getState().clearPendingReceipt();
   useAppStore.getState().logout();
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
-    } catch {
-      // Ignore storage access errors in restricted browsing contexts
-    }
-  }
+  removeSignedOutAppRecord();
   appLogger.debug(
-    "[RouteGuard] Forced logout — cleared tokens, nav store, sudo/pat stores, and app-storage",
+    "[RouteGuard] Forced logout — cleared tokens, nav store, sudo/pat stores, and owned app-storage",
   );
 }
 

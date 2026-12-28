@@ -9,6 +9,8 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
 import { detectPrincipalDivergence, syncActivePrincipalKey } from "@core/common/active-principal";
 import { beginPrincipalRefresh } from "@core/hooks/use-authorization-sync";
+import { clearNavigationCaches } from "@core/navigation/utils/navigation-storage-cleanup";
+import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 const mockApiService = {
@@ -319,6 +321,70 @@ describe("TenantContextProvider", () => {
       );
     } finally {
       vi.mocked(localStorage.getItem).mockReset();
+    }
+  });
+
+  it.each([false, true])(
+    "does not rehydrate rejected grants on a failed write (removal blocked %s)",
+    async (blocked) => {
+      const user = useAppStore.getState().user!;
+      syncActivePrincipalKey({ principalType: "user", principalId: user.id });
+      useAppStore.setState({ restrictedFields: { employees: ["salary"] } });
+      let saved: string | null = vi
+        .mocked(localStorage.setItem)
+        .mock.calls.filter(([key]) => key === STORAGE_KEYS.APP_STORE)
+        .at(-1)![1];
+      expect(JSON.parse(saved).state.permissions).toContain("tenants.drill_down");
+      vi.mocked(localStorage.getItem).mockImplementation((key) =>
+        key === STORAGE_KEYS.APP_STORE ? saved : null,
+      );
+      vi.mocked(localStorage.setItem).mockImplementation((key) => {
+        if (key === STORAGE_KEYS.APP_STORE) throw new Error("Quota exceeded");
+      });
+      vi.mocked(localStorage.removeItem).mockImplementation((key) => {
+        if (key !== STORAGE_KEYS.APP_STORE) return;
+        if (blocked) throw new Error("Removal blocked");
+        saved = null;
+      });
+      try {
+        useAppStore.getState().invalidateWorkspacePrincipal();
+        if (blocked) {
+          // A later home login can commit in memory while storage is still read-only.
+          expect(() =>
+            useAppStore.getState().setAuth({ ...user, id: "home-user" }, [], []),
+          ).toThrow("Quota exceeded");
+          expect(useAppStore.getState().user?.id).toBe("home-user");
+          useAppStore.getState().logout();
+        }
+        await useAppStore.persist.rehydrate();
+        expect(useAppStore.getState()).toMatchObject({
+          user: null,
+          permissions: [],
+          roles: [],
+          restrictedFields: {},
+        });
+      } finally {
+        vi.mocked(localStorage.setItem).mockReset();
+        vi.mocked(localStorage.getItem).mockReset();
+        vi.mocked(localStorage.removeItem).mockReset();
+      }
+    },
+  );
+
+  it("clears exchange jobs if navigation storage removal fails", async () => {
+    renderHook(() => useTenantContext(), { wrapper: createWrapper(queryClient) });
+    const reset = vi.spyOn(useDataExchangeJobsStore.getState(), "reset");
+    mockClearNavigationCaches.mockImplementationOnce(clearNavigationCaches);
+    vi.mocked(localStorage.removeItem).mockImplementation((key) => {
+      if (key === STORAGE_KEYS.NAV_STORE) throw new Error("Unavailable");
+    });
+    try {
+      await act(async () => notifyTenantContextRejected());
+      expect(mockClearNavigationCaches).toHaveBeenCalled();
+      expect(reset).toHaveBeenCalled();
+    } finally {
+      reset.mockRestore();
+      vi.mocked(localStorage.removeItem).mockReset();
     }
   });
 

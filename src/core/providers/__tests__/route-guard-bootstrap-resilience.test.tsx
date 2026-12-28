@@ -27,6 +27,7 @@ const {
 } = vi.hoisted(() => {
   const forceLogout = vi.fn();
   const state = {
+    principalType: "user",
     user: null as { id: string; username: string; tenantId?: string } | null,
     isAuthenticated: true,
     isAuthTransitioning: false,
@@ -257,6 +258,84 @@ describe("RouteGuard transient recovery & ownRefreshSucceeded guard", () => {
     sessionStorage.clear();
     vi.restoreAllMocks();
   });
+
+  it.each(["removed", "signed-out", "cleared", "keyless", "matching", "unavailable"])(
+    "checks sibling storage during delayed workspace verification (%s)",
+    async (mode) => {
+      const home = { id: "user-1", username: "user", tenantId: "tenant-1" };
+      const key = "v2:user:tenant-1:user-1";
+      if (mode !== "keyless") sessionStorage.setItem("scr_active_principal_key", key);
+      localStorageMap.set(
+        "app-storage",
+        JSON.stringify({
+          version: 2,
+          state: {
+            isAuthenticated: true,
+            principalType: "user",
+            user: null,
+            permissions: [],
+            roles: [],
+            restrictedFields: {},
+            pendingWorkspaceKey: key,
+          },
+        }),
+      );
+      mockHasToken.mockReturnValue(true);
+      let finish!: (user: typeof home) => void;
+      mockGetCurrentPrincipal.mockReturnValueOnce(
+        new Promise<typeof home>((resolve) => {
+          finish = resolve;
+        }),
+      );
+      mockForceLogout.mockImplementationOnce(() => {
+        mockHasToken.mockReturnValue(false);
+        mockAppState.isAuthenticated = false;
+        mockAppState.user = null;
+      });
+      try {
+        render(
+          <RouteGuard>
+            <div data-testid="workspace-content" />
+          </RouteGuard>,
+        );
+        await waitFor(() => expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1));
+        if (mode === "removed" || mode === "cleared" || mode === "keyless")
+          localStorageMap.delete("app-storage");
+        if (mode === "signed-out")
+          localStorageMap.set(
+            "app-storage",
+            JSON.stringify({
+              version: 2,
+              state: { isAuthenticated: false, user: null },
+            }),
+          );
+        if (mode === "unavailable")
+          vi.mocked(localStorage.getItem).mockImplementation((name) => {
+            if (name === "app-storage") throw new Error("Storage unavailable");
+            return localStorageMap.get(name) ?? null;
+          });
+        await act(async () => {
+          window.dispatchEvent(
+            new StorageEvent("storage", {
+              key: mode === "cleared" ? null : "app-storage",
+            }),
+          );
+          finish(home);
+        });
+        if (mode === "matching" || mode === "unavailable") {
+          expect(mockForceLogout).not.toHaveBeenCalled();
+          expect(mockAppState.setAuth).toHaveBeenCalledTimes(1);
+        } else {
+          expect(mockAppState.setAuth).not.toHaveBeenCalled();
+          expect(mockForceLogout).toHaveBeenCalledOnce();
+          expect(mockAppState.user).toBeNull();
+          expect(screen.queryByTestId("workspace-content")).not.toBeInTheDocument();
+        }
+      } finally {
+        mockForceLogout.mockReset();
+      }
+    },
+  );
 
   it("holds SessionRecoveryView without logout on transient 429/503 and recovers on retry", async () => {
     mockRefreshToken

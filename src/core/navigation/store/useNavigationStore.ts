@@ -9,6 +9,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { normalizeRoutePath } from "@core/config/app-route-manifest";
+import { clearNavigationCaches } from "../utils/navigation-storage-cleanup";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { AuthorizedRouteDescriptor, NavigationStoreState, WorkspaceRouteMap } from "./types";
 import { createRouteSlice } from "./slices/routeSlice";
@@ -42,7 +43,18 @@ export const useNavigationStore = create<NavigationStoreState>()(
       name: STORAGE_KEYS.NAV_STORE,
       storage: createJSONStorage(() =>
         typeof window !== "undefined"
-          ? localStorage
+          ? {
+              getItem: (key) => localStorage.getItem(key),
+              setItem: (key, value) => {
+                try {
+                  localStorage.setItem(key, value);
+                } catch {
+                  // A cache write must never interrupt a session reset.
+                  clearNavigationCaches();
+                }
+              },
+              removeItem: () => clearNavigationCaches(),
+            }
           : {
               getItem: () => null,
               setItem: () => {},

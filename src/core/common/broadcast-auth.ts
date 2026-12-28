@@ -20,6 +20,7 @@ import {
   getActivePrincipalKey,
   parseActivePrincipalKey,
   readPersistedAppPrincipalKey,
+  removeSignedOutAppRecord,
 } from "./active-principal";
 import { commitSessionPolicyToRestoredStore } from "@core/auth/auth-failure-classifier";
 
@@ -120,7 +121,7 @@ class AuthBroadcastService {
     if (typeof window !== "undefined") {
       try {
         sweepScopedSessionStorageOnLogout();
-        localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+        removeSignedOutAppRecord();
         sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
         sessionStorage.removeItem(TENANT_BREADCRUMBS_KEY);
       } catch {
@@ -249,7 +250,7 @@ class AuthBroadcastService {
         useAppStore.getState().logout();
         if (typeof window !== "undefined") {
           try {
-            localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+            removeSignedOutAppRecord();
             sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
             sessionStorage.removeItem(TENANT_BREADCRUMBS_KEY);
           } catch {
