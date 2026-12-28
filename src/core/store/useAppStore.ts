@@ -9,6 +9,7 @@ import {
   matchingPendingPrincipalKey,
   clearActivePrincipalKey,
   persistedPrincipalKey,
+  readPersistedAppPrincipalKey,
   syncActivePrincipalKey,
 } from "@core/common/active-principal";
 import {
@@ -93,6 +94,63 @@ function storedPreferences(state: unknown): Pick<AppState, "sidebarOpen" | "dens
   };
 }
 
+let rejectedInMemory: string | null = null;
+
+function disregardRejectedPrincipal(key: string | null, pending?: AppState) {
+  if (!key || typeof window === "undefined") return;
+  // Never remove a different login that replaced the rejected principal.
+  const storedKey = readPersistedAppPrincipalKey();
+  // A later failed logout for a different in-memory user must preserve the
+  // block on the record that is actually on disk.
+  if (storedKey && storedKey !== key) return;
+  if (storedKey === key) {
+    if (pending) {
+      try {
+        // A smaller hint can still fit under quota without publishing a sibling logout.
+        const state = {
+          user: null,
+          principalType: pending.principalType,
+          isAuthenticated: true,
+          pendingWorkspaceKey: getActivePrincipalKey(),
+          permissions: [],
+          roles: [],
+          restrictedFields: {},
+          mustChangePassword: pending.mustChangePassword,
+          requireMfaEnrollment: pending.requireMfaEnrollment,
+        };
+        window.localStorage.setItem(
+          STORAGE_KEYS.APP_STORE,
+          JSON.stringify({ version: APP_STORAGE_VERSION, state }),
+        );
+        return;
+      } catch {
+        // If the hint cannot be replaced, discard the rejected login.
+      }
+    }
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+      return;
+    } catch {
+      // Shared storage may be readable but read-only.
+    }
+  }
+  rejectedInMemory = key;
+  try {
+    window.sessionStorage.setItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY, key);
+  } catch {
+    // Keep the in-memory block even when the browser denies both writes.
+  }
+}
+
+function canRestorePrincipal(key: string | null) {
+  if (!key || key === rejectedInMemory || typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY) !== key;
+  } catch {
+    return false;
+  }
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -161,8 +219,16 @@ export const useAppStore = create<AppState>()(
             restrictedFields: resolvedRestrictedFields,
           };
         });
+        rejectedInMemory = null;
+        // Clear only after committing the verified user and persisting the new record.
+        try {
+          window.sessionStorage.removeItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY);
+        } catch {
+          // An inaccessible marker cannot grant access.
+        }
       },
       invalidateWorkspacePrincipal: () => {
+        const rejectedKey = persistedPrincipalKey(get());
         // RouteGuard restores the home principal using the existing session family.
         // Keep MFA and password requirements in force during verification.
         try {
@@ -170,6 +236,7 @@ export const useAppStore = create<AppState>()(
         } catch (error) {
           // Persistence can fail after the in-memory store has already been scrubbed.
           if (get().user !== null) throw error;
+          disregardRejectedPrincipal(rejectedKey, get());
         }
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
@@ -198,28 +265,34 @@ export const useAppStore = create<AppState>()(
         });
       },
       logout: () => {
+        const signedOutKey = persistedPrincipalKey(get());
         writeAuthStateHintCookie(false);
         clearActivePrincipalKey();
         // Also clear tokens, sudo elevation, and ephemeral PAT secrets when logging out from store
         secureTokenService.clearTokens();
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
-        set({
-          user: null,
-          principalType: null,
-          isAuthenticated: false,
-          isAuthTransitioning: false,
-          permissions: [],
-          roles: [],
-          restrictedFields: {},
-          tenantCode: null,
-          subscriptionStatus: null,
-          gracePhase: null,
-          editionName: null,
-          mustChangePassword: false,
-          requireMfaEnrollment: false,
-          defaultRedirectPath: "/",
-        });
+        try {
+          set({
+            user: null,
+            principalType: null,
+            isAuthenticated: false,
+            isAuthTransitioning: false,
+            permissions: [],
+            roles: [],
+            restrictedFields: {},
+            tenantCode: null,
+            subscriptionStatus: null,
+            gracePhase: null,
+            editionName: null,
+            mustChangePassword: false,
+            requireMfaEnrollment: false,
+            defaultRedirectPath: "/",
+          });
+        } catch (error) {
+          if (get().isAuthenticated || get().user !== null) throw error;
+          disregardRejectedPrincipal(signedOutKey);
+        }
         runSessionCleanupCallbacks();
         sweepScopedSessionStorageOnLogout();
         purgeDynamicBrowserCaches();
@@ -289,7 +362,7 @@ export const useAppStore = create<AppState>()(
       }),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<AppState>;
-        const valid = persistedPrincipalKey(persisted) !== null;
+        const valid = canRestorePrincipal(persistedPrincipalKey(persisted));
         const knownSession = valid || matchingPendingPrincipalKey(persisted) !== null;
         const operational = valid && persisted.principalType === "user";
         const signedOut = !persisted.isAuthenticated && !persisted.user && !persisted.principalType;

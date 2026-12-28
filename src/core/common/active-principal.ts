@@ -5,6 +5,10 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
 
 export type ActivePrincipalType = "user" | "customer_account";
 
+function isPrincipalType(value: unknown): value is ActivePrincipalType {
+  return value === "user" || value === "customer_account";
+}
+
 export interface PrincipalIdentityDescriptor {
   principalType?: ActivePrincipalType | string | null;
   tenantId?: string | null;
@@ -22,7 +26,7 @@ export function formatActivePrincipalKey(descriptor: PrincipalIdentityDescriptor
   const principalId = descriptor.principalId?.trim();
   if (!principalId) return null;
   const principalType = descriptor.principalType ?? "user";
-  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (!isPrincipalType(principalType)) return null;
   const tenantSegment = descriptor.tenantId?.trim() || "platform";
   return `${ACTIVE_PRINCIPAL_KEY_PREFIX}${principalType}:${tenantSegment}:${principalId}`;
 }
@@ -42,7 +46,7 @@ export function parseActivePrincipalKey(key: string | null | undefined): {
   const secondSep = firstSep >= 0 ? rest.indexOf(":", firstSep + 1) : -1;
   if (firstSep <= 0 || secondSep <= firstSep + 1 || secondSep >= rest.length - 1) return null;
   const principalType = rest.slice(0, firstSep);
-  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (!isPrincipalType(principalType)) return null;
   const tenantSegment = rest.slice(firstSep + 1, secondSep);
   const principalId = rest.slice(secondSep + 1);
   return {
@@ -111,7 +115,7 @@ export function persistedPrincipalKey(state: unknown): string | null {
   } | null;
   if (hint?.isAuthenticated !== true) return null;
   const { principalType, user } = hint;
-  if (principalType !== "user" && principalType !== "customer_account") return null;
+  if (!isPrincipalType(principalType)) return null;
   if (typeof user?.id !== "string" || !user.id.trim()) return null;
   if (user.tenantId != null && (typeof user.tenantId !== "string" || !user.tenantId.trim())) {
     return null;
@@ -141,7 +145,7 @@ export function persistedPrincipalKey(state: unknown): string | null {
 function pendingWorkspaceHint(state: unknown) {
   const hint = state as Partial<Record<string, unknown>> | null;
   if (hint?.isAuthenticated !== true || hint.user !== null) return null;
-  if (hint.principalType !== "user" && hint.principalType !== "customer_account") return null;
+  if (!isPrincipalType(hint.principalType)) return null;
   if (
     !Array.isArray(hint.permissions) ||
     hint.permissions.length ||
@@ -214,9 +218,22 @@ export function detectPrincipalDivergence(params: {
   storePrincipalType?: string | null;
   storeUser?: { id?: unknown; tenantId?: unknown } | null;
   incoming?: PrincipalIdentityDescriptor | null;
+  storageChanged?: boolean;
 }): { diverged: boolean; persistedKey: string | null } {
   const tabKey = getActivePrincipalKey();
   if (!tabKey) {
+    // Keyless tabs cannot infer a logout from focus alone. An explicit sibling
+    // storage change still cancels a pending verification after logout.
+    if (
+      params.storageChanged &&
+      params.storeUser === null &&
+      isPrincipalType(params.storePrincipalType)
+    ) {
+      const state = readStoredState();
+      if (state !== undefined && !pendingWorkspaceHint(state) && !persistedPrincipalKey(state)) {
+        return { diverged: true, persistedKey: null };
+      }
+    }
     return { diverged: false, persistedKey: null };
   }
 
@@ -236,7 +253,10 @@ export function detectPrincipalDivergence(params: {
   const mismatchWithIncoming = Boolean(incomingKey && incomingKey !== tabKey);
   const mismatchWithPersisted = Boolean(persistedKey && persistedKey !== tabKey);
   const mismatchWithStore = Boolean(storeKey && storeKey !== tabKey);
-  const clearedExternally = stored === null && storeKey !== null;
+  // During workspace verification the tab still owns its login, but has no user yet.
+  // A missing record is a logout. Unavailable storage returns undefined instead.
+  const pending = params.storeUser === null && isPrincipalType(params.storePrincipalType);
+  const clearedExternally = stored === null && (storeKey !== null || pending);
 
   return {
     diverged:
