@@ -1,7 +1,9 @@
 "use client";
 
+import { Activity, CircleCheck, Gauge, Timer, type LucideIcon } from "lucide-react";
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 
@@ -11,20 +13,29 @@ interface ApiKeyStatsCardsProps {
 }
 
 function Metric({
+  icon: Icon,
+  tint,
   label,
   value,
   children,
 }: {
+  icon: LucideIcon;
+  tint: string;
   label: string;
   value: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col justify-center bg-nx-surface p-3 [overflow-wrap:anywhere] md:p-4">
-      <dt className="text-sm font-medium text-nx-ink-2">{label}</dt>
+    <div className="min-w-0 rounded-nx-lg border border-nx-line bg-nx-surface p-3 [overflow-wrap:anywhere] md:p-4">
+      <dt className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-nx-md ${tint}`}>
+          <Icon className="size-4.5" aria-hidden="true" />
+        </span>
+        {label}
+      </dt>
       <dd className="mt-1 space-y-1.5 tabular-nums">
-        <div className="text-lg font-semibold leading-tight text-nx-ink md:text-xl">{value}</div>
-        <div className="text-xs leading-relaxed text-nx-ink-2">{children}</div>
+        <div className="text-xl font-bold leading-tight text-nx-ink md:text-2xl">{value}</div>
+        {children && <div className="text-xs leading-relaxed text-nx-ink-2">{children}</div>}
       </dd>
     </div>
   );
@@ -33,10 +44,31 @@ function Metric({
 export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
   const { t, language } = useI18n();
 
+  const restricted = useIsApiKeyFieldRestricted();
+  const showTotal = !restricted("totalHits");
+  const showSuccess =
+    showTotal && !["totalSuccessHits", "totalFailureHits", "successRatePercent"].some(restricted);
+  const showQuota = !["monthlyQuota", "currentMonthHits", "monthlyQuotaUsedPercent"].some(
+    restricted,
+  );
+  const showLatency = !restricted("avgResponseTimeMs");
+  const showMinute = !restricted("currentMinuteHits");
+  const showRate =
+    showMinute && !restricted("effectiveRateLimitPerMinute") && !restricted("rateLimitPerMinute");
+  const count = [showTotal, showSuccess, showQuota, showLatency].filter(Boolean).length;
+  if (!count) return null;
+  const columns = [
+    "",
+    "grid-cols-1",
+    "grid-cols-2",
+    "grid-cols-2 md:grid-cols-3",
+    "grid-cols-2 md:grid-cols-4",
+  ][count];
+
   if (isLoading) {
     return (
-      <Card className="grid grid-cols-2 gap-4 p-4 lg:grid-cols-4" aria-busy>
-        {Array.from({ length: 4 }, (_, i) => (
+      <Card className={`grid gap-4 p-4 ${columns}`} aria-busy>
+        {Array.from({ length: count }, (_, i) => (
           <Skeleton key={i} shape="block" className="h-20" />
         ))}
       </Card>
@@ -61,12 +93,25 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
   }[stats.quotaStatusColor];
 
   return (
-    <Card className="overflow-hidden">
-      <dl className="grid h-full grid-cols-2 gap-px bg-nx-line md:grid-cols-4">
-        <Metric label={t("apikeys.stats.totalHits")} value={number.format(stats.totalHits)}>
-          <bdi>{number.format(stats.currentMinuteHits)}</bdi> {t("apikeys.stats.thisMinute")}
-        </Metric>
+    <dl className={`grid min-w-0 gap-3 ${columns}`}>
+      {showTotal && (
         <Metric
+          icon={Activity}
+          tint="bg-nx-accent-wash text-nx-accent"
+          label={t("apikeys.stats.totalHits")}
+          value={number.format(stats.totalHits)}
+        >
+          {showMinute && (
+            <>
+              <bdi>{number.format(stats.currentMinuteHits)}</bdi> {t("apikeys.stats.thisMinute")}
+            </>
+          )}
+        </Metric>
+      )}
+      {showSuccess && (
+        <Metric
+          icon={CircleCheck}
+          tint="bg-success/10 text-success"
           label={t("apikeys.stats.successRate")}
           value={
             <bdi dir="ltr" className={successTone}>
@@ -81,14 +126,18 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
             <span>
               {number.format(stats.totalFailureHits)} {t("apikeys.stats.failed")}
             </span>
-            {stats.blockedHits > 0 && (
+            {!restricted("blockedHits") && stats.blockedHits > 0 && (
               <span className="font-medium text-destructive">
                 {number.format(stats.blockedHits)} {t("apikeys.stats.blocked")}
               </span>
             )}
           </div>
         </Metric>
+      )}
+      {showQuota && (
         <Metric
+          icon={Gauge}
+          tint="bg-nx-info/10 text-nx-info"
           label={t("apikeys.stats.monthlyQuota")}
           value={
             quota === null ? (
@@ -119,7 +168,11 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
                 </div>
               )}
         </Metric>
+      )}
+      {showLatency && (
         <Metric
+          icon={Timer}
+          tint="bg-nx-warning/10 text-nx-warning-strong"
           label={t("apikeys.stats.avgResponse")}
           value={
             <>
@@ -128,14 +181,18 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
             </>
           }
         >
-          {t("apikeys.stats.rateLimit")}{" "}
-          <bdi dir="ltr">
-            {number.format(stats.currentMinuteHits)} /{" "}
-            {number.format(stats.effectiveRateLimitPerMinute)}
-          </bdi>
-          {t("apikeys.stats.perMin")}
+          {showRate && (
+            <>
+              {t("apikeys.stats.rateLimit")}{" "}
+              <bdi dir="ltr">
+                {number.format(stats.currentMinuteHits)} /{" "}
+                {number.format(stats.effectiveRateLimitPerMinute)}
+              </bdi>
+              {t("apikeys.stats.perMin")}
+            </>
+          )}
         </Metric>
-      </dl>
-    </Card>
+      )}
+    </dl>
   );
 }

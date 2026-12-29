@@ -24,6 +24,16 @@ export const en = {
       noMatch: "No matching keys on this page. Clear the filters or search for another name.",
     },
     guide: {
+      summaryHint: "Updates as you configure your key.",
+      afterCreation: "After creation",
+      daysHint: "The duration starts when the key is issued.",
+      invalidDays: "Enter a whole number of days from 1 to {{max}}.",
+      oneDay: "1 day",
+      days: "{{days}} days",
+      scopeSearch: "Search by group, permission or code…",
+      searchWithin: "Search in {{group}}",
+      scopeGroups: "Groups",
+      storedHint: "Counts reflect saved scopes. Access is checked on every request.",
       scopeAll: "All",
       scopeSelected: "Selected",
       scopeUnavailable: "Unavailable",
@@ -37,6 +47,8 @@ export const en = {
         "Add one address or CIDR range at a time, or paste a list. Leave empty to allow any IP.",
       addressEditHint:
         "Add an address or CIDR range. Keep at least one entry if access is already restricted.",
+      addressExact:
+        "Plain IPv6 addresses must match the server’s spelling exactly. Use /128 to match a single IPv6 address regardless of spelling.",
       addressPlaceholder: "192.0.2.10, 192.0.2.0/24",
       addressAdd: "Add",
       addressRemove: "Remove {{address}}",
@@ -231,6 +243,7 @@ export const en = {
       rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {
+      burst: "Burst above minute limit",
       allowedIPs: "Allowed IPs",
       resetLabel: "Quota reset day",
       notSet: "Not set",
@@ -252,6 +265,9 @@ export const en = {
       whitelist: "Allowed IP addresses",
     },
     scopesPanel: {
+      history: "Recent scope edits",
+      added: "Added",
+      removed: "Removed",
       catalogChanged:
         "A permission you edited is no longer available. Cancel and reopen the editor to review the current list.",
       catalogFailed: "Could not load available permissions. Try again to edit scopes.",

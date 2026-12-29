@@ -2,9 +2,11 @@
 
 import { useState, useRef } from "react";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useParams, useRouter } from "@core/routing/navigation";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
+import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
@@ -101,6 +103,27 @@ function KeyDetail({
   const trigger = useRef<HTMLElement | null>(null);
   const { canUpdate, canDelete } = vm;
   const active = vm.lifecycleStatus === "active";
+  const restricted = useIsApiKeyFieldRestricted();
+  // The chart derives rates from grouped counts. The log also filters by its row fields.
+  const showChart = ![
+    "period",
+    "totalHits",
+    "successHits",
+    "failureHits",
+    "avgResponseTimeMs",
+  ].some(restricted);
+  const showActivity =
+    !restricted("items") &&
+    !restricted("totalCount") &&
+    !["id", "endpoint", "method", "statusCode", "responseTimeMs", "ipAddress", "requestedAt"].some(
+      (field) => restricted(field) || restricted("items." + field),
+    );
+  const unused =
+    active &&
+    !restricted("totalHits") &&
+    !vm.statsFailed &&
+    !vm.isStatsLoading &&
+    vm.stats?.totalHits === 0;
   const recovery = vm.writeNotice
     ? t(vm.writeNotice.rejected ? "apikeys.error.checkAccess" : "apikeys.error.checkResult")
     : undefined;
@@ -111,7 +134,7 @@ function KeyDetail({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 bg-nx-ground pb-12">
+    <div className="flex min-w-0 flex-1 flex-col gap-3.5 bg-nx-ground pb-4">
       <ApiKeyHeroBand
         detail={detail}
         isRotating={vm.isRotating}
@@ -159,34 +182,25 @@ function KeyDetail({
         </Alert>
       )}
 
+      {vm.statsFailed ? (
+        <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
+      ) : (
+        vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
+      )}
       <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,32%)]">
         <div className="grid min-w-0 gap-4 empty:hidden xl:has-[+:empty]:col-span-full">
-          {vm.statsFailed ? (
-            <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
-          ) : (
-            vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
-          )}
-          {vm.chartFailed ? (
-            <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
-          ) : vm.stats?.totalHits === 0 && active ? (
-            <ApiKeyQuickStart />
-          ) : (
-            <ApiKeyChartSection
-              data={vm.chartData}
-              isLoading={vm.isChartLoading}
-              onRangeChange={vm.handleChartRangeChange}
-            />
-          )}
-        </div>
-        <div className="grid min-w-0 gap-4 empty:hidden">
-          <ApiKeySettingsPanel
-            detail={detail}
-            isUpdating={vm.isBusy}
-            isSaving={vm.savingEditor === "settings"}
-            recovery={vm.writeNotice?.kind === "settings" ? recovery : undefined}
-            onUpdate={vm.update}
-            canUpdate={canUpdate}
-          />
+          {showChart &&
+            (vm.chartFailed ? (
+              <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
+            ) : unused ? (
+              <ApiKeyQuickStart />
+            ) : (
+              <ApiKeyChartSection
+                data={vm.chartData}
+                isLoading={vm.isChartLoading}
+                onRangeChange={vm.handleChartRangeChange}
+              />
+            ))}
           <ApiKeyScopesPanel
             detail={detail}
             isUpdating={vm.isBusy}
@@ -200,23 +214,35 @@ function KeyDetail({
             isLoading={vm.isPermissionsLoading}
           />
         </div>
+        <div className="grid min-w-0 gap-4 empty:hidden">
+          <ApiKeySettingsPanel
+            detail={detail}
+            isUpdating={vm.isBusy}
+            isSaving={vm.savingEditor === "settings"}
+            recovery={vm.writeNotice?.kind === "settings" ? recovery : undefined}
+            onUpdate={vm.update}
+            canUpdate={canUpdate}
+          />
+          <ApiKeyScopeHistory detail={detail} />
+        </div>
       </div>
-      {vm.activityFailed ? (
-        <RetryNotice message={t("apikeys.error.activity")} retry={vm.refetchActivity} />
-      ) : (
-        <ApiKeyActivityLog
-          activity={vm.activity}
-          isLoading={vm.isActivityLoading}
-          page={vm.activityParams.page}
-          pageSize={vm.activityParams.pageSize ?? 50}
-          sortBy={vm.activityParams.sortBy}
-          sortDesc={vm.activityParams.sortDesc ?? true}
-          onPageChange={vm.handleActivityPageChange}
-          onFilterChange={vm.handleActivityFilterChange}
-          onSortChange={vm.handleActivitySortChange}
-          onRefresh={vm.refetchActivity}
-        />
-      )}
+      {showActivity &&
+        (vm.activityFailed ? (
+          <RetryNotice message={t("apikeys.error.activity")} retry={vm.refetchActivity} />
+        ) : (
+          <ApiKeyActivityLog
+            activity={vm.activity}
+            isLoading={vm.isActivityLoading}
+            page={vm.activityParams.page}
+            pageSize={vm.activityParams.pageSize ?? 50}
+            sortBy={vm.activityParams.sortBy}
+            sortDesc={vm.activityParams.sortDesc ?? true}
+            onPageChange={vm.handleActivityPageChange}
+            onFilterChange={vm.handleActivityFilterChange}
+            onSortChange={vm.handleActivitySortChange}
+            onRefresh={vm.refetchActivity}
+          />
+        ))}
       <ApiKeyDangerZone
         detail={detail}
         onRevoke={requestRevoke}

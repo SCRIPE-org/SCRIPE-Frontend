@@ -50,16 +50,16 @@ export function ApiKeyDangerZone({
   if (!allowRevoke && !allowRemoval) return null;
 
   return (
-    <Card className="gap-0 border-nx-line">
-      <CardHeader className="pb-3">
+    <Card className="gap-0 border-destructive/25">
+      <CardHeader className="px-5 pt-4 pb-2">
         <CardTitle className="flex items-center gap-2 text-base text-nx-ink">
           <ShieldAlert aria-hidden className="size-4 text-destructive" />
           {t("apikeys.dangerZone.title")}
         </CardTitle>
       </CardHeader>
-      <CardContent className="divide-y divide-nx-line pb-1">
+      <CardContent className="grid gap-x-6 divide-y divide-nx-line px-5 pb-2 xl:grid-cols-2 xl:divide-x xl:divide-y-0">
         {allowRevoke && (
-          <div className="flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:items-center xl:pe-4 xl:only:col-span-full">
             <div>
               <p className="text-sm font-medium">{t("apikeys.dangerZone.revokeTitle")}</p>
               <p className="mt-1 text-sm text-nx-ink-2">{t("apikeys.dangerZone.revokeDesc")}</p>
@@ -77,7 +77,7 @@ export function ApiKeyDangerZone({
           </div>
         )}
         {allowRemoval && (
-          <div className="flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:items-center xl:pe-4 xl:only:col-span-full">
             <div>
               <p className="text-sm font-medium">{t("apikeys.dangerZone.deleteTitle")}</p>
               <p className="mt-1 text-sm text-nx-ink-2">{t("apikeys.dangerZone.deleteDesc")}</p>

@@ -35,12 +35,20 @@ export class ApiKeyDetailMapper {
       lastUsedAt: dto.lastUsedAt ?? null,
       lastUsedFromIp: dto.lastUsedFromIp ?? null,
       ipWhitelist: dto.ipWhitelist ?? null,
-      scopeChanges: (dto.scopeChanges ?? []).map((s) => ({
-        previousScopes: s.previousScopes ?? "",
-        newScopes: s.newScopes ?? "",
-        changedAt: s.changedAt ?? "",
-        changedByUserName: s.changedByUserName ?? "",
-      })),
+      // Omitted fields are not proof of an empty grant set.
+      scopeChanges: (dto.scopeChanges ?? [])
+        .filter(
+          (event) =>
+            typeof event?.previousScopes === "string" &&
+            typeof event.newScopes === "string" &&
+            !!event.changedAt,
+        )
+        .map((s) => ({
+          previousScopes: s.previousScopes ?? "",
+          newScopes: s.newScopes ?? "",
+          changedAt: s.changedAt ?? "",
+          changedByUserName: s.changedByUserName ?? "",
+        })),
     };
   }
 

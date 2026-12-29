@@ -1,14 +1,14 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, Layers, Minus, Plus, Search, X } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { Checkbox } from "@core/ui/checkbox";
+import { groupScopes, type ScopeGroup } from "../viewmodels/apiKeyScopeSearch";
 import type { FieldOption } from "@core/ui/forms/form-field-types";
 import { Input } from "@core/ui/input";
-import { Label } from "@core/ui/label";
-import { PaginationNext, PaginationPrevious } from "@core/ui/pagination";
+import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
+import { Pagination, PaginationNext, PaginationPrevious } from "@core/ui/pagination";
 
 interface ScopeListProps {
   options: readonly FieldOption[];
@@ -16,6 +16,7 @@ interface ScopeListProps {
 }
 
 interface PickerProps extends ScopeListProps {
+  permissions?: readonly PermissionCatalogItem[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
   error?: string;
@@ -39,7 +40,192 @@ function ScopeName({ code, label }: { code: string; label?: string }) {
   );
 }
 
-export function ApiKeyScopePicker({ options, selected, onChange, disabled, error }: PickerProps) {
+function ScopePages({
+  label,
+  current,
+  last,
+  onPage,
+}: {
+  label: string;
+  current: number;
+  last: number;
+  onPage: (page: number) => void;
+}) {
+  const { t } = useI18n();
+  if (!last) return null;
+  return (
+    <Pagination
+      aria-label={label}
+      className="mt-2 items-center justify-between gap-1 border-t border-nx-line pt-1"
+    >
+      <PaginationPrevious
+        className="shrink-0 px-1.5"
+        aria-label={t("table.previousPage") + " · " + label}
+        disabled={!current}
+        onClick={() => onPage(current - 1)}
+      />
+      <span
+        aria-live="polite"
+        aria-atomic="true"
+        className="flex min-w-0 flex-col items-center text-xs leading-tight text-nx-ink-2"
+      >
+        <bdi className="max-w-full truncate font-semibold">{label}</bdi>
+        <bdi dir="ltr" className="tabular-nums">
+          {current + 1} / {last + 1}
+        </bdi>
+      </span>
+      <PaginationNext
+        className="shrink-0 px-1.5"
+        aria-label={t("table.nextPage") + " · " + label}
+        disabled={current === last}
+        onClick={() => onPage(current + 1)}
+      />
+    </Pagination>
+  );
+}
+
+function ScopeCard({
+  group,
+  catalog,
+  chosen,
+  disabled,
+  fits,
+  toggle,
+  onFocusGroup,
+  showLabels,
+  limitId,
+}: {
+  group: ScopeGroup;
+  catalog: Map<string, FieldOption>;
+  chosen: Set<string>;
+  disabled?: boolean;
+  fits: (code: string) => boolean;
+  toggle: (code: string) => void;
+  onFocusGroup?: () => void;
+  showLabels: boolean;
+  limitId: string;
+}) {
+  const { t } = useI18n();
+  const id = useId();
+  const [open, setOpen] = useState(true);
+  const [page, setPage] = useState(0);
+  const last = Math.max(0, Math.ceil(group.matches.length / pageSize) - 1);
+  const current = Math.min(page, last);
+  const visible = group.matches.slice(current * pageSize, (current + 1) * pageSize);
+  const active = group.count > 0;
+  const Icon = group.count === group.total ? Check : Minus;
+  return (
+    <li
+      className={`min-w-0 rounded-nx-md border px-3 py-2 ${active ? "border-nx-accent-fill-border/50 bg-nx-accent-fill/[0.07]" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
+    >
+      <div className="flex items-center gap-1.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-auto min-w-0 flex-1 justify-start gap-2 whitespace-normal px-1 py-1 text-start"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          <span
+            aria-hidden="true"
+            className={
+              active
+                ? "grid size-4 shrink-0 place-items-center rounded border border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill"
+                : "text-nx-ink-2"
+            }
+          >
+            {active ? <Icon className="size-3" strokeWidth={3} /> : <Layers className="size-4" />}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col items-start [overflow-wrap:anywhere]">
+            <bdi className="max-w-full text-[0.9375rem] font-bold text-nx-ink ltr:first-letter:uppercase">
+              {group.title}
+            </bdi>
+            {group.module && group.module !== group.title && (
+              <bdi className="max-w-full text-xs font-normal text-nx-ink-2">{group.module}</bdi>
+            )}
+          </span>
+          <bdi dir="ltr" className="text-xs font-semibold tabular-nums text-nx-ink-2">
+            {group.count} / {group.total}
+          </bdi>
+          <ChevronDown
+            aria-hidden="true"
+            className={open ? "size-4" : "size-4 -rotate-90 rtl:rotate-90"}
+          />
+        </Button>
+        {onFocusGroup && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0"
+            aria-label={t("apikeys.guide.searchWithin", { group: group.title })}
+            title={t("apikeys.guide.searchWithin", { group: group.title })}
+            onClick={onFocusGroup}
+          >
+            <Search aria-hidden="true" className="size-4" />
+          </Button>
+        )}
+      </div>
+      <div id={id} hidden={!open}>
+        <div className="mt-1 flex flex-wrap gap-1.5 sm:ps-7">
+          {visible.map((code) => {
+            const option = catalog.get(code);
+            const checked = chosen.has(code);
+            const over = !checked && !fits(code);
+            const Mark = checked ? X : Plus;
+            const label = option?.label !== code ? option?.label : undefined;
+            return (
+              <Button
+                type="button"
+                key={code}
+                title={label}
+                variant="outline"
+                size="sm"
+                role={option ? "checkbox" : undefined}
+                aria-checked={option ? checked : undefined}
+                aria-label={option ? undefined : t("apikeys.guide.remove", { code })}
+                aria-describedby={over ? limitId : undefined}
+                disabled={disabled || over || (!checked && option?.disabled)}
+                onClick={() => toggle(code)}
+                className={`h-auto min-h-9 min-w-0 max-w-full justify-start gap-1.5 whitespace-normal rounded-full px-2.5 py-1 text-start pointer-fine:min-h-7 ${checked ? "border-nx-accent-fill-border/80 bg-nx-accent-fill/20 text-nx-ink hover:bg-nx-accent-fill/30" : "border-nx-line bg-nx-surface text-nx-ink"}`}
+              >
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {label && (
+                    <bdi
+                      className={
+                        !showLabels
+                          ? "block text-xs font-semibold sm:sr-only"
+                          : "block text-xs font-semibold"
+                      }
+                    >
+                      {label}
+                    </bdi>
+                  )}
+                  <bdi className="block text-xs font-medium leading-tight text-nx-ink" dir="ltr">
+                    {code}
+                  </bdi>
+                </span>
+                <Mark className="size-3.5 shrink-0" aria-hidden="true" />
+              </Button>
+            );
+          })}
+        </div>
+        <ScopePages label={group.title} current={current} last={last} onPage={setPage} />
+      </div>
+    </li>
+  );
+}
+
+export function ApiKeyScopePicker({
+  options,
+  permissions = [],
+  selected,
+  onChange,
+  disabled,
+  error,
+}: PickerProps) {
   const { t } = useI18n();
   const id = useId();
   const search = useRef<HTMLInputElement>(null);
@@ -49,16 +235,48 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
 
   const catalog = new Map(options.map((item) => [item.value, item]));
   const chosen = new Set(selected);
-  const withdrawn = [...chosen].filter((code) => !catalog.has(code));
-  const codes = chosenOnly ? [...chosen] : [...withdrawn, ...catalog.keys()];
-  const term = query.trim().toLowerCase();
-  const matches = term
-    ? codes.filter(
-        (code) =>
-          code.toLowerCase().includes(term) ||
-          catalog.get(code)?.label.toLowerCase().includes(term),
-      )
-    : codes;
+  const [focused, setFocused] = useState<{
+    key: string;
+    query: string;
+    page: number;
+    chosenOnly: boolean;
+  } | null>(null);
+  const groupKey = focused?.key;
+  const { groups, withdrawn } = groupScopes(
+    catalog,
+    permissions,
+    chosen,
+    query,
+    chosenOnly,
+    t("apikeys.scopesPanel.other"),
+    t("apikeys.guide.scopeUnavailable"),
+    t,
+  );
+  const active = groupKey ? groups.get(groupKey) : undefined;
+  const groupTitle = active?.title ?? t("apikeys.guide.scopeUnavailable");
+  const matches = [...groups.values()].filter(
+    (g) => g.matches.length && (!focused || g === active),
+  );
+  const exact = query.trim().toLowerCase();
+  const exactGroup = exact ? matches.findIndex((g) => g.matches[0]?.toLowerCase() === exact) : -1;
+  if (exactGroup > 0) matches.unshift(...matches.splice(exactGroup, 1));
+  const matchCount = matches.reduce((sum, g) => sum + g.matches.length, 0);
+  const placeholder = focused
+    ? t("apikeys.guide.searchWithin", { group: groupTitle })
+    : t("apikeys.guide.scopeSearch");
+  function focusGroup(key: string | null) {
+    if (key !== null) {
+      setFocused({ key, query, page, chosenOnly });
+      setQuery("");
+      setPage(0);
+    } else if (focused) {
+      setQuery(focused.query);
+      setPage(focused.page);
+      setChosenOnly(focused.chosenOnly);
+      setFocused(null);
+    }
+    search.current?.focus();
+  }
   const last = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
   const current = Math.min(page, last);
   const start = current * pageSize;
@@ -66,7 +284,9 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
   // The server stores a comma-delimited string; separators consume the same budget as codes.
   const used = selected.join(",").length;
   const fits = (code: string) => used + (selected.length ? 1 : 0) + code.length <= maxLength;
-  const limited = shown.some((code) => !chosen.has(code) && !fits(code));
+  const limited = shown.some((group) =>
+    group.matches.some((code) => !chosen.has(code) && !fits(code)),
+  );
 
   function remove(code: string) {
     // Focus would otherwise fall back to the document when the row disappears.
@@ -78,7 +298,7 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
     <fieldset
       data-field-name="scopes"
       aria-label={t("apikeys.guide.permissions")}
-      className="min-w-0 space-y-3"
+      className="min-w-0 space-y-2"
     >
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-48">
@@ -91,8 +311,8 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
             ref={search}
             type="search"
             className="ps-9"
-            placeholder={t("apikeys.scopesPanel.searchPlaceholder")}
-            aria-label={t("apikeys.scopesPanel.searchPlaceholder")}
+            placeholder={placeholder}
+            aria-label={placeholder}
             aria-invalid={!!error}
             aria-describedby={error ? id + "-error" : undefined}
             value={query}
@@ -113,7 +333,11 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
               size="sm"
               aria-pressed={chosenOnly === only}
               variant={chosenOnly === only ? "secondary" : "ghost"}
-              className="gap-2 px-2.5"
+              className={
+                chosenOnly === only
+                  ? "gap-2 bg-nx-surface px-2.5 font-bold text-nx-ink"
+                  : "gap-2 px-2.5"
+              }
               onClick={() => {
                 setChosenOnly(only);
                 setPage(0);
@@ -121,12 +345,32 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
             >
               {t(only ? "apikeys.guide.scopeSelected" : "apikeys.guide.scopeAll")}
               <span className="text-xs tabular-nums text-nx-ink-2">
-                {only ? chosen.size : catalog.size + withdrawn.length}
+                {focused
+                  ? only
+                    ? (active?.count ?? 0)
+                    : (active?.total ?? 0)
+                  : only
+                    ? chosen.size
+                    : catalog.size + withdrawn.length}
               </span>
             </Button>
           ))}
         </div>
       </div>
+      {focused && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="max-w-full"
+          onClick={() => focusGroup(null)}
+        >
+          <bdi className="truncate">
+            {t("apikeys.guide.scopeGroups")} · {groupTitle}
+          </bdi>
+          <X className="size-4" aria-hidden="true" />
+        </Button>
+      )}
       {error && (
         <p role="alert" id={id + "-error"} className="text-sm text-destructive">
           {error}
@@ -134,11 +378,11 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
       )}
       <output className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-nx-ink-2">
         <span>
-          {t("apikeys.guide.scopeMatches")}{" "}
-          <bdi dir="ltr">
-            {matches.length ? start + 1 + "–" + (start + shown.length) + " / " : ""}
-            {matches.length}
-          </bdi>
+          {t("apikeys.guide.scopeMatches")} <bdi dir="ltr">{matchCount}</bdi>
+          <span className="mx-1.5" aria-hidden="true">
+            ·
+          </span>
+          {t("apikeys.guide.scopeGroups")} {matches.length}
         </span>
         <span>
           {t("apikeys.guide.scopeBudget")}{" "}
@@ -153,57 +397,29 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
         </p>
       )}
       {shown.length ? (
-        <ul className="divide-y divide-nx-line overflow-hidden rounded-nx-md border border-nx-line">
-          {shown.map((code, index) => {
-            const option = catalog.get(code);
-            const checked = chosen.has(code);
-            const over = !checked && !fits(code);
-            const locked = disabled || over || (!checked && option?.disabled);
-            const rowId = id + "-" + (start + index);
-            return (
-              <li key={code} className={checked ? "bg-nx-accent-wash" : "bg-nx-surface"}>
-                {option ? (
-                  <div className="flex items-center gap-3 ps-3 has-[:enabled]:hover:bg-nx-hover">
-                    <Checkbox
-                      id={rowId}
-                      disabled={locked}
-                      checked={checked}
-                      aria-describedby={over ? id + "-limit" : undefined}
-                      onCheckedChange={(next) => {
-                        if (locked) return;
-                        if (next === true && !checked) onChange([...selected, code]);
-                        if (next === false && checked) remove(code);
-                      }}
-                    />
-                    <Label
-                      htmlFor={rowId}
-                      className={
-                        locked
-                          ? "min-w-0 flex-1 py-2.5 pe-3"
-                          : "min-w-0 flex-1 cursor-pointer py-2.5 pe-3"
-                      }
-                    >
-                      <ScopeName code={code} label={option.label} />
-                    </Label>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 px-3 py-2">
-                    <ScopeName code={code} label={t("apikeys.guide.scopeUnavailable")} />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      disabled={disabled}
-                      aria-label={t("apikeys.guide.remove", { code })}
-                      onClick={() => remove(code)}
-                    >
-                      <X className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
+        <ul
+          className={
+            shown.length === 1 ? "grid min-w-0" : "grid min-w-0 items-start gap-2 sm:grid-cols-2"
+          }
+        >
+          {shown.map((group) => (
+            <ScopeCard
+              key={JSON.stringify([group.key, query, chosenOnly, groupKey])}
+              group={group}
+              catalog={catalog}
+              chosen={chosen}
+              disabled={disabled}
+              fits={fits}
+              limitId={id + "-limit"}
+              showLabels={!!active || !!query.trim() || chosenOnly}
+              onFocusGroup={active ? undefined : () => focusGroup(group.key)}
+              toggle={(code) => {
+                if (disabled) return;
+                if (chosen.has(code)) remove(code);
+                else if (catalog.has(code) && fits(code)) onChange([...selected, code]);
+              }}
+            />
+          ))}
         </ul>
       ) : (
         <p className="py-6 text-center text-sm text-nx-ink-2">
@@ -214,15 +430,12 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
           )}
         </p>
       )}
-      {last > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-1">
-          <PaginationPrevious disabled={!current} onClick={() => setPage(current - 1)} />
-          <bdi dir="ltr" className="text-xs tabular-nums text-nx-ink-2">
-            {current + 1} / {last + 1}
-          </bdi>
-          <PaginationNext disabled={current === last} onClick={() => setPage(current + 1)} />
-        </div>
-      )}
+      <ScopePages
+        label={t("apikeys.guide.scopeGroups")}
+        current={current}
+        last={last}
+        onPage={setPage}
+      />
     </fieldset>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Search } from "lucide-react";
+import { matchesScope, permissionNames, scopeTokens } from "../viewmodels/apiKeyScopeSearch";
+import { ListChecks, Pencil, Search } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
@@ -109,7 +110,7 @@ export function ApiKeyScopesPanel({
     selected.size !== original.size || [...selected.keys()].some((key) => !original.has(key));
   const tooLong = changed && value.length > 200;
   const unknown = [...original.values()].filter((code) => !catalog.has(code.toLowerCase()));
-  const term = query.trim().toLowerCase();
+  const terms = scopeTokens(query);
   const rows = [...(editing ? catalog.keys() : original.keys())]
     .map((key) => {
       const item = catalog.get(key);
@@ -135,9 +136,13 @@ export function ApiKeyScopesPanel({
       };
     })
     .filter((row) =>
-      [row.code, row.label, row.description, row.group].some((text) =>
-        text.toLowerCase().includes(term),
-      ),
+      matchesScope(terms, [
+        row.code,
+        row.label,
+        row.description,
+        row.group,
+        ...permissionNames(catalog.get(row.key)),
+      ]),
     );
   const groups = new Map<string, typeof rows>();
   for (const row of rows) {
@@ -190,7 +195,11 @@ export function ApiKeyScopesPanel({
   return (
     <Card className="flex min-w-0 flex-col">
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-3 sm:px-5">
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold">
+          <ListChecks
+            aria-hidden="true"
+            className="size-8 rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent"
+          />
           {t("apikeys.scopesPanel.title")}
           <Badge variant="secondary" aria-live="polite">
             {selected.size}

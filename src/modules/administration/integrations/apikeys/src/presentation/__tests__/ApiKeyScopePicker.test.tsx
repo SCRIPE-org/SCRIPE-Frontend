@@ -24,7 +24,7 @@ describe("API key scope picker", () => {
     }
     render(<Picker />);
     expect(screen.queryByText("reports.123")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "table.nextPage" }));
+    fireEvent.click(screen.getByRole("button", { name: /table.nextPage.*reports/i }));
     expect(screen.queryByText("reports.1")).toBeNull();
     const search = screen.getByRole("searchbox");
     expect(search).toHaveAttribute("id", "scopes");
@@ -42,6 +42,139 @@ describe("API key scope picker", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
   });
 
+  it("searches localized metadata and group names across languages without granting a group", () => {
+    const onChange = vi.fn();
+    render(
+      <ApiKeyScopePicker
+        options={[
+          { value: "sales.invoice.read", label: "قراءة الفواتير" },
+          { value: "sales.invoice.export", label: "تصدير الفواتير" },
+          { value: "ops.venue.view", label: "عرض المنشأة" },
+        ]}
+        permissions={[
+          {
+            id: "1",
+            code: "sales.invoice.read",
+            nameEn: "Read invoice",
+            nameAr: "قراءة الفواتير",
+            module: "Billing",
+            resource: "Invoices",
+          },
+          {
+            id: "2",
+            code: "sales.invoice.export",
+            nameEn: "Export invoice",
+            module: "Billing",
+            resource: "Invoices",
+          },
+          {
+            id: "3",
+            code: "ops.venue.view",
+            nameAr: "عرض المنشأة",
+            module: "Operations",
+            resource: "Venues",
+          },
+        ]}
+        selected={["sales.invoice.export"]}
+        onChange={onChange}
+      />,
+    );
+    const search = screen.getByRole("searchbox");
+    const find = (value: string) => fireEvent.change(search, { target: { value } });
+    find(" invoice  BILLING read ");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByText("sales.invoice.read")).toBeVisible();
+    find("قِـراءة invoice");
+    expect(screen.getByText("sales.invoice.read")).toBeVisible();
+    find("READ:invoice");
+    expect(screen.getByText("sales.invoice.read")).toBeVisible();
+    find("");
+    fireEvent.click(screen.getAllByRole("button", { name: /searchWithin/ })[0]);
+    expect(screen.queryByText("ops.venue.view")).toBeNull();
+    find("export");
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenCalledWith([]);
+  });
+
+  it("collapsing a group preserves selection and does not submit", () => {
+    const onChange = vi.fn();
+    render(<ApiKeyScopePicker options={options} selected={["reports.1"]} onChange={onChange} />);
+    const group = screen.getByRole("button", { name: /reports/i, expanded: true });
+    fireEvent.click(group);
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    fireEvent.click(group);
+    expect(screen.getByRole("checkbox", { name: /reports\.1$/ })).toBeChecked();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes group paging from permission paging without submitting or losing selections", () => {
+    const catalog = [
+      ...options.slice(0, 7),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        value: "resource" + i + ".read",
+        label: "Read resource " + i,
+      })),
+    ];
+    const submit = vi.fn();
+    function Editor() {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <form onSubmit={submit}>
+          <ApiKeyScopePicker options={catalog} selected={value} onChange={setValue} />
+        </form>
+      );
+    }
+    render(<Editor />);
+    const button = (name: RegExp) => screen.getByRole("button", { name });
+    fireEvent.click(button(/table.nextPage.*reports/i));
+    fireEvent.click(screen.getByRole("checkbox", { name: /reports\.7$/ }));
+    fireEvent.click(button(/table.nextPage.*scopeGroups/));
+    expect(screen.getByText("resource5.read")).toBeVisible();
+    fireEvent.click(button(/table.previousPage.*scopeGroups/));
+    fireEvent.click(button(/table.nextPage.*reports/i));
+    expect(screen.getByRole("checkbox", { name: /reports\.7$/ })).toBeChecked();
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("does not broaden a scoped search when a catalog refresh withdraws that group", () => {
+    const other = { value: "other.read", label: "Read other" };
+    const props = { selected: [], onChange: vi.fn() };
+    const view = render(<ApiKeyScopePicker options={[options[0]!, other]} {...props} />);
+    fireEvent.click(screen.getAllByRole("button", { name: /searchWithin/ })[0]);
+    view.rerender(<ApiKeyScopePicker options={[other]} {...props} />);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /scopeGroups.*scopeUnavailable/ }));
+    expect(screen.getByText("other.read")).toBeVisible();
+    expect(props.onChange).not.toHaveBeenCalled();
+  });
+
+  it("restores the search and originating page on leaving a group", () => {
+    const catalog = Array.from({ length: 8 }, (_, i) => ({
+      value: "resource" + i + ".read",
+      label: "Read resource " + i,
+    }));
+    render(<ApiKeyScopePicker options={catalog} selected={[]} onChange={vi.fn()} />);
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "READ" } });
+    fireEvent.click(screen.getByRole("button", { name: /table.nextPage/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /searchWithin/ })[0]);
+    fireEvent.change(search, { target: { value: "none" } });
+    fireEvent.click(screen.getByRole("button", { name: /scopeGroups.*resource6/i }));
+    expect(search).toHaveValue("READ");
+    expect(search).toHaveFocus();
+    expect(screen.getByText("resource6.read")).toBeVisible();
+    expect(screen.queryByText("resource0.read")).toBeNull();
+  });
+
+  it("ranks an exact permission above longer prefix matches without changing codes", () => {
+    const catalog = [...options.slice(10, 20), options[0]!];
+    render(<ApiKeyScopePicker options={catalog} selected={[]} onChange={vi.fn()} />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "REPORTS.1" } });
+    expect(screen.getAllByRole("checkbox")[0]).toHaveTextContent("reports.1");
+    expect(screen.getByText("reports.1")).toBeVisible();
+  });
   it("counts the comma at the exact 200 character boundary and never blocks removal", () => {
     const first = "a".repeat(197);
     const catalog = [first, "bc", "bcd"].map((value) => ({ value, label: value }));

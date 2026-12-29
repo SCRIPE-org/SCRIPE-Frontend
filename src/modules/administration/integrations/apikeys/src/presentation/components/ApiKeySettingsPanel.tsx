@@ -3,7 +3,7 @@
 import { ApiKeyAddressList } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { useState } from "react";
-import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck } from "lucide-react";
+import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
@@ -80,12 +80,27 @@ export function ApiKeySettingsPanel({
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
   const number = new Intl.NumberFormat(language);
   const rows = [
-    ...visibleLimits.map(({ field, label, icon }) => ({
-      field,
-      label,
-      icon,
-      value: detail[field],
-    })),
+    ...visibleLimits.flatMap(({ field, label, icon }) => {
+      const row = { field, label, icon, value: detail[field] };
+      if (
+        field !== "rateLimitPerMinute" ||
+        restricted("burstAllowancePercent") ||
+        detail.burstAllowancePercent == null
+      )
+        return [row];
+      // The allowance qualifies the minute limit. It is not an editable limit on this form.
+      return [
+        row,
+        {
+          field: "burstAllowancePercent",
+          label: "apikeys.settings.burst",
+          icon: Zap,
+          value: new Intl.NumberFormat(language, { style: "percent" }).format(
+            detail.burstAllowancePercent / 100,
+          ),
+        },
+      ];
+    }),
     {
       field: "ipWhitelist",
       label: "apikeys.settings.allowedIPs",
@@ -102,10 +117,13 @@ export function ApiKeySettingsPanel({
   );
   if (!editable || !draft) {
     return (
-      <Card className="min-w-0">
+      <Card className="min-w-0 gap-2">
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4 pb-2 sm:px-5">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-nx-accent" />
+          <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <ShieldCheck
+              aria-hidden="true"
+              className="size-8 shrink-0 rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent"
+            />
             {t(rows.length ? "apikeys.settings.title" : "apikeys.detailTitle")}
           </CardTitle>
           {editable && (

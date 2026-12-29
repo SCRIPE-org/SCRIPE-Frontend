@@ -8,7 +8,7 @@ function Scope({ code, preview = false }: { code: string; preview?: boolean }) {
     <Badge
       variant="secondary"
       dir="ltr"
-      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm border-transparent bg-nx-raised text-xs [overflow-wrap:anywhere]"
+      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm border-transparent bg-nx-raised px-2 py-0.5 text-xs font-semibold text-nx-ink [overflow-wrap:anywhere]"
     >
       {preview ? (
         <span className="min-w-0 truncate" title={code}>
@@ -44,7 +44,7 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] }) {
               type="button"
               variant="ghost"
               size="sm"
-              className="min-h-8 shrink-0 gap-1 px-2 py-1 text-xs text-nx-accent"
+              className="min-h-8 shrink-0 gap-1 rounded-nx-md px-2 py-1 text-xs font-semibold text-nx-accent"
             >
               <bdi dir="ltr">+{new Intl.NumberFormat(language).format(extra)}</bdi>{" "}
               {t("apikeys.more")}
