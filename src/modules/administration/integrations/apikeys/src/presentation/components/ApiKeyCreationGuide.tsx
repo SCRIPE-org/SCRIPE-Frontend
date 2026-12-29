@@ -236,7 +236,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                       <Alert variant="warning">
                         <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
                           {label(showCatalog)}
-                          {showCatalog !== "catalogLoading" && (
+                          {(showCatalog === "catalogError" || showCatalog === "catalogEmpty") && (
                             <Button
                               type="button"
                               size="sm"

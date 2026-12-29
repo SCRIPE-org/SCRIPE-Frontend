@@ -98,6 +98,7 @@ export const en = {
       catalogEmpty: "No permissions are available for this key.",
       catalogChanged:
         "Your permission list changed. Remove unavailable permissions before continuing.",
+      catalogPaused: "Permission refresh paused. We’ll check permissions again when you reconnect.",
       catalogLoading: "Loading permissions…",
       scopeLength: "The selected permission codes exceed 200 characters. Select fewer permissions.",
       fieldLength: "Use at most {{max}} characters.",

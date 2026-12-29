@@ -32,6 +32,7 @@ interface ApiKeyScopesPanelProps {
   permissions?: Permission[];
   isLoading?: boolean;
   catalogFailed?: boolean;
+  catalogPaused?: boolean;
   onRetryCatalog?: () => void;
 }
 
@@ -45,6 +46,7 @@ export function ApiKeyScopesPanel({
   permissions = [],
   isLoading = false,
   catalogFailed = false,
+  catalogPaused = false,
   onRetryCatalog,
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
@@ -80,7 +82,13 @@ export function ApiKeyScopesPanel({
     catalog.size > 0 &&
     [...changes.keys()].some((key) => !catalog.has(key));
   const disabled =
-    isUpdating || isLoading || catalogFailed || !catalog.size || catalogChanged || grantsChanged;
+    isUpdating ||
+    isLoading ||
+    catalogPaused ||
+    catalogFailed ||
+    !catalog.size ||
+    catalogChanged ||
+    grantsChanged;
   const guidance = recovery && (
     <Alert variant="warning" className="basis-full">
       <AlertDescription id="key-scopes-recovery">{recovery}</AlertDescription>
@@ -88,8 +96,11 @@ export function ApiKeyScopesPanel({
   );
   const catalogNotice =
     editable &&
-    !isLoading &&
-    (catalogFailed ? (
+    (catalogPaused ? (
+      <Alert variant="warning">
+        <AlertDescription>{t("apikeys.guide.catalogPaused")}</AlertDescription>
+      </Alert>
+    ) : isLoading ? null : catalogFailed ? (
       <Alert variant="warning" className="flex flex-wrap items-center justify-between gap-2">
         <AlertDescription>{t("apikeys.scopesPanel.catalogFailed")}</AlertDescription>
         {onRetryCatalog && (
@@ -250,7 +261,7 @@ export function ApiKeyScopesPanel({
                 </p>
               </div>
             )}
-            {isLoading && !catalog.size ? (
+            {isLoading && !catalogPaused && !catalog.size ? (
               <Skeleton shape="block" className="h-32" />
             ) : catalog.size > 0 && !grantsChanged ? (
               <ApiKeyScopePicker

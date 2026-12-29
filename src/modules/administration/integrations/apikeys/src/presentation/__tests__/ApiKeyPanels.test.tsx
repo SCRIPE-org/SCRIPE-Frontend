@@ -313,6 +313,34 @@ describe("API key settings and scopes", () => {
     expect(view.getByText("192.0.2.1")).toBeTruthy();
   });
 
+  it("explains a paused refresh and preserves edits until the permissions reload", () => {
+    const save = vi.fn();
+    const panel = (paused: boolean) => (
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={permissions}
+        canUpdate
+        catalogPaused={paused}
+        isLoading={paused}
+        isUpdating={false}
+        onUpdateScopes={save}
+      />
+    );
+    const view = render(panel(false));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("checkbox", { name: /Write reports/ }));
+    view.rerender(panel(true));
+    expect(view.getByText("apikeys.guide.catalogPaused")).toBeVisible();
+    const submit = view.getByText("common.saveChanges");
+    expect(submit).toBeDisabled();
+    fireEvent.submit(submit.closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    view.rerender(panel(false));
+    expect(view.queryByText("apikeys.guide.catalogPaused")).toBeNull();
+    expect(view.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
+    expect(submit).toBeEnabled();
+  });
+
   it("keeps a scoped search through refresh and never substitutes another group", () => {
     const save = vi.fn();
     const panel = (items: typeof permissions, isLoading = false) => (

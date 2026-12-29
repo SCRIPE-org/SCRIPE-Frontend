@@ -207,6 +207,7 @@ function KeyDetail({
             isSaving={vm.savingEditor === "scopes"}
             recovery={vm.writeNotice?.kind === "scopes" ? recovery : undefined}
             catalogFailed={vm.permissionsFailed}
+            catalogPaused={vm.permissionsPaused}
             onRetryCatalog={() => vm.retryPermissions()}
             onUpdateScopes={(scopes) => vm.update({ scopes })}
             canUpdate={canUpdate}

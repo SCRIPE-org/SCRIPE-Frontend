@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@core/ui/button";
@@ -333,6 +333,33 @@ describe("API key creation guide", () => {
           .map((mutation) => mutation.state),
       ]),
     ).not.toContain(secret);
+  });
+
+  it("blocks issuance during a paused catalog refresh and checks withdrawn grants on reconnect", async () => {
+    const client = openGuide();
+    const submit = await reachReview();
+    const online = onlineManager.isOnline();
+    try {
+      onlineManager.setOnline(false);
+      await act(async () => {
+        await client.refetchQueries({ queryKey: ["catalog"] });
+      });
+      await waitFor(() => expect(client.getQueryState(["catalog"])?.fetchStatus).toBe("paused"));
+      expect(await screen.findByText(en.apikeys.guide.catalogPaused)).toBeVisible();
+      expect(submit).toBeDisabled();
+      expect(screen.queryByRole("button", { name: en.apikeys.error.retry })).toBeNull();
+      fireEvent.submit(submit.closest("form")!);
+      expect(create).not.toHaveBeenCalled();
+      catalog.mockResolvedValueOnce([{ id: "2", code: "events.read", nameEn: "Read events" }]);
+      act(() => onlineManager.setOnline(true));
+      await waitFor(() => expect(submit).toBeEnabled());
+      fireEvent.click(submit);
+      expect(await screen.findByText(en.apikeys.guide.catalogChanged)).toBeVisible();
+      expect(button("Remove reports.read")).toBeVisible();
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      onlineManager.setOnline(online);
+    }
   });
 
   it("requires removing a scope withdrawn between selection and final review", async () => {
