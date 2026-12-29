@@ -270,11 +270,9 @@ export function ApiKeyScopesPanel({
             {changed && !catalogChanged && !catalogFailed && !isLoading && (
               <section
                 aria-label={t("apikeys.scopesPanel.pending")}
-                className="grid gap-2 border-t border-nx-line pt-3 text-sm sm:grid-cols-2"
+                className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-nx-md bg-nx-ground px-3 py-2.5 text-sm"
               >
-                <h4 className="col-span-full font-semibold text-nx-ink">
-                  {t("apikeys.scopesPanel.pending")}
-                </h4>
+                <h4 className="font-semibold text-nx-ink">{t("apikeys.scopesPanel.pending")}</h4>
                 {(
                   [
                     ["pendingAdded", added],
@@ -291,7 +289,7 @@ export function ApiKeyScopesPanel({
                           <bdi
                             dir="ltr"
                             key={code}
-                            className="min-w-0 rounded-nx-sm bg-nx-ground px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere]"
+                            className={`min-w-0 rounded-nx-sm px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere] ${kind === "pendingAdded" ? "bg-nx-accent-wash text-nx-ink" : "bg-nx-surface text-nx-ink-2 line-through"}`}
                           >
                             {code}
                           </bdi>

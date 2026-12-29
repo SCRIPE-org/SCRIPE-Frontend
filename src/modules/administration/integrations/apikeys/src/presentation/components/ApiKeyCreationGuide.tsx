@@ -7,6 +7,7 @@ import {
   KeyRound,
   ShieldCheck,
   FileKey,
+  AlignLeft,
   ListChecks,
   SlidersHorizontal,
   Box,
@@ -46,6 +47,14 @@ const icons = {
   security: SlidersHorizontal,
   review: ShieldCheck,
 };
+
+const fieldIcons = new Map<string, LucideIcon>([
+  ["name", Tag],
+  ["description", AlignLeft],
+  ["expiryDays", CalendarClock],
+  ["rateLimitPerMinute", Gauge],
+  ["monthlyQuota", ChartNoAxesColumn],
+]);
 
 function SummaryRow({
   icon: Icon,
@@ -157,35 +166,44 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   </span>
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     {label(part)}
-                    <span className="sr-only"> {label(`${part}Detail`)}</span>
+                    <span
+                      className={
+                        reviewing
+                          ? "sr-only"
+                          : "sr-only xl:not-sr-only xl:block xl:text-xs xl:font-normal xl:text-nx-ink-2"
+                      }
+                    >
+                      {" "}
+                      {label(`${part}Detail`)}
+                    </span>
                   </span>
                 </span>
               </li>
             ))}
           </ol>
-          <div className="min-w-0 space-y-3">
-            <div className="space-y-1 pt-1">
-              <h2
-                ref={guide.heading}
-                tabIndex={-1}
-                className="flex items-center gap-2.5 text-lg font-bold text-nx-ink outline-none sm:text-xl"
-              >
-                <span className="sr-only">
-                  {t("apikeys.guide.step", { step: index + 1, total: steps.length })}{" "}
-                </span>
-                <span className="text-nx-accent">
-                  <StepIcon aria-hidden="true" className="size-6" />
-                </span>
-                {label(titles[step])}
-              </h2>
-              {step !== "permissions" && (
-                <p className="sm:ps-8 text-sm leading-relaxed text-nx-ink-2">
-                  {label(hints[step])}
-                </p>
-              )}
+          <div className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
+            <div className="flex items-start gap-3 px-4 pt-4 sm:px-5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
+                <StepIcon aria-hidden="true" className="size-5" />
+              </span>
+              <div className={step === "permissions" ? "self-center" : "space-y-0.5"}>
+                <h2
+                  ref={guide.heading}
+                  tabIndex={-1}
+                  className="flex items-center gap-2.5 text-lg font-bold text-nx-ink outline-none sm:text-xl"
+                >
+                  <span className="sr-only">
+                    {t("apikeys.guide.step", { step: index + 1, total: steps.length })}{" "}
+                  </span>
+                  {label(titles[step])}
+                </h2>
+                {step !== "permissions" && (
+                  <p className="text-sm leading-relaxed text-nx-ink-2">{label(hints[step])}</p>
+                )}
+              </div>
             </div>
             <form
-              className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface"
+              className="min-w-0"
               ref={guide.formRef}
               onSubmit={guide.submit}
               noValidate
@@ -196,7 +214,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 className={
                   reviewing
                     ? "space-y-3 px-4 py-3 sm:px-5"
-                    : "space-y-3 p-3 sm:p-4 [&_label]:font-semibold [&_label]:text-nx-ink"
+                    : "space-y-3 p-4 sm:px-5 sm:pb-5 [&_label]:font-semibold [&_label]:text-nx-ink [&_input]:bg-nx-surface [&_textarea]:bg-nx-surface"
                 }
               >
                 {guide.blocked ? (
@@ -283,90 +301,103 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                             {label("additional")}
                           </h3>
                         )}
-                        {editableFields.map((field) => (
-                          <div
-                            key={field.name}
-                            className={
-                              field.name === "expiryDays" ? "col-span-full min-w-0" : "min-w-0"
-                            }
-                          >
-                            {field.name === "expiryDays" ? (
-                              <div className="grid items-start gap-3 sm:grid-cols-2">
+                        {editableFields.map((field) => {
+                          const FieldIcon = fieldIcons.get(field.name);
+                          return (
+                            <div
+                              key={field.name}
+                              className={`min-w-0 ${field.name === "expiryDays" ? "col-span-full" : ""} ${FieldIcon ? "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5" : ""}`}
+                            >
+                              {FieldIcon && (
+                                <FieldIcon
+                                  aria-hidden="true"
+                                  className="mt-0.5 size-[1.125rem] text-nx-accent"
+                                />
+                              )}
+                              {field.name === "expiryDays" ? (
+                                <div className="grid items-start gap-3 sm:grid-cols-2">
+                                  <GenericFormField
+                                    field={{
+                                      ...field,
+                                      options: [
+                                        ...(field.options ?? []),
+                                        { label: t("apikeys.expirations.custom"), value: "custom" },
+                                      ],
+                                    }}
+                                    formData={
+                                      guide.customExpiry
+                                        ? { ...values, expiryDays: "custom" }
+                                        : values
+                                    }
+                                    handleChange={(_, value) => guide.chooseExpiry(value)}
+                                    gridded={false}
+                                    readOnly={busy || locked}
+                                    fieldSpacing={layout.fieldSpacing}
+                                    inputHeight={layout.inputHeight}
+                                  />
+                                  {guide.customExpiry ? (
+                                    <div className="space-y-1.5">
+                                      <Label htmlFor="customDays">{t("apikeys.customDays")}</Label>
+                                      <Input
+                                        id="customDays"
+                                        inputMode="numeric"
+                                        dir="ltr"
+                                        aria-required="true"
+                                        aria-invalid={!!guide.errors.expiryDays}
+                                        aria-describedby="expiryHint"
+                                        value={days}
+                                        disabled={busy || locked}
+                                        placeholder={t("apikeys.customDaysPlaceholder")}
+                                        onChange={(event) => guide.changeDays(event.target.value)}
+                                      />
+                                      <p
+                                        id="expiryHint"
+                                        className={
+                                          guide.errors.expiryDays
+                                            ? "text-sm text-destructive"
+                                            : "text-xs text-nx-ink-2"
+                                        }
+                                      >
+                                        {guide.errors.expiryDays || label("daysHint")}
+                                      </p>
+                                    </div>
+                                  ) : (
+                                    <p className="self-center text-sm text-nx-ink-2">
+                                      {label("expiryTip")}
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
                                 <GenericFormField
-                                  field={{
-                                    ...field,
-                                    options: [
-                                      ...(field.options ?? []),
-                                      { label: t("apikeys.expirations.custom"), value: "custom" },
-                                    ],
-                                  }}
-                                  formData={
-                                    guide.customExpiry
-                                      ? { ...values, expiryDays: "custom" }
-                                      : values
-                                  }
-                                  handleChange={(_, value) => guide.chooseExpiry(value)}
+                                  field={field}
+                                  formData={values}
+                                  handleChange={guide.change}
+                                  error={guide.errors[field.name]}
                                   gridded={false}
-                                  readOnly={busy || locked}
+                                  readOnly={busy || props.unconfirmed}
                                   fieldSpacing={layout.fieldSpacing}
                                   inputHeight={layout.inputHeight}
                                 />
-                                {guide.customExpiry ? (
-                                  <div className="space-y-1.5">
-                                    <Label htmlFor="customDays">{t("apikeys.customDays")}</Label>
-                                    <Input
-                                      id="customDays"
-                                      inputMode="numeric"
-                                      dir="ltr"
-                                      aria-required="true"
-                                      aria-invalid={!!guide.errors.expiryDays}
-                                      aria-describedby="expiryHint"
-                                      value={days}
-                                      disabled={busy || locked}
-                                      placeholder={t("apikeys.customDaysPlaceholder")}
-                                      onChange={(event) => guide.changeDays(event.target.value)}
-                                    />
-                                    <p
-                                      id="expiryHint"
-                                      className={
-                                        guide.errors.expiryDays
-                                          ? "text-sm text-destructive"
-                                          : "text-xs text-nx-ink-2"
-                                      }
-                                    >
-                                      {guide.errors.expiryDays || label("daysHint")}
-                                    </p>
-                                  </div>
-                                ) : (
-                                  <p className="self-center text-sm text-nx-ink-2">
-                                    {label("expiryTip")}
-                                  </p>
-                                )}
-                              </div>
-                            ) : (
-                              <GenericFormField
-                                field={field}
-                                formData={values}
-                                handleChange={guide.change}
-                                error={guide.errors[field.name]}
-                                gridded={false}
-                                readOnly={busy || props.unconfirmed}
-                                fieldSpacing={layout.fieldSpacing}
-                                inputHeight={layout.inputHeight}
-                              />
-                            )}
-                          </div>
-                        ))}
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                     {step === "security" && "ipWhitelist" in values && (
-                      <div className="rounded-nx-lg border border-nx-line bg-nx-ground/50 p-3">
-                        <ApiKeyAddressList
-                          value={String(values.ipWhitelist ?? "")}
-                          onChange={(next) => guide.change("ipWhitelist", next)}
-                          disabled={busy || locked}
-                          error={guide.errors.ipWhitelist}
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 border-t border-nx-line pt-4">
+                        <Network
+                          aria-hidden="true"
+                          className="mt-0.5 size-[1.125rem] text-nx-accent"
                         />
+                        <div className="min-w-0">
+                          <ApiKeyAddressList
+                            value={String(values.ipWhitelist ?? "")}
+                            onChange={(next) => guide.change("ipWhitelist", next)}
+                            disabled={busy || locked}
+                            error={guide.errors.ipWhitelist}
+                          />
+                        </div>
                       </div>
                     )}
                     {(step === "security" || reviewing) && zeroLimit && (
@@ -455,8 +486,8 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         </div>
         {!reviewing && (
           <aside aria-label={label("summary")} className="min-w-0 space-y-3">
-            <Card className="overflow-hidden p-4">
-              <header className="flex items-center gap-2.5 pb-3">
+            <Card className="overflow-hidden px-4">
+              <header className="flex items-center gap-2.5 py-3">
                 <span className="rounded-nx-lg bg-nx-accent-fill/20 p-2 text-nx-accent">
                   <Box className="size-6" aria-hidden="true" />
                 </span>
@@ -507,7 +538,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
               </dl>
             </Card>
             <Card className="space-y-3 p-4">
-              <h3 className="flex items-center gap-2 font-bold text-nx-ink">
+              <h3 className="flex items-center gap-2 text-base font-bold text-nx-ink">
                 <ShieldCheck className="size-5 text-nx-accent" aria-hidden="true" />
                 {label("practices")}
               </h3>

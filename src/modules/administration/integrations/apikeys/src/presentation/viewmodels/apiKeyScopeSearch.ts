@@ -35,6 +35,7 @@ export type ScopeOption = FieldOption & { description?: string };
 export interface ScopeGroup {
   key: string;
   title: string;
+  resource?: string;
   module?: string;
   total: number;
   count: number;
@@ -69,11 +70,21 @@ export function groupScopes(
       if (!option) title = unavailable;
       else if (option.groupLabel) title = option.groupLabel;
       else if (canonical) {
-        const path = "nav.routeSegments." + canonical;
+        // The shared navigation dictionary uses the singular segment for the venue workspace.
+        const segment = canonical.toLowerCase() === "venues" ? "venue" : canonical;
+        const path = "nav.routeSegments." + segment;
         const translated = t(path);
         title = translated && translated !== path ? translated : canonical;
       }
-      group = { key, title, module, total: 0, count: 0, matches: [] };
+      group = {
+        key,
+        title,
+        resource: option ? canonical : undefined,
+        module,
+        total: 0,
+        count: 0,
+        matches: [],
+      };
       groups.set(key, group);
     }
     group.total++;

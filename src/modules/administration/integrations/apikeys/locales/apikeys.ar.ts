@@ -30,7 +30,7 @@ export const ar = {
       invalidDays: "أدخل عدد أيام صحيحًا من 1 إلى {{max}}.",
       oneDay: "يوم واحد",
       days: "{{days}} يومًا",
-      scopeSearch: "ابحث باسم المجموعة أو الصلاحية أو الكود…",
+      scopeSearch: "ابحث عن مجموعة أو صلاحية أو كود…",
       searchWithin: "بحث في {{group}}",
       scopeGroups: "المجموعات",
       storedHint: "تعكس الأعداد تعديلات النطاقات المحفوظة. تُراجع صلاحية الوصول عند كل طلب.",

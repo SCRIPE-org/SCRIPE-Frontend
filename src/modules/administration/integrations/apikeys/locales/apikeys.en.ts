@@ -30,7 +30,7 @@ export const en = {
       invalidDays: "Enter a whole number of days from 1 to {{max}}.",
       oneDay: "1 day",
       days: "{{days}} days",
-      scopeSearch: "Search by group, permission or code…",
+      scopeSearch: "Find a group, scope or code…",
       searchWithin: "Search in {{group}}",
       scopeGroups: "Groups",
       storedHint: "Counts reflect saved scopes. Access is checked on every request.",

@@ -1,7 +1,36 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { Check, ChevronDown, Layers, Minus, Plus, Search, X } from "lucide-react";
+import {
+  Activity,
+  ArrowUpFromLine,
+  Blocks,
+  Building2,
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  ChartColumn,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  ContactRound,
+  Database,
+  FileClock,
+  KeyRound,
+  Layers,
+  Link2,
+  LockKeyhole,
+  Minus,
+  Plus,
+  ReceiptText,
+  Search,
+  Settings2,
+  ShieldCheck,
+  Users,
+  Webhook,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { groupScopes, type ScopeGroup, type ScopeOption } from "../viewmodels/apiKeyScopeSearch";
@@ -85,6 +114,37 @@ function ScopePages({
   );
 }
 
+// Only the resource identifier determines the symbol. Translations and grants are independent.
+const resourceIcons = new Map<string, LucideIcon>([
+  ["reports", ChartColumn],
+  ["analytics", ChartColumn],
+  ["exports", ArrowUpFromLine],
+  ["bookings", CalendarDays],
+  ["schedules", CalendarClock],
+  ["attendance", ClipboardCheck],
+  ["events", CalendarRange],
+  ["invoices", ReceiptText],
+  ["venues", Building2],
+  ["venue", Building2],
+  ["organizations", Building2],
+  ["activity", Activity],
+  ["audit", FileClock],
+  ["data", Database],
+  ["users", Users],
+  ["contacts", ContactRound],
+  ["roles", ShieldCheck],
+  ["permissions", LockKeyhole],
+  ["apikeys", KeyRound],
+  ["webhooks", Webhook],
+  ["connections", Link2],
+  ["apps", Blocks],
+  ["settings", Settings2],
+]);
+
+function ScopeSymbol({ icon: Icon }: { icon: LucideIcon }) {
+  return <Icon aria-hidden="true" strokeWidth={1.8} className="size-5 shrink-0 text-nx-ink" />;
+}
+
 function ScopeCard({
   group,
   catalog,
@@ -123,31 +183,23 @@ function ScopeCard({
   const bulkValue = edit ? [...edit.selected, ...additions] : [];
   const bulkTooLong = edit && [...bulkValue, ...edit.retained].join(",").length > maxLength;
   const active = group.count > 0;
-  const Icon = group.count === group.total ? Check : Minus;
+  const Selection = group.count === group.total ? Check : Minus;
+  const resource = group.resource?.split(".").at(-1)?.toLowerCase() ?? "";
   return (
     <li
-      className={`min-w-0 rounded-nx-md border px-3 py-2 ${active ? "border-nx-accent-fill-border/50 bg-nx-accent-fill/[0.07]" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
+      className={`min-w-0 flex-1 basis-full rounded-nx-lg border p-3 sm:basis-[calc(50%-0.375rem)] ${active ? "border-nx-accent-fill-border/60 bg-nx-accent-fill/[0.07]" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
     >
       <div className="flex items-center gap-1.5">
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="h-auto min-w-0 flex-1 justify-start gap-2 whitespace-normal px-1 py-1 text-start"
+          className="h-auto min-w-0 flex-1 justify-start gap-2.5 whitespace-normal p-0 text-start"
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
         >
-          <span
-            aria-hidden="true"
-            className={
-              active
-                ? "grid size-4 shrink-0 place-items-center rounded border border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill"
-                : "text-nx-ink-2"
-            }
-          >
-            {active ? <Icon className="size-3" strokeWidth={3} /> : <Layers className="size-4" />}
-          </span>
+          <ScopeSymbol icon={resourceIcons.get(resource) ?? Layers} />
           <span className="flex min-w-0 flex-1 flex-col items-start [overflow-wrap:anywhere]">
             <bdi className="max-w-full text-[0.9375rem] font-bold text-nx-ink ltr:first-letter:uppercase">
               {group.title}
@@ -156,7 +208,18 @@ function ScopeCard({
               <bdi className="max-w-full text-xs font-normal text-nx-ink-2">{group.module}</bdi>
             )}
           </span>
-          <bdi dir="ltr" className="text-xs font-semibold tabular-nums text-nx-ink-2">
+          {active && (
+            <span
+              aria-hidden="true"
+              className="grid size-4 shrink-0 place-items-center rounded border border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill"
+            >
+              <Selection className="size-3" strokeWidth={3} />
+            </span>
+          )}
+          <bdi
+            dir="ltr"
+            className="whitespace-nowrap text-xs font-semibold tabular-nums text-nx-ink-2"
+          >
             {group.count} / {group.total}
           </bdi>
           <ChevronDown
@@ -179,7 +242,7 @@ function ScopeCard({
         )}
       </div>
       <div id={id} hidden={!open}>
-        <div className="mt-1 flex flex-wrap gap-1.5 sm:ps-7">
+        <div className={showLabels ? "mt-2 grid gap-1.5" : "mt-1.5 flex flex-wrap gap-1.5 sm:ps-8"}>
           {visible.map((code) => {
             const option = catalog.get(code);
             const checked = chosen.has(code);
@@ -200,25 +263,24 @@ function ScopeCard({
                 aria-describedby={over ? limitId : undefined}
                 disabled={disabled || over || (!checked && option?.disabled)}
                 onClick={() => toggle(code)}
-                className={`h-auto min-h-9 min-w-0 max-w-full justify-start gap-1.5 whitespace-normal rounded-full px-2.5 py-1 text-start pointer-fine:min-h-7 ${checked ? "border-nx-accent-fill-border/80 bg-nx-accent-fill/20 text-nx-ink hover:bg-nx-accent-fill/30" : "border-nx-line bg-nx-surface text-nx-ink"}`}
+                className={`h-auto min-h-9 min-w-0 max-w-full justify-between gap-2 whitespace-normal px-2.5 text-start text-nx-ink ${showLabels ? "w-full rounded-nx-md py-1.5" : "rounded-full py-1 pointer-fine:min-h-7"} ${checked ? "border-nx-accent-fill-border/70 bg-nx-accent-fill/20 hover:bg-nx-accent-fill/30" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
               >
-                <span className="min-w-0 [overflow-wrap:anywhere]">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 [overflow-wrap:anywhere]">
                   {label && (
-                    <bdi
-                      className={
-                        !showLabels
-                          ? "block text-xs font-semibold sm:sr-only"
-                          : "block text-xs font-semibold"
-                      }
-                    >
-                      {label}
-                    </bdi>
+                    <bdi className={showLabels ? "text-sm font-semibold" : "sr-only"}>{label}</bdi>
                   )}
-                  <bdi className="block text-xs font-medium leading-tight text-nx-ink" dir="ltr">
+                  <bdi
+                    className={
+                      showLabels && label
+                        ? "font-mono text-xs text-nx-ink-2"
+                        : "text-[0.8125rem] font-medium leading-tight text-nx-ink"
+                    }
+                    dir="ltr"
+                  >
                     {code}
                   </bdi>
                   {option?.description && showLabels && (
-                    <bdi className="block text-xs font-normal text-nx-ink-2">
+                    <bdi className="basis-full text-xs font-normal text-nx-ink-2">
                       {option.description}
                     </bdi>
                   )}
@@ -355,7 +417,7 @@ export function ApiKeyScopePicker({
             id="scopes"
             ref={search}
             type="search"
-            className="ps-9"
+            className="bg-nx-surface ps-9"
             placeholder={placeholder}
             aria-label={placeholder}
             aria-invalid={!!error}
@@ -370,7 +432,7 @@ export function ApiKeyScopePicker({
             }}
           />
         </div>
-        <div className="flex max-w-full flex-wrap gap-1 rounded-nx-md border border-nx-line bg-nx-ground p-0.5">
+        <div className="flex max-w-full flex-wrap gap-1 rounded-nx-md border border-nx-line bg-nx-surface p-0.5">
           {[false, true].map((only) => (
             <Button
               key={String(only)}
@@ -380,7 +442,7 @@ export function ApiKeyScopePicker({
               variant={chosenOnly === only ? "secondary" : "ghost"}
               className={
                 chosenOnly === only
-                  ? "gap-2 bg-nx-surface px-2.5 font-bold text-nx-ink"
+                  ? "gap-2 bg-nx-accent-wash px-2.5 font-bold text-nx-ink"
                   : "gap-2 px-2.5"
               }
               onClick={() => {
@@ -442,11 +504,7 @@ export function ApiKeyScopePicker({
         </p>
       )}
       {shown.length ? (
-        <ul
-          className={
-            shown.length === 1 ? "grid min-w-0" : "grid min-w-0 items-start gap-2 sm:grid-cols-2"
-          }
-        >
+        <ul className="flex min-w-0 flex-wrap items-start gap-3">
           {shown.map((group) => (
             <ScopeCard
               key={JSON.stringify([group.key, query, chosenOnly, groupKey])}
@@ -457,7 +515,7 @@ export function ApiKeyScopePicker({
               fits={fits}
               limitId={id + "-limit"}
               edit={retained && shown.length === 1 ? { retained, selected, onChange } : undefined}
-              showLabels={!!retained || !!active || !!query.trim() || chosenOnly}
+              showLabels={!!active || !!query.trim() || chosenOnly || shown.length === 1}
               onFocusGroup={active ? undefined : () => focusGroup(group.key)}
               toggle={(code) => {
                 if (disabled) return;
