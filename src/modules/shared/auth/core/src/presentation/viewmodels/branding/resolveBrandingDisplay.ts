@@ -1,4 +1,5 @@
 import { BRAND } from "@core/config/branding";
+import { readPersonalThemeFromStorage } from "@core/common/theme-storage";
 import type { GovernedThemeMode, TenantBranding } from "../../../../domain/entities/TenantBranding";
 
 /** Minimal branding identity slice shared by pre-auth and authenticated surfaces. */
@@ -29,12 +30,8 @@ export function resolveEffectiveAuthDarkMode(
   isPreviewMode = false,
 ): boolean {
   if (!isPreviewMode && (governedThemeMode === "light" || governedThemeMode === "dark")) {
-    try {
-      if (typeof window !== "undefined" && !window.localStorage.getItem("theme")) {
-        return governedThemeMode === "dark";
-      }
-    } catch {
-      return resolvedTheme === "dark";
+    if (typeof window !== "undefined" && !readPersonalThemeFromStorage()) {
+      return governedThemeMode === "dark";
     }
   }
   return resolvedTheme === "dark";

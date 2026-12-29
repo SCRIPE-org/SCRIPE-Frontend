@@ -228,6 +228,70 @@ export function I18nProvider({
     };
   }, []);
 
+  // ─── CROSS-TAB SYNC ───────────────────────────────────────
+  // Keep language, dir, lang, and body font class aligned across same-origin
+  // tabs without re-writing localStorage (which would bounce storage events).
+  useEffect(() => {
+    if (isolatedPreview || typeof window === "undefined") return;
+
+    const applyDomOnly = (lang: Language) => {
+      setLanguage(lang);
+      const targetDir = lang === "ar" ? "rtl" : "ltr";
+      if (document.documentElement.getAttribute("dir") !== targetDir) {
+        document.documentElement.setAttribute("dir", targetDir);
+      }
+      if (document.documentElement.getAttribute("lang") !== lang) {
+        document.documentElement.setAttribute("lang", lang);
+      }
+      const fontClass = lang === "ar" ? "font-arabic" : "font-english";
+      const staleFontClass = lang === "ar" ? "font-english" : "font-arabic";
+      if (!document.body.classList.contains(fontClass)) {
+        document.body.classList.add(fontClass);
+      }
+      if (document.body.classList.contains(staleFontClass)) {
+        document.body.classList.remove(staleFontClass);
+      }
+      persistLanguageCookie(lang);
+    };
+
+    const resolveEffectiveLanguage = (): Language => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEYS.LANGUAGE);
+        if (saved === "en" || saved === "ar") return saved;
+        const tenantPref = window.localStorage.getItem(STORAGE_KEYS.PREF_LANG);
+        if (tenantPref === "en" || tenantPref === "ar") return tenantPref;
+      } catch {
+        // Ignore storage access failures in restricted contexts.
+      }
+      return initialLanguage;
+    };
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEYS.LANGUAGE || event.key === null) {
+        const next: Language =
+          event.newValue === "en" || event.newValue === "ar"
+            ? event.newValue
+            : resolveEffectiveLanguage();
+        applyDomOnly(next);
+        return;
+      }
+      if (event.key === STORAGE_KEYS.PREF_LANG) {
+        try {
+          const personal = window.localStorage.getItem(STORAGE_KEYS.LANGUAGE);
+          if (personal === "en" || personal === "ar") return;
+        } catch {
+          // Ignore storage access failures.
+        }
+        const next: Language =
+          event.newValue === "en" || event.newValue === "ar" ? event.newValue : initialLanguage;
+        applyDomOnly(next);
+      }
+    };
+
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [isolatedPreview, initialLanguage]);
+
   // ─── STABLE CONTEXT VALUE ─────────────────────────────────
   const contextValue = useMemo<I18nContextType>(
     () => ({

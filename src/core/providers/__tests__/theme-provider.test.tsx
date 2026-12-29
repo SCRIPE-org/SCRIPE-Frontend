@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from "@core/config/storage-keys";
 import { PreviewThemeProvider } from "../theme-surface";
 import { ThemeProvider, useTheme } from "../theme-provider";
 
@@ -21,14 +21,40 @@ it("honors the tenant fallback, explicit choice and cross-tab changes without in
   expect(result.current.resolvedTheme).toBe("dark");
   expect(document.body.querySelector("script")).toBeNull();
   act(() => result.current.setTheme("light"));
-  expect(localStorage.setItem).toHaveBeenCalledWith("theme", "light");
+  expect(localStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.THEME, "light");
+  expect(localStorage.removeItem).toHaveBeenCalledWith(LEGACY_STORAGE_KEYS.THEME);
   expect(document.documentElement.style.colorScheme).toBe("light");
   act(() => {
-    window.dispatchEvent(new StorageEvent("storage", { key: "theme", newValue: "dark" }));
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: STORAGE_KEYS.THEME, newValue: "dark" }),
+    );
   });
   expect(document.documentElement.classList.contains("dark")).toBe(true);
   expect(localStorage.setItem).toHaveBeenCalledTimes(1);
-  expect(localStorage.setItem).toHaveBeenCalledWith("theme", "light");
+  expect(localStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.THEME, "light");
+});
+
+it("migrates legacy theme key into scr_theme and handles legacy storage events", () => {
+  const store = new Map<string, string>([[LEGACY_STORAGE_KEYS.THEME, "dark"]]);
+  vi.spyOn(localStorage, "getItem").mockImplementation((key) => store.get(key) ?? null);
+  vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
+    store.set(key, value);
+  });
+  vi.spyOn(localStorage, "removeItem").mockImplementation((key) => {
+    store.delete(key);
+  });
+
+  const { result } = renderHook(useTheme, { wrapper: ThemeProvider });
+  expect(result.current.resolvedTheme).toBe("dark");
+  expect(store.get(STORAGE_KEYS.THEME)).toBe("dark");
+  expect(store.has(LEGACY_STORAGE_KEYS.THEME)).toBe(false);
+
+  act(() => {
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: LEGACY_STORAGE_KEYS.THEME, newValue: "light" }),
+    );
+  });
+  expect(result.current.resolvedTheme).toBe("light");
 });
 
 it("follows system changes only in system mode and survives blocked storage", () => {
@@ -53,7 +79,7 @@ it("follows system changes only in system mode and survives blocked storage", ()
 it("updates from PREF_THEME storage events only when personal theme is absent or invalid (M7)", () => {
   let themeVal: string | null = "invalid-garbage";
   vi.spyOn(localStorage, "getItem").mockImplementation((key) => {
-    if (key === "theme") return themeVal;
+    if (key === STORAGE_KEYS.THEME) return themeVal;
     if (key === STORAGE_KEYS.PREF_THEME) return "light";
     return null;
   });
@@ -82,7 +108,9 @@ it("keeps sandboxed preview overrides in memory", () => {
   const { result } = renderHook(useTheme, { wrapper: PreviewThemeProvider });
   act(() => result.current.setTheme("dark"));
   act(() => {
-    window.dispatchEvent(new StorageEvent("storage", { key: "theme", newValue: "light" }));
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: STORAGE_KEYS.THEME, newValue: "light" }),
+    );
   });
   expect(result.current.theme).toBe("dark");
   expect(localStorage.getItem).not.toHaveBeenCalled();
@@ -92,7 +120,9 @@ it("keeps sandboxed preview overrides in memory", () => {
 it("ignores OS matchMedia changes when explicit light or dark is stored and degrades cleanly when storage throws", () => {
   const media = Object.assign(new EventTarget(), { matches: false });
   vi.stubGlobal("matchMedia", () => media);
-  vi.spyOn(localStorage, "getItem").mockImplementation((key) => (key === "theme" ? "dark" : null));
+  vi.spyOn(localStorage, "getItem").mockImplementation((key) =>
+    key === STORAGE_KEYS.THEME ? "dark" : null,
+  );
   const darkHook = renderHook(useTheme, { wrapper: ThemeProvider });
   expect(darkHook.result.current.resolvedTheme).toBe("dark");
   act(() => {
