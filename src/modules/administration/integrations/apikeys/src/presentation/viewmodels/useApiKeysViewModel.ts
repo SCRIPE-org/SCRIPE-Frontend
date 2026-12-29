@@ -82,6 +82,7 @@ export function useApiKeysViewModel() {
     requireAuth: true,
   });
 
+  const hideScopes = restricted("scopes");
   const hideStatus = ["status", "isActive", "expiresAt", "revokedAt"].some(restricted);
   const allowRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
   const canRevoke = allowRevoke && !hideStatus;
@@ -94,19 +95,32 @@ export function useApiKeysViewModel() {
     vm.pageSize,
     hideName,
     hideStatus,
+    hideScopes,
   ]);
   const [filters, setFilters] = useState<{
     scope: string;
     name: string;
     status: ApiKey["status"] | null;
-  }>({ scope: filterScope, name: "", status: null });
-  if (filters.scope !== filterScope) setFilters({ scope: filterScope, name: "", status: null });
+    code: string | null;
+  }>({ scope: filterScope, name: "", status: null, code: null });
+  const scopeCodes =
+    hideScopes || vm.isPlaceholderData || vm.error || !isScopeReady
+      ? []
+      : [...new Set(vm.items.flatMap((item) => item.scopesList))].sort();
+  if (filters.scope !== filterScope) {
+    setFilters({ scope: filterScope, name: "", status: null, code: null });
+  } else if (filters.code !== null && !scopeCodes.includes(filters.code)) {
+    setFilters({ ...filters, code: null });
+  }
+  const selectedScope = hideScopes ? null : filters.code;
   const searchValue = hideName ? "" : filters.name;
   const selectedStatus = hideStatus ? null : filters.status;
   const term = searchValue.trim().toLowerCase();
-  const pageItems = term
-    ? vm.items.filter((item) => item.name.toLowerCase().includes(term))
-    : vm.items;
+  const pageItems = vm.items.filter(
+    (item) =>
+      (!term || item.name.toLowerCase().includes(term)) &&
+      (selectedScope === null || item.scopesList.includes(selectedScope)),
+  );
   const items = selectedStatus
     ? pageItems.filter((item) => item.status === selectedStatus)
     : pageItems;
@@ -400,6 +414,10 @@ export function useApiKeysViewModel() {
     },
     hideStatus,
     hideName,
+    canCreate,
+    scopeCodes,
+    selectedScope,
+    selectScope: (code: string | null) => setFilters((current) => ({ ...current, code })),
     pageItems,
     selectedStatus,
     selectStatus: (status: ApiKey["status"] | null) =>

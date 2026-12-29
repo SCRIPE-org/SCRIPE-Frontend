@@ -1,41 +1,26 @@
-import { Ban, CircleCheck, CircleHelp, Clock, KeyRound } from "lucide-react";
+import {
+  Ban,
+  CircleCheck,
+  CircleHelp,
+  Clock,
+  KeyRound,
+  ShieldAlert,
+  ShieldOff,
+  Layers3,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
+import { Progress } from "@core/ui/progress";
 import { cn } from "@core/common/utils";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 
 type Status = ApiKey["status"];
 const options = [
-  {
-    status: null,
-    label: "apikeys.list.all",
-    icon: KeyRound,
-    tone: "text-nx-accent bg-nx-accent-wash",
-  },
-  {
-    status: "active",
-    label: "apikeys.status.active",
-    icon: CircleCheck,
-    tone: "text-success bg-success/10",
-  },
-  {
-    status: "expired",
-    label: "apikeys.status.expired",
-    icon: Clock,
-    tone: "text-warning bg-warning/10",
-  },
-  {
-    status: "revoked",
-    label: "apikeys.status.revoked",
-    icon: Ban,
-    tone: "text-destructive bg-destructive/10",
-  },
-  {
-    status: "unknown",
-    label: "apikeys.status.unknown",
-    icon: CircleHelp,
-    tone: "text-nx-ink-2 bg-nx-raised",
-  },
+  { status: null, label: "apikeys.list.all", icon: Layers3, tone: "text-nx-accent" },
+  { status: "active", label: "apikeys.status.active", icon: CircleCheck, tone: "text-success" },
+  { status: "expired", label: "apikeys.status.expired", icon: Clock, tone: "text-warning" },
+  { status: "revoked", label: "apikeys.status.revoked", icon: Ban, tone: "text-destructive" },
+  { status: "unknown", label: "apikeys.status.unknown", icon: CircleHelp, tone: "text-nx-ink-2" },
 ] as const;
 
 interface ApiKeyPageSummaryProps {
@@ -44,6 +29,7 @@ interface ApiKeyPageSummaryProps {
   onSelect: (status: Status | null) => void;
   searching: boolean;
   paged: boolean;
+  scopeFilter: React.ReactNode;
 }
 
 export function ApiKeyPageSummary({
@@ -52,58 +38,123 @@ export function ApiKeyPageSummary({
   onSelect,
   searching,
   paged,
+  scopeFilter,
 }: ApiKeyPageSummaryProps) {
   const { t, language } = useI18n();
   const number = new Intl.NumberFormat(language);
   const counts: Record<Status, number> = { active: 0, revoked: 0, expired: 0, unknown: 0 };
-  for (const item of items) counts[item.status]++;
-  const showUnknown = counts.unknown > 0 || selected === "unknown";
+  let unbounded = 0;
+  for (const item of items) {
+    const status = item.status;
+    counts[status]++;
+    if (status === "active" && item.expiresAt === null) unbounded++;
+  }
+  const metrics = [
+    {
+      label: t(searching || paged ? "apikeys.list.pageKeys" : "apikeys.list.total"),
+      value: items.length,
+      icon: KeyRound,
+      tone: "text-nx-accent bg-nx-accent-wash",
+      hint: t(
+        searching ? "apikeys.list.matching" : paged ? "apikeys.list.page" : "apikeys.list.all",
+      ),
+    },
+    {
+      label: t("apikeys.list.active"),
+      value: counts.active,
+      icon: CircleCheck,
+      tone: "text-success bg-success/10",
+      hint: items.length > 0 && (
+        <Progress
+          aria-label={t("apikeys.list.active")}
+          value={counts.active}
+          max={items.length}
+          variant="success"
+          className="h-1.5"
+        />
+      ),
+    },
+    {
+      label: t("apikeys.list.unbounded"),
+      value: unbounded,
+      icon: ShieldAlert,
+      tone: "text-warning bg-warning/10",
+      hint: t("apikeys.list.activeOnly"),
+    },
+    {
+      label: t("apikeys.list.ended"),
+      value: counts.expired + counts.revoked,
+      icon: ShieldOff,
+      tone: "text-nx-ink-2 bg-nx-raised",
+      hint: t("apikeys.list.endedHint", {
+        expired: number.format(counts.expired),
+        revoked: number.format(counts.revoked),
+      }),
+    },
+  ];
   return (
-    <fieldset aria-label={t("apikeys.list.filter")} className="min-w-0 space-y-2">
-      {(paged || searching) && (
-        <p className="text-xs font-medium text-nx-ink-2">
-          {t(searching ? "apikeys.list.matching" : "apikeys.list.page")}
-        </p>
-      )}
-      <div
-        className={cn(
-          "grid grid-cols-2 gap-2 sm:gap-3",
-          showUnknown ? "lg:grid-cols-5" : "sm:grid-cols-4",
-        )}
-      >
-        {options.map(({ status, label, icon: Icon, tone }) => {
-          if (status === "unknown" && !showUnknown) return null;
-          const active = selected === status;
-          return (
-            <Button
-              key={label}
-              type="button"
-              variant="outline"
-              aria-pressed={active}
-              onClick={() => onSelect(status)}
-              className={cn(
-                "h-auto min-w-0 justify-start gap-2 whitespace-normal rounded-nx-lg border-nx-line bg-nx-surface p-3 text-start sm:gap-3 sm:p-4",
-                active && "border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash",
-              )}
-            >
+    <div className="space-y-4">
+      <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:gap-4">
+        {metrics.map(({ label, value, icon: Icon, tone, hint }, index) => (
+          <div
+            key={label}
+            className={cn(
+              "relative flex min-w-0 flex-col gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-3 sm:py-3 sm:pe-4 sm:ps-16",
+              index === 0 && "border-nx-accent/50 bg-nx-accent-wash",
+            )}
+          >
+            <dt className="flex items-center gap-2 text-xs font-semibold text-nx-ink sm:text-sm">
               <span
                 className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-nx-md sm:size-10",
+                  "grid size-6 shrink-0 place-items-center rounded-nx-md sm:absolute sm:start-3 sm:top-4 sm:size-10",
                   tone,
                 )}
               >
-                <Icon aria-hidden="true" className="size-5" />
+                <Icon aria-hidden="true" className="size-4 sm:size-5" />
               </span>
-              <span className="flex min-w-0 flex-col gap-1">
-                <span className="text-xs font-medium text-nx-ink-2 sm:text-sm">{t(label)}</span>
-                <span className="text-xl font-bold leading-none tabular-nums text-nx-ink sm:text-2xl">
-                  {number.format(status === null ? items.length : counts[status])}
-                </span>
+              {label}
+            </dt>
+            <dd className="flex flex-1 flex-col justify-between gap-1">
+              <span className="text-2xl font-bold leading-tight tabular-nums tracking-tight text-nx-ink sm:text-3xl">
+                {number.format(value)}
               </span>
-            </Button>
-          );
-        })}
+              <div className="flex min-h-4 items-center text-xs text-nx-ink-2">{hint}</div>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <fieldset
+          aria-label={t("apikeys.list.filter")}
+          className="grid w-full min-w-0 grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-2"
+        >
+          {options.map(({ status, label, icon: Icon, tone }) => {
+            const active = selected === status;
+            if (status === "unknown" && !counts.unknown && !active) return null;
+            return (
+              <Button
+                key={label}
+                type="button"
+                variant="ghost"
+                aria-pressed={active}
+                onClick={() => onSelect(status)}
+                className={cn(
+                  "min-h-10 gap-1.5 rounded-full px-3 text-xs font-semibold sm:min-h-9 sm:text-sm",
+                  active &&
+                    "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill-hover hover:text-nx-on-fill",
+                )}
+              >
+                <Icon aria-hidden="true" className={cn("size-4", !active && tone)} />
+                {t(label)}
+                <bdi className="tabular-nums">
+                  ({number.format(status === null ? items.length : counts[status])})
+                </bdi>
+              </Button>
+            );
+          })}
+        </fieldset>
+        {scopeFilter}
       </div>
-    </fieldset>
+    </div>
   );
 }

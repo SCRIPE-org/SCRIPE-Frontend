@@ -20,7 +20,9 @@ import { parseUtcDate } from "@core/common/utils";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 import { Button } from "@core/ui/button";
-import { KeyRound, X } from "lucide-react";
+import { PageHeader } from "@core/ui/page-header";
+import { ApiKeyScopeFilter } from "../components/ApiKeyScopeFilter";
+import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
 
 /**
  * Documentation for module export
@@ -46,6 +48,10 @@ export function ApiKeysView() {
     revokeBlocked,
     hideStatus,
     hideName,
+    canCreate,
+    scopeCodes,
+    selectedScope,
+    selectScope,
     pageItems,
     selectedStatus,
     selectStatus,
@@ -58,7 +64,10 @@ export function ApiKeysView() {
 
   const canSearch = canView && !hideName;
   const canRevokeRow = canRevoke && !hideStatus;
-  const searching = !!vm.searchValue.trim();
+  const searching = !!vm.searchValue.trim() || selectedScope !== null;
+  const scopeFilter = canView && scopeCodes.length > 0 && (
+    <ApiKeyScopeFilter codes={scopeCodes} selected={selectedScope} onSelect={selectScope} />
+  );
   const showSummary =
     canView &&
     !hideStatus &&
@@ -81,27 +90,85 @@ export function ApiKeysView() {
       placeholder: t("apikeys.list.search"),
       debounceMs: 0,
     },
-    toolbarAppliedFilters: selectedStatus && canView && (
-      <Button
-        size="sm"
-        type="button"
-        variant="outline"
-        className="gap-2"
-        onClick={() => selectStatus(null)}
-      >
-        {t(`apikeys.status.${selectedStatus}`)}
-        <span className="sr-only">{t("apikeys.list.clearStatus")}</span>
-        <X className="size-4" aria-hidden="true" />
-      </Button>
+    toolbarAppliedFilters: canView && !!(selectedStatus || selectedScope) && (
+      <div className="flex min-w-0 flex-wrap gap-2">
+        {selectedStatus && (
+          <Button
+            size="sm"
+            type="button"
+            variant="outline"
+            className="gap-2"
+            onClick={() => selectStatus(null)}
+          >
+            {t(`apikeys.status.${selectedStatus}`)}
+            <span className="sr-only">{t("apikeys.list.clearStatus")}</span>
+            <X className="size-4" aria-hidden="true" />
+          </Button>
+        )}
+        {selectedScope && (
+          <Button
+            size="sm"
+            type="button"
+            variant="outline"
+            className="min-w-0 gap-2"
+            onClick={() => selectScope(null)}
+          >
+            <span className="sr-only">{t("apikeys.list.clearScope")}</span>
+            <bdi dir="ltr" className="max-w-40 truncate font-mono text-xs">
+              {selectedScope}
+            </bdi>
+            <X className="size-4" aria-hidden="true" />
+          </Button>
+        )}
+      </div>
     ),
-    customHeaderContent: showSummary && (
-      <ApiKeyPageSummary
-        items={pageItems}
-        selected={selectedStatus}
-        onSelect={selectStatus}
-        searching={searching}
-        paged={vm.pagination.pagesCount > 1}
-      />
+    hidePageHeader: true,
+    customHeaderContent: canView && (
+      <div className="flex min-w-0 flex-col gap-4">
+        <PageHeader
+          className="mb-0"
+          icon={KeyRound}
+          title={<span className="text-2xl tracking-tight sm:text-3xl">{t("apikeys.title")}</span>}
+          description={t("apikeys.description")}
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2 px-4"
+                size="lg"
+                onClick={vm.refresh}
+              >
+                <RefreshCw aria-hidden="true" className="size-4" />
+                {t("apikeys.list.refresh")}
+              </Button>
+              {canCreate && hasPermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE) && (
+                <Button
+                  type="button"
+                  size="lg"
+                  className="gap-2 px-5"
+                  onClick={() => vm.setIsCreateModalOpen(true)}
+                >
+                  <Plus aria-hidden="true" className="size-4" />
+                  {t("apikeys.guide.title")}
+                </Button>
+              )}
+            </>
+          }
+        />
+        {showSummary ? (
+          <ApiKeyPageSummary
+            items={pageItems}
+            selected={selectedStatus}
+            onSelect={selectStatus}
+            searching={searching}
+            paged={vm.pagination.pagesCount > 1}
+            scopeFilter={scopeFilter}
+          />
+        ) : (
+          scopeFilter
+        )}
+      </div>
     ),
     entityTypeKey: "integrations.api-key",
     integratedToolbar: true,
@@ -185,7 +252,7 @@ export function ApiKeysView() {
       {
         key: "createdAt",
         label: t("apikeys.createdAt"),
-        priority: "detail",
+        priority: "secondary",
         render: (_val: unknown, item: ApiKey) =>
           item.createdAt && parseUtcDate(item.createdAt) ? (
             <span>

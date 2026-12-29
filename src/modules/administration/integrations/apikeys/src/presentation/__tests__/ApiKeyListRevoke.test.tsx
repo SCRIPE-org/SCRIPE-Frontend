@@ -131,6 +131,64 @@ describe("API key list revocation", () => {
     getAll.mockResolvedValue({ items: [row], totalCount: 1 });
   });
 
+  it("shows the guided create action only with current create access", async () => {
+    const { latest, rerender } = await mountList();
+    const header = render(<>{latest().config.customHeaderContent}</>);
+    expect(header.getByRole("button", { name: "apikeys.guide.title" })).toBeVisible();
+    copy.denied = "apikeys.create";
+    rerender();
+    header.rerender(<>{latest().config.customHeaderContent}</>);
+    expect(header.queryByRole("button", { name: "apikeys.guide.title" })).toBeNull();
+  });
+
+  it.each(["apikeys", "integrations"])(
+    "filters exact page scopes and clears the selection on %s field loss",
+    async (resource) => {
+      const { client, latest, rerender } = await mountList();
+      const next = row.copyWith({
+        id: "second",
+        scopes: "read.more, read.more",
+        expiresAt: "2020-01-01T00:00:00Z",
+      });
+      getAll.mockResolvedValueOnce({ items: [row, next], totalCount: 31 });
+      await act(async () => {
+        await client.refetchQueries({ queryKey: ["apikeys"] });
+      });
+      await waitFor(() => expect(latest().viewModel.items).toHaveLength(2));
+      const header = render(<>{latest().config.customHeaderContent}</>);
+      const trigger = header.getByRole("combobox", { name: "apikeys.list.scope" });
+      fireEvent.keyDown(trigger, { key: "Enter" });
+      fireEvent.click(await header.findByRole("option", { name: "read" }));
+      expect(latest().viewModel.items).toEqual([row]);
+      expect(latest().viewModel.pagination.itemsCount).toBe(31);
+      expect(getAll).toHaveBeenCalledTimes(2);
+      copy.restricted = resource;
+      copy.field = "scopes";
+      rerender();
+      header.rerender(<>{latest().config.customHeaderContent}</>);
+      expect(header.queryByRole("combobox")).toBeNull();
+      expect(latest().config.toolbarAppliedFilters).toBeFalsy();
+      expect(latest().viewModel.items).toEqual([row, next]);
+      copy.restricted = "";
+      rerender();
+      expect(latest().viewModel.items).toEqual([row, next]);
+    },
+  );
+
+  it("drops a stale scope when a refreshed page no longer contains it", async () => {
+    const { client, latest } = await mountList();
+    const header = render(<>{latest().config.customHeaderContent}</>);
+    fireEvent.keyDown(header.getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(await header.findByRole("option", { name: "read" }));
+    expect(latest().config.toolbarAppliedFilters).toBeTruthy();
+    const replacement = row.copyWith({ id: "new", scopes: "read.more" });
+    getAll.mockResolvedValueOnce({ items: [replacement], totalCount: 1 });
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["apikeys"] });
+    });
+    await waitFor(() => expect(latest().viewModel.items).toEqual([replacement]));
+    expect(latest().config.toolbarAppliedFilters).toBeFalsy();
+  });
   it("clears a local search when the authorized field set changes", async () => {
     const { latest, rerender } = await mountList();
     act(() => latest().viewModel.handleSearchChange("secret name"));
@@ -186,7 +244,9 @@ describe("API key list revocation", () => {
       const { config, viewModel } = latest();
       const { result } = renderHook(() => useCrudColumns(config, undefined, viewModel.items));
       expect(result.current.columns.map((c) => c.key)).not.toContain("status");
-      expect(config.customHeaderContent).toBeFalsy();
+      const header = render(<>{config.customHeaderContent}</>);
+      expect(header.queryByRole("group", { name: "apikeys.list.filter" })).toBeNull();
+      expect(header.queryByText("apikeys.list.unbounded")).toBeNull();
       expect((await menu()).queryByRole("menuitem", { name: "apikeys.revoke" })).toBeNull();
     },
   );
