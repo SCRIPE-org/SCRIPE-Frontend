@@ -104,7 +104,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
 
     renderHook(() => useUserSettingsSync());
 
-    localStorage.setItem("theme", "dark");
+    localStorage.setItem(STORAGE_KEYS.THEME, "dark");
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify({ theme: "dark" }));
     window.dispatchEvent(
       new CustomEvent("settings-changed", { detail: { changedField: "theme" } }),
@@ -446,7 +446,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(localStorage.getItem(STORAGE_KEYS.PREF_LANG)).toBe("en");
     expect(localStorage.getItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED)).toBe("false");
     // Personal owners DO hydrate from /account/preferences
-    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(localStorage.getItem(STORAGE_KEYS.THEME)).toBe("dark");
     expect(localStorage.getItem(STORAGE_KEYS.LANGUAGE)).toBe("ar");
     expect(useAppStore.getState().sidebarOpen).toBe(false);
     const hydratedCache = JSON.parse(storageMap.get(STORAGE_KEYS.DASHBOARD_SETTINGS) ?? "{}");
