@@ -18,7 +18,7 @@ import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Badge } from "@core/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
-import { GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
+import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import { ApiKey } from "../../domain/entities/ApiKey";
 import { Key, Trash2, Eye } from "lucide-react";
 
@@ -193,12 +193,12 @@ export function ApiKeysView() {
   );
 
   return (
-    <div className="space-y-5">
-      {/* Main CRUD Table */}
+    <ApiKeyCreationHost
+      formOpen={vm.isCreateModalOpen}
+      generatedKey={generatedKey}
+      onClose={clearGeneratedKey}
+    >
       <GenericCrudView viewModel={vm} config={config} />
-
-      {/* Generated Token Success Dialog (Show Once Modal) */}
-      <GeneratedKeyDialog generatedKey={generatedKey} onClose={clearGeneratedKey} />
-    </div>
+    </ApiKeyCreationHost>
   );
 }

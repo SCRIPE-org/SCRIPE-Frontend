@@ -7,7 +7,8 @@ import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 import { submitCrudCreate } from "@core/crud/submitCrudForm";
 import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
-import { GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
+import { Button } from "@core/ui/button";
+import { ApiKeyCreationHost, GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
 
 const { scope, create, rotate, getById, error, saveValues, operationSuccess } = vi.hoisted(() => ({
@@ -416,6 +417,30 @@ describe("API key issuance", () => {
     expect(rotate).not.toHaveBeenCalled();
   });
 
+  it("treats expiry in flight as an unconfirmed rotation without retrying or revealing", async () => {
+    const expiry = Date.now() + 60000;
+    getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(expiry).toISOString() }));
+    const { result, checkCaches } = await mountDetail();
+    const deferred = Promise.withResolvers<typeof issued>();
+    rotate.mockReturnValueOnce(deferred.promise);
+    let pending!: ReturnType<typeof result.current.rotate>;
+    act(() => {
+      pending = result.current.rotate();
+    });
+    using _now = vi.spyOn(Date, "now").mockReturnValue(expiry);
+    await act(async () => {
+      deferred.resolve(issued);
+      await pending;
+    });
+    expect(error).toHaveBeenCalledExactlyOnceWith({
+      title: "common.error",
+      description: "apikeys.rotate.unconfirmed",
+    });
+    expect(rotate).toHaveBeenCalledOnce();
+    expect(result.current.rotatedKey).toBeNull();
+    checkCaches();
+  });
+
   it("checks expiry again at dispatch", async () => {
     const expiry = Date.now() + 60000;
     getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(expiry).toISOString() }));
@@ -455,14 +480,14 @@ describe("API key issuance", () => {
     });
     expect(result.current.rotatedKey).toBeNull();
     expect(error).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "apikeys.issuanceUnconfirmed" }),
+      expect.objectContaining({ description: "apikeys.rotate.unconfirmed" }),
     );
     checkCaches();
   });
 
   it.each([
     [422, "apikeys.rotate.rejected"],
-    [503, "apikeys.issuanceUnconfirmed"],
+    [503, "apikeys.rotate.unconfirmed"],
   ])("refreshes metadata after HTTP %i without a retry", async (status, description) => {
     rotate.mockRejectedValue({ status, message: value, details: issued });
     const { result, checkCaches } = await mountDetail();
@@ -475,6 +500,32 @@ describe("API key issuance", () => {
     expect(getById).toHaveBeenCalledTimes(2);
     checkCaches();
   });
+  it.each([true, false])("restores focus only for an open retry form (open=%s)", async (open) => {
+    function host(formOpen: boolean, key: string | null) {
+      return (
+        <ApiKeyCreationHost formOpen={formOpen} generatedKey={key} onClose={() => {}}>
+          <form onSubmit={(event) => event.preventDefault()}>
+            <Button type="submit">Save</Button>
+          </form>
+        </ApiKeyCreationHost>
+      );
+    }
+    const screen = render(host(true, null));
+    const save = screen.getByRole("button", { name: "Save" });
+    fireEvent.click(save);
+    screen.rerender(host(open, value));
+    const panel = screen.getByRole("dialog");
+    expect(panel.contains(document.activeElement)).toBe(true);
+    const focus = vi.spyOn(save, "focus");
+    screen.rerender(host(open, null));
+    // Radix schedules close-autofocus during FocusScope cleanup.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(focus).toHaveBeenCalledTimes(open ? 1 : 0);
+    screen.unmount();
+  });
+
   it.each(["create", "rotate"])("shows the %s value without a clipboard action", (operation) => {
     const close = vi.fn();
     const screen = render(

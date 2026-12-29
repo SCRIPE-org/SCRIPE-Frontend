@@ -90,7 +90,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
         !result.plainTextKey.trim() ||
         expired()
       ) {
-        return failure(t("apikeys.issuanceUnconfirmed"));
+        return failure(keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed"));
       }
       visible.current = { secret: result.plainTextKey };
       setReveal(visible.current);
@@ -100,7 +100,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }
-      return failure(t("apikeys.issuanceUnconfirmed"));
+      return failure(keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed"));
     } finally {
       if (current()) {
         locked.current = visible.current !== null;

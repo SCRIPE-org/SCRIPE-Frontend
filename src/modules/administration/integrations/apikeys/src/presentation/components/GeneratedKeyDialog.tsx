@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Lock, AlertTriangle } from "lucide-react";
 import {
   Dialog,
@@ -13,16 +14,63 @@ import { Button } from "@core/ui/button";
 interface GeneratedKeyDialogProps {
   generatedKey: string | null;
   onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
-/**
- * Documentation for module export
- */
-export function GeneratedKeyDialog({ generatedKey, onClose }: GeneratedKeyDialogProps) {
+/** Capture the actual submit button through the CRUD portal. The reveal has no DialogTrigger. */
+export function ApiKeyCreationHost({
+  children,
+  formOpen,
+  generatedKey,
+  onClose,
+}: {
+  children: ReactNode;
+  formOpen: boolean;
+  generatedKey: string | null;
+  onClose: () => void;
+}) {
+  const submitter = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    return () => {
+      submitter.current = null;
+    };
+  }, [formOpen]);
+
+  function restoreFocus(event: Event) {
+    const target = submitter.current;
+    if (!target?.isConnected || target.disabled) return;
+    event.preventDefault();
+    target.focus();
+  }
+
+  return (
+    <div
+      className="space-y-5"
+      onSubmitCapture={(event) => {
+        if (!formOpen || !(event.nativeEvent instanceof SubmitEvent)) return;
+        const target = event.nativeEvent.submitter;
+        submitter.current = target instanceof HTMLButtonElement ? target : null;
+      }}
+    >
+      {children}
+      <GeneratedKeyDialog
+        generatedKey={generatedKey}
+        onClose={onClose}
+        onCloseAutoFocus={restoreFocus}
+      />
+    </div>
+  );
+}
+
+export function GeneratedKeyDialog({
+  generatedKey,
+  onClose,
+  onCloseAutoFocus,
+}: GeneratedKeyDialogProps) {
   const { t } = useI18n();
   return (
     <Dialog open={!!generatedKey} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-success/15 text-success">
             <Lock className="h-6 w-6" aria-hidden="true" />
