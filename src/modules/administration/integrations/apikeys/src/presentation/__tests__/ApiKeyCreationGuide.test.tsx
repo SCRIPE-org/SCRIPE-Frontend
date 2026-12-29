@@ -201,6 +201,50 @@ describe("API key creation guide", () => {
     );
   });
 
+  it("reviews and issues exactly the custom number of days, even when typing through a preset", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("combobox", { name: en.apikeys.expiration }));
+    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.custom }));
+    const input = () => screen.getByRole("textbox", { name: en.apikeys.customDays });
+    fireEvent.change(input(), { target: { value: "30" } });
+    fireEvent.change(input(), { target: { value: "٣٠٥" } });
+    click("Continue");
+    const submit = await screen.findByRole("button", { name: en.apikeys.create });
+    expect(within(submit.closest("form")!).getByText("305 days")).toBeVisible();
+    click(translate("apikeys.guide.editSection", { section: en.apikeys.guide.security }));
+    expect(input()).toHaveValue("305");
+    fireEvent.change(input(), { target: { value: "14" } });
+    click("Continue");
+    click(en.apikeys.create);
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: 14 }));
+  });
+
+  it("blocks blank, fractional and out-of-range custom days until explicitly replaced", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
+    fireEvent.click(expiry);
+    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.custom }));
+    const input = screen.getByRole("textbox", { name: en.apikeys.customDays });
+    for (const value of ["", "0", "-4", "1.5", "1e3", "9999999"]) {
+      fireEvent.change(input, { target: { value } });
+      click("Continue");
+      expect(input).toHaveAttribute("aria-invalid", "true");
+      expect(create).not.toHaveBeenCalled();
+    }
+    fireEvent.click(expiry);
+    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.days90 }));
+    expect(input).not.toBeInTheDocument();
+    click("Continue");
+    click(en.apikeys.create);
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: 90 }));
+  });
+
   it("shows no expiration after replacing a duration and sends null once", async () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();

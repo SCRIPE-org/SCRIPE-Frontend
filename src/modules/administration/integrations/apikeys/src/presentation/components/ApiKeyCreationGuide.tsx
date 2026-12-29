@@ -22,6 +22,8 @@ import { CustomFieldsExtensionTrigger } from "@core/crud/components/crud-write-f
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
 import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { GenericFormField } from "@core/ui/forms/GenericFormField";
@@ -91,9 +93,14 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const custom = reviewing && guide.customNotice;
   const name = String(values.name ?? "").trim();
   const expiry = visible.find((field) => field.name === "expiryDays");
-  const duration = values.expiryDays
-    ? expiry?.options?.find((opt) => opt.value === String(values.expiryDays))?.label
-    : expiry?.placeholder;
+  const days = String(values.expiryDays ?? "");
+  const duration = guide.customExpiry
+    ? /^\d+$/.test(days) && Number(days) > 0
+      ? t(Number(days) === 1 ? "apikeys.guide.oneDay" : "apikeys.guide.days", {
+          days: Number(days),
+        })
+      : undefined
+    : expiry?.options?.find((opt) => opt.value === days)?.label;
   const quota = String(values.monthlyQuota ?? "").trim();
   const canExit = !props.unconfirmed;
   const count = guide.addresses ? guide.addresses.split(",").length : 0;
@@ -238,6 +245,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                     {step === "permissions" && (!guide.catalogNotice || selected.length > 0) && (
                       <ApiKeyScopePicker
                         options={guide.options}
+                        permissions={props.catalog.data}
                         selected={selected}
                         disabled={
                           busy ||
@@ -272,16 +280,71 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                               field.name === "expiryDays" ? "col-span-full min-w-0" : "min-w-0"
                             }
                           >
-                            <GenericFormField
-                              field={field}
-                              formData={values}
-                              handleChange={guide.change}
-                              error={guide.errors[field.name]}
-                              gridded={false}
-                              readOnly={busy || props.unconfirmed}
-                              fieldSpacing={layout.fieldSpacing}
-                              inputHeight={layout.inputHeight}
-                            />
+                            {field.name === "expiryDays" ? (
+                              <div className="grid items-start gap-3 sm:grid-cols-2">
+                                <GenericFormField
+                                  field={{
+                                    ...field,
+                                    options: [
+                                      ...(field.options ?? []),
+                                      { label: t("apikeys.expirations.custom"), value: "custom" },
+                                    ],
+                                  }}
+                                  formData={
+                                    guide.customExpiry
+                                      ? { ...values, expiryDays: "custom" }
+                                      : values
+                                  }
+                                  handleChange={(_, value) => guide.chooseExpiry(value)}
+                                  gridded={false}
+                                  readOnly={busy || locked}
+                                  fieldSpacing={layout.fieldSpacing}
+                                  inputHeight={layout.inputHeight}
+                                />
+                                {guide.customExpiry ? (
+                                  <div className="space-y-1.5">
+                                    <Label htmlFor="customDays">{t("apikeys.customDays")}</Label>
+                                    <Input
+                                      id="customDays"
+                                      inputMode="numeric"
+                                      dir="ltr"
+                                      aria-required="true"
+                                      aria-invalid={!!guide.errors.expiryDays}
+                                      aria-describedby="expiryHint"
+                                      value={days}
+                                      disabled={busy || locked}
+                                      placeholder={t("apikeys.customDaysPlaceholder")}
+                                      onChange={(event) => guide.changeDays(event.target.value)}
+                                    />
+                                    <p
+                                      id="expiryHint"
+                                      className={
+                                        guide.errors.expiryDays
+                                          ? "text-sm text-destructive"
+                                          : "text-xs text-nx-ink-2"
+                                      }
+                                    >
+                                      {guide.errors.expiryDays || label("daysHint")}
+                                    </p>
+                                  </div>
+                                ) : (
+                                  <p className="self-center text-sm text-nx-ink-2">
+                                    {label("expiryTip")}
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <GenericFormField
+                                field={field}
+                                formData={values}
+                                handleChange={guide.change}
+                                error={guide.errors[field.name]}
+                                gridded={false}
+                                readOnly={busy || props.unconfirmed}
+                                fieldSpacing={layout.fieldSpacing}
+                                inputHeight={layout.inputHeight}
+                              />
+                            )}
                           </div>
                         ))}
                       </div>

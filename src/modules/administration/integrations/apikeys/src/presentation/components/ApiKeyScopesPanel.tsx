@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { matchesScope, permissionNames, scopeTokens } from "../viewmodels/apiKeyScopeSearch";
 import { ListChecks, Pencil, Search } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
@@ -109,7 +110,7 @@ export function ApiKeyScopesPanel({
     selected.size !== original.size || [...selected.keys()].some((key) => !original.has(key));
   const tooLong = changed && value.length > 200;
   const unknown = [...original.values()].filter((code) => !catalog.has(code.toLowerCase()));
-  const term = query.trim().toLowerCase();
+  const terms = scopeTokens(query);
   const rows = [...(editing ? catalog.keys() : original.keys())]
     .map((key) => {
       const item = catalog.get(key);
@@ -135,9 +136,13 @@ export function ApiKeyScopesPanel({
       };
     })
     .filter((row) =>
-      [row.code, row.label, row.description, row.group].some((text) =>
-        text.toLowerCase().includes(term),
-      ),
+      matchesScope(terms, [
+        row.code,
+        row.label,
+        row.description,
+        row.group,
+        ...permissionNames(catalog.get(row.key)),
+      ]),
     );
   const groups = new Map<string, typeof rows>();
   for (const row of rows) {

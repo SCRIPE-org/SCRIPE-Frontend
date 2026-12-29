@@ -24,6 +24,14 @@ export const ar = {
       noMatch: "لا توجد مفاتيح مطابقة في هذه الصفحة. امسح عوامل التصفية أو ابحث باسم آخر.",
     },
     guide: {
+      daysHint: "تبدأ المدة من لحظة إصدار المفتاح.",
+      invalidDays: "أدخل عدد أيام صحيحًا من 1 إلى {{max}}.",
+      oneDay: "يوم واحد",
+      days: "{{days}} يومًا",
+      scopeSearch: "ابحث باسم المجموعة أو الصلاحية أو الكود…",
+      searchWithin: "بحث في {{group}}",
+      scopeGroups: "المجموعات",
+      storedHint: "تعكس الأعداد تعديلات النطاقات المحفوظة. تُراجع صلاحية الوصول عند كل طلب.",
       scopeAll: "الكل",
       scopeSelected: "المحددة",
       scopeUnavailable: "غير متاحة",
@@ -251,7 +259,7 @@ export const ar = {
       whitelist: "عناوين IP المسموحة",
     },
     scopesPanel: {
-      history: "آخر تغييرات الصلاحيات",
+      history: "آخر تعديلات النطاقات",
       added: "تمت الإضافة",
       removed: "تمت الإزالة",
       catalogChanged:

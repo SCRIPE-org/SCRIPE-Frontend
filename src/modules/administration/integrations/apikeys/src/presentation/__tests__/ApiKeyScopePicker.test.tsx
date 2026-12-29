@@ -42,6 +42,80 @@ describe("API key scope picker", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
   });
 
+  it("searches localized metadata and group names across languages without granting a group", () => {
+    const onChange = vi.fn();
+    render(
+      <ApiKeyScopePicker
+        options={[
+          { value: "sales.invoice.read", label: "قراءة الفواتير" },
+          { value: "sales.invoice.export", label: "تصدير الفواتير" },
+          { value: "ops.venue.view", label: "عرض المنشأة" },
+        ]}
+        permissions={[
+          {
+            id: "1",
+            code: "sales.invoice.read",
+            nameEn: "Read invoice",
+            nameAr: "قراءة الفواتير",
+            module: "Billing",
+            resource: "Invoices",
+          },
+          {
+            id: "2",
+            code: "sales.invoice.export",
+            nameEn: "Export invoice",
+            module: "Billing",
+            resource: "Invoices",
+          },
+          {
+            id: "3",
+            code: "ops.venue.view",
+            nameAr: "عرض المنشأة",
+            module: "Operations",
+            resource: "Venues",
+          },
+        ]}
+        selected={["sales.invoice.export"]}
+        onChange={onChange}
+      />,
+    );
+    const search = screen.getByRole("searchbox");
+    const find = (value: string) => fireEvent.change(search, { target: { value } });
+    find(" invoice  BILLING read ");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByText("sales.invoice.read")).toBeVisible();
+    find("قِـراءة invoice");
+    expect(screen.getByText("sales.invoice.read")).toBeVisible();
+    find("READ:invoice");
+    expect(screen.getByText("sales.invoice.read")).toBeVisible();
+    find("");
+    fireEvent.click(screen.getAllByRole("button", { name: /searchWithin/ })[0]);
+    expect(screen.queryByText("ops.venue.view")).toBeNull();
+    find("export");
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenCalledWith([]);
+  });
+
+  it("collapsing a group preserves selection and does not submit", () => {
+    const onChange = vi.fn();
+    render(<ApiKeyScopePicker options={options} selected={["reports.1"]} onChange={onChange} />);
+    const group = screen.getByRole("button", { name: /reports/i, expanded: true });
+    fireEvent.click(group);
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    fireEvent.click(group);
+    expect(screen.getByRole("checkbox", { name: /reports\.1$/ })).toBeChecked();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("ranks an exact permission above longer prefix matches without changing codes", () => {
+    const catalog = [...options.slice(10, 20), options[0]!];
+    render(<ApiKeyScopePicker options={catalog} selected={[]} onChange={vi.fn()} />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "REPORTS.1" } });
+    expect(screen.getAllByRole("checkbox")[0]).toHaveTextContent("reports.1");
+    expect(screen.getByText("reports.1")).toBeVisible();
+  });
   it("counts the comma at the exact 200 character boundary and never blocks removal", () => {
     const first = "a".repeat(197);
     const catalog = [first, "bc", "bcd"].map((value) => ({ value, label: value }));

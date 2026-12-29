@@ -24,6 +24,14 @@ export const en = {
       noMatch: "No matching keys on this page. Clear the filters or search for another name.",
     },
     guide: {
+      daysHint: "The duration starts when the key is issued.",
+      invalidDays: "Enter a whole number of days from 1 to {{max}}.",
+      oneDay: "1 day",
+      days: "{{days}} days",
+      scopeSearch: "Search by group, permission or code…",
+      searchWithin: "Search in {{group}}",
+      scopeGroups: "Groups",
+      storedHint: "Counts reflect saved scopes. Access is checked on every request.",
       scopeAll: "All",
       scopeSelected: "Selected",
       scopeUnavailable: "Unavailable",
@@ -254,7 +262,7 @@ export const en = {
       whitelist: "Allowed IP addresses",
     },
     scopesPanel: {
-      history: "Recent permission changes",
+      history: "Recent scope edits",
       added: "Added",
       removed: "Removed",
       catalogChanged:

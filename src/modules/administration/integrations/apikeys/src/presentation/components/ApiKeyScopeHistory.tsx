@@ -2,7 +2,7 @@
 
 import { History } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Card, CardHeader, CardTitle } from "@core/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { parseUtcDate } from "@core/common/utils";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
@@ -44,6 +44,7 @@ export function ApiKeyScopeHistory({ detail }: { detail: ApiKeyDetail }) {
           <History aria-hidden="true" className="size-5 text-nx-accent" />
           {t("apikeys.scopesPanel.history")}
         </CardTitle>
+        <CardDescription className="text-xs">{t("apikeys.guide.storedHint")}</CardDescription>
       </CardHeader>
       <ol className="divide-y divide-nx-line">
         {history.map(({ changedAt, previousScopes, newScopes }, index) => {

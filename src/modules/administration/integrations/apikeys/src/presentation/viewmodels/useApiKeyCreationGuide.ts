@@ -85,6 +85,7 @@ export function useApiKeyCreationGuide({
   );
   // Restrict the review and the payload, including values entered before a grant changed.
   const values: Values = Object.fromEntries(visible.map((f) => [f.name, draft[f.name]]));
+  const [customExpiry, setCustomExpiry] = useState(false);
   const [step, setStep] = useState<Step>("basics");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
@@ -149,6 +150,18 @@ export function useApiKeyCreationGuide({
     setNotice("");
   }
 
+  function chooseExpiry(value: unknown) {
+    if (busy || locked) return;
+    const custom = value === "custom";
+    setCustomExpiry(custom);
+    change("expiryDays", custom ? "" : value);
+  }
+
+  function changeDays(value: string) {
+    const days = value.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15));
+    change("expiryDays", days);
+  }
+
   function back(target: Step) {
     if (locked || busy || steps.indexOf(target) >= index) return;
     setErrors({});
@@ -182,6 +195,13 @@ export function useApiKeyCreationGuide({
           if (issue) newErrors.ipWhitelist = t("apikeys.guide." + issue);
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
           newErrors[field.name] = t("apikeys.guide.fieldLength", { max: field.maxLength });
+        if (field.name === "expiryDays" && customExpiry) {
+          // Match the server's inclusive UTC calendar bound. Issuance time remains authoritative.
+          const today = Math.floor(Date.now() / 86400000);
+          const maxDays = Date.UTC(9999, 11, 31) / 86400000 - today;
+          if (!/^\d+$/.test(String(value)) || Number(value) < 1 || Number(value) > maxDays)
+            newErrors.expiryDays = t("apikeys.guide.invalidDays", { max: maxDays });
+        }
         if (field.name === "scopes") {
           if (!selected.length) newErrors.scopes = t("apikeys.noScopesSelected");
           else if (stale) newErrors.scopes = t("apikeys.guide.catalogChanged");
@@ -203,7 +223,9 @@ export function useApiKeyCreationGuide({
     const invalid = visible.find((f) => newErrors[f.name]);
     if (invalid) {
       setStep(stage(invalid.name));
-      focusFirstErrorField(invalid.name);
+      focusFirstErrorField(
+        invalid.name === "expiryDays" && customExpiry ? "customDays" : invalid.name,
+      );
       return;
     }
     if (firstNativeInvalid) {
@@ -246,6 +268,9 @@ export function useApiKeyCreationGuide({
     index,
     reviewing,
     currentFields,
+    customExpiry,
+    chooseExpiry,
+    changeDays,
     visible,
     values,
     selected,

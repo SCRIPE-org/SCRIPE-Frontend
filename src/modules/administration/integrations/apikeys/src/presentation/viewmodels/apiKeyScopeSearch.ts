@@ -1,0 +1,88 @@
+import { extractPermissionResource } from "@core/common/types/permissions";
+import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
+import type { FieldOption } from "@core/ui/forms/form-field-types";
+
+export function scopeTokens(value: string) {
+  return value
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[\p{M}ـ]/gu, "")
+    .replace(/ى/g, "ي")
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+export function matchesScope(terms: string[], fields: (string | undefined)[]) {
+  if (!terms.length) return true;
+  const text = scopeTokens(fields.join(" ")).join(" ");
+  return terms.every((token) => text.includes(token));
+}
+
+export function permissionNames(item?: PermissionCatalogItem) {
+  return [
+    item?.nameAr,
+    item?.displayNameAr,
+    item?.nameEn,
+    item?.displayNameEn,
+    item?.module,
+    item?.resource,
+  ];
+}
+
+export interface ScopeGroup {
+  key: string;
+  title: string;
+  module?: string;
+  total: number;
+  count: number;
+  matches: string[];
+}
+
+/** Group only for display. The catalog code is always the exact value selected and sent. */
+export function groupScopes(
+  catalog: Map<string, FieldOption>,
+  permissions: readonly PermissionCatalogItem[],
+  chosen: Set<string>,
+  query: string,
+  chosenOnly: boolean,
+  other: string,
+  unavailable: string,
+  t: (key: string) => string,
+) {
+  const lookup = new Map(permissions.map((item) => [item.code, item]));
+  const groups = new Map<string, ScopeGroup>();
+  const terms = scopeTokens(query);
+  const withdrawn = [...chosen].filter((code) => !catalog.has(code));
+  for (const code of [...withdrawn, ...catalog.keys()]) {
+    const option = catalog.get(code);
+    const item = lookup.get(code);
+    const module = item?.module?.trim();
+    const resource = extractPermissionResource(code, item?.resource);
+    const canonical = option?.groupKey || (resource !== code ? resource : item?.resource || module);
+    const key = option ? JSON.stringify([module, canonical]) : "withdrawn";
+    let group = groups.get(key);
+    if (!group) {
+      let title = other;
+      if (!option) title = unavailable;
+      else if (option.groupLabel) title = option.groupLabel;
+      else if (canonical) {
+        const path = "nav.routeSegments." + canonical;
+        const translated = t(path);
+        title = translated && translated !== path ? translated : canonical;
+      }
+      group = { key, title, module, total: 0, count: 0, matches: [] };
+      groups.set(key, group);
+    }
+    group.total++;
+    if (chosen.has(code)) group.count++;
+    if (
+      (!chosenOnly || chosen.has(code)) &&
+      matchesScope(terms, [code, option?.label, group.title, ...permissionNames(item)])
+    ) {
+      if (code.toLowerCase() === query.trim().toLowerCase()) group.matches.unshift(code);
+      else group.matches.push(code);
+    }
+  }
+  return { groups, withdrawn };
+}
