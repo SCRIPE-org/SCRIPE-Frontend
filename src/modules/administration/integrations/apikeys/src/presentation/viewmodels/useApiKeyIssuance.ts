@@ -110,5 +110,10 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     }
   }
 
-  return { issue, pending, secret: reveal?.secret ?? null, clear };
+  // Imperative form events may arrive before the pending state has rendered.
+  function isLocked() {
+    return locked.current;
+  }
+
+  return { issue, pending, secret: reveal?.secret ?? null, clear, owner, current, isLocked };
 }

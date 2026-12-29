@@ -4,16 +4,24 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+import { submitCrudCreate } from "@core/crud/submitCrudForm";
+import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 import { GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
 
-const { scope, create, rotate, getById, error } = vi.hoisted(() => ({
+const { scope, create, rotate, getById, error, saveValues, operationSuccess } = vi.hoisted(() => ({
   scope: { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true },
   create: vi.fn(),
+  operationSuccess: vi.fn(),
+  saveValues: vi.fn(),
   rotate: vi.fn(),
   getById: vi.fn(),
   error: vi.fn(),
+}));
+vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@core/crud/customFieldsExtension")>()),
+  getCustomFieldsExtension: () => ({ saveValues }),
 }));
 vi.mock("@core/cache", () => ({
   useModuleQueryScope: () => scope,
@@ -25,7 +33,9 @@ vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
 vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({}) }));
 vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
 vi.mock("@core/hooks/use-permission-catalog", () => ({ usePermissionCatalog: () => ({}) }));
-vi.mock("@core/hooks/use-enhanced-toast", () => ({ useEnhancedToast: () => ({ error }) }));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ error, operationSuccess }),
+}));
 vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
@@ -82,6 +92,23 @@ function setup() {
   return { wrapper, checkCaches, client };
 }
 
+function mountCreate() {
+  const { wrapper, checkCaches } = setup();
+  const { result, rerender } = renderHook(useApiKeysViewModel, { wrapper });
+  act(() => result.current.vm.setIsCreateModalOpen(true));
+  const refetch = vi.fn();
+  function submit(label: string, fields: Record<string, unknown> = {}) {
+    const vm = result.current.vm;
+    return submitCrudCreate(vm, {
+      data: { ...request, ...fields, [encodeCustomFieldName("label")]: label },
+      entityTypeKey: "integrations.api-key",
+      discovery: { isReady: true, hasSettled: true, error: null, refetch },
+      isRestricted: () => false,
+    });
+  }
+  return { result, rerender, submit, checkCaches, refetch };
+}
+
 async function mountDetail() {
   const setupResult = setup();
   const hook = renderHook((id: string) => useApiKeyDetailViewModel(id), {
@@ -101,9 +128,165 @@ describe("API key issuance", () => {
     getById.mockResolvedValue(active);
   });
 
+  it("retries failed custom values against the issued ID without a second POST or reveal", async () => {
+    const { submit, result, refetch, checkCaches } = mountCreate();
+    saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+    await act(async () => {
+      await expect(submit("wrong")).rejects.toThrow("invalid custom value");
+    });
+    expect(result.current.vm.isCreateModalOpen).toBe(true);
+    expect(result.current.generatedKey).toBe(value);
+    expect(operationSuccess).not.toHaveBeenCalled();
+    act(() => result.current.clearGeneratedKey());
+    await act(async () => {
+      await submit("fixed");
+    });
+    expect(create).toHaveBeenCalledOnce();
+    expect(saveValues).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", issued.id, {
+      label: "fixed",
+    });
+    expect(refetch).toHaveBeenCalledOnce();
+    expect(operationSuccess).toHaveBeenCalledOnce();
+    expect(result.current.vm.isCreateModalOpen).toBe(false);
+    expect(result.current.generatedKey).toBeNull();
+    checkCaches();
+  });
+
+  it("preserves zero limits, normalizes expiry, and blocks changed key settings on retry", async () => {
+    const { submit, result } = mountCreate();
+    saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+    const fields = { scopes: ["read"], expiryDays: "30", rateLimitPerMinute: 0, monthlyQuota: "" };
+    await act(async () => {
+      await expect(submit("wrong", fields)).rejects.toThrow("invalid custom value");
+    });
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scopes: "read",
+        expiryDays: 30,
+        rateLimitPerMinute: 0,
+        monthlyQuota: null,
+      }),
+    );
+    act(() => result.current.clearGeneratedKey());
+    await act(async () => {
+      for (const changed of [
+        { name: "changed" },
+        { scopes: ["write"] },
+        { expiryDays: "" },
+        { rateLimitPerMinute: null },
+        { monthlyQuota: 0 },
+        { description: "changed" },
+        { ipWhitelist: "192.0.2.1" },
+      ]) {
+        await expect(submit("fixed", { ...fields, ...changed })).rejects.toThrow(
+          "apikeys.keyAlreadyIssued",
+        );
+      }
+    });
+    expect(saveValues).toHaveBeenCalledOnce();
+    await act(async () => {
+      const first = submit("fixed", { expiryDays: 30, rateLimitPerMinute: "0" });
+      await expect(submit("duplicate", fields)).rejects.toMatchObject({ name: "AbortError" });
+      await first;
+    });
+    expect(create).toHaveBeenCalledOnce();
+    expect(saveValues).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", issued.id, {
+      label: "fixed",
+    });
+  });
+
+  it("drops the retry ID on dismissal and on successful submission", async () => {
+    const { submit, result } = mountCreate();
+    saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+    await act(async () => {
+      await expect(submit("wrong")).rejects.toThrow("invalid custom value");
+    });
+    act(() => result.current.clearGeneratedKey());
+    act(() => result.current.vm.setIsCreateModalOpen(false));
+    for (const id of ["next", "after-success"]) {
+      act(() => result.current.vm.setIsCreateModalOpen(true));
+      create.mockResolvedValueOnce({ ...issued, id });
+      await act(async () => {
+        await submit("new", { expiryDays: "", monthlyQuota: 0 });
+      });
+      expect(result.current.generatedKey).toBe(value);
+      expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", id, { label: "new" });
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      act(() => result.current.clearGeneratedKey());
+    }
+    expect(create).toHaveBeenCalledTimes(3);
+    expect(create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ expiryDays: null, monthlyQuota: 0 }),
+    );
+  });
+
+  it("ignores dismissal while issuing, including before the loading render, and still saves metadata", async () => {
+    const { submit, result, checkCaches } = mountCreate();
+    const deferred = Promise.withResolvers<typeof issued>();
+    create.mockReturnValueOnce(deferred.promise);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = submit("retained");
+      result.current.vm.setIsCreateModalOpen(false);
+    });
+    expect(result.current.vm.isCreateModalOpen).toBe(true);
+    expect(result.current.vm.isCreating).toBe(true);
+    act(() => result.current.vm.setIsCreateModalOpen(false));
+    expect(result.current.vm.isCreateModalOpen).toBe(true);
+    await act(async () => {
+      deferred.resolve(issued);
+      await pending;
+    });
+    expect(saveValues).toHaveBeenCalledExactlyOnceWith("integrations.api-key", issued.id, {
+      label: "retained",
+    });
+    expect(operationSuccess).toHaveBeenCalledOnce();
+    expect(result.current.vm.isCreateModalOpen).toBe(false);
+    expect(result.current.generatedKey).toBe(value);
+    checkCaches();
+  });
+
+  it.each(["epoch", "grant", "tenant"])(
+    "requires a fresh form after a failed PUT and a change of %s",
+    async (change) => {
+      const { submit, result, rerender } = mountCreate();
+      saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+      await act(async () => {
+        await expect(submit("wrong")).rejects.toThrow("invalid custom value");
+      });
+      act(() => result.current.clearGeneratedKey());
+      const stale = result.current.vm;
+      if (change === "epoch") scope.epoch++;
+      if (change === "grant") scope.allowed = false;
+      if (change === "tenant") scope.tenantScope = "two";
+      rerender();
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      if (change === "grant") {
+        scope.allowed = true;
+        rerender();
+      }
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      await expect(stale.createItem(request)).rejects.toMatchObject({ name: "AbortError" });
+      await expect(submit("old")).rejects.toMatchObject({ name: "AbortError" });
+      expect(create).toHaveBeenCalledOnce();
+      expect(saveValues).toHaveBeenCalledOnce();
+      act(() => result.current.vm.setIsCreateModalOpen(true));
+      expect(result.current.vm.isCreateModalOpen).toBe(true);
+      create.mockResolvedValueOnce({ ...issued, id: "after-switch" });
+      await act(async () => {
+        await submit("new");
+      });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", "after-switch", {
+        label: "new",
+      });
+    },
+  );
+
   it("returns only the owner ID to CRUD for custom fields, then discards the reveal", async () => {
-    const { wrapper, checkCaches } = setup();
-    const { result } = renderHook(useApiKeysViewModel, { wrapper });
+    const { result, checkCaches } = mountCreate();
     await act(async () => {
       expect(await result.current.vm.createItem(request)).toEqual({ id: issued.id });
     });
@@ -115,8 +298,7 @@ describe("API key issuance", () => {
 
   it("rejects an unconfirmed create without exposing raw errors or replaying it", async () => {
     create.mockRejectedValue({ message: value, details: issued });
-    const { wrapper, checkCaches } = setup();
-    const { result } = renderHook(useApiKeysViewModel, { wrapper });
+    const { result, checkCaches } = mountCreate();
     await act(async () => {
       await expect(result.current.vm.createItem(request)).rejects.toThrow(
         "apikeys.issuanceUnconfirmed",
@@ -134,8 +316,7 @@ describe("API key issuance", () => {
     "gives the form and toast the same safe message after create HTTP %i",
     async (status, description) => {
       create.mockRejectedValue({ status, message: value, details: issued });
-      const { wrapper, checkCaches } = setup();
-      const { result } = renderHook(useApiKeysViewModel, { wrapper });
+      const { result, checkCaches } = mountCreate();
       await act(async () => {
         await expect(result.current.vm.createItem(request)).rejects.toEqual(new Error(description));
       });
@@ -148,8 +329,7 @@ describe("API key issuance", () => {
 
   it("keeps malformed create success unconfirmed", async () => {
     create.mockResolvedValue({ id: "", plainTextKey: value });
-    const { wrapper, checkCaches } = setup();
-    const { result } = renderHook(useApiKeysViewModel, { wrapper });
+    const { result, checkCaches } = mountCreate();
     await act(async () => {
       await expect(result.current.vm.createItem(request)).rejects.toThrow(
         "apikeys.issuanceUnconfirmed",
@@ -165,8 +345,7 @@ describe("API key issuance", () => {
 
   it("discards a late validation rejection after scope loss without a form message or toast", async () => {
     create.mockRejectedValue({ status: 422, message: value, details: issued });
-    const { wrapper, checkCaches } = setup();
-    const { result } = renderHook(useApiKeysViewModel, { wrapper });
+    const { result, checkCaches } = mountCreate();
     await act(async () => {
       const pending = result.current.vm.createItem(request);
       scope.epoch++;
@@ -177,8 +356,7 @@ describe("API key issuance", () => {
   });
 
   it("ignores a late creation even before the new epoch renders", async () => {
-    const { wrapper, checkCaches } = setup();
-    const { result } = renderHook(useApiKeysViewModel, { wrapper });
+    const { result, checkCaches } = mountCreate();
     await act(async () => {
       const pending = result.current.vm.createItem(request);
       scope.epoch++;

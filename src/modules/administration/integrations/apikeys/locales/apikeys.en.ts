@@ -43,6 +43,12 @@ export const en = {
     viewDetails: "View Details",
     revoke: "Revoke Key",
     revoking: "Revoking...",
+    invalidInteger: "Use whole numbers for expiry, rate limit and monthly quota.",
+    rateLimitExample: "e.g. 100",
+    quotaExample: "e.g. 50000 (leave blank for unlimited)",
+    whitelistExample: "e.g. 192.168.1.1, 10.0.0.0/24",
+    keyAlreadyIssued:
+      "This key was already issued. Restore the original key settings to save custom fields, or close this form and edit the key from its detail page.",
     createRejected: "The API key was not created. Check your entries and the API key limit.",
     issuanceUnconfirmed:
       "We could not confirm whether a key was issued. Check the key list before trying again.",
