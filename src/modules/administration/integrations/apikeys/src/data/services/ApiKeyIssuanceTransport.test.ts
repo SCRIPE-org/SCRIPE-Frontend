@@ -7,7 +7,10 @@ import { ApiKeyDetailService } from "./ApiKeyDetailService";
 
 type Outcome = 200 | 401 | 403 | 409 | 503 | "network";
 
-function transport(first: Outcome) {
+function transport(
+  first: Outcome,
+  conflictBody: object = { code: "idempotency.non_replayable_secret" },
+) {
   const api = new ApiService("/api");
   const refresh = vi.fn(async () => "refreshed");
   api.setRefreshHandler(refresh);
@@ -31,7 +34,7 @@ function transport(first: Outcome) {
     };
     if (status === 200) return response;
     if (status === 403) response.data = { errorCode: "Identity.SudoRequired" };
-    if (status === 409) response.data = { code: "idempotency.non_replayable_secret" };
+    if (status === 409) response.data = conflictBody;
     throw new AxiosError("Request failed", undefined, config, undefined, response);
   };
   return { api, requests, refresh, elevate };
@@ -39,6 +42,16 @@ function transport(first: Outcome) {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+it("preserves the typed retirement conflict without repeating rotation", async () => {
+  const details = { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" };
+  const { api, requests } = transport(409, details);
+  await expect(new ApiKeyDetailService(api).rotate("record")).rejects.toMatchObject({
+    status: 409,
+    details,
+  });
+  expect(requests).toHaveLength(1);
 });
 
 describe.each([

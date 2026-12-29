@@ -260,6 +260,8 @@ export const en = {
       checked: "I checked the rotation result",
       unconfirmed:
         "We could not confirm whether the key was rotated. The key ID stays the same after rotation. Check with your tenant administrator before rotating again.",
+      changed:
+        "The key changed before rotation could finish. Check its current status before trying again.",
       rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {

@@ -1034,6 +1034,36 @@ describe("API key issuance", () => {
   });
 
   it.each([
+    [409, { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" }, true],
+    [409, { code: "idempotency.non_replayable_secret" }, false],
+    [409, { statusCode: 409, errorCode: "OPERATION_CONFLICT" }, false],
+    [409, { statusCode: 503, errorCode: "ENTITY_CONCURRENCY_CONFLICT" }, false],
+    [503, { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" }, false],
+  ] as const)(
+    "distinguishes a rotation conflict from an uncertain result (%i, %o)",
+    async (status, details, conflict) => {
+      rotate.mockRejectedValueOnce({
+        status,
+        details: { ...details, message: value },
+        message: value,
+      });
+      const { result, checkCaches } = await mountDetail();
+      await act(async () => {
+        await result.current.rotate();
+      });
+      expect(result.current.rotatedKey).toBeNull();
+      expect(result.current.rotationUnconfirmed).toBe(!conflict);
+      expect(error).toHaveBeenCalledExactlyOnceWith({
+        title: "common.error",
+        description: conflict ? "apikeys.rotate.changed" : "apikeys.rotate.unconfirmed",
+      });
+      expect(rotate).toHaveBeenCalledOnce();
+      expect(getById).toHaveBeenCalledTimes(2);
+      checkCaches();
+    },
+  );
+
+  it.each([
     [422, "apikeys.rotate.rejected"],
     [503, "apikeys.rotate.unconfirmed"],
   ])("refreshes metadata after HTTP %i without a retry", async (status, description) => {
