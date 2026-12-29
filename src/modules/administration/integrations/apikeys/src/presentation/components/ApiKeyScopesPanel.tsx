@@ -67,7 +67,13 @@ export function ApiKeyScopesPanel({
   }
   const editable = canUpdate && detail.status === "active";
   const editing = editable && changes !== null;
-  const disabled = isUpdating || isLoading || catalogFailed || !catalog.size;
+  const catalogChanged =
+    editing &&
+    !isLoading &&
+    !catalogFailed &&
+    catalog.size > 0 &&
+    [...changes.keys()].some((key) => !catalog.has(key));
+  const disabled = isUpdating || isLoading || catalogFailed || !catalog.size || catalogChanged;
   const guidance = recovery && (
     <Alert variant="warning" className="basis-full">
       <AlertDescription id="key-scopes-recovery">{recovery}</AlertDescription>
@@ -212,6 +218,11 @@ export function ApiKeyScopesPanel({
         <form className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
           <CardContent className="flex-1 space-y-3 px-4 pb-4 sm:px-5">
             {catalogNotice}
+            {catalogChanged && (
+              <Alert variant="warning">
+                <AlertDescription>{t("apikeys.scopesPanel.catalogChanged")}</AlertDescription>
+              </Alert>
+            )}
             {search}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-nx-ink-2">

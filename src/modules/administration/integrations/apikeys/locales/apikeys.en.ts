@@ -206,6 +206,8 @@ export const en = {
       whitelist: "Allowed IPs (comma-separated)",
     },
     scopesPanel: {
+      catalogChanged:
+        "A permission you edited is no longer available. Cancel and reopen the editor to review the current list.",
       catalogFailed: "Could not load available permissions. Try again to edit scopes.",
       catalogEmpty: "No permissions are available to select.",
       noAccess: "Without any scopes, this key cannot be used.",

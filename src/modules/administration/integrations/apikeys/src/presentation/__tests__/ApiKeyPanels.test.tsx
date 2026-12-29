@@ -233,6 +233,32 @@ describe("API key settings and scopes", () => {
     expect(view.getByText("192.0.2.1")).toBeTruthy();
   });
 
+  it("requires review when a pending selection disappears and keeps stored unlisted grants", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const panel = (items: typeof permissions) => (
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={items}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />
+    );
+    const view = render(panel(permissions));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("Read reports"));
+    view.rerender(panel(permissions.slice(0, 1)));
+    expect(view.getByText("apikeys.scopesPanel.catalogChanged")).toBeTruthy();
+    fireEvent.submit(view.getByText("common.saveChanges").closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.cancel"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.clearVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
+  });
+
   it("edits only the visible matches while retaining hidden and unlisted scopes", async () => {
     const save = vi.fn().mockResolvedValue(true);
     const view = render(

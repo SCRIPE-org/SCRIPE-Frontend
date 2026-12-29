@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +12,7 @@ import { ApiKeyCreationHost, GeneratedKeyDialog } from "../components/GeneratedK
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
 
 const {
+  catalog,
   update,
   revoke,
   remove,
@@ -25,6 +26,7 @@ const {
   operationSuccess,
 } = vi.hoisted(() => ({
   scope: { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true },
+  catalog: vi.fn(),
   update: vi.fn(),
   revoke: vi.fn(),
   remove: vi.fn(),
@@ -49,7 +51,10 @@ vi.mock("@core/cache", () => ({
 vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
 vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({}) }));
 vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
-vi.mock("@core/hooks/use-permission-catalog", () => ({ usePermissionCatalog: () => ({}) }));
+vi.mock("@core/hooks/use-permission-catalog", () => ({
+  usePermissionCatalog: () =>
+    useQuery({ queryKey: ["catalog"], queryFn: catalog, staleTime: Infinity }),
+}));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
   useEnhancedToast: () => ({ error, success, operationSuccess }),
 }));
@@ -147,6 +152,75 @@ describe("API key issuance", () => {
     create.mockResolvedValue(issued);
     rotate.mockResolvedValue(issued);
     getById.mockResolvedValue(active);
+    catalog.mockResolvedValue(
+      ["read", "reports.read", "export", "print"].map((code) => ({ id: code, code })),
+    );
+  });
+
+  it("blocks stale scope callbacks during a catalog refresh and after withdrawal", async () => {
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const old = result.current;
+    const delayed = Promise.withResolvers<{ id: string; code: string }[]>();
+    catalog.mockReturnValueOnce(delayed.promise);
+    act(() => {
+      void old.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.isPermissionsLoading).toBe(true));
+    expect(result.current.isBusy).toBe(false);
+    await act(async () => {
+      expect(await old.update({ scopes: "read,export" })).toBe(false);
+      expect(await result.current.update({ scopes: "read,export" })).toBe(false);
+      delayed.resolve([{ id: "read", code: "read" }]);
+    });
+    await waitFor(() => expect(result.current.permissions).toHaveLength(1));
+    await act(async () => {
+      expect(await old.update({ scopes: "read,export" })).toBe(false);
+      expect(await result.current.update({ scopes: "read,export" })).toBe(false);
+      expect(update).not.toHaveBeenCalled();
+      expect(await result.current.update({ scopes: "" })).toBe(true);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "" });
+  });
+
+  it("keeps unavailable stored scopes and blocks cached callbacks after a failed refresh", async () => {
+    getById.mockResolvedValue(active.copyWith({ scopes: "read,Legacy.Export" }));
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const previous = result.current;
+    expect(await previous.update({ scopes: "read" })).toBe(false);
+    catalog.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => {
+      await previous.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.permissionsFailed).toBe(true));
+    expect(await result.current.update({ scopes: "Legacy.Export" })).toBe(false);
+    expect(await previous.update({ scopes: "Legacy.Export" })).toBe(false);
+    expect(update).not.toHaveBeenCalled();
+    await act(async () => {
+      await result.current.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.permissionsFailed).toBe(false));
+    await act(async () => {
+      expect(await result.current.update({ scopes: "Legacy.Export" })).toBe(true);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "Legacy.Export" });
+  });
+
+  it("allows a settings save while only the permission catalog refreshes", async () => {
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const delayed = Promise.withResolvers<never[]>();
+    catalog.mockReturnValueOnce(delayed.promise);
+    act(() => {
+      void result.current.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.isPermissionsLoading).toBe(true));
+    await act(async () => {
+      expect(await result.current.update({ name: "updated" })).toBe(true);
+      delayed.resolve([]);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { name: "updated" });
   });
 
   it.each([

@@ -25,6 +25,12 @@ export function useApiKeyDetailViewModel(keyId: string) {
   const apiKeyRepo = integrationsContainer.apiKeyRepository;
 
   const catalog = usePermissionCatalog();
+  const permissionsLoading = catalog.isPending || catalog.isFetching || catalog.isPaused;
+  const available = permissionsLoading || catalog.isError ? undefined : catalog.data;
+  const currentCatalog = useRef(available);
+  useLayoutEffect(() => {
+    currentCatalog.current = available;
+  }, [available]);
 
   // --- Detail Query ---
   const detailKey = ["apikey-detail", keyId, tenantScope] as const;
@@ -101,6 +107,24 @@ export function useApiKeyDetailViewModel(keyId: string) {
     return (
       cached?.status === "success" && !cached.isInvalidated && cached.data === detailQuery.data
     );
+  }
+
+  // Scope updates replace the entire set. Edits can change only current catalog
+  // entries, and must carry forward any stored grants absent from this catalog.
+  function currentScopeEdit(scopes: string) {
+    if (!available?.length || currentCatalog.current !== available || !detailQuery.data)
+      return false;
+    const listed = new Set(available.map(({ code }) => code.toLowerCase()));
+    const stored = new Set(detailQuery.data.scopesList.map((code) => code.toLowerCase()));
+    const next = new Set(
+      scopes
+        .split(",")
+        .map((code) => code.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    for (const code of next) if (!stored.has(code) && !listed.has(code)) return false;
+    for (const code of stored) if (!next.has(code) && !listed.has(code)) return false;
+    return true;
   }
 
   // Use the repository directly: no automatic retries or retained request/error bodies.
@@ -221,14 +245,16 @@ export function useApiKeyDetailViewModel(keyId: string) {
     retryStats: statsQuery.refetch,
     retryChart: chartQuery.refetch,
     // Mutations
-    update: (request: UpdateApiKeyDetailRequest) =>
-      write(
+    update: async (request: UpdateApiKeyDetailRequest) => {
+      if (request.scopes !== undefined && !currentScopeEdit(request.scopes)) return false;
+      return write(
         request.scopes === undefined ? "settings" : "scopes",
         () => repo.update(keyId, request),
         request.scopes === undefined
           ? "apikeys.updateToast.successSettings"
           : "apikeys.updateToast.successScopes",
-      ),
+      );
+    },
     isUpdating: pending === "settings" || pending === "scopes",
     savingEditor: pending === "settings" || pending === "scopes" ? pending : null,
     rotate: () => {
@@ -246,7 +272,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     isDeleting: pending === "delete",
     isBusy: pending !== null || rotation.pending || detailQuery.isFetching || detailQuery.isPaused,
     permissions: catalog.data ?? [],
-    isPermissionsLoading: catalog.isLoading || (catalog.isError && catalog.isFetching),
+    isPermissionsLoading: permissionsLoading,
     permissionsFailed: catalog.isError,
     retryPermissions: catalog.refetch,
     refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
