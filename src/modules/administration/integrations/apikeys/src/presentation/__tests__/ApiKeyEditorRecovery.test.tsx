@@ -74,6 +74,43 @@ describe("API key editor recovery", () => {
     model.mockReturnValue(original);
   });
 
+  it.each(["revoke", "delete"])(
+    "closes a stale %s confirmation after rotation but keeps the editor",
+    async (action) => {
+      const revokeKey = vi.fn();
+      const deleteKey = vi.fn();
+      const allowed = { ...original, canRevoke: true, canDelete: true, revokeKey, deleteKey };
+      model.mockReturnValue(allowed);
+      const view = render(<ApiKeyDetailView />);
+      fireEvent.click(screen.getByText("apikeys.settings.edit"));
+      fireEvent.change(screen.getByLabelText("apikeys.settings.name"), {
+        target: { value: "Unsaved title" },
+      });
+      const open = () =>
+        fireEvent.click(
+          screen.getAllByText(
+            action === "revoke" ? "apikeys.revoke" : "apikeys.dangerZone.deleteBtn",
+          )[0],
+        );
+      open();
+      expect(await screen.findByRole("alertdialog")).toBeVisible();
+      if (action === "delete")
+        fireEvent.change(screen.getByRole("textbox", { name: /typeToConfirm/ }), {
+          target: { value: detail.name },
+        });
+      model.mockReturnValue({ ...allowed, detail: detail.copyWith({ prefix: "rotated" }) });
+      view.rerender(<ApiKeyDetailView />);
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(screen.getByDisplayValue("Unsaved title")).toBeVisible();
+      open();
+      expect(await screen.findByRole("alertdialog")).toBeVisible();
+      if (action === "delete")
+        expect(screen.getByRole("textbox", { name: /typeToConfirm/ })).toHaveValue("");
+      expect(revokeKey).not.toHaveBeenCalled();
+      expect(deleteKey).not.toHaveBeenCalled();
+    },
+  );
+
   it("restores both edits only after a successful GET and keeps refreshed untouched values", () => {
     const show = edit();
     show({ detailError: { status: 503 } });

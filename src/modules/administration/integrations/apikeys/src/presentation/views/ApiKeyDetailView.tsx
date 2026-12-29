@@ -131,7 +131,10 @@ function KeyDetail({
   const router = useRouter();
   const { t } = useI18n();
 
-  const [revokeOpen, setRevokeOpen] = useState(false);
+  // A refresh can replace an active credential without changing the record ID.
+  // Retire only the confirmation on a new snapshot, leaving both editors intact.
+  const [revokeFor, setRevokeFor] = useState<typeof detail | null>(null);
+  if (revokeFor && revokeFor !== detail) setRevokeFor(null);
   const trigger = useRef<HTMLElement | null>(null);
   const { canUpdate, canDelete } = vm;
   const active = vm.lifecycleStatus === "active";
@@ -163,7 +166,7 @@ function KeyDetail({
   function requestRevoke() {
     if (!vm.canRevoke || !active || vm.isBusy) return;
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setRevokeOpen(true);
+    setRevokeFor(detail);
   }
 
   return (
@@ -301,11 +304,12 @@ function KeyDetail({
       {vm.canRevoke && active && (
         <RevokeApiKeyDialog
           name={detail.name}
-          open={revokeOpen}
+          open={revokeFor === detail}
           disabled={vm.isBusy}
-          onCancel={() => setRevokeOpen(false)}
+          onCancel={() => setRevokeFor(null)}
           onConfirm={() => {
-            setRevokeOpen(false);
+            if (revokeFor !== detail) return;
+            setRevokeFor(null);
             void vm.revokeKey();
           }}
           restoreFocus={() => {
