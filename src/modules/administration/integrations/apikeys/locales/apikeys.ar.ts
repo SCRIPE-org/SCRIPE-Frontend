@@ -190,7 +190,7 @@ export const ar = {
       integerRange: "أدخل عددًا صحيحًا من {{min}} إلى {{max}}.",
       limitsRequired: "لا يمكن مسح حد محفوظ. أدخل عددًا صحيحًا.",
       edit: "تعديل الإعدادات",
-      title: "نظرة عامة",
+      title: "حدود الوصول",
       name: "اسم المفتاح",
       rateLimit: "حد الطلبات (طلب/دقيقة)",
       rateLimitPlaceholder: "100 (افتراضي)",

@@ -20,7 +20,7 @@ function Metric({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col justify-center bg-nx-surface p-4 [overflow-wrap:anywhere] md:px-5">
+    <div className="flex min-w-0 flex-col justify-center bg-nx-surface p-3 [overflow-wrap:anywhere] md:p-4">
       <dt className="text-sm font-medium text-nx-ink-2">{label}</dt>
       <dd className="mt-1 space-y-1.5 tabular-nums">
         <div className="text-lg font-semibold leading-tight text-nx-ink md:text-xl">{value}</div>
@@ -62,7 +62,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
 
   return (
     <Card className="overflow-hidden">
-      <dl className="grid h-full grid-cols-2 gap-px bg-nx-line md:grid-cols-4 xl:grid-cols-2">
+      <dl className="grid h-full grid-cols-2 gap-px bg-nx-line md:grid-cols-4">
         <Metric label={t("apikeys.stats.totalHits")} value={number.format(stats.totalHits)}>
           <bdi>{number.format(stats.currentMinuteHits)}</bdi> {t("apikeys.stats.thisMinute")}
         </Metric>

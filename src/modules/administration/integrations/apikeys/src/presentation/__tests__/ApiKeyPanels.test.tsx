@@ -332,6 +332,41 @@ describe("API key settings and scopes", () => {
     );
   });
 
+  it("keeps a single scope readable and exposes search when choosing new permissions", () => {
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes: "reports.read" })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={vi.fn()}
+      />,
+    );
+    expect(view.getByText("reports.read")).toBeTruthy();
+    expect(view.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getByRole("searchbox")).toBeTruthy();
+  });
+
+  it("keeps identity editing available when access limits are restricted", () => {
+    for (const field of [
+      "rateLimitPerMinute",
+      "monthlyQuota",
+      "quotaResetDay",
+      "alertThresholdPercent",
+      "ipWhitelist",
+    ])
+      restricted.add(field);
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={vi.fn()} />,
+    );
+    expect(view.queryByText("apikeys.settings.title")).toBeNull();
+    expect(view.queryByText("192.0.2.1")).toBeNull();
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    expect(view.getByLabelText("apikeys.settings.name")).toBeTruthy();
+    expect(view.queryByLabelText("apikeys.settings.quota")).toBeNull();
+  });
+
   it("allows searching assigned permissions without update access and honors scope restrictions", () => {
     const props = {
       detail,

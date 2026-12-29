@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlignLeft, Bell, CalendarDays, Gauge, Layers, Network, Pencil, Tag } from "lucide-react";
+import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
@@ -78,13 +78,6 @@ export function ApiKeySettingsPanel({
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
   const number = new Intl.NumberFormat(language);
   const rows = [
-    { field: "name", label: "apikeys.settings.name", icon: Tag, value: detail.name },
-    {
-      field: "description",
-      label: "apikeys.settings.desc",
-      icon: AlignLeft,
-      value: detail.description,
-    },
     ...visibleLimits.map(({ field, label, icon }) => ({
       field,
       label,
@@ -99,7 +92,7 @@ export function ApiKeySettingsPanel({
     },
   ].filter(({ field }) => !restricted(field));
 
-  if (!rows.length) return null;
+  if (!rows.length && (!editable || (restricted("name") && restricted("description")))) return null;
   const guidance = recovery && (
     <Alert variant="warning" className="basis-full">
       <AlertDescription id="key-settings-recovery">{recovery}</AlertDescription>
@@ -107,9 +100,12 @@ export function ApiKeySettingsPanel({
   );
   if (!editable || !draft) {
     return (
-      <Card className="h-full min-w-0">
-        <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-2 sm:px-5">
-          <CardTitle className="text-base">{t("apikeys.settings.title")}</CardTitle>
+      <Card className="min-w-0">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4 pb-2 sm:px-5">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-nx-accent" />
+            {t(rows.length ? "apikeys.settings.title" : "apikeys.detailTitle")}
+          </CardTitle>
           {editable && (
             <Button
               type="button"
@@ -126,17 +122,17 @@ export function ApiKeySettingsPanel({
           )}
         </CardHeader>
         <CardContent className="px-4 pb-4 sm:px-5">
-          <dl className="grid gap-x-5 gap-y-4 border-t border-nx-line pt-4 text-sm sm:grid-cols-2">
+          <dl className="divide-y divide-nx-line text-sm">
             {rows.map(({ field, label, icon: Icon, value }) => (
               <div
                 key={field}
-                className={field === "ipWhitelist" ? "col-span-full min-w-0" : "min-w-0"}
+                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 last:pb-0"
               >
-                <dt className="flex items-start gap-2 text-xs text-nx-ink-2">
+                <dt className="flex items-center gap-2 text-sm text-nx-ink-2">
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {t(field === "quotaResetDay" ? "apikeys.settings.resetLabel" : label)}
                 </dt>
-                <dd className="mt-1 ps-6 font-medium tabular-nums [overflow-wrap:anywhere]">
+                <dd className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">
                   <bdi>
                     {value === "" || value == null
                       ? t("apikeys.settings.notSet")
@@ -187,7 +183,7 @@ export function ApiKeySettingsPanel({
   }
 
   return (
-    <form onSubmit={submit} className="h-full min-w-0">
+    <form onSubmit={submit} className="min-w-0">
       <Card className="flex h-full flex-col">
         <CardHeader className="p-4 sm:px-5">
           <CardTitle className="text-base">{t("apikeys.settings.edit")}</CardTitle>

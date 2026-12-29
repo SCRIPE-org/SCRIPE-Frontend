@@ -188,7 +188,7 @@ export function ApiKeyScopesPanel({
   );
 
   return (
-    <Card className="flex h-full min-w-0 flex-col">
+    <Card className="flex min-w-0 flex-col">
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-3 sm:px-5">
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           {t("apikeys.scopesPanel.title")}
@@ -340,11 +340,14 @@ export function ApiKeyScopesPanel({
       ) : (
         <CardContent className="space-y-2 px-4 pb-4 sm:px-5">
           {catalogNotice}
-          {original.size > 0 && search}
+          {(original.size > 1 || query) && search}
           {rows.length ? (
             <ul className="max-h-64 divide-y divide-nx-line overflow-y-auto overscroll-contain">
               {rows.map(({ code, label, description }) => (
-                <li key={code} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+                <li
+                  key={code}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-1 last:pb-0"
+                >
                   <Badge
                     variant="success"
                     dir="ltr"

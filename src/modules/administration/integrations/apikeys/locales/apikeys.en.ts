@@ -193,7 +193,7 @@ export const en = {
       integerRange: "Enter a whole number from {{min}} to {{max}}.",
       limitsRequired: "A saved limit cannot be cleared. Enter a whole number.",
       edit: "Edit settings",
-      title: "Overview",
+      title: "Access limits",
       name: "Key Name",
       rateLimit: "Rate Limit (hits/min)",
       rateLimitPlaceholder: "100 (Default)",

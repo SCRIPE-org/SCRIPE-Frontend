@@ -3,7 +3,18 @@
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { Badge, type BadgeProps } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { ArrowLeft, ArrowRight, RotateCcw, Ban, Copy, Check } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  KeyRound,
+  CalendarDays,
+  Clock,
+  CalendarClock,
+  RotateCcw,
+  Ban,
+  Copy,
+  Check,
+} from "lucide-react";
 import { useState, type Ref } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -70,20 +81,36 @@ export function ApiKeyHeroBand({
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
 
   const dates = [
-    { field: "createdAt", label: t("apikeys.createdAt"), value: parseUtcDate(detail.createdAt) },
+    {
+      field: "createdAt",
+      icon: CalendarDays,
+      label: t("apikeys.createdAt"),
+      value: parseUtcDate(detail.createdAt),
+    },
     detail.revokedAt
-      ? { field: "revokedAt", label: t("apikeys.revokedAt"), value: parseUtcDate(detail.revokedAt) }
+      ? {
+          field: "revokedAt",
+          icon: Ban,
+          label: t("apikeys.revokedAt"),
+          value: parseUtcDate(detail.revokedAt),
+        }
       : {
           field: "expiresAt",
+          icon: CalendarClock,
           label: t("apikeys.expiresAt"),
           value: parseUtcDate(detail.expiresAt),
           fallback: detail.expiresAt === null ? t("apikeys.neverExpires") : null,
         },
-    { field: "lastUsedAt", label: t("apikeys.lastUsed"), value: parseUtcDate(detail.lastUsedAt) },
+    {
+      field: "lastUsedAt",
+      icon: Clock,
+      label: t("apikeys.lastUsed"),
+      value: parseUtcDate(detail.lastUsedAt),
+    },
   ];
 
   return (
-    <div className="-mx-[var(--adaptive-canvas-pad,24px)] -mt-3 border-b border-nx-line bg-nx-surface px-[var(--adaptive-canvas-pad,24px)] pb-4 pt-2 lg:sticky lg:-top-4 lg:z-sticky lg:-mt-4">
+    <div className="min-w-0">
       <Button
         variant="ghost"
         size="sm"
@@ -95,34 +122,38 @@ export function ApiKeyHeroBand({
       </Button>
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-64">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="line-clamp-2 min-w-0 text-xl font-semibold leading-tight text-nx-ink [overflow-wrap:anywhere] md:text-2xl"
-            >
-              <bdi>
-                {isRestricted("name")
-                  ? t("apikeys.detailTitle")
-                  : detail.name || t("apikeys.untitled")}
-              </bdi>
-            </h1>
-            <Badge variant={STATUS_BADGE_VARIANT[status]} className="shrink-0 gap-1.5">
-              <span
-                className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])}
-                aria-hidden="true"
-              />
-              {t(`apikeys.status.${status}`)}
-            </Badge>
+        <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
+          <span className="shrink-0 rounded-nx-lg border border-nx-line bg-nx-accent-wash p-2.5 text-nx-accent sm:p-3">
+            <KeyRound aria-hidden="true" className="size-6" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="min-w-0 text-xl font-bold leading-tight text-nx-ink [overflow-wrap:anywhere] md:text-2xl"
+              >
+                <bdi>
+                  {isRestricted("name")
+                    ? t("apikeys.detailTitle")
+                    : detail.name || t("apikeys.untitled")}
+                </bdi>
+              </h1>
+              <Badge variant={STATUS_BADGE_VARIANT[status]} className="shrink-0 gap-1.5">
+                <span
+                  className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])}
+                  aria-hidden="true"
+                />
+                {t(`apikeys.status.${status}`)}
+              </Badge>
+            </div>
+            {!isRestricted("description") && detail.description && (
+              <p className="mt-1 text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
+                <bdi>{detail.description}</bdi>
+              </p>
+            )}
           </div>
-          {!isRestricted("description") && detail.description && (
-            <p className="mt-1 line-clamp-2 text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
-              <bdi>{detail.description}</bdi>
-            </p>
-          )}
         </div>
-
         {(canRotate || canRevoke) && (
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {canRotate && (
@@ -155,9 +186,9 @@ export function ApiKeyHeroBand({
         )}
       </div>
 
-      <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] items-center gap-x-4 gap-y-3 border-t border-nx-line pt-3 empty:hidden">
+      <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-y-3 rounded-nx-lg border border-nx-line bg-nx-surface py-3 empty:hidden">
         {prefix && (
-          <div className="relative w-fit pe-12">
+          <div className="relative ms-4 w-fit pe-12">
             <dt className="text-xs text-nx-ink-2">{t("apikeys.prefix")}</dt>
             <dd className="mt-1 text-sm font-medium text-nx-ink">
               <code dir="ltr">{prefix}…</code>
@@ -178,11 +209,17 @@ export function ApiKeyHeroBand({
             </dd>
           </div>
         )}
-        {dates.map(({ field, label, value, fallback }) =>
+        {dates.map(({ field, label, value, fallback, icon: Icon }) =>
           !isRestricted(field) && (value || fallback) ? (
-            <div key={field}>
-              <dt className="text-xs text-nx-ink-2">{label}</dt>
-              <dd className="mt-1 text-sm font-medium tabular-nums text-nx-ink">
+            <div
+              key={field}
+              className="grid grid-cols-[auto_1fr] items-center gap-x-3 border-nx-line px-4 sm:border-s sm:first:border-s-0"
+            >
+              <dt className="col-span-2 grid grid-cols-subgrid text-xs text-nx-ink-2">
+                <Icon aria-hidden="true" className="size-5 translate-y-2.5" />
+                {label}
+              </dt>
+              <dd className="col-start-2 text-sm font-medium tabular-nums text-nx-ink">
                 {value ? (
                   <time dateTime={value.toISOString()} dir="ltr" className="inline-block">
                     {formatDateTimeUtc(value)} {t("apikeys.utc")}
