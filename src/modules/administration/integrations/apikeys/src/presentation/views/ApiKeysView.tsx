@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, useSyncExternalStore } from "react";
+import { Activity, useCallback, useRef, useSyncExternalStore } from "react";
 import { ApiKeyCreationGuide } from "../components/ApiKeyCreationGuide";
 import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
@@ -27,13 +27,40 @@ import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
 // The shared grid puts inline filters in a sheet below md. Keep scope beside search
 // on desktop and visible directly below search on phones, including in focus mode.
 const inlineFilterQuery = "(min-width: 48rem)";
-function subscribeToWidth(update: () => void) {
-  const query = window.matchMedia(inlineFilterQuery);
-  query.addEventListener("change", update);
-  return () => query.removeEventListener("change", update);
-}
 function hasInlineFilters() {
   return window.matchMedia(inlineFilterQuery).matches;
+}
+
+function useScopePlacement() {
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
+  const subscribe = useCallback((update: () => void) => {
+    const query = window.matchMedia(inlineFilterQuery);
+    function relocate() {
+      const current = trigger.current;
+      restoreFocus.current ||= current !== null && current === document.activeElement;
+      update();
+    }
+    query.addEventListener("change", relocate);
+    return () => query.removeEventListener("change", relocate);
+  }, []);
+  const inlineFilters = useSyncExternalStore(subscribe, hasInlineFilters, () => false);
+  const attachTrigger = useCallback((node: HTMLButtonElement | null) => {
+    trigger.current = node;
+    if (node && restoreFocus.current) {
+      restoreFocus.current = false;
+      if (document.activeElement === document.body) node.focus({ preventScroll: true });
+    }
+  }, []);
+  function rememberHiddenTrigger(event: React.FocusEvent<HTMLButtonElement>) {
+    // CSS can hide the desktop slot before the media query listener runs.
+    if (!event.relatedTarget && inlineFilters !== hasInlineFilters()) restoreFocus.current = true;
+  }
+  function restoreAfterClose() {
+    // Radix closes on resize and its original trigger may already be detached.
+    if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
+  }
+  return { inlineFilters, attachTrigger, restoreAfterClose, rememberHiddenTrigger };
 }
 
 export function ApiKeysView() {
@@ -74,9 +101,17 @@ export function ApiKeysView() {
   const canSearch = canView && !hideName;
   const canRevokeRow = canRevoke && !hideStatus;
   const searching = !!vm.searchValue.trim() || selectedScope !== null;
-  const inlineFilters = useSyncExternalStore(subscribeToWidth, hasInlineFilters, () => false);
+  const { inlineFilters, attachTrigger, restoreAfterClose, rememberHiddenTrigger } =
+    useScopePlacement();
   const scopeFilter = canView && scopeCodes.length > 0 && (
-    <ApiKeyScopeFilter codes={scopeCodes} selected={selectedScope} onSelect={selectScope} />
+    <ApiKeyScopeFilter
+      triggerRef={attachTrigger}
+      onTriggerBlur={rememberHiddenTrigger}
+      onCloseAutoFocus={restoreAfterClose}
+      codes={scopeCodes}
+      selected={selectedScope}
+      onSelect={selectScope}
+    />
   );
   const showSummary =
     canView &&

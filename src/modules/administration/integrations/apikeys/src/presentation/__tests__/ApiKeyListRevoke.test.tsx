@@ -225,16 +225,38 @@ describe("API key list revocation", () => {
     const controls = render(slots());
     fireEvent.keyDown(controls.getByRole("combobox"), { key: "Enter" });
     fireEvent.click(await controls.findByRole("option", { name: "read" }));
+    controls.getByRole("combobox").focus();
     for (const desktop of [false, true]) {
       act(() => {
         wide = desktop;
+        // The desktop slot can disappear before matchMedia dispatches its change.
+        if (!desktop) controls.getByRole("combobox").blur();
         for (const update of change) update();
       });
       controls.rerender(slots());
       expect(Boolean(latest().config.toolbarFilters)).toBe(desktop);
+      await waitFor(() => expect(controls.getByRole("combobox")).toHaveFocus());
       expect(controls.getByRole("combobox")).toHaveTextContent("read");
       expect(controls.getByRole("button", { name: /apikeys.list.clearScope/ })).toBeVisible();
     }
+    fireEvent.keyDown(controls.getByRole("combobox"), { key: "Enter" });
+    const option = await controls.findByRole("option", { name: "read" });
+    option.focus();
+    act(() => {
+      wide = false;
+      for (const update of change) update();
+    });
+    controls.rerender(slots());
+    await waitFor(() => expect(controls.getByRole("combobox")).toHaveFocus());
+    expect(controls.queryByRole("option")).toBeNull();
+    const clear = controls.getByRole("button", { name: /apikeys.list.clearScope/ });
+    clear.focus();
+    act(() => {
+      wide = true;
+      for (const update of change) update();
+    });
+    controls.rerender(slots());
+    expect(controls.getByRole("combobox")).not.toHaveFocus();
     expect(getAll).toHaveBeenCalledTimes(1);
   });
   it("clears a local search when the authorized field set changes", async () => {
