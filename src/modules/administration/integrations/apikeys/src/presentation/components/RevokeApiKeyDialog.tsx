@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   AlertDialog,
@@ -33,8 +33,7 @@ export function RevokeApiKeyDialog({
   restoreFocus,
 }: RevokeApiKeyDialogProps) {
   const { t } = useI18n();
-  const restricted = useIsFieldRestricted("integrations");
-  const keyRestricted = useIsFieldRestricted("apikeys");
+  const restricted = useIsApiKeyFieldRestricted();
 
   return (
     <AlertDialog
@@ -53,7 +52,7 @@ export function RevokeApiKeyDialog({
         <AlertDialogHeader className="min-w-0">
           <AlertDialogTitle>{t("apikeys.revokeConfirmTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {!restricted("name") && !keyRestricted("name") && !!name.trim() && (
+            {!restricted("name") && !!name.trim() && (
               <bdi className="mb-2 block font-semibold text-nx-ink [overflow-wrap:anywhere]">
                 {name}
               </bdi>

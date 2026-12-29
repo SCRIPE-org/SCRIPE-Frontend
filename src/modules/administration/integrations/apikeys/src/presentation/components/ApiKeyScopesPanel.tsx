@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pencil, Search } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
@@ -48,7 +48,7 @@ export function ApiKeyScopesPanel({
   onRetryCatalog,
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
-  const restricted = useIsFieldRestricted("integrations");
+  const restricted = useIsApiKeyFieldRestricted();
   const [changes, setChanges] = useState<Map<string, boolean> | null>(null);
   const [query, setQuery] = useState("");
   if (restricted("scopes")) return null;

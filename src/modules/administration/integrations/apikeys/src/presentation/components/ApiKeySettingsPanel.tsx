@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AlignLeft, Bell, CalendarDays, Gauge, Layers, Network, Pencil, Tag } from "lucide-react";
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Button } from "@core/ui/button";
@@ -72,7 +72,7 @@ export function ApiKeySettingsPanel({
   canUpdate,
 }: ApiKeySettingsPanelProps) {
   const { t, language } = useI18n();
-  const restricted = useIsFieldRestricted("integrations");
+  const restricted = useIsApiKeyFieldRestricted();
   const [draft, setDraft] = useState<Draft | null>(null);
   const editable = canUpdate && detail.status === "active";
   const visibleLimits = limits.filter(({ field }) => !restricted(field));

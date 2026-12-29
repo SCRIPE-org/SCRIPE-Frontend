@@ -13,6 +13,7 @@ import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -38,6 +39,8 @@ export const apiKeyKeys = {
 export function useApiKeysViewModel() {
   const { apiKeyRepository } = integrationsContainer;
   const { t, language } = useI18n();
+  const restricted = useIsApiKeyFieldRestricted();
+  const hideName = restricted("name");
   const { success, error: toastError } = useEnhancedToast();
 
   // Query permissions based on active tenant scope via core catalog hook
@@ -336,13 +339,15 @@ export function useApiKeysViewModel() {
         monthlyQuota: null,
         ipWhitelist: "",
       },
-      getItemDisplayName: (item: ApiKey) => item.name || item.prefix,
+      // An empty label would make the grid fall back to the raw record name.
+      getItemDisplayName: (item: ApiKey) =>
+        hideName ? t("apikeys.detailTitle") : item.name || t("apikeys.untitled"),
       permissions: {
         canCreate: "apikeys.create",
         canDelete: "apikeys.delete",
       },
     }),
-    [t, language, permissions],
+    [t, language, permissions, hideName],
   );
 
   return {

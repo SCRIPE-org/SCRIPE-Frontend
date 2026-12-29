@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@testing-library/jest-dom/vitest";
-import { act, fireEvent, render, within, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, within, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SudoCancelledError } from "@core/store/useSudoStore";
 
+import { useCrudColumns } from "@core/crud/hooks/useCrudColumns";
+import { resolveRowAccessibleName } from "@core/crud/table/dataGridUtils";
 import type { CrudConfig } from "@core/crud/crud-config";
 import { en } from "../../../locales/apikeys.en";
 import { ar } from "../../../locales/apikeys.ar";
@@ -28,7 +30,12 @@ vi.mock("@core/crud", () => ({ GenericCrudView: host }));
 vi.mock("@core/hooks/use-module-locales", () => ({ useModuleLocales: vi.fn() }));
 vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("@core/routing/link", () => ({ default: vi.fn() }));
+vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@core/crud/customFieldsExtension")>()),
+  useCustomFieldColumns: () => ({ columns: [] }),
+}));
 vi.mock("@core/hooks/use-restricted-fields", () => ({
+  useRestrictedFields: (resource: string) => (resource === copy.restricted ? ["NaMe"] : []),
   useIsFieldRestricted: (resource: string) => (field: string) =>
     resource === copy.restricted && field === "name",
 }));
@@ -143,6 +150,25 @@ describe("API key list revocation", () => {
     await waitFor(() => expect(dialog()).toBeNull());
     expect(revoke).not.toHaveBeenCalled();
   });
+
+  it.each(["integrations", "apikeys", ""])(
+    "filters the grid and mobile row label for the %s restriction",
+    async (resource) => {
+      copy.restricted = resource;
+      const { latest } = await mountList();
+      const { config, viewModel } = latest();
+      const { result } = renderHook(() => useCrudColumns(config, undefined, viewModel.items));
+      const fields = result.current.columns.map((column) => column.key);
+      expect(fields.includes("name")).toBe(!resource);
+      expect(fields).toContain("prefix");
+      const label = resolveRowAccessibleName(
+        row,
+        0,
+        config.customTableProps?.getItemDisplayName ?? config.getItemDisplayName,
+      );
+      expect(label).toBe(resource ? "apikeys.detailTitle" : row.name);
+    },
+  );
 
   it("returns focus to the menu trigger after Escape without sending a revoke", async () => {
     const { request, dialog, trigger } = await mountList();

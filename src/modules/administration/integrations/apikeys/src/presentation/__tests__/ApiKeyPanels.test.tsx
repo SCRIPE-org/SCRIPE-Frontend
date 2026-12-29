@@ -1,13 +1,17 @@
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
+import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
 import { ApiKeySettingsPanel } from "../components/ApiKeySettingsPanel";
 import { ApiKeyScopesPanel } from "../components/ApiKeyScopesPanel";
 
 const restricted = vi.hoisted(() => new Set<string>());
+vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("@core/hooks/use-restricted-fields", () => ({
   useIsFieldRestricted: (resource: string) => (field: string) =>
-    resource === "integrations" && restricted.has(field),
+    restricted.has(resource + "." + field) ||
+    (resource === "integrations" && restricted.has(field)),
 }));
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
@@ -47,6 +51,58 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+
+  it.each(["integrations", "apikeys"])(
+    "honors %s restrictions in the heading, editor, scopes and removal prompt",
+    async (resource) => {
+      for (const field of ["name", "prefix", "scopes"]) restricted.add(resource + "." + field);
+      const save = vi.fn().mockResolvedValue(true);
+      const view = render(
+        <>
+          <ApiKeyHeroBand
+            detail={detail}
+            isRotating={false}
+            rotationUnconfirmed={false}
+            headingRef={null}
+            onRotate={vi.fn()}
+            onRevoke={vi.fn()}
+            canRotate
+            canRevoke
+          />
+          <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />
+          <ApiKeyScopesPanel
+            detail={detail}
+            canUpdate
+            isUpdating={false}
+            permissions={permissions}
+            onUpdateScopes={vi.fn()}
+          />
+          <ApiKeyDangerZone
+            detail={detail}
+            canRevoke
+            canDeletePermanently
+            busy={false}
+            onRevoke={vi.fn()}
+            onDeletePermanently={vi.fn()}
+          />
+        </>,
+      );
+      expect(view.queryAllByText(detail.name)).toHaveLength(0);
+      expect(view.getByRole("heading", { name: "apikeys.detailTitle" })).toBeTruthy();
+      expect(view.queryByText("apikeys.prefix")).toBeNull();
+      expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+      expect(view.queryByText("apikeys.dangerZone.deleteBtn")).toBeNull();
+      fireEvent.click(view.getByText("apikeys.settings.edit"));
+      expect(view.queryByLabelText("apikeys.settings.name")).toBeNull();
+      fireEvent.change(view.getByLabelText("apikeys.settings.desc"), {
+        target: { value: "New report" },
+      });
+      fireEvent.click(view.getByText("common.saveChanges"));
+      await waitFor(() =>
+        expect(save).toHaveBeenCalledExactlyOnceWith({ description: "New report" }),
+      );
+    },
+  );
 
   it("links invalid names and each number to its own accepted range", () => {
     const save = vi.fn();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { Badge, type BadgeProps } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { ArrowLeft, ArrowRight, RotateCcw, Ban, Copy, Check } from "lucide-react";
@@ -54,7 +54,7 @@ export function ApiKeyHeroBand({
 }: ApiKeyHeroBandProps) {
   const router = useRouter();
   const { t, direction } = useI18n();
-  const isRestricted = useIsFieldRestricted("integrations");
+  const isRestricted = useIsApiKeyFieldRestricted();
   const prefix = isRestricted("prefix") ? null : detail.prefix;
   const [copied, setCopied] = useState(false);
 

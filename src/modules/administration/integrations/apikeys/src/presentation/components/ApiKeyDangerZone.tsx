@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
@@ -44,7 +44,7 @@ export function ApiKeyDangerZone({
   const { t } = useI18n();
   const [confirmName, setConfirmName] = useState("");
 
-  const restricted = useIsFieldRestricted("integrations");
+  const restricted = useIsApiKeyFieldRestricted();
   const allowRemoval = canDeletePermanently && !restricted("name") && Boolean(detail.name?.trim());
   const allowRevoke = canRevoke && detail.status === "active";
   if (!allowRevoke && !allowRemoval) return null;

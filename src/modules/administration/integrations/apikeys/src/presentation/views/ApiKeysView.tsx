@@ -15,6 +15,7 @@ import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+import { useRestrictedFields } from "@core/hooks/use-restricted-fields";
 import { usePermission } from "@core/hooks/use-permission";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
@@ -44,6 +45,7 @@ export function ApiKeysView() {
   const { vm, getConfigBase, generatedKey, clearGeneratedKey, revoke, revokeBlocked } =
     useApiKeysViewModel();
   const configBase = getConfigBase();
+  const integrationFields = useRestrictedFields("integrations");
 
   // Configure GenericCrudView
   const config: CrudConfig<ApiKey> = useMemo(
@@ -51,6 +53,7 @@ export function ApiKeysView() {
       titleKey: "apikeys.title",
       subtitleKey: "apikeys.description",
       resource: "apikeys",
+      customTableProps: { restrictedFields: integrationFields },
       entityTypeKey: "integrations.api-key",
       integratedToolbar: true,
       columns: [
@@ -187,7 +190,7 @@ export function ApiKeysView() {
         />
       ),
     }),
-    [t, configBase, router, revoke, revokeBlocked, canView, canRevoke],
+    [t, configBase, router, revoke, revokeBlocked, canView, canRevoke, integrationFields],
   );
 
   return (
