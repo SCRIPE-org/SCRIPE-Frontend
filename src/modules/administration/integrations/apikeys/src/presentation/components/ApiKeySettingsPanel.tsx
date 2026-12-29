@@ -1,5 +1,7 @@
 "use client";
 
+import { ApiKeyAddressList } from "./ApiKeyAddressList";
+import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { useState } from "react";
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
@@ -133,13 +135,23 @@ export function ApiKeySettingsPanel({
                   {t(field === "quotaResetDay" ? "apikeys.settings.resetLabel" : label)}
                 </dt>
                 <dd className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">
-                  <bdi>
-                    {value === "" || value == null
-                      ? t("apikeys.settings.notSet")
-                      : typeof value === "number"
-                        ? number.format(value)
-                        : value}
-                  </bdi>
+                  {field === "ipWhitelist" && typeof value === "string" && value.trim() ? (
+                    <ul className="space-y-1 font-mono text-xs">
+                      {value.split(",").map((address, index) => (
+                        <li key={index} dir="ltr">
+                          {address.trim()}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <bdi>
+                      {value === "" || value == null
+                        ? t("apikeys.settings.notSet")
+                        : typeof value === "number"
+                          ? number.format(value)
+                          : value}
+                    </bdi>
+                  )}
                 </dd>
               </div>
             ))}
@@ -160,8 +172,14 @@ export function ApiKeySettingsPanel({
   }
   if (patch.name !== undefined && !patch.name.trim())
     errors.name = t("apikeys.settings.nameRequired");
-  if (patch.ipWhitelist != null && !patch.ipWhitelist.trim())
-    errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
+  if (patch.ipWhitelist != null) {
+    const issue = validateApiKeyAddresses(patch.ipWhitelist);
+    const normalized = normalizeApiKeyAddresses(patch.ipWhitelist);
+    if (issue) errors.ipWhitelist = t("apikeys.guide." + issue);
+    else if (normalized === (detail.ipWhitelist ?? "")) delete patch.ipWhitelist;
+    else if (!normalized) errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
+    else patch.ipWhitelist = normalized;
+  }
   for (const { field, min, max } of visibleLimits) {
     const input = draft[field];
     if (input == null || input === String(detail[field] ?? "")) continue;
@@ -249,25 +267,14 @@ export function ApiKeySettingsPanel({
             ))}
           </div>
           {!restricted("ipWhitelist") && (
-            <div className="space-y-1.5">
-              <Label htmlFor="ip-whitelist">{t("apikeys.settings.whitelist")}</Label>
-              <Input
-                id="ip-whitelist"
-                dir="ltr"
-                value={draft.ipWhitelist ?? detail.ipWhitelist ?? ""}
-                maxLength={200}
-                placeholder={t("apikeys.whitelistExample")}
-                onChange={(e) => setDraft({ ...draft, ipWhitelist: e.target.value })}
-                disabled={isUpdating}
-                aria-invalid={!!errors.ipWhitelist}
-                aria-describedby={errors.ipWhitelist ? "ip-whitelist-error" : undefined}
-              />
-              {errors.ipWhitelist && (
-                <p className="text-xs text-destructive" role="alert" id="ip-whitelist-error">
-                  {errors.ipWhitelist}
-                </p>
-              )}
-            </div>
+            <ApiKeyAddressList
+              id="ip-whitelist"
+              hint={t("apikeys.guide.addressEditHint")}
+              value={draft.ipWhitelist ?? detail.ipWhitelist ?? ""}
+              onChange={(value) => setDraft({ ...draft, ipWhitelist: value })}
+              disabled={isUpdating}
+              error={errors.ipWhitelist}
+            />
           )}
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">

@@ -91,13 +91,9 @@ function enterName() {
   fireEvent.change(keyName(), { target: { value: name } });
   click("Continue");
 }
-const scopeLabel = { name: /permissions \/ scopes/i };
 async function reachSecurity() {
   enterName();
-  const selector = await screen.findByRole("combobox", scopeLabel);
-  fireEvent.click(selector);
-  fireEvent.click(await screen.findByText(/Read reports/));
-  fireEvent.keyDown(selector, { key: "Escape" });
+  fireEvent.click(await screen.findByRole("checkbox", { name: /Read reports/i }));
   click("Continue");
 }
 
@@ -143,7 +139,7 @@ describe("API key creation guide", () => {
     expect(await screen.findByText(en.apikeys.guide.catalogError)).toBeVisible();
     expect(screen.queryByText(en.apikeys.guide.catalogEmpty)).not.toBeInTheDocument();
     click("Try again");
-    expect(await screen.findByRole("combobox", scopeLabel)).toBeVisible();
+    expect(await screen.findByRole("checkbox", { name: /Read reports/i })).toBeVisible();
     expect(catalog).toHaveBeenCalledTimes(2);
     click("Back");
     expect(keyName()).toHaveValue(name);
@@ -174,6 +170,35 @@ describe("API key creation guide", () => {
     click(en.apikeys.guide.leave);
     expect(button("Open guide")).toBeVisible();
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("keeps a pending address, supports editing from review and issues only the reviewed list", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    const address = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
+    fireEvent.change(address(), { target: { value: "192.0.2.10" } });
+    fireEvent.keyDown(address(), { key: "Enter" });
+    expect(address()).toHaveValue("");
+    fireEvent.change(address(), { target: { value: "2001:db8::/32" } });
+    click("Continue");
+    expect(screen.getByText("192.0.2.10")).toBeVisible();
+    expect(screen.getByText("2001:db8::/32")).toBeVisible();
+    expect(screen.getAllByText("reports.read")).toHaveLength(1);
+    click(translate("apikeys.guide.editSection", { section: en.apikeys.guide.security }));
+    click(translate("apikeys.guide.addressRemove", { address: "192.0.2.10" }));
+    fireEvent.change(address(), { target: { value: "192.0.2.45/33" } });
+    click("Continue");
+    expect(screen.getByText(en.apikeys.guide.addressInvalid)).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.change(address(), { target: { value: "192.0.2.45" } });
+    click("Continue");
+    expect(screen.queryByText("192.0.2.10")).not.toBeInTheDocument();
+    click(en.apikeys.create);
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ ipWhitelist: "2001:db8::/32,192.0.2.45" }),
+    );
   });
 
   it("shows no expiration after replacing a duration and sends null once", async () => {

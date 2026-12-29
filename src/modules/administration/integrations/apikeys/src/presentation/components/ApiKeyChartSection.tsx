@@ -27,6 +27,8 @@ const CHART_HEIGHT = 200;
  */
 export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyChartSectionProps) {
   const { t, language, direction } = useI18n();
+  // Server-side hourly and daily buckets start in UTC, regardless of the display zone.
+  const title = `${t("apikeys.chart.title")} (${t("apikeys.utc")})`;
   const milliseconds = t("apikeys.stats.milliseconds");
   const [view, setView] = useState<ChartView>("volume");
   const [range, setRange] = useState<RangePreset>("24h");
@@ -92,7 +94,7 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
     <Card className="min-w-0">
       <CardHeader className="px-4 pb-3 pt-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="text-sm font-semibold">{t("apikeys.chart.title")}</CardTitle>
+          <CardTitle className="text-sm font-semibold">{title}</CardTitle>
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <ToggleGroup
               type="single"
@@ -147,7 +149,7 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
         >
           {view === "volume" ? (
             <ScripeAreaChart
-              ariaLabel={t("apikeys.chart.title")}
+              ariaLabel={title}
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}
@@ -157,7 +159,7 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
             />
           ) : view === "errors" ? (
             <ScripeBarChart
-              ariaLabel={t("apikeys.chart.title")}
+              ariaLabel={title}
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}
@@ -168,7 +170,7 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
             />
           ) : (
             <ScripeAreaChart
-              ariaLabel={t("apikeys.chart.title")}
+              ariaLabel={title}
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}

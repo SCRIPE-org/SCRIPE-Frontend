@@ -274,7 +274,7 @@ describe("API key settings and scopes", () => {
       fireEvent.submit(rate.closest("form")!);
     }
     fireEvent.change(rate, { target: { value: "60" } });
-    fireEvent.change(view.getByLabelText("apikeys.settings.whitelist"), { target: { value: "" } });
+    fireEvent.click(view.getByRole("button", { name: /apikeys.guide.addressRemove/ }));
     fireEvent.submit(rate.closest("form")!);
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(view.getByText("common.cancel"));

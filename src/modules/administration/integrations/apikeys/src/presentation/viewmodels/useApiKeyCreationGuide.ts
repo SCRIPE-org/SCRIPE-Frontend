@@ -14,6 +14,7 @@ import { initializeFormData, withFieldDefaults, toSubmitData } from "@core/ui/fo
 import { validateForm } from "@core/ui/forms/form-validation";
 import type { CrudConfig } from "@core/crud/crud-config";
 import type { ApiKey } from "../../domain/entities/ApiKey";
+import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "./apiKeyAddresses";
 import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
 import type { useApiKeysViewModel } from "./useApiKeysViewModel";
 
@@ -98,6 +99,8 @@ export function useApiKeyCreationGuide({
   const selected = Array.isArray(values.scopes) ? (values.scopes as string[]) : [];
   const options = visible.find((f) => f.name === "scopes")?.options ?? [];
   const available = new Set(options.map((option) => option.value));
+  const ipList = String(values.ipWhitelist ?? "");
+  const addresses = normalizeApiKeyAddresses(ipList);
   const stale = selected.some((code) => !available.has(code));
   const catalogNotice = catalog.isError
     ? "catalogError"
@@ -174,7 +177,10 @@ export function useApiKeyCreationGuide({
         const value = values[field.name];
         if (field.name === "name" && !String(value ?? "").trim())
           newErrors.name = t("apikeys.settings.nameRequired");
-        if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
+        if (field.name === "ipWhitelist") {
+          const issue = validateApiKeyAddresses(ipList);
+          if (issue) newErrors.ipWhitelist = t("apikeys.guide." + issue);
+        } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
           newErrors[field.name] = t("apikeys.guide.fieldLength", { max: field.maxLength });
         if (field.name === "scopes") {
           if (!selected.length) newErrors.scopes = t("apikeys.noScopesSelected");
@@ -215,7 +221,11 @@ export function useApiKeyCreationGuide({
       await submitCrudCreate(vm, {
         data: toSubmitData(
           visible,
-          Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)),
+          Object.fromEntries(
+            Object.entries(
+              "ipWhitelist" in values ? { ...values, ipWhitelist: addresses } : values,
+            ).filter(([, value]) => value !== undefined),
+          ),
         ),
         isRestricted: restricted,
         discovery,
@@ -239,6 +249,8 @@ export function useApiKeyCreationGuide({
     visible,
     values,
     selected,
+    options,
+    addresses,
     errors,
     notice,
     blocked,
