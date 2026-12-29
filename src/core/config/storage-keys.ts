@@ -48,7 +48,12 @@ export const STORAGE_KEYS = {
   NAV_STORE: "scr_nav_v2",
 
   // ── Preferences ────────────────────────────────────────────────────────────
+  /** Personal theme mode (`"light" | "dark" | "system"`), survives tenant switches. */
+  THEME: "scr_theme",
+  /** Personal language code (`"en" | "ar"`), survives tenant switches. */
   LANGUAGE: "scr_lang",
+  /** Adaptive desktop navigation mode (`"expanded" | "rail"`). */
+  ADAPTIVE_NAV_MODE: "scr_nav_mode",
   DASHBOARD_SETTINGS: "scr_dash_settings",
   PREF_THEME: "scr_pref_theme",
   PREF_LANG: "scr_pref_lang",
@@ -98,6 +103,15 @@ export const STORAGE_KEYS = {
    * Public-safe reference only; server webhook state remains payment source of truth.
    */
   SIGNUP_CHECKOUT_SESSION: "scr_signup_checkout_session",
+} as const;
+
+/**
+ * Legacy unscoped storage keys retained strictly for one-way read migration and cleanup.
+ * New writes must always target canonical keys in `STORAGE_KEYS`.
+ */
+export const LEGACY_STORAGE_KEYS = {
+  THEME: "theme",
+  ADAPTIVE_NAV_MODE: "scripe_adaptive_nav_mode",
 } as const;
 
 /**

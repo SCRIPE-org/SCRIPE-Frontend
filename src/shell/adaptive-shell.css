@@ -53,18 +53,21 @@ html[data-shell="adaptive"] [data-nav-chrome="dark"] {
 }
 
 html[data-shell="adaptive"].dark [data-nav-chrome="dark"] {
-  --nx-popover: #0a0a0a;
-  --nx-surface: #000000;
-  --nx-raised: #0a0a0a;
-  --nx-raised-2: #1f1f1f;
-  --nx-hover: #141414;
-  --nx-active: #1f1f1f;
-  --nx-ink: #f5f5f5;
-  --nx-ink-2: #c2c2c2;
-  --nx-ink-3: #a3a3a3;
-  --nx-line: #222222;
-  --nx-line-hi: #808080;
-  --nx-focus: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
+  --nx-popover: #16181d;
+  --nx-surface: #0a0b0d;
+  --nx-raised: #131519;
+  --nx-raised-2: #1c1f25;
+  --nx-hover: #14161b;
+  --nx-active: #1c1f25;
+  --nx-ink: #f1f3f5;
+  --nx-ink-2: #9499a5;
+  --nx-ink-3: #848a96;
+  --nx-accent: #a8d122;
+  --nx-accent-wash: rgba(182, 230, 29, 0.08);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-line: rgba(255, 255, 255, 0.07);
+  --nx-line-hi: rgba(255, 255, 255, 0.12);
+  --nx-focus: 0 0 0 2px #0a0b0d, 0 0 0 4px #b6e61d;
   --shadow-nx-focus: var(--nx-focus);
 }
 

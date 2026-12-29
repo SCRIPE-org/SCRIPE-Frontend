@@ -37,7 +37,9 @@ export interface DeferredUserSettingsEnvelope {
   __scripeDeferredFlushV2: true;
   principalType: "user";
   principalId: string;
+  principalUsername?: string | null;
   tenantId: string | null;
+  tenantCode?: string | null;
   preferences: DeferredAccountPreferencesPayload;
   savedAt: number;
 }
@@ -93,7 +95,10 @@ function sanitizeDeferredPreferences(raw: unknown): DeferredAccountPreferencesPa
 function resolveCurrentPrincipalAndTenant(): {
   principalType: "user" | null;
   principalId: string | null;
+  principalUsername: string | null;
   tenantId: string | null;
+  tenantCode: string | null;
+  activeContextTenantId: string | null;
 } {
   const state = useAppStore.getState();
   const principalType = state.isAuthenticated && state.principalType === "user" ? "user" : null;
@@ -102,16 +107,33 @@ function resolveCurrentPrincipalAndTenant(): {
     rawUserId !== undefined && rawUserId !== null && String(rawUserId).trim().length > 0
       ? String(rawUserId).trim()
       : null;
-  const activeContextTenantId = getActiveTenantContextId();
+  const rawUsername =
+    typeof state?.user?.username === "string" && state.user.username.trim().length > 0
+      ? state.user.username.trim().toLowerCase()
+      : null;
+  const activeContextTenantId = getActiveTenantContextId()?.trim() || null;
   const userTenantId =
     typeof state?.user?.tenantId === "string" && state.user.tenantId.trim().length > 0
       ? state.user.tenantId.trim()
       : null;
+  const rawUserTenantCode = (state?.user as { tenantCode?: string | null } | null)?.tenantCode;
+  const rawStoreTenantCode = state?.tenantCode;
+  const isDrilledIntoOtherTenant = Boolean(
+    activeContextTenantId && activeContextTenantId !== userTenantId,
+  );
+  const tenantCode = isDrilledIntoOtherTenant
+    ? null
+    : (typeof rawUserTenantCode === "string" && rawUserTenantCode.trim()) ||
+      (typeof rawStoreTenantCode === "string" && rawStoreTenantCode.trim()) ||
+      null;
   const tenantId = activeContextTenantId ?? userTenantId ?? null;
   return {
     principalType,
     principalId,
+    principalUsername: rawUsername,
     tenantId: tenantId?.trim() || null,
+    tenantCode: tenantCode ? tenantCode.toUpperCase() : null,
+    activeContextTenantId,
   };
 }
 
@@ -125,14 +147,17 @@ export function stageDeferredUserSettingsFlush(
   if (typeof window === "undefined") return false;
   const sanitized = sanitizeDeferredPreferences(preferences);
   if (!sanitized) return false;
-  const { principalType, principalId, tenantId } = resolveCurrentPrincipalAndTenant();
+  const { principalType, principalId, principalUsername, tenantId, tenantCode } =
+    resolveCurrentPrincipalAndTenant();
   if (!principalType || !principalId) return false;
 
   const envelope: DeferredUserSettingsEnvelope = {
     __scripeDeferredFlushV2: true,
     principalType,
     principalId,
+    ...(principalUsername ? { principalUsername } : {}),
     tenantId,
+    ...(tenantCode ? { tenantCode } : {}),
     preferences: sanitized,
     savedAt: Date.now(),
   };
@@ -147,7 +172,8 @@ export function stageDeferredUserSettingsFlush(
 
 /**
  * Reads and immediately clears `PENDING_SETTINGS_FLUSH`, returning typed preferences ONLY
- * when its principal family, ID and tenant match the current authenticated session within TTL.
+ * when its principal family, ID (or stable username across AES-GCM ciphertext rotation)
+ * and tenant match the current authenticated session within TTL.
  */
 export function consumeDeferredUserSettingsFlush(): DeferredAccountPreferencesPayload | null {
   if (typeof window === "undefined") return null;
@@ -166,7 +192,14 @@ export function consumeDeferredUserSettingsFlush(): DeferredAccountPreferencesPa
     // Ignore storage removal errors
   }
 
-  const { principalType, principalId, tenantId } = resolveCurrentPrincipalAndTenant();
+  const {
+    principalType,
+    principalId,
+    principalUsername,
+    tenantId,
+    tenantCode,
+    activeContextTenantId,
+  } = resolveCurrentPrincipalAndTenant();
   if (!principalType || !principalId) return null;
 
   try {
@@ -193,14 +226,43 @@ export function consumeDeferredUserSettingsFlush(): DeferredAccountPreferencesPa
       return null;
     }
 
+    if (parsed.principalType !== principalType) {
+      return null;
+    }
+
+    const envelopeUsername =
+      typeof parsed.principalUsername === "string" && parsed.principalUsername.trim().length > 0
+        ? parsed.principalUsername.trim().toLowerCase()
+        : null;
+    const principalMatches =
+      envelopeUsername && principalUsername
+        ? envelopeUsername === principalUsername
+        : parsed.principalId.trim() === principalId;
+    if (!principalMatches) {
+      return null;
+    }
+
     const envelopeTenantId =
       typeof parsed.tenantId === "string" ? parsed.tenantId.trim() : parsed.tenantId;
+    const envelopeTenantCode =
+      typeof parsed.tenantCode === "string" && parsed.tenantCode.trim().length > 0
+        ? parsed.tenantCode.trim().toUpperCase()
+        : null;
 
-    if (
-      parsed.principalType !== principalType ||
-      parsed.principalId.trim() !== principalId ||
-      envelopeTenantId !== tenantId
+    let tenantMatches = false;
+    if (activeContextTenantId) {
+      tenantMatches = envelopeTenantId === tenantId;
+    } else if (envelopeTenantId === tenantId) {
+      tenantMatches = true;
+    } else if (
+      envelopeTenantId !== null &&
+      tenantId !== null &&
+      envelopeTenantCode &&
+      tenantCode
     ) {
+      tenantMatches = envelopeTenantCode === tenantCode;
+    }
+    if (!tenantMatches) {
       return null;
     }
 

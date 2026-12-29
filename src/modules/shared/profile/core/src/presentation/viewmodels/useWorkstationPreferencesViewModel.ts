@@ -2,6 +2,10 @@
 
 /** Workstation Preferences & Ergonomics ViewModel (theme, contrast, font scale, density, locale, timezone, motion, startup, reset). */
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ACCOUNT_PREFERENCES_SYNCED_EVENT,
+  type AccountPreferencesSyncedEventDetail,
+} from "@core/common/personal-preferences-sync";
 import { useTheme } from "@core/providers/theme-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -59,6 +63,7 @@ export function useWorkstationPreferencesViewModel() {
 
   const [persistError, setPersistError] = useState<string | null>(null);
   const hasHydratedFromDbRef = useRef(false);
+  const pendingAccountFieldsRef = useRef<Map<string, number>>(new Map());
 
   const [density, setDensityState] = useState<UiDensity>(
     () =>
@@ -83,6 +88,7 @@ export function useWorkstationPreferencesViewModel() {
     syncStatus,
     pendingCount,
     clearError: clearQueueError,
+    syncExternalRowVersion,
   } = usePreferencesMutationQueue({
     initialRowVersion: preferences?.rowVersion,
     mutate: (patch) => updatePreferences(patch),
@@ -113,6 +119,58 @@ export function useWorkstationPreferencesViewModel() {
     });
   }, [preferences, setAppStoreDensity]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePreferencesSynced = (event: Event) => {
+      const detail = (event as CustomEvent<AccountPreferencesSyncedEventDetail>).detail;
+      if (!detail || detail.source !== "sync-hook" || !detail.preferences) return;
+      const incoming = detail.preferences;
+      syncExternalRowVersion(incoming.rowVersion ?? undefined);
+      const partial: Partial<SovereignPreferencesSlice> = {};
+      if (
+        !pendingAccountFieldsRef.current.has("highContrastEnabled") &&
+        typeof incoming.highContrastEnabled === "boolean"
+      ) {
+        partial.highContrastEnabled = incoming.highContrastEnabled;
+      }
+      if (
+        !pendingAccountFieldsRef.current.has("reducedMotionEnabled") &&
+        typeof incoming.reducedMotionEnabled === "boolean"
+      ) {
+        partial.reducedMotionEnabled = incoming.reducedMotionEnabled;
+      }
+      if (
+        !pendingAccountFieldsRef.current.has("fontSizeScale") &&
+        typeof incoming.fontSizeScale === "string"
+      ) {
+        partial.fontSizeScale = incoming.fontSizeScale;
+      }
+      const nextDensity = incoming.interfaceDensity ?? incoming.density;
+      if (!pendingAccountFieldsRef.current.has("density") && typeof nextDensity === "string") {
+        partial.density = nextDensity as SovereignPreferencesSlice["density"];
+      }
+      if (
+        !pendingAccountFieldsRef.current.has("operatingTimezone") &&
+        typeof incoming.operatingTimezone === "string"
+      ) {
+        partial.operatingTimezone = incoming.operatingTimezone;
+      }
+      if (Object.keys(partial).length > 0) {
+        hydrateErgonomicsFromPreferences(partial as SovereignPreferencesSlice, {
+          setDensityState,
+          setAppStoreDensity,
+          setTimezoneState,
+          setHighContrastState,
+          setFontSizeScaleState,
+          setReducedMotionState,
+        });
+      }
+    };
+    window.addEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, handlePreferencesSynced);
+    return () =>
+      window.removeEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, handlePreferencesSynced);
+  }, [syncExternalRowVersion, setAppStoreDensity]);
+
   const isImpersonationSession = useCallback(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -127,7 +185,34 @@ export function useWorkstationPreferencesViewModel() {
       if (isImpersonationSession()) return Promise.resolve(null);
       setPersistError(null);
       clearQueueError();
-      return enqueue(patch);
+
+      const trackedKeys = (
+        [
+          "density",
+          "highContrastEnabled",
+          "fontSizeScale",
+          "reducedMotionEnabled",
+          "operatingTimezone",
+        ] as const
+      ).filter((key) => key in patch && patch[key] !== undefined);
+
+      for (const key of trackedKeys) {
+        pendingAccountFieldsRef.current.set(
+          key,
+          (pendingAccountFieldsRef.current.get(key) ?? 0) + 1,
+        );
+      }
+
+      return enqueue(patch).finally(() => {
+        for (const key of trackedKeys) {
+          const nextCount = (pendingAccountFieldsRef.current.get(key) ?? 1) - 1;
+          if (nextCount <= 0) {
+            pendingAccountFieldsRef.current.delete(key);
+          } else {
+            pendingAccountFieldsRef.current.set(key, nextCount);
+          }
+        }
+      });
     },
     [isImpersonationSession, enqueue, clearQueueError],
   );

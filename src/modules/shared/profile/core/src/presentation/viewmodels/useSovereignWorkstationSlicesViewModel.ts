@@ -4,7 +4,13 @@
  * ViewModel hooks for workstation preferences, alert routing notifications,
  * edition entitlements/quotas, and SSO/PAT integrations.
  */
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ACCOUNT_PREFERENCES_SYNCED_EVENT,
+  broadcastAccountPreferencesSynced,
+  type AccountPreferencesSyncedEventDetail,
+} from "@core/common/personal-preferences-sync";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { useAppStore } from "@core/store/useAppStore";
@@ -26,11 +32,61 @@ export function useSovereignPreferencesSlice() {
     queryFn: () => container.sovereignAccountRepository.getPreferences(),
     enabled: !requireMfaEnrollment,
   });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePreferencesSynced = (event: Event) => {
+      const detail = (event as CustomEvent<AccountPreferencesSyncedEventDetail>).detail;
+      if (!detail || detail.source !== "sync-hook" || !detail.preferences) return;
+      const incoming = detail.preferences;
+      qc.setQueryData<SovereignPreferencesSlice>(
+        sovereignAccountKeys.preferences(tenantScope),
+        (prev) => {
+          if (!prev) return prev;
+          const nextDensity =
+            (incoming.interfaceDensity ?? incoming.density) as
+              | SovereignPreferencesSlice["density"]
+              | undefined;
+          return {
+            ...prev,
+            ...(incoming.themeMode != null
+              ? { themeMode: incoming.themeMode as SovereignPreferencesSlice["themeMode"] }
+              : {}),
+            ...(incoming.languageCode != null ? { languageCode: incoming.languageCode } : {}),
+            ...(typeof incoming.highContrastEnabled === "boolean"
+              ? { highContrastEnabled: incoming.highContrastEnabled }
+              : {}),
+            ...(typeof incoming.reducedMotionEnabled === "boolean"
+              ? { reducedMotionEnabled: incoming.reducedMotionEnabled }
+              : {}),
+            ...(incoming.fontSizeScale != null ? { fontSizeScale: incoming.fontSizeScale } : {}),
+            ...(nextDensity ? { density: nextDensity } : {}),
+            ...(typeof incoming.sidebarCollapsedByDefault === "boolean"
+              ? { sidebarCollapsedByDefault: incoming.sidebarCollapsedByDefault }
+              : {}),
+            ...(incoming.rowVersion !== undefined
+              ? { rowVersion: incoming.rowVersion ?? prev.rowVersion }
+              : {}),
+          };
+        },
+      );
+    };
+    window.addEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, handlePreferencesSynced);
+    return () =>
+      window.removeEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, handlePreferencesSynced);
+  }, [qc, tenantScope]);
+
   const updateMutation = useMutation({
     mutationFn: (data: Partial<SovereignPreferencesSlice>) =>
       container.sovereignAccountRepository.updatePreferences(data),
     onSuccess: (updated) => {
       qc.setQueryData(sovereignAccountKeys.preferences(tenantScope), updated);
+      broadcastAccountPreferencesSynced({
+        preferences: {
+          ...updated,
+          interfaceDensity: updated.density,
+        },
+        source: "account-view",
+      });
     },
     onError: (err) => {
       invalidateOnConcurrencyConflict(qc, sovereignAccountKeys.preferences(tenantScope), err);

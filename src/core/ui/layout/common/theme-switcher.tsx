@@ -5,6 +5,7 @@ import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@core/providers/theme-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { useI18n } from "@core/providers/i18n-provider";
+import { notifyPersonalPreferenceChanged } from "@core/common/personal-preferences-sync";
 import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 
@@ -140,7 +141,10 @@ export function NxThemeSwitcher({
   );
   const isDark = htmlIsDark ?? resolvedTheme !== "light";
 
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const toggleTheme = () => {
+    setTheme(isDark ? "light" : "dark");
+    notifyPersonalPreferenceChanged("theme");
+  };
 
   // The name states the action the press performs, not the state it is in.
   const themeLabel = isDark ? t("chrome.theme.toLight") : t("chrome.theme.toDark");
