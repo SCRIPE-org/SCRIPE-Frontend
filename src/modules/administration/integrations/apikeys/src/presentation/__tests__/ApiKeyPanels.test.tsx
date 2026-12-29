@@ -330,7 +330,9 @@ describe("API key settings and scopes", () => {
     fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
     fireEvent.click(view.getByRole("checkbox", { name: /Write reports/ }));
     view.rerender(panel(true));
-    expect(view.getByText("apikeys.guide.catalogPaused")).toBeVisible();
+    const notice = view.getByText("apikeys.guide.catalogPaused");
+    expect(notice).toBeVisible();
+    expect(notice.closest('[aria-busy="true"]')).toBeNull();
     const submit = view.getByText("common.saveChanges");
     expect(submit).toBeDisabled();
     fireEvent.submit(submit.closest("form")!);
