@@ -1,17 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-} from "@core/ui/alert-dialog";
+import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useParams, useRouter } from "@core/routing/navigation";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
@@ -100,7 +90,7 @@ function KeyDetail({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
   const { t } = useI18n();
-  const restricted = useIsFieldRestricted("integrations");
+
   const [revokeOpen, setRevokeOpen] = useState(false);
   const trigger = useRef<HTMLElement | null>(null);
   const { canUpdate, canDelete } = vm;
@@ -219,38 +209,21 @@ function KeyDetail({
         canDeletePermanently={canDelete}
       />
       {canDelete && active && (
-        <AlertDialog open={revokeOpen} onOpenChange={setRevokeOpen}>
-          <AlertDialogContent
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              const button = trigger.current;
-              if (button?.isConnected && !button.matches(":disabled")) button.focus();
-              else headingRef.current?.focus();
-            }}
-          >
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("apikeys.revokeConfirmTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {!restricted("name") && (
-                  <bdi className="mb-2 block font-semibold text-nx-ink [overflow-wrap:anywhere]">
-                    {detail.name}
-                  </bdi>
-                )}
-                {t("apikeys.revokeConfirmDesc")}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={vm.isBusy}
-                onClick={() => vm.revokeKey()}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
-                {t("apikeys.revoke")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <RevokeApiKeyDialog
+          name={detail.name}
+          open={revokeOpen}
+          disabled={vm.isBusy}
+          onCancel={() => setRevokeOpen(false)}
+          onConfirm={() => {
+            setRevokeOpen(false);
+            void vm.revokeKey();
+          }}
+          restoreFocus={() => {
+            const button = trigger.current;
+            if (button?.isConnected && !button.matches(":disabled")) button.focus();
+            else headingRef.current?.focus();
+          }}
+        />
       )}
       <RotateKeyDialog rotatedKey={vm.rotatedKey} onClose={vm.clearRotatedKey} />
     </div>

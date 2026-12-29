@@ -58,8 +58,8 @@ export const en = {
     revoked: "API Key Revoked",
     revokedDesc: "The API key was successfully revoked.",
     revokeConfirmTitle: "Revoke API Key?",
-    revokeConfirmDesc:
-      "Integrations that use this key will lose access. You cannot undo revocation here.",
+    revokeUnavailable: "Wait for the list to refresh before revoking this key.",
+    revokeConfirmDesc: "Integrations using this key will lose access. You can’t undo this here.",
     plainKeyLabel: "Your New API Key Token",
     plainKeyWarning: "Keep this key secret.",
     plainKeyDesc: "Anyone with access can invoke the APIs with its permissions.",

@@ -12,15 +12,19 @@ import { useMemo } from "react";
 import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
 import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
-import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+import { usePermission } from "@core/hooks/use-permission";
+import { usePermissions } from "@core/hooks/use-permissions";
+import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import { ApiKeyRowActions } from "../components/ApiKeyRowActions";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Badge } from "@core/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import { ApiKey } from "../../domain/entities/ApiKey";
-import { Key, Ban, Eye } from "lucide-react";
+import { Key } from "lucide-react";
 
 /**
  * Documentation for module export
@@ -30,6 +34,13 @@ export function ApiKeysView() {
 
   const { t } = useI18n();
   const router = useRouter();
+  const { hasPermission } = usePermissions();
+  const canView =
+    usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_VIEW) &&
+    hasPermission(INTEGRATIONS_PERMISSIONS.API_KEYS_VIEW);
+  const canRevoke =
+    usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE) &&
+    hasPermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
   const { vm, getConfigBase, generatedKey, clearGeneratedKey, revoke, revokeBlocked } =
     useApiKeysViewModel();
   const configBase = getConfigBase();
@@ -164,31 +175,19 @@ export function ApiKeysView() {
       createInitialValues: configBase.createInitialValues,
       getItemDisplayName: configBase.getItemDisplayName,
       permissions: configBase.permissions,
-      getActions: (_vmInstance: unknown, tFn: (key: string) => string): CrudAction<ApiKey>[] => [
-        {
-          label: tFn("apikeys.viewDetails"),
-          onClick: (item: ApiKey) => router.push(`/integrations/apikeys/${item.id}`),
-          variant: "ghost" as const,
-          icon: <Eye className="h-4 w-4" />,
-          requiredPermission: "apikeys.view",
-        },
-        {
-          label: tFn("apikeys.revoke"),
-          onClick: revoke,
-          show: (item) => item.status === "active",
-          disabled: () => revokeBlocked,
-          variant: "ghost" as const,
-          className: "text-destructive hover:text-destructive/90",
-          icon: <Ban className="h-4 w-4" />,
-          requiredPermission: "apikeys.delete",
-          confirmTitle: tFn("apikeys.revokeConfirmTitle"),
-          confirmButtonText: tFn("apikeys.revoke"),
-          confirmDescription: tFn("apikeys.revokeConfirmDesc"),
-          confirmVariant: "destructive" as const,
-        },
-      ],
+      renderActions: (item) => (
+        <ApiKeyRowActions
+          key={item.id + String(canRevoke)}
+          item={item}
+          canView={canView}
+          canRevoke={canRevoke}
+          blocked={revokeBlocked}
+          onView={(record) => router.push(`/integrations/apikeys/${record.id}`)}
+          onRevoke={revoke}
+        />
+      ),
     }),
-    [t, configBase, router, revoke, revokeBlocked],
+    [t, configBase, router, revoke, revokeBlocked, canView, canRevoke],
   );
 
   return (

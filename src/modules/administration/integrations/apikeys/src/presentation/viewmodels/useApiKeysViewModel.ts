@@ -128,7 +128,7 @@ export function useApiKeysViewModel() {
             : "unconfirmed";
       }
 
-      // The generic action host refreshes the current page once after this callback.
+      // The row action owns the single refresh after a confirmed revocation attempt.
       // Cancel pre-revocation reads and invalidate the other pages of this scope only.
       const list = {
         queryKey: [...apiKeyKeys.all, "__tenant", tenantSegment],
@@ -156,6 +156,7 @@ export function useApiKeysViewModel() {
       } else {
         success({ title: t("apikeys.revoked"), description: t("apikeys.revokedDesc") });
       }
+      await vm.refreshItems();
     } finally {
       active.pending = false;
     }
