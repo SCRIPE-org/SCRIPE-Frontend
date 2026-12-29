@@ -16,7 +16,7 @@ import type { CrudConfig } from "@core/crud/crud-config";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "./apiKeyAddresses";
 import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
-import type { useApiKeysViewModel } from "./useApiKeysViewModel";
+import { noExpiry, type useApiKeysViewModel } from "./useApiKeysViewModel";
 
 type Values = Record<string, unknown>;
 export type CreationProps = Pick<
@@ -96,7 +96,7 @@ export function useApiKeyCreationGuide({
   const { formRef, focusFirstErrorField } = useFormErrorFocus();
   const index = steps.indexOf(step);
   const reviewing = step === "review";
-  const blocked = !("name" in values && "scopes" in values);
+  const blocked = !("name" in values && "scopes" in values && "expiryDays" in values);
   const selected = Array.isArray(values.scopes) ? (values.scopes as string[]) : [];
   const options = visible.find((f) => f.name === "scopes")?.options ?? [];
   const available = new Set(options.map((option) => option.value));
@@ -271,6 +271,7 @@ export function useApiKeyCreationGuide({
     reviewing,
     currentFields,
     customExpiry,
+    permanent: values.expiryDays === noExpiry,
     chooseExpiry,
     changeDays,
     visible,

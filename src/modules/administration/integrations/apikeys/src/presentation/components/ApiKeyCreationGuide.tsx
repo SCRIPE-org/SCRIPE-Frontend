@@ -412,7 +412,8 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                           : "text-xs text-nx-ink-2"
                                       }
                                     >
-                                      {guide.errors.expiryDays || label("expiryTip")}
+                                      {guide.errors.expiryDays ||
+                                        label(guide.permanent ? "noExpiryHint" : "expiryTip")}
                                     </p>
                                   )}
                                 </div>

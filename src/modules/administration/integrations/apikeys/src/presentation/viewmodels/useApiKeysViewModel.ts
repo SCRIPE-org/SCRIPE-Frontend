@@ -28,7 +28,7 @@ import { resolveBilingualLabel } from "@core/common/utils";
 import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
 
 // The shared select treats an empty value as cleared, with no selected option.
-const noExpiry = "never";
+export const noExpiry = "never";
 
 // Query keys for caching
 /**
@@ -349,10 +349,10 @@ export function useApiKeysViewModel() {
           // Never is an explicit choice. Clearing a duration must not silently remove its limit.
           required: true,
           options: [
-            { label: t("apikeys.expirations.never"), value: noExpiry },
             { label: t("apikeys.expirations.days30"), value: "30" },
             { label: t("apikeys.expirations.days90"), value: "90" },
             { label: t("apikeys.expirations.days365"), value: "365" },
+            { label: t("apikeys.expirations.never"), value: noExpiry },
           ],
         },
         {
@@ -395,7 +395,7 @@ export function useApiKeysViewModel() {
       createInitialValues: {
         name: "",
         scopes: [],
-        expiryDays: noExpiry,
+        expiryDays: "",
         description: "",
         rateLimitPerMinute: null,
         monthlyQuota: null,

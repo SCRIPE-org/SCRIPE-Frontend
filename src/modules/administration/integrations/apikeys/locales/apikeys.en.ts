@@ -26,6 +26,7 @@ export const en = {
     guide: {
       summaryHint: "Updates as you configure your key.",
       afterCreation: "After creation",
+      noExpiryHint: "This key has no expiry date. Revoke it when the integration stops using it.",
       daysHint: "The duration starts when the key is issued.",
       invalidDays: "Enter a whole number of days from 1 to {{max}}.",
       oneDay: "1 day",
@@ -101,7 +102,7 @@ export const en = {
       catalogLoading: "Loading permissions…",
       scopeLength: "The selected permission codes exceed 200 characters. Select fewer permissions.",
       fieldLength: "Use at most {{max}} characters.",
-      denied: "You need access to the key name and permissions to create a key.",
+      denied: "You need access to the key name, permissions and expiration to create a key.",
       customUnavailable: "Couldn’t load custom fields. Retry before creating the key.",
       customLoading: "Checking custom fields…",
       saving: "Creating key…",
