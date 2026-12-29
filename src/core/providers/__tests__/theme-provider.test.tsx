@@ -8,7 +8,10 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  vi.clearAllMocks();
+  vi.mocked(localStorage.getItem).mockReset();
+  vi.mocked(localStorage.setItem).mockReset();
+  vi.mocked(localStorage.removeItem).mockReset();
+  vi.mocked(localStorage.clear).mockReset();
   document.documentElement.classList.remove("dark", "light");
   document.documentElement.style.colorScheme = "";
 });

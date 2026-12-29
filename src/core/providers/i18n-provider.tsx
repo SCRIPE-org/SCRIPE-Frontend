@@ -268,11 +268,7 @@ export function I18nProvider({
 
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEYS.LANGUAGE || event.key === null) {
-        const next: Language =
-          event.newValue === "en" || event.newValue === "ar"
-            ? event.newValue
-            : resolveEffectiveLanguage();
-        applyDomOnly(next);
+        applyDomOnly(resolveEffectiveLanguage());
         return;
       }
       if (event.key === STORAGE_KEYS.PREF_LANG) {
@@ -282,9 +278,7 @@ export function I18nProvider({
         } catch {
           // Ignore storage access failures.
         }
-        const next: Language =
-          event.newValue === "en" || event.newValue === "ar" ? event.newValue : initialLanguage;
-        applyDomOnly(next);
+        applyDomOnly(resolveEffectiveLanguage());
       }
     };
 

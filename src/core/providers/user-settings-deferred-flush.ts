@@ -118,10 +118,14 @@ function resolveCurrentPrincipalAndTenant(): {
       : null;
   const rawUserTenantCode = (state?.user as { tenantCode?: string | null } | null)?.tenantCode;
   const rawStoreTenantCode = state?.tenantCode;
-  const tenantCode =
-    (typeof rawUserTenantCode === "string" && rawUserTenantCode.trim()) ||
-    (typeof rawStoreTenantCode === "string" && rawStoreTenantCode.trim()) ||
-    null;
+  const isDrilledIntoOtherTenant = Boolean(
+    activeContextTenantId && activeContextTenantId !== userTenantId,
+  );
+  const tenantCode = isDrilledIntoOtherTenant
+    ? null
+    : (typeof rawUserTenantCode === "string" && rawUserTenantCode.trim()) ||
+      (typeof rawStoreTenantCode === "string" && rawStoreTenantCode.trim()) ||
+      null;
   const tenantId = activeContextTenantId ?? userTenantId ?? null;
   return {
     principalType,

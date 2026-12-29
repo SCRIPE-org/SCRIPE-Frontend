@@ -20,11 +20,16 @@ export function ThemeProvider({ children, nonce }: { children: ReactNode; nonce?
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (
-        event.key === STORAGE_KEYS.THEME ||
-        event.key === LEGACY_STORAGE_KEYS.THEME ||
-        event.key === null
-      ) {
+      if (event.key === LEGACY_STORAGE_KEYS.THEME) {
+        if (isTheme(event.newValue)) {
+          writePersonalThemeToStorage(event.newValue);
+          update(event.newValue);
+        } else {
+          update(readInitialThemeFromStorage());
+        }
+        return;
+      }
+      if (event.key === STORAGE_KEYS.THEME || event.key === null) {
         update(isTheme(event.newValue) ? event.newValue : readInitialThemeFromStorage());
         return;
       }

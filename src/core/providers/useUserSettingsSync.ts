@@ -467,7 +467,11 @@ function applyServerPreferencesToLocalCache(
   }
 
   if (changed || versionMetaChanged || !hadExisting) {
-    localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(next));
+    try {
+      localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(next));
+    } catch {
+      return false;
+    }
   }
 
   return changed || versionMetaChanged;
@@ -691,7 +695,11 @@ function useUserSettingsSyncRuntime(enabled: boolean): UserSettingsSyncState {
 
   const [hasInitialCache] = useState(() => {
     if (typeof window === "undefined") return true;
-    return !!localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+    try {
+      return !!localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+    } catch {
+      return true;
+    }
   });
   const [isSettingsReady, setIsSettingsReady] = useState(hasInitialCache);
   const [isTransitioning, setIsTransitioning] = useState(!hasInitialCache);

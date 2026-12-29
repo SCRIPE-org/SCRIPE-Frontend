@@ -214,6 +214,7 @@ export function useAdaptiveShellState({
         setDesktopMode("expanded");
         writeStoredDesktopMode("expanded");
         useAppStore.getState().setSidebarOpen(true);
+        notifyPersonalPreferenceChanged("sidebarCollapsed");
       } else if (viewportBand !== "desktop" && !drawerOpen) {
         setDrawerOpen(true);
       }

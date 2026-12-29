@@ -189,12 +189,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         }
       }
       if (changedFields.includes("fontSize")) {
-        const rawScale = String(settings.fontSize).trim().toLowerCase();
-        const normalizedScale = rawScale === "default" ? "medium" : rawScale;
+        const normalizedScale = String(settings.fontSize).trim().toLowerCase();
         if (
           normalizedScale === "xs" ||
           normalizedScale === "small" ||
           normalizedScale === "medium" ||
+          normalizedScale === "default" ||
           normalizedScale === "large" ||
           normalizedScale === "xl"
         ) {
