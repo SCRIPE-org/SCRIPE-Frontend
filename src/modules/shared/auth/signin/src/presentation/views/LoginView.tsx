@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useTheme } from "@core/providers/theme-provider";
+import { readPersonalThemeFromStorage } from "@core/common/theme-storage";
 import { BRAND } from "@core/config/branding";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { sanitizeCssUrl } from "@modules/auth/core/src/presentation/viewmodels/branding/sanitizeBrandingCss";
@@ -84,22 +85,14 @@ export function LoginView() {
   useEffect(() => {
     if (isPreviewMode || typeof window === "undefined") return;
     if (governedThemeMode !== "light" && governedThemeMode !== "dark") return;
-    try {
-      if (localStorage.getItem("theme")) return;
-    } catch {
-      return;
-    }
+    if (readPersonalThemeFromStorage()) return;
     const root = document.documentElement;
     const prevWasDark = root.classList.contains("dark");
     const prevColorScheme = root.style.colorScheme;
     root.classList.toggle("dark", governedThemeMode === "dark");
     root.style.colorScheme = governedThemeMode;
     return () => {
-      try {
-        if (localStorage.getItem("theme")) return;
-      } catch {
-        // Proceed with restoring prior theme state if storage is inaccessible.
-      }
+      if (readPersonalThemeFromStorage()) return;
       root.classList.toggle("dark", prevWasDark);
       root.style.colorScheme = prevColorScheme;
     };

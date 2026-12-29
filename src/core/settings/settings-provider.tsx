@@ -19,6 +19,7 @@
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { appLogger } from "@core/common/logger";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 
 import type { Settings } from "./types";
@@ -171,6 +172,54 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const changedField = pendingEntries[pendingEntries.length - 1]?.field ?? null;
 
     writeUserOverrides(settings);
+    // Keep pre-paint ergonomics mirrors aligned with explicit user mutations from
+    // /settings so dom-applicator.ts and pre-paint.ts never stay pinned to stale values.
+    try {
+      if (changedFields.includes("highContrast")) {
+        localStorage.setItem(
+          STORAGE_KEYS.PREF_HIGH_CONTRAST,
+          settings.highContrast ? "true" : "false",
+        );
+      }
+      if (changedFields.includes("reducedMotion")) {
+        if (settings.reducedMotion) {
+          localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+        }
+      }
+      if (changedFields.includes("fontSize")) {
+        const normalizedScale = String(settings.fontSize).trim().toLowerCase();
+        if (
+          normalizedScale === "xs" ||
+          normalizedScale === "small" ||
+          normalizedScale === "medium" ||
+          normalizedScale === "default" ||
+          normalizedScale === "large" ||
+          normalizedScale === "xl"
+        ) {
+          localStorage.setItem(STORAGE_KEYS.PREF_FONT_SIZE, normalizedScale);
+        }
+      }
+      if (changedFields.includes("spacingSize")) {
+        const rawDensity = String(settings.spacingSize).trim().toLowerCase();
+        const normalizedDensity =
+          rawDensity === "compact" || rawDensity === "default" || rawDensity === "comfortable"
+            ? rawDensity
+            : rawDensity === "spacious"
+              ? "comfortable"
+              : null;
+        if (normalizedDensity) {
+          localStorage.setItem(STORAGE_KEYS.PREF_DENSITY, normalizedDensity);
+          if (typeof document !== "undefined") {
+            document.documentElement.setAttribute("data-density", normalizedDensity);
+          }
+          useAppStore.getState().setDensity(normalizedDensity);
+        }
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
     // M11: Include which specific field(s) changed — used by useUserSettingsSync for 409 merge
     window.dispatchEvent(
       new CustomEvent("settings-changed", {

@@ -53,7 +53,7 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, TableHeaderProps>(
       className={cn(
         "[&_tr]:border-b",
         sticky &&
-          "sticky top-0 z-raised bg-nx-surface [&_th]:shadow-[inset_0_-1px_0_var(--nx-line)]",
+          "sticky top-0 z-raised bg-nx-header [&_th]:shadow-[inset_0_-1px_0_var(--nx-line)]",
         className,
       )}
       {...props}

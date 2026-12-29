@@ -225,7 +225,7 @@ export function UsersView({ tenantId }: UsersViewProps = {}) {
           priority: "core",
           render: (_val: unknown, user: User) =>
             user.email ? (
-              <a href={`mailto:${user.email}`} className="text-sm text-nx-accent hover:underline">
+              <a href={`mailto:${user.email}`} className="text-sm text-nx-link hover:underline">
                 <bdi dir="ltr">{user.email}</bdi>
               </a>
             ) : (

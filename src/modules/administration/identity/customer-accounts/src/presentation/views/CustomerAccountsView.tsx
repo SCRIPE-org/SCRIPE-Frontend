@@ -153,7 +153,7 @@ export function CustomerAccountsView() {
             customerAccount.email ? (
               <a
                 href={`mailto:${customerAccount.email}`}
-                className="text-sm text-nx-accent hover:underline"
+                className="text-sm text-nx-link hover:underline"
               >
                 <bdi dir="ltr">{customerAccount.email}</bdi>
               </a>

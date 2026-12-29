@@ -68,7 +68,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
   return (
     <TableHeader
       sticky
-      className="sticky top-0 z-10 border-b border-nx-line bg-nx-surface [&_th]:bg-nx-surface"
+      className="sticky top-0 z-10 border-b border-nx-line bg-nx-header [&_th]:bg-nx-header"
     >
       {headerGroups.map((headerGroup) => {
         let headColIdx = 1;
@@ -76,7 +76,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
           <TableRow
             key={headerGroup.id}
             aria-rowindex={1}
-            className="border-b border-nx-line bg-nx-surface hover:bg-nx-surface"
+            className="border-b border-nx-line bg-nx-header hover:bg-nx-header"
           >
             {hasSelection && (
               <TableHead
@@ -90,7 +90,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
                   "w-12 text-center text-[13px] font-medium text-nx-ink-2",
                   headCheckDensityClass,
                   pinLayout.selectionStartOffset !== undefined &&
-                    "sticky start-0 z-20 border-e border-nx-line bg-nx-surface",
+                    "sticky start-0 z-20 border-e border-nx-line bg-nx-header",
                 )}
               >
                 <span className={styles.touchCheckboxWrap}>
@@ -117,7 +117,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
                   "w-10 text-center text-[13px] font-medium text-nx-ink-2",
                   headDensityClass,
                   pinLayout.expandStartOffset !== undefined &&
-                    "sticky z-20 border-e border-nx-line bg-nx-surface",
+                    "sticky z-20 border-e border-nx-line bg-nx-header",
                 )}
               >
                 <span className="sr-only">{t("common.details", { defaultValue: "Details" })}</span>
