@@ -230,7 +230,7 @@ export function ApiKeyScopesPanel({
       </CardHeader>
       {editing ? (
         <form className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
-          <CardContent className="flex-1 space-y-3 px-4 pb-4 sm:px-5">
+          <CardContent aria-busy={isLoading} className="flex-1 space-y-3 px-4 pb-4 sm:px-5">
             {catalogNotice}
             {catalogChanged && (
               <Alert variant="warning">
@@ -250,7 +250,7 @@ export function ApiKeyScopesPanel({
                 </p>
               </div>
             )}
-            {isLoading ? (
+            {isLoading && !catalog.size ? (
               <Skeleton shape="block" className="h-32" />
             ) : catalog.size > 0 && !grantsChanged ? (
               <ApiKeyScopePicker

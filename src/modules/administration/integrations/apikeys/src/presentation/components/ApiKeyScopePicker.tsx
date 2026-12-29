@@ -161,6 +161,7 @@ function ScopeCard({
     selected: readonly string[];
     retained: readonly string[];
     onChange: PickerProps["onChange"];
+    remove: (codes: readonly string[]) => void;
   };
   group: ScopeGroup;
   catalog: Map<string, ScopeOption>;
@@ -312,7 +313,7 @@ function ScopeCard({
               variant="ghost"
               size="sm"
               disabled={disabled || visible.every((code) => !chosen.has(code))}
-              onClick={() => edit.onChange(edit.selected.filter((code) => !visible.includes(code)))}
+              onClick={() => edit.remove(visible)}
             >
               {t("apikeys.scopesPanel.clearVisible")}
             </Button>
@@ -395,10 +396,10 @@ export function ApiKeyScopePicker({
     group.matches.some((code) => !chosen.has(code) && !fits(code)),
   );
 
-  function remove(code: string) {
+  function remove(codes: readonly string[]) {
     // Focus would otherwise fall back to the document when the row disappears.
-    if (chosenOnly || !catalog.has(code)) search.current?.focus();
-    onChange(selected.filter((item) => item !== code));
+    if (chosenOnly || codes.some((code) => !catalog.has(code))) search.current?.focus();
+    onChange(selected.filter((item) => !codes.includes(item)));
   }
 
   return (
@@ -514,12 +515,16 @@ export function ApiKeyScopePicker({
               disabled={disabled}
               fits={fits}
               limitId={id + "-limit"}
-              edit={retained && shown.length === 1 ? { retained, selected, onChange } : undefined}
+              edit={
+                retained && shown.length === 1
+                  ? { retained, selected, onChange, remove }
+                  : undefined
+              }
               showLabels={!!active || !!query.trim() || chosenOnly || shown.length === 1}
               onFocusGroup={active ? undefined : () => focusGroup(group.key)}
               toggle={(code) => {
                 if (disabled) return;
-                if (chosen.has(code)) remove(code);
+                if (chosen.has(code)) remove([code]);
                 else if (catalog.has(code) && fits(code)) onChange([...selected, code]);
               }}
             />

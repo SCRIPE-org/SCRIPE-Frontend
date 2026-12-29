@@ -270,20 +270,21 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                       <p className="text-sm text-nx-ink-2">{label("emptySecurity")}</p>
                     )}
                     {reviewing && <ApiKeySetupReview guide={guide} duration={duration} />}
-                    {step === "permissions" && (!guide.catalogNotice || selected.length > 0) && (
-                      <ApiKeyScopePicker
-                        options={guide.options}
-                        permissions={props.catalog.data}
-                        selected={selected}
-                        disabled={
-                          busy ||
-                          locked ||
-                          (guide.catalogNotice !== null && guide.catalogNotice !== "catalogEmpty")
-                        }
-                        onChange={(next) => guide.change("scopes", next)}
-                        error={guide.errors.scopes}
-                      />
-                    )}
+                    {step === "permissions" &&
+                      (guide.options.length > 0 || selected.length > 0) && (
+                        <ApiKeyScopePicker
+                          options={guide.options}
+                          permissions={props.catalog.data}
+                          selected={selected}
+                          disabled={
+                            busy ||
+                            locked ||
+                            (guide.catalogNotice !== null && guide.catalogNotice !== "catalogEmpty")
+                          }
+                          onChange={(next) => guide.change("scopes", next)}
+                          error={guide.errors.scopes}
+                        />
+                      )}
                     {editableFields.length > 0 && (
                       <div
                         className={
@@ -329,6 +330,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                         ? { ...values, expiryDays: "custom" }
                                         : values
                                     }
+                                    error={guide.customExpiry ? undefined : guide.errors.expiryDays}
                                     handleChange={(_, value) => guide.chooseExpiry(value)}
                                     gridded={false}
                                     readOnly={busy || locked}

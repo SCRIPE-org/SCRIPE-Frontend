@@ -313,6 +313,58 @@ describe("API key settings and scopes", () => {
     expect(view.getByText("192.0.2.1")).toBeTruthy();
   });
 
+  it("keeps a scoped search through refresh and never substitutes another group", () => {
+    const save = vi.fn();
+    const panel = (items: typeof permissions, isLoading = false) => (
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={items}
+        isLoading={isLoading}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />
+    );
+    const view = render(panel(permissions));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("button", { name: /searchWithin/ }));
+    const search = view.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "read" } });
+    view.rerender(panel(permissions, true));
+    expect(view.getByRole("searchbox")).toBe(search);
+    expect(search).toHaveFocus();
+    expect(view.getByRole("checkbox", { name: /Read reports/ })).toBeDisabled();
+    expect(view.getByText("common.saveChanges")).toBeDisabled();
+    view.rerender(panel([{ id: "3", code: "activity.read", nameEn: "Read activity" }]));
+    expect(search).toHaveValue("read");
+    expect(view.queryByRole("checkbox")).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: /scopeGroups/ }));
+    expect(view.getByRole("checkbox", { name: /Read activity/ })).toBeVisible();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("returns focus to search when clearing the last visible selection", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("button", { name: /scopeSelected/ }));
+    const clear = view.getByText("apikeys.scopesPanel.clearVisible");
+    clear.focus();
+    fireEvent.click(clear);
+    expect(view.getByRole("searchbox")).toHaveFocus();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
+  });
+
   it("requires review when a pending selection disappears and keeps stored unlisted grants", async () => {
     const save = vi.fn().mockResolvedValue(true);
     const panel = (items: typeof permissions) => (
