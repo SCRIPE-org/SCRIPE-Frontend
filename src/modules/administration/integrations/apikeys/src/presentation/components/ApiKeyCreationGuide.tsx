@@ -10,7 +10,9 @@ import {
   FileKey,
   ListChecks,
   SlidersHorizontal,
-  Box,
+  CodeXml,
+  Layers3,
+  ChartNoAxesColumn,
   CalendarClock,
   Tag,
   LockKeyhole,
@@ -89,6 +91,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const duration = expiry?.options?.find(
     (opt) => opt.value === String(values.expiryDays ?? ""),
   )?.label;
+  const quota = String(values.monthlyQuota ?? "").trim();
   const canExit = !props.unconfirmed;
   const details = visible.filter((field) =>
     ["description", "rateLimitPerMinute", "monthlyQuota", "ipWhitelist"].includes(field.name),
@@ -96,55 +99,64 @@ export function ApiKeyCreationGuide(props: CreationProps) {
 
   return (
     <section
-      className="mx-auto w-full min-w-0 max-w-6xl space-y-5 pb-6"
+      className="mx-auto w-full min-w-0 max-w-7xl space-y-4 pb-6"
       dir={direction}
       aria-labelledby="key-setup-title"
     >
-      <div className="flex items-start gap-3">
-        <span className="rounded-nx-lg border border-nx-line bg-nx-accent-wash p-3 text-nx-accent">
-          <KeyRound aria-hidden="true" className="size-6" />
-        </span>
+      <div className="flex items-center justify-between gap-5">
         <div>
           <h1
             id="key-setup-title"
-            className="text-xl font-bold tracking-tight text-nx-ink sm:text-3xl"
+            className="text-2xl font-bold text-nx-ink sm:text-3xl ltr:tracking-tight"
           >
             {label("title")}
           </h1>
-          <p className="mt-1 text-sm text-nx-ink-2">{label("subtitle")}</p>
+          <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-nx-ink-2">
+            {label("subtitle")}
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          className="hidden h-20 w-72 shrink-0 items-center justify-center md:flex"
+        >
+          <span className="grid size-10 -rotate-6 place-items-center rounded-nx-lg border border-nx-line bg-nx-surface text-nx-ink-2">
+            <CodeXml className="size-5" />
+          </span>
+          <span className="w-10 border-t-2 border-nx-accent/40" />
+          <span className="grid size-16 -rotate-6 place-items-center rounded-nx-lg border border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill outline-4 outline-nx-accent-wash">
+            <KeyRound className="size-8" />
+          </span>
+          <span className="w-10 border-t-2 border-nx-accent/40" />
+          <span className="grid size-10 rotate-6 place-items-center rounded-nx-lg border border-nx-line bg-nx-surface text-nx-accent">
+            <ShieldCheck className="size-5" />
+          </span>
         </div>
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="min-w-0 space-y-5">
-          <ol className="grid grid-cols-4 gap-1 py-1 sm:px-4 sm:py-3">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,28%)]">
+        <div className="min-w-0 space-y-4">
+          <ol className="grid grid-cols-4 gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-1.5 sm:gap-2 sm:p-2">
             {steps.map((part, i) => (
               <li
                 key={part}
                 aria-current={i === index ? "step" : undefined}
-                className="relative flex min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:items-start sm:text-start sm:text-sm"
+                className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-nx-md border border-transparent px-1 py-2 text-center text-xs font-semibold text-nx-ink-2 aria-[current=step]:border-nx-accent/30 aria-[current=step]:bg-nx-accent-wash aria-[current=step]:text-nx-ink sm:flex-row sm:gap-2 sm:text-start sm:text-sm"
               >
-                {i < steps.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute start-[calc(50%+1.25rem)] top-4 w-[calc(100%-2.25rem)] border-t-2 sm:start-10 ${i < index ? "border-nx-accent" : "border-nx-line"}`}
-                  />
-                )}
                 <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${i === index ? "bg-nx-accent-fill text-nx-on-fill" : i < index ? "bg-nx-accent-wash text-nx-accent" : "border border-nx-line bg-nx-surface text-nx-ink-2"}`}
+                  className={`grid size-6 shrink-0 place-items-center rounded-full font-semibold tabular-nums sm:size-8 ${i === index ? "bg-nx-accent-fill text-nx-on-fill" : i < index ? "bg-success/10 text-success" : "border border-nx-line bg-nx-ground"}`}
                 >
                   {i < index ? <Check aria-hidden="true" className="size-4" /> : i + 1}
                 </span>
-                <span className="font-semibold text-nx-ink [overflow-wrap:anywhere]">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   {label(part)}
-                </span>
-                <span className="hidden text-xs text-nx-ink-2 sm:block">
-                  {label(`${part}Detail`)}
+                  <span className="mt-0.5 hidden text-xs font-normal text-nx-ink-2 xl:block">
+                    {label(`${part}Detail`)}
+                  </span>
                 </span>
               </li>
             ))}
           </ol>
           <Card className="min-w-0 gap-0 overflow-hidden py-0">
-            <div className="space-y-2 px-4 pt-4 sm:px-6 sm:pt-6">
+            <div className="space-y-1.5 border-b border-nx-line px-4 py-4 sm:px-6 sm:py-5">
               <h2
                 ref={guide.heading}
                 tabIndex={-1}
@@ -158,7 +170,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 </span>
                 {label(titles[step])}
               </h2>
-              <p className="text-sm leading-relaxed text-nx-ink-2">{label(hints[step])}</p>
+              <p className="text-sm leading-relaxed text-nx-ink-2 sm:ps-11">{label(hints[step])}</p>
             </div>
             <form
               ref={guide.formRef}
@@ -313,7 +325,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   </>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line p-4 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-ground/50 p-4 sm:px-6">
                 <Button type="button" variant="outline" disabled={busy} onClick={guide.cancel}>
                   {locked || guide.blocked ? label("leave") : t("common.cancel")}
                 </Button>
@@ -332,6 +344,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   {canExit && !guide.blocked && (
                     <Button
                       type="submit"
+                      size="lg"
                       className="gap-2 font-semibold sm:min-w-36"
                       disabled={guide.disabled}
                     >
@@ -353,15 +366,15 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             </form>
           </Card>
         </div>
-        <aside className="min-w-0 space-y-4">
-          <Card className="space-y-3 px-5 pt-5 pb-2">
-            <h2 className="flex items-center gap-2.5 text-lg font-bold text-nx-ink">
+        <aside aria-label={label("summary")} className="min-w-0 space-y-4">
+          <Card className="gap-0 overflow-hidden px-0 py-0">
+            <h2 className="flex items-center gap-3 border-b border-nx-line bg-nx-accent-wash px-5 py-4 text-lg font-bold text-nx-ink">
               <span className="rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent">
-                <Box className="size-5" aria-hidden="true" />
+                <Layers3 className="size-5" aria-hidden="true" />
               </span>
               {label("summary")}
             </h2>
-            <dl className="divide-y divide-nx-line text-sm">
+            <dl className="divide-y divide-nx-line px-5 py-1 text-sm">
               {"name" in values && (
                 <SummaryRow icon={Tag} title={t("apikeys.name")} value={name || label("unset")} />
               )}
@@ -386,6 +399,13 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   value={String(values.rateLimitPerMinute ?? "").trim() || label("defaults")}
                 />
               )}
+              {quota && (
+                <SummaryRow
+                  icon={ChartNoAxesColumn}
+                  title={t("apikeys.stats.monthlyQuota")}
+                  value={quota}
+                />
+              )}
               {"ipWhitelist" in values && (
                 <SummaryRow
                   icon={Network}
@@ -398,7 +418,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             </dl>
           </Card>
           {!reviewing && (
-            <Card className="space-y-3 p-5">
+            <Card className="gap-3 p-5">
               <h3 className="flex items-center gap-2 font-semibold text-nx-ink">
                 <ShieldCheck className="size-5 text-nx-accent" aria-hidden="true" />
                 {label("practices")}
@@ -416,7 +436,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
               </ul>
             </Card>
           )}
-          <div className="flex gap-3 rounded-nx-lg border border-nx-line bg-nx-accent-wash p-4 text-sm text-nx-ink-2">
+          <div className="flex gap-3 rounded-nx-lg border border-nx-line bg-nx-raised p-4 text-sm text-nx-ink-2">
             <LockKeyhole className="mt-0.5 size-5 shrink-0 text-nx-accent" aria-hidden="true" />
             <div>
               <h3 className="font-semibold text-nx-ink">{label("single")}</h3>

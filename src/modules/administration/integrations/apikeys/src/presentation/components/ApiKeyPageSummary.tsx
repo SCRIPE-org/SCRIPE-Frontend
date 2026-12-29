@@ -52,7 +52,7 @@ export function ApiKeyPageSummary({
       label: t(searching || paged ? "apikeys.list.pageKeys" : "apikeys.list.total"),
       value: items.length,
       icon: KeyRound,
-      tone: "text-nx-accent bg-nx-accent-wash",
+      tone: "text-nx-on-fill bg-nx-accent-fill",
       hint: t(
         searching ? "apikeys.list.matching" : paged ? "apikeys.list.page" : "apikeys.list.all",
       ),
@@ -102,14 +102,14 @@ export function ApiKeyPageSummary({
           <div
             key={label}
             className={cn(
-              "relative flex min-w-0 flex-col gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-3 sm:pe-4 sm:ps-16",
+              "relative flex min-w-0 flex-col gap-1.5 rounded-nx-lg border border-nx-line bg-nx-surface p-3 sm:p-4 sm:ps-16",
               index === 0 && "border-nx-accent/40 bg-nx-accent-fill/10",
             )}
           >
-            <dt className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
+            <dt className="flex items-center gap-2 text-xs font-semibold text-nx-ink xl:text-sm">
               <span
                 className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-nx-md sm:absolute sm:start-3 sm:top-4 sm:size-10",
+                  "grid size-6 shrink-0 place-items-center rounded-nx-md sm:absolute sm:start-3 sm:top-5 sm:size-10",
                   tone,
                 )}
               >
@@ -118,7 +118,7 @@ export function ApiKeyPageSummary({
               {label}
             </dt>
             <dd className="flex flex-1 flex-col justify-between gap-1">
-              <span className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold leading-tight tabular-nums tracking-tight text-nx-ink">
+              <span className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold leading-tight tabular-nums ltr:tracking-tight xl:text-3xl text-nx-ink">
                 {number.format(value)}
                 {share && (
                   <bdi className="text-xs font-medium tracking-normal text-success">{share}</bdi>
@@ -145,7 +145,8 @@ export function ApiKeyPageSummary({
               onClick={() => onSelect(status)}
               className={cn(
                 "min-h-10 gap-1.5 rounded-full px-3 text-xs font-semibold sm:min-h-9 sm:text-sm",
-                active && "bg-nx-ink text-nx-ground hover:bg-nx-ink/90 hover:text-nx-ground",
+                active &&
+                  "bg-nx-accent-wash text-nx-ink ring-1 ring-nx-accent/40 ring-inset hover:bg-nx-accent-wash hover:text-nx-ink",
               )}
             >
               <Icon aria-hidden="true" className={cn("size-4", !active && tone)} />

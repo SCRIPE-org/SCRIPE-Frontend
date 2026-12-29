@@ -177,11 +177,14 @@ export function ApiKeysView() {
     customHeaderContent: canView && (
       <div className="flex min-w-0 flex-col gap-4">
         <PageHeader
-          compact
           className="mb-0"
           icon={KeyRound}
-          title={<span className="text-2xl tracking-tight">{t("apikeys.title")}</span>}
-          description={t("apikeys.description")}
+          title={
+            <span className="text-2xl font-bold sm:text-3xl ltr:tracking-tight">
+              {t("apikeys.title")}
+            </span>
+          }
+          description={<span className="text-sm leading-relaxed">{t("apikeys.description")}</span>}
           actions={
             <>
               <Button
@@ -229,7 +232,7 @@ export function ApiKeysView() {
         priority: "core",
         render: (_val: unknown, item: ApiKey) => (
           <div className="flex min-w-0 items-center gap-2">
-            <span className="grid size-7 shrink-0 place-items-center rounded-nx-md bg-nx-raised text-nx-ink-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-accent-wash text-nx-accent">
               <KeyRound aria-hidden="true" className="size-4" />
             </span>
             {canView ? (
