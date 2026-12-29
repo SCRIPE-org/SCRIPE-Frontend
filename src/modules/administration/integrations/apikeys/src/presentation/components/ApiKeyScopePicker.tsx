@@ -8,7 +8,7 @@ import { groupScopes, type ScopeGroup } from "../viewmodels/apiKeyScopeSearch";
 import type { FieldOption } from "@core/ui/forms/form-field-types";
 import { Input } from "@core/ui/input";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
-import { PaginationNext, PaginationPrevious } from "@core/ui/pagination";
+import { Pagination, PaginationNext, PaginationPrevious } from "@core/ui/pagination";
 
 interface ScopeListProps {
   options: readonly FieldOption[];
@@ -37,6 +37,50 @@ function ScopeName({ code, label }: { code: string; label?: string }) {
         {code}
       </bdi>
     </span>
+  );
+}
+
+function ScopePages({
+  label,
+  current,
+  last,
+  onPage,
+}: {
+  label: string;
+  current: number;
+  last: number;
+  onPage: (page: number) => void;
+}) {
+  const { t } = useI18n();
+  if (!last) return null;
+  return (
+    <Pagination
+      aria-label={label}
+      className="mt-2 items-center justify-between gap-1 border-t border-nx-line pt-1"
+    >
+      <PaginationPrevious
+        className="shrink-0 px-1.5"
+        aria-label={t("table.previousPage") + " · " + label}
+        disabled={!current}
+        onClick={() => onPage(current - 1)}
+      />
+      <span
+        aria-live="polite"
+        aria-atomic="true"
+        className="flex min-w-0 flex-col items-center text-xs leading-tight text-nx-ink-2"
+      >
+        <bdi className="max-w-full truncate font-semibold">{label}</bdi>
+        <bdi dir="ltr" className="tabular-nums">
+          {current + 1} / {last + 1}
+        </bdi>
+      </span>
+      <PaginationNext
+        className="shrink-0 px-1.5"
+        aria-label={t("table.nextPage") + " · " + label}
+        disabled={current === last}
+        onClick={() => onPage(current + 1)}
+      />
+    </Pagination>
   );
 }
 
@@ -168,15 +212,7 @@ function ScopeCard({
             );
           })}
         </div>
-        {last > 0 && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
-            <PaginationPrevious disabled={!current} onClick={() => setPage(current - 1)} />
-            <bdi dir="ltr" className="text-xs tabular-nums text-nx-ink-2">
-              {current + 1} / {last + 1}
-            </bdi>
-            <PaginationNext disabled={current === last} onClick={() => setPage(current + 1)} />
-          </div>
-        )}
+        <ScopePages label={group.title} current={current} last={last} onPage={setPage} />
       </div>
     </li>
   );
@@ -199,7 +235,13 @@ export function ApiKeyScopePicker({
 
   const catalog = new Map(options.map((item) => [item.value, item]));
   const chosen = new Set(selected);
-  const [groupKey, setGroupKey] = useState<string | null>(null);
+  const [focused, setFocused] = useState<{
+    key: string;
+    query: string;
+    page: number;
+    chosenOnly: boolean;
+  } | null>(null);
+  const groupKey = focused?.key;
   const { groups, withdrawn } = groupScopes(
     catalog,
     permissions,
@@ -211,18 +253,28 @@ export function ApiKeyScopePicker({
     t,
   );
   const active = groupKey ? groups.get(groupKey) : undefined;
-  const matches = [...groups.values()].filter((g) => g.matches.length && (!active || g === active));
+  const groupTitle = active?.title ?? t("apikeys.guide.scopeUnavailable");
+  const matches = [...groups.values()].filter(
+    (g) => g.matches.length && (!focused || g === active),
+  );
   const exact = query.trim().toLowerCase();
   const exactGroup = exact ? matches.findIndex((g) => g.matches[0]?.toLowerCase() === exact) : -1;
   if (exactGroup > 0) matches.unshift(...matches.splice(exactGroup, 1));
   const matchCount = matches.reduce((sum, g) => sum + g.matches.length, 0);
-  const placeholder = active
-    ? t("apikeys.guide.searchWithin", { group: active.title })
+  const placeholder = focused
+    ? t("apikeys.guide.searchWithin", { group: groupTitle })
     : t("apikeys.guide.scopeSearch");
   function focusGroup(key: string | null) {
-    setQuery("");
-    setPage(0);
-    setGroupKey(key);
+    if (key !== null) {
+      setFocused({ key, query, page, chosenOnly });
+      setQuery("");
+      setPage(0);
+    } else if (focused) {
+      setQuery(focused.query);
+      setPage(focused.page);
+      setChosenOnly(focused.chosenOnly);
+      setFocused(null);
+    }
     search.current?.focus();
   }
   const last = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
@@ -293,10 +345,10 @@ export function ApiKeyScopePicker({
             >
               {t(only ? "apikeys.guide.scopeSelected" : "apikeys.guide.scopeAll")}
               <span className="text-xs tabular-nums text-nx-ink-2">
-                {active
+                {focused
                   ? only
-                    ? active.count
-                    : active.total
+                    ? (active?.count ?? 0)
+                    : (active?.total ?? 0)
                   : only
                     ? chosen.size
                     : catalog.size + withdrawn.length}
@@ -305,7 +357,7 @@ export function ApiKeyScopePicker({
           ))}
         </div>
       </div>
-      {active && (
+      {focused && (
         <Button
           type="button"
           size="sm"
@@ -314,7 +366,7 @@ export function ApiKeyScopePicker({
           onClick={() => focusGroup(null)}
         >
           <bdi className="truncate">
-            {t("apikeys.guide.scopeGroups")} · {active.title}
+            {t("apikeys.guide.scopeGroups")} · {groupTitle}
           </bdi>
           <X className="size-4" aria-hidden="true" />
         </Button>
@@ -378,15 +430,12 @@ export function ApiKeyScopePicker({
           )}
         </p>
       )}
-      {last > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-1">
-          <PaginationPrevious disabled={!current} onClick={() => setPage(current - 1)} />
-          <bdi dir="ltr" className="text-xs tabular-nums text-nx-ink-2">
-            {current + 1} / {last + 1}
-          </bdi>
-          <PaginationNext disabled={current === last} onClick={() => setPage(current + 1)} />
-        </div>
-      )}
+      <ScopePages
+        label={t("apikeys.guide.scopeGroups")}
+        current={current}
+        last={last}
+        onPage={setPage}
+      />
     </fieldset>
   );
 }
