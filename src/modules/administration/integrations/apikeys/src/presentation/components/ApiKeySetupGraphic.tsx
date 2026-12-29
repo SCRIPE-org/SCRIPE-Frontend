@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Cloud, CodeXml, KeyRound, Layers3, ShieldCheck, type LucideIcon } from "lucide-react";
 
 function Endpoint({ x, y, icon: Icon }: { x: number; y: number; icon: LucideIcon }) {
@@ -18,15 +19,23 @@ function Endpoint({ x, y, icon: Icon }: { x: number; y: number; icon: LucideIcon
 
 /** Isometric illustration for the key setup header. Decorative only. */
 export function ApiKeySetupGraphic() {
+  const face = useId();
   return (
     <svg
       viewBox="0 0 342 116"
       aria-hidden="true"
       focusable="false"
-      className="hidden w-64 shrink-0 lg:block xl:w-80"
+      className="hidden w-52 shrink-0 lg:block xl:w-64 2xl:w-72 xl:-my-3"
     >
-      <g className="fill-none stroke-nx-accent" strokeWidth={1.7} strokeLinejoin="round">
-        <path d="M40 30l50 29h30M40 88l48-27h32M302 30l-50 29h-30M302 88l-48-27h-32" />
+      <defs>
+        <linearGradient id={face} x1="0" x2="0.85" y1="0" y2="1" className="text-nx-accent-fill">
+          <stop stopColor="currentColor" />
+          <stop offset="0.55" stopColor="currentColor" stopOpacity=".55" />
+          <stop offset="1" stopColor="currentColor" />
+        </linearGradient>
+      </defs>
+      <g className="fill-none stroke-nx-accent" strokeWidth={2.2} strokeLinejoin="round">
+        <path d="M40 30l40 23q6 4 12 0l23-13M40 88l40-23q6-4 12 0l23 13M302 30l-40 23q-6 4-12 0l-23-13M302 88l-40-23q-6-4-12 0l-23 13" />
         <path
           d="M68 58l25-14h15l21-12M275 58l-25 14h-15l-21 12"
           opacity=".45"
@@ -45,24 +54,32 @@ export function ApiKeySetupGraphic() {
         <path
           d="M-56-7l44-25q12-7 24 0L56-7q14 8 0 16L12 34q-12 7-24 0L-56 9q-14-8 0-16Z"
           transform="translate(0 18)"
-          className="fill-nx-accent-wash stroke-nx-accent-fill-border"
+          className="fill-nx-accent-fill/40 stroke-nx-accent-fill-border"
         />
         <path
           d="M-56-7l44-25q12-7 24 0L56-7q14 8 0 16L12 34q-12 7-24 0L-56 9q-14-8 0-16Z"
           transform="translate(0 11)"
-          className="fill-nx-accent-fill stroke-nx-accent-fill-border"
+          className="fill-nx-accent-fill-border stroke-nx-accent-fill-border"
         />
         <path
           d="M-57-8l45-25q12-7 24 0L57-8q14 8 0 16L12 33q-12 7-24 0L-57 8q-14-8 0-16Z"
-          className="fill-nx-ink stroke-nx-accent-fill"
+          className="fill-nx-accent-fill stroke-nx-surface"
           strokeWidth={2}
+        />
+        <path
+          d="M-54-7l43-24q11-6 22 0L54-7q13 7 0 14L11 31q-11 6-22 0L-54 7q-13-7 0-14Z"
+          className="fill-nx-surface"
+        />
+        <path
+          d="M-54-7l43-24q11-6 22 0L54-7q13 7 0 14L11 31q-11 6-22 0L-54 7q-13-7 0-14Z"
+          fill={"url(#" + face + ")"}
         />
         <KeyRound
           x={-18}
           y={-18}
           width={36}
           height={36}
-          className="text-nx-ground"
+          className="text-nx-on-fill"
           strokeWidth={2.3}
         />
       </g>

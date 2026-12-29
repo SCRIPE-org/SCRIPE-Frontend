@@ -24,6 +24,8 @@ export const en = {
       noMatch: "No matching keys on this page. Clear the filters or search for another name.",
     },
     guide: {
+      summaryHint: "Updates as you configure your key.",
+      afterCreation: "After creation",
       daysHint: "The duration starts when the key is issued.",
       invalidDays: "Enter a whole number of days from 1 to {{max}}.",
       oneDay: "1 day",
