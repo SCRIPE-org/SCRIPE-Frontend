@@ -121,3 +121,23 @@ it("falls back to calendar days when employee has no assigned work schedule", as
     }),
   );
 });
+
+it("renders localized DD/MM/YYYY DatePicker comboboxes without visible native date inputs", () => {
+  const type = { id: "annual", isActive: true, nameEn: "Annual", code: "AN" } as LeaveType;
+  render(
+    <SubmitLeaveRequestModal
+      isOpen
+      onClose={vi.fn()}
+      onSubmit={vi.fn()}
+      isLoading={false}
+      leaveTypes={[type]}
+      onCalculateWorkingDays={vi.fn(async () => ({ workingDaysCount: 1 }) as CalculateWorkingDaysResponse)}
+    />,
+  );
+
+  const visibleNativeDates = document.querySelectorAll('input[type="date"]:not(.sr-only)');
+  expect(visibleNativeDates.length).toBe(0);
+
+  const pickers = screen.getAllByRole("combobox");
+  expect(pickers.length).toBeGreaterThanOrEqual(2);
+});

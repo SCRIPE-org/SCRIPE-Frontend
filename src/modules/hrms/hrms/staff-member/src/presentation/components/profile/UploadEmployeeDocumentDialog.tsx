@@ -1,12 +1,14 @@
 "use client";
 import { AlertCircle, Upload } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../../shared/utils/hrmsDateFormat";
 import type { EmployeeProfileVm } from "./profile-types";
 type Props = {
   vm: Pick<
@@ -21,7 +23,7 @@ type Props = {
   >;
 };
 export function UploadEmployeeDocumentDialog({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <Dialog open={vm.isUploadDocOpen} onOpenChange={vm.setIsUploadDocOpen}>
       <DialogContent className="max-w-lg border-nx-line bg-nx-surface text-nx-ink">
@@ -138,25 +140,31 @@ export function UploadEmployeeDocumentDialog({ vm }: Props) {
               <Label htmlFor="doc-issue-date" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.documentsSection.issueDateLabel")}
               </Label>
-              <Input
-                id="doc-issue-date"
-                type="date"
-                value={vm.uploadDocForm.issueDate}
-                onChange={(e) => vm.setUploadDocForm((p) => ({ ...p, issueDate: e.target.value }))}
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="doc-issue-date"
+                  value={vm.uploadDocForm.issueDate}
+                  onChange={(val) => vm.setUploadDocForm((p) => ({ ...p, issueDate: val }))}
+                  maxDate={vm.uploadDocForm.expiryDate || undefined}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.documentsSection.issueDateLabel")}
+                />
+              </div>
             </div>
             <div>
               <Label htmlFor="doc-expiry-date" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.documentsSection.expiryDateLabel")}
               </Label>
-              <Input
-                id="doc-expiry-date"
-                type="date"
-                value={vm.uploadDocForm.expiryDate}
-                onChange={(e) => vm.setUploadDocForm((p) => ({ ...p, expiryDate: e.target.value }))}
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="doc-expiry-date"
+                  value={vm.uploadDocForm.expiryDate}
+                  onChange={(val) => vm.setUploadDocForm((p) => ({ ...p, expiryDate: val }))}
+                  minDate={vm.uploadDocForm.issueDate || undefined}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.documentsSection.expiryDateLabel")}
+                />
+              </div>
             </div>
           </div>
 

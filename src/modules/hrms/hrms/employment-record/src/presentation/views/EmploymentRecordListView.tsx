@@ -16,7 +16,7 @@ import { useEmploymentRecordViewModel } from "../viewmodels/useEmploymentRecordV
 import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
 const EMPLOYMENT_TYPE_KEYS = [
@@ -190,7 +190,7 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
     createInitialValues: {
       staffMemberId: "",
       employmentType: "FullTime",
-      startDate: new Date().toISOString().split("T")[0],
+      startDate: toLocalDateInputValue(),
       endDate: "",
     },
     editInitialValues: (item: EmploymentRecord) => ({

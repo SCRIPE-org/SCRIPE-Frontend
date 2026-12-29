@@ -20,7 +20,7 @@ import {
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import {
   CellStatusDot,
   TanStackCrudTable,
@@ -30,7 +30,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import { useAttendanceWorkspaceViewModel } from "../viewmodels/useAttendanceWorkspaceViewModel";
 import { ManualPunchModal } from "../components/ManualPunchModal";
@@ -485,21 +485,29 @@ export function AttendanceWorkspaceView() {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-nx-ink-3">{t("attendance.from")}</span>
-                  <Input
-                    type="date"
-                    value={vm.startDate}
-                    onChange={(e) => vm.setStartDate(e.target.value)}
-                    className="h-8 w-36 border-nx-line bg-nx-ground text-xs text-nx-ink font-mono"
-                  />
+                  <div className="w-40">
+                    <DatePicker
+                      value={vm.startDate}
+                      onChange={vm.setStartDate}
+                      maxDate={vm.endDate || undefined}
+                      locale={getHrmsDateLocale(language)}
+                      aria-label={t("attendance.from")}
+                      className="text-xs"
+                    />
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-nx-ink-3">{t("attendance.to")}</span>
-                  <Input
-                    type="date"
-                    value={vm.endDate}
-                    onChange={(e) => vm.setEndDate(e.target.value)}
-                    className="h-8 w-36 border-nx-line bg-nx-ground text-xs text-nx-ink font-mono"
-                  />
+                  <div className="w-40">
+                    <DatePicker
+                      value={vm.endDate}
+                      onChange={vm.setEndDate}
+                      minDate={vm.startDate || undefined}
+                      locale={getHrmsDateLocale(language)}
+                      aria-label={t("attendance.to")}
+                      className="text-xs"
+                    />
+                  </div>
                 </div>
               </div>
 

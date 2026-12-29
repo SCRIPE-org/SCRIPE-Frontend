@@ -13,12 +13,14 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import {
   validateHrmsPhone,
   getValidationErrorText,
@@ -72,7 +74,7 @@ function ConvertCandidateFormInner({
   const [fullName, setFullName] = useState(candidate.fullName);
   const [email, setEmail] = useState(candidate.email);
   const [phone, setPhone] = useState(candidate.phone);
-  const [hireDate, setHireDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [hireDate, setHireDate] = useState(() => toLocalDateInputValue());
   const [homeBranchId, setHomeBranchId] = useState(candidate.intendedBranchId ?? "");
   const [primaryDepartmentId, setPrimaryDepartmentId] = useState(
     candidate.intendedDepartmentId ?? "",
@@ -245,13 +247,12 @@ function ConvertCandidateFormInner({
               {t("recruitment.profile.convert.hireDate")}{" "}
               <span className="text-destructive">*</span>
             </Label>
-            <Input
-              type="date"
+            <DatePicker
               value={hireDate}
-              onChange={(e) => setHireDate(e.target.value)}
+              onChange={setHireDate}
+              locale={getHrmsDateLocale(language)}
               required
-              dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
+              aria-label={t("recruitment.profile.convert.hireDate")}
             />
           </div>
 

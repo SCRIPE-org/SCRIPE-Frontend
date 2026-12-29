@@ -13,8 +13,10 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
+import { DatePicker } from "@core/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type {
@@ -248,12 +250,12 @@ export function SubmitLeaveRequestModal({
               <Label className="text-xs text-nx-ink-2">
                 {t("leaves.modals.submitRequest.startDate")}
               </Label>
-              <Input
+              <DatePicker
                 aria-label={t("leaves.modals.submitRequest.startDate")}
-                type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+                onChange={setStartDate}
+                maxDate={endDate || undefined}
+                locale={getHrmsDateLocale(language)}
                 required
               />
             </div>
@@ -261,12 +263,12 @@ export function SubmitLeaveRequestModal({
               <Label className="text-xs text-nx-ink-2">
                 {t("leaves.modals.submitRequest.endDate")}
               </Label>
-              <Input
+              <DatePicker
                 aria-label={t("leaves.modals.submitRequest.endDate")}
-                type="date"
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+                onChange={setEndDate}
+                minDate={startDate || undefined}
+                locale={getHrmsDateLocale(language)}
                 required
               />
             </div>

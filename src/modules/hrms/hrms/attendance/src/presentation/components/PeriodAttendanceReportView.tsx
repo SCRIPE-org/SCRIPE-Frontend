@@ -15,9 +15,10 @@ import {
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import type { PeriodAttendanceReport } from "../../domain/entities/AttendanceRecord";
 
 type PeriodSummaryRow = PeriodAttendanceReport["summaries"][number] & { id: string };
@@ -45,7 +46,7 @@ export function PeriodAttendanceReportView({
   onRefresh,
   onOpenConfirmAbsence,
 }: PeriodAttendanceReportViewProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const staffSummaries = useMemo<PeriodSummaryRow[]>(
     () =>
       (report?.summaries ?? []).map((s) => ({
@@ -208,21 +209,29 @@ export function PeriodAttendanceReportView({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <span className="text-xs text-nx-ink-3">{t("attendance.from")}</span>
-              <Input
-                type="date"
-                value={startDate}
-                onChange={(e) => onStartDateChange(e.target.value)}
-                className="h-8 w-36 border-nx-line bg-nx-ground text-xs text-nx-ink font-mono"
-              />
+              <div className="w-40">
+                <DatePicker
+                  value={startDate}
+                  onChange={onStartDateChange}
+                  maxDate={endDate || undefined}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("attendance.from")}
+                  className="text-xs"
+                />
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-nx-ink-3">{t("attendance.to")}</span>
-              <Input
-                type="date"
-                value={endDate}
-                onChange={(e) => onEndDateChange(e.target.value)}
-                className="h-8 w-36 border-nx-line bg-nx-ground text-xs text-nx-ink font-mono"
-              />
+              <div className="w-40">
+                <DatePicker
+                  value={endDate}
+                  onChange={onEndDateChange}
+                  minDate={startDate || undefined}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("attendance.to")}
+                  className="text-xs"
+                />
+              </div>
             </div>
           </div>
 

@@ -14,6 +14,7 @@ import {
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
@@ -25,7 +26,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import {
   PROJECT_STATUS_MAP,
   SITE_STATUS_MAP,
@@ -471,18 +472,22 @@ export function ProjectsManagementView() {
             </div>
             <div>
               <Label>{t("hrmsProjects.fields.startDate")}</Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={vm.projForm.startDate}
-                onChange={(e) => vm.setProjForm({ ...vm.projForm, startDate: e.target.value })}
+                onChange={(val) => vm.setProjForm({ ...vm.projForm, startDate: val })}
+                maxDate={vm.projForm.plannedEndDate || undefined}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("hrmsProjects.fields.startDate")}
               />
             </div>
             <div>
               <Label>{t("hrmsProjects.fields.plannedEndDate")}</Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={vm.projForm.plannedEndDate}
-                onChange={(e) => vm.setProjForm({ ...vm.projForm, plannedEndDate: e.target.value })}
+                onChange={(val) => vm.setProjForm({ ...vm.projForm, plannedEndDate: val })}
+                minDate={vm.projForm.startDate || undefined}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("hrmsProjects.fields.plannedEndDate")}
               />
             </div>
             <div>
@@ -701,12 +706,11 @@ export function ProjectsManagementView() {
             </div>
             <div>
               <Label>{t("hrmsProjects.fields.effectiveFrom")}</Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={vm.assignForm.effectiveFrom}
-                onChange={(e) =>
-                  vm.setAssignForm({ ...vm.assignForm, effectiveFrom: e.target.value })
-                }
+                onChange={(val) => vm.setAssignForm({ ...vm.assignForm, effectiveFrom: val })}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("hrmsProjects.fields.effectiveFrom")}
               />
             </div>
           </div>

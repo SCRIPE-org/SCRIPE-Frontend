@@ -18,7 +18,7 @@ import {
   type DataGridColumn,
 } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCustomFieldColumns } from "@core/crud/customFieldsExtension";
@@ -211,7 +211,7 @@ export function EmployeeDirectoryView() {
         render: (_value, emp) => {
           const statusLower = emp.status?.toLowerCase() ?? "";
           const tone = EMPLOYEE_STATUS_TONES[statusLower] ?? "neutral";
-          const todayIso = new Date().toISOString().split("T")[0];
+          const todayIso = toLocalDateInputValue();
           const endIso = emp.endDate ? emp.endDate.split("T")[0] : null;
           const probEnd = emp.probationEndDate ? emp.probationEndDate.split("T")[0] : null;
           const isInProbation =

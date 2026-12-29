@@ -6,9 +6,11 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
+import { DatePicker } from "@core/ui/date-picker";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@core/ui/tabs";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import {
   ShiftTemplateSearchPicker,
   StaffMemberSearchPicker,
@@ -40,7 +42,7 @@ export function ScheduleAssignmentModal({
   onCreateShiftAssignment,
   onBulkAssignShift,
 }: ScheduleAssignmentModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const [activeTab, setActiveTab] = useState<"schedule" | "shift">("schedule");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,9 +52,7 @@ export function ScheduleAssignmentModal({
   // Schedule Assignment Fields
   const [scheduleStaffIds, setScheduleStaffIds] = useState<string[]>([]);
   const [workScheduleId, setWorkScheduleId] = useState("");
-  const [scheduleStartDate, setScheduleStartDate] = useState(
-    () => new Date().toISOString().split("T")[0],
-  );
+  const [scheduleStartDate, setScheduleStartDate] = useState(() => toLocalDateInputValue());
   const [scheduleEndDate, setScheduleEndDate] = useState("");
   const [isPrimarySchedule, setIsPrimarySchedule] = useState(true);
   const [scheduleNotes, setScheduleNotes] = useState("");
@@ -60,10 +60,8 @@ export function ScheduleAssignmentModal({
   // Shift Assignment Fields
   const [shiftStaffIds, setShiftStaffIds] = useState<string[]>([]);
   const [shiftTemplateId, setShiftTemplateId] = useState("");
-  const [shiftStartDate, setShiftStartDate] = useState(
-    () => new Date().toISOString().split("T")[0],
-  );
-  const [shiftEndDate, setShiftEndDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [shiftStartDate, setShiftStartDate] = useState(() => toLocalDateInputValue());
+  const [shiftEndDate, setShiftEndDate] = useState(() => toLocalDateInputValue());
   const [shiftNotes, setShiftNotes] = useState("");
 
   const handleAssignSchedule = async (e: React.FormEvent) => {
@@ -238,22 +236,24 @@ export function ScheduleAssignmentModal({
                   <Label className="text-xs font-medium text-nx-ink-2">
                     {t("attendance.assignmentModal.effectiveStart")}
                   </Label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={scheduleStartDate}
-                    onChange={(e) => setScheduleStartDate(e.target.value)}
-                    className="border-nx-line bg-nx-ground text-nx-ink"
+                    onChange={setScheduleStartDate}
+                    maxDate={scheduleEndDate || undefined}
+                    locale={getHrmsDateLocale(language)}
+                    aria-label={t("attendance.assignmentModal.effectiveStart")}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-nx-ink-2">
                     {t("attendance.assignmentModal.effectiveEndOptional")}
                   </Label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={scheduleEndDate}
-                    onChange={(e) => setScheduleEndDate(e.target.value)}
-                    className="border-nx-line bg-nx-ground text-nx-ink"
+                    onChange={setScheduleEndDate}
+                    minDate={scheduleStartDate || undefined}
+                    locale={getHrmsDateLocale(language)}
+                    aria-label={t("attendance.assignmentModal.effectiveEndOptional")}
                   />
                 </div>
               </div>
@@ -334,22 +334,24 @@ export function ScheduleAssignmentModal({
                   <Label className="text-xs font-medium text-nx-ink-2">
                     {t("attendance.assignmentModal.startDate")}
                   </Label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={shiftStartDate}
-                    onChange={(e) => setShiftStartDate(e.target.value)}
-                    className="border-nx-line bg-nx-ground text-nx-ink"
+                    onChange={setShiftStartDate}
+                    maxDate={shiftEndDate || undefined}
+                    locale={getHrmsDateLocale(language)}
+                    aria-label={t("attendance.assignmentModal.startDate")}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-nx-ink-2">
                     {t("attendance.assignmentModal.endDate")}
                   </Label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={shiftEndDate}
-                    onChange={(e) => setShiftEndDate(e.target.value)}
-                    className="border-nx-line bg-nx-ground text-nx-ink"
+                    onChange={setShiftEndDate}
+                    minDate={shiftStartDate || undefined}
+                    locale={getHrmsDateLocale(language)}
+                    aria-label={t("attendance.assignmentModal.endDate")}
                   />
                 </div>
               </div>

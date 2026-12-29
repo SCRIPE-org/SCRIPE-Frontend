@@ -5,6 +5,7 @@ import { Hammer, Plus, CheckCircle2, XCircle, Send, ClipboardList } from "lucide
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Switch } from "@core/ui/switch";
@@ -16,7 +17,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import { DAILY_WAGE_STATUS_MAP, MUSTER_STATE_MAP, resolveEnumCode } from "../../../../shared/utils/enumNormalize";
 import { useDailyWagesViewModel } from "../viewmodels/useDailyWagesViewModel";
 
@@ -268,13 +269,14 @@ export function DailyWagesView() {
                 </div>
                 <div>
                   <Label className="text-xs">{t("dailyWages.fields.workDate")}</Label>
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={vm.musterDate}
-                    onChange={(e) => {
-                      vm.setMusterDate(e.target.value);
+                    onChange={(val) => {
+                      vm.setMusterDate(val);
                       vm.setMusterDraft({});
                     }}
+                    locale={getHrmsDateLocale(language)}
+                    aria-label={t("dailyWages.fields.workDate")}
                   />
                 </div>
               </div>
@@ -462,10 +464,12 @@ export function DailyWagesView() {
               </div>
               <div>
                 <Label>{t("dailyWages.fields.workDate")} *</Label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={vm.form.workDate}
-                  onChange={(e) => vm.setForm({ ...vm.form, workDate: e.target.value })}
+                  onChange={(val) => vm.setForm({ ...vm.form, workDate: val })}
+                  locale={getHrmsDateLocale(language)}
+                  required
+                  aria-label={t("dailyWages.fields.workDate")}
                 />
               </div>
               <div>

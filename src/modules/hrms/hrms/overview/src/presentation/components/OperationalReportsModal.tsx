@@ -15,6 +15,7 @@ import {
   type HrmsPagedResult,
 } from "../../domain/entities/HrmsOverview";
 import { useI18n } from "@core/providers/i18n-provider";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 
 type CensusRow = { id: string; item: WorkforceCensusItem };
 type ExpiringContractRow = { id: string; item: ExpiringContractItem };
@@ -239,7 +240,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
     ]);
     downloadBlobFile(
       buildCsvBlobWithBom(headers, rows),
-      `workforce-census-${new Date().toISOString().split("T")[0]}.csv`,
+      `workforce-census-${toLocalDateInputValue()}.csv`,
     );
   };
 
@@ -263,7 +264,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
     ]);
     downloadBlobFile(
       buildCsvBlobWithBom(headers, rows),
-      `expiring-contracts-${new Date().toISOString().split("T")[0]}.csv`,
+      `expiring-contracts-${toLocalDateInputValue()}.csv`,
     );
   };
 

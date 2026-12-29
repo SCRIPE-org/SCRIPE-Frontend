@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import { useI18n } from "@core/providers/i18n-provider";
 import { hrmsContainer } from "../../../../di";
 import type {
@@ -30,10 +31,10 @@ export function useAttendanceWorkspaceViewModel() {
   const [activeTab, setActiveTab] = useState<"daily" | "period">("daily");
 
   const [startDate, setStartDate] = useState(() => {
-    return new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+    return toLocalDateInputValue(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000));
   });
   const [endDate, setEndDate] = useState(() => {
-    return new Date().toISOString().split("T")[0];
+    return toLocalDateInputValue();
   });
   const [branchId, setBranchId] = useState<string | undefined>(undefined);
   const [staffMemberId, setStaffMemberId] = useState<string | undefined>(undefined);

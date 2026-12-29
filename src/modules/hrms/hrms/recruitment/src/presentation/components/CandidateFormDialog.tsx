@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { PhoneInput } from "@core/ui/phone-input";
@@ -19,6 +20,7 @@ import { Textarea } from "@core/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import {
   validateHrmsPhone,
   getValidationErrorText,
@@ -50,7 +52,7 @@ function isValidEmail(email: string): boolean {
 }
 
 function toDateInputValue(iso?: string | null): string {
-  if (!iso) return new Date().toISOString().split("T")[0];
+  if (!iso) return toLocalDateInputValue();
   return iso.includes("T") ? iso.split("T")[0] : iso;
 }
 
@@ -298,13 +300,12 @@ function CandidateFormInner({
             <Label className="text-xs font-medium text-nx-ink-2">
               {t("recruitment.form.applicationDate")} <span className="text-destructive">*</span>
             </Label>
-            <Input
-              type="date"
+            <DatePicker
               value={applicationDate}
-              onChange={(e) => setApplicationDate(e.target.value)}
+              onChange={setApplicationDate}
+              locale={getHrmsDateLocale(language)}
               required
-              dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
+              aria-label={t("recruitment.form.applicationDate")}
             />
           </div>
 

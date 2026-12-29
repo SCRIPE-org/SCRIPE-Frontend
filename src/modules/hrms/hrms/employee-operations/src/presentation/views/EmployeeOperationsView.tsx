@@ -5,6 +5,7 @@ import { Wallet, Plus, CheckCircle2, XCircle, Send, Banknote, RotateCcw, Package
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Switch } from "@core/ui/switch";
@@ -16,7 +17,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
-import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import {
   ADVANCE_STATUS_MAP,
   CUSTODY_STATUS_MAP,
@@ -634,10 +635,12 @@ export function EmployeeOperationsView() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>{t("employeeOps.fields.incidentDate")} *</Label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={vm.penForm.incidentDate}
-                  onChange={(e) => vm.setPenForm({ ...vm.penForm, incidentDate: e.target.value })}
+                  onChange={(val) => vm.setPenForm({ ...vm.penForm, incidentDate: val })}
+                  locale={getHrmsDateLocale(language)}
+                  required
+                  aria-label={t("employeeOps.fields.incidentDate")}
                 />
               </div>
               <div>
@@ -810,10 +813,11 @@ export function EmployeeOperationsView() {
           <div className="space-y-3">
             <div>
               <Label>{t("employeeOps.fields.returnedDate")}</Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={vm.retForm.returnedDate}
-                onChange={(e) => vm.setRetForm({ ...vm.retForm, returnedDate: e.target.value })}
+                onChange={(val) => vm.setRetForm({ ...vm.retForm, returnedDate: val })}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("employeeOps.fields.returnedDate")}
               />
             </div>
             <div>
@@ -870,10 +874,12 @@ export function EmployeeOperationsView() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>{t("employeeOps.eosb.terminationDate")} *</Label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={vm.eosbForm.terminationDate}
-                  onChange={(e) => vm.setEosbForm({ ...vm.eosbForm, terminationDate: e.target.value })}
+                  onChange={(val) => vm.setEosbForm({ ...vm.eosbForm, terminationDate: val })}
+                  locale={getHrmsDateLocale(language)}
+                  required
+                  aria-label={t("employeeOps.eosb.terminationDate")}
                 />
               </div>
               <div>

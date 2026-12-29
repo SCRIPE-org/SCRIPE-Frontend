@@ -8,6 +8,7 @@ import {
   validatePositiveMonetaryAmount,
   getValidationErrorText,
 } from "../../../../shared/validation/egyptValidation";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 
 export function useEmployeeContracts(
   id: string,
@@ -32,9 +33,9 @@ export function useEmployeeContracts(
   const [createContractForm, setCreateContractForm] = useState(() => ({
     contractNumber: "",
     contractType: "FixedTerm" as ContractType,
-    startDate: new Date().toISOString().split("T")[0],
+    startDate: toLocalDateInputValue(),
     endDate: "",
-    signedDate: new Date().toISOString().split("T")[0],
+    signedDate: toLocalDateInputValue(),
     jobTitle: "",
     jobGradeId: "",
     legalEmployerName: "",
@@ -48,9 +49,9 @@ export function useEmployeeContracts(
   const [renewContractForm, setRenewContractForm] = useState(() => ({
     contractNumber: "",
     contractType: "FixedTerm" as ContractType,
-    startDate: new Date().toISOString().split("T")[0],
+    startDate: toLocalDateInputValue(),
     endDate: "",
-    signedDate: new Date().toISOString().split("T")[0],
+    signedDate: toLocalDateInputValue(),
     jobTitle: "",
     jobGradeId: "",
     legalEmployerName: "",
@@ -63,7 +64,7 @@ export function useEmployeeContracts(
   }));
 
   const [terminateContractForm, setTerminateContractForm] = useState(() => ({
-    terminationDate: new Date().toISOString().split("T")[0],
+    terminationDate: toLocalDateInputValue(),
     reason: "",
   }));
 
@@ -90,9 +91,9 @@ export function useEmployeeContracts(
     setCreateContractForm({
       contractNumber: "",
       contractType: "FixedTerm",
-      startDate: new Date().toISOString().split("T")[0],
+      startDate: toLocalDateInputValue(),
       endDate: "",
-      signedDate: new Date().toISOString().split("T")[0],
+      signedDate: toLocalDateInputValue(),
       jobTitle: employee?.jobTitle || "",
       jobGradeId: employee?.jobGradeId || "",
       legalEmployerName: "",
@@ -108,18 +109,21 @@ export function useEmployeeContracts(
   const openRenewContract = (contract: EmploymentContract) => {
     setSelectedContract(contract);
     setContractActionError(null);
-    let nextStart = new Date().toISOString().split("T")[0];
+    let nextStart = toLocalDateInputValue();
     if (contract.endDate) {
-      const endD = new Date(contract.endDate);
-      endD.setDate(endD.getDate() + 1);
-      nextStart = endD.toISOString().split("T")[0];
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(contract.endDate);
+      if (m) {
+        const endD = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        endD.setUTCDate(endD.getUTCDate() + 1);
+        nextStart = endD.toISOString().split("T")[0];
+      }
     }
     setRenewContractForm({
       contractNumber: "",
       contractType: contract.contractType,
       startDate: nextStart,
       endDate: "",
-      signedDate: new Date().toISOString().split("T")[0],
+      signedDate: toLocalDateInputValue(),
       jobTitle: contract.jobTitle || employee?.jobTitle || "",
       jobGradeId: contract.jobGradeId || employee?.jobGradeId || "",
       legalEmployerName: contract.legalEmployerName || "",
@@ -137,7 +141,7 @@ export function useEmployeeContracts(
     setSelectedContract(contract);
     setContractActionError(null);
     setTerminateContractForm({
-      terminationDate: new Date().toISOString().split("T")[0],
+      terminationDate: toLocalDateInputValue(),
       reason: "",
     });
     setIsTerminateContractOpen(true);
