@@ -2,7 +2,6 @@
 
 import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
-import { useState } from "react";
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -15,6 +14,7 @@ import { Textarea } from "@core/ui/textarea";
 import type { ApiKeyDetail, UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
 
 interface ApiKeySettingsPanelProps {
+  draftState: [SettingsDraft | null, (next: SettingsDraft | null) => void];
   detail: ApiKeyDetail;
   isUpdating: boolean;
   isSaving?: boolean;
@@ -65,7 +65,10 @@ type Draft = Partial<
   Record<"name" | "description" | "ipWhitelist" | (typeof limits)[number]["field"], string>
 >;
 
+export type SettingsDraft = { values: Draft; original: Draft; addressBoundary?: number | null };
+
 export function ApiKeySettingsPanel({
+  draftState: [edits, setDraft],
   detail,
   isUpdating,
   isSaving = false,
@@ -75,7 +78,7 @@ export function ApiKeySettingsPanel({
 }: ApiKeySettingsPanelProps) {
   const { t, language } = useI18n();
   const restricted = useIsApiKeyFieldRestricted();
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const draft = edits?.values;
   const editable = canUpdate && detail.status === "active";
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
   const number = new Intl.NumberFormat(language);
@@ -134,7 +137,7 @@ export function ApiKeySettingsPanel({
               variant="outline"
               size="sm"
               disabled={isUpdating}
-              onClick={() => setDraft({})}
+              onClick={() => setDraft({ values: {}, original: {} })}
             >
               <Pencil aria-hidden="true" className="size-3.5" />
               {t("apikeys.settings.edit")}
@@ -183,6 +186,42 @@ export function ApiKeySettingsPanel({
     );
   }
 
+  // Only compare touched fields. A refresh may safely replace all other values.
+  function edit(field: keyof Draft, value: string, addressBoundary = edits?.addressBoundary) {
+    if (!edits) return;
+    const original = edits.original[field] ?? String(detail[field] ?? "");
+    setDraft({
+      addressBoundary,
+      values: { ...edits.values, [field]: value },
+      original: { ...edits.original, [field]: original },
+    });
+  }
+  const fields = [
+    { field: "name", label: "apikeys.settings.name" },
+    { field: "description", label: "apikeys.settings.desc" },
+    ...visibleLimits,
+    { field: "ipWhitelist", label: "apikeys.settings.allowedIPs" },
+  ] as const;
+  const conflicts = fields.filter(({ field }) => {
+    if (restricted(field) || draft[field] === undefined) return false;
+    const current = String(detail[field] ?? "");
+    return current !== edits.original[field] && current !== draft[field];
+  });
+  function acceptCurrentValues() {
+    if (!edits || isUpdating) return;
+    const values = { ...edits.values };
+    const original = { ...edits.original };
+    for (const { field } of conflicts) {
+      delete values[field];
+      delete original[field];
+    }
+    setDraft({
+      values,
+      original,
+      addressBoundary: values.ipWhitelist === undefined ? null : edits.addressBoundary,
+    });
+  }
+
   // Untouched values follow fresh query data. Only explicit edits can enter the PUT.
   const patch: UpdateApiKeyDetailRequest = {};
   const errors: Draft = {};
@@ -214,7 +253,8 @@ export function ApiKeySettingsPanel({
     else if (value !== detail[field]) patch[field] = value;
   }
 
-  const valid = Object.keys(patch).length > 0 && !Object.keys(errors).length;
+  const valid =
+    conflicts.length === 0 && Object.keys(patch).length > 0 && !Object.keys(errors).length;
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!valid || isUpdating || detail.status !== "active" || !canUpdate) return;
@@ -235,7 +275,7 @@ export function ApiKeySettingsPanel({
                 id="key-name"
                 maxLength={100}
                 value={draft.name ?? detail.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                onChange={(e) => edit("name", e.target.value)}
                 required
                 disabled={isUpdating}
                 aria-invalid={!!errors.name}
@@ -257,7 +297,7 @@ export function ApiKeySettingsPanel({
                 maxLength={500}
                 rows={2}
                 placeholder={t("apikeys.settings.descPlaceholder")}
-                onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                onChange={(e) => edit("description", e.target.value)}
                 disabled={isUpdating}
               />
             </div>
@@ -274,7 +314,7 @@ export function ApiKeySettingsPanel({
                   max={max}
                   value={draft[field] ?? detail[field] ?? ""}
                   placeholder={placeholder ? t(placeholder) : undefined}
-                  onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
+                  onChange={(e) => edit(field, e.target.value)}
                   disabled={isUpdating}
                   aria-invalid={!!errors[field]}
                   aria-describedby={errors[field] ? id + "-error" : undefined}
@@ -292,13 +332,37 @@ export function ApiKeySettingsPanel({
               id="ip-whitelist"
               hint={t("apikeys.guide.addressEditHint")}
               value={draft.ipWhitelist ?? detail.ipWhitelist ?? ""}
-              onChange={(value) => setDraft({ ...draft, ipWhitelist: value })}
+              editingFrom={edits.addressBoundary ?? null}
+              onChange={(value, boundary) => edit("ipWhitelist", value, boundary)}
               disabled={isUpdating}
               error={errors.ipWhitelist}
             />
           )}
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">
+          {conflicts.length > 0 && (
+            <Alert variant="warning" className="basis-full">
+              <AlertDescription id="key-settings-conflict">
+                <p>{t("apikeys.settings.changed")}</p>
+                <ul className="mt-1 list-inside list-disc font-medium">
+                  {conflicts.map(({ field, label }) => (
+                    <li key={field}>{t(label)}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                disabled={isUpdating}
+                onClick={acceptCurrentValues}
+                aria-describedby="key-settings-conflict"
+              >
+                {t("apikeys.settings.useLatest")}
+              </Button>
+            </Alert>
+          )}
           {guidance}
           <Button
             type="button"

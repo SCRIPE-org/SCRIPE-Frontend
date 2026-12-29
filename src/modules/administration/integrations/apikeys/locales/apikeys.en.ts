@@ -265,6 +265,9 @@ export const en = {
       rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {
+      changed:
+        "These fields changed on the server. Use their latest values and keep your other edits.",
+      useLatest: "Use latest values",
       burst: "Burst above minute limit",
       allowedIPs: "Allowed IPs",
       resetLabel: "Quota reset day",
