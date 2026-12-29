@@ -3,14 +3,28 @@
 import { useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import {
   apiKeyAddressLimit,
+  apiKeyOpenNetwork,
   normalizeApiKeyAddresses,
   validateApiKeyAddresses,
 } from "../viewmodels/apiKeyAddresses";
+
+export function ApiKeyNetworkNotice({ value }: { value: string }) {
+  const { t } = useI18n();
+  const coverage = apiKeyOpenNetwork(value);
+  if (!coverage) return null;
+  const message = { v4: "openV4", v6: "openV6", both: "openBoth" }[coverage];
+  return (
+    <Alert variant="warning" className="mt-2">
+      <AlertDescription>{t("apikeys.guide." + message)}</AlertDescription>
+    </Alert>
+  );
+}
 
 interface ApiKeyAddressListProps {
   value: string;
@@ -149,14 +163,15 @@ export function ApiKeyAddressList({
           </Button>
         </div>
       </div>
-      <p id={id + "-hint"} className="text-xs leading-relaxed text-nx-ink-2">
+      <div id={id + "-hint"} className="text-xs leading-relaxed text-nx-ink-2">
         {hint ?? t("apikeys.guide.addressHint")}
         {plainIpv6 && (
           <span className="mt-1 block font-medium text-nx-ink">
             {t("apikeys.guide.addressExact")}
           </span>
         )}
-      </p>
+        <ApiKeyNetworkNotice value={value} />
+      </div>
       {message && (
         <p role="alert" id={id + "-error"} className="text-sm text-destructive">
           {message}

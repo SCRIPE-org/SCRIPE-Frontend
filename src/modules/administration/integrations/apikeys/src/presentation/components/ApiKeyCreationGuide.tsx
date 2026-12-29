@@ -39,7 +39,8 @@ import {
   type CreationProps,
 } from "../viewmodels/useApiKeyCreationGuide";
 
-import { ApiKeyAddressList } from "./ApiKeyAddressList";
+import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
+import { apiKeyOpenNetwork } from "../viewmodels/apiKeyAddresses";
 import { ApiKeyScopePicker } from "./ApiKeyScopePicker";
 import { ApiKeySetupGraphic } from "./ApiKeySetupGraphic";
 import { ApiKeySetupReview } from "./ApiKeySetupReview";
@@ -119,8 +120,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const quota = String(values.monthlyQuota ?? "").trim();
   const canExit = !props.unconfirmed;
   const count = guide.addresses ? guide.addresses.split(",").length : 0;
+  const openNetwork = apiKeyOpenNetwork(guide.addresses);
+  const networkSummary = openNetwork
+    ? label({ v4: "allV4", v6: "allV6", both: "allNetworks" }[openNetwork])
+    : count || label(guide.restrictNetwork ? "unset" : "noIpLimit");
   const zeroLimit = [values.rateLimitPerMinute, values.monthlyQuota].some(
-    (value) => value === 0 || value === "0",
+    (value) => String(value ?? "").trim() !== "" && Number(value) === 0,
   );
   const editableFields = guide.currentFields.filter(
     (field) => field.name !== "scopes" && field.name !== "ipWhitelist",
@@ -485,6 +490,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         </div>
                       </div>
                     )}
+                    {reviewing && "ipWhitelist" in values && (
+                      <ApiKeyNetworkNotice value={guide.addresses} />
+                    )}
                     {(step === "security" || reviewing) && zeroLimit && (
                       <Alert variant="warning">
                         <AlertDescription>{label("zeroLimit")}</AlertDescription>
@@ -614,11 +622,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   />
                 )}
                 {"ipWhitelist" in values && (
-                  <SummaryRow
-                    icon={Network}
-                    title={label("addresses")}
-                    value={count || label(guide.restrictNetwork ? "unset" : "noIpLimit")}
-                  />
+                  <SummaryRow icon={Network} title={label("addresses")} value={networkSummary} />
                 )}
               </dl>
             </Card>

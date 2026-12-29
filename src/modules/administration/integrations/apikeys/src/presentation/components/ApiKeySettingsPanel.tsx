@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiKeyAddressList } from "./ApiKeyAddressList";
+import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { useState } from "react";
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
@@ -154,13 +154,16 @@ export function ApiKeySettingsPanel({
                 </dt>
                 <dd className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">
                   {field === "ipWhitelist" && typeof value === "string" && value.trim() ? (
-                    <ul className="space-y-1 font-mono text-xs">
-                      {value.split(",").map((address, index) => (
-                        <li key={index} dir="ltr">
-                          {address.trim()}
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <ul className="space-y-1 font-mono text-xs">
+                        {value.split(",").map((address, index) => (
+                          <li key={index} dir="ltr">
+                            {address.trim()}
+                          </li>
+                        ))}
+                      </ul>
+                      <ApiKeyNetworkNotice value={value} />
+                    </>
                   ) : (
                     <bdi>
                       {value === "" || value == null

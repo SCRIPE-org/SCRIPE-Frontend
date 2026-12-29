@@ -196,6 +196,51 @@ describe("API key creation guide", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it("shows actual network coverage during setup and review without rewriting CIDR entries", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    const copy = en.apikeys.guide;
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    fireEvent.click(screen.getByRole("radio", { name: copy.onlyListed }));
+    const field = screen.getByLabelText(copy.addresses, { selector: "input" });
+    const change = (value: string) => fireEvent.change(field, { target: { value } });
+    change("192.0.2.10/0");
+    expect(screen.getByText(copy.openV4)).toBeVisible();
+    expect(field).toHaveAccessibleDescription(expect.stringContaining(copy.openV4));
+    change("192.0.2.10/32");
+    expect(screen.queryByText(copy.openV4)).not.toBeInTheDocument();
+    change("2001:db8::1/0");
+    expect(screen.getByText(copy.openV6)).toBeVisible();
+    const rules = "192.0.2.10/0,2001:db8::1/0";
+    change(rules);
+    expect(screen.getByText(copy.openBoth)).toBeVisible();
+    expect(screen.getByText(copy.allNetworks)).toBeVisible();
+    click("Continue");
+    expect(screen.getByText(copy.openBoth)).toBeVisible();
+    expect(screen.getByText("192.0.2.10/0")).toBeVisible();
+    expect(screen.getByText("2001:db8::1/0")).toBeVisible();
+    click(en.apikeys.create);
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(expect.objectContaining({ ipWhitelist: rules })),
+    );
+  });
+
+  it.each([
+    ["rateLimitPerMinute", "00"],
+    ["monthlyQuota", "0.0"],
+  ])("warns when %s will be sent as zero, including alternate spellings", async (name, value) => {
+    openGuide();
+    await reachSecurity();
+    expect(screen.queryByText(en.apikeys.guide.zeroLimit)).not.toBeInTheDocument();
+    fireEvent.change(document.getElementById(name)!, { target: { value } });
+    expect(screen.getByText(en.apikeys.guide.zeroLimit)).toBeVisible();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days30 }));
+    click("Continue");
+    expect(button(en.apikeys.create)).toBeEnabled();
+    expect(screen.getByText(en.apikeys.guide.zeroLimit)).toBeVisible();
+  });
+
   it("requires an explicit return to unrestricted after the last address is removed", async () => {
     openGuide();
     await reachSecurity();

@@ -68,7 +68,14 @@ export const en = {
       noMonthlyLimit: "No monthly limit",
       additional: "Additional fields",
       zeroLimit:
-        "A zero limit blocks requests. Leave the field empty if you want the default instead.",
+        "Zero blocks requests. A blank minute limit uses the server default. A blank monthly quota sets no monthly cap on this key.",
+      allV4: "All IPv4 addresses",
+      allV6: "All IPv6 addresses",
+      allNetworks: "All IPv4 and IPv6 addresses",
+      openV4: "A /0 range allows every IPv4 address. Use a narrower range to limit access.",
+      openV6: "A /0 range allows every IPv6 address. Use a narrower range to limit access.",
+      openBoth:
+        "These /0 ranges allow every IPv4 and IPv6 address. This list does not limit access by IP.",
       basics: "Basics",
       basicsDetail: "Name and purpose",
       permissionsDetail: "Scopes and access",

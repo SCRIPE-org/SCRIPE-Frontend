@@ -216,6 +216,22 @@ describe("API key settings and scopes", () => {
     }
   });
 
+  it("shows family-wide network coverage only when the saved list is visible", () => {
+    const key = detail.copyWith({ ipWhitelist: "0.0.0.0/0,2001:db8::/48" });
+    const panel = () => (
+      <ApiKeySettingsPanel detail={key} canUpdate isUpdating={false} onUpdate={vi.fn()} />
+    );
+    const view = render(panel());
+    expect(view.getByText("apikeys.guide.openV4")).toBeVisible();
+    expect(view.queryByText("apikeys.guide.openBoth")).not.toBeInTheDocument();
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    expect(view.getByText("apikeys.guide.openV4")).toBeVisible();
+    restricted.add("ipWhitelist");
+    view.rerender(panel());
+    expect(view.queryByText("apikeys.guide.openV4")).not.toBeInTheDocument();
+    expect(view.queryByText("0.0.0.0/0")).not.toBeInTheDocument();
+  });
+
   it("describes each submit with its own recovery guidance and labels only the actual save", () => {
     const panels = (busy: boolean) => (
       <>
