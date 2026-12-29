@@ -42,7 +42,12 @@ export function ApiKeyDangerZone({
   canDeletePermanently,
 }: ApiKeyDangerZoneProps) {
   const { t } = useI18n();
+  const [removalFor, setRemovalFor] = useState<typeof detail | null>(null);
   const [confirmName, setConfirmName] = useState("");
+  if (removalFor && removalFor !== detail) {
+    setRemovalFor(null);
+    setConfirmName("");
+  }
 
   const restricted = useIsApiKeyFieldRestricted();
   const allowRemoval = canDeletePermanently && !restricted("name") && Boolean(detail.name?.trim());
@@ -83,7 +88,9 @@ export function ApiKeyDangerZone({
               <p className="mt-1 text-sm text-nx-ink-2">{t("apikeys.dangerZone.deleteDesc")}</p>
             </div>
             <AlertDialog
+              open={removalFor === detail}
               onOpenChange={(open) => {
+                setRemovalFor(open ? detail : null);
                 if (!open) setConfirmName("");
               }}
             >
@@ -121,7 +128,7 @@ export function ApiKeyDangerZone({
                   <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={onDeletePermanently}
-                    disabled={busy || confirmName !== detail.name}
+                    disabled={busy || removalFor !== detail || confirmName !== detail.name}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
                     {t("apikeys.dangerZone.deleteBtn")}
