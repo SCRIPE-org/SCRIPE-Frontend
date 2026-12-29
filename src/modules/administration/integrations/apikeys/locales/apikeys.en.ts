@@ -24,6 +24,12 @@ export const en = {
       noMatch: "No matching keys on this page. Clear the filters or search for another name.",
     },
     guide: {
+      requiredChoices: "Required choices",
+      chosen: "Selected",
+      pendingChoice: "Pending",
+      checkAddresses: "Check IP entries",
+      checkScopes: "Review permissions",
+      unverified: "Unverified",
       summaryHint: "Updates as you configure your key.",
       afterCreation: "After creation",
       noExpiryHint: "This key has no expiry date. Revoke it when the integration stops using it.",

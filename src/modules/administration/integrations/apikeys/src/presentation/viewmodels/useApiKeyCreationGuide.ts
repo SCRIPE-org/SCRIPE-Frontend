@@ -130,10 +130,23 @@ export function useApiKeyCreationGuide({
         ? "customLoading"
         : null;
   const locked = issued || unconfirmed;
+  const scopeIssue = stale
+    ? "catalogChanged"
+    : selected.join(",").length > 200
+      ? "scopeLength"
+      : null;
+  const addressIssue = validateApiKeyAddresses(ipList);
+  const expirySelected =
+    (!customExpiry && values.expiryDays === noExpiry) ||
+    validApiKeyDays(values.expiryDays, maxApiKeyDays());
   const busy = pending || vm.isCreating;
   const invalidCatalog = !issued && (reviewing || step === "permissions") && !!catalogNotice;
   const disabled =
-    blocked || busy || unconfirmed || invalidCatalog || (reviewing && !!customNotice);
+    blocked ||
+    busy ||
+    unconfirmed ||
+    invalidCatalog ||
+    (reviewing && (!!customNotice || (!issued && !!scopeIssue)));
   const currentFields = visible.filter((field) => stage(field.name) === step);
   useLayoutEffect(() => {
     heading.current?.focus();
@@ -209,8 +222,7 @@ export function useApiKeyCreationGuide({
         if (field.name === "name" && !String(value ?? "").trim())
           newErrors.name = t("apikeys.settings.nameRequired");
         if (field.name === "ipWhitelist") {
-          const issue = validateApiKeyAddresses(ipList);
-          if (issue) newErrors.ipWhitelist = t("apikeys.guide." + issue);
+          if (addressIssue) newErrors.ipWhitelist = t("apikeys.guide." + addressIssue);
           else if (restrictNetwork && !addresses)
             newErrors.ipWhitelist = t("apikeys.guide.addressNeeded");
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
@@ -222,9 +234,7 @@ export function useApiKeyCreationGuide({
         }
         if (field.name === "scopes") {
           if (!selected.length) newErrors.scopes = t("apikeys.noScopesSelected");
-          else if (stale) newErrors.scopes = t("apikeys.guide.catalogChanged");
-          else if (selected.join(",").length > 200)
-            newErrors.scopes = t("apikeys.guide.scopeLength");
+          else if (scopeIssue) newErrors.scopes = t("apikeys.guide." + scopeIssue);
         }
         if (
           ["rateLimitPerMinute", "monthlyQuota"].includes(field.name) &&
@@ -314,6 +324,9 @@ export function useApiKeyCreationGuide({
     change,
     discovery,
     catalogNotice,
+    addressIssue,
+    scopeIssue,
+    expirySelected,
     customNotice,
     writableEntityTypeKey,
     dirtyGuardDialog: lifecycle.dirtyGuardDialog,

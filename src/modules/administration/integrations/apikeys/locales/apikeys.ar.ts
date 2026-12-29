@@ -24,6 +24,12 @@ export const ar = {
       noMatch: "لا توجد مفاتيح مطابقة في هذه الصفحة. امسح عوامل التصفية أو ابحث باسم آخر.",
     },
     guide: {
+      requiredChoices: "الاختيارات المطلوبة",
+      chosen: "تم الاختيار",
+      pendingChoice: "بانتظار الاختيار",
+      checkAddresses: "راجع عناوين IP",
+      checkScopes: "راجع الصلاحيات",
+      unverified: "غير مؤكدة",
       summaryHint: "يتحدّث الملخص مع كل اختيار.",
       afterCreation: "بعد الإنشاء",
       noExpiryHint: "لن تنتهي صلاحية المفتاح تلقائيًا. ألغِه عند توقّف التكامل عن استخدامه.",
