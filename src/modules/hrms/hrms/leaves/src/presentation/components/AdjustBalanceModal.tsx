@@ -69,7 +69,7 @@ export function AdjustBalanceModal({
               <div className="mt-1 flex items-center justify-between text-xs text-nx-ink-2">
                 <span>Current Remaining:</span>
                 <span className="font-mono font-semibold text-nx-ink">
-                  {staffBalance.remainingDays} days
+                  {t("leaves.common.dayCount", { count: staffBalance.remainingDays })}
                 </span>
               </div>
             </div>

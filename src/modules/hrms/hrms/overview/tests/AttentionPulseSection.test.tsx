@@ -1,6 +1,10 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import {
+  interpolateI18nParams,
+  resolveI18nEntry,
+} from "@core/providers/utils/i18n-plural";
 import { AttentionPulse } from "../src/domain/entities/HrmsOverview";
 import { AttentionPulseSection } from "../src/presentation/components/AttentionPulseSection";
 import { en as overviewEn } from "../locales/overview.en";
@@ -8,29 +12,19 @@ import { ar as overviewAr } from "../locales/overview.ar";
 
 let mockLanguage: "en" | "ar" = "ar";
 
-function lookupKey(obj: Record<string, unknown>, key: string): string | undefined {
-  const parts = key.split(".");
-  let current: unknown = obj;
-  for (const part of parts) {
-    if (!current || typeof current !== "object" || !(part in current)) return undefined;
-    current = (current as Record<string, unknown>)[part];
-  }
-  return typeof current === "string" ? current : undefined;
-}
-
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     language: mockLanguage,
     direction: mockLanguage === "ar" ? "rtl" : "ltr",
     t: (key: string, params?: Record<string, string | number>) => {
       const dict = mockLanguage === "ar" ? overviewAr : overviewEn;
-      let val = lookupKey(dict as unknown as Record<string, unknown>, key) ?? key;
-      if (params) {
-        for (const [k, v] of Object.entries(params)) {
-          val = val.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
-        }
-      }
-      return val;
+      const entry = resolveI18nEntry(
+        dict as unknown as Record<string, unknown>,
+        key,
+        mockLanguage,
+        params,
+      );
+      return entry !== null ? interpolateI18nParams(entry, params) : key;
     },
   }),
 }));
@@ -184,5 +178,74 @@ describe("AttentionPulseSection leave localization and pluralization (DEF-QA-009
     expect(screen.getByText("0.5 يوم")).toBeTruthy();
     expect(screen.getByText("10 أيام")).toBeTruthy();
     expect(screen.getByText("11 يوم")).toBeTruthy();
+  });
+
+  it("pluralizes unassigned active employee and expiring contract counters in EN and AR", () => {
+    const cases: Array<{
+      lang: "en" | "ar";
+      unassigned: number;
+      contracts: number;
+      expectedUnassigned: string;
+      expectedContracts: string;
+    }> = [
+      {
+        lang: "en",
+        unassigned: 1,
+        contracts: 1,
+        expectedUnassigned: "1 active employee needs a rate baseline registered.",
+        expectedContracts: "1 contract approaching termination within 60 days.",
+      },
+      {
+        lang: "en",
+        unassigned: 2,
+        contracts: 2,
+        expectedUnassigned: "2 active employees need rate baselines registered.",
+        expectedContracts: "2 contracts approaching termination within 60 days.",
+      },
+      {
+        lang: "ar",
+        unassigned: 1,
+        contracts: 1,
+        expectedUnassigned: "موظف نشط واحد بحاجة إلى توثيق أساس الأجر.",
+        expectedContracts: "عقد واحد يقترب من موعد الانتهاء خلال الستين يوماً القادمة.",
+      },
+      {
+        lang: "ar",
+        unassigned: 2,
+        contracts: 2,
+        expectedUnassigned: "موظفان نشطان بحاجة إلى توثيق أساس الأجر.",
+        expectedContracts: "عقدان يقتربان من موعد الانتهاء خلال الستين يوماً القادمة.",
+      },
+      {
+        lang: "ar",
+        unassigned: 3,
+        contracts: 3,
+        expectedUnassigned: "3 موظفين نشطين بحاجة إلى توثيق أساس الأجر.",
+        expectedContracts: "3 عقود تقترب من موعد الانتهاء خلال الستين يوماً القادمة.",
+      },
+      {
+        lang: "ar",
+        unassigned: 11,
+        contracts: 11,
+        expectedUnassigned: "11 موظفاً نشطاً بحاجة إلى توثيق أساس الأجر.",
+        expectedContracts: "11 عقداً يقترب من موعد الانتهاء خلال الستين يوماً القادمة.",
+      },
+    ];
+
+    for (const c of cases) {
+      mockLanguage = c.lang;
+      const pulse = new AttentionPulse({
+        contractsExpiring30DaysCount: 0,
+        contractsExpiring60DaysCount: c.contracts,
+        expiringContracts: [],
+        pendingLeaveRequestsCount: 0,
+        pendingLeaveRequests: [],
+        unassignedCompensationCount: c.unassigned,
+      });
+      const { unmount } = render(<AttentionPulseSection attention={pulse} />);
+      expect(screen.getByText(c.expectedUnassigned)).toBeTruthy();
+      expect(screen.getByText(c.expectedContracts)).toBeTruthy();
+      unmount();
+    }
   });
 });

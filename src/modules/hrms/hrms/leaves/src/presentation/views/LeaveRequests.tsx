@@ -112,7 +112,7 @@ export function LeaveRequests({ vm }: LeavePanelProps) {
               align: "center",
               render: (_v, item) => (
                 <span className="font-mono font-bold text-sm text-nx-ink">
-                  {item.totalDays} {t("leaves.common.days")}
+                  {t("leaves.common.dayCount", { count: item.totalDays })}
                 </span>
               ),
             },

@@ -196,7 +196,7 @@ export function CalculateEntitlementModal({
                   {t("leaves.modals.entitlement.statutoryDays")}:
                 </span>
                 <span className="font-mono font-bold text-nx-ink">
-                  {previewResult.data.statutoryDays} days
+                  {t("leaves.common.dayCount", { count: previewResult.data.statutoryDays })}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
@@ -204,7 +204,9 @@ export function CalculateEntitlementModal({
                   {t("leaves.modals.entitlement.calculatedDays")}:
                 </span>
                 <span className="font-mono text-base font-bold text-primary">
-                  {previewResult.data.calculatedEntitledDays} days
+                  {t("leaves.common.dayCount", {
+                    count: previewResult.data.calculatedEntitledDays,
+                  })}
                 </span>
               </div>
               <div className="pt-1">

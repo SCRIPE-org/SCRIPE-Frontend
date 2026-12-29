@@ -77,7 +77,7 @@ export function WorkSchedulesView() {
               className="h-7 px-2 text-xs text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised gap-1"
             >
               <span>
-                {item.workingDaysCount} {t("workSchedules.daysCount")}
+                {t("workSchedules.workingDaysBadge", { count: item.workingDaysCount })}
               </span>
               {isExpanded ? (
                 <ChevronUp className="h-3.5 w-3.5" />

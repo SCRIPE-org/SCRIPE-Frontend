@@ -78,7 +78,7 @@ export function LeaveSettlementModal({ isOpen, onClose, onRecord, isLoading, sta
           <div className="rounded-lg border border-nx-line bg-nx-raised p-3 flex items-center justify-between">
             <span className="text-xs text-nx-ink-2">{t("leaves.balances.columns.remaining")}</span>
             <span className="font-mono text-base font-bold text-nx-ink">
-              {staffMember.remainingDays} {t("leaves.balances.days")}
+              {t("leaves.common.dayCount", { count: staffMember.remainingDays })}
             </span>
           </div>
 
@@ -97,7 +97,9 @@ export function LeaveSettlementModal({ isOpen, onClose, onRecord, isLoading, sta
               required
             />
             <p className="text-[11px] text-nx-ink-3">
-              {t("leaves.modals.settlement.maxAllowed", { max: staffMember.remainingDays })}
+              {t("leaves.modals.settlement.maxAllowedCount", {
+                count: staffMember.remainingDays,
+              })}
             </p>
           </div>
 

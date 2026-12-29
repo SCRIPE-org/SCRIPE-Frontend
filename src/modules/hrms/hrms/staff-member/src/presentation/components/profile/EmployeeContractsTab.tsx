@@ -255,10 +255,9 @@ export function EmployeeContractsTab({ vm }: Props) {
                           {t("staffMember.contracts.hrsPerWeek").replace("{count}", "").trim()}
                         </span>
                         <span className="block text-[11px] text-nx-ink-3 mt-1">
-                          {t("staffMember.contracts.noticeDays").replace(
-                            "{days}",
-                            String(activeContract.noticePeriodDays ?? 30),
-                          )}
+                          {t("staffMember.contracts.noticeDaysCount", {
+                            count: activeContract.noticePeriodDays ?? 30,
+                          })}
                         </span>
                       </div>
 

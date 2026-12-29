@@ -110,7 +110,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               : "border-success/30 bg-success/15 text-success"
           }`}
         >
-          {attention.totalAttentionItems} {t("hrms.overview.actionItems") || "Action Items"}
+          {t("hrms.overview.actionItemsCount", { count: attention.totalAttentionItems })}
         </Badge>
       </div>
 
@@ -128,9 +128,9 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               </Badge>
             </div>
             <p className="mt-2 text-xs text-nx-ink-3">
-              {attention.contractsExpiring60DaysCount}{" "}
-              {t("hrms.overview.contractsWithin60") ||
-                "contracts approaching termination within 60 days."}
+              {t("hrms.overview.contractsWithin60Count", {
+                count: attention.contractsExpiring60DaysCount,
+              })}
             </p>
 
             {attention.expiringContracts.length > 0 ? (
@@ -270,9 +270,9 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 <div className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span className="text-[11px] leading-tight">
-                    {attention.unassignedCompensationCount}{" "}
-                    {t("hrms.overview.staffNeedRate") ||
-                      "active employees need rate baseline registered."}
+                    {t("hrms.overview.staffNeedRateCount", {
+                      count: attention.unassignedCompensationCount,
+                    })}
                   </span>
                 </div>
               ) : (

@@ -281,7 +281,7 @@ export function SubmitLeaveRequestModal({
                 {t("leaves.modals.submitRequest.totalDays")}
               </Label>
               <span className="text-[11px] text-nx-ink-3">
-                {t("leaves.modals.submitRequest.calculated", { days: calculatedDays })}
+                {t("leaves.modals.submitRequest.calculatedCount", { count: calculatedDays })}
               </span>
             </div>
             <Input

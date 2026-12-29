@@ -203,7 +203,9 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
         key: "daysRemaining",
         label: "Days Left",
         render: (_v, { item }) => (
-          <span className="font-mono font-semibold text-warning">{item.daysRemaining} days</span>
+          <span className="font-mono font-semibold text-warning">
+            {t("hrms.overview.daysRemainingCount", { count: item.daysRemaining })}
+          </span>
         ),
       },
       {

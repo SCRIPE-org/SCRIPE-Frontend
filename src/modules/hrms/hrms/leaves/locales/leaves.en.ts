@@ -15,6 +15,13 @@ export const en = {
       openingExample: "e.g. Verified opening balance from legacy payroll",
       nationalHoliday: "Leave empty for national holiday",
       days: "days",
+      dayCount: "{count} days",
+      dayCount_zero: "{count} days",
+      dayCount_one: "{count} day",
+      dayCount_two: "{count} days",
+      dayCount_few: "{count} days",
+      dayCount_many: "{count} days",
+      dayCount_other: "{count} days",
     },
     tabs: {
       balances: "Annual Balances",
@@ -51,6 +58,13 @@ export const en = {
     },
     balances: {
       days: "days",
+      dayCount: "{count} days",
+      dayCount_zero: "{count} days",
+      dayCount_one: "{count} day",
+      dayCount_two: "{count} days",
+      dayCount_few: "{count} days",
+      dayCount_many: "{count} days",
+      dayCount_other: "{count} days",
       noBalances: "No leave balances recorded for the selected year.",
       columns: {
         employee: "Employee",
@@ -137,6 +151,12 @@ export const en = {
       calculating: "Calculating working days from work schedule and public holidays...",
       breakdownTitle: "Schedule-Aware Working Days Breakdown",
       chargeableDays: "{count} Chargeable Days",
+      chargeableDays_zero: "{count} Chargeable Days",
+      chargeableDays_one: "{count} Chargeable Day",
+      chargeableDays_two: "{count} Chargeable Days",
+      chargeableDays_few: "{count} Chargeable Days",
+      chargeableDays_many: "{count} Chargeable Days",
+      chargeableDays_other: "{count} Chargeable Days",
       calendarDays: "Calendar Days",
       restDays: "Rest Days Excluded",
       holidays: "Holidays Excluded",
@@ -229,6 +249,13 @@ export const en = {
         endDate: "End Date",
         totalDays: "Total Days",
         calculated: "Calculated: {days} days",
+        calculatedCount: "Calculated: {count} days",
+        calculatedCount_zero: "Calculated: {count} days",
+        calculatedCount_one: "Calculated: {count} day",
+        calculatedCount_two: "Calculated: {count} days",
+        calculatedCount_few: "Calculated: {count} days",
+        calculatedCount_many: "Calculated: {count} days",
+        calculatedCount_other: "Calculated: {count} days",
         reason: "Reason / Justification",
         reasonPlaceholder: "Explain the reason for this leave request...",
         attachment: "Supporting Attachment",
@@ -248,8 +275,36 @@ export const en = {
           "Cancel the leave request. Any previously deducted balance days will be refunded.",
         balanceDebitWarning:
           "Approving will atomically debit {days} days from the employee's annual leave balance.",
+        balanceDebitWarningCount:
+          "Approving will atomically debit {count} days from the employee's annual leave balance.",
+        balanceDebitWarningCount_zero:
+          "Approving will atomically debit {count} days from the employee's annual leave balance.",
+        balanceDebitWarningCount_one:
+          "Approving will atomically debit {count} day from the employee's annual leave balance.",
+        balanceDebitWarningCount_two:
+          "Approving will atomically debit {count} days from the employee's annual leave balance.",
+        balanceDebitWarningCount_few:
+          "Approving will atomically debit {count} days from the employee's annual leave balance.",
+        balanceDebitWarningCount_many:
+          "Approving will atomically debit {count} days from the employee's annual leave balance.",
+        balanceDebitWarningCount_other:
+          "Approving will atomically debit {count} days from the employee's annual leave balance.",
         balanceRefundNotice:
           "Cancelling will refund {days} days back to the employee's annual leave balance.",
+        balanceRefundNoticeCount:
+          "Cancelling will refund {count} days back to the employee's annual leave balance.",
+        balanceRefundNoticeCount_zero:
+          "Cancelling will refund {count} days back to the employee's annual leave balance.",
+        balanceRefundNoticeCount_one:
+          "Cancelling will refund {count} day back to the employee's annual leave balance.",
+        balanceRefundNoticeCount_two:
+          "Cancelling will refund {count} days back to the employee's annual leave balance.",
+        balanceRefundNoticeCount_few:
+          "Cancelling will refund {count} days back to the employee's annual leave balance.",
+        balanceRefundNoticeCount_many:
+          "Cancelling will refund {count} days back to the employee's annual leave balance.",
+        balanceRefundNoticeCount_other:
+          "Cancelling will refund {count} days back to the employee's annual leave balance.",
         notesOptional: "Approval Notes (Optional)",
         reasonRequired: "Reason (Mandatory)",
         approvalNotesPlaceholder: "Add any approval notes or special conditions...",
@@ -273,6 +328,13 @@ export const en = {
         nonMonetaryFact: "Strict Non-Monetary Fact",
         daysToSettle: "Days to Debit / Settle",
         maxAllowed: "Maximum allowable: {max} remaining days",
+        maxAllowedCount: "Maximum allowable: {count} remaining days",
+        maxAllowedCount_zero: "Maximum allowable: {count} remaining days",
+        maxAllowedCount_one: "Maximum allowable: {count} remaining day",
+        maxAllowedCount_two: "Maximum allowable: {count} remaining days",
+        maxAllowedCount_few: "Maximum allowable: {count} remaining days",
+        maxAllowedCount_many: "Maximum allowable: {count} remaining days",
+        maxAllowedCount_other: "Maximum allowable: {count} remaining days",
         notes: "Settlement Reason / Reference",
         notesPlaceholder: "Document exit agreement, clearance ticket, or separation reference...",
         invariantTitle: "Compliance Invariant",

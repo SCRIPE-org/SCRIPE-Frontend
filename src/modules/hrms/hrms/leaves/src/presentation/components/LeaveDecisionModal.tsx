@@ -75,7 +75,7 @@ export function LeaveDecisionModal({
                 : request.leaveTypeNameEn}
             </span>
             <span className="font-mono font-medium">
-              {request.totalDays} {t("leaves.common.days")} (
+              {t("leaves.common.dayCount", { count: request.totalDays })} (
               {formatHrmsDate(request.startDate, language)} →{" "}
               {formatHrmsDate(request.endDate, language)})
             </span>
@@ -83,13 +83,15 @@ export function LeaveDecisionModal({
 
           {request.deductsFromAnnualBalance && isApprove && (
             <div className="rounded border border-warning/20 bg-warning/10 p-2 text-[11px] text-warning">
-              ⚠️ {t("leaves.modals.decision.balanceDebitWarning", { days: request.totalDays })}
+              ⚠️{" "}
+              {t("leaves.modals.decision.balanceDebitWarningCount", { count: request.totalDays })}
             </div>
           )}
 
           {request.deductsFromAnnualBalance && isCancel && request.status === "Approved" && (
             <div className="rounded border border-info/20 bg-info/10 p-2 text-[11px] text-info">
-              ℹ️ {t("leaves.modals.decision.balanceRefundNotice", { days: request.totalDays })}
+              ℹ️{" "}
+              {t("leaves.modals.decision.balanceRefundNoticeCount", { count: request.totalDays })}
             </div>
           )}
         </div>

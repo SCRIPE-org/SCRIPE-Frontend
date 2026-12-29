@@ -56,7 +56,7 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
         priority: "core",
         render: (_v, req) => (
           <span className="font-mono font-bold text-nx-ink tabular-nums">
-            {req.totalDays} {t("staffMember.leavesSection.daysCount")}
+            {t("staffMember.leavesSection.dayCount", { count: req.totalDays })}
           </span>
         ),
       },
@@ -167,7 +167,7 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
               {t("staffMember.leavesSection.entitled")}
             </span>
             <p className="mt-1 font-mono text-xl font-bold text-nx-ink">
-              {vm.leaveBalance.entitledDays} {t("staffMember.leavesSection.daysCount")}
+              {t("staffMember.leavesSection.dayCount", { count: vm.leaveBalance.entitledDays })}
             </p>
             <span className="text-[10px] text-nx-ink-3">
               {t("staffMember.leavesSection.annualQuota")}
@@ -178,7 +178,9 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
               {t("staffMember.leavesSection.carriedOver")}
             </span>
             <p className="mt-1 font-mono text-xl font-bold text-nx-ink">
-              {vm.leaveBalance.carriedOverDays} {t("staffMember.leavesSection.daysCount")}
+              {t("staffMember.leavesSection.dayCount", {
+                count: vm.leaveBalance.carriedOverDays,
+              })}
             </p>
             <span className="text-[10px] text-nx-ink-3">
               {t("staffMember.leavesSection.priorYearRoll")}
@@ -189,7 +191,7 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
               {t("staffMember.leavesSection.adjusted")}
             </span>
             <p className="mt-1 font-mono text-xl font-bold text-nx-ink">
-              {vm.leaveBalance.adjustedDays} {t("staffMember.leavesSection.daysCount")}
+              {t("staffMember.leavesSection.dayCount", { count: vm.leaveBalance.adjustedDays })}
             </p>
             <span className="text-[10px] text-nx-ink-3">
               {t("staffMember.leavesSection.manualAdjustments")}
@@ -200,7 +202,7 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
               {t("staffMember.leavesSection.taken")}
             </span>
             <p className="mt-1 font-mono text-xl font-bold text-warning">
-              {vm.leaveBalance.usedDays} {t("staffMember.leavesSection.daysCount")}
+              {t("staffMember.leavesSection.dayCount", { count: vm.leaveBalance.usedDays })}
             </p>
             <span className="text-[10px] text-nx-ink-3">
               {t("staffMember.leavesSection.approvedAndDeducted")}
@@ -211,7 +213,7 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
               {t("staffMember.leavesSection.remaining")}
             </span>
             <p className="mt-1 font-mono text-xl font-bold text-primary">
-              {vm.leaveBalance.remainingDays} {t("staffMember.leavesSection.daysCount")}
+              {t("staffMember.leavesSection.dayCount", { count: vm.leaveBalance.remainingDays })}
             </p>
             <span className="text-[10px] text-nx-ink-3">
               {t("staffMember.leavesSection.availableBalance")}

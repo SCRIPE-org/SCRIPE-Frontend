@@ -36,7 +36,7 @@ export function UpcomingLeaves({ vm }: LeavePanelProps) {
             <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
               {[7, 14, 30, 60, 90].map((d) => (
                 <SelectItem key={d} value={d.toString()}>
-                  {d} {t("leaves.balances.days")}
+                  {t("leaves.common.dayCount", { count: d })}
                 </SelectItem>
               ))}
             </SelectContent>
