@@ -291,6 +291,41 @@ describe("Payroll Localization Regression", () => {
     expect(slipEnText).not.toContain("2026-11-30");
     slip.unmount();
 
+    // Verify NeedsReview & payment method badges are localized in Arabic (DEF-QA-014)
+    currentLocale = "ar";
+    const needsReviewSlip = new EmployeePayslip({
+      employeeResultId: "res-3",
+      payrollRunId: "run-1",
+      runNumber: "PR-2026-11-01",
+      periodName: "CL November 2026 Payroll",
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      staffMemberId: "staff-1",
+      employeeCode: "EMP-000002",
+      employeeName: "سارة محمد إبراهيم",
+      wageBasis: "Monthly",
+      grossEarnings: 21750,
+      employeeSocialInsurance: 1837,
+      incomeTaxWithholding: 2824.61,
+      martyrsFund: 10.88,
+      authorizedDeductions: 500,
+      totalEmployeeWithholdings: 5172.49,
+      netPayable: 16577.51,
+      employerSocialInsurance: 3131.25,
+      runStatus: "NeedsReview",
+      paymentMethod: "BankTransfer",
+      paymentReference: "REF-123",
+      generatedAtUtc: "2026-11-28T13:44:50Z",
+      lineItems: [],
+    });
+    const slipAr = render(
+      <PayslipModal payslip={needsReviewSlip} isOpen={true} onClose={vi.fn()} isLoading={false} />,
+    );
+    const slipArText = slipAr.baseElement.textContent ?? "";
+    expect(slipArText).not.toContain("NeedsReview");
+    expect(slipArText).not.toContain("BankTransfer");
+    slipAr.unmount();
+
     currentLocale = "ar";
     const { container: arView, unmount: unmountAr } = render(<PayrollManagementView />);
     const arText = (arView.textContent ?? "").replace(/PR-2026-11-01/g, "").replace(/\u200f/g, "");
