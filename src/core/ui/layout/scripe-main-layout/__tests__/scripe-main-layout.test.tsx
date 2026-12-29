@@ -356,6 +356,7 @@ function setViewportWidth(width: number) {
 describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-823 / SCRIPE-836)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.removeItem("scr_nav_mode");
     window.localStorage.removeItem("scripe_adaptive_nav_mode");
     mockPathname = "/user/users";
     mockLanguage = "en";

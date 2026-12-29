@@ -14,12 +14,20 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAppStore } from "@core/store/useAppStore";
+import {
+  readAdaptiveNavModeFromStorage,
+  writeAdaptiveNavModeToStorage,
+} from "@core/common/theme-storage";
+import {
+  SIDEBAR_PREF_HYDRATED_EVENT,
+  notifyPersonalPreferenceChanged,
+} from "@core/common/personal-preferences-sync";
 import type { AdaptiveActiveRouteState } from "./adaptive-nav-model";
 
 export type AdaptiveDesktopMode = "expanded" | "rail" | "focus";
 export type AdaptiveViewportBand = "desktop" | "tablet" | "mobile";
 
-const NAV_MODE_STORAGE_KEY = "scripe_adaptive_nav_mode";
 const TABLET_MAX_WIDTH = 1180;
 const MOBILE_MAX_WIDTH = 760;
 
@@ -67,22 +75,11 @@ export function isFocusModeShortcut(
 }
 
 function readStoredDesktopMode(): "expanded" | "rail" {
-  if (typeof window === "undefined") return "expanded";
-  try {
-    const raw = window.localStorage.getItem(NAV_MODE_STORAGE_KEY);
-    return raw === "rail" ? "rail" : "expanded";
-  } catch {
-    return "expanded";
-  }
+  return readAdaptiveNavModeFromStorage();
 }
 
 function writeStoredDesktopMode(mode: "expanded" | "rail"): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(NAV_MODE_STORAGE_KEY, mode);
-  } catch {
-    /* ignore storage errors in restricted contexts */
-  }
+  writeAdaptiveNavModeToStorage(mode);
 }
 
 export function isEditableKeyboardTarget(target: EventTarget | null): boolean {
@@ -216,6 +213,7 @@ export function useAdaptiveShellState({
       if (viewportBand === "desktop" && desktopMode === "rail") {
         setDesktopMode("expanded");
         writeStoredDesktopMode("expanded");
+        useAppStore.getState().setSidebarOpen(true);
       } else if (viewportBand !== "desktop" && !drawerOpen) {
         setDrawerOpen(true);
       }
@@ -281,14 +279,32 @@ export function useAdaptiveShellState({
         const restored = "expanded";
         previousNonFocusModeRef.current = restored;
         writeStoredDesktopMode(restored);
+        useAppStore.getState().setSidebarOpen(true);
+        notifyPersonalPreferenceChanged("sidebarCollapsed");
         return restored;
       }
       const next = prev === "expanded" ? "rail" : "expanded";
       previousNonFocusModeRef.current = next;
       writeStoredDesktopMode(next);
+      useAppStore.getState().setSidebarOpen(next === "expanded");
+      notifyPersonalPreferenceChanged("sidebarCollapsed");
       return next;
     });
   }, [viewportBand, desktopMode, collapsibleSidebar]);
+
+  // Align adaptive desktop mode when server preferences hydrate sidebarCollapsedByDefault
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleSidebarHydrated = (event: Event) => {
+      const collapsed = (event as CustomEvent<{ collapsed?: unknown }>).detail?.collapsed;
+      if (typeof collapsed !== "boolean") return;
+      const target: "expanded" | "rail" = collapsed ? "rail" : "expanded";
+      previousNonFocusModeRef.current = target;
+      setDesktopMode((prev) => (prev === "focus" ? prev : target));
+    };
+    window.addEventListener(SIDEBAR_PREF_HYDRATED_EVENT, handleSidebarHydrated);
+    return () => window.removeEventListener(SIDEBAR_PREF_HYDRATED_EVENT, handleSidebarHydrated);
+  }, []);
 
   // Global Ctrl/Cmd+B, Alt+B, and Ctrl/Cmd+\ keyboard shortcuts (skipped when already
   // handled or when focus sits inside editable inputs/textareas/selects/contentEditable).

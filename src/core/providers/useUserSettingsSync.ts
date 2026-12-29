@@ -173,6 +173,7 @@ function normalizeSnapshotToDto(
     fontSizeScale: snapshot.fontSizeScale,
     interfaceDensity: snapshot.interfaceDensity ?? snapshot.density,
     sidebarCollapsedByDefault: snapshot.sidebarCollapsedByDefault,
+    operatingTimezone: snapshot.operatingTimezone,
     rowVersion: snapshot.rowVersion,
   };
 }
@@ -245,6 +246,7 @@ interface AccountPreferencesDto {
   fontSizeScale?: string | null;
   interfaceDensity?: string | null;
   sidebarCollapsedByDefault?: boolean | null;
+  operatingTimezone?: string | null;
   rowVersion?: string | null;
 }
 
@@ -521,6 +523,91 @@ function hydratePersonalOwnersFromServer(
     broadcastSidebarPrefHydrated(server.sidebarCollapsedByDefault);
     if (useAppStore.getState().sidebarOpen !== desiredOpen) {
       owners.setSidebarOpen(desiredOpen);
+    }
+  }
+
+  // Hydrate personal ergonomics pre-paint mirrors & DOM attributes (never Layer-3 tenant keys
+  // PREF_THEME, PREF_LANG, PREF_SIDEBAR_COLLAPSED).
+  if (!skipFields?.has("interfaceDensity")) {
+    const density = mapSpacingToDensity(server.interfaceDensity);
+    if (density) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PREF_DENSITY, density);
+      } catch {
+        /* ignore restricted storage */
+      }
+      if (typeof document !== "undefined") {
+        document.documentElement.setAttribute("data-density", density);
+      }
+      if (useAppStore.getState().density !== density) {
+        useAppStore.getState().setDensity(density);
+      }
+    }
+  }
+
+  if (
+    !skipFields?.has("highContrastEnabled") &&
+    typeof server.highContrastEnabled === "boolean"
+  ) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.PREF_HIGH_CONTRAST,
+        server.highContrastEnabled ? "true" : "false",
+      );
+    } catch {
+      /* ignore restricted storage */
+    }
+    if (typeof document !== "undefined") {
+      if (server.highContrastEnabled) {
+        document.documentElement.setAttribute("data-high-contrast", "true");
+      } else {
+        document.documentElement.removeAttribute("data-high-contrast");
+      }
+    }
+  }
+
+  if (
+    !skipFields?.has("reducedMotionEnabled") &&
+    typeof server.reducedMotionEnabled === "boolean"
+  ) {
+    try {
+      if (server.reducedMotionEnabled) {
+        localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+      }
+    } catch {
+      /* ignore restricted storage */
+    }
+    if (typeof document !== "undefined") {
+      if (server.reducedMotionEnabled) {
+        document.documentElement.setAttribute("data-reduced-motion", "true");
+      } else {
+        document.documentElement.removeAttribute("data-reduced-motion");
+      }
+    }
+  }
+
+  if (!skipFields?.has("fontSizeScale")) {
+    const fontScale = mapScaleToFontSize(server.fontSizeScale);
+    if (fontScale) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PREF_FONT_SIZE, fontScale);
+      } catch {
+        /* ignore restricted storage */
+      }
+    }
+  }
+
+  if (
+    !skipFields?.has("operatingTimezone") &&
+    typeof server.operatingTimezone === "string" &&
+    server.operatingTimezone.trim().length > 0
+  ) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.PREF_TIMEZONE, server.operatingTimezone.trim());
+    } catch {
+      /* ignore restricted storage */
     }
   }
 }
@@ -1053,6 +1140,17 @@ function useUserSettingsSyncRuntime(enabled: boolean): UserSettingsSyncState {
         if (debounceTimer.current) {
           clearTimeout(debounceTimer.current);
           debounceTimer.current = null;
+        }
+      }
+
+      if (
+        typeof normalized.operatingTimezone === "string" &&
+        normalized.operatingTimezone.trim().length > 0
+      ) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PREF_TIMEZONE, normalized.operatingTimezone.trim());
+        } catch {
+          /* ignore restricted storage */
         }
       }
 

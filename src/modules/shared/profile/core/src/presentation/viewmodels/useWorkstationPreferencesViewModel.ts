@@ -2,6 +2,10 @@
 
 /** Workstation Preferences & Ergonomics ViewModel (theme, contrast, font scale, density, locale, timezone, motion, startup, reset). */
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ACCOUNT_PREFERENCES_SYNCED_EVENT,
+  type AccountPreferencesSyncedEventDetail,
+} from "@core/common/personal-preferences-sync";
 import { useTheme } from "@core/providers/theme-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -83,6 +87,7 @@ export function useWorkstationPreferencesViewModel() {
     syncStatus,
     pendingCount,
     clearError: clearQueueError,
+    syncExternalRowVersion,
   } = usePreferencesMutationQueue({
     initialRowVersion: preferences?.rowVersion,
     mutate: (patch) => updatePreferences(patch),
@@ -112,6 +117,46 @@ export function useWorkstationPreferencesViewModel() {
       setReducedMotionState,
     });
   }, [preferences, setAppStoreDensity]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePreferencesSynced = (event: Event) => {
+      const detail = (event as CustomEvent<AccountPreferencesSyncedEventDetail>).detail;
+      if (!detail || detail.source !== "sync-hook" || !detail.preferences) return;
+      const incoming = detail.preferences;
+      syncExternalRowVersion(incoming.rowVersion ?? undefined);
+      const partial: Partial<SovereignPreferencesSlice> = {};
+      if (typeof incoming.highContrastEnabled === "boolean") {
+        partial.highContrastEnabled = incoming.highContrastEnabled;
+      }
+      if (typeof incoming.reducedMotionEnabled === "boolean") {
+        partial.reducedMotionEnabled = incoming.reducedMotionEnabled;
+      }
+      if (typeof incoming.fontSizeScale === "string") {
+        partial.fontSizeScale = incoming.fontSizeScale;
+      }
+      const nextDensity = incoming.interfaceDensity ?? incoming.density;
+      if (typeof nextDensity === "string") {
+        partial.density = nextDensity as SovereignPreferencesSlice["density"];
+      }
+      if (typeof incoming.operatingTimezone === "string") {
+        partial.operatingTimezone = incoming.operatingTimezone;
+      }
+      if (Object.keys(partial).length > 0) {
+        hydrateErgonomicsFromPreferences(partial as SovereignPreferencesSlice, {
+          setDensityState,
+          setAppStoreDensity,
+          setTimezoneState,
+          setHighContrastState,
+          setFontSizeScaleState,
+          setReducedMotionState,
+        });
+      }
+    };
+    window.addEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, handlePreferencesSynced);
+    return () =>
+      window.removeEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, handlePreferencesSynced);
+  }, [syncExternalRowVersion, setAppStoreDensity]);
 
   const isImpersonationSession = useCallback(() => {
     if (typeof window === "undefined") return false;
