@@ -30,7 +30,9 @@ export class ApiKeyDetailService implements IApiKeyDetailService {
   }
 
   async rotate(id: string): Promise<CreateApiKeyResult> {
-    return this.api.post(API_KEYS_ENDPOINTS.ROTATE(id), {});
+    return this.api.post(API_KEYS_ENDPOINTS.ROTATE(id), {}, undefined, {
+      idempotencyKey: crypto.randomUUID(),
+    });
   }
 
   async getStats(id: string): Promise<ApiKeyStatsDto> {
