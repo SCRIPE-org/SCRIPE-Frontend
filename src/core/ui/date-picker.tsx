@@ -376,7 +376,18 @@ export function DatePicker({
 
       if (event.key === "Escape") {
         if (event.defaultPrevented) return;
+        // Let CustomCalendar handle Escape inside its month/year listbox subview first.
+        const target = event.target as Node | null;
+        if (
+          target &&
+          calendarRef.current?.contains(target) &&
+          calendarRef.current.querySelector('[role="listbox"]')
+        ) {
+          return;
+        }
         event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
         setAnimateOpen(false);
         setShowCalendar(false);
         triggerRef.current?.focus();
@@ -417,12 +428,12 @@ export function DatePicker({
 
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("scroll", handleWindowScroll, true);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("scroll", handleWindowScroll, true);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [showCalendar]);
 

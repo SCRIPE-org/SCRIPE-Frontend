@@ -233,6 +233,28 @@ describe("DatePicker dialog focus trap and Escape restoration", () => {
     expect(trigger).toHaveFocus();
   });
 
+  it("stops Escape propagation so an open calendar does not dismiss a parent dialog (DEF-QA-012)", () => {
+    const parentEscape = vi.fn();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") parentEscape(e);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    try {
+      render(<DatePicker id="d" value="2026-03-15" onChange={vi.fn()} />);
+      openByKeyboard();
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toBeInTheDocument();
+      expect(dialog.querySelector('[role="listbox"]')).toBeNull();
+
+      fireEvent.keyDown(tabStops()[0], { key: "Escape" });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(parentEscape).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener("keydown", onKeyDown);
+    }
+  });
+
   it("backs out of month view on first Escape before closing on second Escape", () => {
     render(<DatePicker id="d" value="2026-03-15" onChange={vi.fn()} />);
     const trigger = openByKeyboard();
