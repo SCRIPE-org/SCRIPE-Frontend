@@ -12,6 +12,28 @@ function isRejected(cause: unknown) {
   return typeof cause === "object" && cause !== null && "status" in cause && cause.status === 422;
 }
 
+// A 409 can also mean a secret was already issued and cannot be replayed.
+// Only the complete concurrency response identifies a rejected stale write.
+function isRotationConflict(cause: unknown) {
+  if (
+    !cause ||
+    typeof cause !== "object" ||
+    !("status" in cause) ||
+    cause.status !== 409 ||
+    !("details" in cause)
+  )
+    return false;
+  const { details } = cause;
+  return (
+    typeof details === "object" &&
+    details !== null &&
+    "statusCode" in details &&
+    details.statusCode === 409 &&
+    "errorCode" in details &&
+    details.errorCode === "ENTITY_CONCURRENCY_CONFLICT"
+  );
+}
+
 /** Send credential requests directly to the repository. Only the record ID may reach CRUD. */
 export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: string | null) {
   const { tenantScope, epoch, isScopeReady } = useModuleQueryScope({ requireAuth: true });
@@ -149,6 +171,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       return { id: result.id };
     } catch (cause) {
       if (!current()) return;
+      if (keyId && isRotationConflict(cause)) return failure(t("apikeys.rotate.changed"));
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }
