@@ -1042,6 +1042,43 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it("expires a detail record at the same instant as its rotation eligibility", () => {
+    const expiresAt = "2030-01-02T00:00:00.000Z";
+    const cutoff = Date.parse(expiresAt);
+    using now = vi.spyOn(Date, "now").mockReturnValue(cutoff - 1);
+    const detail = active.copyWith({ expiresAt });
+    expect(detail.status).toBe("active");
+    expect(detail.isExpired).toBe(false);
+
+    now.mockReturnValue(cutoff);
+    expect(detail.status).toBe("expired");
+    expect(detail.isExpired).toBe(true);
+    expect(active.copyWith({ expiresAt: undefined }).status).toBe("unknown");
+    expect(active.copyWith({ expiresAt: "invalid" }).isExpired).toBe(false);
+  });
+
+  it.each([{ name: "New name" }, { scopes: "read" }])(
+    "blocks a saved editor callback at the expiry instant without sending %o",
+    async (patch) => {
+      const cutoff = Date.now() + 60_000;
+      getById.mockResolvedValue(
+        active.copyWith({ expiresAt: new Date(cutoff).toISOString(), scopes: "read,export" }),
+      );
+      const { result, checkCaches } = await mountDetail();
+      await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+      expect(result.current.lifecycleStatus).toBe("active");
+      const save = result.current.update;
+
+      using _now = vi.spyOn(Date, "now").mockReturnValue(cutoff);
+      await act(async () => {
+        expect(await save(patch)).toBe(false);
+      });
+      expect(update).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
+      checkCaches();
+    },
+  );
+
   it("checks expiry again at dispatch", async () => {
     const expiry = Date.now() + 60000;
     getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(expiry).toISOString() }));

@@ -321,6 +321,21 @@ describe("API key list revocation", () => {
     },
   );
 
+  it("expires a list row at the exact UTC cutoff without another fetch", () => {
+    const expiresAt = "2030-01-02T00:00:00.000Z";
+    const cutoff = Date.parse(expiresAt);
+    using now = vi.spyOn(Date, "now").mockReturnValue(cutoff - 1);
+    const item = row.copyWith({ expiresAt });
+    expect(item.status).toBe("active");
+    expect(item.isExpired).toBe(false);
+
+    now.mockReturnValue(cutoff);
+    expect(item.status).toBe("expired");
+    expect(item.isExpired).toBe(true);
+    expect(row.status).toBe("active");
+    expect(row.isExpired).toBe(false);
+  });
+
   it("keeps incomplete lifecycle metadata unknown and never invents a creation time", () => {
     const item = ApiKeyMapper.toEntity({ id: "opaque", name: "Partial" } as Parameters<
       typeof ApiKeyMapper.toEntity
