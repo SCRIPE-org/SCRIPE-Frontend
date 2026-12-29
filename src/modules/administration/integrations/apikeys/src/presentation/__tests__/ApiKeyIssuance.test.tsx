@@ -404,6 +404,59 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it.each(["settings", "scopes", "revoke", "delete"])(
+    "rereads a conflicting %s write without replaying it or reporting success",
+    async (kind) => {
+      const { result, checkCaches } = await mountDetail();
+      const before = result.current;
+      const send = kind === "delete" ? remove : kind === "revoke" ? revoke : update;
+      send.mockRejectedValueOnce({ status: 409, message: value });
+      const refresh = Promise.withResolvers<ApiKeyDetail>();
+      getById.mockReturnValueOnce(refresh.promise);
+      let pending!: Promise<boolean>;
+      await act(async () => {
+        if (kind === "delete") pending = before.deleteKey();
+        else if (kind === "revoke") pending = before.revokeKey();
+        else if (kind === "settings") pending = before.update({ name: "new" });
+        else pending = before.update({ scopes: "read,export" });
+      });
+      expect(getById).toHaveBeenCalledTimes(2);
+      expect(result.current.isBusy).toBe(true);
+      await act(async () => {
+        expect(await result.current.revokeKey()).toBe(false);
+        refresh.resolve(active.copyWith({ prefix: "rotated" }));
+        expect(await pending).toBe(false);
+      });
+      await waitFor(() => expect(result.current.detail?.prefix).toBe("rotated"));
+      expect(await before.revokeKey()).toBe(false);
+      expect(send).toHaveBeenCalledOnce();
+      expect(success).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledExactlyOnceWith({ title: "apikeys.error.rejected" });
+      expect(result.current.writeNotice).toEqual({ kind, rejected: true });
+      checkCaches();
+    },
+  );
+
+  it("drops a late conflict before readback when the workspace epoch changes", async () => {
+    const { result, checkCaches } = await mountDetail();
+    const deferred = Promise.withResolvers<void>();
+    revoke.mockReturnValueOnce(deferred.promise);
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.revokeKey();
+    });
+    scope.epoch++;
+    await act(async () => {
+      deferred.reject({ status: 409, message: value });
+      expect(await pending).toBe(false);
+    });
+    expect(revoke).toHaveBeenCalledOnce();
+    expect(getById).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    checkCaches();
+  });
+
   it.each([403, 422, 503])(
     "shows a safe error without retrying a failed write (%i)",
     async (status) => {

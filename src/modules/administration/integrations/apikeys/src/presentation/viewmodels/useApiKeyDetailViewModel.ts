@@ -185,23 +185,23 @@ export function useApiKeyDetailViewModel(keyId: string) {
         await send();
         confirmed = true;
       } catch (cause) {
+        const status =
+          typeof cause === "object" && cause !== null && "status" in cause
+            ? cause.status
+            : undefined;
         const rejected =
-          typeof cause === "object" &&
-          cause !== null &&
-          "status" in cause &&
-          typeof cause.status === "number" &&
-          [400, 401, 403, 404, 409, 422].includes(cause.status);
+          typeof status === "number" && [400, 401, 403, 404, 409, 422].includes(status);
         if (current()) {
           setWriteNotice({ kind, rejected });
           toast.error({
             title: t(rejected ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
           });
         }
-        if (rejected || !sameRecord()) return false;
+        if (!sameRecord() || (rejected && status !== 409)) return false;
       }
 
-      // A missing response can still mean a committed change. Reread the
-      // record before allowing another full-set scope replacement.
+      // A conflict means the record may have changed. A lost response may
+      // hide a committed write. Reread before allowing another change.
       const refetchType = sameRecord() ? "active" : "none";
       void qc.invalidateQueries({ queryKey: ["apikeys"], refetchType });
       if (editing) {
