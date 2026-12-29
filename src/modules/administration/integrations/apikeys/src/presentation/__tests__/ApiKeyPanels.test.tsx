@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom/vitest";
 import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -426,6 +427,45 @@ describe("API key settings and scopes", () => {
     fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
     expect(view.getByRole("searchbox")).toBeTruthy();
   });
+
+  it.each([0, 10])(
+    "displays a configured %i percent burst without adding an edit control",
+    (percent) => {
+      const view = render(
+        <ApiKeySettingsPanel
+          detail={detail.copyWith({ burstAllowancePercent: percent })}
+          canUpdate
+          isUpdating={false}
+          onUpdate={vi.fn()}
+        />,
+      );
+      expect(view.getByText("apikeys.settings.burst")).toBeVisible();
+      expect(view.getByText(String(percent) + "%")).toBeVisible();
+      fireEvent.click(view.getByText("apikeys.settings.edit"));
+      expect(view.queryByLabelText("apikeys.settings.burst")).toBeNull();
+    },
+  );
+
+  it.each(["apikeys", "integrations"])(
+    "does not infer a burst allowance from absent or restricted %s fields",
+    (resource) => {
+      const panel = (key: ApiKeyDetail) => (
+        <ApiKeySettingsPanel detail={key} canUpdate={false} isUpdating={false} onUpdate={vi.fn()} />
+      );
+      const view = render(panel(detail));
+      expect(view.getByText("10%")).toBeVisible();
+      view.rerender(panel(detail.copyWith({ burstAllowancePercent: null })));
+      expect(view.queryByText("apikeys.settings.burst")).toBeNull();
+      expect(view.queryByText("0%")).toBeNull();
+      for (const field of ["burstAllowancePercent", "rateLimitPerMinute"]) {
+        restricted.clear();
+        restricted.add(resource + "." + field);
+        view.rerender(panel(detail));
+        expect(view.queryByText("apikeys.settings.burst")).toBeNull();
+        expect(view.queryByText("10%")).toBeNull();
+      }
+    },
+  );
 
   it("keeps identity editing available when access limits are restricted", () => {
     for (const field of [

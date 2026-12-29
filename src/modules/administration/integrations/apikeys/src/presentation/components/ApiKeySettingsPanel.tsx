@@ -3,7 +3,7 @@
 import { ApiKeyAddressList } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { useState } from "react";
-import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck } from "lucide-react";
+import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
@@ -80,12 +80,27 @@ export function ApiKeySettingsPanel({
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
   const number = new Intl.NumberFormat(language);
   const rows = [
-    ...visibleLimits.map(({ field, label, icon }) => ({
-      field,
-      label,
-      icon,
-      value: detail[field],
-    })),
+    ...visibleLimits.flatMap(({ field, label, icon }) => {
+      const row = { field, label, icon, value: detail[field] };
+      if (
+        field !== "rateLimitPerMinute" ||
+        restricted("burstAllowancePercent") ||
+        detail.burstAllowancePercent == null
+      )
+        return [row];
+      // The allowance qualifies the minute limit. It is not an editable limit on this form.
+      return [
+        row,
+        {
+          field: "burstAllowancePercent",
+          label: "apikeys.settings.burst",
+          icon: Zap,
+          value: new Intl.NumberFormat(language, { style: "percent" }).format(
+            detail.burstAllowancePercent / 100,
+          ),
+        },
+      ];
+    }),
     {
       field: "ipWhitelist",
       label: "apikeys.settings.allowedIPs",

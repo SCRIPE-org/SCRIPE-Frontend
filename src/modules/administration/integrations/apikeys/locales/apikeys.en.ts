@@ -243,6 +243,7 @@ export const en = {
       rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {
+      burst: "Burst above minute limit",
       allowedIPs: "Allowed IPs",
       resetLabel: "Quota reset day",
       notSet: "Not set",
