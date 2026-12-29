@@ -269,9 +269,9 @@ export function PayrollManagementView() {
             ) : (
               <FileSpreadsheet className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             )}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div
-                className={`font-semibold uppercase tracking-wide ${
+                className={`font-semibold uppercase tracking-wide break-words ${
                   vm.selectedRun.isFinalized ? "text-success" : "text-primary"
                 }`}
               >
@@ -283,7 +283,7 @@ export function PayrollManagementView() {
                     }`
                   : t("hrms.payroll.notYetStatutorilyFinal")}
               </div>
-              <p className="mt-0.5 text-nx-ink-2">
+              <p className="mt-0.5 text-nx-ink-2 break-words">
                 {vm.selectedRun.isFinalized
                   ? t("hrms.payroll.finalizedSnapshotDesc", {
                       by: vm.selectedRun.finalizedBy || t("hrms.payroll.authorizedOperator"),
@@ -291,8 +291,11 @@ export function PayrollManagementView() {
                   : t("hrms.payroll.draftNotice")}
               </p>
               {vm.selectedRun.paymentReference && (
-                <div className="mt-2 flex items-center gap-2">
-                  <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant="outline"
+                    className="border-info/30 bg-info/10 text-info max-w-full whitespace-normal break-all text-start"
+                  >
                     {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
                     {vm.selectedRun.paymentReference}
                   </Badge>
