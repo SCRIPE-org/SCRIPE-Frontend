@@ -106,11 +106,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
 
   return (
     <section
-      className={
-        reviewing
-          ? "mx-auto w-full min-w-0 max-w-4xl space-y-4 pb-6"
-          : "mx-auto w-full min-w-0 max-w-7xl space-y-4 pb-6"
-      }
+      className="mx-auto w-full min-w-0 max-w-7xl space-y-3"
       dir={direction}
       aria-labelledby="key-setup-title"
     >
@@ -128,7 +124,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         </div>
         <div
           aria-hidden="true"
-          className="hidden h-20 w-72 shrink-0 items-center justify-center md:flex"
+          className="hidden h-16 w-64 shrink-0 items-center justify-center md:flex"
         >
           <span className="grid size-10 -rotate-6 place-items-center rounded-nx-lg border border-nx-line bg-nx-surface text-nx-ink-2">
             <CodeXml className="size-5" />
@@ -146,17 +142,17 @@ export function ApiKeyCreationGuide(props: CreationProps) {
       <div
         className={
           reviewing
-            ? "max-w-4xl"
+            ? "min-w-0"
             : "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,28%)]"
         }
       >
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-3">
           <ol className="grid grid-cols-4 gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-1.5 sm:gap-2 sm:p-2">
             {steps.map((part, i) => (
               <li
                 key={part}
                 aria-current={i === index ? "step" : undefined}
-                className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-nx-md border border-transparent px-1 py-2 text-center text-xs font-semibold text-nx-ink-2 aria-[current=step]:border-nx-accent/30 aria-[current=step]:bg-nx-accent-wash aria-[current=step]:text-nx-ink sm:flex-row sm:gap-2 sm:text-start sm:text-sm"
+                className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-nx-md border border-transparent px-1 py-1.5 text-center text-xs font-semibold text-nx-ink-2 aria-[current=step]:border-nx-accent/30 aria-[current=step]:bg-nx-accent-wash aria-[current=step]:text-nx-ink sm:flex-row sm:gap-2 sm:text-start sm:text-sm"
               >
                 <span
                   className={`grid size-6 shrink-0 place-items-center rounded-full font-semibold tabular-nums sm:size-8 ${i === index ? "bg-nx-accent-fill text-nx-on-fill" : i < index ? "bg-success/10 text-success" : "border border-nx-line bg-nx-ground"}`}
@@ -173,7 +169,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             ))}
           </ol>
           <Card className="min-w-0 gap-0 overflow-hidden py-0">
-            <div className="space-y-1.5 border-b border-nx-line px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-nx-line px-4 py-3 sm:px-5">
               <h2
                 ref={guide.heading}
                 tabIndex={-1}
@@ -187,7 +183,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 </span>
                 {label(titles[step])}
               </h2>
-              <p className="text-sm leading-relaxed text-nx-ink-2 sm:ps-11">{label(hints[step])}</p>
+              <p className="text-sm leading-relaxed text-nx-ink-2 max-sm:ps-10">
+                {label(hints[step])}
+              </p>
             </div>
             <form
               ref={guide.formRef}
@@ -196,7 +194,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
               autoComplete="off"
               aria-busy={busy}
             >
-              <div className="space-y-5 p-4 sm:p-6">
+              <div className={reviewing ? "space-y-3 px-4 py-3 sm:px-5" : "space-y-4 p-4 sm:p-5"}>
                 {guide.blocked ? (
                   <Alert variant="warning">
                     <AlertDescription>{label("denied")}</AlertDescription>
@@ -254,15 +252,23 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         error={guide.errors.scopes}
                       />
                     )}
-                    {reviewing && editableFields.length > 0 && (
-                      <h3 className="border-t border-nx-line pt-4 font-semibold text-nx-ink">
-                        {label("additional")}
-                      </h3>
-                    )}
                     {editableFields.length > 0 && (
                       <div
-                        className={step === "security" ? "grid gap-4 sm:grid-cols-2" : "space-y-4"}
+                        className={
+                          reviewing
+                            ? "grid gap-3 border-t border-nx-line pt-3 sm:grid-cols-2"
+                            : step === "security"
+                              ? "grid gap-4 sm:grid-cols-2"
+                              : "space-y-4"
+                        }
                       >
+                        {reviewing && (
+                          <h3
+                            className={`font-semibold text-nx-ink ${editableFields.length === 1 ? "self-center" : "col-span-full"}`}
+                          >
+                            {label("additional")}
+                          </h3>
+                        )}
                         {editableFields.map((field) => (
                           <div
                             key={field.name}
@@ -321,12 +327,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 )}
               </div>
               {reviewing && !locked && (
-                <div className="flex items-start gap-2 border-t border-nx-line bg-nx-accent-wash px-4 py-3 text-sm leading-relaxed text-nx-ink sm:px-6">
+                <div className="flex items-start gap-2 border-t border-nx-line bg-nx-accent-wash px-4 py-2 text-sm leading-relaxed text-nx-ink sm:px-5">
                   <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {label("singleHint")}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-ground/50 p-4 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-ground/50 px-4 py-3 sm:px-5">
                 <Button
                   type="button"
                   variant="ghost"

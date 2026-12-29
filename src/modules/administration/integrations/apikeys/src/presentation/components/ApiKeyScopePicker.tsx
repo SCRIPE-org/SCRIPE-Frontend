@@ -27,9 +27,12 @@ const previewSize = 3;
 
 function ScopeName({ code, label }: { code: string; label?: string }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start leading-snug [overflow-wrap:anywhere] sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 text-start leading-snug [overflow-wrap:anywhere]">
       {label && label !== code && <bdi className="text-sm font-medium text-nx-ink">{label}</bdi>}
-      <bdi dir="ltr" className="max-w-full font-mono text-xs text-nx-ink-2">
+      <bdi
+        dir="ltr"
+        className="max-w-full rounded-nx-sm bg-nx-ground px-1.5 py-0.5 font-mono text-xs text-nx-ink-2"
+      >
         {code}
       </bdi>
     </span>
@@ -233,7 +236,7 @@ export function ApiKeyScopeReview({ options, selected }: ScopeListProps) {
     <div className="space-y-2">
       <ul id={id} className="divide-y divide-nx-line">
         {(expanded ? selected : selected.slice(0, previewSize)).map((code) => (
-          <li key={code} className="py-2">
+          <li key={code} className="py-1.5">
             <ScopeName
               code={code}
               label={labels.get(code) ?? t("apikeys.guide.scopeUnavailable")}

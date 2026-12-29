@@ -25,7 +25,16 @@ function ReviewGroup({
   const Icon = sectionIcons[section];
   const title = t("apikeys.guide." + section);
   return (
-    <section aria-label={title} className="min-w-0 space-y-3 py-4 first:pt-0 last:pb-0">
+    <section
+      aria-label={title}
+      className={
+        section === "permissions"
+          ? "min-w-0 space-y-1 border-t border-nx-line pt-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-t-0 lg:ps-5 lg:pt-0"
+          : section === "security"
+            ? "min-w-0 space-y-2 border-t border-nx-line pt-2"
+            : "min-w-0 space-y-1"
+      }
+    >
       <header className="flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 font-semibold text-nx-ink">
           <Icon className="size-4 text-nx-accent" aria-hidden="true" />
@@ -64,7 +73,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
   const description = String(values.description ?? "").trim();
   const label = (key: string) => t("apikeys.guide." + key);
   return (
-    <div className="divide-y divide-nx-line">
+    <div className="grid min-w-0 gap-y-3 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-5">
       <ReviewGroup section="basics" onEdit={edit}>
         <p className="text-lg font-semibold text-nx-ink [overflow-wrap:anywhere]">
           <bdi>{String(values.name ?? "").trim()}</bdi>
@@ -80,7 +89,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
       </ReviewGroup>
       {(limits.length > 0 || "ipWhitelist" in values) && (
         <ReviewGroup section="security" onEdit={edit}>
-          <dl className="grid min-w-0 gap-4 text-sm sm:grid-cols-3">
+          <dl className="grid min-w-0 grid-cols-2 items-end gap-3 text-sm sm:grid-cols-3">
             {limits.map((f) => {
               const raw = String(values[f.name] ?? "").trim();
               const content =
@@ -90,7 +99,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
                     ? numbers.format(Number(raw))
                     : label(f.name === "monthlyQuota" ? "noMonthlyLimit" : "defaults");
               return (
-                <div key={f.name} className="min-w-0 space-y-1">
+                <div key={f.name} className="min-w-0 space-y-1 max-sm:first:col-span-full">
                   <dt className="text-xs text-nx-ink-2">{f.label}</dt>
                   <dd className="font-semibold tabular-nums text-nx-ink [overflow-wrap:anywhere]">
                     <bdi>{content}</bdi>
@@ -99,7 +108,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
               );
             })}
             {"ipWhitelist" in values && (
-              <div className="col-span-full min-w-0 space-y-2">
+              <div className="col-span-full min-w-0 space-y-1">
                 <dt className="text-xs text-nx-ink-2">{label("addresses")}</dt>
                 <dd>
                   {addresses ? (
