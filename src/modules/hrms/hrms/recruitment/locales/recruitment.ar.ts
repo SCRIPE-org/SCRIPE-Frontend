@@ -337,6 +337,8 @@ export const ar = {
         converting: "جاري التحويل...",
         successTitle: "تم تحويل المرشح إلى موظف بنجاح",
         successDesc: "تم تسجيل {name} كموظف برقم {code} ({status}).",
+        lifecycleStatusPendingStart: "بانتظار المباشرة",
+        lifecycleStatusActive: "نشط",
         goToEmployee: "فتح ملف الموظف",
         stayHere: "البقاء في ملف المرشح",
       },

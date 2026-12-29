@@ -20,7 +20,11 @@ import { PhoneInput } from "@core/ui/phone-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
-import { getHrmsDateLocale, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
+import {
+  formatHrmsDate,
+  getHrmsDateLocale,
+  toLocalDateInputValue,
+} from "../../../../shared/utils/hrmsDateFormat";
 import {
   validateHrmsPhone,
   getValidationErrorText,
@@ -152,13 +156,11 @@ function ConvertCandidateFormInner({
                 name: fullName || candidate.fullName,
                 code: conversionSuccess.employeeCode,
                 status:
-                  language === "ar"
-                    ? conversionSuccess.lifecycleStatus === "PendingStart"
-                      ? "بانتظار المباشرة"
-                      : conversionSuccess.lifecycleStatus === "Active"
-                        ? "نشط"
-                        : conversionSuccess.lifecycleStatus
-                    : conversionSuccess.lifecycleStatus,
+                  conversionSuccess.lifecycleStatus === "PendingStart"
+                    ? t("recruitment.profile.convert.lifecycleStatusPendingStart")
+                    : conversionSuccess.lifecycleStatus === "Active"
+                      ? t("recruitment.profile.convert.lifecycleStatusActive")
+                      : conversionSuccess.lifecycleStatus,
               })}
             </p>
           </div>
@@ -200,7 +202,7 @@ function ConvertCandidateFormInner({
             <Info className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               {t("recruitment.profile.convert.pendingStartNotice", {
-                date: hireDate,
+                date: formatHrmsDate(hireDate, language),
               })}
             </span>
           </div>

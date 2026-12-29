@@ -340,6 +340,8 @@ export const en = {
         converting: "Converting...",
         successTitle: "Candidate Converted Successfully",
         successDesc: "{name} is now registered as Employee {code} ({status}).",
+        lifecycleStatusPendingStart: "Pending Start",
+        lifecycleStatusActive: "Active",
         goToEmployee: "Open Employee Profile",
         stayHere: "Stay on Candidate Profile",
       },
