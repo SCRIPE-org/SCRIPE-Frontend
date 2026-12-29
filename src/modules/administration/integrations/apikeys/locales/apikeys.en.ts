@@ -265,6 +265,12 @@ export const en = {
       whitelist: "Allowed IP addresses",
     },
     scopesPanel: {
+      pageLimit: "Selecting this page would exceed 200 characters.",
+      pendingAdded: "To add",
+      pendingRemoved: "To remove",
+      pending: "Changes before saving",
+      grantsChanged:
+        "The key’s scopes changed while you were editing. Cancel and reopen the editor to review the latest scopes.",
       history: "Recent scope edits",
       added: "Added",
       removed: "Removed",

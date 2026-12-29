@@ -4,20 +4,21 @@ import { useId, useRef, useState } from "react";
 import { Check, ChevronDown, Layers, Minus, Plus, Search, X } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { groupScopes, type ScopeGroup } from "../viewmodels/apiKeyScopeSearch";
-import type { FieldOption } from "@core/ui/forms/form-field-types";
+import { groupScopes, type ScopeGroup, type ScopeOption } from "../viewmodels/apiKeyScopeSearch";
 import { Input } from "@core/ui/input";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
 import { Pagination, PaginationNext, PaginationPrevious } from "@core/ui/pagination";
 
 interface ScopeListProps {
-  options: readonly FieldOption[];
+  options: readonly ScopeOption[];
   selected: readonly string[];
 }
 
 interface PickerProps extends ScopeListProps {
   permissions?: readonly PermissionCatalogItem[];
   onChange: (next: string[]) => void;
+  /** Only the existing-key editor supports a visible-page action and retained, unlisted scopes. */
+  retained?: readonly string[];
   disabled?: boolean;
   error?: string;
 }
@@ -94,9 +95,15 @@ function ScopeCard({
   onFocusGroup,
   showLabels,
   limitId,
+  edit,
 }: {
+  edit?: {
+    selected: readonly string[];
+    retained: readonly string[];
+    onChange: PickerProps["onChange"];
+  };
   group: ScopeGroup;
-  catalog: Map<string, FieldOption>;
+  catalog: Map<string, ScopeOption>;
   chosen: Set<string>;
   disabled?: boolean;
   fits: (code: string) => boolean;
@@ -112,6 +119,9 @@ function ScopeCard({
   const last = Math.max(0, Math.ceil(group.matches.length / pageSize) - 1);
   const current = Math.min(page, last);
   const visible = group.matches.slice(current * pageSize, (current + 1) * pageSize);
+  const additions = edit ? visible.filter((code) => !chosen.has(code)) : [];
+  const bulkValue = edit ? [...edit.selected, ...additions] : [];
+  const bulkTooLong = edit && [...bulkValue, ...edit.retained].join(",").length > maxLength;
   const active = group.count > 0;
   const Icon = group.count === group.total ? Check : Minus;
   return (
@@ -180,7 +190,8 @@ function ScopeCard({
               <Button
                 type="button"
                 key={code}
-                title={label}
+                id={"scope-" + code}
+                title={option?.description || label}
                 variant="outline"
                 size="sm"
                 role={option ? "checkbox" : undefined}
@@ -206,12 +217,45 @@ function ScopeCard({
                   <bdi className="block text-xs font-medium leading-tight text-nx-ink" dir="ltr">
                     {code}
                   </bdi>
+                  {option?.description && showLabels && (
+                    <bdi className="block text-xs font-normal text-nx-ink-2">
+                      {option.description}
+                    </bdi>
+                  )}
                 </span>
                 <Mark className="size-3.5 shrink-0" aria-hidden="true" />
               </Button>
             );
           })}
         </div>
+        {edit && (
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-1">
+            {bulkTooLong && (
+              <span id={id + "-bulk-limit"} className="me-auto text-xs text-nx-ink-2">
+                {t("apikeys.scopesPanel.pageLimit")}
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={disabled || !additions.length || bulkTooLong}
+              aria-describedby={bulkTooLong ? id + "-bulk-limit" : undefined}
+              onClick={() => edit.onChange(bulkValue)}
+            >
+              {t("apikeys.scopesPanel.selectVisible")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={disabled || visible.every((code) => !chosen.has(code))}
+              onClick={() => edit.onChange(edit.selected.filter((code) => !visible.includes(code)))}
+            >
+              {t("apikeys.scopesPanel.clearVisible")}
+            </Button>
+          </div>
+        )}
         <ScopePages label={group.title} current={current} last={last} onPage={setPage} />
       </div>
     </li>
@@ -223,6 +267,7 @@ export function ApiKeyScopePicker({
   permissions = [],
   selected,
   onChange,
+  retained,
   disabled,
   error,
 }: PickerProps) {
@@ -263,7 +308,7 @@ export function ApiKeyScopePicker({
   const matchCount = matches.reduce((sum, g) => sum + g.matches.length, 0);
   const placeholder = focused
     ? t("apikeys.guide.searchWithin", { group: groupTitle })
-    : t("apikeys.guide.scopeSearch");
+    : t(retained ? "apikeys.scopesPanel.searchPlaceholder" : "apikeys.guide.scopeSearch");
   function focusGroup(key: string | null) {
     if (key !== null) {
       setFocused({ key, query, page, chosenOnly });
@@ -282,8 +327,8 @@ export function ApiKeyScopePicker({
   const start = current * pageSize;
   const shown = matches.slice(start, start + pageSize);
   // The server stores a comma-delimited string; separators consume the same budget as codes.
-  const used = selected.join(",").length;
-  const fits = (code: string) => used + (selected.length ? 1 : 0) + code.length <= maxLength;
+  const used = [...selected, ...(retained ?? [])].join(",").length;
+  const fits = (code: string) => used + (used ? 1 : 0) + code.length <= maxLength;
   const limited = shown.some((group) =>
     group.matches.some((code) => !chosen.has(code) && !fits(code)),
   );
@@ -411,7 +456,8 @@ export function ApiKeyScopePicker({
               disabled={disabled}
               fits={fits}
               limitId={id + "-limit"}
-              showLabels={!!active || !!query.trim() || chosenOnly}
+              edit={retained && shown.length === 1 ? { retained, selected, onChange } : undefined}
+              showLabels={!!retained || !!active || !!query.trim() || chosenOnly}
               onFocusGroup={active ? undefined : () => focusGroup(group.key)}
               toggle={(code) => {
                 if (disabled) return;

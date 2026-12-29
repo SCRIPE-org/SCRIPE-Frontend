@@ -30,6 +30,8 @@ export function permissionNames(item?: PermissionCatalogItem) {
   ];
 }
 
+export type ScopeOption = FieldOption & { description?: string };
+
 export interface ScopeGroup {
   key: string;
   title: string;
@@ -41,7 +43,7 @@ export interface ScopeGroup {
 
 /** Group only for display. The catalog code is always the exact value selected and sent. */
 export function groupScopes(
-  catalog: Map<string, FieldOption>,
+  catalog: Map<string, ScopeOption>,
   permissions: readonly PermissionCatalogItem[],
   chosen: Set<string>,
   query: string,
@@ -78,7 +80,13 @@ export function groupScopes(
     if (chosen.has(code)) group.count++;
     if (
       (!chosenOnly || chosen.has(code)) &&
-      matchesScope(terms, [code, option?.label, group.title, ...permissionNames(item)])
+      matchesScope(terms, [
+        code,
+        option?.label,
+        option?.description,
+        group.title,
+        ...permissionNames(item),
+      ])
     ) {
       if (code.toLowerCase() === query.trim().toLowerCase()) group.matches.unshift(code);
       else group.matches.push(code);
