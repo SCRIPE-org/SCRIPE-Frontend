@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { parseUtcDate } from "@core/common/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -23,6 +24,9 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   const [pending, setPending] = useState(false);
   const live = useRef<typeof owner | null>(null);
   const locked = useRef(false);
+  // Authorization can change without cancelling an already dispatched rotation.
+  // Keep the request separate from the short-lived owner of its one-time reveal.
+  const inFlight = useRef<typeof owner | null>(null);
   const visible = useRef<typeof reveal>(null);
   // An incomplete response may still represent a successful credential write.
   // Keep a synchronous fence for repeated events before React renders the warning.
@@ -34,13 +38,20 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   if (scopeChanged || owner.enabled !== enabled || owner.expiresAt !== expiresAt) {
     setOwner({ tenantScope, epoch, keyId, enabled, expiresAt });
     setReveal(null);
-    setPending(false);
+    if (scopeChanged || !keyId) setPending(false);
     if (scopeChanged || (!keyId && !enabled)) setUncertain(null);
   }
 
+  useLayoutEffect(
+    () => () => {
+      inFlight.current = null;
+    },
+    [keyId, tenantScope, epoch],
+  );
+
   useLayoutEffect(() => {
     live.current = owner;
-    locked.current = false;
+    locked.current = inFlight.current !== null;
     return () => {
       live.current = null;
       visible.current = null;
@@ -68,7 +79,9 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }
 
   function expired() {
-    return expiresAt != null && !(Date.parse(expiresAt) > Date.now());
+    if (expiresAt == null) return false;
+    const expiry = parseUtcDate(expiresAt);
+    return !expiry || expiry.getTime() <= Date.now();
   }
 
   function failure(description: string) {
@@ -80,10 +93,14 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     return keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed");
   }
 
-  function unconfirmed() {
+  function requireReconciliation() {
     const attempt = Symbol();
     outstanding.current = attempt;
     setUncertain(attempt);
+  }
+
+  function unconfirmed() {
+    requireReconciliation();
     return failure(uncertaintyMessage());
   }
 
@@ -102,6 +119,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       return;
     }
     locked.current = true;
+    if (keyId) inFlight.current = owner;
     setPending(true);
     try {
       const result = await request();
@@ -125,9 +143,18 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       }
       return unconfirmed();
     } finally {
+      const sameRotation = inFlight.current === owner;
+      if (sameRotation) inFlight.current = null;
       if (current()) {
         locked.current = visible.current !== null;
         setPending(false);
+        refresh();
+      } else if (sameRotation && live.current && !isContextEpochStale(epoch)) {
+        // The result belongs to a discarded permission context. Never reveal it
+        // or automatically repeat the POST, even when access has returned.
+        locked.current = false;
+        setPending(false);
+        requireReconciliation();
         refresh();
       }
     }

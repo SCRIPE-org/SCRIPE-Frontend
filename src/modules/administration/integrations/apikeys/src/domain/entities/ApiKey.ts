@@ -4,16 +4,14 @@
  * @module apikeys/domain
  */
 
+import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
 import { parseUtcDate } from "@core/common/utils";
 
-export interface ApiKeyData {
+export interface ApiKeyData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
   prefix: string;
   scopes: string;
-  expiresAt: string | null | undefined;
-  revokedAt: string | null | undefined;
-  isActive: boolean | undefined;
   createdAt: string | undefined;
 }
 
@@ -41,7 +39,7 @@ export class ApiKey {
   get revokedAt(): string | null | undefined {
     return this.data.revokedAt;
   }
-  get isActive(): boolean | undefined {
+  get isActive(): boolean | null | undefined {
     return this.data.isActive;
   }
   get createdAt(): string | undefined {
@@ -59,12 +57,8 @@ export class ApiKey {
     return parseUtcDate(this.data.revokedAt) !== null;
   }
 
-  get status(): "active" | "revoked" | "expired" | "unknown" {
-    if (this.isRevoked) return "revoked";
-    if (this.revokedAt !== null || (this.expiresAt !== null && !parseUtcDate(this.expiresAt)))
-      return "unknown";
-    if (this.isExpired) return "expired";
-    return this.isActive === true ? "active" : "unknown";
+  get status() {
+    return apiKeyStatus(this.data);
   }
 
   get scopesList(): string[] {

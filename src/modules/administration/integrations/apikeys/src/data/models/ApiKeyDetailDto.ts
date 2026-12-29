@@ -1,3 +1,5 @@
+import type { ApiKeyLifecycleFields } from "../../domain/entities/ApiKeyLifecycle";
+
 /**
  * Documentation for module export
  */
@@ -11,15 +13,12 @@ export interface ApiKeyScopeChangeDto {
 /**
  * Documentation for module export
  */
-export interface ApiKeyDetailDto {
+export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
   id: string;
   name: string;
   description: string;
   prefix: string;
   scopes: string;
-  expiresAt: string | null;
-  revokedAt: string | null;
-  isActive: boolean;
   createdAt: string;
   rateLimitPerMinute: number | null;
   burstAllowancePercent: number | null;

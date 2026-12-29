@@ -1,3 +1,6 @@
+import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
+import { parseUtcDate } from "@core/common/utils";
+
 /**
  * Documentation for module export
  */
@@ -11,15 +14,12 @@ export interface ApiKeyScopeChangeData {
 /**
  * Documentation for module export
  */
-export interface ApiKeyDetailData {
+export interface ApiKeyDetailData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
   description: string;
   prefix: string;
   scopes: string;
-  expiresAt: string | null;
-  revokedAt: string | null;
-  isActive: boolean;
   createdAt: string;
   // Rate Limiting
   rateLimitPerMinute: number | null;
@@ -120,16 +120,14 @@ export class ApiKeyDetail {
   }
 
   get isExpired(): boolean {
-    if (!this.data.expiresAt) return false;
-    return new Date(this.data.expiresAt) < new Date();
+    const expiry = parseUtcDate(this.data.expiresAt);
+    return expiry !== null && expiry.getTime() < Date.now();
   }
   get isRevoked(): boolean {
-    return !!this.data.revokedAt;
+    return parseUtcDate(this.data.revokedAt) !== null;
   }
-  get status(): "active" | "revoked" | "expired" {
-    if (this.isRevoked) return "revoked";
-    if (this.isExpired) return "expired";
-    return this.data.isActive ? "active" : "revoked";
+  get status() {
+    return apiKeyStatus(this.data);
   }
 
   get successRate(): number {

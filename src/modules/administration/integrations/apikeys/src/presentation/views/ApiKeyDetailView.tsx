@@ -77,7 +77,13 @@ export default function ApiKeyDetailView() {
     );
   }
   // Drafts and destructive confirmations belong to one record and authorization context.
-  return <KeyDetail key={vm.recordKey} vm={vm} detail={vm.detail} />;
+  return (
+    <KeyDetail
+      key={JSON.stringify([vm.recordKey, vm.lifecycleStatus])}
+      vm={vm}
+      detail={vm.detail}
+    />
+  );
 }
 
 function KeyDetail({
@@ -94,12 +100,12 @@ function KeyDetail({
   const [revokeOpen, setRevokeOpen] = useState(false);
   const trigger = useRef<HTMLElement | null>(null);
   const { canUpdate, canDelete } = vm;
-  const active = detail.status === "active";
+  const active = vm.lifecycleStatus === "active";
   const recovery = vm.writeNotice
     ? t(vm.writeNotice.rejected ? "apikeys.error.checkAccess" : "apikeys.error.checkResult")
     : undefined;
   function requestRevoke() {
-    if (!canDelete || !active || vm.isBusy) return;
+    if (!vm.canRevoke || !active || vm.isBusy) return;
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setRevokeOpen(true);
   }
@@ -116,8 +122,11 @@ function KeyDetail({
         canRotate={canUpdate}
         rotationUnconfirmed={vm.rotationUnconfirmed}
         headingRef={headingRef}
-        canRevoke={canDelete}
+        canRevoke={vm.canRevoke}
       />
+      {vm.lifecycleStatus === "unknown" && (
+        <RetryNotice message={t("apikeys.error.lifecycle")} retry={() => vm.retryDetail()} />
+      )}
       {(vm.writeNotice?.kind === "revoke" || vm.writeNotice?.kind === "delete") && (
         <Alert variant="warning">
           <AlertDescription>{recovery}</AlertDescription>
@@ -207,10 +216,10 @@ function KeyDetail({
           if (await vm.deleteKey()) router.push("/integrations/apikeys");
         }}
         busy={vm.isBusy}
-        canRevoke={canDelete}
+        canRevoke={vm.canRevoke}
         canDeletePermanently={canDelete}
       />
-      {canDelete && active && (
+      {vm.canRevoke && active && (
         <RevokeApiKeyDialog
           name={detail.name}
           open={revokeOpen}

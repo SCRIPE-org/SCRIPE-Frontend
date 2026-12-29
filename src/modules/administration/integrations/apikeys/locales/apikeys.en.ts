@@ -260,6 +260,8 @@ export const en = {
       showing: "Total records",
     },
     error: {
+      lifecycle:
+        "Key status could not be verified. Refresh the details before editing, rotating or revoking this key.",
       refresh:
         "Could not refresh this key. Try again to reload the details without repeating your last action.",
       unconfirmed: "Change unconfirmed",

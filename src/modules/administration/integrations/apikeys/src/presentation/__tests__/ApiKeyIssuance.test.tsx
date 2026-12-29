@@ -50,6 +50,11 @@ vi.mock("@core/cache", () => ({
 }));
 vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
 vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({}) }));
+const hidden = vi.hoisted(() => new Set<string>());
+vi.mock("@core/hooks/use-restricted-fields", () => ({
+  useIsFieldRestricted: (resource: string) => (field: string) => hidden.has(resource + "." + field),
+  useRestrictedFields: () => [],
+}));
 vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
 vi.mock("@core/hooks/use-permission-catalog", () => ({
   usePermissionCatalog: () =>
@@ -148,6 +153,7 @@ async function mountDetail() {
 describe("API key issuance", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    hidden.clear();
     Object.assign(scope, { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true });
     create.mockResolvedValue(issued);
     rotate.mockResolvedValue(issued);
@@ -157,6 +163,154 @@ describe("API key issuance", () => {
     );
   });
 
+  it.each(["apikeys", "integrations"])(
+    "fences stale writes after %s lifecycle field access changes",
+    async (resource) => {
+      const { result, rerender, checkCaches } = await mountDetail();
+      const before = result.current;
+      hidden.add(resource + ".revokedAt");
+      rerender("record");
+      expect(result.current.recordKey).not.toBe(before.recordKey);
+      expect(result.current.canUpdate).toBe(false);
+      expect(result.current.canDelete).toBe(true);
+      const restricted = result.current;
+      hidden.clear();
+      rerender("record");
+      await act(async () => {
+        for (const model of [before, restricted]) {
+          await model.rotate();
+          expect(await model.revokeKey()).toBe(false);
+          expect(await model.update({ name: "stale" })).toBe(false);
+        }
+      });
+      expect(rotate).not.toHaveBeenCalled();
+      expect(revoke).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
+      checkCaches();
+    },
+  );
+
+  it.each(["status", "expiresAt", "isActive", "revokedAt"])(
+    "drops a late rotation across %s withdrawal and restoration",
+    async (field) => {
+      const { result, rerender, checkCaches } = await mountDetail();
+      const delayed = Promise.withResolvers<typeof issued>();
+      rotate.mockReturnValueOnce(delayed.promise);
+      let pending!: ReturnType<typeof result.current.rotate>;
+      act(() => {
+        pending = result.current.rotate();
+      });
+      hidden.add("apikeys." + field);
+      rerender("record");
+      hidden.clear();
+      rerender("record");
+      expect(result.current.isRotating).toBe(true);
+      await act(async () => {
+        await result.current.rotate();
+        expect(await result.current.revokeKey()).toBe(false);
+        delayed.resolve(issued);
+        await pending;
+      });
+      expect(result.current.rotatedKey).toBeNull();
+      expect(result.current.rotationUnconfirmed).toBe(true);
+      await waitFor(() => expect(getById).toHaveBeenCalledTimes(2));
+      await act(async () => {
+        await result.current.rotate();
+      });
+      expect(rotate).toHaveBeenCalledTimes(1);
+      expect(revoke).not.toHaveBeenCalled();
+      checkCaches();
+    },
+  );
+
+  it.each(["settings", "delete", "revoke"])(
+    "retains the %s write lock while field access changes",
+    async (action) => {
+      const { result, rerender } = await mountDetail();
+      const deferred = Promise.withResolvers<void>();
+      const send = action === "settings" ? update : action === "delete" ? remove : revoke;
+      send.mockReturnValueOnce(deferred.promise);
+      let pending!: Promise<boolean>;
+      act(() => {
+        pending =
+          action === "settings"
+            ? result.current.update({ name: "new" })
+            : action === "delete"
+              ? result.current.deleteKey()
+              : result.current.revokeKey();
+      });
+      hidden.add("integrations.expiresAt");
+      rerender("record");
+      hidden.clear();
+      rerender("record");
+      expect(result.current.isBusy).toBe(true);
+      await act(async () => {
+        await result.current.rotate();
+        expect(await result.current.deleteKey()).toBe(false);
+        expect(await result.current.update({ name: "duplicate" })).toBe(false);
+        expect(await result.current.revokeKey()).toBe(false);
+        deferred.resolve();
+        expect(await pending).toBe(false);
+      });
+      expect(rotate).not.toHaveBeenCalled();
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(success).not.toHaveBeenCalled();
+      await waitFor(() => expect(result.current.isBusy).toBe(false));
+    },
+  );
+
+  it("rereads a removal when the original action can no longer navigate", async () => {
+    const { result, rerender } = await mountDetail();
+    const deferred = Promise.withResolvers<void>();
+    remove.mockReturnValueOnce(deferred.promise);
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.deleteKey();
+    });
+    hidden.add("integrations.expiresAt");
+    rerender("record");
+    getById.mockRejectedValueOnce(Object.assign(new Error("Missing"), { status: 404 }));
+    await act(async () => {
+      deferred.resolve();
+      expect(await pending).toBe(false);
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(result.current.detailError).toMatchObject({ status: 404 }));
+    expect(remove).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+  });
+
+  it("holds a lost scope response for same-record readback after access returns", async () => {
+    const { result, rerender, checkCaches } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const request = Promise.withResolvers<void>();
+    const refresh = Promise.withResolvers<ApiKeyDetail>();
+    update.mockReturnValueOnce(request.promise);
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.update({ scopes: "read,export" });
+    });
+    hidden.add("apikeys.isActive");
+    rerender("record");
+    hidden.clear();
+    rerender("record");
+    getById.mockReturnValueOnce(refresh.promise);
+    await act(async () => {
+      request.reject({ status: 503, message: value });
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    expect(result.current.isBusy).toBe(true);
+    await act(async () => {
+      expect(await result.current.update({ scopes: "read,print" })).toBe(false);
+      refresh.resolve(active.copyWith({ scopes: "read,export" }));
+      expect(await pending).toBe(false);
+    });
+    await waitFor(() => expect(result.current.detail?.scopes).toBe("read,export"));
+    expect(update).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    checkCaches();
+  });
   it("blocks stale scope callbacks during a catalog refresh and after withdrawal", async () => {
     const { result } = await mountDetail();
     await waitFor(() => expect(result.current.permissions).toHaveLength(4));

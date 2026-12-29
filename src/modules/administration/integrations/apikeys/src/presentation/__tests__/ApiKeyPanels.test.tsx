@@ -1,5 +1,8 @@
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
+import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
+import type { ApiKeyDetailDto } from "../../data/models/ApiKeyDetailDto";
 import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
 import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
@@ -51,6 +54,51 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+
+  it.each([
+    [{}, "unknown"],
+    [{ isActive: null, expiresAt: null, revokedAt: null }, "unknown"],
+    [{ isActive: true, revokedAt: null }, "unknown"],
+    [{ isActive: true, expiresAt: null }, "unknown"],
+    [{ isActive: false, expiresAt: null, revokedAt: null }, "unknown"],
+    [{ isActive: true, expiresAt: "invalid", revokedAt: null }, "unknown"],
+    [{ isActive: false, expiresAt: null, revokedAt: "invalid" }, "unknown"],
+    [{ isActive: false, expiresAt: "2020-01-01T00:00:00Z", revokedAt: null }, "expired"],
+    [{ isActive: false, expiresAt: null, revokedAt: "2020-01-01T00:00:00Z" }, "revoked"],
+    [{ isActive: true, expiresAt: null, revokedAt: null }, "active"],
+  ] as const)(
+    "uses the same authoritative lifecycle in both key views for %o",
+    (fields, status) => {
+      const dto = { id: "key", ...fields } as ApiKeyDetailDto;
+      const mapped = new ApiKeyDetail(ApiKeyDetailMapper.toDetailEntity(dto));
+      expect(mapped.status).toBe(status);
+      expect(ApiKeyMapper.toEntity(dto).status).toBe(status);
+      if (!("expiresAt" in fields)) expect(mapped.expiresAt).toBeUndefined();
+    },
+  );
+
+  it.each(["apikeys", "integrations"])(
+    "does not expose status in the header when %s hides revocation",
+    (resource) => {
+      restricted.add(resource + ".revokedAt");
+      const view = render(
+        <ApiKeyHeroBand
+          detail={detail}
+          isRotating={false}
+          rotationUnconfirmed={false}
+          headingRef={null}
+          onRotate={vi.fn()}
+          onRevoke={vi.fn()}
+          canRotate
+          canRevoke
+        />,
+      );
+      expect(view.queryByText("apikeys.status.active")).toBeNull();
+      expect(view.queryByText("apikeys.rotateKey")).toBeNull();
+      expect(view.queryByText("apikeys.revoke")).toBeNull();
+      expect(view.getByText("apikeys.createdAt")).toBeTruthy();
+    },
+  );
 
   it.each(["integrations", "apikeys"])(
     "honors %s restrictions in the heading, editor, scopes and removal prompt",

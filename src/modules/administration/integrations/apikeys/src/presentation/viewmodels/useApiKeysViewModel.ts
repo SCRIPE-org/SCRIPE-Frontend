@@ -13,7 +13,10 @@ import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
-import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
+import {
+  isApiKeyLifecycleRestricted,
+  useIsApiKeyFieldRestricted,
+} from "./useApiKeyRestrictedFields";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -83,7 +86,7 @@ export function useApiKeysViewModel() {
   });
 
   const hideScopes = restricted("scopes");
-  const hideStatus = ["status", "isActive", "expiresAt", "revokedAt"].some(restricted);
+  const hideStatus = isApiKeyLifecycleRestricted(restricted);
   const allowRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
   const canRevoke = allowRevoke && !hideStatus;
   // The list API supports paging only. Never send search text or infer other pages' status.

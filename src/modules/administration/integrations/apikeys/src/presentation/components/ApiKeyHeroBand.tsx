@@ -1,6 +1,9 @@
 "use client";
 
-import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import {
+  isApiKeyLifecycleRestricted,
+  useIsApiKeyFieldRestricted,
+} from "../viewmodels/useApiKeyRestrictedFields";
 import { Badge, type BadgeProps } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import {
@@ -40,12 +43,14 @@ const STATUS_BADGE_VARIANT: Record<ApiKeyDetail["status"], BadgeProps["variant"]
   active: "success",
   revoked: "destructive",
   expired: "warning",
+  unknown: "secondary",
 };
 
 const STATUS_DOT: Record<ApiKeyDetail["status"], string> = {
   active: "bg-success",
   revoked: "bg-destructive",
   expired: "bg-warning",
+  unknown: "bg-nx-ink-3",
 };
 
 /**
@@ -76,7 +81,8 @@ export function ApiKeyHeroBand({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const status = detail.status;
+  const hideLifecycle = isApiKeyLifecycleRestricted(isRestricted);
+  const status = hideLifecycle ? "unknown" : detail.status;
   const actionsDisabled = busy || isRotating || isRevoking || status !== "active";
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
 
@@ -87,7 +93,7 @@ export function ApiKeyHeroBand({
       label: t("apikeys.createdAt"),
       value: parseUtcDate(detail.createdAt),
     },
-    detail.revokedAt
+    !isRestricted("revokedAt") && detail.revokedAt
       ? {
           field: "revokedAt",
           icon: Ban,
@@ -139,13 +145,15 @@ export function ApiKeyHeroBand({
                     : detail.name || t("apikeys.untitled")}
                 </bdi>
               </h1>
-              <Badge variant={STATUS_BADGE_VARIANT[status]} className="shrink-0 gap-1.5">
-                <span
-                  className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])}
-                  aria-hidden="true"
-                />
-                {t(`apikeys.status.${status}`)}
-              </Badge>
+              {!isRestricted("status") && (
+                <Badge variant={STATUS_BADGE_VARIANT[status]} className="shrink-0 gap-1.5">
+                  <span
+                    className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])}
+                    aria-hidden="true"
+                  />
+                  {t(`apikeys.status.${status}`)}
+                </Badge>
+              )}
             </div>
             {!isRestricted("description") && detail.description && (
               <p className="mt-1 text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
@@ -154,7 +162,7 @@ export function ApiKeyHeroBand({
             )}
           </div>
         </div>
-        {(canRotate || canRevoke) && (
+        {!hideLifecycle && (canRotate || canRevoke) && (
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {canRotate && (
               <Button
@@ -174,7 +182,7 @@ export function ApiKeyHeroBand({
                 variant="outline"
                 size="sm"
                 onClick={onRevoke}
-                disabled={actionsDisabled || !detail.isActive}
+                disabled={actionsDisabled}
                 loading={isRevoking}
                 className="min-h-11 grow gap-2 border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/10 md:min-h-9"
               >

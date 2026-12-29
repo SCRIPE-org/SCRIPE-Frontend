@@ -11,6 +11,10 @@ import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDeta
 import type { ChartParams, ActivityParams } from "../../domain/interfaces/IApiKeyDetailService";
 import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import {
+  isApiKeyLifecycleRestricted,
+  useIsApiKeyFieldRestricted,
+} from "./useApiKeyRestrictedFields";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
 type Write = "settings" | "scopes" | "revoke" | "delete";
@@ -77,26 +81,48 @@ export function useApiKeyDetailViewModel(keyId: string) {
     staleTime: 30_000,
   });
 
-  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE);
+  const restricted = useIsApiKeyFieldRestricted();
+  const hideLifecycle = isApiKeyLifecycleRestricted(restricted);
+  const lifecycleStatus = hideLifecycle ? null : detailQuery.data?.status;
+  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE) && !hideLifecycle;
   const rotation = useApiKeyIssuance(
-    canUpdate && !!keyId && !detailQuery.isError && detailQuery.data?.status === "active",
+    canUpdate && !!keyId && !detailQuery.isError && lifecycleStatus === "active",
     keyId,
-    detailQuery.data?.expiresAt,
+    hideLifecycle ? undefined : detailQuery.data?.expiresAt,
   );
 
   const canDelete = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
-  const recordKey = JSON.stringify([tenantScope, epoch, keyId, isScopeReady, canUpdate, canDelete]);
+  const canRevoke = canDelete && !hideLifecycle;
+  const recordKey = JSON.stringify([
+    tenantScope,
+    epoch,
+    keyId,
+    isScopeReady,
+    canUpdate,
+    canDelete,
+    hideLifecycle,
+  ]);
   const [writeNotice, setWriteNotice] = useState<{ kind: Write; rejected: boolean } | null>(null);
   const [pending, setPending] = useState<Write | "readback" | null>(null);
-  const [record, setRecord] = useState({ key: recordKey });
+  const writeScope = JSON.stringify([tenantScope, epoch, keyId]);
+  const [record, setRecord] = useState({ key: recordKey, writeScope });
   if (record.key !== recordKey) {
-    setRecord({ key: recordKey });
+    setRecord({ key: recordKey, writeScope });
     setWriteNotice(null);
-    setPending(null);
+    if (record.writeScope !== writeScope) setPending(null);
   }
-  const live = useRef<{ record: typeof record; busy: boolean } | null>(null);
+  // Invalidate callbacks on permission changes without releasing a write
+  // that is still in flight for the same tenant, session and key.
+  const live = useRef<typeof record | null>(null);
+  const inFlight = useRef<typeof record | null>(null);
+  useLayoutEffect(
+    () => () => {
+      inFlight.current = null;
+    },
+    [writeScope],
+  );
   useLayoutEffect(() => {
-    live.current = { record, busy: false };
+    live.current = record;
     return () => {
       live.current = null;
     };
@@ -133,44 +159,47 @@ export function useApiKeyDetailViewModel(keyId: string) {
     const editing = kind === "settings" || kind === "scopes";
     if (
       !owner ||
-      owner.record !== record ||
-      owner.busy ||
+      owner !== record ||
+      inFlight.current ||
       rotation.isLocked() ||
       !isScopeReady ||
       !keyId ||
       isContextEpochStale(epoch) ||
       !detailQuery.data ||
       !hasCurrentDetail() ||
-      !(editing ? canUpdate : canDelete) ||
+      !(editing ? canUpdate : kind === "delete" ? canDelete : canRevoke) ||
       (kind !== "delete" && detailQuery.data.status !== "active")
     )
       return false;
 
-    owner.busy = true;
+    inFlight.current = owner;
     setPending(kind);
     const current = () => live.current === owner && !isContextEpochStale(epoch);
+    const sameRecord = () => inFlight.current === owner && !isContextEpochStale(epoch);
+    let confirmed = false;
     try {
       try {
         await send();
+        confirmed = true;
       } catch (cause) {
+        const rejected =
+          typeof cause === "object" &&
+          cause !== null &&
+          "status" in cause &&
+          typeof cause.status === "number" &&
+          [400, 401, 403, 404, 409, 422].includes(cause.status);
         if (current()) {
-          const rejected =
-            typeof cause === "object" &&
-            cause !== null &&
-            "status" in cause &&
-            typeof cause.status === "number" &&
-            [400, 401, 403, 404, 409, 422].includes(cause.status);
           setWriteNotice({ kind, rejected });
           toast.error({
             title: t(rejected ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
           });
         }
-        return false;
+        if (rejected || !sameRecord()) return false;
       }
 
-      // A scope update replaces the whole set. Keep the record locked until the
-      // refreshed detail is available and ignore handlers from the old record.
-      const refetchType = current() ? "active" : "none";
+      // A missing response can still mean a committed change. Reread the
+      // record before allowing another full-set scope replacement.
+      const refetchType = sameRecord() ? "active" : "none";
       void qc.invalidateQueries({ queryKey: ["apikeys"], refetchType });
       if (editing) {
         if (current()) setPending("readback");
@@ -183,15 +212,19 @@ export function useApiKeyDetailViewModel(keyId: string) {
       await qc.invalidateQueries({
         queryKey: detailKey,
         exact: true,
-        refetchType: kind === "delete" ? "none" : refetchType,
+        // Only a confirmed removal with its original permission context can
+        // navigate away. Otherwise the detail must verify whether it still exists.
+        refetchType: kind === "delete" && confirmed && current() ? "none" : refetchType,
       });
-      if (!current()) return false;
+      if (!confirmed || !current()) return false;
       setWriteNotice((previous) => (previous?.kind === kind ? null : previous));
       toast.success({ title: t(message) });
       return true;
     } finally {
-      owner.busy = false;
-      if (current()) setPending(null);
+      if (inFlight.current === owner) {
+        inFlight.current = null;
+        setPending(null);
+      }
     }
   }
 
@@ -228,6 +261,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     rotatedKey: rotation.secret,
     canUpdate,
     canDelete,
+    canRevoke,
+    lifecycleStatus,
     recordKey,
     isScopeReady,
     // Loading states
@@ -258,7 +293,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     isUpdating: pending === "settings" || pending === "scopes",
     savingEditor: pending === "settings" || pending === "scopes" ? pending : null,
     rotate: () => {
-      if (!live.current?.busy && hasCurrentDetail())
+      if (live.current === record && !inFlight.current && hasCurrentDetail())
         return rotation.issue(() => repo.rotate(keyId));
     },
     isRotating: rotation.pending,
