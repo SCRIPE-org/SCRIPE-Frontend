@@ -7,7 +7,10 @@
  */
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { usePermission } from "@core/hooks/use-permission";
+import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
@@ -15,7 +18,7 @@ import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
-import { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
+import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
 
 // Query keys for caching
 /**
@@ -37,8 +40,8 @@ export function useApiKeysViewModel() {
   // Query permissions based on active tenant scope via core catalog hook
   const { data: permissions = [] } = usePermissionCatalog();
 
-  // Plaintext key storage (shown once to user upon creation)
-  const [generatedKey, setGeneratedKey] = useState<string | null>(null);
+  const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE);
+  const issuance = useApiKeyIssuance(canCreate);
 
   // Core CRUD hook
   const vm = useCrudViewModel<ApiKey, any, any>(
@@ -59,45 +62,6 @@ export function useApiKeysViewModel() {
             pagesCount: Math.ceil(res.totalCount / params.pageSize),
           },
         };
-      },
-      create: async (data: any) => {
-        try {
-          const requestBody: CreateApiKeyRequest = {
-            ...data,
-            scopes: Array.isArray(data.scopes) ? data.scopes.join(",") : data.scopes,
-            rateLimitPerMinute: data.rateLimitPerMinute
-              ? parseInt(data.rateLimitPerMinute, 10)
-              : null,
-            monthlyQuota: data.monthlyQuota ? parseInt(data.monthlyQuota, 10) : null,
-            description: data.description || "",
-            ipWhitelist: data.ipWhitelist || null,
-          };
-          const result = await apiKeyRepository.create(requestBody);
-          // The plaintext secret is shown exactly once and can never be retrieved
-          // again, so this fires unconditionally regardless of what happens next.
-          setGeneratedKey(result.plainTextKey);
-          // No manual success() toast here on purpose -- deferSuccessEffects (below)
-          // holds it until GenericCrudView confirms the custom-field save (if any)
-          // also succeeded; firing it here unconditionally would defeat that. The
-          // GeneratedKeyDialog above already gives the user clear, immediate
-          // confirmation that the key itself was created.
-          return new ApiKey({
-            id: result.id,
-            name: data.name,
-            prefix: result.plainTextKey.substring(0, 16),
-            scopes: requestBody.scopes,
-            expiresAt: null,
-            revokedAt: null,
-            isActive: true,
-            createdAt: new Date().toISOString(),
-          });
-        } catch (err: any) {
-          toastError({
-            title: t("common.error"),
-            description: err.message || "Failed to generate API Key",
-          });
-          throw err;
-        }
       },
       update: async () => {
         return {} as ApiKey;
@@ -120,6 +84,103 @@ export function useApiKeysViewModel() {
     },
     { deferSuccessEffects: true },
   );
+
+  // submitCrudCreate owns the custom-field PUT. A failed PUT leaves this form open
+  // after the POST succeeded. Keep only the ID and the normalized, non-secret inputs.
+  const { owner, current } = issuance;
+  const [form, setForm] = useState(0);
+  const activeForm = useRef(form);
+  const receipt = useRef<{ id: string; request: CreateApiKeyRequest } | null>(null);
+  const retrying = useRef(false);
+  const { setIsCreateModalOpen: setCreateOpen } = vm;
+  // Authority can change without changing the query scope key. Discard the
+  // original form along with its receipt so a retry cannot become a new POST.
+  useLayoutEffect(() => {
+    receipt.current = null;
+    setCreateOpen(false);
+  }, [owner, setCreateOpen]);
+
+  function endForm() {
+    receipt.current = null;
+    activeForm.current += 1;
+    setForm(activeForm.current);
+  }
+
+  function confirmCreateSuccess() {
+    if (!current() || activeForm.current !== form) return;
+    endForm();
+    vm.confirmCreateSuccess();
+  }
+
+  function setIsCreateModalOpen(open: boolean) {
+    if (!current() || activeForm.current !== form || open === vm.isCreateModalOpen) return;
+    // Ignore Escape and outside focus during the POST and the one-time reveal.
+    if (issuance.isLocked()) return;
+    endForm();
+    setCreateOpen(open);
+  }
+
+  function optionalInteger(value: unknown) {
+    if (value == null || (typeof value === "string" && !value.trim())) return null;
+    if (
+      (typeof value !== "number" && typeof value !== "string") ||
+      !Number.isInteger(Number(value))
+    ) {
+      throw new Error(t("apikeys.invalidInteger"));
+    }
+    return Number(value);
+  }
+
+  async function createItem(data: Record<string, unknown>) {
+    const cancelled = new Error();
+    cancelled.name = "AbortError";
+    if (
+      !vm.isCreateModalOpen ||
+      !current() ||
+      activeForm.current !== form ||
+      issuance.isLocked() ||
+      retrying.current
+    )
+      throw cancelled;
+
+    const scopes = Array.isArray(data.scopes) ? data.scopes.join(",") : data.scopes;
+    if (typeof data.name !== "string" || typeof scopes !== "string") {
+      throw new Error(t("apikeys.createRejected"));
+    }
+    const request: CreateApiKeyRequest = {
+      name: data.name,
+      expiryDays: optionalInteger(data.expiryDays),
+      scopes,
+      rateLimitPerMinute: optionalInteger(data.rateLimitPerMinute),
+      monthlyQuota: optionalInteger(data.monthlyQuota),
+      description: typeof data.description === "string" ? data.description : "",
+      ipWhitelist:
+        typeof data.ipWhitelist === "string" && data.ipWhitelist ? data.ipWhitelist : undefined,
+    };
+
+    const issued = receipt.current;
+    if (issued) {
+      if (
+        Object.entries(request).some(
+          ([field, value]) => issued.request[field as keyof CreateApiKeyRequest] !== value,
+        )
+      ) {
+        throw new Error(t("apikeys.keyAlreadyIssued"));
+      }
+      // GenericForm disables Save while awaiting the PUT. Fence same-turn submissions too.
+      retrying.current = true;
+      queueMicrotask(() => {
+        retrying.current = false;
+      });
+      return { id: issued.id };
+    }
+
+    const created = await issuance.issue(() => apiKeyRepository.create(request));
+    if (!created || !current() || activeForm.current !== form) throw cancelled;
+    if ("message" in created) throw new Error(created.message);
+    receipt.current = { id: created.id, request };
+    return created;
+  }
 
   // Configuration for GenericCrudView
   const getConfigBase = useCallback(
@@ -170,21 +231,21 @@ export function useApiKeysViewModel() {
           name: "rateLimitPerMinute",
           label: t("apikeys.settings.rateLimit"),
           type: "number" as const,
-          placeholder: "e.g. 100",
+          placeholder: t("apikeys.rateLimitExample"),
           required: false,
         },
         {
           name: "monthlyQuota",
           label: t("apikeys.settings.quota"),
           type: "number" as const,
-          placeholder: "e.g. 50000 (leave blank for unlimited)",
+          placeholder: t("apikeys.quotaExample"),
           required: false,
         },
         {
           name: "ipWhitelist",
           label: t("apikeys.settings.whitelist"),
           type: "text" as const,
-          placeholder: "e.g. 192.168.1.1, 10.0.0.0/24",
+          placeholder: t("apikeys.whitelistExample"),
           required: false,
         },
       ],
@@ -210,10 +271,16 @@ export function useApiKeysViewModel() {
   );
 
   return {
-    vm,
+    vm: {
+      ...vm,
+      createItem,
+      confirmCreateSuccess,
+      setIsCreateModalOpen,
+      isCreating: issuance.pending,
+    },
     getConfigBase,
-    generatedKey,
-    setGeneratedKey,
+    generatedKey: issuance.secret,
+    clearGeneratedKey: issuance.clear,
     t,
   };
 }

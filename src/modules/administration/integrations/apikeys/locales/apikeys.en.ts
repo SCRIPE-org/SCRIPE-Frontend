@@ -43,12 +43,17 @@ export const en = {
     viewDetails: "View Details",
     revoke: "Revoke Key",
     revoking: "Revoking...",
-    copyKey: "Copy Key",
-    copied: "Copied!",
-    copiedDesc: "The API key token has been copied to your clipboard.",
+    invalidInteger: "Use whole numbers for expiry, rate limit and monthly quota.",
+    rateLimitExample: "e.g. 100",
+    quotaExample: "e.g. 50000 (leave blank for unlimited)",
+    whitelistExample: "e.g. 192.168.1.1, 10.0.0.0/24",
+    keyAlreadyIssued:
+      "This key was already issued. Restore the original key settings to save custom fields, or close this form and edit the key from its detail page.",
+    createRejected: "The API key was not created. Check your entries and the API key limit.",
+    issuanceUnconfirmed:
+      "We could not confirm whether a key was issued. Check the key list before trying again.",
     created: "API Key Generated Successfully",
-    createdDesc:
-      "API Key has been created. Please copy the plain-text token below and store it securely. For security reasons, you will NOT be able to view this token again.",
+    createdDesc: "Store the key securely now. You cannot view it again after closing this window.",
     revoked: "API Key Revoked",
     revokedDesc: "The API key was successfully revoked.",
     revokeConfirmTitle: "Revoke API Key?",
@@ -114,7 +119,9 @@ export const en = {
     },
     rotate: {
       successTitle: "API Key Rotated Successfully",
-      successDesc: "Please copy your new secret key now. It won't be shown again!",
+      successDesc:
+        "Store the key securely now. You cannot view it again after closing this window.",
+      rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {
       title: "Configuration Settings",

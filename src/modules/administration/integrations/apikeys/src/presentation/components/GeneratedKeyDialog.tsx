@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Lock, AlertTriangle, Check, Copy } from "lucide-react";
+import { Lock, AlertTriangle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -8,10 +7,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@core/ui/dialog";
-import { Input } from "@core/ui/input";
-import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useI18n } from "@/core/providers/i18n-provider";
-import { Button } from "@/core/ui/button";
+import { useI18n } from "@core/providers/i18n-provider";
+import { Button } from "@core/ui/button";
 
 interface GeneratedKeyDialogProps {
   generatedKey: string | null;
@@ -23,21 +20,6 @@ interface GeneratedKeyDialogProps {
  */
 export function GeneratedKeyDialog({ generatedKey, onClose }: GeneratedKeyDialogProps) {
   const { t } = useI18n();
-  const { success } = useEnhancedToast();
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    if (generatedKey) {
-      navigator.clipboard.writeText(generatedKey);
-      setCopied(true);
-      success({
-        title: t("apikeys.copied"),
-        description: t("apikeys.copiedDesc"),
-      });
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   return (
     <Dialog open={!!generatedKey} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
@@ -58,28 +40,14 @@ export function GeneratedKeyDialog({ generatedKey, onClose }: GeneratedKeyDialog
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2">
-          <div className="grid flex-1 gap-2">
-            <label htmlFor="generated-api-key" className="sr-only">
-              {t("apikeys.plainKeyLabel")}
-            </label>
-            <Input
-              id="generated-api-key"
-              type="text"
-              readOnly
-              value={generatedKey || ""}
-              className="select-all font-mono text-sm"
-            />
-          </div>
-          <Button type="button" size="sm" className="px-3" onClick={handleCopy}>
-            <span className="sr-only">{t("common.copy")}</span>
-            {copied ? (
-              <Check className="h-4 w-4 text-success" aria-hidden="true" />
-            ) : (
-              <Copy className="h-4 w-4" aria-hidden="true" />
-            )}
-          </Button>
-        </div>
+        <code
+          dir="ltr"
+          aria-label={t("apikeys.plainKeyLabel")}
+          onCopy={(event) => event.preventDefault()}
+          className="block select-none break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 font-mono text-sm"
+        >
+          {generatedKey}
+        </code>
 
         <DialogFooter className="mt-4">
           <Button type="button" variant="secondary" onClick={onClose}>

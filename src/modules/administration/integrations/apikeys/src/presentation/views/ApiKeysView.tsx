@@ -9,6 +9,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
 import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
@@ -29,7 +30,7 @@ export function ApiKeysView() {
 
   const { t } = useI18n();
   const router = useRouter();
-  const { vm, getConfigBase, generatedKey, setGeneratedKey } = useApiKeysViewModel();
+  const { vm, getConfigBase, generatedKey, clearGeneratedKey } = useApiKeysViewModel();
   const configBase = getConfigBase();
 
   // Configure GenericCrudView
@@ -49,12 +50,12 @@ export function ApiKeysView() {
           render: (_val: unknown, item: ApiKey) => (
             <div className="flex items-center gap-2">
               <Key className="h-4 w-4 shrink-0 text-nx-accent" />
-              <span
-                onClick={() => router.push(`/integrations/apikeys/${item.id}`)}
-                className="cursor-pointer text-sm font-semibold hover:text-nx-accent hover:underline"
+              <Link
+                href={`/integrations/apikeys/${item.id}`}
+                className="text-sm font-semibold hover:text-nx-accent hover:underline"
               >
                 {item.name || t("apikeys.untitled")}
-              </span>
+              </Link>
             </div>
           ),
         },
@@ -197,7 +198,7 @@ export function ApiKeysView() {
       <GenericCrudView viewModel={vm} config={config} />
 
       {/* Generated Token Success Dialog (Show Once Modal) */}
-      <GeneratedKeyDialog generatedKey={generatedKey} onClose={() => setGeneratedKey(null)} />
+      <GeneratedKeyDialog generatedKey={generatedKey} onClose={clearGeneratedKey} />
     </div>
   );
 }

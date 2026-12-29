@@ -13,7 +13,8 @@ import { identityContainer } from "@modules/identity/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useOAuthCredential } from "./useOAuthCredential";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { OAuthAppListItem } from "../../domain/entities/OAuthApp";
 import { useRouter } from "@core/routing/navigation";
@@ -24,13 +25,6 @@ import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { formatUtc } from "@core/common/utils";
 import type { CrudAction } from "@core/crud/components/generic-crud-view";
 import Image from "@core/routing/image";
-
-function isSudoCancelledError(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    /sudo verification was cancelled|sudo session (locked|reset)/i.test(error.message)
-  );
-}
 
 /**
  * Exported constant defining parameters and fields for oauth app keys configurations.
@@ -49,14 +43,10 @@ export function useOAuthAppsViewModel() {
   const { oauthAppRepository } = identityContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const { success, error: toastError } = useEnhancedToast();
-
-  // Track newly generated secret to show once
-  const [generatedSecret, setGeneratedSecret] = useState<{
-    clientId: string;
-    secret: string;
-  } | null>(null);
-
+  const { success } = useEnhancedToast();
+  const credential = useOAuthCredential(undefined, () => {
+    void queryClient.invalidateQueries({ queryKey: oauthAppKeys.all });
+  });
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const copyToClipboard = async (text: string, field: string) => {
@@ -83,14 +73,6 @@ export function useOAuthAppsViewModel() {
         },
       };
     },
-    create: async (data: any) => {
-      const result = await oauthAppRepository.create(data);
-      success({
-        title: t("oauthApps.created"),
-        description: t("oauthApps.createdDesc"),
-      });
-      return result as unknown as OAuthAppListItem;
-    },
     update: async (id: string, data: any) => {
       await oauthAppRepository.update(id, data);
       success({
@@ -104,29 +86,6 @@ export function useOAuthAppsViewModel() {
       success({
         title: t("oauthApps.deleted"),
         description: t("oauthApps.deletedDesc"),
-      });
-    },
-  });
-
-  // ============ Regenerate Secret Mutation ============
-  const regenerateSecretMutation = useMutation({
-    mutationFn: (id: string) => oauthAppRepository.regenerateSecret(id),
-    onSuccess: (result) => {
-      setGeneratedSecret({
-        clientId: result.clientId,
-        secret: result.newClientSecret,
-      });
-      queryClient.invalidateQueries({ queryKey: oauthAppKeys.all });
-      success({
-        title: t("oauthApps.secretRegenerated"),
-        description: t("oauthApps.secretRegeneratedDesc"),
-      });
-    },
-    onError: (err: Error) => {
-      if (isSudoCancelledError(err)) return;
-      toastError({
-        title: t("common.error"),
-        description: err.message,
       });
     },
   });
@@ -259,7 +218,7 @@ export function useOAuthAppsViewModel() {
   // ============ List Grid Config ============
   const router = useRouter();
   const configBase = getConfigBase();
-  const handleRegenerateSecret = (id: string) => regenerateSecretMutation.mutate(id);
+  const handleRegenerateSecret = credential.rotate;
 
   const config: CrudConfig<OAuthAppListItem> = {
     titleKey: "oauthApps.title",
@@ -377,7 +336,7 @@ export function useOAuthAppsViewModel() {
         label: tFn("oauthApps.regenerateSecret"),
         onClick: (item: OAuthAppListItem) => handleRegenerateSecret(item.id),
         variant: "ghost" as const,
-        icon: regenerateSecretMutation.isPending ? (
+        icon: credential.pending ? (
           <LoadingSpinner size="inline" showText={false} />
         ) : (
           <KeyRound className="h-4 w-4" aria-hidden="true" />
@@ -412,10 +371,10 @@ export function useOAuthAppsViewModel() {
     vm,
     config,
     handleRegenerateSecret,
-    isRegenerating: regenerateSecretMutation.isPending,
-    regeneratingId: regenerateSecretMutation.variables,
-    generatedSecret,
-    clearGeneratedSecret: () => setGeneratedSecret(null),
+    isRegenerating: !!credential.pending,
+    regeneratingId: credential.pending?.id,
+    generatedSecret: credential.generatedSecret,
+    clearGeneratedSecret: credential.clearGeneratedSecret,
     t,
   };
 }

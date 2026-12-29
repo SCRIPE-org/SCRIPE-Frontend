@@ -1,0 +1,525 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
+import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+import { submitCrudCreate } from "@core/crud/submitCrudForm";
+import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
+import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+import { GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
+import { RotateKeyDialog } from "../components/RotateKeyDialog";
+
+const { scope, create, rotate, getById, error, saveValues, operationSuccess } = vi.hoisted(() => ({
+  scope: { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true },
+  create: vi.fn(),
+  operationSuccess: vi.fn(),
+  saveValues: vi.fn(),
+  rotate: vi.fn(),
+  getById: vi.fn(),
+  error: vi.fn(),
+}));
+vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@core/crud/customFieldsExtension")>()),
+  getCustomFieldsExtension: () => ({ saveValues }),
+}));
+vi.mock("@core/cache", () => ({
+  useModuleQueryScope: () => scope,
+  useEffectiveQueryScope: () => ({ isReady: scope.isScopeReady, scopeKey: scope.tenantScope }),
+  isContextEpochStale: (epoch: number) => epoch !== scope.epoch,
+  UNRESOLVED_SCOPE_SEGMENT: "unresolved",
+}));
+vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
+vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({}) }));
+vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
+vi.mock("@core/hooks/use-permission-catalog", () => ({ usePermissionCatalog: () => ({}) }));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ error, operationSuccess }),
+}));
+vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("@modules/integrations/di", () => ({
+  integrationsContainer: {
+    apiKeyRepository: { create },
+    apiKeyDetailRepository: {
+      rotate,
+      getById,
+      getStats: async () => null,
+      getChartData: async () => [],
+      getActivity: async () => ({ items: [], totalCount: 0 }),
+    },
+  },
+}));
+
+const value = "synthetic-issuance-secret";
+const issued = { id: "encoded-record", plainTextKey: value };
+const request = { name: "sample", scopes: "read", expiryDays: null };
+const active = new ApiKeyDetail({
+  id: "record",
+  name: "sample",
+  description: "",
+  prefix: "display",
+  scopes: "read",
+  isActive: true,
+  expiresAt: null,
+  revokedAt: null,
+  createdAt: "2025-01-01T00:00:00Z",
+  rateLimitPerMinute: null,
+  burstAllowancePercent: null,
+  monthlyQuota: null,
+  quotaResetDay: 1,
+  alertThresholdPercent: 80,
+  totalHits: 0,
+  totalSuccessHits: 0,
+  totalFailureHits: 0,
+  lastUsedAt: null,
+  lastUsedFromIp: null,
+  ipWhitelist: null,
+  scopeChanges: [],
+});
+
+function setup() {
+  const client = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity, retry: 2 } } });
+  function wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  }
+  function checkCaches() {
+    const states = [...client.getMutationCache().getAll(), ...client.getQueryCache().getAll()].map(
+      (entry) => entry.state,
+    );
+    expect(JSON.stringify([states, error.mock.calls])).not.toContain(value.slice(0, 16));
+    expect(client.getMutationCache().getAll()).toHaveLength(0);
+  }
+  return { wrapper, checkCaches, client };
+}
+
+function mountCreate() {
+  const { wrapper, checkCaches } = setup();
+  const { result, rerender } = renderHook(useApiKeysViewModel, { wrapper });
+  act(() => result.current.vm.setIsCreateModalOpen(true));
+  const refetch = vi.fn();
+  function submit(label: string, fields: Record<string, unknown> = {}) {
+    const vm = result.current.vm;
+    return submitCrudCreate(vm, {
+      data: { ...request, ...fields, [encodeCustomFieldName("label")]: label },
+      entityTypeKey: "integrations.api-key",
+      discovery: { isReady: true, hasSettled: true, error: null, refetch },
+      isRestricted: () => false,
+    });
+  }
+  return { result, rerender, submit, checkCaches, refetch };
+}
+
+async function mountDetail() {
+  const setupResult = setup();
+  const hook = renderHook((id: string) => useApiKeyDetailViewModel(id), {
+    wrapper: setupResult.wrapper,
+    initialProps: "record",
+  });
+  await waitFor(() => expect(hook.result.current.detail).toBeDefined());
+  return { ...hook, ...setupResult };
+}
+
+describe("API key issuance", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    Object.assign(scope, { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true });
+    create.mockResolvedValue(issued);
+    rotate.mockResolvedValue(issued);
+    getById.mockResolvedValue(active);
+  });
+
+  it("retries failed custom values against the issued ID without a second POST or reveal", async () => {
+    const { submit, result, refetch, checkCaches } = mountCreate();
+    saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+    await act(async () => {
+      await expect(submit("wrong")).rejects.toThrow("invalid custom value");
+    });
+    expect(result.current.vm.isCreateModalOpen).toBe(true);
+    expect(result.current.generatedKey).toBe(value);
+    expect(operationSuccess).not.toHaveBeenCalled();
+    act(() => result.current.clearGeneratedKey());
+    await act(async () => {
+      await submit("fixed");
+    });
+    expect(create).toHaveBeenCalledOnce();
+    expect(saveValues).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", issued.id, {
+      label: "fixed",
+    });
+    expect(refetch).toHaveBeenCalledOnce();
+    expect(operationSuccess).toHaveBeenCalledOnce();
+    expect(result.current.vm.isCreateModalOpen).toBe(false);
+    expect(result.current.generatedKey).toBeNull();
+    checkCaches();
+  });
+
+  it("preserves zero limits, normalizes expiry, and blocks changed key settings on retry", async () => {
+    const { submit, result } = mountCreate();
+    saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+    const fields = { scopes: ["read"], expiryDays: "30", rateLimitPerMinute: 0, monthlyQuota: "" };
+    await act(async () => {
+      await expect(submit("wrong", fields)).rejects.toThrow("invalid custom value");
+    });
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scopes: "read",
+        expiryDays: 30,
+        rateLimitPerMinute: 0,
+        monthlyQuota: null,
+      }),
+    );
+    act(() => result.current.clearGeneratedKey());
+    await act(async () => {
+      for (const changed of [
+        { name: "changed" },
+        { scopes: ["write"] },
+        { expiryDays: "" },
+        { rateLimitPerMinute: null },
+        { monthlyQuota: 0 },
+        { description: "changed" },
+        { ipWhitelist: "192.0.2.1" },
+      ]) {
+        await expect(submit("fixed", { ...fields, ...changed })).rejects.toThrow(
+          "apikeys.keyAlreadyIssued",
+        );
+      }
+    });
+    expect(saveValues).toHaveBeenCalledOnce();
+    await act(async () => {
+      const first = submit("fixed", { expiryDays: 30, rateLimitPerMinute: "0" });
+      await expect(submit("duplicate", fields)).rejects.toMatchObject({ name: "AbortError" });
+      await first;
+    });
+    expect(create).toHaveBeenCalledOnce();
+    expect(saveValues).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", issued.id, {
+      label: "fixed",
+    });
+  });
+
+  it("drops the retry ID on dismissal and on successful submission", async () => {
+    const { submit, result } = mountCreate();
+    saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+    await act(async () => {
+      await expect(submit("wrong")).rejects.toThrow("invalid custom value");
+    });
+    act(() => result.current.clearGeneratedKey());
+    act(() => result.current.vm.setIsCreateModalOpen(false));
+    for (const id of ["next", "after-success"]) {
+      act(() => result.current.vm.setIsCreateModalOpen(true));
+      create.mockResolvedValueOnce({ ...issued, id });
+      await act(async () => {
+        await submit("new", { expiryDays: "", monthlyQuota: 0 });
+      });
+      expect(result.current.generatedKey).toBe(value);
+      expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", id, { label: "new" });
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      act(() => result.current.clearGeneratedKey());
+    }
+    expect(create).toHaveBeenCalledTimes(3);
+    expect(create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ expiryDays: null, monthlyQuota: 0 }),
+    );
+  });
+
+  it("ignores dismissal while issuing, including before the loading render, and still saves metadata", async () => {
+    const { submit, result, checkCaches } = mountCreate();
+    const deferred = Promise.withResolvers<typeof issued>();
+    create.mockReturnValueOnce(deferred.promise);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = submit("retained");
+      result.current.vm.setIsCreateModalOpen(false);
+    });
+    expect(result.current.vm.isCreateModalOpen).toBe(true);
+    expect(result.current.vm.isCreating).toBe(true);
+    act(() => result.current.vm.setIsCreateModalOpen(false));
+    expect(result.current.vm.isCreateModalOpen).toBe(true);
+    await act(async () => {
+      deferred.resolve(issued);
+      await pending;
+    });
+    expect(saveValues).toHaveBeenCalledExactlyOnceWith("integrations.api-key", issued.id, {
+      label: "retained",
+    });
+    expect(operationSuccess).toHaveBeenCalledOnce();
+    expect(result.current.vm.isCreateModalOpen).toBe(false);
+    expect(result.current.generatedKey).toBe(value);
+    checkCaches();
+  });
+
+  it.each(["epoch", "grant", "tenant"])(
+    "requires a fresh form after a failed PUT and a change of %s",
+    async (change) => {
+      const { submit, result, rerender } = mountCreate();
+      saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
+      await act(async () => {
+        await expect(submit("wrong")).rejects.toThrow("invalid custom value");
+      });
+      act(() => result.current.clearGeneratedKey());
+      const stale = result.current.vm;
+      if (change === "epoch") scope.epoch++;
+      if (change === "grant") scope.allowed = false;
+      if (change === "tenant") scope.tenantScope = "two";
+      rerender();
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      if (change === "grant") {
+        scope.allowed = true;
+        rerender();
+      }
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      await expect(stale.createItem(request)).rejects.toMatchObject({ name: "AbortError" });
+      await expect(submit("old")).rejects.toMatchObject({ name: "AbortError" });
+      expect(create).toHaveBeenCalledOnce();
+      expect(saveValues).toHaveBeenCalledOnce();
+      act(() => result.current.vm.setIsCreateModalOpen(true));
+      expect(result.current.vm.isCreateModalOpen).toBe(true);
+      create.mockResolvedValueOnce({ ...issued, id: "after-switch" });
+      await act(async () => {
+        await submit("new");
+      });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", "after-switch", {
+        label: "new",
+      });
+    },
+  );
+
+  it("returns only the owner ID to CRUD for custom fields, then discards the reveal", async () => {
+    const { result, checkCaches } = mountCreate();
+    await act(async () => {
+      expect(await result.current.vm.createItem(request)).toEqual({ id: issued.id });
+    });
+    expect(result.current.generatedKey).toBe(value);
+    act(() => result.current.clearGeneratedKey());
+    expect(result.current.generatedKey).toBeNull();
+    checkCaches();
+  });
+
+  it("rejects an unconfirmed create without exposing raw errors or replaying it", async () => {
+    create.mockRejectedValue({ message: value, details: issued });
+    const { result, checkCaches } = mountCreate();
+    await act(async () => {
+      await expect(result.current.vm.createItem(request)).rejects.toThrow(
+        "apikeys.issuanceUnconfirmed",
+      );
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(result.current.generatedKey).toBeNull();
+    checkCaches();
+  });
+
+  it.each([
+    [422, "apikeys.createRejected"],
+    [503, "apikeys.issuanceUnconfirmed"],
+  ])(
+    "gives the form and toast the same safe message after create HTTP %i",
+    async (status, description) => {
+      create.mockRejectedValue({ status, message: value, details: issued });
+      const { result, checkCaches } = mountCreate();
+      await act(async () => {
+        await expect(result.current.vm.createItem(request)).rejects.toEqual(new Error(description));
+      });
+      expect(error).toHaveBeenCalledExactlyOnceWith({ title: "common.error", description });
+      expect(create).toHaveBeenCalledOnce();
+      expect(result.current.generatedKey).toBeNull();
+      checkCaches();
+    },
+  );
+
+  it("keeps malformed create success unconfirmed", async () => {
+    create.mockResolvedValue({ id: "", plainTextKey: value });
+    const { result, checkCaches } = mountCreate();
+    await act(async () => {
+      await expect(result.current.vm.createItem(request)).rejects.toThrow(
+        "apikeys.issuanceUnconfirmed",
+      );
+    });
+    expect(error).toHaveBeenCalledExactlyOnceWith({
+      title: "common.error",
+      description: "apikeys.issuanceUnconfirmed",
+    });
+    expect(result.current.generatedKey).toBeNull();
+    checkCaches();
+  });
+
+  it("discards a late validation rejection after scope loss without a form message or toast", async () => {
+    create.mockRejectedValue({ status: 422, message: value, details: issued });
+    const { result, checkCaches } = mountCreate();
+    await act(async () => {
+      const pending = result.current.vm.createItem(request);
+      scope.epoch++;
+      await expect(pending).rejects.toMatchObject({ name: "AbortError", message: "" });
+    });
+    expect(error).not.toHaveBeenCalled();
+    checkCaches();
+  });
+
+  it("ignores a late creation even before the new epoch renders", async () => {
+    const { result, checkCaches } = mountCreate();
+    await act(async () => {
+      const pending = result.current.vm.createItem(request);
+      scope.epoch++;
+      await expect(pending).rejects.toMatchObject({ name: "AbortError", message: "" });
+    });
+    expect(result.current.generatedKey).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    checkCaches();
+  });
+
+  it("rotates the route ID once, clears on scope change and ignores stale callbacks", async () => {
+    const { result, rerender, checkCaches } = await mountDetail();
+    const previous = result.current.rotate;
+    await act(async () => {
+      await Promise.all([previous(), previous()]);
+    });
+    expect(rotate).toHaveBeenCalledExactlyOnceWith("record");
+    expect(result.current.rotatedKey).toBe(value);
+    scope.tenantScope = "two";
+    rerender("record");
+    expect(result.current.rotatedKey).toBeNull();
+    await act(async () => {
+      await previous();
+    });
+    expect(rotate).toHaveBeenCalledTimes(1);
+    checkCaches();
+  });
+
+  it("discards a late rotation after changing detail and returning", async () => {
+    const { result, rerender, checkCaches } = await mountDetail();
+    const deferred = Promise.withResolvers<typeof issued>();
+    rotate.mockReturnValue(deferred.promise);
+    act(() => {
+      void result.current.rotate();
+    });
+    rerender("other");
+    rerender("record");
+    await act(async () => {
+      deferred.resolve(issued);
+    });
+    expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.isRotating).toBe(false);
+    checkCaches();
+  });
+
+  it.each([
+    { isActive: false },
+    { revokedAt: "2025-01-02T00:00:00Z" },
+    { expiresAt: "2025-01-02T00:00:00Z" },
+    { expiresAt: "invalid" },
+  ])("blocks invalid lifecycle metadata %o", async (updates) => {
+    getById.mockResolvedValue(active.copyWith(updates));
+    const { result } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(rotate).not.toHaveBeenCalled();
+  });
+
+  it("checks expiry again at dispatch", async () => {
+    const expiry = Date.now() + 60000;
+    getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(expiry).toISOString() }));
+    const { result } = await mountDetail();
+    using _now = vi.spyOn(Date, "now").mockReturnValue(expiry);
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(rotate).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "apikeys.rotate.rejected" }),
+    );
+  });
+
+  it("does not issue or rotate without grants", async () => {
+    scope.allowed = false;
+    const { result, wrapper } = await mountDetail();
+    const list = renderHook(useApiKeysViewModel, { wrapper });
+    await act(async () => {
+      await result.current.rotate();
+      await expect(list.result.current.vm.createItem(request)).rejects.toThrow();
+    });
+    expect(rotate).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    null,
+    { id: " ", plainTextKey: value },
+    { id: "record", plainTextKey: " " },
+    { id: 1, plainTextKey: value },
+  ])("discards malformed rotation result %o", async (response) => {
+    rotate.mockResolvedValue(response);
+    const { result, checkCaches } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(result.current.rotatedKey).toBeNull();
+    expect(error).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "apikeys.issuanceUnconfirmed" }),
+    );
+    checkCaches();
+  });
+
+  it.each([
+    [422, "apikeys.rotate.rejected"],
+    [503, "apikeys.issuanceUnconfirmed"],
+  ])("refreshes metadata after HTTP %i without a retry", async (status, description) => {
+    rotate.mockRejectedValue({ status, message: value, details: issued });
+    const { result, checkCaches } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(result.current.rotatedKey).toBeNull();
+    expect(error).toHaveBeenCalledWith(expect.objectContaining({ description }));
+    expect(rotate).toHaveBeenCalledTimes(1);
+    expect(getById).toHaveBeenCalledTimes(2);
+    checkCaches();
+  });
+  it.each(["create", "rotate"])("shows the %s value without a clipboard action", (operation) => {
+    const close = vi.fn();
+    const screen = render(
+      operation === "create" ? (
+        <GeneratedKeyDialog generatedKey={value} onClose={close} />
+      ) : (
+        <RotateKeyDialog rotatedKey={value} onClose={close} />
+      ),
+    );
+    const secret = screen.getByText(value);
+    expect(secret.getAttribute("dir")).toBe("ltr");
+    expect(fireEvent.copy(secret)).toBe(false);
+    expect(screen.queryByRole("button", { name: /copy/i })).toBeNull();
+    fireEvent.click(screen.getByText(operation === "create" ? "apikeys.close" : "common.done"));
+    expect(close).toHaveBeenCalledOnce();
+    screen.unmount();
+  });
+  it("clears the reveal if update access is removed, even if the same grant later returns", async () => {
+    const { result, rerender, checkCaches } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(result.current.rotatedKey).toBe(value);
+    scope.allowed = false;
+    rerender("record");
+    expect(result.current.rotatedKey).toBeNull();
+    scope.allowed = true;
+    rerender("record");
+    expect(result.current.rotatedKey).toBeNull();
+    checkCaches();
+  });
+
+  it("keeps a newer reveal when a previous dialog closes late", async () => {
+    const { result, checkCaches } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    const staleClose = result.current.clearRotatedKey;
+    act(staleClose);
+    expect(result.current.rotatedKey).toBeNull();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    act(staleClose);
+    expect(result.current.rotatedKey).toBe(value);
+    checkCaches();
+  });
+});

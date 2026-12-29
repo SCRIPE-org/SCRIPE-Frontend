@@ -75,9 +75,7 @@ export const ar = {
     clientSecretHidden: "لن يتم عرض السر لأسباب أمنية. أعد توليده للحصول على سر جديد.",
     regenerate: "إعادة توليد",
     newSecretGenerated: "تم توليد سر جديد",
-    secretCopyWarning: "انسخ هذا السر الآن — لن يتم عرضه مرة أخرى!",
     copyClientId: "نسخ معرّف العميل",
-    copySecret: "نسخ سر العميل",
     // تسميات مختصرة للشارات
     clientTypeConfidential: "سري",
     clientTypePublic: "عام",
@@ -97,12 +95,13 @@ export const ar = {
     deleted: "تم حذف التطبيق",
     deletedDesc: "تم حذف تطبيق OAuth.",
     secretRegenerated: "تم تجديد السر",
-    secretRegeneratedDesc: "انسخ السر الجديد الآن — لن يظهر مرة أخرى.",
+    secretRegeneratedDesc: "لم يعد السر السابق صالحًا.",
     // الإجراءات
     regenerateSecret: "تجديد السر",
     // حوار السر
     newSecret: "سر العميل الجديد",
-    secretWarning: "انسخ هذا السر الآن. لن يتم عرضه مرة أخرى.",
+    secretWarning: "احفظ هذا السر في مكان آمن قبل الإغلاق. لن يظهر مرة أخرى.",
+    issuanceUnconfirmed: "تعذّر تأكيد النتيجة. تحقّق من التطبيق قبل إعادة المحاولة.",
     // التأكيدات
     regenerateConfirmTitle: "تجديد سر العميل",
     regenerateConfirmDesc: "سيتم إبطال السر الحالي. جميع التطبيقات التي تستخدمه ستتوقف عن العمل.",
