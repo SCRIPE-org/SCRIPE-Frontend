@@ -92,13 +92,17 @@ function enterName() {
   click("Continue");
 }
 const scopeLabel = { name: /permissions \/ scopes/i };
-async function reachReview() {
+async function reachSecurity() {
   enterName();
   const selector = await screen.findByRole("combobox", scopeLabel);
   fireEvent.click(selector);
   fireEvent.click(await screen.findByText(/Read reports/));
   fireEvent.keyDown(selector, { key: "Escape" });
   click("Continue");
+}
+
+async function reachReview() {
+  await reachSecurity();
   click("Continue");
   return screen.findByRole("button", { name: "Generate API Key" });
 }
@@ -170,6 +174,31 @@ describe("API key creation guide", () => {
     click(en.apikeys.guide.leave);
     expect(button("Open guide")).toBeVisible();
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("shows no expiration after replacing a duration and sends null once", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
+    const { days30, never } = en.apikeys.expirations;
+    fireEvent.click(expiry);
+    fireEvent.click(await screen.findByRole("option", { name: days30 }));
+    expect(expiry).toHaveTextContent(days30);
+    fireEvent.click(expiry);
+    fireEvent.click(await screen.findByRole("option", { name: never }));
+    expect(expiry).toHaveTextContent(never);
+    fireEvent.click(expiry);
+    const chosen = await screen.findByRole("option", { name: /never/i });
+    expect(within(chosen).getByText(translate("common.selected"))).toBeInTheDocument();
+    fireEvent.keyDown(expiry, { key: "Escape" });
+    click("Continue");
+    const submit = await screen.findByRole("button", { name: "Generate API Key" });
+    expect(within(submit.closest("form")!).getByText(never)).toBeVisible();
+    fireEvent.click(submit);
+    expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toBeVisible();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: null }));
   });
 
   it("issues only once on review, reveals once and keeps drafts and credentials out of storage", async () => {

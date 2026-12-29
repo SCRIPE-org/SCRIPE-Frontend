@@ -88,9 +88,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const custom = reviewing && guide.customNotice;
   const name = String(values.name ?? "").trim();
   const expiry = visible.find((field) => field.name === "expiryDays");
-  const duration = expiry?.options?.find(
-    (opt) => opt.value === String(values.expiryDays ?? ""),
-  )?.label;
+  const duration = values.expiryDays
+    ? expiry?.options?.find((opt) => opt.value === String(values.expiryDays))?.label
+    : expiry?.placeholder;
   const quota = String(values.monthlyQuota ?? "").trim();
   const canExit = !props.unconfirmed;
   const details = visible.filter((field) =>

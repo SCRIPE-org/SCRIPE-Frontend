@@ -27,6 +27,9 @@ import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
 
+// The shared select treats an empty value as cleared, with no selected option.
+const noExpiry = "never";
+
 // Query keys for caching
 /**
  * Documentation for module export
@@ -275,7 +278,7 @@ export function useApiKeysViewModel() {
     }
     const request: CreateApiKeyRequest = {
       name: data.name,
-      expiryDays: optionalInteger(data.expiryDays),
+      expiryDays: data.expiryDays === noExpiry ? null : optionalInteger(data.expiryDays),
       scopes,
       rateLimitPerMinute: optionalInteger(data.rateLimitPerMinute),
       monthlyQuota: optionalInteger(data.monthlyQuota),
@@ -338,10 +341,10 @@ export function useApiKeysViewModel() {
           name: "expiryDays",
           label: t("apikeys.expiration"),
           type: "select" as const,
-          placeholder: t("apikeys.expirationPlaceholder"),
+          placeholder: t("apikeys.expirations.never"),
           required: false,
           options: [
-            { label: t("apikeys.expirations.never"), value: "" },
+            { label: t("apikeys.expirations.never"), value: noExpiry },
             { label: t("apikeys.expirations.days30"), value: "30" },
             { label: t("apikeys.expirations.days90"), value: "90" },
             { label: t("apikeys.expirations.days365"), value: "365" },
@@ -387,7 +390,7 @@ export function useApiKeysViewModel() {
       createInitialValues: {
         name: "",
         scopes: [],
-        expiryDays: null,
+        expiryDays: noExpiry,
         description: "",
         rateLimitPerMinute: null,
         monthlyQuota: null,
