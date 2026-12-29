@@ -55,13 +55,31 @@ describe("PRE_PAINT_INIT_SCRIPT (SCRIPE-816 B1/B5)", () => {
     vi.restoreAllMocks();
   });
 
-  it("uses scr_pref_theme without promoting it into localStorage.theme", () => {
+  it("uses scr_pref_theme without promoting it into scr_theme", () => {
     const { store, classSet, setItem } = runPrePaint({
       [STORAGE_KEYS.PREF_THEME]: "dark",
     });
     expect(classSet.has("dark")).toBe(true);
+    expect(store.has(STORAGE_KEYS.THEME)).toBe(false);
     expect(store.has("theme")).toBe(false);
-    expect(setItem).not.toHaveBeenCalledWith("theme", expect.anything());
+    expect(setItem).not.toHaveBeenCalledWith(STORAGE_KEYS.THEME, expect.anything());
+  });
+
+  it("prefers scr_theme over scr_pref_theme and auto-migrates legacy theme key into scr_theme", () => {
+    const canonical = runPrePaint({
+      [STORAGE_KEYS.THEME]: "light",
+      [STORAGE_KEYS.PREF_THEME]: "dark",
+    });
+    expect(canonical.classSet.has("light")).toBe(true);
+    expect(canonical.store.get(STORAGE_KEYS.THEME)).toBe("light");
+
+    const migrated = runPrePaint({
+      theme: "dark",
+      [STORAGE_KEYS.PREF_THEME]: "light",
+    });
+    expect(migrated.classSet.has("dark")).toBe(true);
+    expect(migrated.store.get(STORAGE_KEYS.THEME)).toBe("dark");
+    expect(migrated.store.has("theme")).toBe(false);
   });
 
   it("unconditionally stamps data-shell=adaptive, purges stale scr_shell_mode, and strips legacy cosmetic attrs", () => {
