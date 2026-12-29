@@ -131,7 +131,10 @@ export function useApiKeyDetailViewModel(keyId: string) {
   function hasCurrentDetail() {
     const cached = qc.getQueryState(detailKey);
     return (
-      cached?.status === "success" && !cached.isInvalidated && cached.data === detailQuery.data
+      cached?.status === "success" &&
+      cached.fetchStatus === "idle" &&
+      !cached.isInvalidated &&
+      cached.data === detailQuery.data
     );
   }
 
@@ -228,17 +231,20 @@ export function useApiKeyDetailViewModel(keyId: string) {
     }
   }
 
-  const handleChartRangeChange = useCallback((preset: "24h" | "7d" | "30d") => {
-    const now = new Date();
-    const map = { "24h": 1, "7d": 7, "30d": 30 };
-    const days = map[preset];
-    setChartParams((prev) => ({
-      ...prev,
-      granularity: preset === "24h" ? "hourly" : "daily",
-      startDate: new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString(),
-      endDate: now.toISOString(),
-    }));
-  }, []);
+  const handleChartRangeChange = useCallback(
+    (preset: "24h" | "7d" | "30d") => {
+      const now = new Date();
+      const map = { "24h": 1, "7d": 7, "30d": 30 };
+      const days = map[preset];
+      setChartParams((prev) => ({
+        ...prev,
+        granularity: preset === "24h" ? "hourly" : "daily",
+        startDate: new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString(),
+        endDate: now.toISOString(),
+      }));
+    },
+    [setChartParams],
+  );
 
   const handleActivityPageChange = useCallback((page: number) => {
     setActivityParams((prev) => ({ ...prev, page }));
@@ -267,6 +273,10 @@ export function useApiKeyDetailViewModel(keyId: string) {
     isScopeReady,
     // Loading states
     isDetailLoading: detailQuery.isLoading,
+    detailPaused: detailQuery.isPaused,
+    verifyingDetail:
+      detailQuery.isPaused ||
+      (detailQuery.isRefetching && qc.getQueryState(detailKey)?.isInvalidated === true),
     isStatsLoading: statsQuery.isLoading,
     isChartLoading: chartQuery.isLoading,
     isActivityLoading: activityQuery.isLoading,

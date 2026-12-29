@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -1031,6 +1031,81 @@ describe("API key issuance", () => {
       expect.objectContaining({ description: "apikeys.rotate.unconfirmed" }),
     );
     checkCaches();
+  });
+
+  it("keeps the one-time reveal until dismissal during a paused read and never restores it", async () => {
+    const { result, checkCaches, unmount } = await mountDetail();
+    const online = onlineManager.isOnline();
+    rotate.mockImplementationOnce(async () => {
+      onlineManager.setOnline(false);
+      return issued;
+    });
+    try {
+      await act(async () => {
+        await result.current.rotate();
+      });
+      await waitFor(() => expect(result.current.detailPaused).toBe(true));
+      expect(result.current.rotatedKey === issued.plainTextKey).toBe(true);
+      checkCaches();
+      act(result.current.clearRotatedKey);
+      expect(result.current.rotatedKey).toBeNull();
+      act(() => onlineManager.setOnline(true));
+      await waitFor(() => expect(result.current.isBusy).toBe(false));
+      expect(getById).toHaveBeenCalledTimes(2);
+      expect(result.current.rotatedKey).toBeNull();
+      expect(rotate).toHaveBeenCalledOnce();
+      checkCaches();
+    } finally {
+      unmount();
+      onlineManager.setOnline(online);
+    }
+  });
+
+  it("resumes only the metadata read after a conflict, disconnect and failed refresh", async () => {
+    const { result, checkCaches, unmount } = await mountDetail();
+    const previous = result.current;
+    const online = onlineManager.isOnline();
+    const refresh = Promise.withResolvers<ApiKeyDetail>();
+    rotate.mockImplementationOnce(async () => {
+      onlineManager.setOnline(false);
+      throw { status: 409, details: { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" } };
+    });
+    getById.mockReturnValueOnce(refresh.promise);
+    try {
+      await act(async () => {
+        await previous.rotate();
+      });
+      await waitFor(() => expect(result.current.detailPaused).toBe(true));
+      expect(result.current.verifyingDetail).toBe(true);
+      expect(result.current.isBusy).toBe(true);
+      expect(getById).toHaveBeenCalledOnce();
+      await act(async () => {
+        await previous.rotate();
+        expect(await previous.revokeKey()).toBe(false);
+        onlineManager.setOnline(true);
+      });
+      await waitFor(() => expect(getById).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(result.current.detailPaused).toBe(false));
+      expect(result.current.verifyingDetail).toBe(true);
+      refresh.reject({ status: 503 });
+      await waitFor(() => expect(result.current.detailError).toMatchObject({ status: 503 }));
+      getById.mockResolvedValueOnce(
+        active.copyWith({ revokedAt: "2026-01-01T00:00:00Z", isActive: false }),
+      );
+      await act(async () => {
+        await result.current.retryDetail();
+      });
+      await waitFor(() => expect(result.current.lifecycleStatus).toBe("revoked"));
+      expect(result.current.verifyingDetail).toBe(false);
+      expect(result.current.rotatedKey).toBeNull();
+      expect(rotate).toHaveBeenCalledOnce();
+      expect(revoke).not.toHaveBeenCalled();
+      expect(getById).toHaveBeenCalledTimes(3);
+      checkCaches();
+    } finally {
+      unmount();
+      onlineManager.setOnline(online);
+    }
   });
 
   it.each([

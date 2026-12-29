@@ -28,7 +28,8 @@ export function ApiKeyNetworkNotice({ value }: { value: string }) {
 
 interface ApiKeyAddressListProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, editingFrom: number | null) => void;
+  editingFrom?: number | null;
   id?: string;
   hint?: string;
   error?: string;
@@ -38,6 +39,7 @@ interface ApiKeyAddressListProps {
 export function ApiKeyAddressList({
   value,
   onChange,
+  editingFrom: savedBoundary,
   id = "ipWhitelist",
   hint,
   error,
@@ -46,8 +48,9 @@ export function ApiKeyAddressList({
   const { t } = useI18n();
   const field = useRef<HTMLInputElement>(null);
   // The form owns the entire string, including uncommitted edits. Only the
-  // boundary between completed entries and the editable suffix is local.
-  const [editingFrom, setEditingFrom] = useState<number | null>(null);
+  // boundary between chips and the editable suffix needs restoring on remount.
+  const [localBoundary, setLocalBoundary] = useState<number | null>(null);
+  const editingFrom = savedBoundary === undefined ? localBoundary : savedBoundary;
   const [attempted, setAttempted] = useState(false);
   const entries = value ? value.split(",") : [];
   const added = entries.slice(0, editingFrom ?? entries.length);
@@ -64,13 +67,10 @@ export function ApiKeyAddressList({
     const next = input ? [...addresses, input].join(",") : addresses.join(",");
     const invalid = commit && validateApiKeyAddresses(next);
     setAttempted(!!invalid);
-    if (commit && !invalid) {
-      setEditingFrom(null);
-      onChange(normalizeApiKeyAddresses(next));
-    } else {
-      setEditingFrom(input ? addresses.length : null);
-      onChange(next);
-    }
+    const committed = commit && !invalid;
+    const boundary = committed || !input ? null : addresses.length;
+    if (savedBoundary === undefined) setLocalBoundary(boundary);
+    onChange(committed ? normalizeApiKeyAddresses(next) : next, boundary);
   }
 
   function add() {
