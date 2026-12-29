@@ -5,6 +5,7 @@ import { Card } from "@core/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import type { UpcomingApprovedLeaveItem } from "../../domain/entities/LeaveReports";
 import type { LeavePanelProps } from "./LeavePanelProps";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 export function UpcomingLeaves({ vm }: LeavePanelProps) {
   const { t, language } = useI18n();
   type UpcomingRow = UpcomingApprovedLeaveItem & { id: string };
@@ -74,7 +75,7 @@ export function UpcomingLeaves({ vm }: LeavePanelProps) {
               label: t("leaves.requests.columns.startDate"),
               render: (_v, l) => (
                 <span className="font-mono text-nx-ink-2" dir="ltr">
-                  {l.startDate}
+                  {formatHrmsDate(l.startDate, language)}
                 </span>
               ),
             },
@@ -83,7 +84,7 @@ export function UpcomingLeaves({ vm }: LeavePanelProps) {
               label: t("leaves.requests.columns.endDate"),
               render: (_v, l) => (
                 <span className="font-mono text-nx-ink-2" dir="ltr">
-                  {l.endDate}
+                  {formatHrmsDate(l.endDate, language)}
                 </span>
               ),
             },
