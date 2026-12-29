@@ -106,6 +106,54 @@ describe("API key settings and scopes", () => {
     await waitFor(() => expect(view.queryByRole("checkbox")).toBeNull());
   });
 
+  it("removes all mixed-case variants of a visible scope and preserves hidden and unlisted grants", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({
+          scopes: "Reports.Read,REPORTS.read,Reports.Write,Legacy.Export",
+        })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getByRole("checkbox", { name: /Read reports/ }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(view.getByText("Legacy.Export")).toBeTruthy();
+    fireEvent.change(view.getByPlaceholderText("apikeys.scopesPanel.searchPlaceholder"), {
+      target: { value: "READ" },
+    });
+    fireEvent.click(view.getByText("apikeys.scopesPanel.clearVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("Reports.Write,Legacy.Export"));
+  });
+
+  it("retains original spelling and emits each grant once only after a membership change", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes: "Reports.Read,reports.read,Legacy.Export" })}
+        permissions={[...permissions, { id: "3", code: "REPORTS.READ", nameEn: "Read reports" }]}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getAllByRole("checkbox")).toHaveLength(2);
+    fireEvent.click(view.getByText("common.saveChanges"));
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith("Reports.Read,Legacy.Export,reports.write"),
+    );
+  });
+
   it("allows searching assigned permissions without update access and honors scope restrictions", () => {
     const props = {
       detail,

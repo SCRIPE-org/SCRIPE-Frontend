@@ -97,7 +97,9 @@ const active = new ApiKeyDetail({
 });
 
 function setup() {
-  const client = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity, retry: 2 } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { gcTime: Infinity, retry: 2 } },
+  });
   function wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   }
@@ -203,6 +205,88 @@ describe("API key issuance", () => {
     });
     expect(update).not.toHaveBeenCalled();
     expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it("locks edits through the detail readback and rejects callbacks from a previous scope list", async () => {
+    const { result } = await mountDetail();
+    const before = result.current;
+    const delayed = Promise.withResolvers<ApiKeyDetail>();
+    getById.mockReturnValueOnce(delayed.promise);
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = result.current.update({ scopes: "read,export" });
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    expect(result.current.isBusy).toBe(true);
+    await act(async () => {
+      expect(await result.current.update({ scopes: "read,print" })).toBe(false);
+      expect(await result.current.revokeKey()).toBe(false);
+      delayed.resolve(active.copyWith({ scopes: "read,export" }));
+      expect(await pending).toBe(true);
+    });
+    await waitFor(() => expect(result.current.detail?.scopes).toBe("read,export"));
+    expect(result.current.isBusy).toBe(false);
+    await act(async () => {
+      expect(await before.update({ scopes: "read,print" })).toBe(false);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "read,export" });
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it("refreshes usage limits only for the edited key and tenant", async () => {
+    const { result, client } = await mountDetail();
+    const stats = ["apikey-stats", "record", "one"];
+    const unrelated = ["apikey-stats", "record", "two"];
+    client.setQueryData(unrelated, { monthlyQuota: 800 });
+    const before = client.getQueryState(stats)!.dataUpdateCount;
+    await act(async () => {
+      expect(await result.current.update({ monthlyQuota: 500 })).toBe(true);
+    });
+    await waitFor(() =>
+      expect(client.getQueryState(stats)!.dataUpdateCount).toBeGreaterThan(before),
+    );
+    expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
+  });
+
+  it("does not report a confirmed change from a previous workspace while rereading", async () => {
+    const { result, rerender } = await mountDetail();
+    const delayed = Promise.withResolvers<ApiKeyDetail>();
+    getById.mockReturnValueOnce(delayed.promise);
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = result.current.update({ name: "updated" });
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    scope.tenantScope = "two";
+    scope.epoch++;
+    rerender("record");
+    await act(async () => {
+      delayed.resolve(active.copyWith({ name: "updated" }));
+      expect(await pending).toBe(false);
+    });
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(result.current.isBusy).toBe(false);
+  });
+
+  it("retries only the read after an accepted write and failed detail refresh", async () => {
+    const { result } = await mountDetail();
+    const before = result.current;
+    getById.mockRejectedValueOnce(Object.assign(new Error("Unavailable"), { status: 503 }));
+    await act(async () => {
+      expect(await before.update({ name: "renamed" })).toBe(true);
+    });
+    await waitFor(() => expect(result.current.detailError).toBeTruthy());
+    expect(success).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
+    expect(await before.update({ name: "stale" })).toBe(false);
+    getById.mockResolvedValueOnce(active.copyWith({ name: "renamed" }));
+    await act(async () => {
+      await result.current.retryDetail();
+    });
+    await waitFor(() => expect(result.current.detail?.name).toBe("renamed"));
+    expect(getById).toHaveBeenCalledTimes(3);
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { name: "renamed" });
   });
 
   it("drops a late removal result when navigating away and back", async () => {

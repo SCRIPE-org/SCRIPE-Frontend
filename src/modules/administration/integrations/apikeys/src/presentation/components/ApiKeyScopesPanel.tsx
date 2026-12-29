@@ -44,29 +44,41 @@ export function ApiKeyScopesPanel({
   const [query, setQuery] = useState("");
   if (restricted("scopes")) return null;
 
-  const catalog = new Map(permissions.filter((p) => p.code).map((p) => [p.code, p]));
-  const original = new Set(detail.scopesList);
+  // Membership is case-insensitive. Retain the first spelling of each stored grant on save.
+  const original = new Map<string, string>();
+  for (const code of detail.scopesList) {
+    const key = code.toLowerCase();
+    if (!original.has(key)) original.set(key, code);
+  }
+  const catalog = new Map<string, Permission>();
+  for (const permission of permissions) {
+    if (!permission.code) continue;
+    const key = permission.code.toLowerCase();
+    if (!catalog.has(key)) catalog.set(key, permission);
+  }
   const editable = canUpdate && detail.status === "active";
   const editing = editable && changes !== null;
   const disabled = isUpdating || isLoading || !catalog.size;
-  const selected = new Set(original);
+  const selected = new Map(original);
   if (editing) {
-    for (const [code, checked] of changes) {
+    for (const [key, checked] of changes) {
       // A partial catalog never authorizes the removal of an unlisted grant.
-      if (!catalog.has(code)) continue;
-      if (checked) selected.add(code);
-      else selected.delete(code);
+      const item = catalog.get(key);
+      if (!item) continue;
+      if (checked) selected.set(key, original.get(key) ?? item.code);
+      else selected.delete(key);
     }
   }
-  const value = [...selected].join(",");
+  const value = [...selected.values()].join(",");
   const changed =
-    selected.size !== original.size || [...selected].some((code) => !original.has(code));
+    selected.size !== original.size || [...selected.keys()].some((key) => !original.has(key));
   const tooLong = changed && value.length > 200;
-  const unknown = [...original].filter((code) => !catalog.has(code));
+  const unknown = [...original.values()].filter((code) => !catalog.has(code.toLowerCase()));
   const term = query.trim().toLowerCase();
-  const rows = [...(editing ? catalog.keys() : original)]
-    .map((code) => {
-      const item = catalog.get(code);
+  const rows = [...(editing ? catalog.keys() : original.keys())]
+    .map((key) => {
+      const item = catalog.get(key);
+      const code = (editing ? item?.code : original.get(key)) ?? key;
       const label = resolveBilingualLabel(
         item?.nameEn || item?.displayNameEn || code,
         item?.nameAr || item?.displayNameAr || item?.nameEn || item?.displayNameEn || code,
@@ -80,6 +92,7 @@ export function ApiKeyScopesPanel({
           )
         : "";
       return {
+        key,
         code,
         label,
         description,
@@ -98,12 +111,12 @@ export function ApiKeyScopesPanel({
     else groups.set(row.group, [row]);
   }
 
-  function toggle(codes: string[], checked: boolean) {
+  function toggle(keys: string[], checked: boolean) {
     if (!editing || disabled) return;
     const next = new Map(changes);
-    for (const code of codes) {
-      if (original.has(code) === checked) next.delete(code);
-      else next.set(code, checked);
+    for (const key of keys) {
+      if (original.has(key) === checked) next.delete(key);
+      else next.set(key, checked);
     }
     setChanges(next);
   }
@@ -179,10 +192,10 @@ export function ApiKeyScopesPanel({
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={disabled || rows.every(({ code }) => selected.has(code))}
+                  disabled={disabled || rows.every(({ key }) => selected.has(key))}
                   onClick={() =>
                     toggle(
-                      rows.map(({ code }) => code),
+                      rows.map(({ key }) => key),
                       true,
                     )
                   }
@@ -193,10 +206,10 @@ export function ApiKeyScopesPanel({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  disabled={disabled || rows.every(({ code }) => !selected.has(code))}
+                  disabled={disabled || rows.every(({ key }) => !selected.has(key))}
                   onClick={() =>
                     toggle(
-                      rows.map(({ code }) => code),
+                      rows.map(({ key }) => key),
                       false,
                     )
                   }
@@ -224,7 +237,7 @@ export function ApiKeyScopesPanel({
                 {[...groups].map(([group, items]) => (
                   <fieldset key={group} className="min-w-0">
                     <legend className="mb-1 text-xs font-medium text-nx-ink-2">{group}</legend>
-                    {items.map(({ code, label, description }) => (
+                    {items.map(({ key, code, label, description }) => (
                       <div
                         key={code}
                         className="flex items-start gap-2.5 rounded-nx-md px-2 py-2 hover:bg-nx-hover"
@@ -232,9 +245,9 @@ export function ApiKeyScopesPanel({
                         <Checkbox
                           id={"scope-" + code}
                           className="mt-0.5"
-                          checked={selected.has(code)}
+                          checked={selected.has(key)}
                           disabled={disabled}
-                          onCheckedChange={(checked) => toggle([code], checked === true)}
+                          onCheckedChange={(checked) => toggle([key], checked === true)}
                         />
                         <Label
                           htmlFor={"scope-" + code}

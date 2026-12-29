@@ -71,7 +71,9 @@ export default function ApiKeyDetailView() {
             ? t("apikeys.error.denied")
             : missing
               ? t("apikeys.error.notFound")
-              : t("apikeys.error.load")}
+              : vm.detail
+                ? t("apikeys.error.refresh")
+                : t("apikeys.error.load")}
         </h1>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => router.push("/integrations/apikeys")}>

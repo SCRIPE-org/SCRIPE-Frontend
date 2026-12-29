@@ -183,6 +183,8 @@ export const en = {
       showing: "Total records",
     },
     error: {
+      refresh:
+        "Could not refresh this key. Try again to reload the details without repeating your last action.",
       unconfirmed: "Change unconfirmed",
       checkResult:
         "We could not confirm the change. Check the current key details before trying again.",
