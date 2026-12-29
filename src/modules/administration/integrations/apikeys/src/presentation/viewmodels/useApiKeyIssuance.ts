@@ -24,17 +24,18 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   const live = useRef<typeof owner | null>(null);
   const locked = useRef(false);
   const visible = useRef<typeof reveal>(null);
+  // An incomplete response may still represent a successful credential write.
+  // Keep a synchronous fence for repeated events before React renders the warning.
+  const [uncertain, setUncertain] = useState<symbol | null>(null);
+  const outstanding = useRef<symbol | null>(null);
+  const scopeChanged =
+    owner.keyId !== keyId || owner.tenantScope !== tenantScope || owner.epoch !== epoch;
 
-  if (
-    owner.keyId !== keyId ||
-    owner.tenantScope !== tenantScope ||
-    owner.epoch !== epoch ||
-    owner.enabled !== enabled ||
-    owner.expiresAt !== expiresAt
-  ) {
+  if (scopeChanged || owner.enabled !== enabled || owner.expiresAt !== expiresAt) {
     setOwner({ tenantScope, epoch, keyId, enabled, expiresAt });
     setReveal(null);
     setPending(false);
+    if (scopeChanged || (!keyId && !enabled)) setUncertain(null);
   }
 
   useLayoutEffect(() => {
@@ -45,6 +46,10 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       visible.current = null;
     };
   }, [owner]);
+
+  useLayoutEffect(() => {
+    outstanding.current = uncertain;
+  }, [uncertain]);
 
   function current() {
     return enabled && live.current === owner && !isContextEpochStale(epoch);
@@ -71,8 +76,26 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     return { message: description };
   }
 
+  function uncertaintyMessage() {
+    return keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed");
+  }
+
+  function unconfirmed() {
+    const attempt = Symbol();
+    outstanding.current = attempt;
+    setUncertain(attempt);
+    return failure(uncertaintyMessage());
+  }
+
+  function acknowledge() {
+    if (!current() || !uncertain || outstanding.current !== uncertain) return;
+    outstanding.current = null;
+    setUncertain(null);
+  }
+
   async function issue(request: () => Promise<CreateApiKeyResult>) {
     if (!current() || locked.current) return;
+    if (outstanding.current) return { message: uncertaintyMessage() };
     if (expired()) {
       error({ title: t("common.error"), description: t("apikeys.rotate.rejected") });
       refresh();
@@ -90,7 +113,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
         !result.plainTextKey.trim() ||
         expired()
       ) {
-        return failure(keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed"));
+        return unconfirmed();
       }
       visible.current = { secret: result.plainTextKey };
       setReveal(visible.current);
@@ -100,7 +123,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }
-      return failure(keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed"));
+      return unconfirmed();
     } finally {
       if (current()) {
         locked.current = visible.current !== null;
@@ -115,5 +138,15 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     return locked.current;
   }
 
-  return { issue, pending, secret: reveal?.secret ?? null, clear, owner, current, isLocked };
+  return {
+    issue,
+    pending,
+    unconfirmed: !!uncertain,
+    acknowledge,
+    secret: reveal?.secret ?? null,
+    clear,
+    owner,
+    current,
+    isLocked,
+  };
 }

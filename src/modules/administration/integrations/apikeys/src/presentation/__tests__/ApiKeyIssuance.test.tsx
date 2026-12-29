@@ -297,6 +297,110 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it.each(["unavailable", "malformed"])(
+    "blocks another Save after an unconfirmed create (%s) until the form is dismissed",
+    async (reason) => {
+      if (reason === "unavailable") create.mockRejectedValueOnce({ status: 503, message: value });
+      else create.mockResolvedValueOnce({ id: "", plainTextKey: value });
+      const { result, submit, checkCaches } = mountCreate();
+
+      await act(async () => {
+        await expect(submit("first")).rejects.toThrow("apikeys.issuanceUnconfirmed");
+        await expect(submit("again")).rejects.toThrow("apikeys.issuanceUnconfirmed");
+      });
+      expect(create).toHaveBeenCalledOnce();
+      expect(saveValues).not.toHaveBeenCalled();
+      expect(result.current.generatedKey).toBeNull();
+      expect(result.current.vm.isCreating).toBe(false);
+      act(() => result.current.vm.setIsCreateModalOpen(false));
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      act(() => result.current.vm.setIsCreateModalOpen(true));
+      await act(async () => {
+        await submit("new");
+      });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(saveValues).toHaveBeenCalledOnce();
+      checkCaches();
+    },
+  );
+
+  it("lets a corrected form through after an explicit validation rejection", async () => {
+    create.mockRejectedValueOnce({ status: 422 });
+    const { submit } = mountCreate();
+    await act(async () => {
+      await expect(submit("first")).rejects.toThrow("apikeys.createRejected");
+      await submit("corrected", { name: "corrected" });
+    });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenCalledOnce();
+  });
+
+  it.each(["unavailable", "malformed"])(
+    "does not rotate again after an unknown outcome (%s) without a separate acknowledgement",
+    async (reason) => {
+      if (reason === "unavailable") rotate.mockRejectedValueOnce({ status: 503, message: value });
+      else rotate.mockResolvedValueOnce({ id: "record", plainTextKey: " " });
+      const { result, checkCaches } = await mountDetail();
+      await act(async () => {
+        await result.current.rotate();
+        await result.current.rotate();
+      });
+      expect(rotate).toHaveBeenCalledOnce();
+      expect(result.current.rotatedKey).toBeNull();
+      expect(result.current.isRotating).toBe(false);
+      expect(result.current.rotationUnconfirmed).toBe(true);
+      act(() => result.current.acknowledgeRotation());
+      expect(rotate).toHaveBeenCalledOnce();
+      expect(result.current.rotationUnconfirmed).toBe(false);
+      await act(async () => {
+        await result.current.rotate();
+      });
+      expect(rotate).toHaveBeenCalledTimes(2);
+      expect(result.current.rotatedKey).toBe(value);
+      checkCaches();
+    },
+  );
+
+  it("discards uncertainty when create permission loss closes the form", async () => {
+    create.mockRejectedValueOnce({ status: 503 });
+    const { result, submit, rerender } = mountCreate();
+    await act(async () => {
+      await expect(submit("first")).rejects.toThrow("apikeys.issuanceUnconfirmed");
+    });
+    scope.allowed = false;
+    rerender();
+    expect(result.current.vm.isCreateModalOpen).toBe(false);
+    scope.allowed = true;
+    rerender();
+    act(() => result.current.vm.setIsCreateModalOpen(true));
+    await act(async () => {
+      await submit("fresh form");
+    });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenCalledOnce();
+  });
+
+  it("does not let a stale acknowledgement clear a later uncertainty", async () => {
+    rotate.mockRejectedValue({ status: 503 });
+    const { result, rerender } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    const first = result.current.acknowledgeRotation;
+    act(first);
+    await act(async () => {
+      await result.current.rotate();
+    });
+    act(first);
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(result.current.rotationUnconfirmed).toBe(true);
+    expect(rotate).toHaveBeenCalledTimes(2);
+    scope.epoch++;
+    rerender("record");
+    expect(result.current.rotationUnconfirmed).toBe(false);
+  });
   it("rejects an unconfirmed create without exposing raw errors or replaying it", async () => {
     create.mockRejectedValue({ message: value, details: issued });
     const { result, checkCaches } = mountCreate();

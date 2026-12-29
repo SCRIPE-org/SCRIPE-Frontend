@@ -140,6 +140,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     isUpdating: updateMutation.isPending,
     rotate: () => rotation.issue(() => repo.rotate(keyId)),
     isRotating: rotation.pending,
+    rotationUnconfirmed: rotation.unconfirmed,
+    acknowledgeRotation: rotation.acknowledge,
     revoke: () => revokeMutation.mutate(),
     revokeKey: revokeMutation.mutateAsync,
     isRevoking: revokeMutation.isPending,

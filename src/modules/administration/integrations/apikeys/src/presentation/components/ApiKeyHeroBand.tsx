@@ -3,7 +3,7 @@
 import { Badge, type BadgeProps } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { ArrowLeft, ArrowRight, RotateCcw, Ban, Copy, Check } from "lucide-react";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatDateTimeUtc, cn } from "@core/common/utils";
@@ -12,6 +12,8 @@ import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 interface ApiKeyHeroBandProps {
   detail: ApiKeyDetail;
   isRotating: boolean;
+  rotationUnconfirmed: boolean;
+  headingRef: Ref<HTMLHeadingElement>;
   onRotate: () => void;
   onRevoke: () => void;
   /** Gates the Rotate button — mirrors the backend's apikeys.update requirement. */
@@ -38,6 +40,8 @@ const STATUS_DOT: Record<ApiKeyDetail["status"], string> = {
 export function ApiKeyHeroBand({
   detail,
   isRotating,
+  rotationUnconfirmed,
+  headingRef,
   onRotate,
   onRevoke,
   canRotate,
@@ -71,12 +75,19 @@ export function ApiKeyHeroBand({
 
         <div className="h-4 w-px bg-nx-line" />
 
-        <div className="flex flex-1 items-center gap-3">
-          <h1 className="max-w-xs truncate text-base font-semibold text-nx-ink">{detail.name}</h1>
+        <div className="flex min-w-0 basis-full flex-wrap items-center gap-3 md:flex-1">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="min-w-0 max-w-full truncate text-base font-semibold text-nx-ink md:max-w-xs"
+          >
+            {detail.name}
+          </h1>
 
           <div className="flex items-center gap-1.5 rounded-nx-sm border border-nx-line bg-nx-raised ps-2.5 pe-0.5 py-0.5 font-mono text-xs">
-            <code className="text-nx-ink-2">sc_live_</code>
-            <code className="font-semibold text-nx-ink">{detail.prefix}</code>
+            <code dir="ltr" className="font-semibold text-nx-ink">
+              {detail.prefix}…
+            </code>
             <Button
               type="button"
               variant="ghost"
@@ -114,7 +125,7 @@ export function ApiKeyHeroBand({
               variant="outline"
               size="sm"
               onClick={onRotate}
-              disabled={isRotating || status !== "active"}
+              disabled={isRotating || rotationUnconfirmed || status !== "active"}
               loading={isRotating}
               className="gap-1.5"
             >

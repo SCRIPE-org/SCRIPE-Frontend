@@ -51,7 +51,7 @@ export const en = {
       "This key was already issued. Restore the original key settings to save custom fields, or close this form and edit the key from its detail page.",
     createRejected: "The API key was not created. Check your entries and the API key limit.",
     issuanceUnconfirmed:
-      "We could not confirm whether the key was created. Check the API key list for the current tenant and confirm the outcome before creating another key.",
+      "We could not confirm whether the key was created. Close this form and check the current tenant API keys before creating another key.",
     created: "API Key Generated Successfully",
     createdDesc: "Store the key securely now. You cannot view it again after closing this window.",
     revoked: "API Key Revoked",
@@ -121,6 +121,7 @@ export const en = {
       successTitle: "API Key Rotated Successfully",
       successDesc:
         "Store the key securely now. You cannot view it again after closing this window.",
+      checked: "I checked the rotation result",
       unconfirmed:
         "We could not confirm whether the key was rotated. The key ID stays the same after rotation. Check with your tenant administrator before rotating again.",
       rejected: "Rotation was denied. Check whether the key has expired or been revoked.",

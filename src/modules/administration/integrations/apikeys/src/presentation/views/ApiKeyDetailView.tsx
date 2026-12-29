@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useRef } from "react";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -18,11 +19,13 @@ import { RotateKeyDialog } from "../components/RotateKeyDialog";
 import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
 import { Skeleton } from "@core/ui/skeleton";
 import { Button } from "@core/ui/button";
+import { Alert, AlertDescription } from "@core/ui/alert";
 
 /**
  * Documentation for module export
  */
 export default function ApiKeyDetailView() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const params = useParams();
   const router = useRouter();
   const { t } = useI18n();
@@ -119,10 +122,29 @@ export default function ApiKeyDetailView() {
         onRotate={vm.rotate}
         onRevoke={vm.revoke}
         canRotate={canUpdate}
+        rotationUnconfirmed={vm.rotationUnconfirmed}
+        headingRef={headingRef}
         canRevoke={canDelete}
       />
 
       <div className="space-y-6">
+        {canUpdate && vm.detail.status === "active" && vm.rotationUnconfirmed && (
+          <Alert variant="warning" className="mt-4">
+            <AlertDescription>{t("apikeys.rotate.unconfirmed")}</AlertDescription>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => {
+                vm.acknowledgeRotation();
+                headingRef.current?.focus();
+              }}
+            >
+              {t("apikeys.rotate.checked")}
+            </Button>
+          </Alert>
+        )}
         {vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -116,6 +116,7 @@ export function useApiKeysViewModel() {
     if (!current() || activeForm.current !== form || open === vm.isCreateModalOpen) return;
     // Ignore Escape and outside focus during the POST and the one-time reveal.
     if (issuance.isLocked()) return;
+    if (!open) issuance.acknowledge();
     endForm();
     setCreateOpen(open);
   }
