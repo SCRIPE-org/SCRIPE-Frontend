@@ -5,7 +5,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import type { EmployeePayslip } from "../../domain/entities/PayrollEntities";
 import { Printer, ShieldCheck, Building2, CheckCircle2 } from "lucide-react";
 
@@ -70,7 +70,8 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
                 <span className="text-xs text-nx-ink-3">{t("hrms.payroll.runNumber")}</span>
                 <p className="font-mono text-sm font-bold text-nx-ink">{payslip.runNumber}</p>
                 <span className="text-xs text-nx-ink-3">
-                  {payslip.periodName} ({payslip.startDate} - {payslip.endDate})
+                  {payslip.periodName} ({formatHrmsDate(payslip.startDate, language)} -{" "}
+                  {formatHrmsDate(payslip.endDate, language)})
                 </span>
               </div>
             </div>

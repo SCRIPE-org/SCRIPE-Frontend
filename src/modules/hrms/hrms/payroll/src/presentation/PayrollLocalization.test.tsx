@@ -241,4 +241,63 @@ describe("Payroll Localization Regression", () => {
     expect(screen.getByText("الصافي")).toBeInTheDocument();
     expect(screen.getAllByText("لم يتم احتساب أي بنود.").length).toBeGreaterThan(0);
   });
+
+  it("formats payroll period and payslip dates with HRMS locale formatter (DEF-QA-010)", () => {
+    currentLocale = "en";
+    mockVmState = buildVm(0, "Draft");
+    const { container, unmount } = render(<PayrollManagementView />);
+    const text = container.textContent ?? "";
+    expect(text).toContain("CL November 2026 Payroll (01/11/2026 - 30/11/2026)");
+    expect(text).toContain("Start Date: 01/11/2026");
+    expect(text).toContain("End Date: 30/11/2026");
+    // Strip the run number identifier (PR-2026-11-01) so we assert zero raw ISO dates are rendered
+    const textWithoutRunNo = text.replace(/PR-2026-11-01/g, "");
+    expect(textWithoutRunNo).not.toContain("2026-11-01");
+    expect(textWithoutRunNo).not.toContain("2026-11-30");
+    unmount();
+
+    const payslip = new EmployeePayslip({
+      employeeResultId: "res-2",
+      payrollRunId: "run-1",
+      runNumber: "PR-2026-11-01",
+      periodName: "CL November 2026 Payroll",
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      staffMemberId: "staff-1",
+      employeeCode: "EMP-000002",
+      employeeName: "Sara Mohamed",
+      wageBasis: "Monthly",
+      grossEarnings: 21750,
+      employeeSocialInsurance: 1837,
+      incomeTaxWithholding: 2824.61,
+      martyrsFund: 10.88,
+      authorizedDeductions: 500,
+      totalEmployeeWithholdings: 5172.49,
+      netPayable: 16577.51,
+      employerSocialInsurance: 3131.25,
+      runStatus: "Finalized",
+      generatedAtUtc: "2026-11-28T13:44:50Z",
+      lineItems: [],
+    });
+
+    // Dialog portals to document.body, so query screen/document.body
+    const slip = render(
+      <PayslipModal payslip={payslip} isOpen={true} onClose={vi.fn()} isLoading={false} />,
+    );
+    const slipEnText = (slip.baseElement.textContent ?? "").replace(/PR-2026-11-01/g, "");
+    expect(slipEnText).toContain("01/11/2026");
+    expect(slipEnText).toContain("30/11/2026");
+    expect(slipEnText).not.toContain("2026-11-01");
+    expect(slipEnText).not.toContain("2026-11-30");
+    slip.unmount();
+
+    currentLocale = "ar";
+    const { container: arView, unmount: unmountAr } = render(<PayrollManagementView />);
+    const arText = (arView.textContent ?? "").replace(/PR-2026-11-01/g, "").replace(/\u200f/g, "");
+    expect(arText).not.toContain("2026-11-01");
+    expect(arText).not.toContain("2026-11-30");
+    expect(arText).toContain("٠١/١١/٢٠٢٦");
+    expect(arText).toContain("٣٠/١١/٢٠٢٦");
+    unmountAr();
+  });
 });

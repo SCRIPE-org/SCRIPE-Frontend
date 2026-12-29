@@ -8,7 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
+import { formatHrmsDate, formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { PayrollEmployeeSummary } from "../../domain/entities/PayrollEntities";
@@ -215,7 +215,8 @@ export function PayrollManagementView() {
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                   {vm.periods.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.periodName} ({p.startDate} - {p.endDate})
+                      {p.periodName} ({formatHrmsDate(p.startDate, language)} -{" "}
+                      {formatHrmsDate(p.endDate, language)})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -227,11 +228,15 @@ export function PayrollManagementView() {
             <div className="flex items-center gap-4 text-xs text-nx-ink-2">
               <div>
                 <span className="text-nx-ink-3">{t("hrms.payroll.startDate")}: </span>
-                <span className="font-mono font-medium">{currentPeriod.startDate}</span>
+                <span className="font-mono font-medium" dir="ltr">
+                  {formatHrmsDate(currentPeriod.startDate, language)}
+                </span>
               </div>
               <div>
                 <span className="text-nx-ink-3">{t("hrms.payroll.endDate")}: </span>
-                <span className="font-mono font-medium">{currentPeriod.endDate}</span>
+                <span className="font-mono font-medium" dir="ltr">
+                  {formatHrmsDate(currentPeriod.endDate, language)}
+                </span>
               </div>
               <Badge
                 variant="outline"
