@@ -26,6 +26,7 @@ export const en = {
     guide: {
       summaryHint: "Updates as you configure your key.",
       afterCreation: "After creation",
+      noExpiryHint: "This key has no expiry date. Revoke it when the integration stops using it.",
       daysHint: "The duration starts when the key is issued.",
       invalidDays: "Enter a whole number of days from 1 to {{max}}.",
       oneDay: "1 day",
@@ -56,6 +57,14 @@ export const en = {
       addressLength: "Use at most 200 characters, including separators.",
       editSection: "Edit {{section}}",
       noIpLimit: "Any IP address",
+      networkAccess: "Network access",
+      restrictionChanged:
+        "You no longer have access to a limit you set. Restore access or close this form and start again.",
+      onlyListed: "Listed addresses only",
+      anyNetworkHint: "Use an allowlist if your integration connects from known IP addresses.",
+      listedHint: "Only listed addresses can use this key. Clear all entries to switch back.",
+      addressEntry: "Enter an IP address or CIDR range, or paste a list.",
+      addressNeeded: "Add at least one IP address or range, or select Any IP address.",
       noMonthlyLimit: "No monthly limit",
       additional: "Additional fields",
       zeroLimit:
@@ -101,7 +110,7 @@ export const en = {
       catalogLoading: "Loading permissions…",
       scopeLength: "The selected permission codes exceed 200 characters. Select fewer permissions.",
       fieldLength: "Use at most {{max}} characters.",
-      denied: "You need access to the key name and permissions to create a key.",
+      denied: "You need access to the key name, permissions and expiration to create a key.",
       customUnavailable: "Couldn’t load custom fields. Retry before creating the key.",
       customLoading: "Checking custom fields…",
       saving: "Creating key…",

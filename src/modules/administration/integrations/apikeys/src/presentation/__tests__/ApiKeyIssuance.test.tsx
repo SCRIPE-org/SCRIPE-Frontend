@@ -81,7 +81,7 @@ vi.mock("@modules/integrations/di", () => ({
 
 const value = "synthetic-issuance-secret";
 const issued = { id: "encoded-record", plainTextKey: value };
-const request = { name: "sample", scopes: "read", expiryDays: null };
+const request = { name: "sample", scopes: "read", expiryDays: "never" };
 const active = new ApiKeyDetail({
   id: "record",
   name: "sample",
@@ -585,6 +585,18 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it.each([undefined, null, "", "  ", 0, -1, "3.5", "1e2", 2147483647])(
+    "rejects an implicit or invalid lifetime (%s) before issuance",
+    async (expiryDays) => {
+      const { submit } = mountCreate();
+      await act(async () => {
+        await expect(submit("unissued", { expiryDays })).rejects.toThrow();
+      });
+      expect(create).not.toHaveBeenCalled();
+      expect(saveValues).not.toHaveBeenCalled();
+    },
+  );
+
   it("preserves zero limits, normalizes expiry, and blocks changed key settings on retry", async () => {
     const { submit, result } = mountCreate();
     saveValues.mockRejectedValueOnce(new Error("invalid custom value"));
@@ -641,7 +653,7 @@ describe("API key issuance", () => {
       act(() => result.current.vm.setIsCreateModalOpen(true));
       create.mockResolvedValueOnce({ ...issued, id });
       await act(async () => {
-        await submit("new", { expiryDays: "", monthlyQuota: 0 });
+        await submit("new", { expiryDays: "never", monthlyQuota: 0 });
       });
       expect(result.current.generatedKey).toBe(value);
       expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", id, { label: "new" });

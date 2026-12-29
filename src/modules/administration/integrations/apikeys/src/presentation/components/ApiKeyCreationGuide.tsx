@@ -220,7 +220,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
               >
                 {guide.blocked ? (
                   <Alert variant="warning">
-                    <AlertDescription>{label("denied")}</AlertDescription>
+                    <AlertDescription>
+                      {label(guide.lostRestriction ? "restrictionChanged" : "denied")}
+                    </AlertDescription>
                   </Alert>
                 ) : (
                   <>
@@ -412,7 +414,8 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                           : "text-xs text-nx-ink-2"
                                       }
                                     >
-                                      {guide.errors.expiryDays || label("expiryTip")}
+                                      {guide.errors.expiryDays ||
+                                        label(guide.permanent ? "noExpiryHint" : "expiryTip")}
                                     </p>
                                   )}
                                 </div>
@@ -439,13 +442,46 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                           aria-hidden="true"
                           className="mt-0.5 size-[1.125rem] text-nx-accent"
                         />
-                        <div className="min-w-0">
-                          <ApiKeyAddressList
-                            value={String(values.ipWhitelist ?? "")}
-                            onChange={(next) => guide.change("ipWhitelist", next)}
-                            disabled={busy || locked}
-                            error={guide.errors.ipWhitelist}
-                          />
+                        <div className="min-w-0 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span id="networkLabel" className="text-sm font-semibold text-nx-ink">
+                              {label("networkAccess")}
+                            </span>
+                            <RadioGroup
+                              dir={direction}
+                              aria-labelledby="networkLabel"
+                              aria-describedby="networkHint"
+                              value={guide.restrictNetwork ? "listed" : "any"}
+                              onValueChange={guide.chooseNetwork}
+                              disabled={busy || locked}
+                              className="flex flex-wrap gap-2"
+                            >
+                              {["any", "listed"].map((mode) => (
+                                <Label
+                                  key={mode}
+                                  className="flex min-h-10 flex-auto cursor-pointer items-center justify-center gap-2 rounded-nx-md border border-nx-line bg-nx-surface px-3 py-2 text-sm font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-nx-accent-fill-border has-[[data-state=checked]]:bg-nx-accent-fill/15 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
+                                >
+                                  <RadioGroupItem
+                                    value={mode}
+                                    disabled={mode === "any" && !!values.ipWhitelist}
+                                  />
+                                  {label(mode === "any" ? "noIpLimit" : "onlyListed")}
+                                </Label>
+                              ))}
+                            </RadioGroup>
+                          </div>
+                          <p id="networkHint" className="text-xs leading-relaxed text-nx-ink-2">
+                            {label(guide.restrictNetwork ? "listedHint" : "anyNetworkHint")}
+                          </p>
+                          {guide.restrictNetwork && (
+                            <ApiKeyAddressList
+                              value={String(values.ipWhitelist ?? "")}
+                              onChange={(next) => guide.change("ipWhitelist", next)}
+                              disabled={busy || locked}
+                              error={guide.errors.ipWhitelist}
+                              hint={label("addressEntry")}
+                            />
+                          )}
                         </div>
                       </div>
                     )}
@@ -581,7 +617,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   <SummaryRow
                     icon={Network}
                     title={label("addresses")}
-                    value={count || label("noIpLimit")}
+                    value={count || label(guide.restrictNetwork ? "unset" : "noIpLimit")}
                   />
                 )}
               </dl>

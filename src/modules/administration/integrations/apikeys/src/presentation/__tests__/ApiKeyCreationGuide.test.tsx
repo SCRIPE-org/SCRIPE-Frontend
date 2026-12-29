@@ -99,6 +99,7 @@ async function reachSecurity() {
 
 async function reachReview() {
   await reachSecurity();
+  fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days30 }));
   click("Continue");
   return screen.findByRole("button", { name: "Generate API Key" });
 }
@@ -185,7 +186,7 @@ describe("API key creation guide", () => {
     expect(screen.queryByRole("textbox", { name: /description/i })).not.toBeInTheDocument();
   });
 
-  it.each(["name", "scopes"])("blocks issuance when %s is restricted", (field) => {
+  it.each(["name", "scopes", "expiryDays"])("blocks issuance when %s is restricted", (field) => {
     restrictions.set("apikeys", [field]);
     openGuide();
     expect(screen.getByText(en.apikeys.guide.denied)).toBeVisible();
@@ -195,10 +196,64 @@ describe("API key creation guide", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it("requires an explicit return to unrestricted after the last address is removed", async () => {
+    openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    const choose = (name: string) => screen.getByRole("radio", { name });
+    const input = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
+    expect(choose(en.apikeys.guide.noIpLimit)).toBeChecked();
+    fireEvent.click(choose(en.apikeys.guide.onlyListed));
+    click("Continue");
+    expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
+    fireEvent.change(input(), { target: { value: "192.0.2.10" } });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(choose(en.apikeys.guide.noIpLimit)).toBeDisabled();
+    click(translate("apikeys.guide.addressRemove", { address: "192.0.2.10" }));
+    click("Continue");
+    expect(choose(en.apikeys.guide.onlyListed)).toBeChecked();
+    expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(choose(en.apikeys.guide.noIpLimit));
+    expect(screen.queryByText(en.apikeys.guide.addressNeeded)).not.toBeInTheDocument();
+    click("Continue");
+    expect(button(en.apikeys.create)).toBeVisible();
+  });
+
+  it.each([
+    ["ipWhitelist", "192.0.2.10"],
+    ["rateLimitPerMinute", "0"],
+    ["monthlyQuota", "5000"],
+  ])("blocks submission when %s disappears at final review", async (field, value) => {
+    const client = openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    if (field === "ipWhitelist") {
+      fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    }
+    const input = document.getElementById(field)!;
+    fireEvent.change(input, { target: { value } });
+    if (field === "ipWhitelist") fireEvent.keyDown(input, { key: "Enter" });
+    click("Continue");
+    const submit = button(en.apikeys.create);
+    expect(submit).toBeEnabled();
+    const form = submit.closest("form")!;
+    restrictions.set("apikeys", [field]);
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["catalog"] });
+    });
+    expect(await screen.findByText(en.apikeys.guide.restrictionChanged)).toBeVisible();
+    expect(screen.queryByText(value)).not.toBeInTheDocument();
+    fireEvent.submit(form);
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("keeps a pending address, supports editing from review and issues only the reviewed list", async () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
     const address = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
     fireEvent.change(address(), { target: { value: "192.0.2.10" } });
     fireEvent.keyDown(address(), { key: "Enter" });
@@ -249,7 +304,7 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    expect(screen.getByRole("radio", { name: en.apikeys.expirations.never })).toBeChecked();
+    expect(screen.getByRole("radio", { name: en.apikeys.expirations.never })).not.toBeChecked();
     fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.custom }));
     const input = screen.getByRole("textbox", { name: en.apikeys.customDays });
     for (const value of ["", "0", "-4", "1.5", "1e3", "9999999"]) {
@@ -264,6 +319,17 @@ describe("API key creation guide", () => {
     click(en.apikeys.create);
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: 90 }));
+  });
+
+  it("requires a deliberate lifetime even on a fresh form", async () => {
+    openGuide();
+    await reachSecurity();
+    const expiry = screen.getByRole("radiogroup", { name: en.apikeys.expiration });
+    expect(within(expiry).queryByRole("radio", { checked: true })).toBeNull();
+    click("Continue");
+    expect(expiry).toHaveAttribute("aria-invalid", "true");
+    expect(screen.queryByRole("button", { name: en.apikeys.create })).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
   });
 
   it("shows no expiration after replacing a duration and sends null once", async () => {
@@ -284,6 +350,7 @@ describe("API key creation guide", () => {
     expect(create).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole("radio", { name: never }));
     expect(within(expiry).getByRole("radio", { name: never })).toBeChecked();
+    expect(screen.getByText(en.apikeys.guide.noExpiryHint)).toBeVisible();
     expect(within(expiry).getByRole("radio", { name: days30 })).not.toBeChecked();
     click("Continue");
     const submit = await screen.findByRole("button", { name: "Generate API Key" });
