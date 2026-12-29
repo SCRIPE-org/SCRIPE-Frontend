@@ -335,6 +335,10 @@ export const en = {
       showing: "Total records",
     },
     error: {
+      cachedDetails:
+        "These are the last known details. We will verify the key status when you reconnect.",
+      waitingForConnection:
+        "Key status is unverified. Details will refresh automatically when you reconnect.",
       lifecycle:
         "Key status could not be verified. Refresh the details before editing, rotating or revoking this key.",
       refresh:

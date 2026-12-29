@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { WifiOff } from "lucide-react";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -56,22 +57,26 @@ export default function ApiKeyDetailView() {
     const status = vm.detailError && "status" in vm.detailError ? vm.detailError.status : undefined;
     const missing = !id || status === 404;
     const denied = status === 401 || status === 403;
+    const waiting = vm.detailPaused && !missing && !denied;
     return (
       <div className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
-        <h1 className="font-semibold text-nx-ink" role="alert">
-          {denied
-            ? t("apikeys.error.denied")
-            : missing
-              ? t("apikeys.error.notFound")
-              : vm.detail
-                ? t("apikeys.error.refresh")
-                : t("apikeys.error.load")}
+        {waiting && <WifiOff className="size-6 text-nx-ink-2" aria-hidden="true" />}
+        <h1 className="font-semibold text-nx-ink" aria-live={waiting ? "polite" : "assertive"}>
+          {waiting
+            ? t("apikeys.error.waitingForConnection")
+            : denied
+              ? t("apikeys.error.denied")
+              : missing
+                ? t("apikeys.error.notFound")
+                : vm.detail
+                  ? t("apikeys.error.refresh")
+                  : t("apikeys.error.load")}
         </h1>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => router.push("/integrations/apikeys")}>
             {t("apikeys.backToList")}
           </Button>
-          {!missing && !denied && (
+          {!waiting && !missing && !denied && (
             <Button onClick={() => vm.retryDetail()}>{t("apikeys.error.retry")}</Button>
           )}
         </div>
@@ -120,6 +125,7 @@ function KeyDetail({
     );
   const unused =
     active &&
+    !vm.verifyingDetail &&
     !restricted("totalHits") &&
     !vm.statsFailed &&
     !vm.isStatsLoading &&
@@ -138,6 +144,7 @@ function KeyDetail({
       <ApiKeyHeroBand
         detail={detail}
         isRotating={vm.isRotating}
+        verifying={vm.verifyingDetail}
         isRevoking={vm.isRevoking}
         busy={vm.isBusy}
         onRotate={vm.rotate}
@@ -147,8 +154,16 @@ function KeyDetail({
         headingRef={headingRef}
         canRevoke={vm.canRevoke}
       />
-      {vm.lifecycleStatus === "unknown" && (
-        <RetryNotice message={t("apikeys.error.lifecycle")} retry={() => vm.retryDetail()} />
+      {vm.detailPaused ? (
+        <Alert variant="warning">
+          <WifiOff aria-hidden="true" />
+          <AlertDescription>{t("apikeys.error.cachedDetails")}</AlertDescription>
+        </Alert>
+      ) : (
+        vm.lifecycleStatus === "unknown" &&
+        !vm.verifyingDetail && (
+          <RetryNotice message={t("apikeys.error.lifecycle")} retry={() => vm.retryDetail()} />
+        )
       )}
       {(vm.writeNotice?.kind === "revoke" || vm.writeNotice?.kind === "delete") && (
         <Alert variant="warning">

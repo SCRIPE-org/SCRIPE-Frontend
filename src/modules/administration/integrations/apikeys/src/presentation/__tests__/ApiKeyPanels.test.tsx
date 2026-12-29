@@ -56,6 +56,29 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+  it("withholds stale status and prefix while checking the key", () => {
+    const header = (verifying: boolean) => (
+      <ApiKeyHeroBand
+        detail={detail}
+        verifying={verifying}
+        isRotating={false}
+        rotationUnconfirmed={false}
+        headingRef={null}
+        onRotate={vi.fn()}
+        onRevoke={vi.fn()}
+        canRotate
+        canRevoke
+      />
+    );
+    const view = render(header(true));
+    expect(view.queryByText("apikeys.status.active")).toBeNull();
+    expect(view.queryByText("apikeys.prefix")).toBeNull();
+    expect(view.getByText("apikeys.status.unknown")).toBeVisible();
+    view.rerender(header(false));
+    expect(view.getByText("apikeys.status.active")).toBeVisible();
+    expect(view.getByText("apikeys.prefix")).toBeVisible();
+  });
+
   it("shows only dated grant changes and respects the nested field restrictions", () => {
     const record = detail.copyWith({
       scopeChanges: [
