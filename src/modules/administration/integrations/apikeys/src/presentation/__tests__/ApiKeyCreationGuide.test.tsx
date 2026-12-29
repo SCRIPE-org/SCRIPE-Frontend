@@ -116,6 +116,33 @@ describe("API key creation guide", () => {
     vi.restoreAllMocks();
   });
 
+  it("counts only valid addresses and checks the three required choices without issuing", async () => {
+    openGuide();
+    const summary = within(screen.getByRole("complementary", { name: en.apikeys.guide.summary }));
+    const checks = () => summary.getByRole("list", { name: "Required choices" });
+    expect(within(checks()).getAllByText("Pending")).toHaveLength(3);
+    await reachSecurity();
+    expect(within(checks()).getAllByText("Selected")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.custom }));
+    const days = document.getElementById("customDays")!;
+    fireEvent.change(days, { target: { value: "999999999" } });
+    expect(within(checks()).getAllByText("Pending")).toHaveLength(1);
+    fireEvent.change(days, { target: { value: "15" } });
+    expect(within(checks()).getAllByText("Selected")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    const address = screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
+    fireEvent.change(address, { target: { value: "192.0." } });
+    expect(summary.getByText("Check IP entries")).toBeVisible();
+    fireEvent.change(address, { target: { value: "192.0.2.10" } });
+    fireEvent.keyDown(address, { key: "Enter" });
+    fireEvent.change(address, { target: { value: "192.0.2.10" } });
+    expect(summary.getByText("Check IP entries")).toBeVisible();
+    fireEvent.change(address, { target: { value: "192.0.2.20" } });
+    expect(summary.queryByText("Check IP entries")).toBeNull();
+    expect(summary.getByText("2")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("preserves dirty input until the author confirms discard", () => {
     openGuide();
     fireEvent.change(keyName(), { target: { value: name } });
@@ -483,9 +510,11 @@ describe("API key creation guide", () => {
       expect(create).not.toHaveBeenCalled();
       catalog.mockResolvedValueOnce([{ id: "2", code: "events.read", nameEn: "Read events" }]);
       act(() => onlineManager.setOnline(true));
-      await waitFor(() => expect(submit).toBeEnabled());
-      fireEvent.click(submit);
       expect(await screen.findByText(en.apikeys.guide.catalogChanged)).toBeVisible();
+      expect(submit).toBeDisabled();
+      fireEvent.submit(submit.closest("form")!);
+      expect(create).not.toHaveBeenCalled();
+      click(translate("apikeys.guide.editSection", { section: en.apikeys.guide.permissions }));
       expect(button("Remove reports.read")).toBeVisible();
       expect(create).not.toHaveBeenCalled();
     } finally {
@@ -505,9 +534,11 @@ describe("API key creation guide", () => {
       refresh.resolve([{ id: "2", code: "events.read", nameEn: "Read events" }]);
       await reloading;
     });
-    await waitFor(() => expect(submit).toBeEnabled());
-    fireEvent.click(submit);
     expect(await screen.findByText(en.apikeys.guide.catalogChanged)).toBeVisible();
+    expect(submit).toBeDisabled();
+    fireEvent.submit(submit.closest("form")!);
+    expect(create).not.toHaveBeenCalled();
+    click(translate("apikeys.guide.editSection", { section: en.apikeys.guide.permissions }));
     expect(button("Remove reports.read")).toBeVisible();
     expect(create).not.toHaveBeenCalled();
   });

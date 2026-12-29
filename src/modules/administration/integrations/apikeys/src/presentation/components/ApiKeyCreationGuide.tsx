@@ -103,20 +103,32 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const { step, index, visible, values, selected, reviewing, busy, locked, issued } = guide;
   const label = (key: string) => t("apikeys.guide." + key);
   const StepIcon = icons[step];
-  const showCatalog = !issued && (step === "permissions" || reviewing) && guide.catalogNotice;
+  const showCatalog =
+    !issued &&
+    (step === "permissions" || reviewing) &&
+    (guide.catalogNotice || (reviewing && guide.scopeIssue));
   const custom = reviewing && guide.customNotice;
   const name = String(values.name ?? "").trim();
+  const choices = [
+    { title: t("apikeys.name"), chosen: !!name },
+    {
+      title: label("permissions"),
+      chosen: selected.length > 0 && !guide.catalogNotice && !guide.scopeIssue,
+    },
+    { title: t("apikeys.expiration"), chosen: guide.expirySelected },
+  ];
+  const chosenCount = choices.filter((choice) => choice.chosen).length;
   const expiry = visible.find((field) => field.name === "expiryDays");
   const days = String(values.expiryDays ?? "");
   const selectedDuration = guide.customExpiry ? "custom" : days;
   const durationControl = useRef<HTMLButtonElement>(null);
-  const duration = guide.customExpiry
-    ? /^\d+$/.test(days) && Number(days) > 0
+  const duration = !guide.expirySelected
+    ? undefined
+    : guide.customExpiry
       ? t(Number(days) === 1 ? "apikeys.guide.oneDay" : "apikeys.guide.days", {
           days: Number(days),
         })
-      : undefined
-    : expiry?.options?.find((opt) => opt.value === days)?.label;
+      : expiry?.options?.find((opt) => opt.value === days)?.label;
   const numbers = new Intl.NumberFormat(language);
   function limitSummary(value: unknown) {
     const raw = String(value ?? "").trim();
@@ -126,9 +138,11 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const canExit = !props.unconfirmed;
   const count = guide.addresses ? guide.addresses.split(",").length : 0;
   const openNetwork = apiKeyOpenNetwork(guide.addresses);
-  const networkSummary = openNetwork
-    ? label({ v4: "allV4", v6: "allV6", both: "allNetworks" }[openNetwork])
-    : count || label(guide.restrictNetwork ? "unset" : "noIpLimit");
+  const networkSummary = guide.addressIssue
+    ? label("checkAddresses")
+    : openNetwork
+      ? label({ v4: "allV4", v6: "allV6", both: "allNetworks" }[openNetwork])
+      : count || label(guide.restrictNetwork ? "unset" : "noIpLimit");
   const zeroLimit = [values.rateLimitPerMinute, values.monthlyQuota].some(
     (value) => String(value ?? "").trim() !== "" && Number(value) === 0,
   );
@@ -186,7 +200,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   </span>
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     {label(part)}
-                    <span className="sr-only"> {label(`${part}Detail`)}</span>
+                    <span className="sr-only xl:not-sr-only xl:block xl:text-xs xl:font-normal xl:text-nx-ink-2">
+                      {" "}
+                      {label(`${part}Detail`)}
+                    </span>
                   </span>
                 </span>
               </li>
@@ -603,7 +620,13 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   <SummaryRow
                     icon={ListChecks}
                     title={label("permissions")}
-                    value={selected.length}
+                    value={
+                      guide.scopeIssue
+                        ? label("checkScopes")
+                        : guide.catalogNotice && selected.length
+                          ? label("unverified")
+                          : selected.length
+                    }
                   />
                 )}
                 {expiry && (
@@ -632,6 +655,42 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 )}
               </dl>
             </Card>
+            {!guide.blocked && (
+              <Card className="mt-3 space-y-3 px-4 py-3">
+                <h3 className="flex items-center gap-2 text-base font-bold text-nx-ink">
+                  <ListChecks className="size-5 text-nx-accent" aria-hidden="true" />
+                  {label("requiredChoices")}
+                  <span
+                    dir="ltr"
+                    className="ms-auto text-sm font-semibold tabular-nums text-nx-ink-2"
+                  >
+                    {chosenCount} / {choices.length}
+                  </span>
+                </h3>
+                <ul aria-label={label("requiredChoices")} className="grid grid-cols-3 gap-1.5">
+                  {choices.map(({ title, chosen }) => (
+                    <li
+                      key={title}
+                      className="flex flex-col gap-2 text-center text-xs font-medium text-nx-ink-2"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-1 rounded-full ${chosen ? "bg-nx-accent" : "bg-nx-line"}`}
+                      />
+                      <span className="flex items-center justify-center gap-1">
+                        {chosen && (
+                          <Check aria-hidden="true" className="size-3.5 shrink-0 text-nx-accent" />
+                        )}
+                        {title}
+                        <span className="sr-only">
+                          {label(chosen ? "chosen" : "pendingChoice")}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
             {!reviewing && (
               <Card className="space-y-3 p-4">
                 <h3 className="flex items-center gap-2 text-base font-bold text-nx-ink">
