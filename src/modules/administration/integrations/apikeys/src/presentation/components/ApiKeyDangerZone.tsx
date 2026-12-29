@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
@@ -24,123 +25,105 @@ interface ApiKeyDangerZoneProps {
   detail: ApiKeyDetail;
   onRevoke: () => void;
   onDeletePermanently: () => void;
-  isRevoking: boolean;
+  busy: boolean;
   /** Gates the Revoke section — mirrors the backend's apikeys.delete requirement (Revoke is a DELETE-verb endpoint). */
   canRevoke: boolean;
   /** Gates the Permanent Delete section — mirrors the backend's apikeys.delete requirement. */
   canDeletePermanently: boolean;
 }
 
-/**
- * Documentation for ApiKeyDangerZone
- */
+/** Only prompt for a name that the operator is permitted to see. */
 export function ApiKeyDangerZone({
   detail,
   onRevoke,
   onDeletePermanently,
-  isRevoking,
+  busy,
   canRevoke,
   canDeletePermanently,
 }: ApiKeyDangerZoneProps) {
   const { t } = useI18n();
   const [confirmName, setConfirmName] = useState("");
 
-  if (!canRevoke && !canDeletePermanently) return null;
+  const restricted = useIsFieldRestricted("integrations");
+  const allowRemoval = canDeletePermanently && !restricted("name") && Boolean(detail.name?.trim());
+  const allowRevoke = canRevoke && detail.status === "active";
+  if (!allowRevoke && !allowRemoval) return null;
 
   return (
-    <Card className="border-destructive/30">
+    <Card className="gap-0 border-nx-line">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-destructive">
-          <ShieldAlert className="h-4 w-4" />
+        <CardTitle className="flex items-center gap-2 text-base text-nx-ink">
+          <ShieldAlert aria-hidden className="size-4 text-destructive" />
           {t("apikeys.dangerZone.title")}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Revoke */}
-        {canRevoke && (
-          <div className="flex items-start justify-between gap-4 rounded-nx-md border border-warning/30 bg-warning/10 p-4">
+      <CardContent className="divide-y divide-nx-line pb-1">
+        {allowRevoke && (
+          <div className="flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-medium">{t("apikeys.dangerZone.revokeTitle")}</p>
-              <p className="mt-0.5 text-xs text-nx-ink-2">{t("apikeys.dangerZone.revokeDesc")}</p>
+              <p className="mt-1 text-sm text-nx-ink-2">{t("apikeys.dangerZone.revokeDesc")}</p>
             </div>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0 border-warning/40 text-warning hover:bg-warning/15"
-                  disabled={!detail.isActive || isRevoking}
-                >
-                  <Ban className="me-1.5 h-3.5 w-3.5" />
-                  {t("apikeys.revoke")}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>{t("apikeys.revokeConfirmTitle")}</AlertDialogTitle>
-                  <AlertDialogDescription>{t("apikeys.revokeConfirmDesc")}</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={onRevoke}
-                    className="bg-warning text-warning-foreground hover:bg-warning/90"
-                  >
-                    {t("apikeys.revoke")}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button
+              type="button"
+              variant="outline"
+              className="shrink-0 gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
+              disabled={busy}
+              onClick={onRevoke}
+            >
+              <Ban className="size-4" aria-hidden />
+              {t("apikeys.revoke")}
+            </Button>
           </div>
         )}
-
-        {/* Permanent Delete */}
-        {canDeletePermanently && (
-          <div className="flex items-start justify-between gap-4 rounded-nx-md border border-destructive/30 bg-destructive/10 p-4">
+        {allowRemoval && (
+          <div className="flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-medium text-destructive">
-                {t("apikeys.dangerZone.deleteTitle")}
-              </p>
-              <p className="mt-0.5 text-xs text-nx-ink-2">{t("apikeys.dangerZone.deleteDesc")}</p>
+              <p className="text-sm font-medium">{t("apikeys.dangerZone.deleteTitle")}</p>
+              <p className="mt-1 text-sm text-nx-ink-2">{t("apikeys.dangerZone.deleteDesc")}</p>
             </div>
-            <AlertDialog>
+            <AlertDialog
+              onOpenChange={(open) => {
+                if (!open) setConfirmName("");
+              }}
+            >
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" className="shrink-0">
-                  <Trash2 className="me-1.5 h-3.5 w-3.5" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  className="shrink-0 gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
+                >
+                  <Trash2 className="size-4" aria-hidden />
                   {t("apikeys.dangerZone.deleteBtn")}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-destructive">
-                    {t("apikeys.dangerZone.deleteConfirmTitle")}
-                  </AlertDialogTitle>
+                  <AlertDialogTitle>{t("apikeys.dangerZone.deleteConfirmTitle")}</AlertDialogTitle>
                   <AlertDialogDescription>
                     {t("apikeys.dangerZone.deleteConfirmDesc")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <div className="space-y-2 px-1">
-                  <Label htmlFor="confirm-delete">{t("apikeys.dangerZone.typeToConfirm")}</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="confirm-delete" className="flex flex-wrap gap-1">
+                    {t("apikeys.dangerZone.typeToConfirm")}
+                    <bdi className="font-semibold [overflow-wrap:anywhere]">{detail.name}</bdi>
+                  </Label>
                   <Input
                     id="confirm-delete"
                     value={confirmName}
+                    autoComplete="off"
                     onChange={(e) => setConfirmName(e.target.value)}
-                    placeholder={detail.name}
                   />
                 </div>
                 <AlertDialogFooter>
-                  <AlertDialogCancel onClick={() => setConfirmName("")}>
-                    {t("common.cancel")}
-                  </AlertDialogCancel>
+                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
-                    onClick={() => {
-                      setConfirmName("");
-                      onDeletePermanently();
-                    }}
-                    disabled={confirmName !== detail.name}
-                    className="bg-destructive hover:bg-destructive/90"
+                    onClick={onDeletePermanently}
+                    disabled={busy || confirmName !== detail.name}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    <Trash2 className="me-1.5 h-3.5 w-3.5" />
                     {t("apikeys.dangerZone.deleteBtn")}
                   </AlertDialogAction>
                 </AlertDialogFooter>

@@ -1,31 +1,35 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
+import { Pencil, Search } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
+import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
-import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
-import { Search } from "lucide-react";
 import { Input } from "@core/ui/input";
 import { Skeleton } from "@core/ui/skeleton";
 import { resolveBilingualLabel } from "@core/common/utils";
+import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+
+type Permission = PermissionCatalogItem & {
+  category?: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+};
 
 interface ApiKeyScopesPanelProps {
   detail: ApiKeyDetail;
   isUpdating: boolean;
-  onUpdateScopes: (scopes: string) => void;
-  /** Gates editing/saving — mirrors the backend's apikeys.update requirement. */
+  onUpdateScopes: (scopes: string) => Promise<boolean> | void;
   canUpdate: boolean;
-  permissions?: any[];
+  permissions?: Permission[];
   isLoading?: boolean;
 }
 
-/**
- * Documentation for ApiKeyScopesPanel
- */
 export function ApiKeyScopesPanel({
   detail,
   isUpdating,
@@ -35,180 +39,273 @@ export function ApiKeyScopesPanel({
   isLoading = false,
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
+  const restricted = useIsFieldRestricted("integrations");
+  const [changes, setChanges] = useState<Map<string, boolean> | null>(null);
+  const [query, setQuery] = useState("");
+  if (restricted("scopes")) return null;
 
-  const [selectedScopes, setSelectedScopes] = useState<string[]>(detail.scopesList);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const hasChanges = selectedScopes.sort().join(",") !== detail.scopesList.sort().join(",");
-
-  const handleToggleScope = (code: string, checked: boolean) => {
-    if (checked) {
-      setSelectedScopes((prev) => [...prev, code]);
-    } else {
-      setSelectedScopes((prev) => prev.filter((c) => c !== code));
+  const catalog = new Map(permissions.filter((p) => p.code).map((p) => [p.code, p]));
+  const original = new Set(detail.scopesList);
+  const editable = canUpdate && detail.status === "active";
+  const editing = editable && changes !== null;
+  const disabled = isUpdating || isLoading || !catalog.size;
+  const selected = new Set(original);
+  if (editing) {
+    for (const [code, checked] of changes) {
+      // A partial catalog never authorizes the removal of an unlisted grant.
+      if (!catalog.has(code)) continue;
+      if (checked) selected.add(code);
+      else selected.delete(code);
     }
-  };
-
-  const handleSelectAll = () => {
-    setSelectedScopes(permissions.map((p) => p.code));
-  };
-
-  const handleDeselectAll = () => {
-    setSelectedScopes([]);
-  };
-
-  // Combines both gates the fields/button already render off of: the key must be usable
-  // (isActive) AND the caller must actually hold apikeys.update.
-  const canEdit = detail.isActive && canUpdate;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canEdit) return;
-    onUpdateScopes(selectedScopes.join(","));
-  };
-
-  // Group permissions by category/module for premium grouped display
-  const filteredPermissions = permissions.filter((p) => {
-    const label = `${resolveBilingualLabel(
-      p.nameEn || p.code,
-      p.nameAr || p.nameEn || p.code,
-      language,
-    )} (${p.code})`;
-    return (
-      label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.code.toLowerCase().includes(searchQuery.toLowerCase())
+  }
+  const value = [...selected].join(",");
+  const changed =
+    selected.size !== original.size || [...selected].some((code) => !original.has(code));
+  const tooLong = changed && value.length > 200;
+  const unknown = [...original].filter((code) => !catalog.has(code));
+  const term = query.trim().toLowerCase();
+  const rows = [...(editing ? catalog.keys() : original)]
+    .map((code) => {
+      const item = catalog.get(code);
+      const label = resolveBilingualLabel(
+        item?.nameEn || item?.displayNameEn || code,
+        item?.nameAr || item?.displayNameAr || item?.nameEn || item?.displayNameEn || code,
+        language,
+      );
+      const description = item?.descriptionEn
+        ? resolveBilingualLabel(
+            item.descriptionEn,
+            item.descriptionAr || item.descriptionEn,
+            language,
+          )
+        : "";
+      return {
+        code,
+        label,
+        description,
+        group: item?.category || item?.module || t("apikeys.scopesPanel.other"),
+      };
+    })
+    .filter((row) =>
+      [row.code, row.label, row.description, row.group].some((text) =>
+        text.toLowerCase().includes(term),
+      ),
     );
-  });
+  const groups = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const group = groups.get(row.group);
+    if (group) group.push(row);
+    else groups.set(row.group, [row]);
+  }
 
-  const groups = filteredPermissions.reduce<Record<string, typeof permissions>>((acc, p) => {
-    const groupName = p.category || p.module || "General";
-    if (!acc[groupName]) acc[groupName] = [];
-    acc[groupName].push(p);
-    return acc;
-  }, {});
+  function toggle(codes: string[], checked: boolean) {
+    if (!editing || disabled) return;
+    const next = new Map(changes);
+    for (const code of codes) {
+      if (original.has(code) === checked) next.delete(code);
+      else next.set(code, checked);
+    }
+    setChanges(next);
+  }
+
+  function close() {
+    setQuery("");
+    setChanges(null);
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing || disabled || !changed || tooLong || detail.status !== "active") return;
+    if (await onUpdateScopes(value)) close();
+  }
+
+  const search = (
+    <div className="relative">
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-nx-ink-3"
+      />
+      <Input
+        type="search"
+        className="ps-9"
+        value={query}
+        aria-label={t("apikeys.scopesPanel.searchPlaceholder")}
+        placeholder={t("apikeys.scopesPanel.searchPlaceholder")}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.preventDefault();
+        }}
+      />
+    </div>
+  );
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col">
-      <Card className="flex flex-col overflow-hidden">
-        <CardHeader className="border-b pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <CardTitle className="text-sm font-semibold">
-              {t("apikeys.scopesPanel.title")}
-            </CardTitle>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleSelectAll}
-                disabled={!canEdit}
-              >
-                {t("apikeys.scopesPanel.selectAll")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleDeselectAll}
-                disabled={!canEdit}
-              >
-                {t("apikeys.scopesPanel.deselectAll")}
-              </Button>
-            </div>
-          </div>
-          <div className="relative mt-2">
-            <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-nx-ink-3" />
-            <Input
-              type="search"
-              placeholder={t("apikeys.scopesPanel.searchPlaceholder")}
-              className="h-9 ps-9"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              disabled={!canEdit}
-            />
-          </div>
-        </CardHeader>
-        <CardContent className="max-h-[540px] flex-1 space-y-6 overflow-y-auto p-6">
-          {isLoading ? (
-            <div className="space-y-4 py-4">
-              <Skeleton shape="block" className="h-4 w-1/4" />
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {[...Array(6)].map((_, i) => (
-                  <Skeleton key={i} shape="block" className="h-8" />
-                ))}
+    <Card className="flex h-full min-w-0 flex-col">
+      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-3 sm:px-5">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+          {t("apikeys.scopesPanel.title")}
+          <Badge variant="secondary" aria-live="polite">
+            {selected.size}
+          </Badge>
+        </CardTitle>
+        {editable && !editing && (
+          <Button
+            id="edit-key-scopes"
+            className="gap-2"
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => {
+              setQuery("");
+              setChanges(new Map());
+            }}
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+            {t("apikeys.scopesPanel.edit")}
+          </Button>
+        )}
+      </CardHeader>
+      {editing ? (
+        <form className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
+          <CardContent className="flex-1 space-y-3 px-4 pb-4 sm:px-5">
+            {search}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-nx-ink-2">
+                {t("apikeys.scopesPanel.selected")} · {selected.size}
+              </span>
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={disabled || rows.every(({ code }) => selected.has(code))}
+                  onClick={() =>
+                    toggle(
+                      rows.map(({ code }) => code),
+                      true,
+                    )
+                  }
+                >
+                  {t("apikeys.scopesPanel.selectVisible")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled || rows.every(({ code }) => !selected.has(code))}
+                  onClick={() =>
+                    toggle(
+                      rows.map(({ code }) => code),
+                      false,
+                    )
+                  }
+                >
+                  {t("apikeys.scopesPanel.clearVisible")}
+                </Button>
               </div>
             </div>
-          ) : Object.keys(groups).length === 0 ? (
-            <div className="py-8 text-center text-sm text-nx-ink-2">
-              {t("apikeys.scopesPanel.noPermissions")}
-            </div>
-          ) : (
-            Object.entries(groups).map(([groupName, items]) => (
-              <div key={groupName} className="space-y-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
-                  {groupName}
-                </h3>
-                <div className="grid grid-cols-1 gap-2 rounded-nx-md border border-nx-line bg-nx-raised p-3">
-                  {items.map((p) => {
-                    const isChecked = selectedScopes.includes(p.code);
-                    const label = `${resolveBilingualLabel(
-                      p.nameEn || p.code,
-                      p.nameAr || p.nameEn || p.code,
-                      language,
-                    )} (${p.code})`;
-
-                    return (
+            {unknown.length > 0 && !isLoading && (
+              <div className="space-y-1 rounded-nx-md bg-nx-raised p-3 text-xs text-nx-ink-2">
+                <p>{t("apikeys.scopesPanel.unavailable")}</p>
+                <p className="font-mono [overflow-wrap:anywhere]" dir="ltr">
+                  {unknown.join(", ")}
+                </p>
+              </div>
+            )}
+            {isLoading ? (
+              <Skeleton shape="block" className="h-32" />
+            ) : rows.length === 0 ? (
+              <p className="py-6 text-center text-sm text-nx-ink-2">
+                {t("apikeys.scopesPanel.noPermissions")}
+              </p>
+            ) : (
+              <div className="max-h-80 space-y-3 overflow-y-auto overscroll-contain p-1">
+                {[...groups].map(([group, items]) => (
+                  <fieldset key={group} className="min-w-0">
+                    <legend className="mb-1 text-xs font-medium text-nx-ink-2">{group}</legend>
+                    {items.map(({ code, label, description }) => (
                       <div
-                        key={p.code}
-                        className={`flex items-start gap-x-3.5 rounded-nx-sm border p-2 transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none ${
-                          isChecked
-                            ? "border-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)] bg-nx-accent-wash"
-                            : "border-transparent"
-                        }`}
+                        key={code}
+                        className="flex items-start gap-2.5 rounded-nx-md px-2 py-2 hover:bg-nx-hover"
                       >
                         <Checkbox
-                          id={`scope-${p.code}`}
-                          checked={isChecked}
-                          onCheckedChange={(checked) => handleToggleScope(p.code, !!checked)}
-                          disabled={!canEdit}
-                          className="mt-1"
+                          id={"scope-" + code}
+                          className="mt-0.5"
+                          checked={selected.has(code)}
+                          disabled={disabled}
+                          onCheckedChange={(checked) => toggle([code], checked === true)}
                         />
-                        <div
-                          className="cursor-pointer select-none space-y-0.5"
-                          onClick={() => handleToggleScope(p.code, !isChecked)}
+                        <Label
+                          htmlFor={"scope-" + code}
+                          aria-disabled={disabled}
+                          className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 [overflow-wrap:anywhere] aria-disabled:cursor-not-allowed"
                         >
-                          <Label
-                            htmlFor={`scope-${p.code}`}
-                            className="cursor-pointer text-xs font-medium leading-none"
-                          >
-                            {label}
-                          </Label>
-                          {p.descriptionEn && (
-                            <p className="text-[10px] leading-normal text-nx-ink-3">
-                              {resolveBilingualLabel(
-                                p.descriptionEn,
-                                p.descriptionAr || p.descriptionEn,
-                                language,
-                              )}
-                            </p>
+                          <bdi>{label}</bdi>
+                          {label !== code && (
+                            <span dir="ltr" className="font-mono text-xs text-nx-ink-2">
+                              {code}
+                            </span>
                           )}
-                        </div>
+                          {description && (
+                            <span className="text-xs font-normal text-nx-ink-2">{description}</span>
+                          )}
+                        </Label>
                       </div>
-                    );
-                  })}
-                </div>
+                    ))}
+                  </fieldset>
+                ))}
               </div>
-            ))
-          )}
-        </CardContent>
-        {canUpdate && (
-          <CardFooter className="justify-end border-t border-nx-line bg-nx-raised px-6 py-3">
-            <Button type="submit" size="sm" disabled={!hasChanges || isUpdating || !canEdit}>
+            )}
+            {changed && selected.size === 0 && (
+              <p role="alert" className="text-sm text-warning">
+                {t("apikeys.scopesPanel.noAccess")}
+              </p>
+            )}
+            {tooLong && (
+              <p role="alert" className="text-xs text-destructive">
+                {t("apikeys.scopesPanel.tooLong")}
+              </p>
+            )}
+          </CardContent>
+          <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">
+            <Button type="button" size="sm" variant="outline" disabled={isUpdating} onClick={close}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" size="sm" disabled={!changed || tooLong || disabled}>
               {isUpdating ? t("common.saving") : t("common.saveChanges")}
             </Button>
           </CardFooter>
-        )}
-      </Card>
-    </form>
+        </form>
+      ) : (
+        <CardContent className="space-y-2 px-4 pb-4 sm:px-5">
+          {original.size > 0 && search}
+          {rows.length ? (
+            <ul className="max-h-64 divide-y divide-nx-line overflow-y-auto overscroll-contain">
+              {rows.map(({ code, label, description }) => (
+                <li key={code} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+                  <Badge
+                    variant="success"
+                    dir="ltr"
+                    className="max-w-full whitespace-normal font-mono [overflow-wrap:anywhere]"
+                  >
+                    {code}
+                  </Badge>
+                  {(label !== code || description) && (
+                    <span className="min-w-0 flex-1 basis-32 text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
+                      {label === code ? description : label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-center text-sm text-nx-ink-2">
+              {t(original.size ? "apikeys.scopesPanel.noPermissions" : "apikeys.scopesPanel.empty")}
+            </p>
+          )}
+        </CardContent>
+      )}
+    </Card>
   );
 }

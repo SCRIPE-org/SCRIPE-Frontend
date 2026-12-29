@@ -11,8 +11,24 @@ import { Button } from "@core/ui/button";
 import { ApiKeyCreationHost, GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
 
-const { scope, create, rotate, getById, error, saveValues, operationSuccess } = vi.hoisted(() => ({
+const {
+  update,
+  revoke,
+  remove,
+  success,
+  scope,
+  create,
+  rotate,
+  getById,
+  error,
+  saveValues,
+  operationSuccess,
+} = vi.hoisted(() => ({
   scope: { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true },
+  update: vi.fn(),
+  revoke: vi.fn(),
+  remove: vi.fn(),
+  success: vi.fn(),
   create: vi.fn(),
   operationSuccess: vi.fn(),
   saveValues: vi.fn(),
@@ -35,13 +51,15 @@ vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({})
 vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
 vi.mock("@core/hooks/use-permission-catalog", () => ({ usePermissionCatalog: () => ({}) }));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
-  useEnhancedToast: () => ({ error, operationSuccess }),
+  useEnhancedToast: () => ({ error, success, operationSuccess }),
 }));
 vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
-    apiKeyRepository: { create },
+    apiKeyRepository: { create, revoke },
     apiKeyDetailRepository: {
+      update,
+      deletePermanently: remove,
       rotate,
       getById,
       getStats: async () => null,
@@ -127,6 +145,104 @@ describe("API key issuance", () => {
     create.mockResolvedValue(issued);
     rotate.mockResolvedValue(issued);
     getById.mockResolvedValue(active);
+  });
+
+  it.each([
+    [{ name: "reporting" }, "apikeys.updateToast.successSettings"],
+    [{ scopes: "reports.read" }, "apikeys.updateToast.successScopes"],
+  ] as const)("confirms a detail edit only after the server responds %s", async (change, title) => {
+    const deferred = Promise.withResolvers<void>();
+    update.mockReturnValueOnce(deferred.promise);
+    const { result, checkCaches } = await mountDetail();
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = result.current.update(change);
+      expect(await result.current.update(change)).toBe(false);
+      expect(await result.current.revokeKey()).toBe(false);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", change);
+    expect(revoke).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+    expect(result.current.isUpdating).toBe(true);
+    await act(async () => {
+      deferred.resolve();
+      expect(await pending).toBe(true);
+    });
+    expect(success).toHaveBeenCalledExactlyOnceWith({ title });
+    expect(result.current.isUpdating).toBe(false);
+    checkCaches();
+  });
+
+  it.each([403, 422, 503])(
+    "shows a safe error without retrying a failed write (%i)",
+    async (status) => {
+      update.mockRejectedValue({ status, message: value });
+      const { result, checkCaches } = await mountDetail();
+      await act(async () => {
+        expect(await result.current.update({ scopes: "read" })).toBe(false);
+      });
+      expect(success).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledExactlyOnceWith({
+        title: status === 503 ? "apikeys.error.unconfirmed" : "apikeys.error.rejected",
+      });
+      expect(update).toHaveBeenCalledOnce();
+      checkCaches();
+    },
+  );
+
+  it("prevents a same-turn edit or revoke during rotation and one-time reveal", async () => {
+    const { result } = await mountDetail();
+    await act(async () => {
+      const pending = result.current.rotate();
+      expect(await result.current.revokeKey()).toBe(false);
+      await pending;
+    });
+    expect(result.current.rotatedKey).toBe(value);
+    await act(async () => {
+      expect(await result.current.update({ name: "blocked" })).toBe(false);
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it("drops a late removal result when navigating away and back", async () => {
+    const deferred = Promise.withResolvers<void>();
+    remove.mockReturnValueOnce(deferred.promise);
+    const { result, rerender } = await mountDetail();
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.deleteKey();
+    });
+    expect(remove).toHaveBeenCalledExactlyOnceWith("record");
+    rerender("other");
+    rerender("record");
+    await act(async () => {
+      deferred.resolve();
+      expect(await pending).toBe(false);
+    });
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("prevents writes without the current permission or after a workspace change", async () => {
+    const { result, rerender } = await mountDetail();
+    const previous = result.current;
+    scope.allowed = false;
+    rerender("record");
+    await act(async () => {
+      await previous.update({ name: "another" });
+      await result.current.revokeKey();
+      await result.current.deleteKey();
+    });
+    scope.allowed = true;
+    rerender("record");
+    scope.epoch++;
+    await act(async () => {
+      await result.current.revokeKey();
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(revoke).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it("retries failed custom values against the issued ID without a second POST or reveal", async () => {

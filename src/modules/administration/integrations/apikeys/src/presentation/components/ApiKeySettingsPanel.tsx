@@ -1,175 +1,273 @@
-/* eslint-disable unused-imports/no-unused-vars */
 "use client";
 
 import { useState } from "react";
+import { AlignLeft, Bell, CalendarDays, Gauge, Layers, Network, Pencil, Tag } from "lucide-react";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import type { ApiKeyDetail, UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
-import { useI18n } from "@core/providers/i18n-provider";
 
 interface ApiKeySettingsPanelProps {
   detail: ApiKeyDetail;
   isUpdating: boolean;
-  onUpdate: (request: UpdateApiKeyDetailRequest) => void;
-  /** Gates editing/saving — mirrors the backend's apikeys.update requirement. */
+  onUpdate: (request: UpdateApiKeyDetailRequest) => Promise<boolean> | void;
   canUpdate: boolean;
 }
 
-/**
- * Documentation for ApiKeySettingsPanel
- */
+const limits = [
+  {
+    field: "rateLimitPerMinute",
+    id: "rate-limit",
+    label: "apikeys.settings.rateLimit",
+    icon: Gauge,
+    min: 0,
+    max: 2147483647,
+    placeholder: "apikeys.settings.rateLimitPlaceholder",
+  },
+  {
+    field: "monthlyQuota",
+    id: "monthly-quota",
+    label: "apikeys.settings.quota",
+    icon: Layers,
+    min: 0,
+    max: 2147483647,
+    placeholder: "apikeys.settings.quotaPlaceholder",
+  },
+  {
+    field: "quotaResetDay",
+    id: "reset-day",
+    label: "apikeys.settings.resetDay",
+    icon: CalendarDays,
+    min: 1,
+    max: 28,
+    placeholder: null,
+  },
+  {
+    field: "alertThresholdPercent",
+    id: "alert-threshold",
+    label: "apikeys.settings.alert",
+    icon: Bell,
+    min: 0,
+    max: 100,
+    placeholder: null,
+  },
+] as const;
+type Draft = Partial<
+  Record<"name" | "description" | "ipWhitelist" | (typeof limits)[number]["field"], string>
+>;
+
 export function ApiKeySettingsPanel({
   detail,
   isUpdating,
   onUpdate,
   canUpdate,
 }: ApiKeySettingsPanelProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const restricted = useIsFieldRestricted("integrations");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const editable = canUpdate && detail.status === "active";
+  const visibleLimits = limits.filter(({ field }) => !restricted(field));
+  const number = new Intl.NumberFormat(language);
+  const rows = [
+    { field: "name", label: "apikeys.settings.name", icon: Tag, value: detail.name },
+    {
+      field: "description",
+      label: "apikeys.settings.desc",
+      icon: AlignLeft,
+      value: detail.description,
+    },
+    ...visibleLimits.map(({ field, label, icon }) => ({
+      field,
+      label,
+      icon,
+      value: detail[field],
+    })),
+    {
+      field: "ipWhitelist",
+      label: "apikeys.settings.allowedIPs",
+      icon: Network,
+      value: detail.ipWhitelist,
+    },
+  ].filter(({ field }) => !restricted(field));
 
-  const [name, setName] = useState(detail.name);
-  const [description, setDescription] = useState(detail.description);
-  const [rateLimit, setRateLimit] = useState(detail.rateLimitPerMinute?.toString() ?? "");
-  const [burstPercent, setBurstPercent] = useState(detail.burstAllowancePercent?.toString() ?? "");
-  const [monthlyQuota, setMonthlyQuota] = useState(detail.monthlyQuota?.toString() ?? "");
-  const [quotaResetDay, setQuotaResetDay] = useState(detail.quotaResetDay.toString());
-  const [alertThreshold, setAlertThreshold] = useState(detail.alertThresholdPercent.toString());
-  const [ipWhitelist, setIpWhitelist] = useState(detail.ipWhitelist ?? "");
+  if (!rows.length) return null;
+  if (!editable || !draft) {
+    return (
+      <Card className="h-full min-w-0">
+        <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-2 sm:px-5">
+          <CardTitle className="text-base">{t("apikeys.settings.title")}</CardTitle>
+          {editable && (
+            <Button
+              type="button"
+              id="edit-key-settings"
+              className="gap-2"
+              variant="outline"
+              size="sm"
+              disabled={isUpdating}
+              onClick={() => setDraft({})}
+            >
+              <Pencil aria-hidden="true" className="size-3.5" />
+              {t("apikeys.settings.edit")}
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent className="px-4 pb-4 sm:px-5">
+          <dl className="grid gap-x-5 gap-y-4 border-t border-nx-line pt-4 text-sm sm:grid-cols-2">
+            {rows.map(({ field, label, icon: Icon, value }) => (
+              <div
+                key={field}
+                className={field === "ipWhitelist" ? "col-span-full min-w-0" : "min-w-0"}
+              >
+                <dt className="flex items-start gap-2 text-xs text-nx-ink-2">
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  {t(field === "quotaResetDay" ? "apikeys.settings.resetLabel" : label)}
+                </dt>
+                <dd className="mt-1 ps-6 font-medium tabular-nums [overflow-wrap:anywhere]">
+                  <bdi>
+                    {value === "" || value == null
+                      ? t("apikeys.settings.notSet")
+                      : typeof value === "number"
+                        ? number.format(value)
+                        : value}
+                  </bdi>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </Card>
+    );
+  }
 
-  const hasChanges =
-    name !== detail.name ||
-    description !== detail.description ||
-    rateLimit !== (detail.rateLimitPerMinute?.toString() ?? "") ||
-    burstPercent !== (detail.burstAllowancePercent?.toString() ?? "") ||
-    monthlyQuota !== (detail.monthlyQuota?.toString() ?? "") ||
-    quotaResetDay !== detail.quotaResetDay.toString() ||
-    alertThreshold !== detail.alertThresholdPercent.toString() ||
-    ipWhitelist !== (detail.ipWhitelist ?? "");
+  // Untouched values follow fresh query data. Only explicit edits can enter the PUT.
+  const patch: UpdateApiKeyDetailRequest = {};
+  const errors: Draft = {};
+  for (const field of ["name", "description", "ipWhitelist"] as const) {
+    const value = draft[field];
+    if (!restricted(field) && value !== undefined && value !== (detail[field] ?? ""))
+      patch[field] = value;
+  }
+  if (patch.ipWhitelist != null && !patch.ipWhitelist.trim())
+    errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
+  for (const { field, min, max } of visibleLimits) {
+    const input = draft[field];
+    if (input == null || input === String(detail[field] ?? "")) continue;
+    const value = Number(input);
+    if (!input.trim()) errors[field] = t("apikeys.settings.limitsRequired");
+    else if (!Number.isInteger(value) || value < min || value > max)
+      errors[field] = t("apikeys.invalidInteger");
+    else if (value !== detail[field]) patch[field] = value;
+  }
 
-  // Combines both gates the fields/button already render off of: the key must be usable
-  // (isActive) AND the caller must actually hold apikeys.update. Backend enforcement was
-  // always intact for this — this is closing the frontend-only defense-in-depth gap.
-  const canEdit = detail.isActive && canUpdate;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canEdit) return;
-
-    onUpdate({
-      name,
-      description,
-      rateLimitPerMinute: rateLimit ? parseInt(rateLimit) : null,
-      burstAllowancePercent: burstPercent ? parseInt(burstPercent) : null,
-      monthlyQuota: monthlyQuota ? parseInt(monthlyQuota) : null,
-      quotaResetDay: parseInt(quotaResetDay),
-      alertThresholdPercent: parseInt(alertThreshold),
-      ipWhitelist: ipWhitelist || null,
-    });
-  };
+  const valid =
+    Object.keys(patch).length > 0 &&
+    !Object.keys(errors).length &&
+    (patch.name === undefined || !!patch.name.trim());
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!valid || isUpdating || detail.status !== "active" || !canUpdate) return;
+    if (await onUpdate(patch)) setDraft(null);
+  }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">{t("apikeys.settings.title")}</CardTitle>
+    <form onSubmit={submit} className="h-full min-w-0">
+      <Card className="flex h-full flex-col">
+        <CardHeader className="p-4 sm:px-5">
+          <CardTitle className="text-base">{t("apikeys.settings.edit")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+        <CardContent className="flex-1 space-y-4 px-4 pb-4 sm:px-5">
+          {!restricted("name") && (
             <div className="space-y-1.5">
               <Label htmlFor="key-name">{t("apikeys.settings.name")}</Label>
               <Input
                 id="key-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                maxLength={100}
+                value={draft.name ?? detail.name}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 required
-                disabled={!canEdit}
+                disabled={isUpdating}
               />
             </div>
+          )}
+          {!restricted("description") && (
             <div className="space-y-1.5">
-              <Label htmlFor="rate-limit">{t("apikeys.settings.rateLimit")}</Label>
-              <Input
-                id="rate-limit"
-                type="number"
-                value={rateLimit}
-                onChange={(e) => setRateLimit(e.target.value)}
-                placeholder={t("apikeys.settings.rateLimitPlaceholder")}
-                disabled={!canEdit}
+              <Label htmlFor="key-desc">{t("apikeys.settings.desc")}</Label>
+              <Textarea
+                id="key-desc"
+                value={draft.description ?? detail.description}
+                maxLength={500}
+                rows={2}
+                placeholder={t("apikeys.settings.descPlaceholder")}
+                onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                disabled={isUpdating}
               />
             </div>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {visibleLimits.map(({ field, id, label, min, max, placeholder }) => (
+              <div key={field} className="min-w-0 space-y-1.5">
+                <Label htmlFor={id}>{t(label)}</Label>
+                <Input
+                  id={id}
+                  type="number"
+                  step={1}
+                  min={min}
+                  max={max}
+                  value={draft[field] ?? detail[field] ?? ""}
+                  placeholder={placeholder ? t(placeholder) : undefined}
+                  onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
+                  disabled={isUpdating}
+                  aria-invalid={!!errors[field]}
+                  aria-describedby={errors[field] ? id + "-error" : undefined}
+                />
+                {errors[field] && (
+                  <p className="text-xs text-destructive" role="alert" id={id + "-error"}>
+                    {errors[field]}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="key-desc">{t("apikeys.settings.desc")}</Label>
-            <Textarea
-              id="key-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-              placeholder={t("apikeys.settings.descPlaceholder")}
-              disabled={!canEdit}
-            />
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
+          {!restricted("ipWhitelist") && (
             <div className="space-y-1.5">
-              <Label htmlFor="monthly-quota">{t("apikeys.settings.quota")}</Label>
+              <Label htmlFor="ip-whitelist">{t("apikeys.settings.whitelist")}</Label>
               <Input
-                id="monthly-quota"
-                type="number"
-                value={monthlyQuota}
-                onChange={(e) => setMonthlyQuota(e.target.value)}
-                placeholder={t("apikeys.settings.quotaPlaceholder")}
-                disabled={!canEdit}
+                id="ip-whitelist"
+                dir="ltr"
+                value={draft.ipWhitelist ?? detail.ipWhitelist ?? ""}
+                maxLength={200}
+                placeholder={t("apikeys.whitelistExample")}
+                onChange={(e) => setDraft({ ...draft, ipWhitelist: e.target.value })}
+                disabled={isUpdating}
+                aria-invalid={!!errors.ipWhitelist}
+                aria-describedby={errors.ipWhitelist ? "ip-whitelist-error" : undefined}
               />
+              {errors.ipWhitelist && (
+                <p className="text-xs text-destructive" role="alert" id="ip-whitelist-error">
+                  {errors.ipWhitelist}
+                </p>
+              )}
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="reset-day">{t("apikeys.settings.resetDay")}</Label>
-              <Input
-                id="reset-day"
-                type="number"
-                min={1}
-                max={28}
-                value={quotaResetDay}
-                onChange={(e) => setQuotaResetDay(e.target.value)}
-                required
-                disabled={!canEdit}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="alert-threshold">{t("apikeys.settings.alert")}</Label>
-              <Input
-                id="alert-threshold"
-                type="number"
-                min={0}
-                max={100}
-                value={alertThreshold}
-                onChange={(e) => setAlertThreshold(e.target.value)}
-                required
-                disabled={!canEdit}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="ip-whitelist">{t("apikeys.settings.whitelist")}</Label>
-            <Input
-              id="ip-whitelist"
-              value={ipWhitelist}
-              onChange={(e) => setIpWhitelist(e.target.value)}
-              placeholder="e.g. 192.168.1.1, 10.0.0.0/24 (Leave empty to allow all)"
-              disabled={!canEdit}
-            />
-          </div>
+          )}
         </CardContent>
-        {canUpdate && (
-          <CardFooter className="justify-end border-t border-nx-line bg-nx-raised px-6 py-3">
-            <Button type="submit" size="sm" disabled={!hasChanges || isUpdating || !canEdit}>
-              {isUpdating ? t("common.saving") : t("common.saveChanges")}
-            </Button>
-          </CardFooter>
-        )}
+        <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isUpdating}
+            onClick={() => setDraft(null)}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" size="sm" disabled={isUpdating || !valid}>
+            {isUpdating ? t("common.saving") : t("common.saveChanges")}
+          </Button>
+        </CardFooter>
       </Card>
     </form>
   );

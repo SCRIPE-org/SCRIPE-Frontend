@@ -1,11 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useRef } from "react";
-import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { usePermission } from "@core/hooks/use-permission";
+import { useState, useRef } from "react";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+} from "@core/ui/alert-dialog";
 import { useI18n } from "@core/providers/i18n-provider";
-import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { useParams, useRouter } from "@core/routing/navigation";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
@@ -19,191 +26,225 @@ import { RotateKeyDialog } from "../components/RotateKeyDialog";
 import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
 import { Skeleton } from "@core/ui/skeleton";
 import { Button } from "@core/ui/button";
-import { Alert, AlertDescription } from "@core/ui/alert";
+import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 
-/**
- * Documentation for module export
- */
+type DetailModel = ReturnType<typeof useApiKeyDetailViewModel>;
+
+function RetryNotice({ message, retry }: { message: string; retry: () => void }) {
+  const { t } = useI18n();
+  return (
+    <Alert variant="warning" className="flex flex-wrap items-center justify-between gap-3">
+      <AlertDescription>{message}</AlertDescription>
+      <Button type="button" variant="outline" size="sm" onClick={retry}>
+        {t("apikeys.error.retry")}
+      </Button>
+    </Alert>
+  );
+}
+
 export default function ApiKeyDetailView() {
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const params = useParams();
+  const id = Array.isArray(params?.id) ? params.id[0] : (params?.id ?? "");
+  const vm = useApiKeyDetailViewModel(id);
   const router = useRouter();
   const { t } = useI18n();
-  const toast = useEnhancedToast();
-
-  const id = Array.isArray(params?.id) ? params.id[0] : (params?.id ?? "");
-
-  const vm = useApiKeyDetailViewModel(id);
-
-  // Backend enforcement was always intact (every mutating endpoint carries the matching
-  // [PermissionRequired(...)]); this page's Update/Rotate/Revoke/Delete controls previously
-  // rendered and were enabled purely off local UI state, with zero permission gating of their
-  // own — a low-privilege viewer (holds apikeys.view only) would see fully-interactive
-  // controls that only failed with a 403 when actually clicked. Computed once here and passed
-  // down, matching the requiredPermission/usePermission convention used elsewhere (e.g. the
-  // Hrms list views' row actions, compliance's PolicyCard).
-  const { canUpdate } = vm;
-  const canDelete = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
-
-  const handleRevoke = async () => {
-    try {
-      await vm.revokeKey();
-      toast.success({
-        title: t("apikeys.revokeToast.successMsg"),
-      });
-    } catch (err: any) {
-      toast.error({
-        title: err.message || t("apikeys.revokeToast.errorMsg"),
-      });
-    }
-  };
-
-  const handleDelete = async () => {
-    try {
-      await vm.deleteKey();
-      toast.success({
-        title: t("apikeys.deleteToast.successMsg"),
-      });
-      router.push("/integrations/apikeys");
-    } catch (err: any) {
-      toast.error({
-        title: err.message || t("apikeys.deleteToast.errorMsg"),
-      });
-    }
-  };
-
-  if (vm.isDetailLoading) {
+  if (!vm.isScopeReady || vm.isDetailLoading) {
     return (
-      <div className="flex-1 space-y-6">
+      <div aria-busy="true" className="flex-1 space-y-5">
         <Skeleton className="h-10 w-1/3" />
         <Skeleton className="h-24" />
-        <div className="grid gap-6 md:grid-cols-3">
-          <Skeleton className="h-64 md:col-span-2" />
+        <div className="grid gap-5 xl:grid-cols-2">
+          <Skeleton className="h-64" />
           <Skeleton className="h-64" />
         </div>
       </div>
     );
   }
-
   if (vm.detailError || !vm.detail) {
+    const status = vm.detailError && "status" in vm.detailError ? vm.detailError.status : undefined;
+    const missing = !id || status === 404;
+    const denied = status === 401 || status === 403;
     return (
-      <div className="flex flex-1 flex-col items-center justify-center space-y-4 py-8 text-center">
-        <div className="font-semibold text-destructive">{t("apikeys.error.notFound")}</div>
-        <Button
-          variant="link"
-          onClick={() => router.push("/integrations/apikeys")}
-          className="text-sm"
-        >
-          {t("apikeys.backToList")}
-        </Button>
+      <div className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+        <h1 className="font-semibold text-nx-ink" role="alert">
+          {denied
+            ? t("apikeys.error.denied")
+            : missing
+              ? t("apikeys.error.notFound")
+              : t("apikeys.error.load")}
+        </h1>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" onClick={() => router.push("/integrations/apikeys")}>
+            {t("apikeys.backToList")}
+          </Button>
+          {!missing && !denied && (
+            <Button onClick={() => vm.retryDetail()}>{t("apikeys.error.retry")}</Button>
+          )}
+        </div>
       </div>
     );
   }
+  // Drafts and destructive confirmations belong to one record and authorization context.
+  return <KeyDetail key={vm.recordKey} vm={vm} detail={vm.detail} />;
+}
 
-  const handleUpdateScopes = (scopes: string) => {
-    vm.update({ scopes });
-    toast.success({
-      title: t("apikeys.updateToast.successScopes"),
-    });
-  };
-
-  const handleUpdateSettings = (req: any) => {
-    vm.update(req);
-    toast.success({
-      title: t("apikeys.updateToast.successSettings"),
-    });
-  };
+function KeyDetail({
+  vm,
+  detail,
+}: {
+  vm: DetailModel;
+  detail: NonNullable<DetailModel["detail"]>;
+}) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const router = useRouter();
+  const { t } = useI18n();
+  const restricted = useIsFieldRestricted("integrations");
+  const [revokeOpen, setRevokeOpen] = useState(false);
+  const trigger = useRef<HTMLElement | null>(null);
+  const { canUpdate, canDelete } = vm;
+  const active = detail.status === "active";
+  function requestRevoke() {
+    if (!canDelete || !active || vm.isBusy) return;
+    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setRevokeOpen(true);
+  }
 
   return (
-    <div className="flex flex-1 flex-col bg-nx-ground pb-12">
+    <div className="flex min-w-0 flex-1 flex-col gap-5 bg-nx-ground pb-12">
       <ApiKeyHeroBand
-        detail={vm.detail}
+        detail={detail}
         isRotating={vm.isRotating}
+        isRevoking={vm.isRevoking}
+        busy={vm.isBusy}
         onRotate={vm.rotate}
-        onRevoke={vm.revoke}
+        onRevoke={requestRevoke}
         canRotate={canUpdate}
         rotationUnconfirmed={vm.rotationUnconfirmed}
         headingRef={headingRef}
         canRevoke={canDelete}
       />
+      {vm.writeNotice && (
+        <Alert variant="warning">
+          <AlertDescription>
+            {vm.writeNotice.rejected
+              ? t("apikeys.error.checkAccess")
+              : t("apikeys.error.checkResult")}
+          </AlertDescription>
+        </Alert>
+      )}
+      {canUpdate && active && vm.rotationUnconfirmed && (
+        <Alert variant="warning">
+          <AlertTitle>{t("apikeys.rotate.uncertainTitle")}</AlertTitle>
+          <AlertDescription>{t("apikeys.rotate.unconfirmed")}</AlertDescription>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => {
+              vm.acknowledgeRotation();
+              headingRef.current?.focus();
+            }}
+          >
+            {t("apikeys.rotate.checked")}
+          </Button>
+        </Alert>
+      )}
 
-      <div className="space-y-6">
-        {canUpdate && vm.detail.status === "active" && vm.rotationUnconfirmed && (
-          <Alert variant="warning" className="mt-4">
-            <AlertDescription>{t("apikeys.rotate.unconfirmed")}</AlertDescription>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-3"
-              onClick={() => {
-                vm.acknowledgeRotation();
-                headingRef.current?.focus();
-              }}
-            >
-              {t("apikeys.rotate.checked")}
-            </Button>
-          </Alert>
-        )}
-        {vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />}
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Main Area */}
-          <div className="space-y-6 lg:col-span-2">
-            {vm.stats && vm.stats.totalHits === 0 ? (
-              <ApiKeyQuickStart detail={vm.detail} />
-            ) : (
-              <ApiKeyChartSection
-                data={vm.chartData}
-                isLoading={vm.isChartLoading}
-                onRangeChange={vm.handleChartRangeChange}
-              />
-            )}
-
-            <ApiKeyActivityLog
-              activity={vm.activity}
-              isLoading={vm.isActivityLoading}
-              page={vm.activityParams.page}
-              pageSize={vm.activityParams.pageSize ?? 50}
-              sortBy={vm.activityParams.sortBy}
-              sortDesc={vm.activityParams.sortDesc ?? true}
-              onPageChange={vm.handleActivityPageChange}
-              onFilterChange={vm.handleActivityFilterChange}
-              onSortChange={vm.handleActivitySortChange}
-              onRefresh={vm.refetchActivity}
-            />
-          </div>
-
-          {/* Sidebar Area */}
-          <div className="space-y-6">
-            <ApiKeySettingsPanel
-              detail={vm.detail}
-              isUpdating={vm.isUpdating}
-              onUpdate={handleUpdateSettings}
-              canUpdate={canUpdate}
-            />
-
-            <ApiKeyScopesPanel
-              detail={vm.detail}
-              isUpdating={vm.isUpdating}
-              onUpdateScopes={handleUpdateScopes}
-              canUpdate={canUpdate}
-              permissions={vm.permissions}
-              isLoading={vm.isPermissionsLoading}
-            />
-
-            <ApiKeyDangerZone
-              detail={vm.detail}
-              onRevoke={handleRevoke}
-              onDeletePermanently={handleDelete}
-              isRevoking={vm.isRevoking}
-              canRevoke={canDelete}
-              canDeletePermanently={canDelete}
-            />
-          </div>
-        </div>
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2 [&>:only-child]:col-span-full">
+        <ApiKeySettingsPanel
+          detail={detail}
+          isUpdating={vm.isBusy}
+          onUpdate={vm.update}
+          canUpdate={canUpdate}
+        />
+        <ApiKeyScopesPanel
+          detail={detail}
+          isUpdating={vm.isBusy}
+          onUpdateScopes={(scopes) => vm.update({ scopes })}
+          canUpdate={canUpdate}
+          permissions={vm.permissions}
+          isLoading={vm.isPermissionsLoading}
+        />
       </div>
-
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] [&>:only-child]:col-span-full">
+        {vm.statsFailed ? (
+          <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
+        ) : (
+          vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
+        )}
+        {vm.chartFailed ? (
+          <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
+        ) : vm.stats?.totalHits === 0 && active ? (
+          <ApiKeyQuickStart />
+        ) : (
+          <ApiKeyChartSection
+            data={vm.chartData}
+            isLoading={vm.isChartLoading}
+            onRangeChange={vm.handleChartRangeChange}
+          />
+        )}
+      </div>
+      {vm.activityFailed ? (
+        <RetryNotice message={t("apikeys.error.activity")} retry={vm.refetchActivity} />
+      ) : (
+        <ApiKeyActivityLog
+          activity={vm.activity}
+          isLoading={vm.isActivityLoading}
+          page={vm.activityParams.page}
+          pageSize={vm.activityParams.pageSize ?? 50}
+          sortBy={vm.activityParams.sortBy}
+          sortDesc={vm.activityParams.sortDesc ?? true}
+          onPageChange={vm.handleActivityPageChange}
+          onFilterChange={vm.handleActivityFilterChange}
+          onSortChange={vm.handleActivitySortChange}
+          onRefresh={vm.refetchActivity}
+        />
+      )}
+      <ApiKeyDangerZone
+        detail={detail}
+        onRevoke={requestRevoke}
+        onDeletePermanently={async () => {
+          if (await vm.deleteKey()) router.push("/integrations/apikeys");
+        }}
+        busy={vm.isBusy}
+        canRevoke={canDelete}
+        canDeletePermanently={canDelete}
+      />
+      {canDelete && active && (
+        <AlertDialog open={revokeOpen} onOpenChange={setRevokeOpen}>
+          <AlertDialogContent
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const button = trigger.current;
+              if (button?.isConnected && !button.matches(":disabled")) button.focus();
+              else headingRef.current?.focus();
+            }}
+          >
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("apikeys.revokeConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {!restricted("name") && (
+                  <bdi className="mb-2 block font-semibold text-nx-ink [overflow-wrap:anywhere]">
+                    {detail.name}
+                  </bdi>
+                )}
+                {t("apikeys.revokeConfirmDesc")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={vm.isBusy}
+                onClick={() => vm.revokeKey()}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {t("apikeys.revoke")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
       <RotateKeyDialog rotatedKey={vm.rotatedKey} onClose={vm.clearRotatedKey} />
     </div>
   );
