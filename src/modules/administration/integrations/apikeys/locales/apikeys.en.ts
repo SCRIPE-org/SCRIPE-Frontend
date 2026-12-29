@@ -57,6 +57,14 @@ export const en = {
       addressLength: "Use at most 200 characters, including separators.",
       editSection: "Edit {{section}}",
       noIpLimit: "Any IP address",
+      networkAccess: "Network access",
+      restrictionChanged:
+        "You no longer have access to a limit you set. Restore access or close this form and start again.",
+      onlyListed: "Listed addresses only",
+      anyNetworkHint: "Use an allowlist if your integration connects from known IP addresses.",
+      listedHint: "Only listed addresses can use this key. Clear all entries to switch back.",
+      addressEntry: "Enter an IP address or CIDR range, or paste a list.",
+      addressNeeded: "Add at least one IP address or range, or select Any IP address.",
       noMonthlyLimit: "No monthly limit",
       additional: "Additional fields",
       zeroLimit:

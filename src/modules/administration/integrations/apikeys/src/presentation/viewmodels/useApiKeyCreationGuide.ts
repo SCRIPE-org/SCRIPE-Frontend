@@ -86,6 +86,7 @@ export function useApiKeyCreationGuide({
   );
   // Restrict the review and the payload, including values entered before a grant changed.
   const values: Values = Object.fromEntries(visible.map((f) => [f.name, draft[f.name]]));
+  const [listRequired, setListRequired] = useState(false);
   const [customExpiry, setCustomExpiry] = useState(false);
   const [step, setStep] = useState<Step>("basics");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -97,7 +98,15 @@ export function useApiKeyCreationGuide({
   const { formRef, focusFirstErrorField } = useFormErrorFocus();
   const index = steps.indexOf(step);
   const reviewing = step === "review";
-  const blocked = !("name" in values && "scopes" in values && "expiryDays" in values);
+  const restrictNetwork = listRequired || !!draft.ipWhitelist;
+  // Dropping a hidden limit (including zero) would widen the request at review.
+  const lostRestriction =
+    (restrictNetwork && !("ipWhitelist" in values)) ||
+    ["rateLimitPerMinute", "monthlyQuota"].some(
+      (name) => !(name in values) && String(draft[name] ?? "").trim() !== "",
+    );
+  const blocked =
+    !("name" in values && "scopes" in values && "expiryDays" in values) || lostRestriction;
   const selected = Array.isArray(values.scopes) ? (values.scopes as string[]) : [];
   const options = visible.find((f) => f.name === "scopes")?.options ?? [];
   const available = new Set(options.map((option) => option.value));
@@ -153,6 +162,12 @@ export function useApiKeyCreationGuide({
     setNotice("");
   }
 
+  function chooseNetwork(value: string) {
+    if (busy || locked || !("ipWhitelist" in values) || ipList) return;
+    setListRequired(value === "listed");
+    setErrors((previous) => ({ ...previous, ipWhitelist: "" }));
+  }
+
   function chooseExpiry(value: unknown) {
     if (busy || locked) return;
     const custom = value === "custom";
@@ -196,6 +211,8 @@ export function useApiKeyCreationGuide({
         if (field.name === "ipWhitelist") {
           const issue = validateApiKeyAddresses(ipList);
           if (issue) newErrors.ipWhitelist = t("apikeys.guide." + issue);
+          else if (restrictNetwork && !addresses)
+            newErrors.ipWhitelist = t("apikeys.guide.addressNeeded");
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
           newErrors[field.name] = t("apikeys.guide.fieldLength", { max: field.maxLength });
         if (field.name === "expiryDays" && customExpiry) {
@@ -272,6 +289,8 @@ export function useApiKeyCreationGuide({
     customExpiry,
     permanent: values.expiryDays === noExpiry,
     chooseExpiry,
+    restrictNetwork,
+    chooseNetwork,
     changeDays,
     visible,
     values,
@@ -282,6 +301,7 @@ export function useApiKeyCreationGuide({
     errors,
     notice,
     blocked,
+    lostRestriction,
     issued,
     locked,
     disabled,

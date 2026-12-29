@@ -196,11 +196,64 @@ describe("API key creation guide", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it("requires an explicit return to unrestricted after the last address is removed", async () => {
+    openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    const choose = (name: string) => screen.getByRole("radio", { name });
+    const input = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
+    expect(choose(en.apikeys.guide.noIpLimit)).toBeChecked();
+    fireEvent.click(choose(en.apikeys.guide.onlyListed));
+    click("Continue");
+    expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
+    fireEvent.change(input(), { target: { value: "192.0.2.10" } });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(choose(en.apikeys.guide.noIpLimit)).toBeDisabled();
+    click(translate("apikeys.guide.addressRemove", { address: "192.0.2.10" }));
+    click("Continue");
+    expect(choose(en.apikeys.guide.onlyListed)).toBeChecked();
+    expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(choose(en.apikeys.guide.noIpLimit));
+    expect(screen.queryByText(en.apikeys.guide.addressNeeded)).not.toBeInTheDocument();
+    click("Continue");
+    expect(button(en.apikeys.create)).toBeVisible();
+  });
+
+  it.each([
+    ["ipWhitelist", "192.0.2.10"],
+    ["rateLimitPerMinute", "0"],
+    ["monthlyQuota", "5000"],
+  ])("blocks submission when %s disappears at final review", async (field, value) => {
+    const client = openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    if (field === "ipWhitelist") {
+      fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    }
+    const input = document.getElementById(field)!;
+    fireEvent.change(input, { target: { value } });
+    if (field === "ipWhitelist") fireEvent.keyDown(input, { key: "Enter" });
+    click("Continue");
+    const submit = button(en.apikeys.create);
+    expect(submit).toBeEnabled();
+    const form = submit.closest("form")!;
+    restrictions.set("apikeys", [field]);
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["catalog"] });
+    });
+    expect(await screen.findByText(en.apikeys.guide.restrictionChanged)).toBeVisible();
+    expect(screen.queryByText(value)).not.toBeInTheDocument();
+    fireEvent.submit(form);
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("keeps a pending address, supports editing from review and issues only the reviewed list", async () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
     const address = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
     fireEvent.change(address(), { target: { value: "192.0.2.10" } });
     fireEvent.keyDown(address(), { key: "Enter" });
