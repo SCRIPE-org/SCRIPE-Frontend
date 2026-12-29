@@ -16,7 +16,8 @@ import type { CrudConfig } from "@core/crud/crud-config";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "./apiKeyAddresses";
 import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
-import { noExpiry, type useApiKeysViewModel } from "./useApiKeysViewModel";
+import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
+import type { useApiKeysViewModel } from "./useApiKeysViewModel";
 
 type Values = Record<string, unknown>;
 export type CreationProps = Pick<
@@ -198,10 +199,8 @@ export function useApiKeyCreationGuide({
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
           newErrors[field.name] = t("apikeys.guide.fieldLength", { max: field.maxLength });
         if (field.name === "expiryDays" && customExpiry) {
-          // Match the server's inclusive UTC calendar bound. Issuance time remains authoritative.
-          const today = Math.floor(Date.now() / 86400000);
-          const maxDays = Date.UTC(9999, 11, 31) / 86400000 - today;
-          if (!/^\d+$/.test(String(value)) || Number(value) < 1 || Number(value) > maxDays)
+          const maxDays = maxApiKeyDays();
+          if (!validApiKeyDays(value, maxDays))
             newErrors.expiryDays = t("apikeys.guide.invalidDays", { max: maxDays });
         }
         if (field.name === "scopes") {

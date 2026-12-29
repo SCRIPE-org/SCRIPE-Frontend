@@ -26,9 +26,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
-
-// The shared select treats an empty value as cleared, with no selected option.
-export const noExpiry = "never";
+import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
 
 // Query keys for caching
 /**
@@ -276,9 +274,14 @@ export function useApiKeysViewModel() {
     if (typeof data.name !== "string" || typeof scopes !== "string") {
       throw new Error(t("apikeys.createRejected"));
     }
+    const issued = receipt.current;
+    const days = data.expiryDays;
+    if (days !== noExpiry && !validApiKeyDays(days, maxApiKeyDays())) {
+      throw new Error(t(issued ? "apikeys.keyAlreadyIssued" : "apikeys.expirationPlaceholder"));
+    }
     const request: CreateApiKeyRequest = {
       name: data.name,
-      expiryDays: data.expiryDays === noExpiry ? null : optionalInteger(data.expiryDays),
+      expiryDays: days === noExpiry ? null : Number(days),
       scopes,
       rateLimitPerMinute: optionalInteger(data.rateLimitPerMinute),
       monthlyQuota: optionalInteger(data.monthlyQuota),
@@ -287,7 +290,6 @@ export function useApiKeysViewModel() {
         typeof data.ipWhitelist === "string" && data.ipWhitelist ? data.ipWhitelist : undefined,
     };
 
-    const issued = receipt.current;
     if (issued) {
       if (
         Object.entries(request).some(
