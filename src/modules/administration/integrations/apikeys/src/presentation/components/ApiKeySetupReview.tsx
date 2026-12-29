@@ -85,7 +85,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
         )}
       </ReviewGroup>
       <ReviewGroup section="permissions" onEdit={edit} count={selected.length}>
-        <ApiKeyScopeReview options={options} selected={selected} />
+        <ApiKeyScopeReview options={options} selected={selected} permissions={guide.permissions} />
       </ReviewGroup>
       {(limits.length > 0 || "ipWhitelist" in values) && (
         <ReviewGroup section="security" onEdit={edit}>

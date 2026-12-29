@@ -17,6 +17,45 @@ const options = Array.from({ length: 123 }, (_, i) => ({
 }));
 
 describe("API key scope picker", () => {
+  it("previews localized actions and keeps the producer resource icon through review", () => {
+    const grants = [
+      { value: "ops.one", label: "قراءة الحجوزات" },
+      { value: "ops.two", label: "تعديل الحجوزات" },
+      { value: "custom-fields.view", label: "عرض الحقول" },
+    ];
+    const permissions = grants.slice(0, 2).map(({ value }) => ({
+      id: value,
+      code: value,
+      resource: "reservations",
+    }));
+    const props = { options: grants, permissions, selected: ["ops.one"] };
+    const view = render(<ApiKeyScopePicker {...props} onChange={vi.fn()} />);
+    const group = screen.getByRole("button", { name: /reservations/, expanded: true });
+    expect(group).toHaveTextContent("قراءة الحجوزات · تعديل الحجوزات");
+    expect(group.querySelector(".lucide-calendar-days")).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("button", { name: /custom-fields/, expanded: true })
+        .querySelector(".lucide-text-cursor-input"),
+    ).toBeInTheDocument();
+    view.rerender(<ApiKeyScopeReview {...props} />);
+    expect(
+      screen.getByText("ops.one").closest("li")?.querySelector(".lucide-calendar-days"),
+    ).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("never adds unavailable individual permissions via select visible", () => {
+    const onChange = vi.fn();
+    const grants = [
+      { value: "reports.read", label: "Read" },
+      { value: "reports.export", label: "Export", disabled: true },
+    ];
+    render(<ApiKeyScopePicker options={grants} retained={[]} selected={[]} onChange={onChange} />);
+    expect(screen.getByRole("checkbox", { name: /Export/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /selectVisible/ }));
+    expect(onChange).toHaveBeenCalledWith(["reports.read"]);
+  });
+
   it("keeps resource icons distinct and stable across selection and localized group names", () => {
     const items = [
       { value: "crm.reports.read", label: "Read", groupLabel: "التقارير" },

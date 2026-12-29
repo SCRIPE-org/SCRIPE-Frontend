@@ -32,6 +32,13 @@ export function permissionNames(item?: PermissionCatalogItem) {
 
 export type ScopeOption = FieldOption & { description?: string };
 
+export function scopeResource(code: string, option?: ScopeOption, item?: PermissionCatalogItem) {
+  const resource = extractPermissionResource(code, item?.resource);
+  return (
+    option?.groupKey || (resource !== code ? resource : item?.resource || item?.module?.trim())
+  );
+}
+
 export interface ScopeGroup {
   key: string;
   title: string;
@@ -61,8 +68,7 @@ export function groupScopes(
     const option = catalog.get(code);
     const item = lookup.get(code);
     const module = item?.module?.trim();
-    const resource = extractPermissionResource(code, item?.resource);
-    const canonical = option?.groupKey || (resource !== code ? resource : item?.resource || module);
+    const canonical = scopeResource(code, option, item);
     const key = option ? JSON.stringify([module, canonical]) : "withdrawn";
     let group = groups.get(key);
     if (!group) {

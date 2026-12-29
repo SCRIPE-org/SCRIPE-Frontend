@@ -4,7 +4,17 @@ import { useId, useRef, useState } from "react";
 import {
   Activity,
   ArrowUpFromLine,
+  Banknote,
   Blocks,
+  Briefcase,
+  Building,
+  Clock,
+  List,
+  Network,
+  Plug,
+  TextCursorInput,
+  UserCheck,
+  UserPlus,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -33,18 +43,23 @@ import {
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { groupScopes, type ScopeGroup, type ScopeOption } from "../viewmodels/apiKeyScopeSearch";
+import {
+  groupScopes,
+  scopeResource,
+  type ScopeGroup,
+  type ScopeOption,
+} from "../viewmodels/apiKeyScopeSearch";
 import { Input } from "@core/ui/input";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
 import { Pagination, PaginationNext, PaginationPrevious } from "@core/ui/pagination";
 
 interface ScopeListProps {
+  permissions?: readonly PermissionCatalogItem[];
   options: readonly ScopeOption[];
   selected: readonly string[];
 }
 
 interface PickerProps extends ScopeListProps {
-  permissions?: readonly PermissionCatalogItem[];
   onChange: (next: string[]) => void;
   /** Only the existing-key editor supports a visible-page action and retained, unlisted scopes. */
   retained?: readonly string[];
@@ -116,6 +131,22 @@ function ScopePages({
 
 // Only the resource identifier determines the symbol. Translations and grants are independent.
 const resourceIcons = new Map<string, LucideIcon>([
+  ["integrations", Plug],
+  ["reservations", CalendarDays],
+  ["facilities", Building],
+  ["analytics-events", Activity],
+  ["custom-fields", TextCursorInput],
+  ["receivables", ReceiptText],
+  ["payments", Banknote],
+  ["attendance-records", UserCheck],
+  ["work-schedules", CalendarClock],
+  ["departments", Network],
+  ["teams", Users],
+  ["work-items", List],
+  ["leads", UserPlus],
+  ["opportunities", Briefcase],
+  ["accounts", Building2],
+  ["activities", Clock],
   ["reports", ChartColumn],
   ["analytics", ChartColumn],
   ["exports", ArrowUpFromLine],
@@ -141,8 +172,12 @@ const resourceIcons = new Map<string, LucideIcon>([
   ["settings", Settings2],
 ]);
 
+function resourceIcon(resource?: string) {
+  return resourceIcons.get(resource?.split(".").at(-1)?.toLowerCase() ?? "") ?? Layers;
+}
+
 function ScopeSymbol({ icon: Icon }: { icon: LucideIcon }) {
-  return <Icon aria-hidden="true" strokeWidth={1.8} className="size-5 shrink-0 text-nx-ink" />;
+  return <Icon aria-hidden="true" strokeWidth={1.8} className="size-5 shrink-0" />;
 }
 
 function ScopeCard({
@@ -180,12 +215,23 @@ function ScopeCard({
   const last = Math.max(0, Math.ceil(group.matches.length / pageSize) - 1);
   const current = Math.min(page, last);
   const visible = group.matches.slice(current * pageSize, (current + 1) * pageSize);
-  const additions = edit ? visible.filter((code) => !chosen.has(code)) : [];
+  const additions = edit
+    ? visible.filter((code) => !chosen.has(code) && !catalog.get(code)?.disabled)
+    : [];
   const bulkValue = edit ? [...edit.selected, ...additions] : [];
   const bulkTooLong = edit && [...bulkValue, ...edit.retained].join(",").length > maxLength;
   const active = group.count > 0;
   const Selection = group.count === group.total ? Check : Minus;
-  const resource = group.resource?.split(".").at(-1)?.toLowerCase() ?? "";
+  const preview =
+    !showLabels && visible.length <= 2
+      ? visible
+          .map((code) => catalog.get(code)?.label)
+          .filter((label) => label && !visible.includes(label))
+          .join(" · ")
+      : "";
+  const subtitle = [group.module !== group.title && group.module, preview]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <li
       className={`min-w-0 flex-1 basis-full rounded-nx-lg border p-3 sm:basis-[calc(50%-0.375rem)] ${active ? "border-nx-accent-fill-border/60 bg-nx-accent-fill/[0.07]" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
@@ -200,13 +246,22 @@ function ScopeCard({
           aria-controls={id}
           onClick={() => setOpen(!open)}
         >
-          <ScopeSymbol icon={resourceIcons.get(resource) ?? Layers} />
+          <span
+            className={`grid size-9 shrink-0 place-items-center rounded-nx-md ${active ? "bg-nx-accent-fill/25 text-nx-ink" : "bg-nx-raised text-nx-ink-2"}`}
+          >
+            <ScopeSymbol icon={resourceIcon(group.resource)} />
+          </span>
           <span className="flex min-w-0 flex-1 flex-col items-start [overflow-wrap:anywhere]">
             <bdi className="max-w-full text-[0.9375rem] font-bold text-nx-ink ltr:first-letter:uppercase">
               {group.title}
             </bdi>
-            {group.module && group.module !== group.title && (
-              <bdi className="max-w-full text-xs font-normal text-nx-ink-2">{group.module}</bdi>
+            {subtitle && (
+              <bdi
+                className="max-w-full truncate text-xs font-normal text-nx-ink-2"
+                title={subtitle}
+              >
+                {subtitle}
+              </bdi>
             )}
           </span>
           {active && (
@@ -243,7 +298,9 @@ function ScopeCard({
         )}
       </div>
       <div id={id} hidden={!open}>
-        <div className={showLabels ? "mt-2 grid gap-1.5" : "mt-1.5 flex flex-wrap gap-1.5 sm:ps-8"}>
+        <div
+          className={showLabels ? "mt-2 grid gap-1.5" : "mt-1.5 flex flex-wrap gap-1.5 sm:ps-11"}
+        >
           {visible.map((code) => {
             const option = catalog.get(code);
             const checked = chosen.has(code);
@@ -549,19 +606,27 @@ export function ApiKeyScopePicker({
   );
 }
 
-export function ApiKeyScopeReview({ options, selected }: ScopeListProps) {
+export function ApiKeyScopeReview({ options, selected, permissions = [] }: ScopeListProps) {
   const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const id = useId();
-  const labels = new Map(options.map((option) => [option.value, option.label]));
+  const catalog = new Map(options.map((option) => [option.value, option]));
+  const byCode = new Map(permissions.map((item) => [item.code, item]));
   return (
     <div className="space-y-2">
       <ul id={id} className="divide-y divide-nx-line">
         {(expanded ? selected : selected.slice(0, previewSize)).map((code) => (
-          <li key={code} className="py-1.5">
+          <li key={code} className="flex items-center gap-2 py-1.5 text-nx-ink-2">
+            <ScopeSymbol
+              icon={resourceIcon(
+                catalog.has(code)
+                  ? scopeResource(code, catalog.get(code), byCode.get(code))
+                  : undefined,
+              )}
+            />
             <ScopeName
               code={code}
-              label={labels.get(code) ?? t("apikeys.guide.scopeUnavailable")}
+              label={catalog.get(code)?.label ?? t("apikeys.guide.scopeUnavailable")}
             />
           </li>
         ))}

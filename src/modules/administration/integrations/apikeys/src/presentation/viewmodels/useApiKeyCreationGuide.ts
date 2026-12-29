@@ -277,6 +277,7 @@ export function useApiKeyCreationGuide({
     values,
     selected,
     options,
+    permissions: catalog.data,
     addresses,
     errors,
     notice,
