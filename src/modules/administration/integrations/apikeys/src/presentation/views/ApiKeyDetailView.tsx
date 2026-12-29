@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { WifiOff } from "lucide-react";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -10,8 +11,8 @@ import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
-import { ApiKeySettingsPanel } from "../components/ApiKeySettingsPanel";
-import { ApiKeyScopesPanel } from "../components/ApiKeyScopesPanel";
+import { ApiKeySettingsPanel, type SettingsDraft } from "../components/ApiKeySettingsPanel";
+import { ApiKeyScopesPanel, type ScopeDraft } from "../components/ApiKeyScopesPanel";
 import { ApiKeyActivityLog } from "../components/ApiKeyActivityLog";
 import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
@@ -38,8 +39,6 @@ export default function ApiKeyDetailView() {
   const params = useParams();
   const id = Array.isArray(params?.id) ? params.id[0] : (params?.id ?? "");
   const vm = useApiKeyDetailViewModel(id);
-  const router = useRouter();
-  const { t } = useI18n();
   if (!vm.isScopeReady || vm.isDetailLoading) {
     return (
       <div aria-busy="true" className="flex-1 space-y-5">
@@ -52,48 +51,81 @@ export default function ApiKeyDetailView() {
       </div>
     );
   }
-  if (vm.detailError || !vm.detail) {
-    const status = vm.detailError && "status" in vm.detailError ? vm.detailError.status : undefined;
-    const missing = !id || status === 404;
-    const denied = status === 401 || status === 403;
-    return (
-      <div className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
-        <h1 className="font-semibold text-nx-ink" role="alert">
-          {denied
-            ? t("apikeys.error.denied")
-            : missing
-              ? t("apikeys.error.notFound")
-              : vm.detail
-                ? t("apikeys.error.refresh")
-                : t("apikeys.error.load")}
-        </h1>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" onClick={() => router.push("/integrations/apikeys")}>
-            {t("apikeys.backToList")}
-          </Button>
-          {!missing && !denied && (
-            <Button onClick={() => vm.retryDetail()}>{t("apikeys.error.retry")}</Button>
-          )}
-        </div>
-      </div>
-    );
-  }
-  // Drafts and destructive confirmations belong to one record and authorization context.
+  const status = vm.detailError && "status" in vm.detailError ? vm.detailError.status : undefined;
+  const retainEdits = status === 503 && !!id && vm.canUpdate && vm.lifecycleStatus === "active";
+  const failure =
+    vm.detailError || !vm.detail ? (
+      <DetailReadError vm={vm} missingId={!id} status={status} />
+    ) : null;
+  if (!vm.detail || (vm.detailError && !retainEdits)) return failure;
   return (
-    <KeyDetail
-      key={JSON.stringify([vm.recordKey, vm.lifecycleStatus])}
+    <EditorSession
+      key={JSON.stringify([vm.recordKey, vm.lifecycleStatus, vm.canUpdate])}
+      failure={failure}
       vm={vm}
       detail={vm.detail}
     />
   );
 }
 
+function DetailReadError({
+  vm,
+  missingId,
+  status,
+}: {
+  vm: DetailModel;
+  missingId: boolean;
+  status: unknown;
+}) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const missing = missingId || status === 404;
+  const denied = status === 401 || status === 403;
+  const waiting = vm.detailPaused && !missing && !denied;
+  return (
+    <div className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+      {waiting && <WifiOff className="size-6 text-nx-ink-2" aria-hidden="true" />}
+      <h1 className="font-semibold text-nx-ink" aria-live={waiting ? "polite" : "assertive"}>
+        {waiting
+          ? t("apikeys.error.waitingForConnection")
+          : denied
+            ? t("apikeys.error.denied")
+            : missing
+              ? t("apikeys.error.notFound")
+              : vm.detail
+                ? t("apikeys.error.refresh")
+                : t("apikeys.error.load")}
+      </h1>
+      <div className="flex flex-wrap gap-3">
+        <Button variant="outline" onClick={() => router.push("/integrations/apikeys")}>
+          {t("apikeys.backToList")}
+        </Button>
+        {!waiting && !missing && !denied && (
+          <Button onClick={() => vm.retryDetail()}>{t("apikeys.error.retry")}</Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type LoadedDetail = { vm: DetailModel; detail: NonNullable<DetailModel["detail"]> };
+
+// A temporary read failure may preserve edits, never the old DOM or a confirmation.
+function EditorSession({ vm, detail, failure }: LoadedDetail & { failure: React.ReactNode }) {
+  const settings = useState<SettingsDraft | null>(null);
+  const scopes = useState<ScopeDraft | null>(null);
+  if (failure) return failure;
+  return <KeyDetail vm={vm} detail={detail} settings={settings} scopes={scopes} />;
+}
+
 function KeyDetail({
   vm,
   detail,
-}: {
-  vm: DetailModel;
-  detail: NonNullable<DetailModel["detail"]>;
+  settings,
+  scopes,
+}: LoadedDetail & {
+  settings: React.ComponentProps<typeof ApiKeySettingsPanel>["draftState"];
+  scopes: React.ComponentProps<typeof ApiKeyScopesPanel>["draftState"];
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
@@ -120,6 +152,7 @@ function KeyDetail({
     );
   const unused =
     active &&
+    !vm.verifyingDetail &&
     !restricted("totalHits") &&
     !vm.statsFailed &&
     !vm.isStatsLoading &&
@@ -138,6 +171,7 @@ function KeyDetail({
       <ApiKeyHeroBand
         detail={detail}
         isRotating={vm.isRotating}
+        verifying={vm.verifyingDetail}
         isRevoking={vm.isRevoking}
         busy={vm.isBusy}
         onRotate={vm.rotate}
@@ -147,8 +181,16 @@ function KeyDetail({
         headingRef={headingRef}
         canRevoke={vm.canRevoke}
       />
-      {vm.lifecycleStatus === "unknown" && (
-        <RetryNotice message={t("apikeys.error.lifecycle")} retry={() => vm.retryDetail()} />
+      {vm.detailPaused ? (
+        <Alert variant="warning">
+          <WifiOff aria-hidden="true" />
+          <AlertDescription>{t("apikeys.error.cachedDetails")}</AlertDescription>
+        </Alert>
+      ) : (
+        vm.lifecycleStatus === "unknown" &&
+        !vm.verifyingDetail && (
+          <RetryNotice message={t("apikeys.error.lifecycle")} retry={() => vm.retryDetail()} />
+        )
       )}
       {(vm.writeNotice?.kind === "revoke" || vm.writeNotice?.kind === "delete") && (
         <Alert variant="warning">
@@ -202,6 +244,7 @@ function KeyDetail({
               />
             ))}
           <ApiKeyScopesPanel
+            draftState={scopes}
             detail={detail}
             isUpdating={vm.isBusy}
             isSaving={vm.savingEditor === "scopes"}
@@ -217,6 +260,7 @@ function KeyDetail({
         </div>
         <div className="grid min-w-0 gap-4 empty:hidden">
           <ApiKeySettingsPanel
+            draftState={settings}
             detail={detail}
             isUpdating={vm.isBusy}
             isSaving={vm.savingEditor === "settings"}

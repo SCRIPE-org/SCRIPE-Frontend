@@ -30,6 +30,7 @@ interface ApiKeyHeroBandProps {
   isRotating: boolean;
   isRevoking?: boolean;
   busy?: boolean;
+  verifying?: boolean;
   rotationUnconfirmed: boolean;
   headingRef: Ref<HTMLHeadingElement>;
   onRotate: () => void;
@@ -62,6 +63,7 @@ export function ApiKeyHeroBand({
   isRotating,
   isRevoking = false,
   busy = false,
+  verifying = false,
   rotationUnconfirmed,
   headingRef,
   onRotate,
@@ -73,7 +75,7 @@ export function ApiKeyHeroBand({
   const { t, direction } = useI18n();
   const timeFormat = useApiKeyTimeFormat();
   const isRestricted = useIsApiKeyFieldRestricted();
-  const prefix = isRestricted("prefix") ? null : detail.prefix;
+  const prefix = verifying || isRestricted("prefix") ? null : detail.prefix;
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -84,7 +86,7 @@ export function ApiKeyHeroBand({
   };
 
   const hideLifecycle = isApiKeyLifecycleRestricted(isRestricted);
-  const status = hideLifecycle ? "unknown" : detail.status;
+  const status = hideLifecycle || verifying ? "unknown" : detail.status;
   const actionsDisabled = busy || isRotating || isRevoking || status !== "active";
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
 

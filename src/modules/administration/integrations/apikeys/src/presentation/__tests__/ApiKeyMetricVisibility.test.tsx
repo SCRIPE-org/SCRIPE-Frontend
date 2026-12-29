@@ -58,6 +58,30 @@ describe("API key metric visibility", () => {
     model.mockReturnValue(detail);
   });
 
+  it("explains a paused metadata read before and after initial load without suggesting a retry", () => {
+    model.mockReturnValue({
+      ...detail,
+      detailPaused: true,
+      verifyingDetail: true,
+      detail: undefined,
+    });
+    const view = render(<ApiKeyDetailView />);
+    expect(view.getByText("apikeys.error.waitingForConnection")).toBeVisible();
+    expect(view.queryByText("apikeys.error.retry")).toBeNull();
+    model.mockReturnValue({
+      ...detail,
+      detailPaused: true,
+      verifyingDetail: true,
+      stats: stats.copyWith({ totalHits: 0 }),
+    });
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.getByText("apikeys.error.cachedDetails")).toBeVisible();
+    expect(view.queryByText("apikeys.quickstart.title")).toBeNull();
+    model.mockReturnValue(detail);
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.queryByText("apikeys.error.cachedDetails")).toBeNull();
+  });
+
   it("distinguishes an unlimited quota from a hidden quota and preserves other metrics", () => {
     const cards = () => <ApiKeyStatsCards stats={stats} isLoading={false} />;
     const view = render(cards());

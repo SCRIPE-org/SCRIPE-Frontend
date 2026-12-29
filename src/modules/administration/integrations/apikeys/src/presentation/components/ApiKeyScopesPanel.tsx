@@ -22,7 +22,10 @@ type Permission = PermissionCatalogItem & {
   descriptionAr?: string;
 };
 
+export type ScopeDraft = { baseline: string; changes: Map<string, boolean> };
+
 interface ApiKeyScopesPanelProps {
+  draftState: [ScopeDraft | null, (next: ScopeDraft | null) => void];
   detail: ApiKeyDetail;
   isUpdating: boolean;
   isSaving?: boolean;
@@ -37,6 +40,7 @@ interface ApiKeyScopesPanelProps {
 }
 
 export function ApiKeyScopesPanel({
+  draftState: [draft, setDraft],
   detail,
   isUpdating,
   isSaving = false,
@@ -51,9 +55,6 @@ export function ApiKeyScopesPanel({
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
   const restricted = useIsApiKeyFieldRestricted();
-  const [draft, setDraft] = useState<{ baseline: string; changes: Map<string, boolean> } | null>(
-    null,
-  );
   const changes = draft?.changes;
   const [query, setQuery] = useState("");
   if (restricted("scopes")) return null;

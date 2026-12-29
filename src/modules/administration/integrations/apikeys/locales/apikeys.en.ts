@@ -265,6 +265,9 @@ export const en = {
       rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {
+      changed:
+        "These fields changed on the server. Use their latest values and keep your other edits.",
+      useLatest: "Use latest values",
       burst: "Burst above minute limit",
       allowedIPs: "Allowed IPs",
       resetLabel: "Quota reset day",
@@ -335,6 +338,10 @@ export const en = {
       showing: "Total records",
     },
     error: {
+      cachedDetails:
+        "These are the last known details. We will verify the key status when you reconnect.",
+      waitingForConnection:
+        "Key status is unverified. Details will refresh automatically when you reconnect.",
       lifecycle:
         "Key status could not be verified. Refresh the details before editing, rotating or revoking this key.",
       refresh:
