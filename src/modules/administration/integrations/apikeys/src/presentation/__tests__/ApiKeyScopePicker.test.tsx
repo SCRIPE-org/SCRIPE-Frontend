@@ -229,6 +229,31 @@ describe("API key scope picker", () => {
     expect(props.onChange).not.toHaveBeenCalled();
   });
 
+  it("distinguishes a filtered group from the complete grant set without changing access", () => {
+    const grants = ["reports.read", "reports.export", "venues.view"];
+    const onChange = vi.fn();
+    render(
+      <ApiKeyScopePicker
+        options={grants.map((value) => ({ value, label: value }))}
+        selected={grants}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: /searchWithin/ })[0]);
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "export" } });
+    expect(screen.getByRole("button", { name: /scopeGroupSelected 2/ })).toBeVisible();
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent(/scopeMatches\s*1/);
+    expect(status).toHaveTextContent(/scopeTotalSelected\s*3/);
+    fireEvent.click(screen.getByRole("button", { name: /clearScopeSearch/ }));
+    expect(search).toHaveFocus();
+    expect(search).toHaveValue("");
+    expect(status).toHaveTextContent(/scopeMatches\s*2/);
+    expect(screen.queryByText("venues.view")).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("restores the search and originating page on leaving a group", () => {
     const catalog = Array.from({ length: 8 }, (_, i) => ({
       value: "resource" + i + ".read",
@@ -311,8 +336,16 @@ describe("API key scope picker", () => {
   });
 
   it("reviews each selected code once, including withdrawn choices, with no write controls", () => {
-    const selected = ["reports.1", "reports.2", "reports.3", "reports.4", "legacy.read"];
+    const selected = [
+      "reports.1",
+      "reports.2",
+      "reports.3",
+      "reports.4",
+      "reports.5",
+      "legacy.read",
+    ];
     render(<ApiKeyScopeReview options={options} selected={selected} />);
+    expect(screen.getByText("reports.5")).toBeVisible();
     expect(screen.queryByText("legacy.read")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /scopeMore/ }));
     for (const value of selected) expect(screen.getByText(value)).toBeVisible();

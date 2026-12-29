@@ -44,6 +44,10 @@ export const en = {
       scopeMore: "Show all",
       scopeLess: "Show fewer",
       scopeMatches: "Matches",
+      scopeGroupAll: "In group",
+      scopeGroupSelected: "Selected in group",
+      scopeTotalSelected: "Selected across all groups",
+      clearScopeSearch: "Clear permission search",
       addressHint:
         "Add one address or CIDR range at a time, or paste a list. Leave empty to allow any IP.",
       addressEditHint:

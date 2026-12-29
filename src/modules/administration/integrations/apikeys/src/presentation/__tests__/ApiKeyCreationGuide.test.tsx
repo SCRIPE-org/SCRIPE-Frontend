@@ -217,6 +217,8 @@ describe("API key creation guide", () => {
     expect(screen.getByText(copy.openBoth)).toBeVisible();
     expect(screen.getByText(copy.allNetworks)).toBeVisible();
     click("Continue");
+    const summary = screen.getByRole("complementary", { name: copy.summary });
+    expect(within(summary).getByText(copy.allNetworks)).toBeVisible();
     expect(screen.getByText(copy.openBoth)).toBeVisible();
     expect(screen.getByText("192.0.2.10/0")).toBeVisible();
     expect(screen.getByText("2001:db8::1/0")).toBeVisible();
