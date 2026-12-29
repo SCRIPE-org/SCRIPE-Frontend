@@ -15,12 +15,13 @@ import { useI18n } from "@core/providers/i18n-provider";
 interface RotateKeyDialogProps {
   rotatedKey: string | null;
   onClose: () => void;
+  restoreFocus: () => void;
 }
 
 /**
  * Documentation for module export
  */
-export function RotateKeyDialog({ rotatedKey, onClose }: RotateKeyDialogProps) {
+export function RotateKeyDialog({ rotatedKey, onClose, restoreFocus }: RotateKeyDialogProps) {
   const { t } = useI18n();
   return (
     <Dialog
@@ -29,7 +30,13 @@ export function RotateKeyDialog({ rotatedKey, onClose }: RotateKeyDialogProps) {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          restoreFocus();
+        }}
+      >
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-warning/15 text-warning">
             <ShieldAlert className="h-5 w-5" />

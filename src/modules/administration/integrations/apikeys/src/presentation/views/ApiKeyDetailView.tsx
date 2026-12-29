@@ -244,7 +244,11 @@ function KeyDetail({
           }}
         />
       )}
-      <RotateKeyDialog rotatedKey={vm.rotatedKey} onClose={vm.clearRotatedKey} />
+      <RotateKeyDialog
+        rotatedKey={vm.rotatedKey}
+        onClose={vm.clearRotatedKey}
+        restoreFocus={() => headingRef.current?.focus()}
+      />
     </div>
   );
 }

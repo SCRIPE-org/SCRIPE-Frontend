@@ -1062,13 +1062,48 @@ describe("API key issuance", () => {
     screen.unmount();
   });
 
+  it.each(["done", "escape"])("restores keyboard focus after rotation via %s", async (method) => {
+    const { wrapper, checkCaches } = setup();
+    const focus = vi.fn();
+    function Receipt() {
+      const vm = useApiKeyDetailViewModel("record");
+      return (
+        <>
+          <Button disabled={!vm.detail} onClick={() => void vm.rotate()}>
+            Rotate
+          </Button>
+          <RotateKeyDialog
+            rotatedKey={vm.rotatedKey}
+            onClose={vm.clearRotatedKey}
+            restoreFocus={focus}
+          />
+        </>
+      );
+    }
+    const screen = render(<Receipt />, { wrapper });
+    const rotateButton = screen.getByRole("button", { name: "Rotate" });
+    await waitFor(() => expect(rotateButton.hasAttribute("disabled")).toBe(false));
+    rotateButton.focus();
+    fireEvent.click(rotateButton);
+    const done = await screen.findByText("common.done");
+    if (method === "escape") fireEvent.keyDown(done, { key: "Escape" });
+    else fireEvent.click(done);
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(focus).toHaveBeenCalledOnce());
+    expect(screen.queryByText(value)).toBeNull();
+    expect(rotate).toHaveBeenCalledOnce();
+    checkCaches();
+    screen.unmount();
+  });
+
   it.each(["create", "rotate"])("shows the %s value without a clipboard action", (operation) => {
     const close = vi.fn();
     const screen = render(
       operation === "create" ? (
         <GeneratedKeyDialog generatedKey={value} onClose={close} />
       ) : (
-        <RotateKeyDialog rotatedKey={value} onClose={close} />
+        <RotateKeyDialog rotatedKey={value} onClose={close} restoreFocus={vi.fn()} />
       ),
     );
     const secret = screen.getByText(value);
