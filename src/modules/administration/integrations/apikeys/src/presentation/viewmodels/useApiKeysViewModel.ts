@@ -333,7 +333,12 @@ export function useApiKeysViewModel() {
           searchType: "client" as const,
 
           options: permissions.map((p) => ({
-            label: `${resolveBilingualLabel(p.nameEn ?? p.displayNameEn ?? "", p.nameAr ?? p.displayNameAr ?? "", language) || p.code} (${p.code})`,
+            label:
+              resolveBilingualLabel(
+                p.nameEn ?? p.displayNameEn ?? "",
+                p.nameAr ?? p.displayNameAr ?? "",
+                language,
+              ) || p.code,
             value: p.code,
           })),
         },

@@ -4,7 +4,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { formatDateTimeUtc, parseUtcDate } from "@core/common/utils";
+import { ApiKeyTimestamp, useApiKeyTimeFormat } from "./ApiKeyTimestamp";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import {
@@ -76,6 +76,7 @@ export function ApiKeyActivityLog({
   onRefresh,
 }: ApiKeyActivityLogProps) {
   const { t } = useI18n();
+  const timeFormat = useApiKeyTimeFormat();
 
   const totalCount = activity?.totalCount ?? 0;
   const items = activity?.items ?? [];
@@ -159,23 +160,10 @@ export function ApiKeyActivityLog({
         sortable: true,
         priority: "core",
         width: "180px",
-        render: (_val, log) => {
-          const requestedAt = parseUtcDate(log.requestedAt);
-          return requestedAt ? (
-            <time
-              dateTime={requestedAt.toISOString()}
-              dir="ltr"
-              className="inline-block whitespace-nowrap text-xs tabular-nums"
-            >
-              {formatDateTimeUtc(requestedAt)}
-            </time>
-          ) : (
-            "—"
-          );
-        },
+        render: (_val, log) => <ApiKeyTimestamp value={log.requestedAt} format={timeFormat} />,
       },
     ],
-    [t],
+    [t, timeFormat],
   );
 
   return (

@@ -21,7 +21,8 @@ import {
 import { useState, type Ref } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatDateTimeUtc, parseUtcDate, cn } from "@core/common/utils";
+import { parseUtcDate, cn } from "@core/common/utils";
+import { ApiKeyTimestamp, useApiKeyTimeFormat } from "./ApiKeyTimestamp";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 
 interface ApiKeyHeroBandProps {
@@ -70,6 +71,7 @@ export function ApiKeyHeroBand({
 }: ApiKeyHeroBandProps) {
   const router = useRouter();
   const { t, direction } = useI18n();
+  const timeFormat = useApiKeyTimeFormat();
   const isRestricted = useIsApiKeyFieldRestricted();
   const prefix = isRestricted("prefix") ? null : detail.prefix;
   const [copied, setCopied] = useState(false);
@@ -228,13 +230,7 @@ export function ApiKeyHeroBand({
                 {label}
               </dt>
               <dd className="col-start-2 text-sm font-medium tabular-nums text-nx-ink">
-                {value ? (
-                  <time dateTime={value.toISOString()} dir="ltr" className="inline-block">
-                    {formatDateTimeUtc(value)} {t("apikeys.utc")}
-                  </time>
-                ) : (
-                  fallback
-                )}
+                {value ? <ApiKeyTimestamp value={value} format={timeFormat} /> : fallback}
               </dd>
             </div>
           ) : null,

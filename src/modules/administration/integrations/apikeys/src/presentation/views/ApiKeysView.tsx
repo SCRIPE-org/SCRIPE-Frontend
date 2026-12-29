@@ -4,7 +4,7 @@ import { Activity, useCallback, useRef, useSyncExternalStore } from "react";
 import { ApiKeyCreationGuide } from "../components/ApiKeyCreationGuide";
 import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
-import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
+import { GenericCrudView, CellStatusDot } from "@core/crud";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
@@ -16,6 +16,7 @@ import { ApiKeyRowActions } from "../components/ApiKeyRowActions";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { ApiKeyPageSummary } from "../components/ApiKeyPageSummary";
 import { ApiKeyScopesCell } from "../components/ApiKeyScopesCell";
+import { ApiKeyTimestamp, useApiKeyTimeFormat } from "../components/ApiKeyTimestamp";
 import { parseUtcDate } from "@core/common/utils";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import type { ApiKey } from "../../domain/entities/ApiKey";
@@ -67,6 +68,7 @@ export function ApiKeysView() {
   useModuleLocales(() => import("../../../locales"), "apikeys");
 
   const { t } = useI18n();
+  const timeFormat = useApiKeyTimeFormat();
   const router = useRouter();
   const { hasPermission } = usePermissions();
   const canView =
@@ -296,7 +298,7 @@ export function ApiKeysView() {
           ) : item.expiresAt && parseUtcDate(item.expiresAt) ? (
             <span>
               <span className="md:hidden">{t("apikeys.expiresAt")} </span>
-              <CellDate value={item.expiresAt} format="medium" muted />
+              <ApiKeyTimestamp value={item.expiresAt} format={timeFormat} />
             </span>
           ) : (
             "—"
@@ -310,7 +312,7 @@ export function ApiKeysView() {
           item.createdAt && parseUtcDate(item.createdAt) ? (
             <span>
               <span className="md:hidden">{t("apikeys.createdAt")} </span>
-              <CellDate value={item.createdAt} format="medium" muted />
+              <ApiKeyTimestamp value={item.createdAt} format={timeFormat} />
             </span>
           ) : (
             "—"
