@@ -112,7 +112,9 @@ const SERVER_TO_LOCAL_FIELDS_MAP: Record<string, readonly string[]> = {
 function resolveStablePrincipalIdentity(
   state: ReturnType<typeof useAppStore.getState>,
 ): string {
-  const user = state.user as (typeof state.user & { tenantCode?: string | null }) | null;
+  const user = state.user as
+    | (typeof state.user & { tenantCode?: string | null; tenantName?: string | null })
+    | null;
   const username = user?.username?.trim().toLowerCase() ?? "";
   // user.id and user.tenantId are random-nonce AES-GCM ciphertexts that rotate
   // on every /auth/user/principal refresh; prefer immutable username + tenantCode
