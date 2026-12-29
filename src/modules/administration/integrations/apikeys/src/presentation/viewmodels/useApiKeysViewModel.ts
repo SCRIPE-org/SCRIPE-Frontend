@@ -58,7 +58,6 @@ export function useApiKeysViewModel() {
         const res = await apiKeyRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
-          search: params.search,
         });
         return {
           items: res.items || [],
@@ -82,7 +81,36 @@ export function useApiKeysViewModel() {
   const { epoch, tenantScope, tenantSegment, isScopeReady } = useModuleQueryScope({
     requireAuth: true,
   });
-  const canRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
+
+  const hideStatus = ["status", "isActive", "expiresAt", "revokedAt"].some(restricted);
+  const allowRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
+  const canRevoke = allowRevoke && !hideStatus;
+  // The list API supports paging only. Never send search text or infer other pages' status.
+  const filterScope = JSON.stringify([
+    epoch,
+    tenantSegment,
+    tenantScope,
+    vm.page,
+    vm.pageSize,
+    hideName,
+    hideStatus,
+  ]);
+  const [filters, setFilters] = useState<{
+    scope: string;
+    name: string;
+    status: ApiKey["status"] | null;
+  }>({ scope: filterScope, name: "", status: null });
+  if (filters.scope !== filterScope) setFilters({ scope: filterScope, name: "", status: null });
+  const searchValue = hideName ? "" : filters.name;
+  const selectedStatus = hideStatus ? null : filters.status;
+  const term = searchValue.trim().toLowerCase();
+  const pageItems = term
+    ? vm.items.filter((item) => item.name.toLowerCase().includes(term))
+    : vm.items;
+  const items = selectedStatus
+    ? pageItems.filter((item) => item.status === selectedStatus)
+    : pageItems;
+
   const authority = useMemo(
     () => ({ epoch, tenantScope, tenantSegment, canRevoke, isScopeReady }),
     [epoch, tenantScope, tenantSegment, canRevoke, isScopeReady],
@@ -99,7 +127,6 @@ export function useApiKeysViewModel() {
     };
   }, [authority]);
 
-  const { items } = vm;
   useLayoutEffect(() => {
     if (live.current) live.current.rows = revokeBlocked ? [] : items;
   }, [authority, items, revokeBlocked]);
@@ -363,11 +390,20 @@ export function useApiKeysViewModel() {
   return {
     vm: {
       ...vm,
+      items,
+      searchValue,
+      handleSearchChange: (name: string) => setFilters((current) => ({ ...current, name })),
       createItem,
       confirmCreateSuccess,
       setIsCreateModalOpen,
       isCreating: issuance.pending,
     },
+    hideStatus,
+    hideName,
+    pageItems,
+    selectedStatus,
+    selectStatus: (status: ApiKey["status"] | null) =>
+      setFilters((current) => ({ ...current, status })),
     getConfigBase,
     revoke,
     revokeBlocked,

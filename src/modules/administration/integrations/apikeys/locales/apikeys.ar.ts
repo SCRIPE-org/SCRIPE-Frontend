@@ -1,5 +1,14 @@
 export const ar = {
   apikeys: {
+    list: {
+      all: "كل المفاتيح",
+      filter: "تصفية المفاتيح حسب الحالة",
+      clearStatus: "إزالة عامل تصفية الحالة",
+      page: "حالة المفاتيح في هذه الصفحة",
+      matching: "النتائج المطابقة في هذه الصفحة",
+      search: "ابحث بالاسم في هذه الصفحة",
+      noMatch: "لا توجد مفاتيح مطابقة في هذه الصفحة. امسح البحث أو اختر كل المفاتيح.",
+    },
     guide: {
       basics: "الأساسيات",
       basicsDetail: "الاسم والغرض",
@@ -118,11 +127,7 @@ export const ar = {
     plainKeyWarning: "حافظ على سرية هذا المفتاح.",
     plainKeyDesc: "أي شخص يملك حق الوصول إليه يمكنه استخدام واجهات برمجة التطبيقات بصلاحياته.",
     close: "إغلاق",
-    status: {
-      active: "نشط",
-      revoked: "ملغي",
-      expired: "منتهي",
-    },
+    status: { unknown: "غير معروف", active: "نشط", revoked: "ملغي", expired: "منتهي" },
     stats: {
       milliseconds: "مللي ثانية",
       unlimited: "بلا حد",

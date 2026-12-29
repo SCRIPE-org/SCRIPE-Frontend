@@ -1,5 +1,14 @@
 export const en = {
   apikeys: {
+    list: {
+      all: "All keys",
+      filter: "Filter keys by status",
+      clearStatus: "Clear status filter",
+      page: "Status on this page",
+      matching: "Matches on this page",
+      search: "Search names on this page",
+      noMatch: "No keys on this page match. Clear the search or choose All keys.",
+    },
     guide: {
       basics: "Basics",
       basicsDetail: "Name and purpose",
@@ -120,11 +129,7 @@ export const en = {
     plainKeyWarning: "Keep this key secret.",
     plainKeyDesc: "Anyone with access can invoke the APIs with its permissions.",
     close: "Close",
-    status: {
-      active: "Active",
-      revoked: "Revoked",
-      expired: "Expired",
-    },
+    status: { unknown: "Unknown", active: "Active", revoked: "Revoked", expired: "Expired" },
     stats: {
       milliseconds: "ms",
       unlimited: "Unlimited",

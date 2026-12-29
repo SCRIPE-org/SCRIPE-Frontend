@@ -1,14 +1,6 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/**
- * API Keys List View
- *
- * Renders the developer API Key management interface.
- * Uses GenericCrudView for table, filters, and standard columns.
- * Displays generated key plain text in a secure Dialog upon creation.
- */
 "use client";
 
-import { Activity, useMemo } from "react";
+import { Activity } from "react";
 import { ApiKeyCreationGuide } from "../components/ApiKeyCreationGuide";
 import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
@@ -22,11 +14,13 @@ import { usePermissions } from "@core/hooks/use-permissions";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { ApiKeyRowActions } from "../components/ApiKeyRowActions";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { Badge } from "@core/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
+import { ApiKeyPageSummary } from "../components/ApiKeyPageSummary";
+import { ApiKeyScopesCell } from "../components/ApiKeyScopesCell";
+import { parseUtcDate } from "@core/common/utils";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
-import { ApiKey } from "../../domain/entities/ApiKey";
-import { Key } from "lucide-react";
+import type { ApiKey } from "../../domain/entities/ApiKey";
+import { Button } from "@core/ui/button";
+import { KeyRound, X } from "lucide-react";
 
 /**
  * Documentation for module export
@@ -50,6 +44,11 @@ export function ApiKeysView() {
     clearGeneratedKey,
     revoke,
     revokeBlocked,
+    hideStatus,
+    hideName,
+    pageItems,
+    selectedStatus,
+    selectStatus,
     catalog,
     unconfirmed,
     hasReceipt,
@@ -57,151 +56,163 @@ export function ApiKeysView() {
   const configBase = getConfigBase();
   const integrationFields = useRestrictedFields("integrations");
 
-  // Configure GenericCrudView
-  const config: CrudConfig<ApiKey> = useMemo(
-    () => ({
-      titleKey: "apikeys.title",
-      subtitleKey: "apikeys.description",
-      resource: "apikeys",
-      customTableProps: { restrictedFields: integrationFields },
-      entityTypeKey: "integrations.api-key",
-      integratedToolbar: true,
-      columns: [
-        {
-          key: "name",
-          label: t("apikeys.name"),
-          sortable: true,
-          priority: "core",
-          render: (_val: unknown, item: ApiKey) => (
-            <div className="flex items-center gap-2">
-              <Key className="h-4 w-4 shrink-0 text-nx-accent" />
+  const canSearch = canView && !hideName;
+  const canRevokeRow = canRevoke && !hideStatus;
+  const searching = !!vm.searchValue.trim();
+  const showSummary =
+    canView &&
+    !hideStatus &&
+    !vm.loading &&
+    !vm.error &&
+    !vm.isPlaceholderData &&
+    (pageItems.length > 0 || searching || selectedStatus !== null);
+  const config: CrudConfig<ApiKey> = {
+    titleKey: "apikeys.title",
+    subtitleKey: "apikeys.description",
+    resource: "apikeys",
+    customTableProps: {
+      // Keep the shared grid controlled when field access removes the search input.
+      searchValue: canSearch ? vm.searchValue : "",
+      restrictedFields: hideStatus ? [...integrationFields, "status"] : integrationFields,
+    },
+    clientSideSorting: true,
+    searchConfig: {
+      enabled: canSearch,
+      placeholder: t("apikeys.list.search"),
+      debounceMs: 0,
+    },
+    toolbarAppliedFilters: selectedStatus && canView && (
+      <Button
+        size="sm"
+        type="button"
+        variant="outline"
+        className="gap-2"
+        onClick={() => selectStatus(null)}
+      >
+        {t(`apikeys.status.${selectedStatus}`)}
+        <span className="sr-only">{t("apikeys.list.clearStatus")}</span>
+        <X className="size-4" aria-hidden="true" />
+      </Button>
+    ),
+    customHeaderContent: showSummary && (
+      <ApiKeyPageSummary
+        items={pageItems}
+        selected={selectedStatus}
+        onSelect={selectStatus}
+        searching={searching}
+        paged={vm.pagination.pagesCount > 1}
+      />
+    ),
+    entityTypeKey: "integrations.api-key",
+    integratedToolbar: true,
+    columns: [
+      {
+        key: "name",
+        label: t("apikeys.name"),
+        sortable: true,
+        priority: "core",
+        render: (_val: unknown, item: ApiKey) => (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
+              <KeyRound aria-hidden="true" className="size-4" />
+            </span>
+            {canView ? (
               <Link
                 href={`/integrations/apikeys/${item.id}`}
-                className="text-sm font-semibold hover:text-nx-accent hover:underline"
+                className="min-w-0 max-w-xs text-sm font-semibold text-nx-ink [overflow-wrap:anywhere] hover:underline"
               >
-                {item.name || t("apikeys.untitled")}
+                <bdi>{item.name || t("apikeys.untitled")}</bdi>
               </Link>
-            </div>
-          ),
-        },
-        {
-          key: "prefix",
-          label: t("apikeys.prefix"),
-          priority: "core",
-          render: (_val: unknown, item: ApiKey) => (
+            ) : (
+              <bdi className="min-w-0 [overflow-wrap:anywhere]">
+                {item.name || t("apikeys.untitled")}
+              </bdi>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: "prefix",
+        label: t("apikeys.prefix"),
+        priority: "core",
+        render: (_val: unknown, item: ApiKey) =>
+          item.prefix ? (
             <span
               dir="ltr"
               className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs"
             >
-              {item.prefix}...
+              {item.prefix}…
             </span>
+          ) : (
+            "—"
           ),
+      },
+      {
+        key: "status",
+        label: t("apikeys.statusLabel"),
+        priority: "core",
+        render: (_val: unknown, item: ApiKey) => {
+          if (item.status === "unknown")
+            return <span className="text-sm text-nx-ink-2">{t("apikeys.status.unknown")}</span>;
+          const tone =
+            item.status === "active" ? "success" : item.status === "expired" ? "warning" : "danger";
+          return <CellStatusDot label={t(`apikeys.status.${item.status}`)} tone={tone} />;
         },
-        {
-          key: "status",
-          label: t("apikeys.statusLabel"),
-          priority: "core",
-          render: (_val: unknown, item: ApiKey) => {
-            const tone =
-              item.status === "active"
-                ? "success"
-                : item.status === "expired"
-                  ? "warning"
-                  : "danger";
-            return <CellStatusDot label={t(`apikeys.status.${item.status}`)} tone={tone} />;
-          },
-        },
-        {
-          key: "scopes",
-          label: t("apikeys.scopes"),
-          priority: "secondary",
-          render: (_val: unknown, item: ApiKey) => {
-            const list = item.scopesList;
-            if (list.length === 0) return <span className="text-xs text-nx-ink-3">—</span>;
+      },
+      {
+        key: "scopes",
+        label: t("apikeys.scopes"),
+        priority: "secondary",
+        render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
+      },
 
-            const limit = 2;
-            const visible = list.slice(0, limit);
-            const extraCount = list.length - limit;
-
-            return (
-              <div className="flex max-w-[280px] flex-wrap items-center gap-1">
-                {visible.map((scope) => (
-                  <Badge
-                    key={scope}
-                    variant="secondary"
-                    className="shrink-0 border border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash px-2 py-0.5 font-mono text-xs text-nx-accent"
-                  >
-                    {scope}
-                  </Badge>
-                ))}
-                {extraCount > 0 && (
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 cursor-pointer border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-accent)_15%,transparent)] px-2 py-0.5 font-mono text-xs text-nx-accent hover:bg-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)]"
-                      >
-                        +{extraCount} {t("apikeys.more")}
-                      </Badge>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[320px] p-3 text-xs" align="start">
-                      <p className="mb-2 font-semibold text-nx-ink">{t("apikeys.allScopes")}:</p>
-                      <div className="flex max-h-[160px] flex-wrap gap-1 overflow-y-auto pe-1">
-                        {list.map((scope) => (
-                          <Badge
-                            key={scope}
-                            variant="secondary"
-                            className="border border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash px-2 py-0.5 font-mono text-xs text-nx-accent"
-                          >
-                            {scope}
-                          </Badge>
-                        ))}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                )}
-              </div>
-            );
-          },
-        },
-        {
-          key: "createdAt",
-          label: t("apikeys.createdAt"),
-          priority: "detail",
-          render: (_val: unknown, item: ApiKey) => (
-            <CellDate value={item.createdAt} format="medium" muted />
-          ),
-        },
-        {
-          key: "expiresAt",
-          label: t("apikeys.expiresAt"),
-          priority: "secondary",
-          render: (_val: unknown, item: ApiKey) =>
-            item.expiresAt ? (
+      {
+        key: "expiresAt",
+        label: t("apikeys.expiresAt"),
+        priority: "secondary",
+        render: (_val: unknown, item: ApiKey) =>
+          item.expiresAt === null ? (
+            <span className="text-xs text-nx-ink-2">{t("apikeys.neverExpires")}</span>
+          ) : item.expiresAt && parseUtcDate(item.expiresAt) ? (
+            <span>
+              <span className="md:hidden">{t("apikeys.expiresAt")} </span>
               <CellDate value={item.expiresAt} format="medium" muted />
-            ) : (
-              <span className="text-xs font-normal text-success">{t("apikeys.neverExpires")}</span>
-            ),
-        },
-      ],
-      createFields: configBase.createFields || [],
-      createInitialValues: configBase.createInitialValues,
-      getItemDisplayName: configBase.getItemDisplayName,
-      permissions: configBase.permissions,
-      renderActions: (item) => (
-        <ApiKeyRowActions
-          key={item.id + String(canRevoke)}
-          item={item}
-          canView={canView}
-          canRevoke={canRevoke}
-          blocked={revokeBlocked}
-          onView={(record) => router.push(`/integrations/apikeys/${record.id}`)}
-          onRevoke={revoke}
-        />
-      ),
-    }),
-    [t, configBase, router, revoke, revokeBlocked, canView, canRevoke, integrationFields],
-  );
+            </span>
+          ) : (
+            "—"
+          ),
+      },
+      {
+        key: "createdAt",
+        label: t("apikeys.createdAt"),
+        priority: "detail",
+        render: (_val: unknown, item: ApiKey) =>
+          item.createdAt && parseUtcDate(item.createdAt) ? (
+            <span>
+              <span className="md:hidden">{t("apikeys.createdAt")} </span>
+              <CellDate value={item.createdAt} format="medium" muted />
+            </span>
+          ) : (
+            "—"
+          ),
+      },
+    ],
+    createFields: configBase.createFields || [],
+    createInitialValues: configBase.createInitialValues,
+    getItemDisplayName: configBase.getItemDisplayName,
+    permissions: configBase.permissions,
+    renderActions: (item) => (
+      <ApiKeyRowActions
+        key={item.id + String(canRevokeRow)}
+        item={item}
+        canView={canView}
+        canRevoke={canRevokeRow}
+        blocked={revokeBlocked}
+        onView={(record) => router.push(`/integrations/apikeys/${record.id}`)}
+        onRevoke={revoke}
+      />
+    ),
+  };
 
   return (
     <ApiKeyCreationHost
@@ -213,6 +224,11 @@ export function ApiKeysView() {
         <GenericCrudView
           viewModel={vm.isCreateModalOpen ? { ...vm, isCreateModalOpen: false } : vm}
           config={config}
+          emptyState={
+            searching || selectedStatus ? (
+              <p className="p-5 text-sm text-nx-ink-2">{t("apikeys.list.noMatch")}</p>
+            ) : undefined
+          }
         />
       </Activity>
       {vm.isCreateModalOpen && (

@@ -9,13 +9,14 @@ import { resolveRowAccessibleName } from "@core/crud/table/dataGridUtils";
 import type { CrudConfig } from "@core/crud/crud-config";
 import { en } from "../../../locales/apikeys.en";
 import { ar } from "../../../locales/apikeys.ar";
+import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
 import { ApiKey } from "../../domain/entities/ApiKey";
 import { ApiKeysView } from "../views/ApiKeysView";
 import type { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 
 type Host = { config: CrudConfig<ApiKey>; viewModel: ReturnType<typeof useApiKeysViewModel>["vm"] };
 const { host, getAll, revoke, scope, success, error, copy } = vi.hoisted(() => ({
-  copy: { language: "en" as "en" | "ar", restricted: "", denied: "" },
+  copy: { language: "en" as "en" | "ar", restricted: "", field: "name", denied: "" },
   host: vi.fn(({ config, viewModel }: Host) => (
     <>{viewModel.items.map((item) => config.renderActions?.(item))}</>
   )),
@@ -35,9 +36,10 @@ vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => ({
   useCustomFieldColumns: () => ({ columns: [] }),
 }));
 vi.mock("@core/hooks/use-restricted-fields", () => ({
-  useRestrictedFields: (resource: string) => (resource === copy.restricted ? ["NaMe"] : []),
+  useRestrictedFields: (resource: string) =>
+    resource === copy.restricted ? [copy.field === "name" ? "NaMe" : copy.field] : [],
   useIsFieldRestricted: (resource: string) => (field: string) =>
-    resource === copy.restricted && field === "name",
+    resource === copy.restricted && field === copy.field,
 }));
 vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: translate }) }));
 vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
@@ -124,11 +126,81 @@ async function mountList(item = row) {
 describe("API key list revocation", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    Object.assign(copy, { language: "en", restricted: "", denied: "" });
+    Object.assign(copy, { language: "en", restricted: "", field: "name", denied: "" });
     Object.assign(scope, { tenantScope: "one", tenantSegment: "t1", epoch: 1, allowed: true });
     getAll.mockResolvedValue({ items: [row], totalCount: 1 });
   });
 
+  it("clears a local search when the authorized field set changes", async () => {
+    const { latest, rerender } = await mountList();
+    act(() => latest().viewModel.handleSearchChange("secret name"));
+    expect(latest().viewModel.items).toEqual([]);
+    copy.restricted = "integrations";
+    rerender();
+    expect(latest().viewModel.searchValue).toBe("");
+    expect(latest().config.searchConfig?.enabled).toBe(false);
+    expect(latest().config.customTableProps?.searchValue).toBe("");
+    expect(latest().viewModel.items).toEqual([row]);
+  });
+  it("limits status counts and selections to the returned page and keeps the real total", async () => {
+    const { client, latest } = await mountList();
+    const expired = row.copyWith({
+      id: "next",
+      name: "Previous",
+      expiresAt: "2024-01-01T00:00:00Z",
+      isActive: false,
+    });
+    getAll.mockResolvedValueOnce({ items: [row, expired], totalCount: 23 });
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["apikeys"] });
+    });
+    await waitFor(() => expect(latest().viewModel.pagination.itemsCount).toBe(23));
+    const summary = render(<>{latest().config.customHeaderContent}</>);
+    expect(summary.getByText("apikeys.list.page")).toBeTruthy();
+    const select = summary.getByRole("button", { name: /apikeys.status.expired/ });
+    expect(select).toHaveTextContent("1");
+    fireEvent.click(select);
+    expect(latest().viewModel.items).toEqual([expired]);
+    expect(latest().viewModel.pagination.itemsCount).toBe(23);
+    const toolbar = render(<>{latest().config.toolbarAppliedFilters}</>);
+    fireEvent.click(toolbar.getByRole("button", { name: /apikeys.list.clearStatus/ }));
+    expect(latest().viewModel.items).toEqual([row, expired]);
+  });
+  it("filters the current page by visible name without sending it to the list API", async () => {
+    const { latest } = await mountList();
+    act(() => latest().viewModel.handleSearchChange("no match"));
+    expect(latest().viewModel.items).toEqual([]);
+    expect(latest().viewModel.pagination.itemsCount).toBe(1);
+    act(() => latest().viewModel.handleSearchChange("rePORT"));
+    expect(latest().viewModel.items).toEqual([row]);
+    expect(getAll).toHaveBeenCalledTimes(1);
+    expect(getAll.mock.calls[0][0]).not.toHaveProperty("search");
+  });
+
+  it.each(["apikeys", "integrations"])(
+    "does not infer hidden %s lifecycle data from counts or revoke",
+    async (resource) => {
+      copy.restricted = resource;
+      copy.field = "revokedAt";
+      const { latest, menu } = await mountList();
+      const { config, viewModel } = latest();
+      const { result } = renderHook(() => useCrudColumns(config, undefined, viewModel.items));
+      expect(result.current.columns.map((c) => c.key)).not.toContain("status");
+      expect(config.customHeaderContent).toBeFalsy();
+      expect((await menu()).queryByRole("menuitem", { name: "apikeys.revoke" })).toBeNull();
+    },
+  );
+
+  it("keeps incomplete lifecycle metadata unknown and never invents a creation time", () => {
+    const item = ApiKeyMapper.toEntity({ id: "opaque", name: "Partial" } as Parameters<
+      typeof ApiKeyMapper.toEntity
+    >[0]);
+    expect(item.status).toBe("unknown");
+    expect(item.createdAt).toBeUndefined();
+    expect(item.expiresAt).toBeUndefined();
+    expect(row.copyWith({ isActive: false }).status).toBe("unknown");
+    expect(row.copyWith({ expiresAt: "invalid" }).status).toBe("unknown");
+  });
   it.each([
     ["apikeys.view", "recordExperience.actions.viewDetails", "apikeys.revoke"],
     ["apikeys.delete", "apikeys.revoke", "recordExperience.actions.viewDetails"],
@@ -138,6 +210,19 @@ describe("API key list revocation", () => {
     const choices = await menu();
     expect(choices.queryByRole("menuitem", { name: hidden })).toBeNull();
     expect(choices.getByRole("menuitem", { name: visible })).toBeTruthy();
+  });
+
+  it("discards a pending confirmation if lifecycle access disappears and returns", async () => {
+    const { request, dialog, rerender } = await mountList();
+    await request();
+    copy.field = "expiresAt";
+    copy.restricted = "apikeys";
+    rerender();
+    await waitFor(() => expect(dialog()).toBeNull());
+    copy.restricted = "";
+    rerender();
+    expect(dialog()).toBeNull();
+    expect(revoke).not.toHaveBeenCalled();
   });
 
   it("closes the old confirmation when a new row snapshot arrives", async () => {

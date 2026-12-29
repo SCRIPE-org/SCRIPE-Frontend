@@ -11,10 +11,10 @@ export class ApiKeyMapper {
       name: dto.name ?? "",
       prefix: dto.prefix ?? "",
       scopes: dto.scopes ?? "",
-      expiresAt: dto.expiresAt ?? null,
-      revokedAt: dto.revokedAt ?? null,
-      isActive: dto.isActive ?? false,
-      createdAt: dto.createdAt ?? new Date().toISOString(),
+      expiresAt: dto.expiresAt,
+      revokedAt: dto.revokedAt,
+      isActive: dto.isActive,
+      createdAt: dto.createdAt,
     });
   }
 }

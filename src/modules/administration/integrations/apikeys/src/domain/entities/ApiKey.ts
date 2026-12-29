@@ -4,15 +4,17 @@
  * @module apikeys/domain
  */
 
+import { parseUtcDate } from "@core/common/utils";
+
 export interface ApiKeyData {
   id: string;
   name: string;
   prefix: string;
   scopes: string;
-  expiresAt: string | null;
-  revokedAt: string | null;
-  isActive: boolean;
-  createdAt: string;
+  expiresAt: string | null | undefined;
+  revokedAt: string | null | undefined;
+  isActive: boolean | undefined;
+  createdAt: string | undefined;
 }
 
 /**
@@ -33,37 +35,47 @@ export class ApiKey {
   get scopes(): string {
     return this.data.scopes;
   }
-  get expiresAt(): string | null {
+  get expiresAt(): string | null | undefined {
     return this.data.expiresAt;
   }
-  get revokedAt(): string | null {
+  get revokedAt(): string | null | undefined {
     return this.data.revokedAt;
   }
-  get isActive(): boolean {
+  get isActive(): boolean | undefined {
     return this.data.isActive;
   }
-  get createdAt(): string {
+  get createdAt(): string | undefined {
     return this.data.createdAt;
   }
 
   // Computed properties
   get isExpired(): boolean {
     if (!this.data.expiresAt) return false;
-    return new Date(this.data.expiresAt) < new Date();
+    const expiry = parseUtcDate(this.data.expiresAt);
+    return expiry !== null && expiry.getTime() < Date.now();
   }
 
   get isRevoked(): boolean {
-    return !!this.data.revokedAt;
+    return parseUtcDate(this.data.revokedAt) !== null;
   }
 
-  get status(): "active" | "revoked" | "expired" {
+  get status(): "active" | "revoked" | "expired" | "unknown" {
     if (this.isRevoked) return "revoked";
+    if (this.revokedAt !== null || (this.expiresAt !== null && !parseUtcDate(this.expiresAt)))
+      return "unknown";
     if (this.isExpired) return "expired";
-    return this.isActive ? "active" : "revoked";
+    return this.isActive === true ? "active" : "unknown";
   }
 
   get scopesList(): string[] {
-    return this.data.scopes ? this.data.scopes.split(",").map((s) => s.trim()) : [];
+    return [
+      ...new Set(
+        this.data.scopes
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+    ];
   }
 
   copyWith(updates: Partial<ApiKeyData>): ApiKey {
