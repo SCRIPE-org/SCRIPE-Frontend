@@ -44,6 +44,10 @@ export const ar = {
       scopeMore: "عرض الكل",
       scopeLess: "عرض أقل",
       scopeMatches: "النتائج",
+      scopeGroupAll: "كل المجموعة",
+      scopeGroupSelected: "المحددة في المجموعة",
+      scopeTotalSelected: "إجمالي المحددة في كل المجموعات",
+      clearScopeSearch: "مسح بحث الصلاحيات",
       addressHint:
         "أضف عنوانًا أو نطاق CIDR في كل مرة، أو الصق قائمة. اتركها فارغة للسماح بأي عنوان.",
       addressEditHint:

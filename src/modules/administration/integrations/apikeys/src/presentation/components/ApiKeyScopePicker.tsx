@@ -69,7 +69,7 @@ interface PickerProps extends ScopeListProps {
 
 const pageSize = 6;
 const maxLength = 200;
-const previewSize = 3;
+const previewSize = 5;
 
 function ScopeName({ code, label }: { code: string; label?: string }) {
   return (
@@ -478,7 +478,7 @@ export function ApiKeyScopePicker({
             id="scopes"
             ref={search}
             type="search"
-            className="bg-nx-surface ps-9"
+            className="bg-nx-surface px-9 [&::-webkit-search-cancel-button]:hidden"
             placeholder={placeholder}
             aria-label={placeholder}
             aria-invalid={!!error}
@@ -492,6 +492,22 @@ export function ApiKeyScopePicker({
               if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault();
             }}
           />
+          {query && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="absolute end-1 top-1/2 size-8 -translate-y-1/2 p-0"
+              aria-label={t("apikeys.guide.clearScopeSearch")}
+              onClick={() => {
+                setQuery("");
+                setPage(0);
+                search.current?.focus();
+              }}
+            >
+              <X className="size-4" aria-hidden="true" />
+            </Button>
+          )}
         </div>
         <div className="flex max-w-full flex-wrap gap-1 rounded-nx-md border border-nx-line bg-nx-surface p-0.5">
           {[false, true].map((only) => (
@@ -511,7 +527,9 @@ export function ApiKeyScopePicker({
                 setPage(0);
               }}
             >
-              {t(only ? "apikeys.guide.scopeSelected" : "apikeys.guide.scopeAll")}
+              {focused
+                ? t(only ? "apikeys.guide.scopeGroupSelected" : "apikeys.guide.scopeGroupAll")
+                : t(only ? "apikeys.guide.scopeSelected" : "apikeys.guide.scopeAll")}{" "}
               <span className="text-xs tabular-nums text-nx-ink-2">
                 {focused
                   ? only
@@ -550,7 +568,15 @@ export function ApiKeyScopePicker({
           <span className="mx-1.5" aria-hidden="true">
             ·
           </span>
-          {t("apikeys.guide.scopeGroups")} {matches.length}
+          {focused ? (
+            <>
+              {t("apikeys.guide.scopeTotalSelected")} <bdi dir="ltr">{chosen.size}</bdi>
+            </>
+          ) : (
+            <>
+              {t("apikeys.guide.scopeGroups")} {matches.length}
+            </>
+          )}
         </span>
         <span>
           {t("apikeys.guide.scopeBudget")}{" "}

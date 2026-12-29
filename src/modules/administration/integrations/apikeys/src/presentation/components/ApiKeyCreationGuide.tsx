@@ -96,7 +96,7 @@ const hints = {
 };
 
 export function ApiKeyCreationGuide(props: CreationProps) {
-  const { t, direction } = useI18n();
+  const { t, direction, language } = useI18n();
   const { spacingSize } = useSettings();
   const layout = resolveFormLayout({ spacingSize });
   const guide = useApiKeyCreationGuide(props);
@@ -117,7 +117,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         })
       : undefined
     : expiry?.options?.find((opt) => opt.value === days)?.label;
-  const quota = String(values.monthlyQuota ?? "").trim();
+  const numbers = new Intl.NumberFormat(language);
+  function limitSummary(value: unknown) {
+    const raw = String(value ?? "").trim();
+    return raw && Number.isSafeInteger(Number(raw)) ? numbers.format(Number(raw)) : raw;
+  }
+  const quota = limitSummary(values.monthlyQuota);
   const canExit = !props.unconfirmed;
   const count = guide.addresses ? guide.addresses.split(",").length : 0;
   const openNetwork = apiKeyOpenNetwork(guide.addresses);
@@ -139,7 +144,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
     >
       <div
         className={
-          reviewing
+          issued || locked
             ? "min-w-0"
             : "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26%)]"
         }
@@ -297,16 +302,14 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                       <div
                         className={
                           reviewing
-                            ? "grid gap-3 border-t border-nx-line pt-3 sm:grid-cols-2"
+                            ? "grid gap-2 border-t border-nx-line pt-3 sm:grid-cols-2"
                             : step === "security"
                               ? "grid gap-3 sm:grid-cols-2"
                               : "space-y-4"
                         }
                       >
                         {reviewing && (
-                          <h3
-                            className={`font-semibold text-nx-ink ${editableFields.length === 1 ? "self-center" : "col-span-full"}`}
-                          >
+                          <h3 className="col-span-full font-semibold text-nx-ink">
                             {label("additional")}
                           </h3>
                         )}
@@ -577,8 +580,11 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             </form>
           </div>
         </div>
-        {!reviewing && (
-          <aside aria-label={label("summary")} className="min-w-0 space-y-3">
+        {!issued && !locked && (
+          <aside
+            aria-label={label("summary")}
+            className={reviewing ? "hidden min-w-0 lg:block" : "min-w-0 space-y-3"}
+          >
             <Card className="overflow-hidden px-4">
               <header className="flex items-center gap-2.5 py-3">
                 <span className="rounded-nx-lg bg-nx-accent-fill/20 p-2 text-nx-accent">
@@ -611,7 +617,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   <SummaryRow
                     icon={Gauge}
                     title={label("perMinute")}
-                    value={String(values.rateLimitPerMinute ?? "").trim() || label("defaults")}
+                    value={limitSummary(values.rateLimitPerMinute) || label("defaults")}
                   />
                 )}
                 {quota && (
@@ -626,31 +632,33 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 )}
               </dl>
             </Card>
-            <Card className="space-y-3 p-4">
-              <h3 className="flex items-center gap-2 text-base font-bold text-nx-ink">
-                <ShieldCheck className="size-5 text-nx-accent" aria-hidden="true" />
-                {label("practices")}
-              </h3>
-              <ul className="space-y-3 border-t border-nx-line pt-3 text-sm leading-relaxed text-nx-ink">
-                {["purposeTip", "accessTip", "expiryTip"].map((key) => (
-                  <li key={key} className="flex items-start gap-2">
-                    <Check
-                      aria-hidden="true"
-                      strokeWidth={3}
-                      className="mt-0.5 size-4 shrink-0 rounded-full bg-nx-accent-fill/30 p-0.5 text-nx-accent"
-                    />
-                    {label(key)}
-                  </li>
-                ))}
-              </ul>
-              <div className="rounded-nx-md border border-nx-accent-fill-border/40 bg-nx-accent-fill/10 p-3 text-sm text-nx-ink">
-                <h3 className="flex items-center gap-2 font-bold">
-                  <LockKeyhole className="size-4 shrink-0 text-nx-accent" aria-hidden="true" />
-                  {label("afterCreation")}
+            {!reviewing && (
+              <Card className="space-y-3 p-4">
+                <h3 className="flex items-center gap-2 text-base font-bold text-nx-ink">
+                  <ShieldCheck className="size-5 text-nx-accent" aria-hidden="true" />
+                  {label("practices")}
                 </h3>
-                <p className="mt-1 leading-snug">{label("singleHint")}</p>
-              </div>
-            </Card>
+                <ul className="space-y-3 border-t border-nx-line pt-3 text-sm leading-relaxed text-nx-ink">
+                  {["purposeTip", "accessTip", "expiryTip"].map((key) => (
+                    <li key={key} className="flex items-start gap-2">
+                      <Check
+                        aria-hidden="true"
+                        strokeWidth={3}
+                        className="mt-0.5 size-4 shrink-0 rounded-full bg-nx-accent-fill/30 p-0.5 text-nx-accent"
+                      />
+                      {label(key)}
+                    </li>
+                  ))}
+                </ul>
+                <div className="rounded-nx-md border border-nx-accent-fill-border/40 bg-nx-accent-fill/10 p-3 text-sm text-nx-ink">
+                  <h3 className="flex items-center gap-2 font-bold">
+                    <LockKeyhole className="size-4 shrink-0 text-nx-accent" aria-hidden="true" />
+                    {label("afterCreation")}
+                  </h3>
+                  <p className="mt-1 leading-snug">{label("singleHint")}</p>
+                </div>
+              </Card>
+            )}
           </aside>
         )}
       </div>
