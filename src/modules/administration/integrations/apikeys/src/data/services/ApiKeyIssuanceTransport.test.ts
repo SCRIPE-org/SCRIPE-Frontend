@@ -1,0 +1,98 @@
+import { AxiosError, AxiosHeaders, type AxiosInstance, type AxiosResponse } from "axios";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiService } from "@core/services/api.service";
+import { useSudoStore } from "@core/store/useSudoStore";
+import { ApiKeyService } from "./ApiKeyService";
+import { ApiKeyDetailService } from "./ApiKeyDetailService";
+
+type Outcome = 200 | 401 | 403 | 409 | 503 | "network";
+
+function transport(first: Outcome) {
+  const api = new ApiService("/api");
+  const refresh = vi.fn(async () => "refreshed");
+  api.setRefreshHandler(refresh);
+  const elevate = vi
+    .spyOn(useSudoStore.getState(), "requestElevation")
+    .mockResolvedValue("elevated");
+  const requests: { key: unknown; nonce: unknown }[] = [];
+  const { axiosInstance } = api as unknown as { axiosInstance: AxiosInstance };
+  axiosInstance.defaults.adapter = async (config) => {
+    const headers = AxiosHeaders.from(config.headers);
+    requests.push({ key: headers.get("Idempotency-Key"), nonce: headers.get("X-Request-Nonce") });
+    const status = requests.length === 1 ? first : 200;
+    if (status === "network") throw new AxiosError("Offline", AxiosError.ERR_NETWORK, config);
+
+    const response: AxiosResponse = {
+      config,
+      status,
+      statusText: String(status),
+      headers: new AxiosHeaders(),
+      data: { id: "record" },
+    };
+    if (status === 200) return response;
+    if (status === 403) response.data = { errorCode: "Identity.SudoRequired" };
+    if (status === 409) response.data = { code: "idempotency.non_replayable_secret" };
+    throw new AxiosError("Request failed", undefined, config, undefined, response);
+  };
+  return { api, requests, refresh, elevate };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe.each([
+  {
+    action: "create",
+    issue: (api: ApiService) =>
+      new ApiKeyService(api).create({ name: "Example", scopes: "read", expiryDays: null }),
+  },
+  { action: "rotate", issue: (api: ApiService) => new ApiKeyDetailService(api).rotate("record") },
+])("API key $action transport", ({ issue }) => {
+  it("assigns distinct intent keys to two explicit actions with identical input", async () => {
+    const { api, requests } = transport(200);
+    await issue(api);
+    await issue(api);
+    expect(requests).toHaveLength(2);
+    for (const request of requests) {
+      expect(request.key).toEqual(expect.any(String));
+      expect(request.key).toMatch(/\S/);
+      expect(request.key).not.toBe(request.nonce);
+    }
+    expect(requests[0].key).not.toBe(requests[1].key);
+  });
+
+  it.each([401, 403] as const)(
+    "reuses the intent and renews the nonce after %i",
+    async (status) => {
+      const { api, requests, refresh, elevate } = transport(status);
+      await issue(api);
+      expect(refresh).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
+      expect(elevate).toHaveBeenCalledTimes(status === 403 ? 1 : 0);
+      expect(requests).toHaveLength(2);
+      expect(requests[0].key).toMatch(/\S/);
+      expect(requests[1].key).toBe(requests[0].key);
+      for (const request of requests) expect(request.nonce).toMatch(/\S/);
+      expect(requests[0].nonce).not.toBe(requests[1].nonce);
+    },
+  );
+
+  it.each([409, 503, "network"] as const)("does not retry after %s", async (status) => {
+    const { api, requests, refresh, elevate } = transport(status);
+    const result = issue(api);
+    if (status === "network") {
+      await expect(result).rejects.toMatchObject({ code: AxiosError.ERR_NETWORK });
+    } else if (status === 409) {
+      await expect(result).rejects.toMatchObject({
+        status,
+        details: { code: "idempotency.non_replayable_secret" },
+      });
+    } else {
+      await expect(result).rejects.toMatchObject({ status });
+    }
+    expect(requests).toHaveLength(1);
+    expect(requests[0].key).toMatch(/\S/);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(elevate).not.toHaveBeenCalled();
+  });
+});

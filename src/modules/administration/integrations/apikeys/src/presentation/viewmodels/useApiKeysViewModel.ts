@@ -3,13 +3,20 @@
  * API Keys List ViewModel
  *
  * Orchestrates state, mutations, and actions for API Key management.
- * Uses useCrudViewModel for list fetching and revocation.
+ * Uses useCrudViewModel for list fetching. Revocation retains the record.
  */
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
+import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import {
+  isApiKeyLifecycleRestricted,
+  useIsApiKeyFieldRestricted,
+} from "./useApiKeyRestrictedFields";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -19,6 +26,9 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
+
+// The shared select treats an empty value as cleared, with no selected option.
+const noExpiry = "never";
 
 // Query keys for caching
 /**
@@ -35,10 +45,13 @@ export const apiKeyKeys = {
 export function useApiKeysViewModel() {
   const { apiKeyRepository } = integrationsContainer;
   const { t, language } = useI18n();
+  const restricted = useIsApiKeyFieldRestricted();
+  const hideName = restricted("name");
   const { success, error: toastError } = useEnhancedToast();
 
   // Query permissions based on active tenant scope via core catalog hook
-  const { data: permissions = [] } = usePermissionCatalog();
+  const catalog = usePermissionCatalog();
+  const { data: permissions = [] } = catalog;
 
   const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE);
   const issuance = useApiKeyIssuance(canCreate);
@@ -51,7 +64,6 @@ export function useApiKeysViewModel() {
         const res = await apiKeyRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
-          search: params.search,
         });
         return {
           items: res.items || [],
@@ -66,24 +78,140 @@ export function useApiKeysViewModel() {
       update: async () => {
         return {} as ApiKey;
       },
-      delete: async (id: string) => {
-        try {
-          await apiKeyRepository.revoke(id);
-          success({
-            title: t("apikeys.revoked"),
-            description: t("apikeys.revokedDesc"),
-          });
-        } catch (err: any) {
-          toastError({
-            title: t("common.error"),
-            description: err.message || "Failed to revoke API Key",
-          });
-          throw err;
-        }
-      },
     },
     { deferSuccessEffects: true },
   );
+
+  // A confirmed action can outlive the row, workspace or permission that opened it.
+  const client = useQueryClient();
+  const { epoch, tenantScope, tenantSegment, isScopeReady } = useModuleQueryScope({
+    requireAuth: true,
+  });
+
+  const hideScopes = restricted("scopes");
+  const hideStatus = isApiKeyLifecycleRestricted(restricted);
+  const allowRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
+  const canRevoke = allowRevoke && !hideStatus;
+  // The list API supports paging only. Never send search text or infer other pages' status.
+  const filterScope = JSON.stringify([
+    epoch,
+    tenantSegment,
+    tenantScope,
+    vm.page,
+    vm.pageSize,
+    hideName,
+    hideStatus,
+    hideScopes,
+  ]);
+  const [filters, setFilters] = useState<{
+    scope: string;
+    name: string;
+    status: ApiKey["status"] | null;
+    code: string | null;
+  }>({ scope: filterScope, name: "", status: null, code: null });
+  const scopeCodes =
+    hideScopes || vm.isPlaceholderData || vm.error || !isScopeReady
+      ? []
+      : [...new Set(vm.items.flatMap((item) => item.scopesList))].sort();
+  if (filters.scope !== filterScope) {
+    setFilters({ scope: filterScope, name: "", status: null, code: null });
+  } else if (filters.code !== null && !scopeCodes.includes(filters.code)) {
+    setFilters({ ...filters, code: null });
+  }
+  const selectedScope = hideScopes ? null : filters.code;
+  const searchValue = hideName ? "" : filters.name;
+  const selectedStatus = hideStatus ? null : filters.status;
+  const term = searchValue.trim().toLowerCase();
+  const pageItems = vm.items.filter(
+    (item) =>
+      (!term || item.name.toLowerCase().includes(term)) &&
+      (selectedScope === null || item.scopesList.includes(selectedScope)),
+  );
+  const items = selectedStatus
+    ? pageItems.filter((item) => item.status === selectedStatus)
+    : pageItems;
+
+  const authority = useMemo(
+    () => ({ epoch, tenantScope, tenantSegment, canRevoke, isScopeReady }),
+    [epoch, tenantScope, tenantSegment, canRevoke, isScopeReady],
+  );
+  const live = useRef<{ authority: typeof authority; pending: boolean; rows: ApiKey[] } | null>(
+    null,
+  );
+  const revokeBlocked =
+    !canRevoke || !isScopeReady || vm.isFetching || vm.isPlaceholderData || !!vm.error;
+  useLayoutEffect(() => {
+    live.current = { authority, pending: false, rows: [] };
+    return () => {
+      live.current = null;
+    };
+  }, [authority]);
+
+  useLayoutEffect(() => {
+    if (live.current) live.current.rows = revokeBlocked ? [] : items;
+  }, [authority, items, revokeBlocked]);
+
+  async function revoke(item: ApiKey) {
+    const active = live.current;
+    const cancelled = new DOMException("Confirmation expired", "AbortError");
+    if (
+      !active ||
+      active.authority !== authority ||
+      active.pending ||
+      !active.rows.includes(item) ||
+      item.status !== "active" ||
+      isContextEpochStale(epoch)
+    )
+      throw cancelled;
+
+    active.pending = true;
+    try {
+      let failure: "rejected" | "unconfirmed" | undefined;
+      try {
+        await apiKeyRepository.revoke(item.id);
+      } catch (cause) {
+        if (isSudoCancelledError(cause)) throw cause;
+        const status =
+          typeof cause === "object" && cause && "status" in cause ? cause.status : undefined;
+        failure =
+          typeof status === "number" && [400, 401, 403, 404, 409, 422].includes(status)
+            ? "rejected"
+            : "unconfirmed";
+      }
+
+      // The row action owns the single refresh after a confirmed revocation attempt.
+      // Cancel pre-revocation reads and invalidate the other pages of this scope only.
+      const list = {
+        queryKey: [...apiKeyKeys.all, "__tenant", tenantSegment],
+        predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+          const scope = queryKey.indexOf("__scope");
+          return scope === -1 || queryKey[scope + 1] === tenantScope;
+        },
+      };
+      void client.cancelQueries(list);
+      void client.invalidateQueries({ ...list, refetchType: "none" });
+      const detail = { queryKey: ["apikey-detail", item.id, tenantScope], exact: true };
+      if (isContextEpochStale(epoch)) {
+        client.removeQueries(detail);
+        throw cancelled;
+      }
+      void client.resetQueries(detail);
+      if (live.current !== active) throw cancelled;
+      if (failure) {
+        toastError({
+          title: t(failure === "rejected" ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
+          description: t(
+            failure === "rejected" ? "apikeys.error.checkAccess" : "apikeys.error.checkResult",
+          ),
+        });
+      } else {
+        success({ title: t("apikeys.revoked"), description: t("apikeys.revokedDesc") });
+      }
+      await vm.refreshItems();
+    } finally {
+      active.pending = false;
+    }
+  }
 
   // submitCrudCreate owns the custom-field PUT. A failed PUT leaves this form open
   // after the POST succeeded. Keep only the ID and the normalized, non-secret inputs.
@@ -116,6 +244,7 @@ export function useApiKeysViewModel() {
     if (!current() || activeForm.current !== form || open === vm.isCreateModalOpen) return;
     // Ignore Escape and outside focus during the POST and the one-time reveal.
     if (issuance.isLocked()) return;
+    if (!open) issuance.acknowledge();
     endForm();
     setCreateOpen(open);
   }
@@ -149,7 +278,7 @@ export function useApiKeysViewModel() {
     }
     const request: CreateApiKeyRequest = {
       name: data.name,
-      expiryDays: optionalInteger(data.expiryDays),
+      expiryDays: data.expiryDays === noExpiry ? null : optionalInteger(data.expiryDays),
       scopes,
       rateLimitPerMinute: optionalInteger(data.rateLimitPerMinute),
       monthlyQuota: optionalInteger(data.monthlyQuota),
@@ -188,6 +317,7 @@ export function useApiKeysViewModel() {
       createFields: [
         {
           name: "name",
+          maxLength: 100,
           label: t("apikeys.name"),
           type: "text" as const,
           placeholder: t("apikeys.namePlaceholder"),
@@ -201,7 +331,7 @@ export function useApiKeysViewModel() {
           placeholder: t("apikeys.scopesPlaceholder"),
           searchPlaceholder: t("apikeys.scopesSearch"),
           searchType: "client" as const,
-          description: t("apikeys.scopesDescription"),
+
           options: permissions.map((p) => ({
             label: `${resolveBilingualLabel(p.nameEn ?? p.displayNameEn ?? "", p.nameAr ?? p.displayNameAr ?? "", language) || p.code} (${p.code})`,
             value: p.code,
@@ -211,10 +341,10 @@ export function useApiKeysViewModel() {
           name: "expiryDays",
           label: t("apikeys.expiration"),
           type: "select" as const,
-          placeholder: t("apikeys.expirationPlaceholder"),
+          placeholder: t("apikeys.expirations.never"),
           required: false,
           options: [
-            { label: t("apikeys.expirations.never"), value: "" },
+            { label: t("apikeys.expirations.never"), value: noExpiry },
             { label: t("apikeys.expirations.days30"), value: "30" },
             { label: t("apikeys.expirations.days90"), value: "90" },
             { label: t("apikeys.expirations.days365"), value: "365" },
@@ -222,6 +352,7 @@ export function useApiKeysViewModel() {
         },
         {
           name: "description",
+          maxLength: 500,
           label: t("apikeys.settings.desc"),
           type: "textarea" as const,
           placeholder: t("apikeys.settings.descPlaceholder"),
@@ -229,6 +360,9 @@ export function useApiKeysViewModel() {
         },
         {
           name: "rateLimitPerMinute",
+          min: 0,
+          max: 2147483647,
+          description: t("apikeys.guide.limitHint"),
           label: t("apikeys.settings.rateLimit"),
           type: "number" as const,
           placeholder: t("apikeys.rateLimitExample"),
@@ -236,6 +370,9 @@ export function useApiKeysViewModel() {
         },
         {
           name: "monthlyQuota",
+          min: 0,
+          max: 2147483647,
+          description: t("apikeys.guide.monthlyHint"),
           label: t("apikeys.settings.quota"),
           type: "number" as const,
           placeholder: t("apikeys.quotaExample"),
@@ -243,6 +380,7 @@ export function useApiKeysViewModel() {
         },
         {
           name: "ipWhitelist",
+          maxLength: 200,
           label: t("apikeys.settings.whitelist"),
           type: "text" as const,
           placeholder: t("apikeys.whitelistExample"),
@@ -252,33 +390,50 @@ export function useApiKeysViewModel() {
       createInitialValues: {
         name: "",
         scopes: [],
-        expiryDays: null,
+        expiryDays: noExpiry,
         description: "",
         rateLimitPerMinute: null,
         monthlyQuota: null,
         ipWhitelist: "",
       },
-      getItemDisplayName: (item: ApiKey) => item.name || item.prefix,
-      deleteService: async (id: string) => {
-        await apiKeyRepository.revoke(id);
-      },
+      // An empty label would make the grid fall back to the raw record name.
+      getItemDisplayName: (item: ApiKey) =>
+        hideName ? t("apikeys.detailTitle") : item.name || t("apikeys.untitled"),
       permissions: {
         canCreate: "apikeys.create",
         canDelete: "apikeys.delete",
       },
     }),
-    [t, language, apiKeyRepository, permissions],
+    [t, language, permissions, hideName],
   );
 
   return {
     vm: {
       ...vm,
+      items,
+      searchValue,
+      handleSearchChange: (name: string) => setFilters((current) => ({ ...current, name })),
       createItem,
       confirmCreateSuccess,
       setIsCreateModalOpen,
       isCreating: issuance.pending,
     },
+    hideStatus,
+    hideName,
+    canCreate,
+    scopeCodes,
+    selectedScope,
+    selectScope: (code: string | null) => setFilters((current) => ({ ...current, code })),
+    pageItems,
+    selectedStatus,
+    selectStatus: (status: ApiKey["status"] | null) =>
+      setFilters((current) => ({ ...current, status })),
     getConfigBase,
+    revoke,
+    revokeBlocked,
+    catalog,
+    unconfirmed: issuance.unconfirmed,
+    hasReceipt: () => receipt.current !== null,
     generatedKey: issuance.secret,
     clearGeneratedKey: issuance.clear,
     t,

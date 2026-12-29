@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,11 +7,30 @@ import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 import { submitCrudCreate } from "@core/crud/submitCrudForm";
 import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
-import { GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
+import { Button } from "@core/ui/button";
+import { ApiKeyCreationHost, GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
 
-const { scope, create, rotate, getById, error, saveValues, operationSuccess } = vi.hoisted(() => ({
+const {
+  catalog,
+  update,
+  revoke,
+  remove,
+  success,
+  scope,
+  create,
+  rotate,
+  getById,
+  error,
+  saveValues,
+  operationSuccess,
+} = vi.hoisted(() => ({
   scope: { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true },
+  catalog: vi.fn(),
+  update: vi.fn(),
+  revoke: vi.fn(),
+  remove: vi.fn(),
+  success: vi.fn(),
   create: vi.fn(),
   operationSuccess: vi.fn(),
   saveValues: vi.fn(),
@@ -31,16 +50,26 @@ vi.mock("@core/cache", () => ({
 }));
 vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
 vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({}) }));
+const hidden = vi.hoisted(() => new Set<string>());
+vi.mock("@core/hooks/use-restricted-fields", () => ({
+  useIsFieldRestricted: (resource: string) => (field: string) => hidden.has(resource + "." + field),
+  useRestrictedFields: () => [],
+}));
 vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
-vi.mock("@core/hooks/use-permission-catalog", () => ({ usePermissionCatalog: () => ({}) }));
+vi.mock("@core/hooks/use-permission-catalog", () => ({
+  usePermissionCatalog: () =>
+    useQuery({ queryKey: ["catalog"], queryFn: catalog, staleTime: Infinity }),
+}));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
-  useEnhancedToast: () => ({ error, operationSuccess }),
+  useEnhancedToast: () => ({ error, success, operationSuccess }),
 }));
 vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
-    apiKeyRepository: { create },
+    apiKeyRepository: { create, revoke },
     apiKeyDetailRepository: {
+      update,
+      deletePermanently: remove,
       rotate,
       getById,
       getStats: async () => null,
@@ -78,7 +107,9 @@ const active = new ApiKeyDetail({
 });
 
 function setup() {
-  const client = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity, retry: 2 } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { gcTime: Infinity, retry: 2 } },
+  });
   function wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   }
@@ -122,10 +153,411 @@ async function mountDetail() {
 describe("API key issuance", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    hidden.clear();
     Object.assign(scope, { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true });
     create.mockResolvedValue(issued);
     rotate.mockResolvedValue(issued);
     getById.mockResolvedValue(active);
+    catalog.mockResolvedValue(
+      ["read", "reports.read", "export", "print"].map((code) => ({ id: code, code })),
+    );
+  });
+
+  it.each(["apikeys", "integrations"])(
+    "fences stale writes after %s lifecycle field access changes",
+    async (resource) => {
+      const { result, rerender, checkCaches } = await mountDetail();
+      const before = result.current;
+      hidden.add(resource + ".revokedAt");
+      rerender("record");
+      expect(result.current.recordKey).not.toBe(before.recordKey);
+      expect(result.current.canUpdate).toBe(false);
+      expect(result.current.canDelete).toBe(true);
+      const restricted = result.current;
+      hidden.clear();
+      rerender("record");
+      await act(async () => {
+        for (const model of [before, restricted]) {
+          await model.rotate();
+          expect(await model.revokeKey()).toBe(false);
+          expect(await model.update({ name: "stale" })).toBe(false);
+        }
+      });
+      expect(rotate).not.toHaveBeenCalled();
+      expect(revoke).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
+      checkCaches();
+    },
+  );
+
+  it.each(["status", "expiresAt", "isActive", "revokedAt"])(
+    "drops a late rotation across %s withdrawal and restoration",
+    async (field) => {
+      const { result, rerender, checkCaches } = await mountDetail();
+      const delayed = Promise.withResolvers<typeof issued>();
+      rotate.mockReturnValueOnce(delayed.promise);
+      let pending!: ReturnType<typeof result.current.rotate>;
+      act(() => {
+        pending = result.current.rotate();
+      });
+      hidden.add("apikeys." + field);
+      rerender("record");
+      hidden.clear();
+      rerender("record");
+      expect(result.current.isRotating).toBe(true);
+      await act(async () => {
+        await result.current.rotate();
+        expect(await result.current.revokeKey()).toBe(false);
+        delayed.resolve(issued);
+        await pending;
+      });
+      expect(result.current.rotatedKey).toBeNull();
+      expect(result.current.rotationUnconfirmed).toBe(true);
+      await waitFor(() => expect(getById).toHaveBeenCalledTimes(2));
+      await act(async () => {
+        await result.current.rotate();
+      });
+      expect(rotate).toHaveBeenCalledTimes(1);
+      expect(revoke).not.toHaveBeenCalled();
+      checkCaches();
+    },
+  );
+
+  it.each(["settings", "delete", "revoke"])(
+    "retains the %s write lock while field access changes",
+    async (action) => {
+      const { result, rerender } = await mountDetail();
+      const deferred = Promise.withResolvers<void>();
+      const send = action === "settings" ? update : action === "delete" ? remove : revoke;
+      send.mockReturnValueOnce(deferred.promise);
+      let pending!: Promise<boolean>;
+      act(() => {
+        pending =
+          action === "settings"
+            ? result.current.update({ name: "new" })
+            : action === "delete"
+              ? result.current.deleteKey()
+              : result.current.revokeKey();
+      });
+      hidden.add("integrations.expiresAt");
+      rerender("record");
+      hidden.clear();
+      rerender("record");
+      expect(result.current.isBusy).toBe(true);
+      await act(async () => {
+        await result.current.rotate();
+        expect(await result.current.deleteKey()).toBe(false);
+        expect(await result.current.update({ name: "duplicate" })).toBe(false);
+        expect(await result.current.revokeKey()).toBe(false);
+        deferred.resolve();
+        expect(await pending).toBe(false);
+      });
+      expect(rotate).not.toHaveBeenCalled();
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(success).not.toHaveBeenCalled();
+      await waitFor(() => expect(result.current.isBusy).toBe(false));
+    },
+  );
+
+  it("rereads a removal when the original action can no longer navigate", async () => {
+    const { result, rerender } = await mountDetail();
+    const deferred = Promise.withResolvers<void>();
+    remove.mockReturnValueOnce(deferred.promise);
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.deleteKey();
+    });
+    hidden.add("integrations.expiresAt");
+    rerender("record");
+    getById.mockRejectedValueOnce(Object.assign(new Error("Missing"), { status: 404 }));
+    await act(async () => {
+      deferred.resolve();
+      expect(await pending).toBe(false);
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(result.current.detailError).toMatchObject({ status: 404 }));
+    expect(remove).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+  });
+
+  it("holds a lost scope response for same-record readback after access returns", async () => {
+    const { result, rerender, checkCaches } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const request = Promise.withResolvers<void>();
+    const refresh = Promise.withResolvers<ApiKeyDetail>();
+    update.mockReturnValueOnce(request.promise);
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.update({ scopes: "read,export" });
+    });
+    hidden.add("apikeys.isActive");
+    rerender("record");
+    hidden.clear();
+    rerender("record");
+    getById.mockReturnValueOnce(refresh.promise);
+    await act(async () => {
+      request.reject({ status: 503, message: value });
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    expect(result.current.isBusy).toBe(true);
+    await act(async () => {
+      expect(await result.current.update({ scopes: "read,print" })).toBe(false);
+      refresh.resolve(active.copyWith({ scopes: "read,export" }));
+      expect(await pending).toBe(false);
+    });
+    await waitFor(() => expect(result.current.detail?.scopes).toBe("read,export"));
+    expect(update).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    checkCaches();
+  });
+  it("blocks stale scope callbacks during a catalog refresh and after withdrawal", async () => {
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const old = result.current;
+    const delayed = Promise.withResolvers<{ id: string; code: string }[]>();
+    catalog.mockReturnValueOnce(delayed.promise);
+    act(() => {
+      void old.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.isPermissionsLoading).toBe(true));
+    expect(result.current.isBusy).toBe(false);
+    await act(async () => {
+      expect(await old.update({ scopes: "read,export" })).toBe(false);
+      expect(await result.current.update({ scopes: "read,export" })).toBe(false);
+      delayed.resolve([{ id: "read", code: "read" }]);
+    });
+    await waitFor(() => expect(result.current.permissions).toHaveLength(1));
+    await act(async () => {
+      expect(await old.update({ scopes: "read,export" })).toBe(false);
+      expect(await result.current.update({ scopes: "read,export" })).toBe(false);
+      expect(update).not.toHaveBeenCalled();
+      expect(await result.current.update({ scopes: "" })).toBe(true);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "" });
+  });
+
+  it("keeps unavailable stored scopes and blocks cached callbacks after a failed refresh", async () => {
+    getById.mockResolvedValue(active.copyWith({ scopes: "read,Legacy.Export" }));
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const previous = result.current;
+    expect(await previous.update({ scopes: "read" })).toBe(false);
+    catalog.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => {
+      await previous.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.permissionsFailed).toBe(true));
+    expect(await result.current.update({ scopes: "Legacy.Export" })).toBe(false);
+    expect(await previous.update({ scopes: "Legacy.Export" })).toBe(false);
+    expect(update).not.toHaveBeenCalled();
+    await act(async () => {
+      await result.current.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.permissionsFailed).toBe(false));
+    await act(async () => {
+      expect(await result.current.update({ scopes: "Legacy.Export" })).toBe(true);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "Legacy.Export" });
+  });
+
+  it("allows a settings save while only the permission catalog refreshes", async () => {
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    const delayed = Promise.withResolvers<never[]>();
+    catalog.mockReturnValueOnce(delayed.promise);
+    act(() => {
+      void result.current.retryPermissions();
+    });
+    await waitFor(() => expect(result.current.isPermissionsLoading).toBe(true));
+    await act(async () => {
+      expect(await result.current.update({ name: "updated" })).toBe(true);
+      delayed.resolve([]);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { name: "updated" });
+  });
+
+  it.each([
+    [{ name: "reporting" }, "apikeys.updateToast.successSettings"],
+    [{ scopes: "reports.read" }, "apikeys.updateToast.successScopes"],
+  ] as const)("confirms a detail edit only after the server responds %s", async (change, title) => {
+    const deferred = Promise.withResolvers<void>();
+    update.mockReturnValueOnce(deferred.promise);
+    const { result, checkCaches } = await mountDetail();
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = result.current.update(change);
+      expect(await result.current.update(change)).toBe(false);
+      expect(await result.current.revokeKey()).toBe(false);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", change);
+    expect(revoke).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+    expect(result.current.isUpdating).toBe(true);
+    expect(result.current.savingEditor).toBe("scopes" in change ? "scopes" : "settings");
+    await act(async () => {
+      deferred.resolve();
+      expect(await pending).toBe(true);
+    });
+    expect(success).toHaveBeenCalledExactlyOnceWith({ title });
+    expect(result.current.isUpdating).toBe(false);
+    checkCaches();
+  });
+
+  it.each([403, 422, 503])(
+    "shows a safe error without retrying a failed write (%i)",
+    async (status) => {
+      update.mockRejectedValue({ status, message: value });
+      const { result, checkCaches } = await mountDetail();
+      await act(async () => {
+        expect(await result.current.update({ scopes: "read" })).toBe(false);
+      });
+      expect(success).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledExactlyOnceWith({
+        title: status === 503 ? "apikeys.error.unconfirmed" : "apikeys.error.rejected",
+      });
+      expect(update).toHaveBeenCalledOnce();
+      expect(result.current.writeNotice).toEqual({ kind: "scopes", rejected: status !== 503 });
+      checkCaches();
+    },
+  );
+
+  it("prevents a same-turn edit or revoke during rotation and one-time reveal", async () => {
+    const { result } = await mountDetail();
+    await act(async () => {
+      const pending = result.current.rotate();
+      expect(await result.current.revokeKey()).toBe(false);
+      await pending;
+    });
+    expect(result.current.rotatedKey).toBe(value);
+    await act(async () => {
+      expect(await result.current.update({ name: "blocked" })).toBe(false);
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it("locks edits through the detail readback and rejects callbacks from a previous scope list", async () => {
+    const { result } = await mountDetail();
+    const before = result.current;
+    const delayed = Promise.withResolvers<ApiKeyDetail>();
+    getById.mockReturnValueOnce(delayed.promise);
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = result.current.update({ scopes: "read,export" });
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    expect(result.current.isBusy).toBe(true);
+    expect(result.current.savingEditor).toBeNull();
+    await act(async () => {
+      expect(await result.current.update({ scopes: "read,print" })).toBe(false);
+      expect(await result.current.revokeKey()).toBe(false);
+      delayed.resolve(active.copyWith({ scopes: "read,export" }));
+      expect(await pending).toBe(true);
+    });
+    await waitFor(() => expect(result.current.detail?.scopes).toBe("read,export"));
+    expect(result.current.isBusy).toBe(false);
+    await act(async () => {
+      expect(await before.update({ scopes: "read,print" })).toBe(false);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "read,export" });
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it("refreshes usage limits only for the edited key and tenant", async () => {
+    const { result, client } = await mountDetail();
+    const stats = ["apikey-stats", "record", "one"];
+    const unrelated = ["apikey-stats", "record", "two"];
+    client.setQueryData(unrelated, { monthlyQuota: 800 });
+    const before = client.getQueryState(stats)!.dataUpdateCount;
+    await act(async () => {
+      expect(await result.current.update({ monthlyQuota: 500 })).toBe(true);
+    });
+    await waitFor(() =>
+      expect(client.getQueryState(stats)!.dataUpdateCount).toBeGreaterThan(before),
+    );
+    expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
+  });
+
+  it("does not report a confirmed change from a previous workspace while rereading", async () => {
+    const { result, rerender } = await mountDetail();
+    const delayed = Promise.withResolvers<ApiKeyDetail>();
+    getById.mockReturnValueOnce(delayed.promise);
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = result.current.update({ name: "updated" });
+    });
+    expect(getById).toHaveBeenCalledTimes(2);
+    scope.tenantScope = "two";
+    scope.epoch++;
+    rerender("record");
+    await act(async () => {
+      delayed.resolve(active.copyWith({ name: "updated" }));
+      expect(await pending).toBe(false);
+    });
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(result.current.isBusy).toBe(false);
+  });
+
+  it("retries only the read after an accepted write and failed detail refresh", async () => {
+    const { result } = await mountDetail();
+    const before = result.current;
+    getById.mockRejectedValueOnce(Object.assign(new Error("Unavailable"), { status: 503 }));
+    await act(async () => {
+      expect(await before.update({ name: "renamed" })).toBe(true);
+    });
+    await waitFor(() => expect(result.current.detailError).toBeTruthy());
+    expect(success).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
+    expect(await before.update({ name: "stale" })).toBe(false);
+    getById.mockResolvedValueOnce(active.copyWith({ name: "renamed" }));
+    await act(async () => {
+      await result.current.retryDetail();
+    });
+    await waitFor(() => expect(result.current.detail?.name).toBe("renamed"));
+    expect(getById).toHaveBeenCalledTimes(3);
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { name: "renamed" });
+  });
+
+  it("drops a late removal result when navigating away and back", async () => {
+    const deferred = Promise.withResolvers<void>();
+    remove.mockReturnValueOnce(deferred.promise);
+    const { result, rerender } = await mountDetail();
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending = result.current.deleteKey();
+    });
+    expect(remove).toHaveBeenCalledExactlyOnceWith("record");
+    rerender("other");
+    rerender("record");
+    await act(async () => {
+      deferred.resolve();
+      expect(await pending).toBe(false);
+    });
+    expect(success).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("prevents writes without the current permission or after a workspace change", async () => {
+    const { result, rerender } = await mountDetail();
+    const previous = result.current;
+    scope.allowed = false;
+    rerender("record");
+    await act(async () => {
+      await previous.update({ name: "another" });
+      await result.current.revokeKey();
+      await result.current.deleteKey();
+    });
+    scope.allowed = true;
+    rerender("record");
+    scope.epoch++;
+    await act(async () => {
+      await result.current.revokeKey();
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(revoke).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it("retries failed custom values against the issued ID without a second POST or reveal", async () => {
@@ -296,6 +728,110 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it.each(["unavailable", "malformed"])(
+    "blocks another Save after an unconfirmed create (%s) until the form is dismissed",
+    async (reason) => {
+      if (reason === "unavailable") create.mockRejectedValueOnce({ status: 503, message: value });
+      else create.mockResolvedValueOnce({ id: "", plainTextKey: value });
+      const { result, submit, checkCaches } = mountCreate();
+
+      await act(async () => {
+        await expect(submit("first")).rejects.toThrow("apikeys.issuanceUnconfirmed");
+        await expect(submit("again")).rejects.toThrow("apikeys.issuanceUnconfirmed");
+      });
+      expect(create).toHaveBeenCalledOnce();
+      expect(saveValues).not.toHaveBeenCalled();
+      expect(result.current.generatedKey).toBeNull();
+      expect(result.current.vm.isCreating).toBe(false);
+      act(() => result.current.vm.setIsCreateModalOpen(false));
+      expect(result.current.vm.isCreateModalOpen).toBe(false);
+      act(() => result.current.vm.setIsCreateModalOpen(true));
+      await act(async () => {
+        await submit("new");
+      });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(saveValues).toHaveBeenCalledOnce();
+      checkCaches();
+    },
+  );
+
+  it("lets a corrected form through after an explicit validation rejection", async () => {
+    create.mockRejectedValueOnce({ status: 422 });
+    const { submit } = mountCreate();
+    await act(async () => {
+      await expect(submit("first")).rejects.toThrow("apikeys.createRejected");
+      await submit("corrected", { name: "corrected" });
+    });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenCalledOnce();
+  });
+
+  it.each(["unavailable", "malformed"])(
+    "does not rotate again after an unknown outcome (%s) without a separate acknowledgement",
+    async (reason) => {
+      if (reason === "unavailable") rotate.mockRejectedValueOnce({ status: 503, message: value });
+      else rotate.mockResolvedValueOnce({ id: "record", plainTextKey: " " });
+      const { result, checkCaches } = await mountDetail();
+      await act(async () => {
+        await result.current.rotate();
+        await result.current.rotate();
+      });
+      expect(rotate).toHaveBeenCalledOnce();
+      expect(result.current.rotatedKey).toBeNull();
+      expect(result.current.isRotating).toBe(false);
+      expect(result.current.rotationUnconfirmed).toBe(true);
+      act(() => result.current.acknowledgeRotation());
+      expect(rotate).toHaveBeenCalledOnce();
+      expect(result.current.rotationUnconfirmed).toBe(false);
+      await act(async () => {
+        await result.current.rotate();
+      });
+      expect(rotate).toHaveBeenCalledTimes(2);
+      expect(result.current.rotatedKey).toBe(value);
+      checkCaches();
+    },
+  );
+
+  it("discards uncertainty when create permission loss closes the form", async () => {
+    create.mockRejectedValueOnce({ status: 503 });
+    const { result, submit, rerender } = mountCreate();
+    await act(async () => {
+      await expect(submit("first")).rejects.toThrow("apikeys.issuanceUnconfirmed");
+    });
+    scope.allowed = false;
+    rerender();
+    expect(result.current.vm.isCreateModalOpen).toBe(false);
+    scope.allowed = true;
+    rerender();
+    act(() => result.current.vm.setIsCreateModalOpen(true));
+    await act(async () => {
+      await submit("fresh form");
+    });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenCalledOnce();
+  });
+
+  it("does not let a stale acknowledgement clear a later uncertainty", async () => {
+    rotate.mockRejectedValue({ status: 503 });
+    const { result, rerender } = await mountDetail();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    const first = result.current.acknowledgeRotation;
+    act(first);
+    await act(async () => {
+      await result.current.rotate();
+    });
+    act(first);
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(result.current.rotationUnconfirmed).toBe(true);
+    expect(rotate).toHaveBeenCalledTimes(2);
+    scope.epoch++;
+    rerender("record");
+    expect(result.current.rotationUnconfirmed).toBe(false);
+  });
   it("rejects an unconfirmed create without exposing raw errors or replaying it", async () => {
     create.mockRejectedValue({ message: value, details: issued });
     const { result, checkCaches } = mountCreate();
@@ -378,6 +914,7 @@ describe("API key issuance", () => {
     scope.tenantScope = "two";
     rerender("record");
     expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.rotationReceiptLost).toBe(false);
     await act(async () => {
       await previous();
     });
@@ -414,6 +951,30 @@ describe("API key issuance", () => {
       await result.current.rotate();
     });
     expect(rotate).not.toHaveBeenCalled();
+  });
+
+  it("treats expiry in flight as an unconfirmed rotation without retrying or revealing", async () => {
+    const expiry = Date.now() + 60000;
+    getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(expiry).toISOString() }));
+    const { result, checkCaches } = await mountDetail();
+    const deferred = Promise.withResolvers<typeof issued>();
+    rotate.mockReturnValueOnce(deferred.promise);
+    let pending!: ReturnType<typeof result.current.rotate>;
+    act(() => {
+      pending = result.current.rotate();
+    });
+    using _now = vi.spyOn(Date, "now").mockReturnValue(expiry);
+    await act(async () => {
+      deferred.resolve(issued);
+      await pending;
+    });
+    expect(error).toHaveBeenCalledExactlyOnceWith({
+      title: "common.error",
+      description: "apikeys.rotate.unconfirmed",
+    });
+    expect(rotate).toHaveBeenCalledOnce();
+    expect(result.current.rotatedKey).toBeNull();
+    checkCaches();
   });
 
   it("checks expiry again at dispatch", async () => {
@@ -455,14 +1016,14 @@ describe("API key issuance", () => {
     });
     expect(result.current.rotatedKey).toBeNull();
     expect(error).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "apikeys.issuanceUnconfirmed" }),
+      expect.objectContaining({ description: "apikeys.rotate.unconfirmed" }),
     );
     checkCaches();
   });
 
   it.each([
     [422, "apikeys.rotate.rejected"],
-    [503, "apikeys.issuanceUnconfirmed"],
+    [503, "apikeys.rotate.unconfirmed"],
   ])("refreshes metadata after HTTP %i without a retry", async (status, description) => {
     rotate.mockRejectedValue({ status, message: value, details: issued });
     const { result, checkCaches } = await mountDetail();
@@ -475,13 +1036,74 @@ describe("API key issuance", () => {
     expect(getById).toHaveBeenCalledTimes(2);
     checkCaches();
   });
+  it.each([true, false])("restores focus only for an open retry form (open=%s)", async (open) => {
+    function host(formOpen: boolean, key: string | null) {
+      return (
+        <ApiKeyCreationHost formOpen={formOpen} generatedKey={key} onClose={() => {}}>
+          <form onSubmit={(event) => event.preventDefault()}>
+            <Button type="submit">Save</Button>
+          </form>
+        </ApiKeyCreationHost>
+      );
+    }
+    const screen = render(host(true, null));
+    const save = screen.getByRole("button", { name: "Save" });
+    fireEvent.click(save);
+    screen.rerender(host(open, value));
+    const panel = screen.getByRole("dialog");
+    expect(panel.contains(document.activeElement)).toBe(true);
+    const focus = vi.spyOn(save, "focus");
+    screen.rerender(host(open, null));
+    // Radix schedules close-autofocus during FocusScope cleanup.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(focus).toHaveBeenCalledTimes(open ? 1 : 0);
+    screen.unmount();
+  });
+
+  it.each(["done", "escape"])("restores keyboard focus after rotation via %s", async (method) => {
+    const { wrapper, checkCaches } = setup();
+    const focus = vi.fn();
+    function Receipt() {
+      const vm = useApiKeyDetailViewModel("record");
+      return (
+        <>
+          <Button disabled={!vm.detail} onClick={() => void vm.rotate()}>
+            Rotate
+          </Button>
+          <RotateKeyDialog
+            rotatedKey={vm.rotatedKey}
+            onClose={vm.clearRotatedKey}
+            restoreFocus={focus}
+          />
+        </>
+      );
+    }
+    const screen = render(<Receipt />, { wrapper });
+    const rotateButton = screen.getByRole("button", { name: "Rotate" });
+    await waitFor(() => expect(rotateButton.hasAttribute("disabled")).toBe(false));
+    rotateButton.focus();
+    fireEvent.click(rotateButton);
+    const done = await screen.findByText("common.done");
+    if (method === "escape") fireEvent.keyDown(done, { key: "Escape" });
+    else fireEvent.click(done);
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(focus).toHaveBeenCalledOnce());
+    expect(screen.queryByText(value)).toBeNull();
+    expect(rotate).toHaveBeenCalledOnce();
+    checkCaches();
+    screen.unmount();
+  });
+
   it.each(["create", "rotate"])("shows the %s value without a clipboard action", (operation) => {
     const close = vi.fn();
     const screen = render(
       operation === "create" ? (
         <GeneratedKeyDialog generatedKey={value} onClose={close} />
       ) : (
-        <RotateKeyDialog rotatedKey={value} onClose={close} />
+        <RotateKeyDialog rotatedKey={value} onClose={close} restoreFocus={vi.fn()} />
       ),
     );
     const secret = screen.getByText(value);
@@ -492,6 +1114,32 @@ describe("API key issuance", () => {
     expect(close).toHaveBeenCalledOnce();
     screen.unmount();
   });
+  it("keeps a successful rotation distinct from an unknown outcome after a failed detail read", async () => {
+    const { result, checkCaches } = await mountDetail();
+    getById.mockRejectedValueOnce(Object.assign(new Error("Unavailable"), { status: 503 }));
+    await act(async () => {
+      await result.current.rotate();
+    });
+    await waitFor(() => expect(result.current.detailError).toBeTruthy());
+    expect(result.current.rotatedKey).toBeNull();
+    await act(async () => {
+      await result.current.retryDetail();
+    });
+    await waitFor(() => expect(result.current.detailError).toBeFalsy());
+    expect(result.current.rotatedKey).toBeNull();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(rotate).toHaveBeenCalledTimes(1);
+    expect(result.current.rotationReceiptLost).toBe(true);
+    expect(result.current.rotationUnconfirmed).toBe(false);
+    act(result.current.acknowledgeRotation);
+    expect(result.current.rotationReceiptLost).toBe(false);
+    expect(result.current.rotatedKey).toBeNull();
+    expect(rotate).toHaveBeenCalledTimes(1);
+    checkCaches();
+  });
+
   it("clears the reveal if update access is removed, even if the same grant later returns", async () => {
     const { result, rerender, checkCaches } = await mountDetail();
     await act(async () => {
@@ -504,6 +1152,10 @@ describe("API key issuance", () => {
     scope.allowed = true;
     rerender("record");
     expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.rotationReceiptLost).toBe(true);
+    scope.tenantScope = "two";
+    rerender("record");
+    expect(result.current.rotationReceiptLost).toBe(false);
     checkCaches();
   });
 
@@ -515,6 +1167,7 @@ describe("API key issuance", () => {
     const staleClose = result.current.clearRotatedKey;
     act(staleClose);
     expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.rotationReceiptLost).toBe(false);
     await act(async () => {
       await result.current.rotate();
     });

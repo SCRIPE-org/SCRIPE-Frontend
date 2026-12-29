@@ -1,0 +1,484 @@
+import { fireEvent, render, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
+import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
+import type { ApiKeyDetailDto } from "../../data/models/ApiKeyDetailDto";
+import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
+import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
+import { ApiKeySettingsPanel } from "../components/ApiKeySettingsPanel";
+import { ApiKeyScopesPanel } from "../components/ApiKeyScopesPanel";
+
+const restricted = vi.hoisted(() => new Set<string>());
+vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("@core/hooks/use-restricted-fields", () => ({
+  useIsFieldRestricted: (resource: string) => (field: string) =>
+    restricted.has(resource + "." + field) ||
+    (resource === "integrations" && restricted.has(field)),
+}));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({
+    t: (key: string, bounds?: { min: string; max: string }) =>
+      bounds ? key + " " + bounds.min + "–" + bounds.max : key,
+    language: "en",
+  }),
+}));
+
+const detail = new ApiKeyDetail({
+  id: "record",
+  name: "Reports",
+  description: "Daily report",
+  prefix: "demo",
+  scopes: "reports.read,legacy.export",
+  isActive: true,
+  expiresAt: null,
+  revokedAt: null,
+  createdAt: "2026-01-01T00:00:00Z",
+  rateLimitPerMinute: 60,
+  burstAllowancePercent: 10,
+  monthlyQuota: null,
+  quotaResetDay: 1,
+  alertThresholdPercent: 80,
+  totalHits: 0,
+  totalSuccessHits: 0,
+  totalFailureHits: 0,
+  lastUsedAt: null,
+  lastUsedFromIp: null,
+  ipWhitelist: "192.0.2.1",
+  scopeChanges: [],
+});
+const permissions = [
+  { id: "1", code: "reports.read", nameEn: "Read reports" },
+  { id: "2", code: "reports.write", nameEn: "Write reports" },
+];
+
+describe("API key settings and scopes", () => {
+  beforeEach(() => restricted.clear());
+
+  it.each([
+    [{}, "unknown"],
+    [{ isActive: null, expiresAt: null, revokedAt: null }, "unknown"],
+    [{ isActive: true, revokedAt: null }, "unknown"],
+    [{ isActive: true, expiresAt: null }, "unknown"],
+    [{ isActive: false, expiresAt: null, revokedAt: null }, "unknown"],
+    [{ isActive: true, expiresAt: "invalid", revokedAt: null }, "unknown"],
+    [{ isActive: false, expiresAt: null, revokedAt: "invalid" }, "unknown"],
+    [{ isActive: false, expiresAt: "2020-01-01T00:00:00Z", revokedAt: null }, "expired"],
+    [{ isActive: false, expiresAt: null, revokedAt: "2020-01-01T00:00:00Z" }, "revoked"],
+    [{ isActive: true, expiresAt: null, revokedAt: null }, "active"],
+  ] as const)(
+    "uses the same authoritative lifecycle in both key views for %o",
+    (fields, status) => {
+      const dto = { id: "key", ...fields } as ApiKeyDetailDto;
+      const mapped = new ApiKeyDetail(ApiKeyDetailMapper.toDetailEntity(dto));
+      expect(mapped.status).toBe(status);
+      expect(ApiKeyMapper.toEntity(dto).status).toBe(status);
+      if (!("expiresAt" in fields)) expect(mapped.expiresAt).toBeUndefined();
+    },
+  );
+
+  it.each(["apikeys", "integrations"])(
+    "does not expose status in the header when %s hides revocation",
+    (resource) => {
+      restricted.add(resource + ".revokedAt");
+      const view = render(
+        <ApiKeyHeroBand
+          detail={detail}
+          isRotating={false}
+          rotationUnconfirmed={false}
+          headingRef={null}
+          onRotate={vi.fn()}
+          onRevoke={vi.fn()}
+          canRotate
+          canRevoke
+        />,
+      );
+      expect(view.queryByText("apikeys.status.active")).toBeNull();
+      expect(view.queryByText("apikeys.rotateKey")).toBeNull();
+      expect(view.queryByText("apikeys.revoke")).toBeNull();
+      expect(view.getByText("apikeys.createdAt")).toBeTruthy();
+    },
+  );
+
+  it.each(["integrations", "apikeys"])(
+    "honors %s restrictions in the heading, editor, scopes and removal prompt",
+    async (resource) => {
+      for (const field of ["name", "prefix", "scopes"]) restricted.add(resource + "." + field);
+      const save = vi.fn().mockResolvedValue(true);
+      const view = render(
+        <>
+          <ApiKeyHeroBand
+            detail={detail}
+            isRotating={false}
+            rotationUnconfirmed={false}
+            headingRef={null}
+            onRotate={vi.fn()}
+            onRevoke={vi.fn()}
+            canRotate
+            canRevoke
+          />
+          <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />
+          <ApiKeyScopesPanel
+            detail={detail}
+            canUpdate
+            isUpdating={false}
+            permissions={permissions}
+            onUpdateScopes={vi.fn()}
+          />
+          <ApiKeyDangerZone
+            detail={detail}
+            canRevoke
+            canDeletePermanently
+            busy={false}
+            onRevoke={vi.fn()}
+            onDeletePermanently={vi.fn()}
+          />
+        </>,
+      );
+      expect(view.queryAllByText(detail.name)).toHaveLength(0);
+      expect(view.getByRole("heading", { name: "apikeys.detailTitle" })).toBeTruthy();
+      expect(view.queryByText("apikeys.prefix")).toBeNull();
+      expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+      expect(view.queryByText("apikeys.dangerZone.deleteBtn")).toBeNull();
+      fireEvent.click(view.getByText("apikeys.settings.edit"));
+      expect(view.queryByLabelText("apikeys.settings.name")).toBeNull();
+      fireEvent.change(view.getByLabelText("apikeys.settings.desc"), {
+        target: { value: "New report" },
+      });
+      fireEvent.click(view.getByText("common.saveChanges"));
+      await waitFor(() =>
+        expect(save).toHaveBeenCalledExactlyOnceWith({ description: "New report" }),
+      );
+    },
+  );
+
+  it("links invalid names and each number to its own accepted range", () => {
+    const save = vi.fn();
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />,
+    );
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    const name = view.getByLabelText("apikeys.settings.name");
+    fireEvent.change(name, { target: { value: "  " } });
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    expect(name.getAttribute("aria-describedby")).toBe(
+      view.getByText("apikeys.settings.nameRequired").id,
+    );
+    fireEvent.change(name, { target: { value: "Daily" } });
+    expect(view.queryByText("apikeys.settings.nameRequired")).toBeNull();
+    for (const [label, value, range] of [
+      ["rateLimit", "-1", "0–2,147,483,647"],
+      ["quota", "1.5", "0–2,147,483,647"],
+      ["resetDay", "29", "1–28"],
+      ["alert", "101", "0–100"],
+    ]) {
+      const input = view.getByLabelText("apikeys.settings." + label);
+      fireEvent.change(input, { target: { value } });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(input.getAttribute("aria-describedby")).toBe(
+        view.getByText("apikeys.settings.integerRange " + range).id,
+      );
+      fireEvent.submit(input.closest("form")!);
+      expect(save).not.toHaveBeenCalled();
+      fireEvent.change(input, { target: { value: "1" } });
+    }
+  });
+
+  it("describes each submit with its own recovery guidance and labels only the actual save", () => {
+    const panels = (busy: boolean) => (
+      <>
+        <ApiKeySettingsPanel
+          detail={detail}
+          canUpdate
+          isUpdating={busy}
+          recovery="Check settings"
+          onUpdate={vi.fn()}
+        />
+        <ApiKeyScopesPanel
+          detail={detail}
+          canUpdate
+          isUpdating={busy}
+          isSaving={busy}
+          permissions={permissions}
+          recovery="Check scopes"
+          onUpdateScopes={vi.fn()}
+        />
+      </>
+    );
+    const view = render(panels(false));
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    view.rerender(panels(true));
+    for (const [label, text] of [
+      ["common.saveChanges", "Check settings"],
+      ["common.saving", "Check scopes"],
+    ]) {
+      const button = view.getByText(label);
+      const notice = view.getByText(text);
+      expect(button.hasAttribute("disabled")).toBe(true);
+      expect(button.getAttribute("aria-describedby")).toBe(notice.id);
+      expect(button.closest("form")).toBe(notice.closest("form"));
+    }
+  });
+
+  it("retains grants and retries only the unavailable catalog, distinguishing an empty catalog", () => {
+    const retry = vi.fn();
+    const save = vi.fn();
+    const props = { detail, canUpdate: true, isUpdating: false, onUpdateScopes: save };
+    const view = render(
+      <ApiKeyScopesPanel
+        {...props}
+        permissions={permissions}
+        catalogFailed
+        onRetryCatalog={retry}
+      />,
+    );
+    expect(view.getByText("reports.read")).toBeTruthy();
+    expect(view.getByText("apikeys.scopesPanel.edit").hasAttribute("disabled")).toBe(true);
+    fireEvent.click(view.getByText("apikeys.error.retry"));
+    expect(retry).toHaveBeenCalledOnce();
+    expect(save).not.toHaveBeenCalled();
+    view.rerender(<ApiKeyScopesPanel {...props} permissions={[]} />);
+    expect(view.getByText("apikeys.scopesPanel.catalogEmpty")).toBeTruthy();
+    expect(view.queryByText("apikeys.error.retry")).toBeNull();
+    expect(view.getByText("legacy.export")).toBeTruthy();
+  });
+
+  it("keeps rejected changes and submits only edited, visible values, including zero", async () => {
+    restricted.add("description");
+    const save = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />,
+    );
+    expect(view.queryByText(detail.description)).toBeNull();
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    expect(view.queryByLabelText("apikeys.settings.desc")).toBeNull();
+    const quota = view.getByLabelText("apikeys.settings.quota");
+    fireEvent.change(quota, { target: { value: "0" } });
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledWith({ monthlyQuota: 0 }));
+    expect(view.getByDisplayValue("0")).toBe(quota);
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(view.queryByLabelText("apikeys.settings.quota")).toBeNull());
+  });
+
+  it("prevents fractional limits and unsupported clear operations, and cancels edits", () => {
+    const save = vi.fn();
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />,
+    );
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    const rate = view.getByLabelText("apikeys.settings.rateLimit");
+    for (const value of ["1.5", ""]) {
+      fireEvent.change(rate, { target: { value } });
+      fireEvent.submit(rate.closest("form")!);
+    }
+    fireEvent.change(rate, { target: { value: "60" } });
+    fireEvent.change(view.getByLabelText("apikeys.settings.whitelist"), { target: { value: "" } });
+    fireEvent.submit(rate.closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.cancel"));
+    expect(view.getByText("192.0.2.1")).toBeTruthy();
+  });
+
+  it("requires review when a pending selection disappears and keeps stored unlisted grants", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const panel = (items: typeof permissions) => (
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={items}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />
+    );
+    const view = render(panel(permissions));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("Read reports"));
+    view.rerender(panel(permissions.slice(0, 1)));
+    expect(view.getByText("apikeys.scopesPanel.catalogChanged")).toBeTruthy();
+    fireEvent.submit(view.getByText("common.saveChanges").closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.cancel"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.clearVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
+  });
+
+  it("edits only the visible matches while retaining hidden and unlisted scopes", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    expect(view.queryByText("reports.write")).toBeNull();
+    expect(view.getByText("legacy.export")).toBeTruthy();
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.change(view.getByPlaceholderText("apikeys.scopesPanel.searchPlaceholder"), {
+      target: { value: "write" },
+    });
+    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith("reports.read,legacy.export,reports.write"),
+    );
+    await waitFor(() => expect(view.queryByRole("checkbox")).toBeNull());
+  });
+
+  it("removes all mixed-case variants of a visible scope and preserves hidden and unlisted grants", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({
+          scopes: "Reports.Read,REPORTS.read,Reports.Write,Legacy.Export",
+        })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getByRole("checkbox", { name: /Read reports/ }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(view.getByText("Legacy.Export")).toBeTruthy();
+    fireEvent.change(view.getByPlaceholderText("apikeys.scopesPanel.searchPlaceholder"), {
+      target: { value: "READ" },
+    });
+    fireEvent.click(view.getByText("apikeys.scopesPanel.clearVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("Reports.Write,Legacy.Export"));
+  });
+
+  it("retains original spelling and emits each grant once only after a membership change", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes: "Reports.Read,reports.read,Legacy.Export" })}
+        permissions={[...permissions, { id: "3", code: "REPORTS.READ", nameEn: "Read reports" }]}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getAllByRole("checkbox")).toHaveLength(2);
+    fireEvent.click(view.getByText("common.saveChanges"));
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith("Reports.Read,Legacy.Export,reports.write"),
+    );
+  });
+
+  it("keeps a single scope readable and exposes search when choosing new permissions", () => {
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes: "reports.read" })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={vi.fn()}
+      />,
+    );
+    expect(view.getByText("reports.read")).toBeTruthy();
+    expect(view.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getByRole("searchbox")).toBeTruthy();
+  });
+
+  it("keeps identity editing available when access limits are restricted", () => {
+    for (const field of [
+      "rateLimitPerMinute",
+      "monthlyQuota",
+      "quotaResetDay",
+      "alertThresholdPercent",
+      "ipWhitelist",
+    ])
+      restricted.add(field);
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={vi.fn()} />,
+    );
+    expect(view.queryByText("apikeys.settings.title")).toBeNull();
+    expect(view.queryByText("192.0.2.1")).toBeNull();
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    expect(view.getByLabelText("apikeys.settings.name")).toBeTruthy();
+    expect(view.queryByLabelText("apikeys.settings.quota")).toBeNull();
+  });
+
+  it("allows searching assigned permissions without update access and honors scope restrictions", () => {
+    const props = {
+      detail,
+      permissions,
+      canUpdate: false,
+      isUpdating: false,
+      onUpdateScopes: vi.fn(),
+    };
+    const view = render(<ApiKeyScopesPanel {...props} />);
+    expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+    fireEvent.change(view.getByPlaceholderText("apikeys.scopesPanel.searchPlaceholder"), {
+      target: { value: "legacy" },
+    });
+    expect(view.queryByText("reports.read")).toBeNull();
+    expect(view.getByText("legacy.export")).toBeTruthy();
+    restricted.add("scopes");
+    view.rerender(<ApiKeyScopesPanel {...props} canUpdate />);
+    expect(view.queryByText("legacy.export")).toBeNull();
+    expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+  });
+  it("makes label toggles inert while pending and submits an explicit empty scope list only on Save", async () => {
+    const save = vi.fn().mockResolvedValue(false);
+    const props = {
+      detail: detail.copyWith({ scopes: "reports.read" }),
+      permissions,
+      canUpdate: true,
+      onUpdateScopes: save,
+    };
+    const view = render(<ApiKeyScopesPanel {...props} isUpdating={false} />);
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    const read = view.getByRole("checkbox", { name: /Read reports/ });
+    view.rerender(<ApiKeyScopesPanel {...props} isUpdating />);
+    fireEvent.click(view.getByText("Read reports"));
+    expect(read.getAttribute("aria-checked")).toBe("true");
+    view.rerender(<ApiKeyScopesPanel {...props} isUpdating={false} />);
+    fireEvent.click(view.getByText("Read reports"));
+    expect(read.getAttribute("aria-checked")).toBe("false");
+    expect(view.getByText("apikeys.scopesPanel.noAccess")).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledWith(""));
+    expect(read.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(view.getByText("common.cancel"));
+    expect(view.getByText("reports.read")).toBeTruthy();
+  });
+
+  it.each([
+    detail.copyWith({ revokedAt: "2026-01-01T00:00:00Z" }),
+    detail.copyWith({ expiresAt: "2001-01-01T00:00:00Z" }),
+  ])("keeps inactive keys read-only even with an update grant", (inactive) => {
+    const view = render(
+      <>
+        <ApiKeySettingsPanel detail={inactive} canUpdate isUpdating={false} onUpdate={vi.fn()} />
+        <ApiKeyScopesPanel
+          detail={inactive}
+          permissions={permissions}
+          canUpdate
+          isUpdating={false}
+          onUpdateScopes={vi.fn()}
+        />
+      </>,
+    );
+    expect(view.queryByText("apikeys.settings.edit")).toBeNull();
+    expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+    expect(view.getByText("reports.read")).toBeTruthy();
+  });
+});

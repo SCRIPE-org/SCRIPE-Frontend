@@ -26,7 +26,8 @@ const CHART_HEIGHT = 200;
  * Documentation for module export
  */
 export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyChartSectionProps) {
-  const { t } = useI18n();
+  const { t, language, direction } = useI18n();
+  const milliseconds = t("apikeys.stats.milliseconds");
   const [view, setView] = useState<ChartView>("volume");
   const [range, setRange] = useState<RangePreset>("24h");
 
@@ -39,7 +40,11 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
 
   const formatted = data.map((d) => ({
     ...d,
-    label: d.period ? (range === "24h" ? formatTimeUtc(d.period) : formatDateUtc(d.period)) : "",
+    label: d.period
+      ? range === "24h"
+        ? formatTimeUtc(d.period)
+        : formatDateUtc(d.period, language)
+      : "",
     errorRate: d.totalHits > 0 ? Math.round((d.failureHits / d.totalHits) * 100) : 0,
   }));
 
@@ -84,21 +89,27 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
   ];
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <Card className="min-w-0">
+      <CardHeader className="px-4 pb-3 pt-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-sm font-semibold">{t("apikeys.chart.title")}</CardTitle>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <ToggleGroup
               type="single"
               preset="segmented"
+              dir={direction}
+              className="w-full sm:w-auto"
               size="sm"
               value={view}
               onValueChange={(v) => v && setView(v as ChartView)}
               aria-label={t("apikeys.chart.viewGroup")}
             >
               {VIEWS.map((v) => (
-                <ToggleGroupItem key={v} value={v} className="text-xs">
+                <ToggleGroupItem
+                  key={v}
+                  value={v}
+                  className="h-auto min-h-11 flex-1 whitespace-normal px-1.5 py-1 text-xs md:min-h-9 md:flex-auto md:px-2.5"
+                >
                   {t(`apikeys.chart.view.${v}`)}
                 </ToggleGroupItem>
               ))}
@@ -106,13 +117,19 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
             <ToggleGroup
               type="single"
               preset="segmented"
+              dir={direction}
+              className="w-full sm:w-auto"
               size="sm"
               value={range}
               onValueChange={handleRangeChange}
               aria-label={t("apikeys.chart.rangeGroup")}
             >
               {RANGES.map((r) => (
-                <ToggleGroupItem key={r} value={r} className="text-xs">
+                <ToggleGroupItem
+                  key={r}
+                  value={r}
+                  className="h-auto min-h-11 flex-1 whitespace-normal px-1.5 py-1 text-xs md:min-h-9 md:flex-auto md:px-2.5"
+                >
                   {t(`apikeys.chart.range.${r}`)}
                 </ToggleGroupItem>
               ))}
@@ -120,7 +137,7 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-3 pb-4 md:px-6">
         <SectionState
           isLoading={isLoading}
           isEmpty={formatted.length === 0}
@@ -155,8 +172,8 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}
-              valueFormatter={(v) => `${v}ms`}
-              yTickFormatter={(v) => `${v}ms`}
+              valueFormatter={(v) => `${v} ${milliseconds}`}
+              yTickFormatter={(v) => `${v} ${milliseconds}`}
               series={responseSeries}
             />
           )}

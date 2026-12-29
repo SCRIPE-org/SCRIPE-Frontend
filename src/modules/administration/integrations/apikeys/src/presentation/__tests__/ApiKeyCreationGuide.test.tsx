@@ -1,0 +1,319 @@
+import "@testing-library/jest-dom/vitest";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Button } from "@core/ui/button";
+import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
+import * as registry from "@core/crud/customFieldsExtensionRegistry";
+import { en as core } from "@core/locales/en";
+import { interpolateI18nParams, resolveI18nEntry } from "@core/providers/utils/i18n-plural";
+import { en } from "../../../locales/apikeys.en";
+import { ApiKeysView } from "../views/ApiKeysView";
+import type { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+
+const { catalog, create, restrictions, toast, scope } = vi.hoisted(() => ({
+  catalog: vi.fn(),
+  create: vi.fn(),
+  restrictions: new Map<string, string[]>(),
+  toast: vi.fn(),
+  scope: { tenantScope: "one", tenantSegment: "t1", epoch: 1, isScopeReady: true },
+}));
+
+// Replace the virtualized table only. Open the actual creation flow via its CRUD contract.
+vi.mock("@core/crud", () => ({
+  GenericCrudView: ({ viewModel }: { viewModel: ReturnType<typeof useApiKeysViewModel>["vm"] }) => (
+    <Button onClick={() => viewModel.setIsCreateModalOpen(true)}>Open guide</Button>
+  ),
+}));
+vi.mock("@core/providers/settings-provider", () => ({
+  useSettings: () => ({ inputStyle: "default" }),
+}));
+vi.mock("@core/hooks/use-module-locales", () => ({ useModuleLocales: vi.fn() }));
+vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("@core/routing/link", () => ({ default: vi.fn() }));
+vi.mock("@core/hooks/use-restricted-fields", () => ({
+  useRestrictedFields: (resource: string) => restrictions.get(resource) ?? [],
+  useIsFieldRestricted: (resource: string) => (field: string) =>
+    restrictions.get(resource)?.includes(field) ?? false,
+}));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ t: translate, language: "en", direction: "ltr" }),
+}));
+vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ success: toast, error: toast, operationSuccess: toast }),
+}));
+vi.mock("@core/hooks/use-permissions", () => ({
+  usePermissions: () => ({ hasPermission: () => true, hasAnyPermission: () => true }),
+}));
+vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => true }));
+vi.mock("@core/hooks/use-permission-catalog", () => ({
+  usePermissionCatalog: () =>
+    useQuery({ queryKey: ["catalog"], queryFn: catalog, staleTime: Infinity }),
+}));
+vi.mock("@core/crud/hooks/useGenericQuery", () => ({ useGenericQuery: () => ({}) }));
+vi.mock("@core/cache", () => ({
+  useModuleQueryScope: () => scope,
+  useEffectiveQueryScope: () => ({
+    ...scope,
+    isReady: true,
+    scopeKey: scope.tenantScope,
+    scope: { actorId: "viewer", tenantScope: scope.tenantScope },
+  }),
+  isContextEpochStale: (epoch: number) => epoch !== scope.epoch,
+  UNRESOLVED_SCOPE_SEGMENT: "unresolved",
+}));
+vi.mock("@modules/integrations/di", () => ({
+  integrationsContainer: { apiKeyRepository: { create } },
+}));
+
+const dictionary = { ...core, ...en };
+function translate(key: string, params?: Record<string, string | number>) {
+  return interpolateI18nParams(resolveI18nEntry(dictionary, key, "en", params) ?? key, params);
+}
+const name = "Synthetic report credential";
+const secret = "synthetic-guide-secret";
+const button = (label: string) => screen.getByRole("button", { name: label });
+const click = (label: string) => fireEvent.click(button(label));
+const keyName = () => screen.getByRole("textbox", { name: /key name/i });
+function openGuide() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ApiKeysView />
+    </QueryClientProvider>,
+  );
+  click("Open guide");
+  return client;
+}
+
+function enterName() {
+  fireEvent.change(keyName(), { target: { value: name } });
+  click("Continue");
+}
+const scopeLabel = { name: /permissions \/ scopes/i };
+async function reachSecurity() {
+  enterName();
+  const selector = await screen.findByRole("combobox", scopeLabel);
+  fireEvent.click(selector);
+  fireEvent.click(await screen.findByText(/Read reports/));
+  fireEvent.keyDown(selector, { key: "Escape" });
+  click("Continue");
+}
+
+async function reachReview() {
+  await reachSecurity();
+  click("Continue");
+  return screen.findByRole("button", { name: "Generate API Key" });
+}
+
+describe("API key creation guide", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    create.mockReset();
+    catalog.mockReset();
+    restrictions.clear();
+    catalog.mockResolvedValue([{ id: "1", code: "reports.read", nameEn: "Read reports" }]);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("preserves dirty input until the author confirms discard", () => {
+    openGuide();
+    fireEvent.change(keyName(), { target: { value: name } });
+    click("Cancel");
+    click("Keep editing");
+    expect(keyName()).toHaveValue(name);
+    click("Cancel");
+    click("Discard changes");
+    click("Open guide");
+    expect(keyName()).toHaveValue("");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("retries a failed catalog read without issuing a key or losing edits", async () => {
+    const load = Promise.withResolvers<never>();
+    catalog.mockReturnValueOnce(load.promise);
+    openGuide();
+    enterName();
+    expect(screen.getByText(en.apikeys.guide.catalogLoading)).toBeVisible();
+    expect(button("Continue")).toBeDisabled();
+    await act(async () => load.reject(new Error("offline")));
+    expect(await screen.findByText(en.apikeys.guide.catalogError)).toBeVisible();
+    expect(screen.queryByText(en.apikeys.guide.catalogEmpty)).not.toBeInTheDocument();
+    click("Try again");
+    expect(await screen.findByRole("combobox", scopeLabel)).toBeVisible();
+    expect(catalog).toHaveBeenCalledTimes(2);
+    click("Back");
+    expect(keyName()).toHaveValue(name);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes an empty permission catalog and prevents advancing to issuance", async () => {
+    catalog.mockResolvedValueOnce([]);
+    openGuide();
+    enterName();
+    expect(await screen.findByText(en.apikeys.guide.catalogEmpty)).toBeVisible();
+    expect(button("Continue")).toBeDisabled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each(["apikeys", "integrations"])("hides a description restricted by %s", (resource) => {
+    restrictions.set(resource, ["description"]);
+    openGuide();
+    expect(keyName()).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: /description/i })).not.toBeInTheDocument();
+  });
+
+  it.each(["name", "scopes"])("blocks issuance when %s is restricted", (field) => {
+    restrictions.set("apikeys", [field]);
+    openGuide();
+    expect(screen.getByText(en.apikeys.guide.denied)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+    click(en.apikeys.guide.leave);
+    expect(button("Open guide")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("shows no expiration after replacing a duration and sends null once", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
+    const { days30, never } = en.apikeys.expirations;
+    fireEvent.click(expiry);
+    fireEvent.click(await screen.findByRole("option", { name: days30 }));
+    expect(expiry).toHaveTextContent(days30);
+    fireEvent.click(expiry);
+    fireEvent.click(await screen.findByRole("option", { name: never }));
+    expect(expiry).toHaveTextContent(never);
+    fireEvent.click(expiry);
+    const chosen = await screen.findByRole("option", { name: /never/i });
+    expect(within(chosen).getByText(translate("common.selected"))).toBeInTheDocument();
+    fireEvent.keyDown(expiry, { key: "Escape" });
+    click("Continue");
+    const submit = await screen.findByRole("button", { name: "Generate API Key" });
+    expect(within(submit.closest("form")!).getByText(never)).toBeVisible();
+    fireEvent.click(submit);
+    expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toBeVisible();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: null }));
+  });
+
+  it("issues only once on review, reveals once and keeps drafts and credentials out of storage", async () => {
+    const writes = vi.spyOn(Storage.prototype, "setItem");
+    const response = Promise.withResolvers<{ id: string; plainTextKey: string }>();
+    create.mockReturnValueOnce(response.promise);
+    const client = openGuide();
+    expect(screen.getByRole("textbox", { name: /description/i })).toBeVisible();
+    const submit = await reachReview();
+    const form = submit.closest("form")!;
+    expect(within(form).getByText(name)).toBeVisible();
+    expect(within(form).getByText("reports.read")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ name, scopes: "reports.read" }));
+    await act(async () => response.resolve({ id: "record", plainTextKey: secret }));
+    expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toHaveTextContent(secret);
+    fireEvent.click(screen.getByText(en.apikeys.close, { selector: "button" }));
+    await waitFor(() => expect(screen.queryByText(secret)).not.toBeInTheDocument());
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(writes.mock.calls)).not.toContain(name);
+    expect(
+      JSON.stringify([
+        writes.mock.calls,
+        toast.mock.calls,
+        client
+          .getQueryCache()
+          .getAll()
+          .map((query) => query.state),
+        client
+          .getMutationCache()
+          .getAll()
+          .map((mutation) => mutation.state),
+      ]),
+    ).not.toContain(secret);
+  });
+
+  it("requires removing a scope withdrawn between selection and final review", async () => {
+    const client = openGuide();
+    const submit = await reachReview();
+    const refresh = Promise.withResolvers<{ id: string; code: string; nameEn: string }[]>();
+    catalog.mockReturnValueOnce(refresh.promise);
+    const reloading = client.refetchQueries({ queryKey: ["catalog"] });
+    expect(await screen.findByText(en.apikeys.guide.catalogLoading)).toBeVisible();
+    expect(submit).toBeDisabled();
+    await act(async () => {
+      refresh.resolve([{ id: "2", code: "events.read", nameEn: "Read events" }]);
+      await reloading;
+    });
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    expect(await screen.findByText(en.apikeys.guide.catalogChanged)).toBeVisible();
+    expect(button("Remove reports.read")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("retries corrected metadata on the issued record without generating another key", async () => {
+    const saveValues = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("invalid metadata"))
+      .mockResolvedValue(undefined);
+    vi.spyOn(registry, "getCustomFieldsExtension").mockReturnValue({
+      getFormFields: async () => [
+        { name: encodeCustomFieldName("label"), type: "text", label: "Cost center" },
+      ],
+      saveValues,
+      getBulkColumnValues: vi.fn(),
+      InlineAddTrigger: () => null,
+    });
+    create.mockResolvedValueOnce({ id: "issued-record", plainTextKey: secret });
+    openGuide();
+    const submit = await reachReview();
+    const field = () => screen.getByRole("textbox", { name: "Cost center" });
+    fireEvent.change(field(), { target: { value: "wrong" } });
+    fireEvent.click(submit);
+    expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toHaveTextContent(secret);
+    fireEvent.click(screen.getByText(en.apikeys.close, { selector: "button" }));
+    expect(await screen.findByText(en.apikeys.guide.issued)).toBeVisible();
+    expect(saveValues).toHaveBeenCalledExactlyOnceWith("integrations.api-key", "issued-record", {
+      label: "wrong",
+    });
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: en.apikeys.create })).not.toBeInTheDocument();
+    expect(field()).toHaveValue("wrong");
+    expect(field()).toBeEnabled();
+    expect(field()).not.toHaveAttribute("readonly");
+    fireEvent.change(field(), { target: { value: "corrected" } });
+    expect(field()).toHaveValue("corrected");
+    click(en.apikeys.guide.retryFields);
+    expect(await screen.findByRole("button", { name: "Open guide" })).toBeVisible();
+    expect(saveValues).toHaveBeenCalledTimes(2);
+    expect(saveValues).toHaveBeenLastCalledWith("integrations.api-key", "issued-record", {
+      label: "corrected",
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(secret)).not.toBeInTheDocument();
+  });
+
+  it("blocks reissue after an uncertain result without displaying the raw error", async () => {
+    create.mockRejectedValueOnce({ status: 503, message: secret });
+    openGuide();
+    const submit = await reachReview();
+    const form = submit.closest("form")!;
+    fireEvent.click(submit);
+    expect(await screen.findByText(en.apikeys.issuanceUnconfirmed)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Generate API Key" })).not.toBeInTheDocument();
+    fireEvent.submit(form);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(secret)).not.toBeInTheDocument();
+    expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
+    click(en.apikeys.guide.leave);
+    click("Open guide");
+    expect(keyName()).toHaveValue("");
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+});

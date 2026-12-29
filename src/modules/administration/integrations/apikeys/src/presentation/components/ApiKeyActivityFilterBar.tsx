@@ -30,7 +30,7 @@ export function ApiKeyActivityFilterBar({
   isLoading,
   onFilterChange,
 }: ApiKeyActivityFilterBarProps) {
-  const { t } = useI18n();
+  const { t, direction } = useI18n();
   const [endpointInput, setEndpointInput] = useState("");
   const [method, setMethod] = useState("all");
   const [statusInput, setStatusInput] = useState("");
@@ -56,7 +56,7 @@ export function ApiKeyActivityFilterBar({
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-nx-line bg-nx-raised p-4">
-      <div className="relative min-w-[200px] flex-1">
+      <div className="relative min-w-0 basis-full lg:min-w-48 lg:flex-1">
         <Search
           className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nx-ink-3"
           aria-hidden="true"
@@ -64,16 +64,16 @@ export function ApiKeyActivityFilterBar({
         <Input
           placeholder={t("apikeys.activity.searchPlaceholder")}
           aria-label={t("apikeys.activity.searchPlaceholder")}
-          className="h-9 ps-9"
+          className="h-11 ps-9 md:h-9"
           value={endpointInput}
           onChange={(e) => setEndpointInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
         />
       </div>
 
-      <div className="w-[120px]">
-        <Select value={method} onValueChange={setMethod}>
-          <SelectTrigger className="h-9">
+      <div className="min-w-0 flex-auto basis-44 sm:w-44 sm:flex-none">
+        <Select dir={direction} value={method} onValueChange={setMethod}>
+          <SelectTrigger aria-label={t("apikeys.activity.method")} className="h-11 md:h-9">
             <SelectValue placeholder={t("apikeys.activity.methodPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
@@ -86,23 +86,34 @@ export function ApiKeyActivityFilterBar({
         </Select>
       </div>
 
-      <div className="w-[120px]">
+      <div className="min-w-0 flex-auto basis-36 sm:w-36 sm:flex-none">
         <Input
           type="number"
           placeholder={t("apikeys.activity.statusPlaceholder")}
           aria-label={t("apikeys.activity.statusPlaceholder")}
-          className="h-9"
+          className="h-11 md:h-9"
           value={statusInput}
           onChange={(e) => setStatusInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
         />
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button size="sm" onClick={handleApplyFilters} disabled={isLoading}>
+      <div className="flex w-full items-center gap-2 sm:w-auto">
+        <Button
+          size="sm"
+          className="min-h-11 flex-1 md:min-h-9 md:flex-auto"
+          onClick={handleApplyFilters}
+          disabled={isLoading}
+        >
           {t("common.filter")}
         </Button>
-        <Button size="sm" variant="ghost" onClick={handleClearFilters} disabled={isLoading}>
+        <Button
+          size="sm"
+          className="min-h-11 flex-1 md:min-h-9 md:flex-auto"
+          variant="ghost"
+          onClick={handleClearFilters}
+          disabled={isLoading}
+        >
           {t("common.clear")}
         </Button>
       </div>

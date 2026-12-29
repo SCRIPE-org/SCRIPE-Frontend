@@ -1,30 +1,45 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useModuleQueryScope } from "@core/cache";
+import { useState, useCallback, useLayoutEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useI18n } from "@core/providers/i18n-provider";
+import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { integrationsContainer } from "@modules/integrations/di";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
 import type { ChartParams, ActivityParams } from "../../domain/interfaces/IApiKeyDetailService";
 import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import {
+  isApiKeyLifecycleRestricted,
+  useIsApiKeyFieldRestricted,
+} from "./useApiKeyRestrictedFields";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
-/**
- * Documentation for module export
- */
+type Write = "settings" | "scopes" | "revoke" | "delete";
+
+/** Keep a key's metadata, usage and writes bound to the requesting workspace. */
 export function useApiKeyDetailViewModel(keyId: string) {
   const qc = useQueryClient();
-  const { tenantScope, isScopeReady } = useModuleQueryScope();
+  const { tenantScope, epoch, isScopeReady } = useModuleQueryScope({ requireAuth: true });
+  const { t } = useI18n();
+  const toast = useEnhancedToast();
   const repo = integrationsContainer.apiKeyDetailRepository;
   const apiKeyRepo = integrationsContainer.apiKeyRepository;
 
-  const { data: permissions = [], isLoading: isPermissionsLoading } = usePermissionCatalog();
+  const catalog = usePermissionCatalog();
+  const permissionsLoading = catalog.isPending || catalog.isFetching || catalog.isPaused;
+  const available = permissionsLoading || catalog.isError ? undefined : catalog.data;
+  const currentCatalog = useRef(available);
+  useLayoutEffect(() => {
+    currentCatalog.current = available;
+  }, [available]);
 
   // --- Detail Query ---
+  const detailKey = ["apikey-detail", keyId, tenantScope] as const;
   const detailQuery = useQuery({
-    queryKey: ["apikey-detail", keyId, tenantScope],
+    queryKey: detailKey,
     queryFn: () => repo.getById(keyId),
     enabled: isScopeReady && !!keyId,
     staleTime: 30_000,
@@ -66,35 +81,152 @@ export function useApiKeyDetailViewModel(keyId: string) {
     staleTime: 30_000,
   });
 
-  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE);
+  const restricted = useIsApiKeyFieldRestricted();
+  const hideLifecycle = isApiKeyLifecycleRestricted(restricted);
+  const lifecycleStatus = hideLifecycle ? null : detailQuery.data?.status;
+  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE) && !hideLifecycle;
   const rotation = useApiKeyIssuance(
-    canUpdate && !!keyId && !detailQuery.isError && detailQuery.data?.status === "active",
+    canUpdate && !!keyId && !detailQuery.isError && lifecycleStatus === "active",
     keyId,
-    detailQuery.data?.expiresAt,
+    hideLifecycle ? undefined : detailQuery.data?.expiresAt,
   );
 
-  // --- Mutations ---
-  const updateMutation = useMutation({
-    mutationFn: (request: UpdateApiKeyDetailRequest) => repo.update(keyId, request),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["apikey-detail", keyId] });
+  const canDelete = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
+  const canRevoke = canDelete && !hideLifecycle;
+  const recordKey = JSON.stringify([
+    tenantScope,
+    epoch,
+    keyId,
+    isScopeReady,
+    canUpdate,
+    canDelete,
+    hideLifecycle,
+  ]);
+  const [writeNotice, setWriteNotice] = useState<{ kind: Write; rejected: boolean } | null>(null);
+  const [pending, setPending] = useState<Write | "readback" | null>(null);
+  const writeScope = JSON.stringify([tenantScope, epoch, keyId]);
+  const [record, setRecord] = useState({ key: recordKey, writeScope });
+  if (record.key !== recordKey) {
+    setRecord({ key: recordKey, writeScope });
+    setWriteNotice(null);
+    if (record.writeScope !== writeScope) setPending(null);
+  }
+  // Invalidate callbacks on permission changes without releasing a write
+  // that is still in flight for the same tenant, session and key.
+  const live = useRef<typeof record | null>(null);
+  const inFlight = useRef<typeof record | null>(null);
+  useLayoutEffect(
+    () => () => {
+      inFlight.current = null;
     },
-  });
+    [writeScope],
+  );
+  useLayoutEffect(() => {
+    live.current = record;
+    return () => {
+      live.current = null;
+    };
+  }, [record]);
 
-  const revokeMutation = useMutation({
-    mutationFn: () => apiKeyRepo.revoke(keyId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["apikey-detail", keyId] });
-      qc.invalidateQueries({ queryKey: ["apikeys"] });
-    },
-  });
+  function hasCurrentDetail() {
+    const cached = qc.getQueryState(detailKey);
+    return (
+      cached?.status === "success" && !cached.isInvalidated && cached.data === detailQuery.data
+    );
+  }
 
-  const deleteMutation = useMutation({
-    mutationFn: () => repo.deletePermanently(keyId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["apikeys"] });
-    },
-  });
+  // Scope updates replace the entire set. Edits can change only current catalog
+  // entries, and must carry forward any stored grants absent from this catalog.
+  function currentScopeEdit(scopes: string) {
+    if (!available?.length || currentCatalog.current !== available || !detailQuery.data)
+      return false;
+    const listed = new Set(available.map(({ code }) => code.toLowerCase()));
+    const stored = new Set(detailQuery.data.scopesList.map((code) => code.toLowerCase()));
+    const next = new Set(
+      scopes
+        .split(",")
+        .map((code) => code.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    for (const code of next) if (!stored.has(code) && !listed.has(code)) return false;
+    for (const code of stored) if (!next.has(code) && !listed.has(code)) return false;
+    return true;
+  }
+
+  // Use the repository directly: no automatic retries or retained request/error bodies.
+  async function write(kind: Write, send: () => Promise<void>, message: string) {
+    const owner = live.current;
+    const editing = kind === "settings" || kind === "scopes";
+    if (
+      !owner ||
+      owner !== record ||
+      inFlight.current ||
+      rotation.isLocked() ||
+      !isScopeReady ||
+      !keyId ||
+      isContextEpochStale(epoch) ||
+      !detailQuery.data ||
+      !hasCurrentDetail() ||
+      !(editing ? canUpdate : kind === "delete" ? canDelete : canRevoke) ||
+      (kind !== "delete" && detailQuery.data.status !== "active")
+    )
+      return false;
+
+    inFlight.current = owner;
+    setPending(kind);
+    const current = () => live.current === owner && !isContextEpochStale(epoch);
+    const sameRecord = () => inFlight.current === owner && !isContextEpochStale(epoch);
+    let confirmed = false;
+    try {
+      try {
+        await send();
+        confirmed = true;
+      } catch (cause) {
+        const rejected =
+          typeof cause === "object" &&
+          cause !== null &&
+          "status" in cause &&
+          typeof cause.status === "number" &&
+          [400, 401, 403, 404, 409, 422].includes(cause.status);
+        if (current()) {
+          setWriteNotice({ kind, rejected });
+          toast.error({
+            title: t(rejected ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
+          });
+        }
+        if (rejected || !sameRecord()) return false;
+      }
+
+      // A missing response can still mean a committed change. Reread the
+      // record before allowing another full-set scope replacement.
+      const refetchType = sameRecord() ? "active" : "none";
+      void qc.invalidateQueries({ queryKey: ["apikeys"], refetchType });
+      if (editing) {
+        if (current()) setPending("readback");
+        void qc.invalidateQueries({
+          queryKey: ["apikey-stats", keyId, tenantScope],
+          exact: true,
+          refetchType,
+        });
+      }
+      await qc.invalidateQueries({
+        queryKey: detailKey,
+        exact: true,
+        // Only a confirmed removal with its original permission context can
+        // navigate away. Otherwise the detail must verify whether it still exists.
+        refetchType: kind === "delete" && confirmed && current() ? "none" : refetchType,
+      });
+      if (!confirmed || !current()) return false;
+      setWriteNotice((previous) => (previous?.kind === kind ? null : previous));
+      toast.success({ title: t(message) });
+      return true;
+    } finally {
+      if (inFlight.current === owner) {
+        inFlight.current = null;
+        setPending(null);
+      }
+    }
+  }
 
   const handleChartRangeChange = useCallback((preset: "24h" | "7d" | "30d") => {
     const now = new Date();
@@ -128,6 +260,11 @@ export function useApiKeyDetailViewModel(keyId: string) {
     activity: activityQuery.data,
     rotatedKey: rotation.secret,
     canUpdate,
+    canDelete,
+    canRevoke,
+    lifecycleStatus,
+    recordKey,
+    isScopeReady,
     // Loading states
     isDetailLoading: detailQuery.isLoading,
     isStatsLoading: statsQuery.isLoading,
@@ -135,18 +272,45 @@ export function useApiKeyDetailViewModel(keyId: string) {
     isActivityLoading: activityQuery.isLoading,
     // Errors
     detailError: detailQuery.error,
+    writeNotice,
+    retryDetail: detailQuery.refetch,
+    statsFailed: statsQuery.isError,
+    chartFailed: chartQuery.isError,
+    activityFailed: activityQuery.isError,
+    retryStats: statsQuery.refetch,
+    retryChart: chartQuery.refetch,
     // Mutations
-    update: updateMutation.mutate,
-    isUpdating: updateMutation.isPending,
-    rotate: () => rotation.issue(() => repo.rotate(keyId)),
+    update: async (request: UpdateApiKeyDetailRequest) => {
+      if (request.scopes !== undefined && !currentScopeEdit(request.scopes)) return false;
+      return write(
+        request.scopes === undefined ? "settings" : "scopes",
+        () => repo.update(keyId, request),
+        request.scopes === undefined
+          ? "apikeys.updateToast.successSettings"
+          : "apikeys.updateToast.successScopes",
+      );
+    },
+    isUpdating: pending === "settings" || pending === "scopes",
+    savingEditor: pending === "settings" || pending === "scopes" ? pending : null,
+    rotate: () => {
+      if (live.current === record && !inFlight.current && hasCurrentDetail())
+        return rotation.issue(() => repo.rotate(keyId));
+    },
     isRotating: rotation.pending,
-    revoke: () => revokeMutation.mutate(),
-    revokeKey: revokeMutation.mutateAsync,
-    isRevoking: revokeMutation.isPending,
-    deleteKey: deleteMutation.mutateAsync,
-    isDeleting: deleteMutation.isPending,
-    permissions,
-    isPermissionsLoading,
+    rotationUnconfirmed: rotation.unconfirmed,
+    rotationReceiptLost: rotation.receiptLost,
+    acknowledgeRotation: rotation.acknowledge,
+    revokeKey: () =>
+      write("revoke", () => apiKeyRepo.revoke(keyId), "apikeys.revokeToast.successMsg"),
+    isRevoking: pending === "revoke",
+    deleteKey: () =>
+      write("delete", () => repo.deletePermanently(keyId), "apikeys.deleteToast.successMsg"),
+    isDeleting: pending === "delete",
+    isBusy: pending !== null || rotation.pending || detailQuery.isFetching || detailQuery.isPaused,
+    permissions: catalog.data ?? [],
+    isPermissionsLoading: permissionsLoading,
+    permissionsFailed: catalog.isError,
+    retryPermissions: catalog.refetch,
     refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
     // Params/Controls
     chartParams,

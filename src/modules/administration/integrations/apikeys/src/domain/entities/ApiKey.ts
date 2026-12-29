@@ -4,15 +4,15 @@
  * @module apikeys/domain
  */
 
-export interface ApiKeyData {
+import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
+import { parseUtcDate } from "@core/common/utils";
+
+export interface ApiKeyData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
   prefix: string;
   scopes: string;
-  expiresAt: string | null;
-  revokedAt: string | null;
-  isActive: boolean;
-  createdAt: string;
+  createdAt: string | undefined;
 }
 
 /**
@@ -33,37 +33,43 @@ export class ApiKey {
   get scopes(): string {
     return this.data.scopes;
   }
-  get expiresAt(): string | null {
+  get expiresAt(): string | null | undefined {
     return this.data.expiresAt;
   }
-  get revokedAt(): string | null {
+  get revokedAt(): string | null | undefined {
     return this.data.revokedAt;
   }
-  get isActive(): boolean {
+  get isActive(): boolean | null | undefined {
     return this.data.isActive;
   }
-  get createdAt(): string {
+  get createdAt(): string | undefined {
     return this.data.createdAt;
   }
 
   // Computed properties
   get isExpired(): boolean {
     if (!this.data.expiresAt) return false;
-    return new Date(this.data.expiresAt) < new Date();
+    const expiry = parseUtcDate(this.data.expiresAt);
+    return expiry !== null && expiry.getTime() < Date.now();
   }
 
   get isRevoked(): boolean {
-    return !!this.data.revokedAt;
+    return parseUtcDate(this.data.revokedAt) !== null;
   }
 
-  get status(): "active" | "revoked" | "expired" {
-    if (this.isRevoked) return "revoked";
-    if (this.isExpired) return "expired";
-    return this.isActive ? "active" : "revoked";
+  get status() {
+    return apiKeyStatus(this.data);
   }
 
   get scopesList(): string[] {
-    return this.data.scopes ? this.data.scopes.split(",").map((s) => s.trim()) : [];
+    return [
+      ...new Set(
+        this.data.scopes
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+    ];
   }
 
   copyWith(updates: Partial<ApiKeyData>): ApiKey {

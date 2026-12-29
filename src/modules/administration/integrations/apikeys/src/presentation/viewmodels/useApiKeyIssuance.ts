@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { parseUtcDate } from "@core/common/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -23,28 +24,47 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   const [pending, setPending] = useState(false);
   const live = useRef<typeof owner | null>(null);
   const locked = useRef(false);
+  // Authorization can change without cancelling an already dispatched rotation.
+  // Keep the request separate from the short-lived owner of its one-time reveal.
+  const inFlight = useRef<typeof owner | null>(null);
   const visible = useRef<typeof reveal>(null);
+  // An incomplete response may still represent a successful credential write.
+  // Keep a synchronous fence for repeated events before React renders the warning.
+  const [notice, setNotice] = useState<{ kind: "unconfirmed" | "receiptLost" } | null>(null);
+  const outstanding = useRef<typeof notice>(null);
+  const scopeChanged =
+    owner.keyId !== keyId || owner.tenantScope !== tenantScope || owner.epoch !== epoch;
 
-  if (
-    owner.keyId !== keyId ||
-    owner.tenantScope !== tenantScope ||
-    owner.epoch !== epoch ||
-    owner.enabled !== enabled ||
-    owner.expiresAt !== expiresAt
-  ) {
+  if (scopeChanged || owner.enabled !== enabled || owner.expiresAt !== expiresAt) {
     setOwner({ tenantScope, epoch, keyId, enabled, expiresAt });
     setReveal(null);
-    setPending(false);
+    if (scopeChanged || !keyId) setPending(false);
+    if (scopeChanged || (!keyId && !enabled)) setNotice(null);
+    else if (keyId && reveal) {
+      // Losing a one-time receipt after success must not enable a silent repeat.
+      setNotice({ kind: "receiptLost" });
+    }
   }
+
+  useLayoutEffect(
+    () => () => {
+      inFlight.current = null;
+    },
+    [keyId, tenantScope, epoch],
+  );
 
   useLayoutEffect(() => {
     live.current = owner;
-    locked.current = false;
+    locked.current = inFlight.current !== null;
     return () => {
       live.current = null;
       visible.current = null;
     };
   }, [owner]);
+
+  useLayoutEffect(() => {
+    outstanding.current = notice;
+  }, [notice]);
 
   function current() {
     return enabled && live.current === owner && !isContextEpochStale(epoch);
@@ -63,7 +83,9 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }
 
   function expired() {
-    return expiresAt != null && !(Date.parse(expiresAt) > Date.now());
+    if (expiresAt == null) return false;
+    const expiry = parseUtcDate(expiresAt);
+    return !expiry || expiry.getTime() <= Date.now();
   }
 
   function failure(description: string) {
@@ -71,14 +93,44 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     return { message: description };
   }
 
+  function uncertaintyMessage() {
+    return keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed");
+  }
+
+  function requireReconciliation() {
+    const attempt = { kind: "unconfirmed" } as const;
+    outstanding.current = attempt;
+    setNotice(attempt);
+  }
+
+  function unconfirmed() {
+    requireReconciliation();
+    return failure(uncertaintyMessage());
+  }
+
+  function acknowledge() {
+    if (!current() || !notice || outstanding.current !== notice) return;
+    outstanding.current = null;
+    setNotice(null);
+  }
+
   async function issue(request: () => Promise<CreateApiKeyResult>) {
     if (!current() || locked.current) return;
+    if (outstanding.current) {
+      return {
+        message:
+          outstanding.current.kind === "receiptLost"
+            ? t("apikeys.rotate.receiptLost")
+            : uncertaintyMessage(),
+      };
+    }
     if (expired()) {
       error({ title: t("common.error"), description: t("apikeys.rotate.rejected") });
       refresh();
       return;
     }
     locked.current = true;
+    if (keyId) inFlight.current = owner;
     setPending(true);
     try {
       const result = await request();
@@ -90,7 +142,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
         !result.plainTextKey.trim() ||
         expired()
       ) {
-        return failure(t("apikeys.issuanceUnconfirmed"));
+        return unconfirmed();
       }
       visible.current = { secret: result.plainTextKey };
       setReveal(visible.current);
@@ -100,11 +152,20 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }
-      return failure(t("apikeys.issuanceUnconfirmed"));
+      return unconfirmed();
     } finally {
+      const sameRotation = inFlight.current === owner;
+      if (sameRotation) inFlight.current = null;
       if (current()) {
         locked.current = visible.current !== null;
         setPending(false);
+        refresh();
+      } else if (sameRotation && live.current && !isContextEpochStale(epoch)) {
+        // The result belongs to a discarded permission context. Never reveal it
+        // or automatically repeat the POST, even when access has returned.
+        locked.current = false;
+        setPending(false);
+        requireReconciliation();
         refresh();
       }
     }
@@ -115,5 +176,16 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     return locked.current;
   }
 
-  return { issue, pending, secret: reveal?.secret ?? null, clear, owner, current, isLocked };
+  return {
+    issue,
+    pending,
+    unconfirmed: notice?.kind === "unconfirmed",
+    receiptLost: notice?.kind === "receiptLost",
+    acknowledge,
+    secret: reveal?.secret ?? null,
+    clear,
+    owner,
+    current,
+    isLocked,
+  };
 }

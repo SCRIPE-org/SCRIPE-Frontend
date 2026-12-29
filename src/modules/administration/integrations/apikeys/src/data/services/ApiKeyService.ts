@@ -24,7 +24,9 @@ export class ApiKeyService implements IApiKeyService {
   }
 
   async create(request: CreateApiKeyRequest): Promise<CreateApiKeyResult> {
-    return this.api.post(API_KEYS_ENDPOINTS.CREATE, request);
+    return this.api.post(API_KEYS_ENDPOINTS.CREATE, request, undefined, {
+      idempotencyKey: crypto.randomUUID(),
+    });
   }
 
   async revoke(id: string): Promise<void> {
