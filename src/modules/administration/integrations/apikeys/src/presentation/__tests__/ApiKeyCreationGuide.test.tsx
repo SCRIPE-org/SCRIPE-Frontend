@@ -243,6 +243,27 @@ describe("API key creation guide", () => {
     expect(screen.getByText(en.apikeys.guide.zeroLimit)).toBeVisible();
   });
 
+  it("formats both limits consistently in review and submits the original numeric values", async () => {
+    create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
+    openGuide();
+    await reachSecurity();
+    fireEvent.change(document.getElementById("monthlyQuota")!, { target: { value: "5000" } });
+    fireEvent.change(document.getElementById("rateLimitPerMinute")!, { target: { value: "1250" } });
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days30 }));
+    click("Continue");
+    const summary = screen.getByRole("complementary", { name: en.apikeys.guide.summary });
+    for (const amount of ["1,250", "5,000"]) {
+      expect(within(summary).getByText(amount)).toBeVisible();
+      expect(screen.getAllByText(amount)).toHaveLength(2);
+    }
+    click(en.apikeys.create);
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({ monthlyQuota: 5000, rateLimitPerMinute: 1250 }),
+      ),
+    );
+  });
+
   it("requires an explicit return to unrestricted after the last address is removed", async () => {
     openGuide();
     await reachSecurity();

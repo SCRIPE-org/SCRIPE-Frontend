@@ -96,7 +96,7 @@ const hints = {
 };
 
 export function ApiKeyCreationGuide(props: CreationProps) {
-  const { t, direction } = useI18n();
+  const { t, direction, language } = useI18n();
   const { spacingSize } = useSettings();
   const layout = resolveFormLayout({ spacingSize });
   const guide = useApiKeyCreationGuide(props);
@@ -117,7 +117,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         })
       : undefined
     : expiry?.options?.find((opt) => opt.value === days)?.label;
-  const quota = String(values.monthlyQuota ?? "").trim();
+  const numbers = new Intl.NumberFormat(language);
+  function limitSummary(value: unknown) {
+    const raw = String(value ?? "").trim();
+    return raw && Number.isSafeInteger(Number(raw)) ? numbers.format(Number(raw)) : raw;
+  }
+  const quota = limitSummary(values.monthlyQuota);
   const canExit = !props.unconfirmed;
   const count = guide.addresses ? guide.addresses.split(",").length : 0;
   const openNetwork = apiKeyOpenNetwork(guide.addresses);
@@ -612,7 +617,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   <SummaryRow
                     icon={Gauge}
                     title={label("perMinute")}
-                    value={String(values.rateLimitPerMinute ?? "").trim() || label("defaults")}
+                    value={limitSummary(values.rateLimitPerMinute) || label("defaults")}
                   />
                 )}
                 {quota && (
