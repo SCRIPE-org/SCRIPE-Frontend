@@ -3,11 +3,14 @@
  * API Keys List ViewModel
  *
  * Orchestrates state, mutations, and actions for API Key management.
- * Uses useCrudViewModel for list fetching and revocation.
+ * Uses useCrudViewModel for list fetching. Revocation retains the record.
  */
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
+import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
@@ -66,24 +69,97 @@ export function useApiKeysViewModel() {
       update: async () => {
         return {} as ApiKey;
       },
-      delete: async (id: string) => {
-        try {
-          await apiKeyRepository.revoke(id);
-          success({
-            title: t("apikeys.revoked"),
-            description: t("apikeys.revokedDesc"),
-          });
-        } catch (err: any) {
-          toastError({
-            title: t("common.error"),
-            description: err.message || "Failed to revoke API Key",
-          });
-          throw err;
-        }
-      },
     },
     { deferSuccessEffects: true },
   );
+
+  // A confirmed action can outlive the row, workspace or permission that opened it.
+  const client = useQueryClient();
+  const { epoch, tenantScope, tenantSegment, isScopeReady } = useModuleQueryScope({
+    requireAuth: true,
+  });
+  const canRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
+  const authority = useMemo(
+    () => ({ epoch, tenantScope, tenantSegment, canRevoke, isScopeReady }),
+    [epoch, tenantScope, tenantSegment, canRevoke, isScopeReady],
+  );
+  const live = useRef<{ authority: typeof authority; pending: boolean; rows: ApiKey[] } | null>(
+    null,
+  );
+  const revokeBlocked =
+    !canRevoke || !isScopeReady || vm.isFetching || vm.isPlaceholderData || !!vm.error;
+  useLayoutEffect(() => {
+    live.current = { authority, pending: false, rows: [] };
+    return () => {
+      live.current = null;
+    };
+  }, [authority]);
+
+  const { items } = vm;
+  useLayoutEffect(() => {
+    if (live.current) live.current.rows = revokeBlocked ? [] : items;
+  }, [authority, items, revokeBlocked]);
+
+  async function revoke(item: ApiKey) {
+    const active = live.current;
+    const cancelled = new DOMException("Confirmation expired", "AbortError");
+    if (
+      !active ||
+      active.authority !== authority ||
+      active.pending ||
+      !active.rows.includes(item) ||
+      item.status !== "active" ||
+      isContextEpochStale(epoch)
+    )
+      throw cancelled;
+
+    active.pending = true;
+    try {
+      let failure: "rejected" | "unconfirmed" | undefined;
+      try {
+        await apiKeyRepository.revoke(item.id);
+      } catch (cause) {
+        if (isSudoCancelledError(cause)) throw cause;
+        const status =
+          typeof cause === "object" && cause && "status" in cause ? cause.status : undefined;
+        failure =
+          typeof status === "number" && [400, 401, 403, 404, 409, 422].includes(status)
+            ? "rejected"
+            : "unconfirmed";
+      }
+
+      // The generic action host refreshes the current page once after this callback.
+      // Cancel pre-revocation reads and invalidate the other pages of this scope only.
+      const list = {
+        queryKey: [...apiKeyKeys.all, "__tenant", tenantSegment],
+        predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+          const scope = queryKey.indexOf("__scope");
+          return scope === -1 || queryKey[scope + 1] === tenantScope;
+        },
+      };
+      void client.cancelQueries(list);
+      void client.invalidateQueries({ ...list, refetchType: "none" });
+      const detail = { queryKey: ["apikey-detail", item.id, tenantScope], exact: true };
+      if (isContextEpochStale(epoch)) {
+        client.removeQueries(detail);
+        throw cancelled;
+      }
+      void client.resetQueries(detail);
+      if (live.current !== active) throw cancelled;
+      if (failure) {
+        toastError({
+          title: t(failure === "rejected" ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
+          description: t(
+            failure === "rejected" ? "apikeys.error.checkAccess" : "apikeys.error.checkResult",
+          ),
+        });
+      } else {
+        success({ title: t("apikeys.revoked"), description: t("apikeys.revokedDesc") });
+      }
+    } finally {
+      active.pending = false;
+    }
+  }
 
   // submitCrudCreate owns the custom-field PUT. A failed PUT leaves this form open
   // after the POST succeeded. Keep only the ID and the normalized, non-secret inputs.
@@ -260,15 +336,12 @@ export function useApiKeysViewModel() {
         ipWhitelist: "",
       },
       getItemDisplayName: (item: ApiKey) => item.name || item.prefix,
-      deleteService: async (id: string) => {
-        await apiKeyRepository.revoke(id);
-      },
       permissions: {
         canCreate: "apikeys.create",
         canDelete: "apikeys.delete",
       },
     }),
-    [t, language, apiKeyRepository, permissions],
+    [t, language, permissions],
   );
 
   return {
@@ -280,6 +353,8 @@ export function useApiKeysViewModel() {
       isCreating: issuance.pending,
     },
     getConfigBase,
+    revoke,
+    revokeBlocked,
     generatedKey: issuance.secret,
     clearGeneratedKey: issuance.clear,
     t,

@@ -20,7 +20,7 @@ import { Badge } from "@core/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import { ApiKey } from "../../domain/entities/ApiKey";
-import { Key, Trash2, Eye } from "lucide-react";
+import { Key, Ban, Eye } from "lucide-react";
 
 /**
  * Documentation for module export
@@ -30,7 +30,8 @@ export function ApiKeysView() {
 
   const { t } = useI18n();
   const router = useRouter();
-  const { vm, getConfigBase, generatedKey, clearGeneratedKey } = useApiKeysViewModel();
+  const { vm, getConfigBase, generatedKey, clearGeneratedKey, revoke, revokeBlocked } =
+    useApiKeysViewModel();
   const configBase = getConfigBase();
 
   // Configure GenericCrudView
@@ -162,13 +163,8 @@ export function ApiKeysView() {
       createFields: configBase.createFields || [],
       createInitialValues: configBase.createInitialValues,
       getItemDisplayName: configBase.getItemDisplayName,
-      deleteService: configBase.deleteService,
       permissions: configBase.permissions,
-      getActions: (
-        _vmInstance: unknown,
-        tFn: (key: string) => string,
-        handleDeleteFn?: (item: ApiKey) => void,
-      ): CrudAction<ApiKey>[] => [
+      getActions: (_vmInstance: unknown, tFn: (key: string) => string): CrudAction<ApiKey>[] => [
         {
           label: tFn("apikeys.viewDetails"),
           onClick: (item: ApiKey) => router.push(`/integrations/apikeys/${item.id}`),
@@ -178,18 +174,21 @@ export function ApiKeysView() {
         },
         {
           label: tFn("apikeys.revoke"),
-          onClick: (item: ApiKey) => handleDeleteFn?.(item),
+          onClick: revoke,
+          show: (item) => item.status === "active",
+          disabled: () => revokeBlocked,
           variant: "ghost" as const,
           className: "text-destructive hover:text-destructive/90",
-          icon: <Trash2 className="h-4 w-4" />,
+          icon: <Ban className="h-4 w-4" />,
           requiredPermission: "apikeys.delete",
           confirmTitle: tFn("apikeys.revokeConfirmTitle"),
+          confirmButtonText: tFn("apikeys.revoke"),
           confirmDescription: tFn("apikeys.revokeConfirmDesc"),
           confirmVariant: "destructive" as const,
         },
       ],
     }),
-    [t, configBase],
+    [t, configBase, router, revoke, revokeBlocked],
   );
 
   return (
