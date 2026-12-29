@@ -44,7 +44,8 @@ export function useApiKeysViewModel() {
   const { success, error: toastError } = useEnhancedToast();
 
   // Query permissions based on active tenant scope via core catalog hook
-  const { data: permissions = [] } = usePermissionCatalog();
+  const catalog = usePermissionCatalog();
+  const { data: permissions = [] } = catalog;
 
   const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE);
   const issuance = useApiKeyIssuance(canCreate);
@@ -269,6 +270,7 @@ export function useApiKeysViewModel() {
       createFields: [
         {
           name: "name",
+          maxLength: 100,
           label: t("apikeys.name"),
           type: "text" as const,
           placeholder: t("apikeys.namePlaceholder"),
@@ -282,7 +284,7 @@ export function useApiKeysViewModel() {
           placeholder: t("apikeys.scopesPlaceholder"),
           searchPlaceholder: t("apikeys.scopesSearch"),
           searchType: "client" as const,
-          description: t("apikeys.scopesDescription"),
+
           options: permissions.map((p) => ({
             label: `${resolveBilingualLabel(p.nameEn ?? p.displayNameEn ?? "", p.nameAr ?? p.displayNameAr ?? "", language) || p.code} (${p.code})`,
             value: p.code,
@@ -303,6 +305,7 @@ export function useApiKeysViewModel() {
         },
         {
           name: "description",
+          maxLength: 500,
           label: t("apikeys.settings.desc"),
           type: "textarea" as const,
           placeholder: t("apikeys.settings.descPlaceholder"),
@@ -310,6 +313,9 @@ export function useApiKeysViewModel() {
         },
         {
           name: "rateLimitPerMinute",
+          min: 0,
+          max: 2147483647,
+          description: t("apikeys.guide.limitHint"),
           label: t("apikeys.settings.rateLimit"),
           type: "number" as const,
           placeholder: t("apikeys.rateLimitExample"),
@@ -317,6 +323,9 @@ export function useApiKeysViewModel() {
         },
         {
           name: "monthlyQuota",
+          min: 0,
+          max: 2147483647,
+          description: t("apikeys.guide.monthlyHint"),
           label: t("apikeys.settings.quota"),
           type: "number" as const,
           placeholder: t("apikeys.quotaExample"),
@@ -324,6 +333,7 @@ export function useApiKeysViewModel() {
         },
         {
           name: "ipWhitelist",
+          maxLength: 200,
           label: t("apikeys.settings.whitelist"),
           type: "text" as const,
           placeholder: t("apikeys.whitelistExample"),
@@ -361,6 +371,9 @@ export function useApiKeysViewModel() {
     getConfigBase,
     revoke,
     revokeBlocked,
+    catalog,
+    unconfirmed: issuance.unconfirmed,
+    hasReceipt: () => receipt.current !== null,
     generatedKey: issuance.secret,
     clearGeneratedKey: issuance.clear,
     t,

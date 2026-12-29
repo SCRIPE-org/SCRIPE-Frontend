@@ -8,7 +8,8 @@
  */
 "use client";
 
-import { useMemo } from "react";
+import { Activity, useMemo } from "react";
+import { ApiKeyCreationGuide } from "../components/ApiKeyCreationGuide";
 import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
 import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
@@ -42,8 +43,17 @@ export function ApiKeysView() {
   const canRevoke =
     usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE) &&
     hasPermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
-  const { vm, getConfigBase, generatedKey, clearGeneratedKey, revoke, revokeBlocked } =
-    useApiKeysViewModel();
+  const {
+    vm,
+    getConfigBase,
+    generatedKey,
+    clearGeneratedKey,
+    revoke,
+    revokeBlocked,
+    catalog,
+    unconfirmed,
+    hasReceipt,
+  } = useApiKeysViewModel();
   const configBase = getConfigBase();
   const integrationFields = useRestrictedFields("integrations");
 
@@ -199,7 +209,21 @@ export function ApiKeysView() {
       generatedKey={generatedKey}
       onClose={clearGeneratedKey}
     >
-      <GenericCrudView viewModel={vm} config={config} />
+      <Activity mode={vm.isCreateModalOpen ? "hidden" : "visible"}>
+        <GenericCrudView
+          viewModel={vm.isCreateModalOpen ? { ...vm, isCreateModalOpen: false } : vm}
+          config={config}
+        />
+      </Activity>
+      {vm.isCreateModalOpen && (
+        <ApiKeyCreationGuide
+          vm={vm}
+          config={config}
+          catalog={catalog}
+          unconfirmed={unconfirmed}
+          hasReceipt={hasReceipt}
+        />
+      )}
     </ApiKeyCreationHost>
   );
 }

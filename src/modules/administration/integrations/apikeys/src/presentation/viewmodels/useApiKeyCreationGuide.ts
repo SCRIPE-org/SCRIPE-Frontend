@@ -1,0 +1,261 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffectiveQueryScope } from "@core/cache";
+import { useCrudFormFields } from "@core/crud/hooks/useCrudFormFields";
+import { decodeCustomFieldName } from "@core/crud/customFieldsExtension";
+import { submitCrudCreate } from "@core/crud/submitCrudForm";
+import { usePermissions } from "@core/hooks/use-permissions";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useFormLifecycleGuard } from "@core/record-experience/useFormLifecycleGuard";
+import { isSudoCancelledError } from "@core/store/useSudoStore";
+import { useFormErrorFocus } from "@core/ui/forms/useFormErrorFocus";
+import { initializeFormData, withFieldDefaults, toSubmitData } from "@core/ui/forms/form-values";
+import { validateForm } from "@core/ui/forms/form-validation";
+import type { CrudConfig } from "@core/crud/crud-config";
+import type { ApiKey } from "../../domain/entities/ApiKey";
+import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
+import type { useApiKeysViewModel } from "./useApiKeysViewModel";
+
+type Values = Record<string, unknown>;
+export type CreationProps = Pick<
+  ReturnType<typeof useApiKeysViewModel>,
+  "vm" | "catalog" | "unconfirmed" | "hasReceipt"
+> & { config: CrudConfig<ApiKey> };
+
+export const steps = ["basics", "permissions", "security", "review"] as const;
+type Step = (typeof steps)[number];
+function stage(name: string): Step {
+  switch (name) {
+    case "name":
+    case "description":
+      return "basics";
+    case "scopes":
+      return "permissions";
+    case "expiryDays":
+    case "rateLimitPerMinute":
+    case "monthlyQuota":
+    case "ipWhitelist":
+      return "security";
+    default:
+      return "review";
+  }
+}
+
+export function useApiKeyCreationGuide({
+  vm,
+  config,
+  catalog,
+  unconfirmed,
+  hasReceipt,
+}: CreationProps) {
+  const { t } = useI18n();
+  const { scope } = useEffectiveQueryScope({ requireAuth: true });
+  const restricted = useIsApiKeyFieldRestricted();
+  const { hasPermission, hasAnyPermission } = usePermissions();
+  const { dialogFields } = useCrudFormFields<ApiKey>({
+    config,
+    model: vm,
+    hostRecord: null,
+    intent: "view",
+    isFieldRestricted: restricted,
+    effectiveIsFieldRestricted: restricted,
+  });
+  const {
+    createFieldsWithCustom: fields,
+    customFieldsForCreate: discovery,
+    writableEntityTypeKey,
+  } = dialogFields;
+  const defaults = config.createInitialValues ?? {};
+  const lifecycle = useFormLifecycleGuard<Values>({
+    tenantId: scope?.tenantScope,
+    actorId: scope?.actorId,
+    registryKey: "integrations.api-key",
+    recordId: "create",
+    disableDraftPersistence: true,
+    initialValues: initializeFormData(fields, defaults),
+  });
+  const draft = withFieldDefaults(fields, lifecycle.values, defaults);
+  const visible = fields.filter(
+    (f) =>
+      (!f.isVisible || f.isVisible(draft)) &&
+      (!f.requiredPermission || hasPermission(f.requiredPermission)) &&
+      (!f.requiredPermissions?.length || hasAnyPermission(f.requiredPermissions)),
+  );
+  // Restrict the review and the payload, including values entered before a grant changed.
+  const values: Values = Object.fromEntries(visible.map((f) => [f.name, draft[f.name]]));
+  const [step, setStep] = useState<Step>("basics");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
+  const [issued, setIssued] = useState(false);
+  const submitting = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { formRef, focusFirstErrorField } = useFormErrorFocus();
+  const index = steps.indexOf(step);
+  const reviewing = step === "review";
+  const blocked = !("name" in values && "scopes" in values);
+  const selected = Array.isArray(values.scopes) ? (values.scopes as string[]) : [];
+  const options = visible.find((f) => f.name === "scopes")?.options ?? [];
+  const available = new Set(options.map((option) => option.value));
+  const stale = selected.some((code) => !available.has(code));
+  const catalogNotice = catalog.isError
+    ? "catalogError"
+    : catalog.isPending || catalog.isFetching
+      ? "catalogLoading"
+      : !options.length
+        ? "catalogEmpty"
+        : null;
+  const customNotice = !writableEntityTypeKey
+    ? null
+    : discovery.error
+      ? "customUnavailable"
+      : !discovery.isReady
+        ? "customLoading"
+        : null;
+  const locked = issued || unconfirmed;
+  const busy = pending || vm.isCreating;
+  const invalidCatalog = !issued && (reviewing || step === "permissions") && !!catalogNotice;
+  const disabled =
+    blocked || busy || unconfirmed || invalidCatalog || (reviewing && !!customNotice);
+  const currentFields = visible.filter((field) => stage(field.name) === step);
+  useLayoutEffect(() => {
+    heading.current?.focus();
+  }, [step]);
+
+  // A failed metadata save can be corrected, but must never change the issued key.
+  function canChange(name: string) {
+    return (
+      !issued ||
+      (decodeCustomFieldName(name) !== null && currentFields.some((field) => field.name === name))
+    );
+  }
+
+  function change(name: string, value: unknown, extra?: Values) {
+    if (busy || unconfirmed || !canChange(name)) return;
+    const update = visible
+      .find((f) => f.name === name)
+      ?.onChange?.(value, { ...values, [name]: value, ...extra });
+    lifecycle.setFieldValue(name, value);
+    for (const [key, next] of Object.entries({
+      ...extra,
+      ...(update && typeof update === "object" ? update : {}),
+    }))
+      if (canChange(key)) lifecycle.setFieldValue(key, next);
+    setErrors((previous) => ({ ...previous, [name]: "" }));
+    setNotice("");
+  }
+
+  function back(target: Step) {
+    if (locked || busy || steps.indexOf(target) >= index) return;
+    setErrors({});
+    setNotice("");
+    setStep(target);
+  }
+
+  function cancel() {
+    if (busy) return;
+    const close = () => vm.setIsCreateModalOpen(false);
+    if (locked) close();
+    else lifecycle.guardNavigation(close);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || submitting.current) return;
+    const { newErrors, firstNativeInvalid } = validateForm(
+      reviewing && !issued ? visible : currentFields,
+      values,
+      event.currentTarget,
+      t,
+    );
+    if (!issued) {
+      for (const field of reviewing ? visible : currentFields) {
+        const value = values[field.name];
+        if (field.name === "name" && !String(value ?? "").trim())
+          newErrors.name = t("apikeys.settings.nameRequired");
+        if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
+          newErrors[field.name] = t("apikeys.guide.fieldLength", { max: field.maxLength });
+        if (field.name === "scopes") {
+          if (!selected.length) newErrors.scopes = t("apikeys.noScopesSelected");
+          else if (stale) newErrors.scopes = t("apikeys.guide.catalogChanged");
+          else if (selected.join(",").length > 200)
+            newErrors.scopes = t("apikeys.guide.scopeLength");
+        }
+        if (
+          ["rateLimitPerMinute", "monthlyQuota"].includes(field.name) &&
+          value != null &&
+          value !== ""
+        ) {
+          const n = Number(value);
+          if (!Number.isInteger(n) || n < 0 || n > 2147483647)
+            newErrors[field.name] = t("apikeys.settings.integerRange", { min: 0, max: 2147483647 });
+        }
+      }
+    }
+    setErrors(newErrors);
+    const invalid = visible.find((f) => newErrors[f.name]);
+    if (invalid) {
+      setStep(stage(invalid.name));
+      focusFirstErrorField(invalid.name);
+      return;
+    }
+    if (firstNativeInvalid) {
+      firstNativeInvalid.focus();
+      return;
+    }
+    if (!reviewing) {
+      setStep(steps[index + 1]);
+      return;
+    }
+    submitting.current = true;
+    setPending(true);
+    setNotice("");
+    try {
+      await submitCrudCreate(vm, {
+        data: toSubmitData(
+          visible,
+          Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)),
+        ),
+        isRestricted: restricted,
+        discovery,
+        entityTypeKey: writableEntityTypeKey,
+        typedCustomFieldRestrictions: config.typedCustomFieldRestrictions,
+      });
+    } catch (cause) {
+      if (hasReceipt()) setIssued(true);
+      else if (!isSudoCancelledError(cause)) setNotice(t("apikeys.createRejected"));
+    } finally {
+      submitting.current = false;
+      setPending(false);
+    }
+  }
+
+  return {
+    step,
+    index,
+    reviewing,
+    currentFields,
+    visible,
+    values,
+    selected,
+    errors,
+    notice,
+    blocked,
+    issued,
+    locked,
+    disabled,
+    busy,
+    heading,
+    formRef,
+    submit,
+    back,
+    cancel,
+    change,
+    discovery,
+    catalogNotice,
+    customNotice,
+    writableEntityTypeKey,
+    dirtyGuardDialog: lifecycle.dirtyGuardDialog,
+  };
+}
