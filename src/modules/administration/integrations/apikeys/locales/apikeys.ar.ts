@@ -2,6 +2,9 @@ export const ar = {
   apikeys: {
     list: {
       all: "كل المفاتيح",
+      scopes: "النطاقات",
+      created: "الإنشاء",
+      expires: "الانتهاء",
       filter: "تصفية المفاتيح حسب الحالة",
       clearStatus: "إزالة عامل تصفية الحالة",
       page: "حالة المفاتيح في هذه الصفحة",

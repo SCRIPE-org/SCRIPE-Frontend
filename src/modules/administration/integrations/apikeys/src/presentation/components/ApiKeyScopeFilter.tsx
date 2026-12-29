@@ -19,7 +19,7 @@ export function ApiKeyScopeFilter({ codes, selected, onSelect }: ApiKeyScopeFilt
     >
       <SelectTrigger
         aria-label={t("apikeys.list.scope")}
-        className="h-10 w-full min-w-0 bg-nx-surface sm:h-9 sm:w-56"
+        className="h-10 w-full min-w-0 max-w-full bg-nx-surface md:h-8 md:w-56 md:text-xs"
       >
         <SelectValue />
       </SelectTrigger>

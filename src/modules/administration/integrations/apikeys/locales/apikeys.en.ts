@@ -2,6 +2,9 @@ export const en = {
   apikeys: {
     list: {
       all: "All keys",
+      scopes: "Scopes",
+      created: "Created",
+      expires: "Expires",
       filter: "Filter keys by status",
       clearStatus: "Clear status filter",
       page: "Status on this page",

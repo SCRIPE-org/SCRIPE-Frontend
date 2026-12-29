@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity } from "react";
+import { Activity, useSyncExternalStore } from "react";
 import { ApiKeyCreationGuide } from "../components/ApiKeyCreationGuide";
 import Link from "@core/routing/link";
 import { useRouter } from "@core/routing/navigation";
@@ -24,9 +24,18 @@ import { PageHeader } from "@core/ui/page-header";
 import { ApiKeyScopeFilter } from "../components/ApiKeyScopeFilter";
 import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
 
-/**
- * Documentation for module export
- */
+// The shared grid puts inline filters in a sheet below md. Keep scope beside search
+// on desktop and visible directly below search on phones, including in focus mode.
+const inlineFilterQuery = "(min-width: 48rem)";
+function subscribeToWidth(update: () => void) {
+  const query = window.matchMedia(inlineFilterQuery);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}
+function hasInlineFilters() {
+  return window.matchMedia(inlineFilterQuery).matches;
+}
+
 export function ApiKeysView() {
   useModuleLocales(() => import("../../../locales"), "apikeys");
 
@@ -65,6 +74,7 @@ export function ApiKeysView() {
   const canSearch = canView && !hideName;
   const canRevokeRow = canRevoke && !hideStatus;
   const searching = !!vm.searchValue.trim() || selectedScope !== null;
+  const inlineFilters = useSyncExternalStore(subscribeToWidth, hasInlineFilters, () => false);
   const scopeFilter = canView && scopeCodes.length > 0 && (
     <ApiKeyScopeFilter codes={scopeCodes} selected={selectedScope} onSelect={selectScope} />
   );
@@ -81,6 +91,8 @@ export function ApiKeysView() {
     resource: "apikeys",
     customTableProps: {
       // Keep the shared grid controlled when field access removes the search input.
+      // No saved views here. Let the grid persist every density choice, including later changes.
+      onDensityChange: undefined,
       searchValue: canSearch ? vm.searchValue : "",
       restrictedFields: hideStatus ? [...integrationFields, "status"] : integrationFields,
     },
@@ -90,45 +102,50 @@ export function ApiKeysView() {
       placeholder: t("apikeys.list.search"),
       debounceMs: 0,
     },
-    toolbarAppliedFilters: canView && !!(selectedStatus || selectedScope) && (
-      <div className="flex min-w-0 flex-wrap gap-2">
-        {selectedStatus && (
-          <Button
-            size="sm"
-            type="button"
-            variant="outline"
-            className="gap-2"
-            onClick={() => selectStatus(null)}
-          >
-            {t(`apikeys.status.${selectedStatus}`)}
-            <span className="sr-only">{t("apikeys.list.clearStatus")}</span>
-            <X className="size-4" aria-hidden="true" />
-          </Button>
-        )}
-        {selectedScope && (
-          <Button
-            size="sm"
-            type="button"
-            variant="outline"
-            className="min-w-0 gap-2"
-            onClick={() => selectScope(null)}
-          >
-            <span className="sr-only">{t("apikeys.list.clearScope")}</span>
-            <bdi dir="ltr" className="max-w-40 truncate font-mono text-xs">
-              {selectedScope}
-            </bdi>
-            <X className="size-4" aria-hidden="true" />
-          </Button>
-        )}
-      </div>
-    ),
+    enableDensityToggle: true,
+    toolbarFilters: inlineFilters && scopeFilter,
+    toolbarAppliedFilters: canView &&
+      !!(selectedStatus || selectedScope || (!inlineFilters && scopeFilter)) && (
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+          {!inlineFilters && scopeFilter}
+          {selectedStatus && (
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              className="gap-2"
+              onClick={() => selectStatus(null)}
+            >
+              {t(`apikeys.status.${selectedStatus}`)}
+              <span className="sr-only">{t("apikeys.list.clearStatus")}</span>
+              <X className="size-4" aria-hidden="true" />
+            </Button>
+          )}
+          {selectedScope && (
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              className="min-w-0 gap-2"
+              onClick={() => selectScope(null)}
+            >
+              <span className="sr-only">{t("apikeys.list.clearScope")}</span>
+              <bdi dir="ltr" className="max-w-40 truncate font-mono text-xs">
+                {selectedScope}
+              </bdi>
+              <X className="size-4" aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      ),
     hidePageHeader: true,
     customHeaderContent: canView && (
       <div className="flex min-w-0 flex-col gap-4">
         <PageHeader
+          compact
           className="mb-0"
           icon={KeyRound}
-          title={<span className="text-2xl tracking-tight sm:text-3xl">{t("apikeys.title")}</span>}
+          title={<span className="text-2xl tracking-tight">{t("apikeys.title")}</span>}
           description={t("apikeys.description")}
           actions={
             <>
@@ -156,17 +173,14 @@ export function ApiKeysView() {
             </>
           }
         />
-        {showSummary ? (
+        {showSummary && (
           <ApiKeyPageSummary
             items={pageItems}
             selected={selectedStatus}
             onSelect={selectStatus}
             searching={searching}
             paged={vm.pagination.pagesCount > 1}
-            scopeFilter={scopeFilter}
           />
-        ) : (
-          scopeFilter
         )}
       </div>
     ),
@@ -179,14 +193,15 @@ export function ApiKeysView() {
         sortable: true,
         priority: "core",
         render: (_val: unknown, item: ApiKey) => (
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="grid size-7 shrink-0 place-items-center rounded-nx-md bg-nx-raised text-nx-ink-2">
               <KeyRound aria-hidden="true" className="size-4" />
             </span>
             {canView ? (
               <Link
                 href={`/integrations/apikeys/${item.id}`}
-                className="min-w-0 max-w-xs text-sm font-semibold text-nx-ink [overflow-wrap:anywhere] hover:underline"
+                title={item.name || undefined}
+                className="min-w-0 max-w-xs text-sm font-semibold text-nx-ink [overflow-wrap:anywhere] hover:underline md:max-w-52 md:truncate md:focus-visible:whitespace-normal xl:max-w-64"
               >
                 <bdi>{item.name || t("apikeys.untitled")}</bdi>
               </Link>
@@ -206,7 +221,7 @@ export function ApiKeysView() {
           item.prefix ? (
             <span
               dir="ltr"
-              className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs"
+              className="rounded-nx-sm bg-nx-raised px-2 py-1 font-mono text-xs font-medium text-nx-ink"
             >
               {item.prefix}…
             </span>
@@ -228,14 +243,14 @@ export function ApiKeysView() {
       },
       {
         key: "scopes",
-        label: t("apikeys.scopes"),
+        label: t("apikeys.list.scopes"),
         priority: "secondary",
         render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
       },
 
       {
         key: "expiresAt",
-        label: t("apikeys.expiresAt"),
+        label: t("apikeys.list.expires"),
         priority: "secondary",
         render: (_val: unknown, item: ApiKey) =>
           item.expiresAt === null ? (
@@ -251,7 +266,7 @@ export function ApiKeysView() {
       },
       {
         key: "createdAt",
-        label: t("apikeys.createdAt"),
+        label: t("apikeys.list.created"),
         priority: "secondary",
         render: (_val: unknown, item: ApiKey) =>
           item.createdAt && parseUtcDate(item.createdAt) ? (

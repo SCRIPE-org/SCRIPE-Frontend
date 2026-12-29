@@ -3,14 +3,20 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 
-function Scope({ code }: { code: string }) {
+function Scope({ code, preview = false }: { code: string; preview?: boolean }) {
   return (
     <Badge
       variant="secondary"
       dir="ltr"
-      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm font-mono text-xs [overflow-wrap:anywhere]"
+      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm border-transparent bg-nx-raised text-xs [overflow-wrap:anywhere]"
     >
-      {code}
+      {preview ? (
+        <span className="min-w-0 truncate" title={code}>
+          {code}
+        </span>
+      ) : (
+        code
+      )}
     </Badge>
   );
 }
@@ -21,9 +27,15 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] }) {
   const visible = scopes.slice(0, scopes.length > 2 ? 1 : 2);
   const extra = scopes.length - visible.length;
   return (
-    <div className="flex min-w-0 max-w-64 flex-wrap items-center gap-1">
+    <div
+      className={
+        extra
+          ? "flex min-w-0 max-w-56 items-center gap-1"
+          : "flex min-w-0 max-w-56 flex-wrap items-center gap-1"
+      }
+    >
       {visible.map((code) => (
-        <Scope key={code} code={code} />
+        <Scope key={code} code={code} preview={extra > 0} />
       ))}
       {extra > 0 && (
         <Popover>
@@ -32,11 +44,11 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] }) {
               type="button"
               variant="ghost"
               size="sm"
-              className="min-h-8 gap-1 px-2 py-1 text-xs text-nx-accent"
-              aria-label={t("apikeys.allScopes")}
+              className="min-h-8 shrink-0 gap-1 px-2 py-1 text-xs text-nx-accent"
             >
               <bdi dir="ltr">+{new Intl.NumberFormat(language).format(extra)}</bdi>{" "}
               {t("apikeys.more")}
+              <span className="sr-only"> {t("apikeys.allScopes")}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent

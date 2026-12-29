@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, renderHook, within, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SudoCancelledError } from "@core/store/useSudoStore";
 
 import { useCrudColumns } from "@core/crud/hooks/useCrudColumns";
@@ -124,7 +124,15 @@ async function mountList(item = row) {
 }
 
 describe("API key list revocation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(min-width: 48rem)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     vi.resetAllMocks();
     Object.assign(copy, { language: "en", restricted: "", field: "name", denied: "" });
     Object.assign(scope, { tenantScope: "one", tenantSegment: "t1", epoch: 1, allowed: true });
@@ -155,18 +163,18 @@ describe("API key list revocation", () => {
         await client.refetchQueries({ queryKey: ["apikeys"] });
       });
       await waitFor(() => expect(latest().viewModel.items).toHaveLength(2));
-      const header = render(<>{latest().config.customHeaderContent}</>);
-      const trigger = header.getByRole("combobox", { name: "apikeys.list.scope" });
+      const filters = render(<>{latest().config.toolbarFilters}</>);
+      const trigger = filters.getByRole("combobox", { name: "apikeys.list.scope" });
       fireEvent.keyDown(trigger, { key: "Enter" });
-      fireEvent.click(await header.findByRole("option", { name: "read" }));
+      fireEvent.click(await filters.findByRole("option", { name: "read" }));
       expect(latest().viewModel.items).toEqual([row]);
       expect(latest().viewModel.pagination.itemsCount).toBe(31);
       expect(getAll).toHaveBeenCalledTimes(2);
       copy.restricted = resource;
       copy.field = "scopes";
       rerender();
-      header.rerender(<>{latest().config.customHeaderContent}</>);
-      expect(header.queryByRole("combobox")).toBeNull();
+      filters.rerender(<>{latest().config.toolbarFilters}</>);
+      expect(filters.queryByRole("combobox")).toBeNull();
       expect(latest().config.toolbarAppliedFilters).toBeFalsy();
       expect(latest().viewModel.items).toEqual([row, next]);
       copy.restricted = "";
@@ -177,9 +185,9 @@ describe("API key list revocation", () => {
 
   it("drops a stale scope when a refreshed page no longer contains it", async () => {
     const { client, latest } = await mountList();
-    const header = render(<>{latest().config.customHeaderContent}</>);
-    fireEvent.keyDown(header.getByRole("combobox"), { key: "Enter" });
-    fireEvent.click(await header.findByRole("option", { name: "read" }));
+    const filters = render(<>{latest().config.toolbarFilters}</>);
+    fireEvent.keyDown(filters.getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(await filters.findByRole("option", { name: "read" }));
     expect(latest().config.toolbarAppliedFilters).toBeTruthy();
     const replacement = row.copyWith({ id: "new", scopes: "read.more" });
     getAll.mockResolvedValueOnce({ items: [replacement], totalCount: 1 });
@@ -188,6 +196,46 @@ describe("API key list revocation", () => {
     });
     await waitFor(() => expect(latest().viewModel.items).toEqual([replacement]));
     expect(latest().config.toolbarAppliedFilters).toBeFalsy();
+  });
+  it("keeps one scope selector in the grid when the viewport crosses the mobile breakpoint", async () => {
+    let wide = true;
+    const change = new Set<() => void>();
+    vi.stubGlobal("matchMedia", () => ({
+      get matches() {
+        return wide;
+      },
+      addEventListener: (_: string, update: () => void) => change.add(update),
+      removeEventListener: (_: string, update: () => void) => change.delete(update),
+    }));
+    const { latest } = await mountList();
+    const slots = () => {
+      const { customHeaderContent, toolbarFilters, toolbarAppliedFilters } = latest().config;
+      return (
+        <>
+          {customHeaderContent}
+          {toolbarFilters}
+          {toolbarAppliedFilters}
+        </>
+      );
+    };
+    expect(latest().config.enableDensityToggle).toBe(true);
+    expect(latest().config.customTableProps?.density).toBeUndefined();
+    expect(latest().config.customTableProps).toHaveProperty("onDensityChange", undefined);
+    expect(latest().config.toolbarFilters).toBeTruthy();
+    const controls = render(slots());
+    fireEvent.keyDown(controls.getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(await controls.findByRole("option", { name: "read" }));
+    for (const desktop of [false, true]) {
+      act(() => {
+        wide = desktop;
+        for (const update of change) update();
+      });
+      controls.rerender(slots());
+      expect(Boolean(latest().config.toolbarFilters)).toBe(desktop);
+      expect(controls.getByRole("combobox")).toHaveTextContent("read");
+      expect(controls.getByRole("button", { name: /apikeys.list.clearScope/ })).toBeVisible();
+    }
+    expect(getAll).toHaveBeenCalledTimes(1);
   });
   it("clears a local search when the authorized field set changes", async () => {
     const { latest, rerender } = await mountList();

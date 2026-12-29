@@ -29,7 +29,6 @@ interface ApiKeyPageSummaryProps {
   onSelect: (status: Status | null) => void;
   searching: boolean;
   paged: boolean;
-  scopeFilter: React.ReactNode;
 }
 
 export function ApiKeyPageSummary({
@@ -38,7 +37,6 @@ export function ApiKeyPageSummary({
   onSelect,
   searching,
   paged,
-  scopeFilter,
 }: ApiKeyPageSummaryProps) {
   const { t, language } = useI18n();
   const number = new Intl.NumberFormat(language);
@@ -64,6 +62,11 @@ export function ApiKeyPageSummary({
       value: counts.active,
       icon: CircleCheck,
       tone: "text-success bg-success/10",
+      share: items.length
+        ? new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 }).format(
+            counts.active / items.length,
+          )
+        : undefined,
       hint: items.length > 0 && (
         <Progress
           aria-label={t("apikeys.list.active")}
@@ -93,17 +96,17 @@ export function ApiKeyPageSummary({
     },
   ];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:gap-4">
-        {metrics.map(({ label, value, icon: Icon, tone, hint }, index) => (
+        {metrics.map(({ label, value, icon: Icon, tone, hint, share }, index) => (
           <div
             key={label}
             className={cn(
-              "relative flex min-w-0 flex-col gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-3 sm:py-3 sm:pe-4 sm:ps-16",
-              index === 0 && "border-nx-accent/50 bg-nx-accent-wash",
+              "relative flex min-w-0 flex-col gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-3 sm:pe-4 sm:ps-16",
+              index === 0 && "border-nx-accent/40 bg-nx-accent-fill/10",
             )}
           >
-            <dt className="flex items-center gap-2 text-xs font-semibold text-nx-ink sm:text-sm">
+            <dt className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
               <span
                 className={cn(
                   "grid size-6 shrink-0 place-items-center rounded-nx-md sm:absolute sm:start-3 sm:top-4 sm:size-10",
@@ -115,46 +118,45 @@ export function ApiKeyPageSummary({
               {label}
             </dt>
             <dd className="flex flex-1 flex-col justify-between gap-1">
-              <span className="text-2xl font-bold leading-tight tabular-nums tracking-tight text-nx-ink sm:text-3xl">
+              <span className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold leading-tight tabular-nums tracking-tight text-nx-ink">
                 {number.format(value)}
+                {share && (
+                  <bdi className="text-xs font-medium tracking-normal text-success">{share}</bdi>
+                )}
               </span>
               <div className="flex min-h-4 items-center text-xs text-nx-ink-2">{hint}</div>
             </dd>
           </div>
         ))}
       </dl>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <fieldset
-          aria-label={t("apikeys.list.filter")}
-          className="grid w-full min-w-0 grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-2"
-        >
-          {options.map(({ status, label, icon: Icon, tone }) => {
-            const active = selected === status;
-            if (status === "unknown" && !counts.unknown && !active) return null;
-            return (
-              <Button
-                key={label}
-                type="button"
-                variant="ghost"
-                aria-pressed={active}
-                onClick={() => onSelect(status)}
-                className={cn(
-                  "min-h-10 gap-1.5 rounded-full px-3 text-xs font-semibold sm:min-h-9 sm:text-sm",
-                  active &&
-                    "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill-hover hover:text-nx-on-fill",
-                )}
-              >
-                <Icon aria-hidden="true" className={cn("size-4", !active && tone)} />
-                {t(label)}
-                <bdi className="tabular-nums">
-                  ({number.format(status === null ? items.length : counts[status])})
-                </bdi>
-              </Button>
-            );
-          })}
-        </fieldset>
-        {scopeFilter}
-      </div>
+      <fieldset
+        aria-label={t("apikeys.list.filter")}
+        className="grid w-full min-w-0 grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-2"
+      >
+        {options.map(({ status, label, icon: Icon, tone }) => {
+          const active = selected === status;
+          if (status === "unknown" && !counts.unknown && !active) return null;
+          return (
+            <Button
+              key={label}
+              type="button"
+              variant="ghost"
+              aria-pressed={active}
+              onClick={() => onSelect(status)}
+              className={cn(
+                "min-h-10 gap-1.5 rounded-full px-3 text-xs font-semibold sm:min-h-9 sm:text-sm",
+                active && "bg-nx-ink text-nx-ground hover:bg-nx-ink/90 hover:text-nx-ground",
+              )}
+            >
+              <Icon aria-hidden="true" className={cn("size-4", !active && tone)} />
+              {t(label)}
+              <bdi className="tabular-nums">
+                ({number.format(status === null ? items.length : counts[status])})
+              </bdi>
+            </Button>
+          );
+        })}
+      </fieldset>
     </div>
   );
 }
