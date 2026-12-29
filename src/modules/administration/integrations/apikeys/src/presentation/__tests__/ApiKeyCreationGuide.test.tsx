@@ -274,7 +274,10 @@ describe("API key creation guide", () => {
     const { days30, never } = en.apikeys.expirations;
     fireEvent.click(await screen.findByRole("radio", { name: days30 }));
     expect(within(expiry).getByRole("radio", { name: days30 })).toBeChecked();
-    fireEvent.click(screen.getByLabelText(translate("common.clearSelection")));
+    const clear = screen.getByLabelText(translate("common.clearSelection"));
+    clear.focus();
+    fireEvent.click(clear);
+    expect(within(expiry).getByRole("radio", { name: days30 })).toHaveFocus();
     expect(within(expiry).queryByRole("radio", { checked: true })).toBeNull();
     click("Continue");
     expect(expiry).toHaveAttribute("aria-invalid", "true");

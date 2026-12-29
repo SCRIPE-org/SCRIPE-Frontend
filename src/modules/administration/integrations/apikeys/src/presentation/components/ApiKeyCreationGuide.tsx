@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -106,6 +107,8 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const name = String(values.name ?? "").trim();
   const expiry = visible.find((field) => field.name === "expiryDays");
   const days = String(values.expiryDays ?? "");
+  const selectedDuration = guide.customExpiry ? "custom" : days;
+  const durationControl = useRef<HTMLButtonElement>(null);
   const duration = guide.customExpiry
     ? /^\d+$/.test(days) && Number(days) > 0
       ? t(Number(days) === 1 ? "apikeys.guide.oneDay" : "apikeys.guide.days", {
@@ -332,7 +335,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                       className="h-7 gap-1 px-2 text-xs text-nx-ink-2"
                                       disabled={busy || locked || (!days && !guide.customExpiry)}
                                       aria-label={t("common.clearSelection")}
-                                      onClick={() => guide.chooseExpiry("")}
+                                      onClick={() => {
+                                        durationControl.current?.focus();
+                                        guide.chooseExpiry("");
+                                      }}
                                     >
                                       <X aria-hidden="true" className="size-3.5" />
                                       {t("common.clearSelection")}
@@ -347,7 +353,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                     aria-invalid={!!guide.errors.expiryDays}
                                     disabled={busy || locked}
                                     className="flex flex-wrap gap-2"
-                                    value={guide.customExpiry ? "custom" : days}
+                                    value={selectedDuration}
                                     onValueChange={guide.chooseExpiry}
                                   >
                                     {[
@@ -359,6 +365,11 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                         className="flex min-h-10 flex-auto cursor-pointer items-center justify-center gap-2 rounded-nx-md border border-nx-line bg-nx-surface px-3 py-2 text-sm font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-nx-accent-fill-border has-[[data-state=checked]]:bg-nx-accent-fill/15 has-[:disabled]:cursor-not-allowed"
                                       >
                                         <RadioGroupItem
+                                          ref={
+                                            item.value === selectedDuration
+                                              ? durationControl
+                                              : undefined
+                                          }
                                           value={item.value}
                                           disabled={"disabled" in item && !!item.disabled}
                                         />

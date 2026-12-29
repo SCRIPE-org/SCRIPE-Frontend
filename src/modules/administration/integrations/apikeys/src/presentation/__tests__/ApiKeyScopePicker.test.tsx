@@ -44,6 +44,21 @@ describe("API key scope picker", () => {
     ).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("keeps the group context when paging through a large catalog", () => {
+    render(
+      <ApiKeyScopePicker
+        options={[...options.slice(0, 8), { value: "users.read", label: "Read users" }]}
+        selected={[]}
+        onChange={vi.fn()}
+      />,
+    );
+    const title = screen.getByRole("button", { name: /reports/, expanded: true });
+    expect(title).toHaveTextContent("Read report 1 · Read report 2");
+    fireEvent.click(screen.getByRole("button", { name: /table.nextPage.*reports/ }));
+    expect(title).toHaveTextContent("Read report 1 · Read report 2");
+    expect(screen.getByText("reports.8")).toBeVisible();
+  });
+
   it("never adds unavailable individual permissions via select visible", () => {
     const onChange = vi.fn();
     const grants = [

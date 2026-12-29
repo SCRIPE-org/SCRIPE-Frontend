@@ -222,14 +222,17 @@ function ScopeCard({
   const bulkTooLong = edit && [...bulkValue, ...edit.retained].join(",").length > maxLength;
   const active = group.count > 0;
   const Selection = group.count === group.total ? Check : Minus;
-  const preview =
-    !showLabels && visible.length <= 2
-      ? visible
-          .map((code) => catalog.get(code)?.label)
-          .filter((label) => label && !visible.includes(label))
-          .join(" · ")
-      : "";
-  const subtitle = [group.module !== group.title && group.module, preview]
+  const preview = !showLabels
+    ? group.matches
+        .slice(0, 2)
+        .map((code) => catalog.get(code)?.label)
+        .filter((label, i) => label && label !== group.matches[i])
+        .join(" · ")
+    : "";
+  const subtitle = [
+    group.module !== group.title && group.module,
+    preview && (group.matches.length > 2 ? preview + " …" : preview),
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
