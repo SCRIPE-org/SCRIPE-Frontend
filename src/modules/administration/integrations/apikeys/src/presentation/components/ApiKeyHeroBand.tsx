@@ -131,7 +131,7 @@ export function ApiKeyHeroBand({
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
-          <span className="shrink-0 rounded-nx-lg border border-nx-line bg-nx-accent-wash p-2.5 text-nx-accent sm:p-3">
+          <span className="shrink-0 rounded-nx-lg border border-nx-line bg-nx-accent-fill/20 p-2.5 text-nx-accent sm:p-3">
             <KeyRound aria-hidden="true" className="size-6" />
           </span>
           <div className="min-w-0">
@@ -139,7 +139,7 @@ export function ApiKeyHeroBand({
               <h1
                 ref={headingRef}
                 tabIndex={-1}
-                className="min-w-0 text-xl font-bold leading-tight text-nx-ink [overflow-wrap:anywhere] md:text-2xl"
+                className="min-w-0 text-xl font-bold leading-tight text-nx-ink [overflow-wrap:anywhere] md:text-3xl ltr:tracking-tight"
               >
                 <bdi>
                   {isRestricted("name")
@@ -186,7 +186,7 @@ export function ApiKeyHeroBand({
                 onClick={onRevoke}
                 disabled={actionsDisabled}
                 loading={isRevoking}
-                className="min-h-11 grow gap-2 border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/10 md:min-h-9"
+                className="min-h-11 grow gap-2 border-destructive/40 bg-destructive/5 text-destructive hover:border-destructive hover:bg-destructive/10 md:min-h-9"
               >
                 {!isRevoking && <Ban className="h-3.5 w-3.5" aria-hidden="true" />}
                 {t("apikeys.revoke")}
@@ -199,7 +199,7 @@ export function ApiKeyHeroBand({
       <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-y-3 rounded-nx-lg border border-nx-line bg-nx-surface py-3 empty:hidden">
         {prefix && (
           <div className="relative ms-4 w-fit pe-12">
-            <dt className="text-xs text-nx-ink-2">{t("apikeys.prefix")}</dt>
+            <dt className="text-xs font-medium text-nx-ink-2">{t("apikeys.prefix")}</dt>
             <dd className="mt-1 text-sm font-medium text-nx-ink">
               <code dir="ltr">{prefix}…</code>
               <Button
@@ -225,8 +225,8 @@ export function ApiKeyHeroBand({
               key={field}
               className="grid grid-cols-[auto_1fr] items-center gap-x-3 border-nx-line px-4 sm:border-s sm:first:border-s-0"
             >
-              <dt className="col-span-2 grid grid-cols-subgrid text-xs text-nx-ink-2">
-                <Icon aria-hidden="true" className="size-5 translate-y-2.5" />
+              <dt className="col-span-2 grid grid-cols-subgrid text-xs font-medium text-nx-ink-2">
+                <Icon aria-hidden="true" className="size-6 translate-y-3 text-nx-accent" />
                 {label}
               </dt>
               <dd className="col-start-2 text-sm font-medium tabular-nums text-nx-ink">

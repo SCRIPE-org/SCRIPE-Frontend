@@ -102,10 +102,13 @@ export function ApiKeySettingsPanel({
   );
   if (!editable || !draft) {
     return (
-      <Card className="min-w-0">
+      <Card className="min-w-0 gap-2">
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4 pb-2 sm:px-5">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-nx-accent" />
+          <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <ShieldCheck
+              aria-hidden="true"
+              className="size-8 shrink-0 rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent"
+            />
             {t(rows.length ? "apikeys.settings.title" : "apikeys.detailTitle")}
           </CardTitle>
           {editable && (

@@ -23,7 +23,25 @@ import type { ApiKey } from "../../domain/entities/ApiKey";
 import { Button } from "@core/ui/button";
 import { PageHeader } from "@core/ui/page-header";
 import { ApiKeyScopeFilter } from "../components/ApiKeyScopeFilter";
-import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
+import { Ban, Clock, KeyRound, Plus, RefreshCw, X } from "lucide-react";
+
+// Row identity uses only the visible lifecycle. Never infer an environment or a
+// provider from the name, prefix or grants.
+const keyIcons = {
+  active: { icon: KeyRound, tone: "bg-nx-accent-wash text-nx-accent" },
+  expired: { icon: Clock, tone: "bg-warning/10 text-nx-warning-strong" },
+  revoked: { icon: Ban, tone: "bg-destructive/10 text-destructive" },
+  unknown: { icon: KeyRound, tone: "bg-nx-raised text-nx-ink-2" },
+} as const;
+
+function KeyIdentityIcon({ status }: { status: ApiKey["status"] }) {
+  const { icon: Icon, tone } = keyIcons[status];
+  return (
+    <span className={`grid size-8 shrink-0 place-items-center rounded-nx-md ${tone}`}>
+      <Icon aria-hidden="true" className="size-4" />
+    </span>
+  );
+}
 
 // The shared grid puts inline filters in a sheet below md. Keep scope beside search
 // on desktop and visible directly below search on phones, including in focus mode.
@@ -130,6 +148,8 @@ export function ApiKeysView() {
       // Keep the shared grid controlled when field access removes the search input.
       // No saved views here. Let the grid persist every density choice, including later changes.
       onDensityChange: undefined,
+      className:
+        "[&_thead_th]:bg-nx-surface-subtle [&_thead_th]:font-semibold [&_thead_th]:text-nx-ink [&[data-density=default]_tbody_td]:py-2",
       searchValue: canSearch ? vm.searchValue : "",
       restrictedFields: hideStatus ? [...integrationFields, "status"] : integrationFields,
     },
@@ -177,22 +197,31 @@ export function ApiKeysView() {
       ),
     hidePageHeader: true,
     customHeaderContent: canView && (
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-3">
         <PageHeader
           className="mb-0"
-          icon={KeyRound}
           title={
-            <span className="text-2xl font-bold sm:text-3xl ltr:tracking-tight">
+            <span className="relative block ps-14 text-2xl font-bold sm:ps-16 sm:text-3xl ltr:tracking-tight">
+              <span
+                aria-hidden="true"
+                className="absolute start-0 top-0 grid size-11 place-items-center rounded-nx-lg bg-nx-accent text-nx-ground sm:size-13"
+              >
+                <KeyRound className="size-6" />
+              </span>
               {t("apikeys.title")}
             </span>
           }
-          description={<span className="text-sm leading-relaxed">{t("apikeys.description")}</span>}
+          description={
+            <span className="block ps-14 text-sm font-medium leading-snug text-nx-ink-2 sm:ps-16">
+              {t("apikeys.description")}
+            </span>
+          }
           actions={
             <>
               <Button
                 type="button"
                 variant="outline"
-                className="gap-2 px-4"
+                className="gap-2 bg-nx-surface px-4 font-semibold"
                 size="lg"
                 onClick={vm.refresh}
               >
@@ -203,7 +232,7 @@ export function ApiKeysView() {
                 <Button
                   type="button"
                   size="lg"
-                  className="gap-2 px-5"
+                  className="gap-2 px-5 font-bold"
                   onClick={() => vm.setIsCreateModalOpen(true)}
                 >
                   <Plus aria-hidden="true" className="size-4" />
@@ -234,14 +263,12 @@ export function ApiKeysView() {
         priority: "core",
         render: (_val: unknown, item: ApiKey) => (
           <div className="flex min-w-0 items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-accent-wash text-nx-accent">
-              <KeyRound aria-hidden="true" className="size-4" />
-            </span>
+            <KeyIdentityIcon status={hideStatus ? "unknown" : item.status} />
             {canView ? (
               <Link
                 href={`/integrations/apikeys/${item.id}`}
                 title={item.name || undefined}
-                className="min-w-0 max-w-xs text-sm font-semibold text-nx-ink [overflow-wrap:anywhere] hover:underline md:max-w-52 md:truncate md:focus-visible:whitespace-normal xl:max-w-64"
+                className="min-w-0 max-w-xs text-sm font-bold leading-snug text-nx-ink [overflow-wrap:anywhere] hover:underline md:max-w-52 md:truncate md:focus-visible:whitespace-normal xl:max-w-64"
               >
                 <bdi>{item.name || t("apikeys.untitled")}</bdi>
               </Link>
@@ -261,7 +288,7 @@ export function ApiKeysView() {
           item.prefix ? (
             <span
               dir="ltr"
-              className="rounded-nx-sm bg-nx-raised px-2 py-1 font-mono text-xs font-medium text-nx-ink"
+              className="inline-flex rounded-nx-sm border border-nx-line bg-nx-ground px-2 py-0.5 font-mono text-xs font-semibold text-nx-ink"
             >
               {item.prefix}…
             </span>

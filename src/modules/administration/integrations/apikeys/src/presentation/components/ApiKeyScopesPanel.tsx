@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Search } from "lucide-react";
+import { ListChecks, Pencil, Search } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
@@ -190,7 +190,11 @@ export function ApiKeyScopesPanel({
   return (
     <Card className="flex min-w-0 flex-col">
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-3 sm:px-5">
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold">
+          <ListChecks
+            aria-hidden="true"
+            className="size-8 rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent"
+          />
           {t("apikeys.scopesPanel.title")}
           <Badge variant="secondary" aria-live="polite">
             {selected.size}

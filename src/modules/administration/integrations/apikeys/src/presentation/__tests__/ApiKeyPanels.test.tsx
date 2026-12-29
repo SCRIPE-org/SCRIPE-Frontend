@@ -1,3 +1,4 @@
+import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
@@ -54,6 +55,36 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+  it("shows only dated grant changes and respects the nested field restrictions", () => {
+    const record = detail.copyWith({
+      scopeChanges: [
+        {
+          changedAt: "2026-02-10T07:30:00Z",
+          changedByUserName: "Private reviewer",
+          previousScopes: "A,b,c",
+          newScopes: "a,d",
+        },
+      ],
+    });
+    const renderHistory = () => <ApiKeyScopeHistory detail={record} />;
+    const { container, rerender } = render(renderHistory());
+    expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-02-10T07:30:00.000Z");
+    expect(container).toHaveTextContent("+1");
+    expect(container).toHaveTextContent("−2");
+    expect(container).not.toHaveTextContent("Private reviewer");
+    for (const field of [
+      "apikeys.scopeChanges",
+      "integrations.scopes",
+      "apikeys.scopeChanges.newScopes",
+      "integrations.changedAt",
+      "apikeys.previousScopes",
+    ]) {
+      restricted.clear();
+      restricted.add(field);
+      rerender(renderHistory());
+      expect(container).toBeEmptyDOMElement();
+    }
+  });
 
   it.each([
     [{}, "unknown"],

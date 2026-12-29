@@ -1,5 +1,6 @@
 "use client";
 
+import { ChartNoAxesCombined } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@core/ui/toggle-group";
@@ -94,7 +95,10 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
     <Card className="min-w-0">
       <CardHeader className="px-4 pb-3 pt-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="text-sm font-semibold">{title}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <ChartNoAxesCombined className="size-5 text-nx-accent" aria-hidden="true" />
+            {title}
+          </CardTitle>
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <ToggleGroup
               type="single"

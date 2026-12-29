@@ -14,7 +14,7 @@ import {
   type CellStatusDotTone,
   type DataGridColumn,
 } from "@core/crud";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Logs } from "lucide-react";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
 import { getStatusCodeGroup } from "../../domain/entities/ApiKeyActivity";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -169,7 +169,8 @@ export function ApiKeyActivityLog({
   return (
     <Card className="flex min-h-[220px] min-w-0 flex-col overflow-hidden border-nx-line bg-nx-surface">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-nx-line px-4 py-3 md:px-6">
-        <CardTitle className="text-sm font-semibold text-nx-ink">
+        <CardTitle className="flex items-center gap-2 text-base font-bold text-nx-ink">
+          <Logs className="size-5 text-nx-accent" aria-hidden="true" />
           {t("apikeys.activity.title")}
         </CardTitle>
         <Button

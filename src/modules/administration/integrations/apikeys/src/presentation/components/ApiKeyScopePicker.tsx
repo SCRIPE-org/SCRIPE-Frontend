@@ -153,7 +153,7 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
         </p>
       )}
       {shown.length ? (
-        <ul className="divide-y divide-nx-line overflow-hidden rounded-nx-md border border-nx-line">
+        <ul className="grid min-w-0 gap-2.5 sm:grid-cols-2">
           {shown.map((code, index) => {
             const option = catalog.get(code);
             const checked = chosen.has(code);
@@ -161,9 +161,12 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
             const locked = disabled || over || (!checked && option?.disabled);
             const rowId = id + "-" + (start + index);
             return (
-              <li key={code} className={checked ? "bg-nx-accent-wash" : "bg-nx-surface"}>
+              <li
+                key={code}
+                className={`min-w-0 overflow-hidden rounded-nx-lg border transition-colors motion-reduce:transition-none ${checked ? "border-nx-accent/50 bg-nx-accent-fill/10" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
+              >
                 {option ? (
-                  <div className="flex items-center gap-3 ps-3 has-[:enabled]:hover:bg-nx-hover">
+                  <div className="flex h-full items-center gap-3 ps-3.5">
                     <Checkbox
                       id={rowId}
                       disabled={locked}
@@ -179,11 +182,21 @@ export function ApiKeyScopePicker({ options, selected, onChange, disabled, error
                       htmlFor={rowId}
                       className={
                         locked
-                          ? "min-w-0 flex-1 py-2.5 pe-3"
-                          : "min-w-0 flex-1 cursor-pointer py-2.5 pe-3"
+                          ? "min-w-0 flex-1 py-3 pe-3"
+                          : "min-w-0 flex-1 cursor-pointer py-3 pe-3"
                       }
                     >
-                      <ScopeName code={code} label={option.label} />
+                      <span className="flex min-w-0 flex-col items-start gap-1.5 text-start [overflow-wrap:anywhere]">
+                        {option.label && option.label !== code && (
+                          <bdi className="text-sm font-semibold text-nx-ink">{option.label}</bdi>
+                        )}
+                        <bdi
+                          dir="ltr"
+                          className={`max-w-full rounded-full border px-2 py-0.5 font-mono text-xs ${checked ? "border-nx-accent/30 bg-nx-surface text-nx-accent" : "border-nx-line bg-nx-ground text-nx-ink-2"}`}
+                        >
+                          {code}
+                        </bdi>
+                      </span>
                     </Label>
                   </div>
                 ) : (

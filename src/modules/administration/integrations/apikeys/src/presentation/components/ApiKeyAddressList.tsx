@@ -40,6 +40,9 @@ export function ApiKeyAddressList({
   const pending = editingFrom === null ? "" : entries.slice(editingFrom).join(",");
   const length = normalizeApiKeyAddresses(value).length;
   const issue = attempted || length > apiKeyAddressLimit ? validateApiKeyAddresses(value) : null;
+  const plainIpv6 = entries.some(
+    (item) => item.includes(":") && !item.includes("/") && !validateApiKeyAddresses(item),
+  );
   const message = error || (issue && t("apikeys.guide." + issue));
 
   function update(addresses: string[], input: string, commit = false) {
@@ -115,6 +118,11 @@ export function ApiKeyAddressList({
       </div>
       <p id={id + "-hint"} className="text-xs leading-relaxed text-nx-ink-2">
         {hint ?? t("apikeys.guide.addressHint")}
+        {plainIpv6 && (
+          <span className="mt-1 block font-medium text-nx-ink">
+            {t("apikeys.guide.addressExact")}
+          </span>
+        )}
       </p>
       {message && (
         <p role="alert" id={id + "-error"} className="text-sm text-destructive">

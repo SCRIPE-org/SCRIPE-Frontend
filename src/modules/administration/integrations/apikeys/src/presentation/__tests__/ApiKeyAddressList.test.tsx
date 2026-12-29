@@ -92,6 +92,17 @@ function mount(value = "") {
 }
 
 describe("API key address list", () => {
+  it("explains exact IPv6 matching without rewriting the operator's entry", () => {
+    const { field, changed } = mount();
+    expect(field).not.toHaveAccessibleDescription(/addressExact/);
+    fireEvent.change(field, { target: { value: "2001:DB8::1" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(field).toHaveAccessibleDescription(/addressExact/);
+    expect(changed).toHaveBeenLastCalledWith("2001:DB8::1");
+    fireEvent.click(screen.getByRole("button", { name: /addressRemove/ }));
+    fireEvent.change(field, { target: { value: "2001:DB8::1/128" } });
+    expect(field).not.toHaveAccessibleDescription(/addressExact/);
+  });
   it("exposes pending text immediately, adds with Enter and never submits the parent form", () => {
     const { field, changed, submit } = mount("192.0.2.1");
     fireEvent.change(field, { target: { value: "2001:db8::2" } });

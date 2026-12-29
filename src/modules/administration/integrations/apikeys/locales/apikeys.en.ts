@@ -37,6 +37,8 @@ export const en = {
         "Add one address or CIDR range at a time, or paste a list. Leave empty to allow any IP.",
       addressEditHint:
         "Add an address or CIDR range. Keep at least one entry if access is already restricted.",
+      addressExact:
+        "Plain IPv6 addresses must match the server’s spelling exactly. Use /128 to match a single IPv6 address regardless of spelling.",
       addressPlaceholder: "192.0.2.10, 192.0.2.0/24",
       addressAdd: "Add",
       addressRemove: "Remove {{address}}",
@@ -252,6 +254,9 @@ export const en = {
       whitelist: "Allowed IP addresses",
     },
     scopesPanel: {
+      history: "Recent permission changes",
+      added: "Added",
+      removed: "Removed",
       catalogChanged:
         "A permission you edited is no longer available. Cancel and reopen the editor to review the current list.",
       catalogFailed: "Could not load available permissions. Try again to edit scopes.",

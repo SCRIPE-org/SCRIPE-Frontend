@@ -5,6 +5,7 @@ import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useParams, useRouter } from "@core/routing/navigation";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
+import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
@@ -111,7 +112,7 @@ function KeyDetail({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 bg-nx-ground pb-12">
+    <div className="flex min-w-0 flex-1 flex-col gap-3.5 bg-nx-ground pb-4">
       <ApiKeyHeroBand
         detail={detail}
         isRotating={vm.isRotating}
@@ -159,13 +160,13 @@ function KeyDetail({
         </Alert>
       )}
 
+      {vm.statsFailed ? (
+        <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
+      ) : (
+        vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
+      )}
       <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,32%)]">
         <div className="grid min-w-0 gap-4 empty:hidden xl:has-[+:empty]:col-span-full">
-          {vm.statsFailed ? (
-            <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
-          ) : (
-            vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
-          )}
           {vm.chartFailed ? (
             <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
           ) : vm.stats?.totalHits === 0 && active ? (
@@ -177,16 +178,6 @@ function KeyDetail({
               onRangeChange={vm.handleChartRangeChange}
             />
           )}
-        </div>
-        <div className="grid min-w-0 gap-4 empty:hidden">
-          <ApiKeySettingsPanel
-            detail={detail}
-            isUpdating={vm.isBusy}
-            isSaving={vm.savingEditor === "settings"}
-            recovery={vm.writeNotice?.kind === "settings" ? recovery : undefined}
-            onUpdate={vm.update}
-            canUpdate={canUpdate}
-          />
           <ApiKeyScopesPanel
             detail={detail}
             isUpdating={vm.isBusy}
@@ -199,6 +190,17 @@ function KeyDetail({
             permissions={vm.permissions}
             isLoading={vm.isPermissionsLoading}
           />
+        </div>
+        <div className="grid min-w-0 gap-4 empty:hidden">
+          <ApiKeySettingsPanel
+            detail={detail}
+            isUpdating={vm.isBusy}
+            isSaving={vm.savingEditor === "settings"}
+            recovery={vm.writeNotice?.kind === "settings" ? recovery : undefined}
+            onUpdate={vm.update}
+            canUpdate={canUpdate}
+          />
+          <ApiKeyScopeHistory detail={detail} />
         </div>
       </div>
       {vm.activityFailed ? (
