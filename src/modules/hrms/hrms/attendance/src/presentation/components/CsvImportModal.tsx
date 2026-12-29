@@ -91,14 +91,13 @@ function CsvPreviewWorkbench({ rows }: { rows: CsvPreviewResult["rows"] }) {
   );
 
   return (
-    <div className="max-h-60 overflow-y-auto rounded-lg border border-nx-line bg-nx-ground">
+    <div className="max-h-60 overflow-auto rounded-lg border border-nx-line bg-nx-ground">
       <TanStackCrudTable<CsvPreviewTableRow>
         tableId="hrms.attendance.csv-preview"
         data={data}
         columns={columns}
         hideToolbar
         hidePagination
-        enableResponsiveColumns
         emptyMessage={t("attendance.noRecords")}
       />
     </div>
