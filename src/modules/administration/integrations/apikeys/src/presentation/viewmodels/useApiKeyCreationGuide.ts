@@ -103,13 +103,15 @@ export function useApiKeyCreationGuide({
   const ipList = String(values.ipWhitelist ?? "");
   const addresses = normalizeApiKeyAddresses(ipList);
   const stale = selected.some((code) => !available.has(code));
-  const catalogNotice = catalog.isError
-    ? "catalogError"
-    : catalog.isPending || catalog.isFetching
-      ? "catalogLoading"
-      : !options.length
-        ? "catalogEmpty"
-        : null;
+  const catalogNotice = catalog.isPaused
+    ? "catalogPaused"
+    : catalog.isError
+      ? "catalogError"
+      : catalog.isPending || catalog.isFetching
+        ? "catalogLoading"
+        : !options.length
+          ? "catalogEmpty"
+          : null;
   const customNotice = !writableEntityTypeKey
     ? null
     : discovery.error
@@ -275,6 +277,7 @@ export function useApiKeyCreationGuide({
     values,
     selected,
     options,
+    permissions: catalog.data,
     addresses,
     errors,
     notice,

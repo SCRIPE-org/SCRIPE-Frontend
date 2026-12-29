@@ -73,48 +73,81 @@ export function ApiKeyAddressList({
           {length}/{apiKeyAddressLimit}
         </bdi>
       </div>
-      <div className="flex min-w-0 gap-2">
-        <Input
-          id={id}
-          ref={field}
-          disabled={disabled}
-          dir="ltr"
-          className="min-w-0 flex-1 font-mono"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          placeholder={t("apikeys.guide.addressPlaceholder")}
-          value={pending}
-          aria-invalid={!!message}
-          aria-describedby={message ? id + "-hint " + id + "-error" : id + "-hint"}
-          onChange={(event) => update(added, event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            add();
-          }}
-          onPaste={(event) => {
-            const text = event.clipboardData.getData("text/plain");
-            if (!/[,،\r\n]/.test(text)) return;
-            event.preventDefault();
-            const input = event.currentTarget;
-            const pasted = normalizeApiKeyAddresses(text);
-            const next =
-              pending.slice(0, input.selectionStart ?? 0) +
-              pasted +
-              pending.slice(input.selectionEnd ?? pending.length);
-            update(added, next, true);
-          }}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          disabled={disabled || !pending.trim()}
-          onClick={add}
-        >
-          <Plus aria-hidden="true" className="size-4" />
-          {t("apikeys.guide.addressAdd")}
-        </Button>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {!!added.length && (
+          <ul className="flex min-w-0 flex-wrap gap-2">
+            {added.map((address, index) => (
+              <li
+                className="flex min-w-0 max-w-full items-center gap-1 rounded-full border border-nx-accent-fill-border/60 bg-nx-accent-fill/10 ps-3"
+                key={address + "-" + index}
+              >
+                <bdi dir="ltr" className="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">
+                  {address}
+                </bdi>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="size-9 shrink-0"
+                  disabled={disabled}
+                  aria-label={t("apikeys.guide.addressRemove", { address })}
+                  onClick={() => {
+                    update(
+                      added.filter((_, i) => i !== index),
+                      pending,
+                    );
+                    field.current?.focus();
+                  }}
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex min-w-0 flex-1 basis-60 gap-2">
+          <Input
+            id={id}
+            ref={field}
+            disabled={disabled}
+            dir="ltr"
+            className="min-w-0 flex-1 font-mono"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            placeholder={t("apikeys.guide.addressPlaceholder")}
+            value={pending}
+            aria-invalid={!!message}
+            aria-describedby={message ? id + "-hint " + id + "-error" : id + "-hint"}
+            onChange={(event) => update(added, event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              add();
+            }}
+            onPaste={(event) => {
+              const text = event.clipboardData.getData("text/plain");
+              if (!/[,،\r\n]/.test(text)) return;
+              event.preventDefault();
+              const input = event.currentTarget;
+              const pasted = normalizeApiKeyAddresses(text);
+              const next =
+                pending.slice(0, input.selectionStart ?? 0) +
+                pasted +
+                pending.slice(input.selectionEnd ?? pending.length);
+              update(added, next, true);
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={disabled || !pending.trim()}
+            onClick={add}
+          >
+            <Plus aria-hidden="true" className="size-4" />
+            {t("apikeys.guide.addressAdd")}
+          </Button>
+        </div>
       </div>
       <p id={id + "-hint"} className="text-xs leading-relaxed text-nx-ink-2">
         {hint ?? t("apikeys.guide.addressHint")}
@@ -128,37 +161,6 @@ export function ApiKeyAddressList({
         <p role="alert" id={id + "-error"} className="text-sm text-destructive">
           {message}
         </p>
-      )}
-      {!!added.length && (
-        <ul className="flex min-w-0 flex-wrap gap-2">
-          {added.map((address, index) => (
-            <li
-              className="flex min-w-0 max-w-full items-center gap-1 rounded-nx-md border border-nx-line bg-nx-raised ps-2"
-              key={address + "-" + index}
-            >
-              <bdi dir="ltr" className="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">
-                {address}
-              </bdi>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-9 shrink-0"
-                disabled={disabled}
-                aria-label={t("apikeys.guide.addressRemove", { address })}
-                onClick={() => {
-                  update(
-                    added.filter((_, i) => i !== index),
-                    pending,
-                  );
-                  field.current?.focus();
-                }}
-              >
-                <X aria-hidden="true" className="size-4" />
-              </Button>
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );

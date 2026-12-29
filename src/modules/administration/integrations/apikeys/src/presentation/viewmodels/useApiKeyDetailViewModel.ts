@@ -310,6 +310,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     permissions: catalog.data ?? [],
     isPermissionsLoading: permissionsLoading,
     permissionsFailed: catalog.isError,
+    permissionsPaused: catalog.isPaused,
     retryPermissions: catalog.refetch,
     refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
     // Params/Controls

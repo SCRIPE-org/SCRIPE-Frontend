@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@core/ui/button";
@@ -228,8 +228,8 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    fireEvent.click(screen.getByRole("combobox", { name: en.apikeys.expiration }));
-    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.custom }));
+    expect(screen.getByRole("radiogroup", { name: en.apikeys.expiration })).toBeVisible();
+    fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.custom }));
     const input = () => screen.getByRole("textbox", { name: en.apikeys.customDays });
     fireEvent.change(input(), { target: { value: "30" } });
     fireEvent.change(input(), { target: { value: "٣٠٥" } });
@@ -249,9 +249,8 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.custom }));
+    expect(screen.getByRole("radio", { name: en.apikeys.expirations.never })).toBeChecked();
+    fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.custom }));
     const input = screen.getByRole("textbox", { name: en.apikeys.customDays });
     for (const value of ["", "0", "-4", "1.5", "1e3", "9999999"]) {
       fireEvent.change(input, { target: { value } });
@@ -259,8 +258,7 @@ describe("API key creation guide", () => {
       expect(input).toHaveAttribute("aria-invalid", "true");
       expect(create).not.toHaveBeenCalled();
     }
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.days90 }));
+    fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.days90 }));
     expect(input).not.toBeInTheDocument();
     click("Continue");
     click(en.apikeys.create);
@@ -272,23 +270,21 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
+    const expiry = screen.getByRole("radiogroup", { name: en.apikeys.expiration });
     const { days30, never } = en.apikeys.expirations;
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: days30 }));
-    expect(expiry).toHaveTextContent(days30);
-    fireEvent.click(screen.getByLabelText(translate("common.clearSelection")));
-    expect(expiry).not.toHaveTextContent(never);
+    fireEvent.click(await screen.findByRole("radio", { name: days30 }));
+    expect(within(expiry).getByRole("radio", { name: days30 })).toBeChecked();
+    const clear = screen.getByLabelText(translate("common.clearSelection"));
+    clear.focus();
+    fireEvent.click(clear);
+    expect(within(expiry).getByRole("radio", { name: days30 })).toHaveFocus();
+    expect(within(expiry).queryByRole("radio", { checked: true })).toBeNull();
     click("Continue");
     expect(expiry).toHaveAttribute("aria-invalid", "true");
     expect(create).not.toHaveBeenCalled();
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: never }));
-    expect(expiry).toHaveTextContent(never);
-    fireEvent.click(expiry);
-    const chosen = await screen.findByRole("option", { name: /never/i });
-    expect(within(chosen).getByText(translate("common.selected"))).toBeInTheDocument();
-    fireEvent.keyDown(expiry, { key: "Escape" });
+    fireEvent.click(await screen.findByRole("radio", { name: never }));
+    expect(within(expiry).getByRole("radio", { name: never })).toBeChecked();
+    expect(within(expiry).getByRole("radio", { name: days30 })).not.toBeChecked();
     click("Continue");
     const submit = await screen.findByRole("button", { name: "Generate API Key" });
     expect(within(submit.closest("form")!).getByText(never)).toBeVisible();
@@ -333,6 +329,33 @@ describe("API key creation guide", () => {
           .map((mutation) => mutation.state),
       ]),
     ).not.toContain(secret);
+  });
+
+  it("blocks issuance during a paused catalog refresh and checks withdrawn grants on reconnect", async () => {
+    const client = openGuide();
+    const submit = await reachReview();
+    const online = onlineManager.isOnline();
+    try {
+      onlineManager.setOnline(false);
+      await act(async () => {
+        await client.refetchQueries({ queryKey: ["catalog"] });
+      });
+      await waitFor(() => expect(client.getQueryState(["catalog"])?.fetchStatus).toBe("paused"));
+      expect(await screen.findByText(en.apikeys.guide.catalogPaused)).toBeVisible();
+      expect(submit).toBeDisabled();
+      expect(screen.queryByRole("button", { name: en.apikeys.error.retry })).toBeNull();
+      fireEvent.submit(submit.closest("form")!);
+      expect(create).not.toHaveBeenCalled();
+      catalog.mockResolvedValueOnce([{ id: "2", code: "events.read", nameEn: "Read events" }]);
+      act(() => onlineManager.setOnline(true));
+      await waitFor(() => expect(submit).toBeEnabled());
+      fireEvent.click(submit);
+      expect(await screen.findByText(en.apikeys.guide.catalogChanged)).toBeVisible();
+      expect(button("Remove reports.read")).toBeVisible();
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      onlineManager.setOnline(online);
+    }
   });
 
   it("requires removing a scope withdrawn between selection and final review", async () => {
