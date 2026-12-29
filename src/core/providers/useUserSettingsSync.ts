@@ -997,6 +997,9 @@ function useUserSettingsSyncRuntime(enabled: boolean): UserSettingsSyncState {
               const mergedServerState: AccountPreferencesDto = {
                 ...serverResponse,
                 ...mergedBody,
+                ...(retryUpdated?.rowVersion !== undefined
+                  ? { rowVersion: retryUpdated.rowVersion }
+                  : {}),
               };
               if (applyServerPreferencesToLocalCache(mergedServerState)) {
                 window.dispatchEvent(new Event("user-settings-loaded"));
@@ -1135,22 +1138,110 @@ function useUserSettingsSyncRuntime(enabled: boolean): UserSettingsSyncState {
         rowVersionRef.current = normalized.rowVersion ?? null;
       }
 
-      // Acknowledge any pending local fields that the account view just persisted.
-      for (const [serverKey, localFields] of Object.entries(SERVER_TO_LOCAL_FIELDS_MAP)) {
-        const val = detail.preferences[serverKey as keyof AccountPreferencesSyncSnapshot];
-        if (val !== undefined) {
+      let parsedSettings: Record<string, unknown> = {};
+      try {
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
+        if (rawSettings) {
+          const parsed = JSON.parse(rawSettings) as unknown;
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            parsedSettings = parsed as Record<string, unknown>;
+          }
+        }
+      } catch {
+        parsedSettings = {};
+      }
+
+      const normalizeIncomingValue = (
+        key: keyof DeferredAccountPreferencesPayload,
+        rawVal: unknown,
+      ): unknown => {
+        if (rawVal === undefined || rawVal === null) return undefined;
+        switch (key) {
+          case "themeMode":
+            return normalizeServerThemeMode(rawVal);
+          case "languageCode":
+            return typeof rawVal === "string" ? rawVal.trim().toLowerCase() : undefined;
+          case "fontSizeScale":
+            return mapScaleToFontSize(rawVal);
+          case "interfaceDensity":
+            return mapDensityToSpacing(rawVal);
+          default:
+            return rawVal;
+        }
+      };
+
+      const prevPayload = latestPayload.current;
+      const currentPendingKeys = new Set(pendingFieldGenerations.current.keys());
+      const currentPendingValues =
+        currentPendingKeys.size > 0
+          ? extractPersonalPreferencesPayload(currentPendingKeys, parsedSettings, null)
+          : {};
+      const preservedSkipFields = new Set<string>();
+      const processedCanonicalKeys = new Set<string>();
+
+      // Only acknowledge pending local fields when the incoming account snapshot actually
+      // matches the pending local value; otherwise preserve the newer/different local edit.
+      for (const [snapshotKey, localFields] of Object.entries(SERVER_TO_LOCAL_FIELDS_MAP)) {
+        const canonicalKey = (
+          snapshotKey === "density" ? "interfaceDensity" : snapshotKey
+        ) as keyof DeferredAccountPreferencesPayload;
+        if (canonicalKey === "rowVersion" || processedCanonicalKeys.has(canonicalKey)) continue;
+        processedCanonicalKeys.add(canonicalKey);
+
+        const isPending = localFields.some((localField) =>
+          pendingFieldGenerations.current.has(localField),
+        );
+        if (!isPending) continue;
+
+        const incomingVal = normalizeIncomingValue(
+          canonicalKey,
+          normalized[canonicalKey as keyof AccountPreferencesDto],
+        );
+        const pendingVal =
+          currentPendingValues[canonicalKey] !== undefined
+            ? currentPendingValues[canonicalKey]
+            : prevPayload?.[canonicalKey];
+
+        if (incomingVal !== undefined && pendingVal !== undefined && incomingVal === pendingVal) {
           for (const localField of localFields) {
             pendingFieldGenerations.current.delete(localField);
           }
+        } else {
+          preservedSkipFields.add(canonicalKey);
         }
       }
+
       hasPendingChanges.current = pendingFieldGenerations.current.size > 0;
       if (!hasPendingChanges.current) {
         latestPayload.current = null;
+        latestSentGenerations.current = new Map();
         if (debounceTimer.current) {
           clearTimeout(debounceTimer.current);
           debounceTimer.current = null;
         }
+      } else {
+        const remainingKeys = new Set(pendingFieldGenerations.current.keys());
+        const rebuiltPayload = extractPersonalPreferencesPayload(
+          remainingKeys,
+          parsedSettings,
+          rowVersionRef.current,
+        );
+        const nextPayload: DeferredAccountPreferencesPayload = {};
+        for (const key of preservedSkipFields) {
+          const typedKey = key as keyof DeferredAccountPreferencesPayload;
+          const preservedVal =
+            rebuiltPayload[typedKey] !== undefined
+              ? rebuiltPayload[typedKey]
+              : prevPayload?.[typedKey];
+          if (preservedVal !== undefined) {
+            (nextPayload as Record<string, unknown>)[typedKey] = preservedVal;
+          }
+        }
+        if (rowVersionRef.current) {
+          nextPayload.rowVersion = rowVersionRef.current;
+        }
+        latestPayload.current = nextPayload;
+        latestSentGenerations.current = new Map(pendingFieldGenerations.current);
       }
 
       if (
@@ -1164,7 +1255,7 @@ function useUserSettingsSyncRuntime(enabled: boolean): UserSettingsSyncState {
         }
       }
 
-      if (applyServerPreferencesToLocalCache(normalized)) {
+      if (applyServerPreferencesToLocalCache(normalized, preservedSkipFields)) {
         window.dispatchEvent(new Event("user-settings-loaded"));
       }
     };

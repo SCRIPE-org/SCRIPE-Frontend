@@ -63,6 +63,7 @@ export function useWorkstationPreferencesViewModel() {
 
   const [persistError, setPersistError] = useState<string | null>(null);
   const hasHydratedFromDbRef = useRef(false);
+  const pendingAccountFieldsRef = useRef<Map<string, number>>(new Map());
 
   const [density, setDensityState] = useState<UiDensity>(
     () =>
@@ -126,20 +127,32 @@ export function useWorkstationPreferencesViewModel() {
       const incoming = detail.preferences;
       syncExternalRowVersion(incoming.rowVersion ?? undefined);
       const partial: Partial<SovereignPreferencesSlice> = {};
-      if (typeof incoming.highContrastEnabled === "boolean") {
+      if (
+        !pendingAccountFieldsRef.current.has("highContrastEnabled") &&
+        typeof incoming.highContrastEnabled === "boolean"
+      ) {
         partial.highContrastEnabled = incoming.highContrastEnabled;
       }
-      if (typeof incoming.reducedMotionEnabled === "boolean") {
+      if (
+        !pendingAccountFieldsRef.current.has("reducedMotionEnabled") &&
+        typeof incoming.reducedMotionEnabled === "boolean"
+      ) {
         partial.reducedMotionEnabled = incoming.reducedMotionEnabled;
       }
-      if (typeof incoming.fontSizeScale === "string") {
+      if (
+        !pendingAccountFieldsRef.current.has("fontSizeScale") &&
+        typeof incoming.fontSizeScale === "string"
+      ) {
         partial.fontSizeScale = incoming.fontSizeScale;
       }
       const nextDensity = incoming.interfaceDensity ?? incoming.density;
-      if (typeof nextDensity === "string") {
+      if (!pendingAccountFieldsRef.current.has("density") && typeof nextDensity === "string") {
         partial.density = nextDensity as SovereignPreferencesSlice["density"];
       }
-      if (typeof incoming.operatingTimezone === "string") {
+      if (
+        !pendingAccountFieldsRef.current.has("operatingTimezone") &&
+        typeof incoming.operatingTimezone === "string"
+      ) {
         partial.operatingTimezone = incoming.operatingTimezone;
       }
       if (Object.keys(partial).length > 0) {
@@ -172,7 +185,34 @@ export function useWorkstationPreferencesViewModel() {
       if (isImpersonationSession()) return Promise.resolve(null);
       setPersistError(null);
       clearQueueError();
-      return enqueue(patch);
+
+      const trackedKeys = (
+        [
+          "density",
+          "highContrastEnabled",
+          "fontSizeScale",
+          "reducedMotionEnabled",
+          "operatingTimezone",
+        ] as const
+      ).filter((key) => key in patch && patch[key] !== undefined);
+
+      for (const key of trackedKeys) {
+        pendingAccountFieldsRef.current.set(
+          key,
+          (pendingAccountFieldsRef.current.get(key) ?? 0) + 1,
+        );
+      }
+
+      return enqueue(patch).finally(() => {
+        for (const key of trackedKeys) {
+          const nextCount = (pendingAccountFieldsRef.current.get(key) ?? 1) - 1;
+          if (nextCount <= 0) {
+            pendingAccountFieldsRef.current.delete(key);
+          } else {
+            pendingAccountFieldsRef.current.set(key, nextCount);
+          }
+        }
+      });
     },
     [isImpersonationSession, enqueue, clearQueueError],
   );
