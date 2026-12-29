@@ -30,8 +30,8 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   const visible = useRef<typeof reveal>(null);
   // An incomplete response may still represent a successful credential write.
   // Keep a synchronous fence for repeated events before React renders the warning.
-  const [uncertain, setUncertain] = useState<symbol | null>(null);
-  const outstanding = useRef<symbol | null>(null);
+  const [notice, setNotice] = useState<{ kind: "unconfirmed" | "receiptLost" } | null>(null);
+  const outstanding = useRef<typeof notice>(null);
   const scopeChanged =
     owner.keyId !== keyId || owner.tenantScope !== tenantScope || owner.epoch !== epoch;
 
@@ -39,7 +39,11 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     setOwner({ tenantScope, epoch, keyId, enabled, expiresAt });
     setReveal(null);
     if (scopeChanged || !keyId) setPending(false);
-    if (scopeChanged || (!keyId && !enabled)) setUncertain(null);
+    if (scopeChanged || (!keyId && !enabled)) setNotice(null);
+    else if (keyId && reveal) {
+      // Losing a one-time receipt after success must not enable a silent repeat.
+      setNotice({ kind: "receiptLost" });
+    }
   }
 
   useLayoutEffect(
@@ -59,8 +63,8 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }, [owner]);
 
   useLayoutEffect(() => {
-    outstanding.current = uncertain;
-  }, [uncertain]);
+    outstanding.current = notice;
+  }, [notice]);
 
   function current() {
     return enabled && live.current === owner && !isContextEpochStale(epoch);
@@ -94,9 +98,9 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }
 
   function requireReconciliation() {
-    const attempt = Symbol();
+    const attempt = { kind: "unconfirmed" } as const;
     outstanding.current = attempt;
-    setUncertain(attempt);
+    setNotice(attempt);
   }
 
   function unconfirmed() {
@@ -105,14 +109,21 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }
 
   function acknowledge() {
-    if (!current() || !uncertain || outstanding.current !== uncertain) return;
+    if (!current() || !notice || outstanding.current !== notice) return;
     outstanding.current = null;
-    setUncertain(null);
+    setNotice(null);
   }
 
   async function issue(request: () => Promise<CreateApiKeyResult>) {
     if (!current() || locked.current) return;
-    if (outstanding.current) return { message: uncertaintyMessage() };
+    if (outstanding.current) {
+      return {
+        message:
+          outstanding.current.kind === "receiptLost"
+            ? t("apikeys.rotate.receiptLost")
+            : uncertaintyMessage(),
+      };
+    }
     if (expired()) {
       error({ title: t("common.error"), description: t("apikeys.rotate.rejected") });
       refresh();
@@ -168,7 +179,8 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   return {
     issue,
     pending,
-    unconfirmed: !!uncertain,
+    unconfirmed: notice?.kind === "unconfirmed",
+    receiptLost: notice?.kind === "receiptLost",
     acknowledge,
     secret: reveal?.secret ?? null,
     clear,

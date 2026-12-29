@@ -298,6 +298,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     },
     isRotating: rotation.pending,
     rotationUnconfirmed: rotation.unconfirmed,
+    rotationReceiptLost: rotation.receiptLost,
     acknowledgeRotation: rotation.acknowledge,
     revokeKey: () =>
       write("revoke", () => apiKeyRepo.revoke(keyId), "apikeys.revokeToast.successMsg"),

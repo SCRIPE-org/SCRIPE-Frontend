@@ -193,6 +193,9 @@ export const en = {
       typeToConfirm: "Enter the key name to confirm",
     },
     rotate: {
+      receiptLostTitle: "Key rotated. The new key is no longer visible.",
+      receiptLost:
+        "The new key can only be shown once. If you saved it, use that copy. Otherwise, check which services use this key before rotating again.",
       uncertainTitle: "Rotation unconfirmed",
       successTitle: "API Key Rotated Successfully",
       successDesc:

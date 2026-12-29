@@ -120,7 +120,7 @@ function KeyDetail({
         onRotate={vm.rotate}
         onRevoke={requestRevoke}
         canRotate={canUpdate}
-        rotationUnconfirmed={vm.rotationUnconfirmed}
+        rotationUnconfirmed={vm.rotationUnconfirmed || vm.rotationReceiptLost}
         headingRef={headingRef}
         canRevoke={vm.canRevoke}
       />
@@ -132,10 +132,18 @@ function KeyDetail({
           <AlertDescription>{recovery}</AlertDescription>
         </Alert>
       )}
-      {canUpdate && active && vm.rotationUnconfirmed && (
+      {canUpdate && active && (vm.rotationUnconfirmed || vm.rotationReceiptLost) && (
         <Alert variant="warning">
-          <AlertTitle>{t("apikeys.rotate.uncertainTitle")}</AlertTitle>
-          <AlertDescription>{t("apikeys.rotate.unconfirmed")}</AlertDescription>
+          <AlertTitle>
+            {vm.rotationReceiptLost
+              ? t("apikeys.rotate.receiptLostTitle")
+              : t("apikeys.rotate.uncertainTitle")}
+          </AlertTitle>
+          <AlertDescription>
+            {vm.rotationReceiptLost
+              ? t("apikeys.rotate.receiptLost")
+              : t("apikeys.rotate.unconfirmed")}
+          </AlertDescription>
           <Button
             type="button"
             variant="outline"

@@ -914,6 +914,7 @@ describe("API key issuance", () => {
     scope.tenantScope = "two";
     rerender("record");
     expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.rotationReceiptLost).toBe(false);
     await act(async () => {
       await previous();
     });
@@ -1078,6 +1079,32 @@ describe("API key issuance", () => {
     expect(close).toHaveBeenCalledOnce();
     screen.unmount();
   });
+  it("keeps a successful rotation distinct from an unknown outcome after a failed detail read", async () => {
+    const { result, checkCaches } = await mountDetail();
+    getById.mockRejectedValueOnce(Object.assign(new Error("Unavailable"), { status: 503 }));
+    await act(async () => {
+      await result.current.rotate();
+    });
+    await waitFor(() => expect(result.current.detailError).toBeTruthy());
+    expect(result.current.rotatedKey).toBeNull();
+    await act(async () => {
+      await result.current.retryDetail();
+    });
+    await waitFor(() => expect(result.current.detailError).toBeFalsy());
+    expect(result.current.rotatedKey).toBeNull();
+    await act(async () => {
+      await result.current.rotate();
+    });
+    expect(rotate).toHaveBeenCalledTimes(1);
+    expect(result.current.rotationReceiptLost).toBe(true);
+    expect(result.current.rotationUnconfirmed).toBe(false);
+    act(result.current.acknowledgeRotation);
+    expect(result.current.rotationReceiptLost).toBe(false);
+    expect(result.current.rotatedKey).toBeNull();
+    expect(rotate).toHaveBeenCalledTimes(1);
+    checkCaches();
+  });
+
   it("clears the reveal if update access is removed, even if the same grant later returns", async () => {
     const { result, rerender, checkCaches } = await mountDetail();
     await act(async () => {
@@ -1090,6 +1117,10 @@ describe("API key issuance", () => {
     scope.allowed = true;
     rerender("record");
     expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.rotationReceiptLost).toBe(true);
+    scope.tenantScope = "two";
+    rerender("record");
+    expect(result.current.rotationReceiptLost).toBe(false);
     checkCaches();
   });
 
@@ -1101,6 +1132,7 @@ describe("API key issuance", () => {
     const staleClose = result.current.clearRotatedKey;
     act(staleClose);
     expect(result.current.rotatedKey).toBeNull();
+    expect(result.current.rotationReceiptLost).toBe(false);
     await act(async () => {
       await result.current.rotate();
     });
