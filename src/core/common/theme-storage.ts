@@ -24,13 +24,17 @@ export function isValidThemeMode(value: unknown): value is ThemeMode {
 
 /**
  * Reads the explicit personal theme choice from canonical `scr_theme`,
- * transparently migrating any valid legacy `theme` entry when found.
+ * transparently migrating any valid legacy `theme` entry when found, while
+ * distinguishing an unavailable/throwing storage backend from an unset key.
  */
-export function readPersonalThemeFromStorage(): ThemeMode | null {
-  if (typeof window === "undefined") return null;
+export function tryReadPersonalThemeFromStorage(): {
+  available: boolean;
+  value: ThemeMode | null;
+} {
+  if (typeof window === "undefined") return { available: false, value: null };
   try {
     const canonical = window.localStorage.getItem(STORAGE_KEYS.THEME);
-    if (isValidThemeMode(canonical)) return canonical;
+    if (isValidThemeMode(canonical)) return { available: true, value: canonical };
 
     const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEYS.THEME);
     if (isValidThemeMode(legacy)) {
@@ -40,12 +44,21 @@ export function readPersonalThemeFromStorage(): ThemeMode | null {
       } catch {
         // Read-only or quota-exceeded storage still honors the migrated value.
       }
-      return legacy;
+      return { available: true, value: legacy };
     }
+    return { available: true, value: null };
   } catch {
-    // Restricted storage contexts fall through safely.
+    // Restricted storage contexts report unavailable rather than unset.
+    return { available: false, value: null };
   }
-  return null;
+}
+
+/**
+ * Reads the explicit personal theme choice from canonical `scr_theme`,
+ * transparently migrating any valid legacy `theme` entry when found.
+ */
+export function readPersonalThemeFromStorage(): ThemeMode | null {
+  return tryReadPersonalThemeFromStorage().value;
 }
 
 /**
