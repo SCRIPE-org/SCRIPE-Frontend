@@ -228,8 +228,8 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    fireEvent.click(screen.getByRole("combobox", { name: en.apikeys.expiration }));
-    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.custom }));
+    expect(screen.getByRole("radiogroup", { name: en.apikeys.expiration })).toBeVisible();
+    fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.custom }));
     const input = () => screen.getByRole("textbox", { name: en.apikeys.customDays });
     fireEvent.change(input(), { target: { value: "30" } });
     fireEvent.change(input(), { target: { value: "٣٠٥" } });
@@ -249,9 +249,8 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.custom }));
+    expect(screen.getByRole("radio", { name: en.apikeys.expirations.never })).toBeChecked();
+    fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.custom }));
     const input = screen.getByRole("textbox", { name: en.apikeys.customDays });
     for (const value of ["", "0", "-4", "1.5", "1e3", "9999999"]) {
       fireEvent.change(input, { target: { value } });
@@ -259,8 +258,7 @@ describe("API key creation guide", () => {
       expect(input).toHaveAttribute("aria-invalid", "true");
       expect(create).not.toHaveBeenCalled();
     }
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: en.apikeys.expirations.days90 }));
+    fireEvent.click(await screen.findByRole("radio", { name: en.apikeys.expirations.days90 }));
     expect(input).not.toBeInTheDocument();
     click("Continue");
     click(en.apikeys.create);
@@ -272,23 +270,18 @@ describe("API key creation guide", () => {
     create.mockResolvedValueOnce({ id: "record", plainTextKey: secret });
     openGuide();
     await reachSecurity();
-    const expiry = screen.getByRole("combobox", { name: en.apikeys.expiration });
+    const expiry = screen.getByRole("radiogroup", { name: en.apikeys.expiration });
     const { days30, never } = en.apikeys.expirations;
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: days30 }));
-    expect(expiry).toHaveTextContent(days30);
+    fireEvent.click(await screen.findByRole("radio", { name: days30 }));
+    expect(within(expiry).getByRole("radio", { name: days30 })).toBeChecked();
     fireEvent.click(screen.getByLabelText(translate("common.clearSelection")));
-    expect(expiry).not.toHaveTextContent(never);
+    expect(within(expiry).queryByRole("radio", { checked: true })).toBeNull();
     click("Continue");
     expect(expiry).toHaveAttribute("aria-invalid", "true");
     expect(create).not.toHaveBeenCalled();
-    fireEvent.click(expiry);
-    fireEvent.click(await screen.findByRole("option", { name: never }));
-    expect(expiry).toHaveTextContent(never);
-    fireEvent.click(expiry);
-    const chosen = await screen.findByRole("option", { name: /never/i });
-    expect(within(chosen).getByText(translate("common.selected"))).toBeInTheDocument();
-    fireEvent.keyDown(expiry, { key: "Escape" });
+    fireEvent.click(await screen.findByRole("radio", { name: never }));
+    expect(within(expiry).getByRole("radio", { name: never })).toBeChecked();
+    expect(within(expiry).getByRole("radio", { name: days30 })).not.toBeChecked();
     click("Continue");
     const submit = await screen.findByRole("button", { name: "Generate API Key" });
     expect(within(submit.closest("form")!).getByText(never)).toBeVisible();

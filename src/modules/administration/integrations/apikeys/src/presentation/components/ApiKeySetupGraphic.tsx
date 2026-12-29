@@ -1,86 +1,102 @@
 import { useId } from "react";
-import { Cloud, CodeXml, KeyRound, Layers3, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Cloud, CodeXml, Database, ShieldCheck, type LucideIcon } from "lucide-react";
 
-function Endpoint({ x, y, icon: Icon }: { x: number; y: number; icon: LucideIcon }) {
+function Port({ x, y, icon: Icon }: { x: number; y: number; icon: LucideIcon }) {
   return (
     <g transform={`translate(${x} ${y})`}>
+      <path className="fill-nx-ink/10" d="M-26 11 0-3l26 14L0 25Z" />
       <path
-        d="M-27 0v6q0 3 5 6l16 9q6 3 12 0l16-9q5-3 5-6V0"
         className="fill-nx-raised stroke-nx-line"
+        d="M-26 0v6q0 3 5 6l15 8q6 3 12 0l15-8q5-3 5-6V0Z"
       />
       <path
-        d="M-22-5l16-9q6-3 12 0l16 9q10 5 0 10L6 14q-6 3-12 0l-16-9q-10-5 0-10Z"
         className="fill-nx-surface stroke-nx-line"
+        d="M-21-5l15-8q6-3 12 0l15 8q10 5 0 10L6 13q-6 3-12 0l-15-8q-10-5 0-10Z"
       />
-      <Icon x={-11} y={-12} width={22} height={22} strokeWidth={2.2} />
+      <Icon x={-11} y={-11} width={22} height={22} strokeWidth={2.4} transform="scale(1 .86)" />
     </g>
   );
 }
 
-/** Isometric illustration for the key setup header. Decorative only. */
+const plate = "M-60-10-16-33Q0-41 16-33L60-10Q79 0 60 10L16 33Q0 41-16 33L-60 10Q-79 0-60-10Z";
+const traces =
+  "M52 26l38 21q6 3 12 0l27-15M52 94l38-21q6-3 12 0l27 15M316 26l-38 21q-6 3-12 0l-27-15M316 94l-38-21q-6-3-12 0l-27 15";
+
+/** Decorative network of services around a single issued key. */
 export function ApiKeySetupGraphic() {
-  const face = useId();
+  const id = useId();
   return (
     <svg
-      viewBox="0 0 342 116"
+      viewBox="0 0 368 128"
       aria-hidden="true"
       focusable="false"
-      className="hidden w-52 shrink-0 lg:block xl:w-64 2xl:w-72 xl:-my-3"
+      className="pointer-events-none -my-2 hidden w-52 shrink-0 sm:block lg:w-60 xl:-my-3 xl:w-72 2xl:w-80"
     >
       <defs>
-        <linearGradient id={face} x1="0" x2="0.85" y1="0" y2="1" className="text-nx-accent-fill">
-          <stop stopColor="currentColor" />
-          <stop offset="0.55" stopColor="currentColor" stopOpacity=".55" />
-          <stop offset="1" stopColor="currentColor" />
+        <radialGradient id={id + "-light"}>
+          <stop stopColor="var(--nx-accent-fill)" stopOpacity=".42" />
+          <stop offset="1" stopColor="var(--nx-accent-fill)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={id + "-edge"}>
+          <stop stopColor="var(--nx-accent-fill-border)" />
+          <stop offset=".45" stopColor="var(--nx-accent-fill)" />
+          <stop offset=".55" stopColor="var(--nx-accent-fill-border)" />
+          <stop offset="1" stopColor="var(--nx-accent-fill)" />
+        </linearGradient>
+        <linearGradient id={id + "-face"} x2=".55" y2="1">
+          <stop stopColor="var(--nx-accent-fill)" />
+          <stop offset=".64" stopColor="var(--nx-accent-fill-border)" />
+          <stop offset="1" stopColor="var(--nx-on-fill)" />
         </linearGradient>
       </defs>
-      <g className="fill-none stroke-nx-accent" strokeWidth={2.2} strokeLinejoin="round">
-        <path d="M40 30l40 23q6 4 12 0l23-13M40 88l40-23q6-4 12 0l23 13M302 30l-40 23q-6 4-12 0l-23-13M302 88l-40-23q-6-4-12 0l-23 13" />
+      <ellipse cx="184" cy="64" rx="184" ry="64" fill={`url(#${id}-light)`} />
+      <g fill="none" strokeLinecap="round">
+        <path d={traces} strokeWidth="5" className="stroke-nx-surface" />
+        <path d={traces} strokeWidth="2.5" className="stroke-nx-accent-fill-border" />
         <path
-          d="M68 58l25-14h15l21-12M275 58l-25 14h-15l-21 12"
-          opacity=".45"
-          strokeDasharray="3 4"
+          d={traces}
+          strokeWidth="1"
+          transform="translate(0 -1)"
+          className="stroke-nx-accent-fill"
         />
       </g>
       <g className="text-nx-secondary">
-        <Endpoint x={40} y={26} icon={CodeXml} />
-        <Endpoint x={302} y={82} icon={Layers3} />
+        <Port x={52} y={26} icon={CodeXml} />
+        <Port x={316} y={94} icon={Database} />
       </g>
       <g className="text-nx-accent">
-        <Endpoint x={40} y={82} icon={ShieldCheck} />
-        <Endpoint x={302} y={26} icon={Cloud} />
+        <Port x={52} y={94} icon={ShieldCheck} />
+        <Port x={316} y={26} icon={Cloud} />
       </g>
-      <g transform="translate(171 51)">
+      <g transform="translate(184 47)">
+        <path d={plate} transform="translate(0 33)" className="fill-nx-on-fill/10" />
         <path
-          d="M-56-7l44-25q12-7 24 0L56-7q14 8 0 16L12 34q-12 7-24 0L-56 9q-14-8 0-16Z"
-          transform="translate(0 18)"
-          className="fill-nx-accent-fill/40 stroke-nx-accent-fill-border"
+          d={plate}
+          transform="translate(0 29)"
+          className="fill-nx-accent-fill/35 stroke-nx-accent-fill-border"
         />
         <path
-          d="M-56-7l44-25q12-7 24 0L56-7q14 8 0 16L12 34q-12 7-24 0L-56 9q-14-8 0-16Z"
-          transform="translate(0 11)"
-          className="fill-nx-accent-fill-border stroke-nx-accent-fill-border"
+          d={plate}
+          transform="translate(0 22)"
+          className="fill-nx-surface/60 stroke-nx-accent-fill"
+        />
+        <path d="M-69 0v13q0 5 9 10L-16 46q16 8 32 0l44-23q9-5 9-10V0Z" fill={`url(#${id}-edge)`} />
+        <path
+          d={plate}
+          fill={`url(#${id}-face)`}
+          strokeWidth="2"
+          className="stroke-nx-accent-fill"
         />
         <path
-          d="M-57-8l45-25q12-7 24 0L57-8q14 8 0 16L12 33q-12 7-24 0L-57 8q-14-8 0-16Z"
-          className="fill-nx-accent-fill stroke-nx-surface"
-          strokeWidth={2}
+          d={plate}
+          transform="scale(.95 .92)"
+          className="fill-nx-on-fill/80 stroke-nx-accent-fill/60"
         />
         <path
-          d="M-54-7l43-24q11-6 22 0L54-7q13 7 0 14L11 31q-11 6-22 0L-54 7q-13-7 0-14Z"
-          className="fill-nx-surface"
-        />
-        <path
-          d="M-54-7l43-24q11-6 22 0L54-7q13 7 0 14L11 31q-11 6-22 0L-54 7q-13-7 0-14Z"
-          fill={"url(#" + face + ")"}
-        />
-        <KeyRound
-          x={-18}
-          y={-18}
-          width={36}
-          height={36}
-          className="text-nx-on-fill"
-          strokeWidth={2.3}
+          transform="rotate(-28) scale(1 .88)"
+          fillRule="evenodd"
+          className="fill-nx-accent-fill"
+          d="M-28-5h28a15 15 0 1 1 0 10h-6v6h-7V5h-5v5h-7V5h-6v-7ZM17-6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"
         />
       </g>
     </svg>

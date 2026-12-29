@@ -47,9 +47,8 @@ export const en = {
         "Add one address or CIDR range at a time, or paste a list. Leave empty to allow any IP.",
       addressEditHint:
         "Add an address or CIDR range. Keep at least one entry if access is already restricted.",
-      addressExact:
-        "Plain IPv6 addresses must match the server’s spelling exactly. Use /128 to match a single IPv6 address regardless of spelling.",
-      addressPlaceholder: "192.0.2.10, 192.0.2.0/24",
+      addressExact: "A /128 range matches one IPv6 address, including equivalent spellings.",
+      addressPlaceholder: "192.0.2.10",
       addressAdd: "Add",
       addressRemove: "Remove {{address}}",
       addressInvalid: "Enter a valid IPv4 or IPv6 address or CIDR range.",

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  X,
   KeyRound,
   ShieldCheck,
   FileKey,
@@ -25,6 +26,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { Label } from "@core/ui/label";
 import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
@@ -136,16 +138,21 @@ export function ApiKeyCreationGuide(props: CreationProps) {
       >
         <div className="min-w-0 space-y-3">
           <header className="flex min-w-0 items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h1
-                id="key-setup-title"
-                className="text-2xl font-extrabold leading-tight text-nx-ink sm:text-3xl ltr:tracking-tight"
-              >
-                {label("title")}
-              </h1>
-              <p className="mt-1 max-w-prose text-sm leading-relaxed text-nx-ink-2">
-                {label("subtitle")}
-              </p>
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-accent-fill-border/50 bg-nx-accent-wash text-nx-accent sm:size-12">
+                <KeyRound className="size-6" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h1
+                  id="key-setup-title"
+                  className="text-2xl font-extrabold leading-tight text-nx-ink sm:text-3xl ltr:tracking-tight"
+                >
+                  {label("title")}
+                </h1>
+                <p className="mt-1 max-w-prose text-sm leading-relaxed text-nx-ink-2">
+                  {label("subtitle")}
+                </p>
+              </div>
             </div>
             <ApiKeySetupGraphic />
           </header>
@@ -166,16 +173,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   </span>
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     {label(part)}
-                    <span
-                      className={
-                        reviewing
-                          ? "sr-only"
-                          : "sr-only xl:not-sr-only xl:block xl:text-xs xl:font-normal xl:text-nx-ink-2"
-                      }
-                    >
-                      {" "}
-                      {label(`${part}Detail`)}
-                    </span>
+                    <span className="sr-only"> {label(`${part}Detail`)}</span>
                   </span>
                 </span>
               </li>
@@ -316,29 +314,60 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                 />
                               )}
                               {field.name === "expiryDays" ? (
-                                <div className="grid items-start gap-3 sm:grid-cols-2">
-                                  <GenericFormField
-                                    field={{
-                                      ...field,
-                                      options: [
-                                        ...(field.options ?? []),
-                                        { label: t("apikeys.expirations.custom"), value: "custom" },
-                                      ],
-                                    }}
-                                    formData={
-                                      guide.customExpiry
-                                        ? { ...values, expiryDays: "custom" }
-                                        : values
-                                    }
-                                    error={guide.customExpiry ? undefined : guide.errors.expiryDays}
-                                    handleChange={(_, value) => guide.chooseExpiry(value)}
-                                    gridded={false}
-                                    readOnly={busy || locked}
-                                    fieldSpacing={layout.fieldSpacing}
-                                    inputHeight={layout.inputHeight}
-                                  />
+                                <div data-field-name="expiryDays" className="min-w-0 space-y-2">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      id="expiryLabel"
+                                      className="text-sm font-medium text-nx-ink"
+                                    >
+                                      {t("apikeys.expiration")}{" "}
+                                      <span aria-hidden="true" className="text-destructive">
+                                        *
+                                      </span>
+                                    </span>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-7 gap-1 px-2 text-xs text-nx-ink-2"
+                                      disabled={busy || locked || (!days && !guide.customExpiry)}
+                                      aria-label={t("common.clearSelection")}
+                                      onClick={() => guide.chooseExpiry("")}
+                                    >
+                                      <X aria-hidden="true" className="size-3.5" />
+                                      {t("common.clearSelection")}
+                                    </Button>
+                                  </div>
+                                  <RadioGroup
+                                    id="expiryDays"
+                                    dir={direction}
+                                    aria-required="true"
+                                    aria-labelledby="expiryLabel"
+                                    aria-describedby="expiryHint"
+                                    aria-invalid={!!guide.errors.expiryDays}
+                                    disabled={busy || locked}
+                                    className="flex flex-wrap gap-2"
+                                    value={guide.customExpiry ? "custom" : days}
+                                    onValueChange={guide.chooseExpiry}
+                                  >
+                                    {[
+                                      ...(field.options ?? []),
+                                      { label: t("apikeys.expirations.custom"), value: "custom" },
+                                    ].map((item) => (
+                                      <Label
+                                        key={item.value}
+                                        className="flex min-h-10 flex-auto cursor-pointer items-center justify-center gap-2 rounded-nx-md border border-nx-line bg-nx-surface px-3 py-2 text-sm font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-nx-accent-fill-border has-[[data-state=checked]]:bg-nx-accent-fill/15 has-[:disabled]:cursor-not-allowed"
+                                      >
+                                        <RadioGroupItem
+                                          value={item.value}
+                                          disabled={"disabled" in item && !!item.disabled}
+                                        />
+                                        {item.label}
+                                      </Label>
+                                    ))}
+                                  </RadioGroup>
                                   {guide.customExpiry ? (
-                                    <div className="space-y-1.5">
+                                    <div className="grid items-center gap-2 sm:grid-cols-[auto_minmax(6rem,9rem)_1fr]">
                                       <Label htmlFor="customDays">{t("apikeys.customDays")}</Label>
                                       <Input
                                         id="customDays"
@@ -364,8 +393,15 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                       </p>
                                     </div>
                                   ) : (
-                                    <p className="self-center text-sm text-nx-ink-2">
-                                      {label("expiryTip")}
+                                    <p
+                                      id="expiryHint"
+                                      className={
+                                        guide.errors.expiryDays
+                                          ? "text-sm text-destructive"
+                                          : "text-xs text-nx-ink-2"
+                                      }
+                                    >
+                                      {guide.errors.expiryDays || label("expiryTip")}
                                     </p>
                                   )}
                                 </div>
