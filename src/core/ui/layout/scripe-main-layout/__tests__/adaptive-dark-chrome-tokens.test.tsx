@@ -60,27 +60,32 @@ describe("adaptive-dark-chrome-tokens (SCRIPE-1130 Light Forest Green / Dark Tru
     expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-focus-ring: #ffffff;");
   });
 
-  it("defines Dark True Black rail tokens, elevated #0a0a0a popovers, and two-tone white focus ring", () => {
+  it("defines Dark layered neutral charcoal rail tokens, elevated #16181d popovers, translucent borders, and restrained active nav pills", () => {
     expect(ADAPTIVE_CSS).toContain('html[data-shell="adaptive"].dark [data-nav-chrome="dark"]');
-    expect(ADAPTIVE_CSS).toContain("--nx-popover: #0a0a0a;");
-    expect(ADAPTIVE_CSS).toContain("--nx-surface: #000000;");
-    expect(ADAPTIVE_CSS).toContain("--nx-hover: #141414;");
-    expect(ADAPTIVE_CSS).toContain("--nx-ink: #f5f5f5;");
-    expect(ADAPTIVE_CSS).toContain("--nx-ink-2: #c2c2c2;");
-    expect(ADAPTIVE_CSS).toContain("--nx-ink-3: #a3a3a3;");
-    expect(ADAPTIVE_CSS).toContain("--nx-line: #222222;");
-    expect(ADAPTIVE_CSS).toContain("--nx-line-hi: #808080;");
-    expect(ADAPTIVE_CSS).toContain("--nx-focus: 0 0 0 2px #000000, 0 0 0 4px #ffffff;");
+    expect(ADAPTIVE_CSS).toContain("--nx-popover: #16181d;");
+    expect(ADAPTIVE_CSS).toContain("--nx-surface: #0a0b0d;");
+    expect(ADAPTIVE_CSS).toContain("--nx-hover: #14161b;");
+    expect(ADAPTIVE_CSS).toContain("--nx-ink: #f1f3f5;");
+    expect(ADAPTIVE_CSS).toContain("--nx-ink-2: #9499a5;");
+    expect(ADAPTIVE_CSS).toContain("--nx-ink-3: #848a96;");
+    expect(ADAPTIVE_CSS).toContain("--nx-line: rgba(255, 255, 255, 0.07);");
+    expect(ADAPTIVE_CSS).toContain("--nx-line-hi: rgba(255, 255, 255, 0.12);");
+    expect(ADAPTIVE_CSS).toContain("--nx-focus: 0 0 0 2px #0a0b0d, 0 0 0 4px #b6e61d;");
 
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-bg: #000000;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-hover: #141414;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-active: #1f1f1f;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-ink: #f5f5f5;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-muted: #c2c2c2;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-faint: #a3a3a3;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-line: #222222;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-border: #808080;");
-    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-focus-gap: #000000;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-bg: #0a0b0d;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-hover: #14161b;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-active: #1c1f25;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-ink: #f1f3f5;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-muted: #9499a5;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-faint: #848a96;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-line: rgba(255, 255, 255, 0.07);");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-border: rgba(255, 255, 255, 0.12);");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-focus-gap: #0a0b0d;");
+    expect(ADAPTIVE_MODULE_CSS).toContain("--adaptive-nav-focus-ring: #b6e61d;");
+    expect(ADAPTIVE_MODULE_CSS).toContain(":global(html.dark) .navItemActive");
+    expect(ADAPTIVE_MODULE_CSS).toContain("rgba(182, 230, 29, 0.08)");
+    expect(ADAPTIVE_MODULE_CSS).toContain(":global(html.dark) .railItemActive");
+    expect(ADAPTIVE_MODULE_CSS).toContain(":global(html.dark) .flyoutOptionActive");
   });
 
   it("removes hardcoded legacy charcoal hexes from scripe-main-layout.module.css", () => {
@@ -125,6 +130,6 @@ describe("adaptive-dark-chrome-tokens (SCRIPE-1130 Light Forest Green / Dark Tru
     // so it must bind to --nx-surface (adaptive-shell.css) rather than CSS-module --adaptive-nav-bg.
     expect(SKELETON_COMPOSITES).not.toContain("--adaptive-nav-bg");
     expect(SKELETON_COMPOSITES).toContain("bg-[var(--nx-surface,#203824)]");
-    expect(SKELETON_COMPOSITES).toContain("dark:bg-[var(--nx-surface,#000000)]");
+    expect(SKELETON_COMPOSITES).toContain("dark:bg-[var(--nx-surface,#0A0B0D)]");
   });
 });
