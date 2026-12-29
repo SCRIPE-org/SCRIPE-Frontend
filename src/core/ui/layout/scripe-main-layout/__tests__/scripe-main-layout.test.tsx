@@ -489,6 +489,39 @@ describe("ScripeMainLayout — Single Operational SCRIPE Layout Shell (SCRIPE-82
     expect(screen.queryByTestId("adaptive-drilldown-nav")).not.toBeInTheDocument();
   });
 
+  it("notifies personal preference sync when drilling down from desktop rail expands the sidebar", async () => {
+    const events: Array<{ changedField?: string; source?: string }> = [];
+    const onSettingsChanged = (e: Event) => {
+      events.push((e as CustomEvent<{ changedField?: string; source?: string }>).detail ?? {});
+    };
+    window.addEventListener("settings-changed", onSettingsChanged);
+    try {
+      render(
+        <ScripeMainLayout>
+          <div>Workspace Page</div>
+        </ScripeMainLayout>,
+      );
+
+      const shell = screen.getByTestId("adaptive-shell-layout");
+      fireEvent.keyDown(document, { altKey: true, code: "KeyB", key: "b" });
+      expect(shell).toHaveAttribute("data-nav-mode", "rail");
+      events.length = 0;
+
+      // Open rail flyout and trigger drill-down from collapsed rail
+      fireEvent.click(screen.getByTestId("adaptive-rail-item-hrms"));
+      const flyout = await screen.findByTestId("adaptive-rail-flyout-hrms");
+      const drillBtn = flyout.querySelector('button[role="menuitem"][data-flyout-option="true"]');
+      expect(drillBtn).not.toBeNull();
+      fireEvent.click(drillBtn!);
+      expect(shell).toHaveAttribute("data-nav-mode", "expanded");
+      expect(events).toContainEqual(
+        expect.objectContaining({ changedField: "sidebarCollapsed", source: "user" }),
+      );
+    } finally {
+      window.removeEventListener("settings-changed", onSettingsChanged);
+    }
+  });
+
   it("keeps authorization strictly independent of visual grouping on Finance (/finance denied, /finance/invoices authorized)", () => {
     mockPathname = "/finance/invoices";
     mockCanAccessPage = (href) => href !== "/finance";

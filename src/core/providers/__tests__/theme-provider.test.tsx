@@ -58,6 +58,13 @@ it("migrates legacy theme key into scr_theme and handles legacy storage events",
     );
   });
   expect(result.current.resolvedTheme).toBe("light");
+  expect(store.get(STORAGE_KEYS.THEME)).toBe("light");
+  expect(store.has(LEGACY_STORAGE_KEYS.THEME)).toBe(false);
+
+  cleanup();
+  const remounted = renderHook(useTheme, { wrapper: ThemeProvider });
+  expect(remounted.result.current.resolvedTheme).toBe("light");
+  expect(remounted.result.current.theme).toBe("light");
 });
 
 it("follows system changes only in system mode and survives blocked storage", () => {

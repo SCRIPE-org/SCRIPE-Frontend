@@ -2,6 +2,7 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { broadcastAccountPreferencesSynced } from "@core/common/personal-preferences-sync";
 import {
   applyFontSizeScaleDom,
   applyHighContrastDom,
@@ -317,5 +318,63 @@ describe("data-reduced-motion DOM & ViewModel contract", () => {
     });
     expect(enabledHook.current.reducedMotion).toBe(true);
     expect(document.documentElement.getAttribute("data-reduced-motion")).toBe("true");
+  });
+
+  it("protects in-flight account edits from stale external sync-hook snapshots while hydrating unrelated fields", async () => {
+    type MockPrefsResult = Awaited<ReturnType<typeof mockUpdatePreferences>>;
+    let resolveSave!: (value: MockPrefsResult) => void;
+    mockUpdatePreferences.mockImplementationOnce(
+      () =>
+        new Promise<MockPrefsResult>((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+
+    const { result } = renderHook(() => useWorkstationPreferencesViewModel(), {
+      wrapper: createWrapper(),
+    });
+
+    await act(async () => {
+      result.current.setHighContrast(true);
+    });
+    expect(result.current.highContrast).toBe(true);
+    expect(result.current.density).toBe("comfortable");
+
+    // Stale runtime GET snapshot arrives while highContrast save is still in-flight
+    act(() => {
+      broadcastAccountPreferencesSynced({
+        source: "sync-hook",
+        preferences: {
+          highContrastEnabled: false,
+          interfaceDensity: "compact",
+          rowVersion: "rv-stale",
+        },
+      });
+    });
+
+    // Pending highContrast edit is preserved; unrelated density still hydrates
+    expect(result.current.highContrast).toBe(true);
+    expect(result.current.density).toBe("compact");
+
+    await act(async () => {
+      resolveSave({
+        themeMode: "dark",
+        density: "comfortable",
+        defaultLandingRoute: "/overview",
+        sidebarCollapsedByDefault: false,
+        reducedMotionEnabled: false,
+        highContrastEnabled: true,
+        fontSizeScale: "medium",
+        languageCode: "en",
+        operatingTimezone: "UTC",
+        firstDayOfWeek: "monday",
+        customHotkeysJson: "{}",
+        savedFilterPresetsJson: "[]",
+        rowVersion: "rv-final",
+      });
+      await Promise.resolve();
+    });
+
+    expect(result.current.highContrast).toBe(true);
   });
 });

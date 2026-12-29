@@ -683,4 +683,236 @@ describe("Unified personal preferences sync and storage key hygiene", () => {
       expect.any(AbortSignal),
     );
   });
+
+  it("renders UserSettingsSyncProvider children safely on public routes when localStorage throws SecurityError", () => {
+    useAppStore.setState({
+      isAuthenticated: false,
+      principalType: null,
+      user: null,
+    });
+    const getItemSpy = vi.spyOn(localStorage, "getItem").mockImplementation(() => {
+      throw new DOMException("Access denied", "SecurityError");
+    });
+
+    try {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <I18nProvider locales={[]} initialLanguage="en">
+              <UserSettingsSyncProvider>
+                <div data-testid="public-route-content">Login Form</div>
+              </UserSettingsSyncProvider>
+            </I18nProvider>
+          </ThemeProvider>
+        </QueryClientProvider>,
+      );
+
+      expect(screen.getByTestId("public-route-content")).toHaveTextContent("Login Form");
+    } finally {
+      getItemSpy.mockRestore();
+    }
+  });
+
+  it("resolves current stored language instead of applying a stale queued StorageEvent newValue", async () => {
+    storageMap.set(STORAGE_KEYS.LANGUAGE, "en");
+    mockApiGet.mockResolvedValueOnce({
+      themeMode: "dark",
+      languageCode: "en",
+      rowVersion: "rv-lang-1",
+    });
+
+    renderAppTree(<SyncProbe />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Simulate stale queued event carrying "ar" after current tab already wrote "en"
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: STORAGE_KEYS.LANGUAGE, newValue: "ar" }),
+      );
+    });
+
+    expect(screen.getByTestId("probe-lang")).toHaveTextContent("en");
+    expect(document.documentElement.getAttribute("dir")).toBe("ltr");
+  });
+
+  it("publishes retryUpdated.rowVersion on 409 conflict recovery in broadcast and query cache", async () => {
+    vi.useFakeTimers();
+    storageMap.set(STORAGE_KEYS.THEME, "dark");
+    queryClient.setQueryData(["sovereign-account", "preferences"], {
+      themeMode: "dark",
+      languageCode: "en",
+      rowVersion: "rv-old",
+    });
+    mockApiGet
+      .mockResolvedValueOnce({ themeMode: "dark", languageCode: "en", rowVersion: "rv-old" })
+      .mockResolvedValueOnce({ themeMode: "dark", languageCode: "en", rowVersion: "rv-A" });
+    mockApiPut
+      .mockRejectedValueOnce(Object.assign(new Error("conflict"), { status: 409 }))
+      .mockResolvedValueOnce({ themeMode: "light", languageCode: "en", rowVersion: "rv-B" });
+
+    const syncedEvents: Array<{ rowVersion?: string | null }> = [];
+    const onSynced = (e: Event) => {
+      const detail = (e as CustomEvent<{ preferences?: { rowVersion?: string | null } }>).detail;
+      if (detail?.preferences) syncedEvents.push(detail.preferences);
+    };
+    window.addEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, onSynced);
+
+    try {
+      renderAppTree(<NxThemeSwitcher />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      await act(async () => {
+        storageMap.set(STORAGE_KEYS.THEME, "light");
+        window.dispatchEvent(
+          new CustomEvent("settings-changed", {
+            detail: { changedField: "theme", changedFields: ["theme"], source: "user" },
+          }),
+        );
+        await vi.advanceTimersByTimeAsync(300);
+      });
+
+      const cached = queryClient.getQueryData<{ rowVersion?: string }>([
+        "sovereign-account",
+        "preferences",
+      ]);
+      expect(cached?.rowVersion).toBe("rv-B");
+      expect(syncedEvents.at(-1)?.rowVersion).toBe("rv-B");
+    } finally {
+      window.removeEventListener(ACCOUNT_PREFERENCES_SYNCED_EVENT, onSynced);
+    }
+  });
+
+  it("does not cancel a pending chrome theme edit when an account-view full snapshot arrives with an older themeMode", async () => {
+    vi.useFakeTimers();
+    storageMap.set(STORAGE_KEYS.THEME, "dark");
+    storageMap.set(
+      STORAGE_KEYS.DASHBOARD_SETTINGS,
+      JSON.stringify({ highContrast: false, interfaceDensity: "default", spacingSize: "default" }),
+    );
+    mockApiGet.mockResolvedValueOnce({
+      themeMode: "dark",
+      languageCode: "en",
+      interfaceDensity: "default",
+      highContrastEnabled: false,
+      rowVersion: "rv-1",
+    });
+    mockApiPut.mockResolvedValueOnce({
+      themeMode: "light",
+      languageCode: "en",
+      interfaceDensity: "compact",
+      rowVersion: "rv-3",
+    });
+
+    renderAppTree(<SyncProbe />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    // User toggles chrome theme to light (pending debounce) and highContrast to true
+    await act(async () => {
+      storageMap.set(STORAGE_KEYS.THEME, "light");
+      storageMap.set(
+        STORAGE_KEYS.DASHBOARD_SETTINGS,
+        JSON.stringify({ highContrast: true, spacingSize: "default" }),
+      );
+      window.dispatchEvent(
+        new CustomEvent("settings-changed", {
+          detail: {
+            changedField: "theme",
+            changedFields: ["theme", "highContrast"],
+            source: "user",
+          },
+        }),
+      );
+    });
+
+    // Concurrent account-view density save broadcasts full snapshot carrying OLD themeMode="dark" and highContrast=false
+    await act(async () => {
+      broadcastAccountPreferencesSynced({
+        source: "account-view",
+        preferences: {
+          themeMode: "dark",
+          languageCode: "en",
+          interfaceDensity: "compact",
+          highContrastEnabled: false,
+          rowVersion: "rv-2",
+        },
+      });
+    });
+
+    // Cache must NOT revert pending highContrast edit
+    const cachedSettings = JSON.parse(storageMap.get(STORAGE_KEYS.DASHBOARD_SETTINGS) ?? "{}");
+    expect(cachedSettings.highContrast).toBe(true);
+
+    // Debounce fires and persists BOTH newer local edits with fresh rv-2
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+
+    expect(mockApiPut).toHaveBeenCalledTimes(1);
+    expect(mockApiPut).toHaveBeenCalledWith(
+      "/v1/account/preferences",
+      expect.objectContaining({
+        themeMode: "light",
+        highContrastEnabled: true,
+        rowVersion: "rv-2",
+      }),
+      expect.any(AbortSignal),
+    );
+  });
+
+  it("preserves fontSize='default' in scr_pref_font_size mirror without coercing to 'medium'", async () => {
+    vi.useFakeTimers();
+    storageMap.set(
+      STORAGE_KEYS.DASHBOARD_SETTINGS,
+      JSON.stringify({ fontSize: "medium", autoSave: true }),
+    );
+    mockApiGet.mockResolvedValueOnce({
+      themeMode: "dark",
+      languageCode: "en",
+      fontSizeScale: "medium",
+      rowVersion: "rv-fs-1",
+    });
+
+    function DefaultFontProbe() {
+      const { updateSetting } = useSettings();
+      return (
+        <button
+          type="button"
+          data-testid="set-font-default"
+          onClick={() => updateSetting("fontSize", "default")}
+        >
+          Default
+        </button>
+      );
+    }
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <SettingsProvider>
+            <I18nProvider locales={[]} initialLanguage="en">
+              <UserSettingsSyncProvider>
+                <DefaultFontProbe />
+              </UserSettingsSyncProvider>
+            </I18nProvider>
+          </SettingsProvider>
+        </ThemeProvider>
+      </QueryClientProvider>,
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("set-font-default"));
+    });
+
+    expect(storageMap.get(STORAGE_KEYS.PREF_FONT_SIZE)).toBe("default");
+  });
 });
