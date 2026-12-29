@@ -428,12 +428,12 @@ export function DatePicker({
 
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("scroll", handleWindowScroll, true);
-    document.addEventListener("keydown", handleKeyDown, true);
+    window.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("scroll", handleWindowScroll, true);
-      document.removeEventListener("keydown", handleKeyDown, true);
+      window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [showCalendar]);
 
