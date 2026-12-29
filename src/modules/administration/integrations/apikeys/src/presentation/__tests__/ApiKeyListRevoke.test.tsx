@@ -466,6 +466,20 @@ describe("API key list revocation", () => {
     expect(getAll).toHaveBeenCalledOnce();
   });
 
+  it("explains a revocation conflict and refreshes without repeating the action", async () => {
+    const { request, confirm } = await mountList();
+    revoke.mockRejectedValueOnce({ status: 409, message: "private body" });
+    await request();
+    await act(confirm);
+    expect(revoke).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledExactlyOnceWith({
+      title: "apikeys.error.conflict",
+      description: "apikeys.error.reviewCurrent",
+    });
+    expect(getAll).toHaveBeenCalledTimes(2);
+  });
+
   it.each([403, 503])(
     "reports HTTP %i safely and refreshes without repeating the write",
     async (status) => {
