@@ -43,12 +43,11 @@ export const en = {
     viewDetails: "View Details",
     revoke: "Revoke Key",
     revoking: "Revoking...",
-    copyKey: "Copy Key",
-    copied: "Copied!",
-    copiedDesc: "The API key token has been copied to your clipboard.",
+    createRejected: "The API key was not created. Check your entries and the API key limit.",
+    issuanceUnconfirmed:
+      "We could not confirm whether a key was issued. Check the key list before trying again.",
     created: "API Key Generated Successfully",
-    createdDesc:
-      "API Key has been created. Please copy the plain-text token below and store it securely. For security reasons, you will NOT be able to view this token again.",
+    createdDesc: "Store the key securely now. You cannot view it again after closing this window.",
     revoked: "API Key Revoked",
     revokedDesc: "The API key was successfully revoked.",
     revokeConfirmTitle: "Revoke API Key?",
@@ -114,7 +113,9 @@ export const en = {
     },
     rotate: {
       successTitle: "API Key Rotated Successfully",
-      successDesc: "Please copy your new secret key now. It won't be shown again!",
+      successDesc:
+        "Store the key securely now. You cannot view it again after closing this window.",
+      rejected: "Rotation was denied. Check whether the key has expired or been revoked.",
     },
     settings: {
       title: "Configuration Settings",

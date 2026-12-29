@@ -39,7 +39,7 @@ export default function ApiKeyDetailView() {
   // controls that only failed with a 403 when actually clicked. Computed once here and passed
   // down, matching the requiredPermission/usePermission convention used elsewhere (e.g. the
   // Hrms list views' row actions, compliance's PolicyCard).
-  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE);
+  const { canUpdate } = vm;
   const canDelete = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
 
   const handleRevoke = async () => {

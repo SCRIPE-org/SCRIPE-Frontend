@@ -7,7 +7,9 @@ import { integrationsContainer } from "@modules/integrations/di";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
 import type { ChartParams, ActivityParams } from "../../domain/interfaces/IApiKeyDetailService";
-import type { CreateApiKeyResult } from "../../domain/entities/ApiKey";
+import { usePermission } from "@core/hooks/use-permission";
+import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
 /**
  * Documentation for module export
@@ -64,21 +66,17 @@ export function useApiKeyDetailViewModel(keyId: string) {
     staleTime: 30_000,
   });
 
-  // --- Generated Key state (after rotation) ---
-  const [rotatedKey, setRotatedKey] = useState<CreateApiKeyResult | null>(null);
+  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE);
+  const rotation = useApiKeyIssuance(
+    canUpdate && !!keyId && !detailQuery.isError && detailQuery.data?.status === "active",
+    keyId,
+    detailQuery.data?.expiresAt,
+  );
 
   // --- Mutations ---
   const updateMutation = useMutation({
     mutationFn: (request: UpdateApiKeyDetailRequest) => repo.update(keyId, request),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["apikey-detail", keyId] });
-    },
-  });
-
-  const rotateMutation = useMutation({
-    mutationFn: () => repo.rotate(keyId),
-    onSuccess: (result) => {
-      setRotatedKey(result);
       qc.invalidateQueries({ queryKey: ["apikey-detail", keyId] });
     },
   });
@@ -128,7 +126,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     stats: statsQuery.data,
     chartData: chartQuery.data ?? [],
     activity: activityQuery.data,
-    rotatedKey,
+    rotatedKey: rotation.secret,
+    canUpdate,
     // Loading states
     isDetailLoading: detailQuery.isLoading,
     isStatsLoading: statsQuery.isLoading,
@@ -139,8 +138,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     // Mutations
     update: updateMutation.mutate,
     isUpdating: updateMutation.isPending,
-    rotate: rotateMutation.mutate,
-    isRotating: rotateMutation.isPending,
+    rotate: () => rotation.issue(() => repo.rotate(keyId)),
+    isRotating: rotation.pending,
     revoke: () => revokeMutation.mutate(),
     revokeKey: revokeMutation.mutateAsync,
     isRevoking: revokeMutation.isPending,
@@ -158,6 +157,6 @@ export function useApiKeyDetailViewModel(keyId: string) {
     handleActivityFilterChange,
     handleActivitySortChange,
     // Clear rotated key after dialog is closed
-    clearRotatedKey: () => setRotatedKey(null),
+    clearRotatedKey: rotation.clear,
   };
 }

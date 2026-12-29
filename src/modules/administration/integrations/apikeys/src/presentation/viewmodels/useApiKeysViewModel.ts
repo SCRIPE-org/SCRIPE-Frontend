@@ -7,7 +7,10 @@
  */
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { usePermission } from "@core/hooks/use-permission";
+import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
@@ -15,7 +18,7 @@ import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
-import { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
+import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
 
 // Query keys for caching
 /**
@@ -37,8 +40,30 @@ export function useApiKeysViewModel() {
   // Query permissions based on active tenant scope via core catalog hook
   const { data: permissions = [] } = usePermissionCatalog();
 
-  // Plaintext key storage (shown once to user upon creation)
-  const [generatedKey, setGeneratedKey] = useState<string | null>(null);
+  const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE);
+  const issuance = useApiKeyIssuance(canCreate);
+
+  // The generic mutation cache must never retain issuance responses or transport errors.
+  async function createItem(data: CreateApiKeyRequest) {
+    const request: CreateApiKeyRequest = {
+      ...data,
+      scopes: Array.isArray(data.scopes) ? data.scopes.join(",") : data.scopes,
+      rateLimitPerMinute: data.rateLimitPerMinute ? Number(data.rateLimitPerMinute) : null,
+      monthlyQuota: data.monthlyQuota ? Number(data.monthlyQuota) : null,
+      description: data.description || "",
+      ipWhitelist: data.ipWhitelist || undefined,
+    };
+    const created = await issuance.issue(() => apiKeyRepository.create(request));
+    // Reject so GenericCrudView skips custom fields and the deferred success effect.
+    if (!created) {
+      // A stale or duplicate submission has no error to display in the current form.
+      const cancelled = new Error();
+      cancelled.name = "AbortError";
+      throw cancelled;
+    }
+    if ("message" in created) throw new Error(created.message);
+    return created;
+  }
 
   // Core CRUD hook
   const vm = useCrudViewModel<ApiKey, any, any>(
@@ -59,45 +84,6 @@ export function useApiKeysViewModel() {
             pagesCount: Math.ceil(res.totalCount / params.pageSize),
           },
         };
-      },
-      create: async (data: any) => {
-        try {
-          const requestBody: CreateApiKeyRequest = {
-            ...data,
-            scopes: Array.isArray(data.scopes) ? data.scopes.join(",") : data.scopes,
-            rateLimitPerMinute: data.rateLimitPerMinute
-              ? parseInt(data.rateLimitPerMinute, 10)
-              : null,
-            monthlyQuota: data.monthlyQuota ? parseInt(data.monthlyQuota, 10) : null,
-            description: data.description || "",
-            ipWhitelist: data.ipWhitelist || null,
-          };
-          const result = await apiKeyRepository.create(requestBody);
-          // The plaintext secret is shown exactly once and can never be retrieved
-          // again, so this fires unconditionally regardless of what happens next.
-          setGeneratedKey(result.plainTextKey);
-          // No manual success() toast here on purpose -- deferSuccessEffects (below)
-          // holds it until GenericCrudView confirms the custom-field save (if any)
-          // also succeeded; firing it here unconditionally would defeat that. The
-          // GeneratedKeyDialog above already gives the user clear, immediate
-          // confirmation that the key itself was created.
-          return new ApiKey({
-            id: result.id,
-            name: data.name,
-            prefix: result.plainTextKey.substring(0, 16),
-            scopes: requestBody.scopes,
-            expiresAt: null,
-            revokedAt: null,
-            isActive: true,
-            createdAt: new Date().toISOString(),
-          });
-        } catch (err: any) {
-          toastError({
-            title: t("common.error"),
-            description: err.message || "Failed to generate API Key",
-          });
-          throw err;
-        }
       },
       update: async () => {
         return {} as ApiKey;
@@ -210,10 +196,10 @@ export function useApiKeysViewModel() {
   );
 
   return {
-    vm,
+    vm: { ...vm, createItem, isCreating: issuance.pending },
     getConfigBase,
-    generatedKey,
-    setGeneratedKey,
+    generatedKey: issuance.secret,
+    clearGeneratedKey: issuance.clear,
     t,
   };
 }

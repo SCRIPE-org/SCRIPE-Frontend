@@ -114,7 +114,7 @@ export function ApiKeyHeroBand({
               variant="outline"
               size="sm"
               onClick={onRotate}
-              disabled={isRotating || !detail.isActive}
+              disabled={isRotating || status !== "active"}
               loading={isRotating}
               className="gap-1.5"
             >
