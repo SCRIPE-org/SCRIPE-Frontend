@@ -146,6 +146,29 @@ describe("API key creation guide", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it("keeps an unselected permission search through a background refresh", async () => {
+    const client = openGuide();
+    enterName();
+    const search = await screen.findByRole("searchbox");
+    fireEvent.change(search, { target: { value: "reports" } });
+    const refresh = Promise.withResolvers<{ id: string; code: string; nameEn: string }[]>();
+    catalog.mockReturnValueOnce(refresh.promise);
+    const reloading = client.refetchQueries({ queryKey: ["catalog"] });
+    expect(await screen.findByText(en.apikeys.guide.catalogLoading)).toBeVisible();
+    expect(screen.getByRole("searchbox")).toBe(search);
+    expect(screen.getByRole("checkbox", { name: /Read reports/i })).toBeDisabled();
+    expect(button("Continue")).toBeDisabled();
+    await act(async () => {
+      refresh.resolve([{ id: "1", code: "reports.read", nameEn: "Read reports" }]);
+      await reloading;
+    });
+    await waitFor(() =>
+      expect(screen.getByRole("checkbox", { name: /Read reports/i })).toBeEnabled(),
+    );
+    expect(search).toHaveValue("reports");
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("distinguishes an empty permission catalog and prevents advancing to issuance", async () => {
     catalog.mockResolvedValueOnce([]);
     openGuide();
@@ -254,6 +277,11 @@ describe("API key creation guide", () => {
     fireEvent.click(expiry);
     fireEvent.click(await screen.findByRole("option", { name: days30 }));
     expect(expiry).toHaveTextContent(days30);
+    fireEvent.click(screen.getByLabelText(translate("common.clearSelection")));
+    expect(expiry).not.toHaveTextContent(never);
+    click("Continue");
+    expect(expiry).toHaveAttribute("aria-invalid", "true");
+    expect(create).not.toHaveBeenCalled();
     fireEvent.click(expiry);
     fireEvent.click(await screen.findByRole("option", { name: never }));
     expect(expiry).toHaveTextContent(never);

@@ -313,6 +313,58 @@ describe("API key settings and scopes", () => {
     expect(view.getByText("192.0.2.1")).toBeTruthy();
   });
 
+  it("keeps a scoped search through refresh and never substitutes another group", () => {
+    const save = vi.fn();
+    const panel = (items: typeof permissions, isLoading = false) => (
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={items}
+        isLoading={isLoading}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />
+    );
+    const view = render(panel(permissions));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("button", { name: /searchWithin/ }));
+    const search = view.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "read" } });
+    view.rerender(panel(permissions, true));
+    expect(view.getByRole("searchbox")).toBe(search);
+    expect(search).toHaveFocus();
+    expect(view.getByRole("checkbox", { name: /Read reports/ })).toBeDisabled();
+    expect(view.getByText("common.saveChanges")).toBeDisabled();
+    view.rerender(panel([{ id: "3", code: "activity.read", nameEn: "Read activity" }]));
+    expect(search).toHaveValue("read");
+    expect(view.queryByRole("checkbox")).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: /scopeGroups/ }));
+    expect(view.getByRole("checkbox", { name: /Read activity/ })).toBeVisible();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("returns focus to search when clearing the last visible selection", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("button", { name: /scopeSelected/ }));
+    const clear = view.getByText("apikeys.scopesPanel.clearVisible");
+    clear.focus();
+    fireEvent.click(clear);
+    expect(view.getByRole("searchbox")).toHaveFocus();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
+  });
+
   it("requires review when a pending selection disappears and keeps stored unlisted grants", async () => {
     const save = vi.fn().mockResolvedValue(true);
     const panel = (items: typeof permissions) => (
@@ -337,6 +389,108 @@ describe("API key settings and scopes", () => {
     fireEvent.click(view.getByText("apikeys.scopesPanel.clearVisible"));
     fireEvent.click(view.getByText("common.saveChanges"));
     await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
+  });
+
+  it("shows the exact pending changes across searches and leaves unknown grants intact", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("checkbox", { name: /Read reports/ }));
+    fireEvent.click(view.getByRole("checkbox", { name: /Write reports/ }));
+    fireEvent.change(view.getByRole("searchbox"), { target: { value: "missing" } });
+    const summary = view.getByRole("region", { name: "apikeys.scopesPanel.pending" });
+    expect(summary).toHaveTextContent(/added.*reports.write/i);
+    expect(summary).toHaveTextContent(/removed.*reports.read/i);
+    expect(summary).not.toHaveTextContent("legacy.export");
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export,reports.write"),
+    );
+  });
+
+  it("protects an open edit when the stored scope membership changes", () => {
+    const save = vi.fn();
+    const panel = (scopes: string) => (
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />
+    );
+    const view = render(panel("reports.read,legacy.export"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByText("Write reports"));
+    view.rerender(panel("Legacy.Export,REPORTS.READ"));
+    expect(view.getByText("common.saveChanges")).toBeEnabled();
+    view.rerender(panel("legacy.export"));
+    expect(view.getByText("apikeys.scopesPanel.grantsChanged")).toBeVisible();
+    expect(view.getByText("common.saveChanges")).toBeDisabled();
+    fireEvent.submit(view.getByText("common.saveChanges").closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText("common.cancel"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getByRole("checkbox", { name: /Write reports/ })).not.toBeChecked();
+  });
+
+  it("counts retained codes in the available budget and never applies a partial bulk selection", () => {
+    const kept = "a".repeat(185);
+    const save = vi.fn();
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes: kept })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    expect(view.getByText("apikeys.scopesPanel.selectVisible")).toBeDisabled();
+    expect(view.getByText("common.saveChanges")).toBeDisabled();
+    fireEvent.click(view.getByText("Read reports"));
+    expect(view.getByRole("checkbox", { name: /Write reports/ })).toBeDisabled();
+    fireEvent.click(view.getByText("common.saveChanges"));
+    expect(save).toHaveBeenCalledExactlyOnceWith(kept + ",reports.read");
+  });
+
+  it("limits a bulk change to the visible page inside one resource", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const items = Array.from({ length: 8 }, (_, i) => ({
+      code: "sales.read" + i,
+      id: String(i),
+      nameEn: "Sale " + i,
+      resource: "sales",
+    }));
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail}
+        permissions={[...items, ...permissions]}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getAllByRole("button", { name: /searchWithin/ })[0]);
+    expect(view.getAllByRole("checkbox")).toHaveLength(6);
+    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledExactlyOnceWith(
+        "reports.read,legacy.export,sales.read0,sales.read1,sales.read2,sales.read3,sales.read4,sales.read5",
+      ),
+    );
   });
 
   it("edits only the visible matches while retaining hidden and unlisted scopes", async () => {

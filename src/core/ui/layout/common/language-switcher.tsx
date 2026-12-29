@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
 import { useI18n, type Language } from "@core/providers/i18n-provider";
+import { notifyPersonalPreferenceChanged } from "@core/common/personal-preferences-sync";
 import { cn } from "@core/common/utils";
 
 interface LanguageSwitcherProps {
@@ -140,7 +141,10 @@ export function LanguageSwitcher({ buttonClassName, contentClassName }: Language
             is announced as checked instead of being implied by a tick glyph. */}
         <DropdownMenuRadioGroup
           value={language}
-          onValueChange={(value) => setLanguage(value as Language)}
+          onValueChange={(value) => {
+            setLanguage(value as Language);
+            notifyPersonalPreferenceChanged("language");
+          }}
         >
           <DropdownMenuRadioItem value="ar">
             <EGFlag className={cn(FLAG_RING, "h-4 w-4")} />

@@ -104,7 +104,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
 
     renderHook(() => useUserSettingsSync());
 
-    localStorage.setItem("theme", "dark");
+    localStorage.setItem(STORAGE_KEYS.THEME, "dark");
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify({ theme: "dark" }));
     window.dispatchEvent(
       new CustomEvent("settings-changed", { detail: { changedField: "theme" } }),
@@ -446,7 +446,7 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
     expect(localStorage.getItem(STORAGE_KEYS.PREF_LANG)).toBe("en");
     expect(localStorage.getItem(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED)).toBe("false");
     // Personal owners DO hydrate from /account/preferences
-    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(localStorage.getItem(STORAGE_KEYS.THEME)).toBe("dark");
     expect(localStorage.getItem(STORAGE_KEYS.LANGUAGE)).toBe("ar");
     expect(useAppStore.getState().sidebarOpen).toBe(false);
     const hydratedCache = JSON.parse(storageMap.get(STORAGE_KEYS.DASHBOARD_SETTINGS) ?? "{}");
@@ -602,6 +602,70 @@ describe("useUserSettingsSync beforeunload keepalive headers (BUG-03)", () => {
         rowVersion: "rv-1",
       });
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("omits home tenantCode when staging under a child drill-down context and discards it back in home", async () => {
+    vi.useFakeTimers();
+    const { broadcastTenantContext } = await import("@core/services/api-factory");
+    const { stageDeferredUserSettingsFlush, consumeDeferredUserSettingsFlush } = await import(
+      "../user-settings-deferred-flush"
+    );
+
+    try {
+      // Principal belongs to HOME, actively drilled down into CHILD
+      useAppStore.setState({
+        isAuthenticated: true,
+        principalType: "user",
+        user: {
+          id: "enc-home-user-1",
+          username: "seif",
+          tenantId: "enc-home-tenant-1",
+          tenantCode: "HOME",
+        } as unknown as ReturnType<typeof useAppStore.getState>["user"],
+        tenantCode: "HOME",
+      });
+      broadcastTenantContext("enc-child-tenant-9");
+
+      expect(stageDeferredUserSettingsFlush({ themeMode: "light" })).toBe(true);
+      const rawChildEnvelope = JSON.parse(
+        storageMap.get(STORAGE_KEYS.PENDING_SETTINGS_FLUSH) ?? "{}",
+      );
+      expect(rawChildEnvelope.tenantId).toBe("enc-child-tenant-9");
+      expect(rawChildEnvelope.tenantCode).toBeUndefined();
+
+      // Returning to HOME (no drill-down context) must discard the CHILD envelope
+      broadcastTenantContext(null);
+      useAppStore.setState({
+        user: {
+          id: "enc-home-user-rotated",
+          username: "seif",
+          tenantId: "enc-home-tenant-rotated",
+          tenantCode: "HOME",
+        } as unknown as ReturnType<typeof useAppStore.getState>["user"],
+        tenantCode: "HOME",
+      });
+      expect(consumeDeferredUserSettingsFlush()).toBeNull();
+
+      // Same-tenant AES-GCM ciphertext rotation still matches via tenantCode
+      expect(stageDeferredUserSettingsFlush({ themeMode: "light" })).toBe(true);
+      const rawHomeEnvelope = JSON.parse(
+        storageMap.get(STORAGE_KEYS.PENDING_SETTINGS_FLUSH) ?? "{}",
+      );
+      expect(rawHomeEnvelope.tenantCode).toBe("HOME");
+      useAppStore.setState({
+        user: {
+          id: "enc-home-user-rotated-2",
+          username: "seif",
+          tenantId: "enc-home-tenant-rotated-2",
+          tenantCode: "HOME",
+        } as unknown as ReturnType<typeof useAppStore.getState>["user"],
+        tenantCode: "HOME",
+      });
+      expect(consumeDeferredUserSettingsFlush()).toEqual({ themeMode: "light" });
+    } finally {
+      broadcastTenantContext(null);
       vi.useRealTimers();
     }
   });

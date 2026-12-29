@@ -17,6 +17,31 @@ const options = Array.from({ length: 123 }, (_, i) => ({
 }));
 
 describe("API key scope picker", () => {
+  it("keeps resource icons distinct and stable across selection and localized group names", () => {
+    const items = [
+      { value: "crm.reports.read", label: "Read", groupLabel: "التقارير" },
+      { value: "bookings.view", label: "View", groupLabel: "الحجوزات" },
+      { value: "extension.run", label: "Run", groupLabel: "Reports" },
+    ];
+    const picker = (selected: string[]) => (
+      <ApiKeyScopePicker options={items} selected={selected} onChange={vi.fn()} />
+    );
+    const view = render(picker([]));
+    function checkIcons() {
+      for (const [name, icon] of [
+        [/التقارير/, "chart-column"],
+        [/الحجوزات/, "calendar-days"],
+        [/Reports/, "layers"],
+      ] as const) {
+        const group = screen.getByRole("button", { name, expanded: true });
+        expect(group.querySelector(".lucide-" + icon)).toHaveAttribute("aria-hidden", "true");
+      }
+    }
+    checkIcons();
+    view.rerender(picker(items.map((item) => item.value)));
+    checkIcons();
+  });
+
   it("pages the catalog, searches beyond the first 100 and keeps hidden selections", () => {
     function Picker() {
       const [selected, setSelected] = useState(["reports.1"]);

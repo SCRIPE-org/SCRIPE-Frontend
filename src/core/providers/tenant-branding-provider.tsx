@@ -17,6 +17,7 @@ import { BRAND } from "@core/config/branding";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useTheme } from "@core/providers/theme-provider";
+import { readPersonalThemeFromStorage } from "@core/common/theme-storage";
 import { useI18n } from "@core/providers/i18n-provider";
 import { secureTokenService } from "@core/common/secure-token-service";
 import {
@@ -485,7 +486,7 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
       localStorage.setItem(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS, JSON.stringify(enrichedDefaults));
 
       // 3. Apply basic prefs as defaults ONLY when no manual override exists
-      const currentTheme = localStorage.getItem("theme");
+      const currentTheme = readPersonalThemeFromStorage();
       if (!currentTheme && effectiveDefaultTheme) {
         setTheme(effectiveDefaultTheme);
       }

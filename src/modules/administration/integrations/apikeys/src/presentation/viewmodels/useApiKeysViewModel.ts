@@ -346,8 +346,8 @@ export function useApiKeysViewModel() {
           name: "expiryDays",
           label: t("apikeys.expiration"),
           type: "select" as const,
-          placeholder: t("apikeys.expirations.never"),
-          required: false,
+          // Never is an explicit choice. Clearing a duration must not silently remove its limit.
+          required: true,
           options: [
             { label: t("apikeys.expirations.never"), value: noExpiry },
             { label: t("apikeys.expirations.days30"), value: "30" },

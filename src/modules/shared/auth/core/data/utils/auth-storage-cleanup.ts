@@ -19,6 +19,7 @@ import {
   writeAuthStateHintCookie,
 } from "@core/common/session-cleanup-registry";
 import { STORAGE_KEYS, AUTH_STORAGE_KEYS_TO_CLEAR } from "@core/config/storage-keys";
+import { removePersonalThemeFromStorage } from "@core/common/theme-storage";
 import { appLogger } from "@core/common/logger";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -51,8 +52,8 @@ export function clearAllLocalStorage(): void {
   // NAV_STORE is already in AUTH_STORAGE_KEYS_TO_CLEAR but call for clarity
   clearNavigationCaches();
 
-  // Shared theme preference used by the pre-paint bootstrap
-  localStorage.removeItem("theme");
+  // Shared theme preference used by the pre-paint bootstrap (canonical scr_theme + legacy theme)
+  removePersonalThemeFromStorage();
   // Legacy key from old implementation
   localStorage.removeItem("scr_user_prefs_version");
 

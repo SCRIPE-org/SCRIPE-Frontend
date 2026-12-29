@@ -30,7 +30,7 @@ export const en = {
       invalidDays: "Enter a whole number of days from 1 to {{max}}.",
       oneDay: "1 day",
       days: "{{days}} days",
-      scopeSearch: "Search by group, permission or code…",
+      scopeSearch: "Find a group, scope or code…",
       searchWithin: "Search in {{group}}",
       scopeGroups: "Groups",
       storedHint: "Counts reflect saved scopes. Access is checked on every request.",
@@ -265,6 +265,12 @@ export const en = {
       whitelist: "Allowed IP addresses",
     },
     scopesPanel: {
+      pageLimit: "Selecting this page would exceed 200 characters.",
+      pendingAdded: "To add",
+      pendingRemoved: "To remove",
+      pending: "Changes before saving",
+      grantsChanged:
+        "The key’s scopes changed while you were editing. Cancel and reopen the editor to review the latest scopes.",
       history: "Recent scope edits",
       added: "Added",
       removed: "Removed",
