@@ -105,6 +105,9 @@ function KeyDetail({
   const trigger = useRef<HTMLElement | null>(null);
   const { canUpdate, canDelete } = vm;
   const active = detail.status === "active";
+  const recovery = vm.writeNotice
+    ? t(vm.writeNotice.rejected ? "apikeys.error.checkAccess" : "apikeys.error.checkResult")
+    : undefined;
   function requestRevoke() {
     if (!canDelete || !active || vm.isBusy) return;
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -125,13 +128,9 @@ function KeyDetail({
         headingRef={headingRef}
         canRevoke={canDelete}
       />
-      {vm.writeNotice && (
+      {(vm.writeNotice?.kind === "revoke" || vm.writeNotice?.kind === "delete") && (
         <Alert variant="warning">
-          <AlertDescription>
-            {vm.writeNotice.rejected
-              ? t("apikeys.error.checkAccess")
-              : t("apikeys.error.checkResult")}
-          </AlertDescription>
+          <AlertDescription>{recovery}</AlertDescription>
         </Alert>
       )}
       {canUpdate && active && vm.rotationUnconfirmed && (
@@ -157,12 +156,18 @@ function KeyDetail({
         <ApiKeySettingsPanel
           detail={detail}
           isUpdating={vm.isBusy}
+          isSaving={vm.savingEditor === "settings"}
+          recovery={vm.writeNotice?.kind === "settings" ? recovery : undefined}
           onUpdate={vm.update}
           canUpdate={canUpdate}
         />
         <ApiKeyScopesPanel
           detail={detail}
           isUpdating={vm.isBusy}
+          isSaving={vm.savingEditor === "scopes"}
+          recovery={vm.writeNotice?.kind === "scopes" ? recovery : undefined}
+          catalogFailed={vm.permissionsFailed}
+          onRetryCatalog={() => vm.retryPermissions()}
           onUpdateScopes={(scopes) => vm.update({ scopes })}
           canUpdate={canUpdate}
           permissions={vm.permissions}

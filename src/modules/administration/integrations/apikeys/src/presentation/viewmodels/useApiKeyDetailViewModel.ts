@@ -13,7 +13,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
-type Write = "update" | "revoke" | "delete";
+type Write = "settings" | "scopes" | "revoke" | "delete";
 
 /** Keep a key's metadata, usage and writes bound to the requesting workspace. */
 export function useApiKeyDetailViewModel(keyId: string) {
@@ -24,7 +24,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
   const repo = integrationsContainer.apiKeyDetailRepository;
   const apiKeyRepo = integrationsContainer.apiKeyRepository;
 
-  const { data: permissions = [], isLoading: isPermissionsLoading } = usePermissionCatalog();
+  const catalog = usePermissionCatalog();
 
   // --- Detail Query ---
   const detailKey = ["apikey-detail", keyId, tenantScope] as const;
@@ -80,10 +80,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
 
   const canDelete = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
   const recordKey = JSON.stringify([tenantScope, epoch, keyId, isScopeReady, canUpdate, canDelete]);
-  const [writeNotice, setWriteNotice] = useState<{ message: string; rejected: boolean } | null>(
-    null,
-  );
-  const [pending, setPending] = useState<Write | null>(null);
+  const [writeNotice, setWriteNotice] = useState<{ kind: Write; rejected: boolean } | null>(null);
+  const [pending, setPending] = useState<Write | "readback" | null>(null);
   const [record, setRecord] = useState({ key: recordKey });
   if (record.key !== recordKey) {
     setRecord({ key: recordKey });
@@ -108,6 +106,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
   // Use the repository directly: no automatic retries or retained request/error bodies.
   async function write(kind: Write, send: () => Promise<void>, message: string) {
     const owner = live.current;
+    const editing = kind === "settings" || kind === "scopes";
     if (
       !owner ||
       owner.record !== record ||
@@ -118,7 +117,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
       isContextEpochStale(epoch) ||
       !detailQuery.data ||
       !hasCurrentDetail() ||
-      !(kind === "update" ? canUpdate : canDelete) ||
+      !(editing ? canUpdate : canDelete) ||
       (kind !== "delete" && detailQuery.data.status !== "active")
     )
       return false;
@@ -137,7 +136,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
             "status" in cause &&
             typeof cause.status === "number" &&
             [400, 401, 403, 404, 409, 422].includes(cause.status);
-          setWriteNotice({ message, rejected });
+          setWriteNotice({ kind, rejected });
           toast.error({
             title: t(rejected ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
           });
@@ -149,7 +148,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
       // refreshed detail is available and ignore handlers from the old record.
       const refetchType = current() ? "active" : "none";
       void qc.invalidateQueries({ queryKey: ["apikeys"], refetchType });
-      if (kind === "update") {
+      if (editing) {
+        if (current()) setPending("readback");
         void qc.invalidateQueries({
           queryKey: ["apikey-stats", keyId, tenantScope],
           exact: true,
@@ -162,7 +162,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
         refetchType: kind === "delete" ? "none" : refetchType,
       });
       if (!current()) return false;
-      setWriteNotice((previous) => (previous?.message === message ? null : previous));
+      setWriteNotice((previous) => (previous?.kind === kind ? null : previous));
       toast.success({ title: t(message) });
       return true;
     } finally {
@@ -223,13 +223,14 @@ export function useApiKeyDetailViewModel(keyId: string) {
     // Mutations
     update: (request: UpdateApiKeyDetailRequest) =>
       write(
-        "update",
+        request.scopes === undefined ? "settings" : "scopes",
         () => repo.update(keyId, request),
         request.scopes === undefined
           ? "apikeys.updateToast.successSettings"
           : "apikeys.updateToast.successScopes",
       ),
-    isUpdating: pending === "update",
+    isUpdating: pending === "settings" || pending === "scopes",
+    savingEditor: pending === "settings" || pending === "scopes" ? pending : null,
     rotate: () => {
       if (!live.current?.busy && hasCurrentDetail())
         return rotation.issue(() => repo.rotate(keyId));
@@ -244,8 +245,10 @@ export function useApiKeyDetailViewModel(keyId: string) {
       write("delete", () => repo.deletePermanently(keyId), "apikeys.deleteToast.successMsg"),
     isDeleting: pending === "delete",
     isBusy: pending !== null || rotation.pending || detailQuery.isFetching || detailQuery.isPaused,
-    permissions,
-    isPermissionsLoading,
+    permissions: catalog.data ?? [],
+    isPermissionsLoading: catalog.isLoading || (catalog.isError && catalog.isFetching),
+    permissionsFailed: catalog.isError,
+    retryPermissions: catalog.refetch,
     refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
     // Params/Controls
     chartParams,

@@ -10,7 +10,11 @@ vi.mock("@core/hooks/use-restricted-fields", () => ({
     resource === "integrations" && restricted.has(field),
 }));
 vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({
+    t: (key: string, bounds?: { min: string; max: string }) =>
+      bounds ? key + " " + bounds.min + "–" + bounds.max : key,
+    language: "en",
+  }),
 }));
 
 const detail = new ApiKeyDetail({
@@ -43,6 +47,98 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+
+  it("links invalid names and each number to its own accepted range", () => {
+    const save = vi.fn();
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />,
+    );
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    const name = view.getByLabelText("apikeys.settings.name");
+    fireEvent.change(name, { target: { value: "  " } });
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    expect(name.getAttribute("aria-describedby")).toBe(
+      view.getByText("apikeys.settings.nameRequired").id,
+    );
+    fireEvent.change(name, { target: { value: "Daily" } });
+    expect(view.queryByText("apikeys.settings.nameRequired")).toBeNull();
+    for (const [label, value, range] of [
+      ["rateLimit", "-1", "0–2,147,483,647"],
+      ["quota", "1.5", "0–2,147,483,647"],
+      ["resetDay", "29", "1–28"],
+      ["alert", "101", "0–100"],
+    ]) {
+      const input = view.getByLabelText("apikeys.settings." + label);
+      fireEvent.change(input, { target: { value } });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(input.getAttribute("aria-describedby")).toBe(
+        view.getByText("apikeys.settings.integerRange " + range).id,
+      );
+      fireEvent.submit(input.closest("form")!);
+      expect(save).not.toHaveBeenCalled();
+      fireEvent.change(input, { target: { value: "1" } });
+    }
+  });
+
+  it("describes each submit with its own recovery guidance and labels only the actual save", () => {
+    const panels = (busy: boolean) => (
+      <>
+        <ApiKeySettingsPanel
+          detail={detail}
+          canUpdate
+          isUpdating={busy}
+          recovery="Check settings"
+          onUpdate={vi.fn()}
+        />
+        <ApiKeyScopesPanel
+          detail={detail}
+          canUpdate
+          isUpdating={busy}
+          isSaving={busy}
+          permissions={permissions}
+          recovery="Check scopes"
+          onUpdateScopes={vi.fn()}
+        />
+      </>
+    );
+    const view = render(panels(false));
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    view.rerender(panels(true));
+    for (const [label, text] of [
+      ["common.saveChanges", "Check settings"],
+      ["common.saving", "Check scopes"],
+    ]) {
+      const button = view.getByText(label);
+      const notice = view.getByText(text);
+      expect(button.hasAttribute("disabled")).toBe(true);
+      expect(button.getAttribute("aria-describedby")).toBe(notice.id);
+      expect(button.closest("form")).toBe(notice.closest("form"));
+    }
+  });
+
+  it("retains grants and retries only the unavailable catalog, distinguishing an empty catalog", () => {
+    const retry = vi.fn();
+    const save = vi.fn();
+    const props = { detail, canUpdate: true, isUpdating: false, onUpdateScopes: save };
+    const view = render(
+      <ApiKeyScopesPanel
+        {...props}
+        permissions={permissions}
+        catalogFailed
+        onRetryCatalog={retry}
+      />,
+    );
+    expect(view.getByText("reports.read")).toBeTruthy();
+    expect(view.getByText("apikeys.scopesPanel.edit").hasAttribute("disabled")).toBe(true);
+    fireEvent.click(view.getByText("apikeys.error.retry"));
+    expect(retry).toHaveBeenCalledOnce();
+    expect(save).not.toHaveBeenCalled();
+    view.rerender(<ApiKeyScopesPanel {...props} permissions={[]} />);
+    expect(view.getByText("apikeys.scopesPanel.catalogEmpty")).toBeTruthy();
+    expect(view.queryByText("apikeys.error.retry")).toBeNull();
+    expect(view.getByText("legacy.export")).toBeTruthy();
+  });
 
   it("keeps rejected changes and submits only edited, visible values, including zero", async () => {
     restricted.add("description");

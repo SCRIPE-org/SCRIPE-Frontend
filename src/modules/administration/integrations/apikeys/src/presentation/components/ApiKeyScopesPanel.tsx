@@ -8,6 +8,7 @@ import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
 import { Input } from "@core/ui/input";
@@ -24,19 +25,27 @@ type Permission = PermissionCatalogItem & {
 interface ApiKeyScopesPanelProps {
   detail: ApiKeyDetail;
   isUpdating: boolean;
+  isSaving?: boolean;
+  recovery?: string;
   onUpdateScopes: (scopes: string) => Promise<boolean> | void;
   canUpdate: boolean;
   permissions?: Permission[];
   isLoading?: boolean;
+  catalogFailed?: boolean;
+  onRetryCatalog?: () => void;
 }
 
 export function ApiKeyScopesPanel({
   detail,
   isUpdating,
+  isSaving = false,
+  recovery,
   onUpdateScopes,
   canUpdate,
   permissions = [],
   isLoading = false,
+  catalogFailed = false,
+  onRetryCatalog,
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
   const restricted = useIsFieldRestricted("integrations");
@@ -58,7 +67,27 @@ export function ApiKeyScopesPanel({
   }
   const editable = canUpdate && detail.status === "active";
   const editing = editable && changes !== null;
-  const disabled = isUpdating || isLoading || !catalog.size;
+  const disabled = isUpdating || isLoading || catalogFailed || !catalog.size;
+  const guidance = recovery && (
+    <Alert variant="warning" className="basis-full">
+      <AlertDescription id="key-scopes-recovery">{recovery}</AlertDescription>
+    </Alert>
+  );
+  const catalogNotice =
+    editable &&
+    !isLoading &&
+    (catalogFailed ? (
+      <Alert variant="warning" className="flex flex-wrap items-center justify-between gap-2">
+        <AlertDescription>{t("apikeys.scopesPanel.catalogFailed")}</AlertDescription>
+        {onRetryCatalog && (
+          <Button type="button" variant="outline" size="sm" onClick={onRetryCatalog}>
+            {t("apikeys.error.retry")}
+          </Button>
+        )}
+      </Alert>
+    ) : !catalog.size ? (
+      <p className="text-sm text-nx-ink-2">{t("apikeys.scopesPanel.catalogEmpty")}</p>
+    ) : null);
   const selected = new Map(original);
   if (editing) {
     for (const [key, checked] of changes) {
@@ -182,6 +211,7 @@ export function ApiKeyScopesPanel({
       {editing ? (
         <form className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
           <CardContent className="flex-1 space-y-3 px-4 pb-4 sm:px-5">
+            {catalogNotice}
             {search}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-nx-ink-2">
@@ -228,7 +258,7 @@ export function ApiKeyScopesPanel({
             )}
             {isLoading ? (
               <Skeleton shape="block" className="h-32" />
-            ) : rows.length === 0 ? (
+            ) : !catalog.size ? null : rows.length === 0 ? (
               <p className="py-6 text-center text-sm text-nx-ink-2">
                 {t("apikeys.scopesPanel.noPermissions")}
               </p>
@@ -282,16 +312,23 @@ export function ApiKeyScopesPanel({
             )}
           </CardContent>
           <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">
+            {guidance}
             <Button type="button" size="sm" variant="outline" disabled={isUpdating} onClick={close}>
               {t("common.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={!changed || tooLong || disabled}>
-              {isUpdating ? t("common.saving") : t("common.saveChanges")}
+            <Button
+              type="submit"
+              size="sm"
+              aria-describedby={recovery ? "key-scopes-recovery" : undefined}
+              disabled={!changed || tooLong || disabled}
+            >
+              {isSaving ? t("common.saving") : t("common.saveChanges")}
             </Button>
           </CardFooter>
         </form>
       ) : (
         <CardContent className="space-y-2 px-4 pb-4 sm:px-5">
+          {catalogNotice}
           {original.size > 0 && search}
           {rows.length ? (
             <ul className="max-h-64 divide-y divide-nx-line overflow-y-auto overscroll-contain">
@@ -317,6 +354,7 @@ export function ApiKeyScopesPanel({
               {t(original.size ? "apikeys.scopesPanel.noPermissions" : "apikeys.scopesPanel.empty")}
             </p>
           )}
+          {guidance}
         </CardContent>
       )}
     </Card>

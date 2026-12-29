@@ -166,6 +166,7 @@ describe("API key issuance", () => {
     expect(revoke).not.toHaveBeenCalled();
     expect(success).not.toHaveBeenCalled();
     expect(result.current.isUpdating).toBe(true);
+    expect(result.current.savingEditor).toBe("scopes" in change ? "scopes" : "settings");
     await act(async () => {
       deferred.resolve();
       expect(await pending).toBe(true);
@@ -188,6 +189,7 @@ describe("API key issuance", () => {
         title: status === 503 ? "apikeys.error.unconfirmed" : "apikeys.error.rejected",
       });
       expect(update).toHaveBeenCalledOnce();
+      expect(result.current.writeNotice).toEqual({ kind: "scopes", rejected: status !== 503 });
       checkCaches();
     },
   );
@@ -218,6 +220,7 @@ describe("API key issuance", () => {
     });
     expect(getById).toHaveBeenCalledTimes(2);
     expect(result.current.isBusy).toBe(true);
+    expect(result.current.savingEditor).toBeNull();
     await act(async () => {
       expect(await result.current.update({ scopes: "read,print" })).toBe(false);
       expect(await result.current.revokeKey()).toBe(false);

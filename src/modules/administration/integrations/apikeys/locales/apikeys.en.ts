@@ -133,6 +133,8 @@ export const en = {
       resetLabel: "Quota reset day",
       notSet: "Not set",
       whitelistRequired: "Keep at least one address or restore the original list.",
+      nameRequired: "Enter a key name that contains more than spaces.",
+      integerRange: "Enter a whole number from {{min}} to {{max}}.",
       limitsRequired: "A saved limit cannot be cleared. Enter a whole number.",
       edit: "Edit settings",
       title: "Overview",
@@ -148,6 +150,8 @@ export const en = {
       whitelist: "Allowed IPs (comma-separated)",
     },
     scopesPanel: {
+      catalogFailed: "Could not load available permissions. Try again to edit scopes.",
+      catalogEmpty: "No permissions are available to select.",
       noAccess: "Without any scopes, this key cannot be used.",
       clearVisible: "Clear visible",
       selectVisible: "Select visible",

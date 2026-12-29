@@ -6,6 +6,7 @@ import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Button } from "@core/ui/button";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
@@ -14,6 +15,8 @@ import type { ApiKeyDetail, UpdateApiKeyDetailRequest } from "../../domain/entit
 interface ApiKeySettingsPanelProps {
   detail: ApiKeyDetail;
   isUpdating: boolean;
+  isSaving?: boolean;
+  recovery?: string;
   onUpdate: (request: UpdateApiKeyDetailRequest) => Promise<boolean> | void;
   canUpdate: boolean;
 }
@@ -63,6 +66,8 @@ type Draft = Partial<
 export function ApiKeySettingsPanel({
   detail,
   isUpdating,
+  isSaving = false,
+  recovery,
   onUpdate,
   canUpdate,
 }: ApiKeySettingsPanelProps) {
@@ -95,6 +100,11 @@ export function ApiKeySettingsPanel({
   ].filter(({ field }) => !restricted(field));
 
   if (!rows.length) return null;
+  const guidance = recovery && (
+    <Alert variant="warning" className="basis-full">
+      <AlertDescription id="key-settings-recovery">{recovery}</AlertDescription>
+    </Alert>
+  );
   if (!editable || !draft) {
     return (
       <Card className="h-full min-w-0">
@@ -138,6 +148,7 @@ export function ApiKeySettingsPanel({
               </div>
             ))}
           </dl>
+          {guidance}
         </CardContent>
       </Card>
     );
@@ -151,6 +162,8 @@ export function ApiKeySettingsPanel({
     if (!restricted(field) && value !== undefined && value !== (detail[field] ?? ""))
       patch[field] = value;
   }
+  if (patch.name !== undefined && !patch.name.trim())
+    errors.name = t("apikeys.settings.nameRequired");
   if (patch.ipWhitelist != null && !patch.ipWhitelist.trim())
     errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
   for (const { field, min, max } of visibleLimits) {
@@ -159,14 +172,14 @@ export function ApiKeySettingsPanel({
     const value = Number(input);
     if (!input.trim()) errors[field] = t("apikeys.settings.limitsRequired");
     else if (!Number.isInteger(value) || value < min || value > max)
-      errors[field] = t("apikeys.invalidInteger");
+      errors[field] = t("apikeys.settings.integerRange", {
+        min: number.format(min),
+        max: number.format(max),
+      });
     else if (value !== detail[field]) patch[field] = value;
   }
 
-  const valid =
-    Object.keys(patch).length > 0 &&
-    !Object.keys(errors).length &&
-    (patch.name === undefined || !!patch.name.trim());
+  const valid = Object.keys(patch).length > 0 && !Object.keys(errors).length;
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!valid || isUpdating || detail.status !== "active" || !canUpdate) return;
@@ -190,7 +203,14 @@ export function ApiKeySettingsPanel({
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 required
                 disabled={isUpdating}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? "key-name-error" : undefined}
               />
+              {errors.name && (
+                <p className="text-xs text-destructive" role="alert" id="key-name-error">
+                  {errors.name}
+                </p>
+              )}
             </div>
           )}
           {!restricted("description") && (
@@ -255,6 +275,7 @@ export function ApiKeySettingsPanel({
           )}
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">
+          {guidance}
           <Button
             type="button"
             size="sm"
@@ -264,8 +285,13 @@ export function ApiKeySettingsPanel({
           >
             {t("common.cancel")}
           </Button>
-          <Button type="submit" size="sm" disabled={isUpdating || !valid}>
-            {isUpdating ? t("common.saving") : t("common.saveChanges")}
+          <Button
+            type="submit"
+            size="sm"
+            aria-describedby={recovery ? "key-settings-recovery" : undefined}
+            disabled={isUpdating || !valid}
+          >
+            {isSaving ? t("common.saving") : t("common.saveChanges")}
           </Button>
         </CardFooter>
       </Card>
