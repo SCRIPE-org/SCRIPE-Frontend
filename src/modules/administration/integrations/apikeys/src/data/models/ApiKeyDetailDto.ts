@@ -16,21 +16,21 @@ export interface ApiKeyScopeChangeDto {
 export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   prefix: string;
-  scopes: string;
+  scopes?: string;
   createdAt: string;
-  rateLimitPerMinute: number | null;
+  rateLimitPerMinute?: number | null;
   burstAllowancePercent: number | null;
-  monthlyQuota: number | null;
-  quotaResetDay: number;
-  alertThresholdPercent: number;
+  monthlyQuota?: number | null;
+  quotaResetDay?: number;
+  alertThresholdPercent?: number;
   totalHits: number;
   totalSuccessHits: number;
   totalFailureHits: number;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
-  ipWhitelist: string | null;
+  ipWhitelist?: string | null;
   scopeChanges: ApiKeyScopeChangeDto[];
 }
 

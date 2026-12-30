@@ -371,6 +371,19 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it("rejects direct edits to omitted or restricted fields before calling the repository", async () => {
+    getById.mockResolvedValue(active.copyWith({ scopes: undefined, quotaResetDay: undefined }));
+    hidden.add("apikeys.ipWhitelist");
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    await act(async () => {
+      expect(await result.current.update({ scopes: "" })).toBe(false);
+      expect(await result.current.update({ name: "changed", quotaResetDay: 1 })).toBe(false);
+      expect(await result.current.update({ ipWhitelist: "192.0.2.42" })).toBe(false);
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("allows clearing every listed scope explicitly", async () => {
     const { result } = await mountDetail();
     await waitFor(() => expect(result.current.permissions).toHaveLength(4));

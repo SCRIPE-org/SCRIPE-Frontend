@@ -82,9 +82,18 @@ export function ApiKeySettingsPanel({
   const { t, language } = useI18n();
   const restricted = useIsApiKeyFieldRestricted();
   const draft = edits?.values;
-  const editable = canUpdate && detail.status === "active";
-  const focus = useApiKeyEditorFocus(editable && !!draft, () => setDraft(null));
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
+  const canEditField = (field: keyof Draft) =>
+    !restricted(field) && detail[field] !== undefined && (field !== "name" || !!detail.name.trim());
+  const editableLimits = visibleLimits.filter(({ field }) => canEditField(field));
+  const editable =
+    canUpdate &&
+    detail.status === "active" &&
+    (editableLimits.length > 0 ||
+      canEditField("name") ||
+      canEditField("description") ||
+      canEditField("ipWhitelist"));
+  const focus = useApiKeyEditorFocus(editable && !!draft, () => setDraft(null));
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const rows = [
     ...visibleLimits.flatMap(({ field, label, icon }) => {
@@ -116,7 +125,7 @@ export function ApiKeySettingsPanel({
     },
   ].filter(({ field }) => !restricted(field));
 
-  if (!rows.length && (!editable || (restricted("name") && restricted("description")))) return null;
+  if (!rows.length && !editable) return null;
   const guidance = recovery && (
     <Alert variant="warning" className="basis-full">
       <AlertDescription id="key-settings-recovery">{recovery}</AlertDescription>
@@ -177,11 +186,13 @@ export function ApiKeySettingsPanel({
                     </>
                   ) : (
                     <bdi>
-                      {value === "" || value == null
-                        ? t("apikeys.settings.notSet")
-                        : typeof value === "number"
-                          ? number.format(value)
-                          : value}
+                      {value === undefined
+                        ? t("apikeys.status.unknown")
+                        : value === "" || value === null
+                          ? t("apikeys.settings.notSet")
+                          : typeof value === "number"
+                            ? number.format(value)
+                            : value}
                     </bdi>
                   )}
                 </dd>
@@ -207,11 +218,11 @@ export function ApiKeySettingsPanel({
   const fields = [
     { field: "name", label: "apikeys.settings.name" },
     { field: "description", label: "apikeys.settings.desc" },
-    ...visibleLimits,
+    ...editableLimits,
     { field: "ipWhitelist", label: "apikeys.settings.allowedIPs" },
   ] as const;
   const conflicts = fields.filter(({ field }) => {
-    if (restricted(field) || draft[field] === undefined) return false;
+    if (!canEditField(field) || draft[field] === undefined) return false;
     const current = String(detail[field] ?? "");
     return current !== edits.original[field] && current !== draft[field];
   });
@@ -235,7 +246,7 @@ export function ApiKeySettingsPanel({
   const errors: Draft = {};
   for (const field of ["name", "description", "ipWhitelist"] as const) {
     const value = draft[field];
-    if (!restricted(field) && value !== undefined && value !== (detail[field] ?? ""))
+    if (canEditField(field) && value !== undefined && value !== (detail[field] ?? ""))
       patch[field] = value;
   }
   if (patch.name !== undefined && !patch.name.trim())
@@ -248,7 +259,7 @@ export function ApiKeySettingsPanel({
     else if (!normalized) errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
     else patch.ipWhitelist = normalized;
   }
-  for (const { field, min, max } of visibleLimits) {
+  for (const { field, min, max } of editableLimits) {
     const input = draft[field];
     if (input == null || input === String(detail[field] ?? "")) continue;
     const value = Number(input);
@@ -277,7 +288,7 @@ export function ApiKeySettingsPanel({
           <CardTitle className="text-base">{t("apikeys.settings.edit")}</CardTitle>
         </CardHeader>
         <CardContent className="flex-1 space-y-4 px-4 pb-4 sm:px-5">
-          {!restricted("name") && (
+          {canEditField("name") && (
             <div className="space-y-1.5">
               <Label htmlFor="key-name">{t("apikeys.settings.name")}</Label>
               <Input
@@ -297,7 +308,7 @@ export function ApiKeySettingsPanel({
               )}
             </div>
           )}
-          {!restricted("description") && (
+          {canEditField("description") && (
             <div className="space-y-1.5">
               <Label htmlFor="key-desc">{t("apikeys.settings.desc")}</Label>
               <Textarea
@@ -312,7 +323,7 @@ export function ApiKeySettingsPanel({
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            {visibleLimits.map(({ field, id, label, min, max, placeholder }) => (
+            {editableLimits.map(({ field, id, label, min, max, placeholder }) => (
               <div key={field} className="min-w-0 space-y-1.5">
                 <Label htmlFor={id}>{t(label)}</Label>
                 <Input
@@ -336,7 +347,7 @@ export function ApiKeySettingsPanel({
               </div>
             ))}
           </div>
-          {!restricted("ipWhitelist") && (
+          {canEditField("ipWhitelist") && (
             <ApiKeyAddressList
               id="ip-whitelist"
               hint={t("apikeys.guide.addressEditHint")}

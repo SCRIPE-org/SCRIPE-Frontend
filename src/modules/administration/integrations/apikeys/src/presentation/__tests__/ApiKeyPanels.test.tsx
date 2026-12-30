@@ -70,6 +70,84 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+
+  function projected(fields: Partial<ApiKeyDetailDto> = {}) {
+    return new ApiKeyDetail(
+      ApiKeyDetailMapper.toDetailEntity({
+        id: detail.id,
+        name: detail.name,
+        prefix: detail.prefix,
+        createdAt: detail.createdAt,
+        isActive: true,
+        expiresAt: null,
+        revokedAt: null,
+        monthlyQuota: 0,
+        burstAllowancePercent: null,
+        totalHits: 0,
+        totalSuccessHits: 0,
+        totalFailureHits: 0,
+        lastUsedAt: null,
+        lastUsedFromIp: null,
+        scopeChanges: [],
+        ...fields,
+      }),
+    );
+  }
+
+  it("keeps omitted settings unknown while preserving a zero quota and an explicit unset limit", () => {
+    const view = render(
+      <ApiKeySettingsPanel
+        detail={projected({ rateLimitPerMinute: null })}
+        canUpdate
+        isUpdating={false}
+        onUpdate={vi.fn()}
+      />,
+    );
+    expect(view.getByText("0")).toBeVisible();
+    expect(view.getByText("apikeys.settings.notSet")).toBeVisible();
+    expect(view.getAllByText("apikeys.status.unknown")).toHaveLength(3);
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    expect(view.queryByLabelText("apikeys.settings.resetDay")).toBeNull();
+    expect(view.queryByLabelText("apikeys.settings.desc")).toBeNull();
+    expect(view.getByLabelText("apikeys.settings.rateLimit")).toBeVisible();
+  });
+
+  it("drops pending changes for fields omitted on refresh", async () => {
+    const save = vi.fn().mockResolvedValue(true);
+    const panel = (record: ApiKeyDetail) => (
+      <ApiKeySettingsPanel detail={record} canUpdate isUpdating={false} onUpdate={save} />
+    );
+    const view = render(panel(detail));
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    fireEvent.change(view.getByLabelText("apikeys.settings.resetDay"), { target: { value: "5" } });
+    fireEvent.change(view.getByLabelText("apikeys.settings.name"), {
+      target: { value: "Changed" },
+    });
+    view.rerender(panel(projected()));
+    expect(view.queryByLabelText("apikeys.settings.resetDay")).toBeNull();
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() => expect(save).toHaveBeenCalledWith({ name: "Changed" }));
+  });
+
+  it("distinguishes a missing grant set from an explicitly empty grant set", () => {
+    const panel = (record: ApiKeyDetail) => (
+      <ApiKeyScopesPanel
+        detail={record}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={vi.fn()}
+      />
+    );
+    const view = render(panel(projected()));
+    expect(view.getByText("apikeys.status.unknown")).toBeVisible();
+    expect(view.queryByText("0")).toBeNull();
+    expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+    expect(view.queryByText("apikeys.scopesPanel.empty")).toBeNull();
+    view.rerender(panel(projected({ scopes: "" })));
+    expect(view.getByText("0")).toBeVisible();
+    expect(view.getByText("apikeys.scopesPanel.empty")).toBeVisible();
+  });
   it.each(["settings", "scopes"] as const)("moves focus into %s and back on cancel", (panel) => {
     const view = render(
       panel === "settings" ? (
@@ -243,7 +321,7 @@ describe("API key settings and scopes", () => {
       const dto = { id: "key", ...fields } as ApiKeyDetailDto;
       const mapped = new ApiKeyDetail(ApiKeyDetailMapper.toDetailEntity(dto));
       expect(mapped.status).toBe(status);
-      expect(ApiKeyMapper.toEntity(dto).status).toBe(status);
+      expect(ApiKeyMapper.toEntity({ ...dto, scopes: "" }).status).toBe(status);
       if (!("expiresAt" in fields)) expect(mapped.expiresAt).toBeUndefined();
     },
   );
@@ -437,7 +515,7 @@ describe("API key settings and scopes", () => {
     const view = render(
       <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />,
     );
-    expect(view.queryByText(detail.description)).toBeNull();
+    expect(view.queryByText("Daily report")).toBeNull();
     fireEvent.click(view.getByText("apikeys.settings.edit"));
     expect(view.queryByLabelText("apikeys.settings.desc")).toBeNull();
     const quota = view.getByLabelText("apikeys.settings.quota");
