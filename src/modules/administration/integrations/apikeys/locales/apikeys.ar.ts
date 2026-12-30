@@ -207,7 +207,7 @@ export const ar = {
     status: { unknown: "غير معروف", active: "نشط", revoked: "ملغي", expired: "منتهي" },
     stats: {
       milliseconds: "مللي ثانية",
-      unlimited: "بلا حد",
+      monthRequests: "طلبات هذا الشهر",
       totalHits: "إجمالي الطلبات",
       thisMinute: "هذه الدقيقة",
       successRate: "نسبة النجاح",
@@ -215,7 +215,7 @@ export const ar = {
       failed: "فاشلة",
       blocked: "محجوبة",
       monthlyQuota: "الحصة الشهرية",
-      noLimit: "لا يوجد حد شهري",
+      limitUnconfirmed: "لم يتأكد الحد الشهري",
       avgResponse: "متوسط زمن الاستجابة",
       rateLimit: "حد الطلبات",
       perMin: "/دقيقة",

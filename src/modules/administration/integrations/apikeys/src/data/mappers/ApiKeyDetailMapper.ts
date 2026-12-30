@@ -9,9 +9,15 @@ import type { ApiKeyStatsData } from "../../domain/entities/ApiKeyStats";
 import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
 
-/**
- * Documentation for module export
- */
+function measurement(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function count(value: unknown): number | null {
+  const number = measurement(value);
+  return Number.isSafeInteger(number) ? number : null;
+}
+
 export class ApiKeyDetailMapper {
   static toDetailEntity(dto: ApiKeyDetailDto): ApiKeyDetailData {
     return {
@@ -53,29 +59,24 @@ export class ApiKeyDetailMapper {
   }
 
   static toStatsEntity(dto: ApiKeyStatsDto): ApiKeyStatsData {
+    const successRate = measurement(dto.successRatePercent);
     return {
-      totalHits:
-        typeof dto.totalHits === "number" &&
-        Number.isSafeInteger(dto.totalHits) &&
-        dto.totalHits >= 0
-          ? dto.totalHits
-          : null,
-      totalSuccessHits: dto.totalSuccessHits ?? 0,
-      totalFailureHits: dto.totalFailureHits ?? 0,
-      blockedHits: dto.blockedHits ?? 0,
-      successRatePercent: dto.successRatePercent ?? 0,
-      avgResponseTimeMs: dto.avgResponseTimeMs ?? 0,
+      totalHits: count(dto.totalHits),
+      totalSuccessHits: count(dto.totalSuccessHits),
+      totalFailureHits: count(dto.totalFailureHits),
+      blockedHits: count(dto.blockedHits),
+      successRatePercent: successRate !== null && successRate <= 100 ? successRate : null,
+      avgResponseTimeMs: measurement(dto.avgResponseTimeMs),
       lastUsedAt: dto.lastUsedAt ?? null,
       lastUsedFromIp: dto.lastUsedFromIp ?? null,
-      currentMonthHits: dto.currentMonthHits ?? 0,
-      monthlyQuota: dto.monthlyQuota ?? null,
-      monthlyQuotaUsedPercent: dto.monthlyQuotaUsedPercent ?? 0,
-      currentMinuteHits: dto.currentMinuteHits ?? 0,
-      effectiveRateLimitPerMinute: dto.effectiveRateLimitPerMinute ?? 100,
-      rateLimitUsedPercent: dto.rateLimitUsedPercent ?? 0,
+      currentMonthHits: count(dto.currentMonthHits),
+      monthlyQuota: count(dto.monthlyQuota),
+      monthlyQuotaUsedPercent: measurement(dto.monthlyQuotaUsedPercent),
+      currentMinuteHits: count(dto.currentMinuteHits),
+      effectiveRateLimitPerMinute: count(dto.effectiveRateLimitPerMinute),
+      rateLimitUsedPercent: measurement(dto.rateLimitUsedPercent),
     };
   }
-
   static toChartPoint(dto: ApiKeyChartDataPointDto): ApiKeyChartDataPoint {
     return {
       period: dto.period ?? "",

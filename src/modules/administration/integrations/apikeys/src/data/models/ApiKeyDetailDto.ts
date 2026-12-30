@@ -39,19 +39,19 @@ export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
  */
 export interface ApiKeyStatsDto {
   totalHits?: number | null;
-  totalSuccessHits: number;
-  totalFailureHits: number;
-  blockedHits: number;
-  successRatePercent: number;
-  avgResponseTimeMs: number;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
+  blockedHits?: number | null;
+  successRatePercent?: number | null;
+  avgResponseTimeMs?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
-  currentMonthHits: number;
-  monthlyQuota: number | null;
-  monthlyQuotaUsedPercent: number;
-  currentMinuteHits: number;
-  effectiveRateLimitPerMinute: number;
-  rateLimitUsedPercent: number;
+  currentMonthHits?: number | null;
+  monthlyQuota?: number | null;
+  monthlyQuotaUsedPercent?: number | null;
+  currentMinuteHits?: number | null;
+  effectiveRateLimitPerMinute?: number | null;
+  rateLimitUsedPercent?: number | null;
 }
 
 /**

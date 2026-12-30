@@ -86,10 +86,115 @@ describe("API key metric visibility", () => {
     expect(view.queryByText("apikeys.error.cachedDetails")).toBeNull();
   });
 
-  it("distinguishes an unlimited quota from a hidden quota and preserves other metrics", () => {
+  it("does not treat missing measurements as unlimited, zero, or a platform default", () => {
+    const metrics = ApiKeyDetailMapper.toStatsEntity({
+      totalHits: 10,
+      lastUsedAt: null,
+      lastUsedFromIp: null,
+    });
+    const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+    expect(view.container).toHaveTextContent("apikeys.stats.totalHits");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.unlimited");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.monthlyQuota");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.thisMinute");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.avgResponse");
+    expect(metrics.effectiveRateLimitPerMinute).toBeNull();
+    expect(metrics.blockedHits).toBeNull();
+  });
+
+  it("keeps a real zero and does not invent a percentage or a minute limit", () => {
+    const metrics = ApiKeyDetailMapper.toStatsEntity({
+      ...statsResponse,
+      monthlyQuota: 1200,
+      currentMonthHits: 0,
+      monthlyQuotaUsedPercent: null,
+      effectiveRateLimitPerMinute: null,
+    });
+    const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+    expect(view.getByText("0 / 1,200")).toBeVisible();
+    expect(view.queryByText("0.0%")).toBeNull();
+    expect(view.container).toHaveTextContent("apikeys.stats.thisMinute");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.rateLimit");
+  });
+
+  it.each([-1, 1.5, Number.MAX_SAFE_INTEGER + 1, NaN, Infinity])(
+    "rejects malformed counts %s independently of valid fields",
+    (value) => {
+      const metrics = ApiKeyDetailMapper.toStatsEntity({
+        ...statsResponse,
+        monthlyQuota: value,
+        currentMinuteHits: value,
+        totalFailureHits: value,
+      });
+      const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+      for (const field of ["successRate", "monthlyQuota", "thisMinute", "rateLimit"])
+        expect(view.container).not.toHaveTextContent("apikeys.stats." + field);
+      expect(view.container).toHaveTextContent("apikeys.stats.avgResponse");
+      expect(view.container).toHaveTextContent("apikeys.stats.totalHits");
+    },
+  );
+
+  it("allows usage above the limit but rejects impossible success rates and latency", () => {
+    const metrics = ApiKeyDetailMapper.toStatsEntity({
+      ...statsResponse,
+      monthlyQuota: 8,
+      monthlyQuotaUsedPercent: 125,
+      successRatePercent: 101,
+      avgResponseTimeMs: -1,
+    });
+    const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+    expect(view.getByText("125.0%")).toBeVisible();
+    expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.avgResponse");
+  });
+
+  it.each([0, 70])(
+    "does not infer unlimited access from projected null at %s percent",
+    (monthlyQuotaUsedPercent) => {
+      const metrics = ApiKeyDetailMapper.toStatsEntity({
+        ...statsResponse,
+        monthlyQuota: null,
+        currentMonthHits: 35,
+        monthlyQuotaUsedPercent,
+      });
+      const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+      expect(view.getByText("35")).toBeVisible();
+      expect(view.getByText("apikeys.stats.monthRequests")).toBeVisible();
+      expect(view.getByText("apikeys.stats.limitUnconfirmed")).toBeVisible();
+      expect(view.queryByText(monthlyQuotaUsedPercent.toFixed(1) + "%")).toBeNull();
+      expect(view.container).not.toHaveTextContent("apikeys.stats.unlimited");
+    },
+  );
+
+  it("preserves a zero monthly limit without a percentage", () => {
+    const view = render(
+      <ApiKeyStatsCards
+        stats={stats.copyWith({ monthlyQuota: 0, currentMonthHits: 0 })}
+        isLoading={false}
+      />,
+    );
+    expect(view.getByText("0 / 0")).toBeVisible();
+    expect(view.queryByText("0.0%")).toBeNull();
+    expect(view.container).not.toHaveTextContent("apikeys.stats.limitUnconfirmed");
+  });
+
+  it("distinguishes missing data from a fully restricted summary", () => {
+    const metrics = new ApiKeyStats(
+      ApiKeyDetailMapper.toStatsEntity({ lastUsedAt: null, lastUsedFromIp: null }),
+    );
+    const view = render(<ApiKeyStatsCards stats={metrics} isLoading={false} />);
+    expect(view.getByRole("status")).toHaveTextContent("apikeys.error.stats");
+    for (const field of ["totalHits", "monthlyQuota", "avgResponseTimeMs"])
+      restricted.add("apikeys." + field);
+    view.rerender(<ApiKeyStatsCards stats={stats} isLoading={false} />);
+    expect(view.container).toBeEmptyDOMElement();
+  });
+
+  it("distinguishes an unconfirmed limit from a restricted quota and preserves other metrics", () => {
     const cards = () => <ApiKeyStatsCards stats={stats} isLoading={false} />;
     const view = render(cards());
-    expect(view.container).toHaveTextContent("apikeys.stats.unlimited");
+    expect(view.container).toHaveTextContent("apikeys.stats.limitUnconfirmed");
     restricted.add("integrations.monthlyQuota");
     restricted.add("apikeys.blockedHits");
     restricted.add("apikeys.currentMinuteHits");
@@ -98,6 +203,8 @@ describe("API key metric visibility", () => {
       "monthlyQuota",
       "unlimited",
       "noLimit",
+      "limitUnconfirmed",
+      "monthRequests",
       "blocked",
       "thisMinute",
       "rateLimit",

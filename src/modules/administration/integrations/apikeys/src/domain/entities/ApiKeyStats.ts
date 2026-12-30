@@ -3,19 +3,20 @@
  */
 export interface ApiKeyStatsData {
   totalHits?: number | null;
-  totalSuccessHits: number;
-  totalFailureHits: number;
-  blockedHits: number;
-  successRatePercent: number;
-  avgResponseTimeMs: number;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
+  blockedHits?: number | null;
+  successRatePercent?: number | null;
+  avgResponseTimeMs?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
-  currentMonthHits: number;
-  monthlyQuota: number | null;
-  monthlyQuotaUsedPercent: number;
-  currentMinuteHits: number;
-  effectiveRateLimitPerMinute: number;
-  rateLimitUsedPercent: number;
+  currentMonthHits?: number | null;
+  /** Projection and an unlimited quota can both yield null. Only numbers confirm a limit. */
+  monthlyQuota?: number | null;
+  monthlyQuotaUsedPercent?: number | null;
+  currentMinuteHits?: number | null;
+  effectiveRateLimitPerMinute?: number | null;
+  rateLimitUsedPercent?: number | null;
 }
 
 /**
@@ -67,13 +68,15 @@ export class ApiKeyStats {
     return this.data.rateLimitUsedPercent;
   }
 
-  get successRateColor(): "green" | "yellow" | "red" {
+  get successRateColor(): "green" | "yellow" | "red" | "unknown" {
+    if (this.data.successRatePercent == null) return "unknown";
     if (this.data.successRatePercent >= 95) return "green";
     if (this.data.successRatePercent >= 80) return "yellow";
     return "red";
   }
 
-  get quotaStatusColor(): "green" | "yellow" | "red" {
+  get quotaStatusColor(): "green" | "yellow" | "red" | "unknown" {
+    if (this.data.monthlyQuotaUsedPercent == null) return "unknown";
     if (this.data.monthlyQuotaUsedPercent >= 90) return "red";
     if (this.data.monthlyQuotaUsedPercent >= 75) return "yellow";
     return "green";

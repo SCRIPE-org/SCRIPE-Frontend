@@ -208,7 +208,7 @@ export const en = {
     status: { unknown: "Unknown", active: "Active", revoked: "Revoked", expired: "Expired" },
     stats: {
       milliseconds: "ms",
-      unlimited: "Unlimited",
+      monthRequests: "Requests this month",
       totalHits: "Total requests",
       thisMinute: "this minute",
       successRate: "Success rate",
@@ -216,7 +216,7 @@ export const en = {
       failed: "failed",
       blocked: "blocked",
       monthlyQuota: "Monthly quota",
-      noLimit: "No monthly limit set",
+      limitUnconfirmed: "Monthly limit not confirmed",
       avgResponse: "Average response",
       rateLimit: "Rate limit",
       perMin: "/min",
