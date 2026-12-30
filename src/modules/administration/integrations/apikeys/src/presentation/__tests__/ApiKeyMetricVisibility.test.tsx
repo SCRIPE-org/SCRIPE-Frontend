@@ -287,7 +287,7 @@ describe("API key metric visibility", () => {
       expect(writeText.mock.calls.slice(-3).map(([code]) => code)).toEqual([
         'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "',
         expect.stringContaining('expand-header = "X-API-Key: {{SCRIPE_API_KEY}}"'),
-        "curl.exe -q --config scripe.curl",
+        "if not defined SCRIPE_API_URL (echo 000) else if not defined SCRIPE_API_KEY (echo 000) else (curl.exe -q --config scripe.curl)",
       ]);
       await view.findAllByText("apikeys.quickstart.copied");
     } finally {

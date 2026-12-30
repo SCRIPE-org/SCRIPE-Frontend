@@ -348,10 +348,9 @@ export const en = {
       failed: "Select the text below and copy it manually.",
       request: "Run this GET request in your server environment.",
       saveConfig: "Save the following settings as scripe.curl.",
-      launch:
-        "From the same folder, run this command in CMD. A code of 000 means curl received no HTTP status.",
+      launch: "From the same folder, run this command in CMD.",
       result:
-        "The example prints only the status. Check the key for 401 and permissions for 403. For 429, check the Retry-After response header in your server client before retrying. For 503, check service availability. Requests may count toward your quota.",
+        "The example prints the HTTP status. If you see 000, no status was received. Check the server variables and connection before retrying. Check the key for 401 and permissions for 403. For 429, check the Retry-After response header in your server client before retrying. For 503, check service availability. Requests may count toward your quota.",
       powershell: "PowerShell",
       cmd: "CMD",
       dotnet: ".NET",

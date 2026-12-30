@@ -98,7 +98,7 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
         <Instruction
           title={t("apikeys.quickstart.launch")}
           label="copyRun"
-          code="curl.exe -q --config scripe.curl"
+          code="if not defined SCRIPE_API_URL (echo 000) else if not defined SCRIPE_API_KEY (echo 000) else (curl.exe -q --config scripe.curl)"
         />
       )}
     </div>
