@@ -4,8 +4,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ApiKeyDetailView from "../views/ApiKeyDetailView";
 
-const { route, getChartData, getActivity } = vi.hoisted(() => ({
+const { route, getById, getStats, getChartData, getActivity } = vi.hoisted(() => ({
   route: { id: "first" },
+  getById: vi.fn(),
+  getStats: vi.fn(),
   getChartData: vi.fn(),
   getActivity: vi.fn(),
 }));
@@ -13,8 +15,8 @@ const { route, getChartData, getActivity } = vi.hoisted(() => ({
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
     apiKeyDetailRepository: {
-      getById: async (id: string) => ({ id, status: "revoked" }),
-      getStats: async () => null,
+      getById,
+      getStats,
       getChartData,
       getActivity,
     },
@@ -40,8 +42,14 @@ vi.mock("../components/ApiKeyScopeHistory", () => ({ ApiKeyScopeHistory: () => n
 vi.mock("../components/ApiKeyDangerZone", () => ({ ApiKeyDangerZone: () => null }));
 vi.mock("../components/RotateKeyDialog", () => ({ RotateKeyDialog: () => null }));
 
-function mount() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function expectUsageReads(count: number) {
+  for (const read of [getStats, getChartData, getActivity])
+    expect(read).toHaveBeenCalledTimes(count);
+}
+
+function mount(
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } }),
+) {
   const page = () => (
     <QueryClientProvider client={client}>
       <ApiKeyDetailView />
@@ -57,9 +65,66 @@ function mount() {
 describe("API key detail query recovery", () => {
   beforeEach(() => {
     route.id = "first";
+    getById.mockReset().mockImplementation(async (id: string) => ({ id, status: "revoked" }));
+    getStats.mockReset().mockResolvedValue(null);
     getChartData.mockReset().mockResolvedValue([]);
     getActivity.mockReset().mockResolvedValue({ items: [], totalCount: 0 });
   });
+
+  it.each(["active", "revoked"])(
+    "waits for readable %s detail before loading usage",
+    async (status) => {
+      const detail = Promise.withResolvers<{ id: string; status: string }>();
+      getById.mockReturnValueOnce(detail.promise);
+      mount();
+      expect(getById).toHaveBeenCalledExactlyOnceWith("first");
+      expectUsageReads(0);
+      detail.resolve({ id: "first", status });
+      await waitFor(() => expectUsageReads(1));
+    },
+  );
+
+  it.each([401, 403, 404])("stops after a single detail read on %i", async (status) => {
+    getById.mockRejectedValue({ status });
+    mount(new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 0 } } }));
+    await screen.findByRole("heading", {
+      name: status === 404 ? "apikeys.error.notFound" : "apikeys.error.denied",
+    });
+    expect(getById).toHaveBeenCalledExactlyOnceWith("first");
+    expectUsageReads(0);
+    expect(screen.queryByText("apikeys.error.retry")).not.toBeInTheDocument();
+  });
+
+  it("keeps usage blocked through a temporary detail failure until retry succeeds", async () => {
+    getById.mockRejectedValue({ status: 503 });
+    mount();
+    const retry = await screen.findByText("apikeys.error.retry");
+    expectUsageReads(0);
+    getById.mockResolvedValue({ id: "first", status: "revoked" });
+    fireEvent.click(retry);
+    await waitFor(() => expectUsageReads(1));
+  });
+
+  it.each([0, 60_000])(
+    "hides %i ms old detail and usage while revalidation ends in denial",
+    async (age) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(
+        ["apikey-detail", "first", "tenant"],
+        { id: "first", status: "active" },
+        { updatedAt: Date.now() - age },
+      );
+      const detail = Promise.withResolvers<never>();
+      getById.mockReturnValueOnce(detail.promise);
+      mount(client);
+      expect(getById).toHaveBeenCalledExactlyOnceWith("first");
+      expectUsageReads(0);
+      expect(screen.queryByText("apikeys.chart.range.24h")).not.toBeInTheDocument();
+      detail.reject({ status: 403 });
+      await screen.findByRole("heading", { name: "apikeys.error.denied" });
+      expectUsageReads(0);
+    },
+  );
 
   it.each(["errors", "response"])(
     "retains %s over 7 days on retry and resets the next key",
