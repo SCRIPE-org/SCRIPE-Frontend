@@ -54,7 +54,12 @@ export class ApiKeyDetailMapper {
 
   static toStatsEntity(dto: ApiKeyStatsDto): ApiKeyStatsData {
     return {
-      totalHits: dto.totalHits ?? 0,
+      totalHits:
+        typeof dto.totalHits === "number" &&
+        Number.isSafeInteger(dto.totalHits) &&
+        dto.totalHits >= 0
+          ? dto.totalHits
+          : null,
       totalSuccessHits: dto.totalSuccessHits ?? 0,
       totalFailureHits: dto.totalFailureHits ?? 0,
       blockedHits: dto.blockedHits ?? 0,

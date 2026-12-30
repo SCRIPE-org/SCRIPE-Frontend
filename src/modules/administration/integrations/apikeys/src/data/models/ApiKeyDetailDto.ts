@@ -38,7 +38,7 @@ export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
  * Documentation for module export
  */
 export interface ApiKeyStatsDto {
-  totalHits: number;
+  totalHits?: number | null;
   totalSuccessHits: number;
   totalFailureHits: number;
   blockedHits: number;

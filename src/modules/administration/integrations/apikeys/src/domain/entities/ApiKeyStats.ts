@@ -2,7 +2,7 @@
  * Documentation for module export
  */
 export interface ApiKeyStatsData {
-  totalHits: number;
+  totalHits?: number | null;
   totalSuccessHits: number;
   totalFailureHits: number;
   blockedHits: number;
@@ -25,7 +25,7 @@ export class ApiKeyStats {
   constructor(private readonly data: ApiKeyStatsData) {}
 
   get totalHits() {
-    return this.data.totalHits;
+    return this.data.totalHits ?? null;
   }
   get totalSuccessHits() {
     return this.data.totalSuccessHits;

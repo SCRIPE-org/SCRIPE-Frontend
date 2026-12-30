@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
 import { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import ApiKeyDetailView from "../views/ApiKeyDetailView";
@@ -28,7 +29,7 @@ vi.mock("../components/RevokeApiKeyDialog", () => ({ RevokeApiKeyDialog: () => n
 vi.mock("../components/ApiKeyChartSection", () => ({ ApiKeyChartSection: () => "chart-panel" }));
 vi.mock("../components/ApiKeyActivityLog", () => ({ ApiKeyActivityLog: () => "activity-panel" }));
 
-const stats = new ApiKeyStats({
+const statsResponse = {
   totalHits: 10,
   totalSuccessHits: 9,
   totalFailureHits: 1,
@@ -43,7 +44,8 @@ const stats = new ApiKeyStats({
   currentMinuteHits: 2,
   effectiveRateLimitPerMinute: 100,
   rateLimitUsedPercent: 2,
-});
+};
+const stats = new ApiKeyStats(ApiKeyDetailMapper.toStatsEntity(statsResponse));
 const detail = {
   isScopeReady: true,
   detail: { id: "key" },
@@ -132,6 +134,38 @@ describe("API key metric visibility", () => {
       expect(code.textContent).not.toMatch(/https?:\/\/|console\.log\(.*API_KEY|%SCRIPE_API_KEY%/);
     }
     fireEvent.click(trigger);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+  });
+
+  it.each([undefined, null, -1, 0.5])(
+    "does not infer first use from an invalid total (%s)",
+    (totalHits) => {
+      const response = { ...statsResponse, totalHits };
+      model.mockReturnValue({
+        ...detail,
+        stats: new ApiKeyStats(ApiKeyDetailMapper.toStatsEntity(response)),
+      });
+      const view = render(<ApiKeyDetailView />);
+      expect(view.container).toHaveTextContent("chart-panel");
+      expect(view.container).not.toHaveTextContent("apikeys.quickstart.title");
+      expect(view.container).not.toHaveTextContent("apikeys.stats.totalHits");
+      expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
+    },
+  );
+
+  it("opens when zero usage arrives late, then respects an explicit collapse", () => {
+    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    model.mockReturnValue({ ...unused, isStatsLoading: true });
+    const view = render(<ApiKeyDetailView />);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+    model.mockReturnValue(unused);
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.getByRole("tabpanel")).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
+    model.mockReturnValue({ ...unused, isStatsLoading: true });
+    view.rerender(<ApiKeyDetailView />);
+    model.mockReturnValue(unused);
+    view.rerender(<ApiKeyDetailView />);
     expect(view.queryByRole("tabpanel")).toBeNull();
   });
 

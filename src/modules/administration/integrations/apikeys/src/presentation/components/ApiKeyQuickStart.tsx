@@ -79,9 +79,10 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
 /** This guide accepts no credential. Active keys can revisit it after the first request. */
 export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
   const { t } = useI18n();
+  const [manualOpen, setManualOpen] = useState<boolean>();
   return (
     <Card className="min-w-0 overflow-hidden">
-      <Collapsible defaultOpen={firstUse}>
+      <Collapsible open={manualOpen ?? firstUse} onOpenChange={setManualOpen}>
         <CollapsibleTrigger asChild>
           <Button
             type="button"

@@ -45,7 +45,8 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
   const { t, language } = useI18n();
 
   const restricted = useIsApiKeyFieldRestricted();
-  const showTotal = !restricted("totalHits");
+  const total = stats.totalHits;
+  const showTotal = !restricted("totalHits") && total !== null;
   const showSuccess =
     showTotal && !["totalSuccessHits", "totalFailureHits", "successRatePercent"].some(restricted);
   const showQuota = !["monthlyQuota", "currentMonthHits", "monthlyQuotaUsedPercent"].some(
@@ -99,7 +100,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           icon={Activity}
           tint="bg-nx-accent-wash text-nx-accent"
           label={t("apikeys.stats.totalHits")}
-          value={number.format(stats.totalHits)}
+          value={number.format(total)}
         >
           {showMinute && (
             <>
