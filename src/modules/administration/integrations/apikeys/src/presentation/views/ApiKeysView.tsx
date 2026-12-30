@@ -114,7 +114,7 @@ export function ApiKeysView() {
     catalog,
     unconfirmed,
     hasReceipt,
-  } = useApiKeysViewModel();
+  } = useApiKeysViewModel(canView);
   const configBase = getConfigBase();
   const integrationFields = useRestrictedFields("integrations");
 
@@ -370,15 +370,18 @@ export function ApiKeysView() {
       onClose={clearGeneratedKey}
     >
       <Activity mode={vm.isCreateModalOpen ? "hidden" : "visible"}>
-        <GenericCrudView
-          viewModel={vm.isCreateModalOpen ? { ...vm, isCreateModalOpen: false } : vm}
-          config={config}
-          emptyState={
-            searching || selectedStatus ? (
-              <p className="p-5 text-sm text-nx-ink-2">{t("apikeys.list.noMatch")}</p>
-            ) : undefined
-          }
-        />
+        <output className="sr-only">{canView && vm.loading ? t("common.loading") : null}</output>
+        <div className="contents" aria-busy={canView && vm.loading}>
+          <GenericCrudView
+            viewModel={vm.isCreateModalOpen ? { ...vm, isCreateModalOpen: false } : vm}
+            config={config}
+            emptyState={
+              searching || selectedStatus ? (
+                <p className="p-5 text-sm text-nx-ink-2">{t("apikeys.list.noMatch")}</p>
+              ) : undefined
+            }
+          />
+        </div>
       </Activity>
       {vm.isCreateModalOpen && (
         <ApiKeyCreationGuide
