@@ -333,6 +333,13 @@ export function useApiKeyDetailViewModel(keyId: string) {
       detailQuery.isPaused ||
       (detailQuery.isRefetching && qc.getQueryState(detailKey)?.isInvalidated === true),
     isStatsLoading: statsQuery.isLoading,
+    // Cached metrics can remain visible, but first-use guidance needs a completed read this visit.
+    statsSettled:
+      usageReady &&
+      statsQuery.isSuccess &&
+      statsQuery.isFetchedAfterMount &&
+      !statsQuery.isPlaceholderData &&
+      statsQuery.fetchStatus === "idle",
     isChartLoading: chartQuery.isLoading,
     isActivityLoading: activityQuery.isLoading,
     // Errors

@@ -21,6 +21,7 @@ const {
   create,
   rotate,
   getById,
+  getStats,
   error,
   saveValues,
   operationSuccess,
@@ -36,6 +37,7 @@ const {
   saveValues: vi.fn(),
   rotate: vi.fn(),
   getById: vi.fn(),
+  getStats: vi.fn(),
   error: vi.fn(),
 }));
 vi.mock("@core/crud/customFieldsExtension", async (importOriginal) => ({
@@ -72,7 +74,7 @@ vi.mock("@modules/integrations/di", () => ({
       deletePermanently: remove,
       rotate,
       getById,
-      getStats: async () => null,
+      getStats,
       getChartData: async () => [],
       getActivity: async () => ({ items: [], totalCount: 0 }),
     },
@@ -158,6 +160,7 @@ describe("API key issuance", () => {
     create.mockResolvedValue(issued);
     rotate.mockResolvedValue(issued);
     getById.mockResolvedValue(active);
+    getStats.mockResolvedValue(null);
     catalog.mockResolvedValue(
       ["read", "reports.read", "export", "print"].map((code) => ({ id: code, code })),
     );
@@ -584,6 +587,48 @@ describe("API key issuance", () => {
     });
     expect(result.current.activityParams).toEqual(defaults);
     expect(queries()).toEqual([defaults]);
+  });
+
+  it("waits for this visit's stats before inferring first use from cached zeros", async () => {
+    const { wrapper, client } = setup();
+    const queryKey = ["apikey-stats", "record", "one"];
+    const zero = { totalHits: 0 };
+    client.setQueryData(queryKey, zero);
+    const { result, unmount } = renderHook(() => useApiKeyDetailViewModel("record"), { wrapper });
+    const online = onlineManager.isOnline();
+    try {
+      await waitFor(() => expect(result.current.detail).toBeDefined());
+      expect(result.current.stats).toEqual(zero);
+      expect(result.current.statsSettled).toBe(false);
+      getStats.mockResolvedValue(zero);
+      await act(async () => {
+        await client.invalidateQueries({ queryKey });
+      });
+      await waitFor(() => expect(result.current.statsSettled).toBe(true));
+
+      const pending = Promise.withResolvers<{ totalHits: number }>();
+      getStats.mockReturnValueOnce(pending.promise);
+      act(() => {
+        void client.invalidateQueries({ queryKey });
+      });
+      await waitFor(() => expect(result.current.statsSettled).toBe(false));
+      expect(result.current.isStatsLoading).toBe(false);
+      await act(async () => pending.resolve(zero));
+      await waitFor(() => expect(result.current.statsSettled).toBe(true));
+
+      act(() => {
+        onlineManager.setOnline(false);
+        void client.invalidateQueries({ queryKey });
+      });
+      await waitFor(() => expect(client.getQueryState(queryKey)?.fetchStatus).toBe("paused"));
+      await waitFor(() => expect(result.current.statsSettled).toBe(false));
+      expect(result.current.stats).toEqual(zero);
+      expect(result.current.isStatsLoading).toBe(false);
+    } finally {
+      unmount();
+      client.clear();
+      onlineManager.setOnline(online);
+    }
   });
 
   it("refreshes usage limits only for the edited key and tenant", async () => {

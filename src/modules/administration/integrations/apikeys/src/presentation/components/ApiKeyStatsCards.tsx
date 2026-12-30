@@ -5,6 +5,7 @@ import { Activity, CircleCheck, Gauge, Timer, type LucideIcon } from "lucide-rea
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import { apiKeyUsageSummary, canShowApiKeyQuota } from "../viewmodels/apiKeyUsageSummary";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 
@@ -49,10 +50,6 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
   const total = stats.totalHits;
   const showTotal = !restricted("totalHits") && total !== null;
   const {
-    totalSuccessHits,
-    totalFailureHits,
-    successRatePercent,
-    blockedHits,
     monthlyQuota: quota,
     currentMonthHits,
     monthlyQuotaUsedPercent,
@@ -60,15 +57,9 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
     currentMinuteHits,
     effectiveRateLimitPerMinute,
   } = stats;
-  const showSuccess =
-    showTotal &&
-    totalSuccessHits != null &&
-    totalFailureHits != null &&
-    successRatePercent != null &&
-    !["totalSuccessHits", "totalFailureHits", "successRatePercent"].some(restricted);
-  const quotaVisible = !["monthlyQuota", "currentMonthHits", "monthlyQuotaUsedPercent"].some(
-    restricted,
-  );
+  const usage = apiKeyUsageSummary(stats, restricted);
+  const showSuccess = usage.state === "confirmed";
+  const quotaVisible = canShowApiKeyQuota(restricted);
   const showQuota = quotaVisible && currentMonthHits != null;
   const showLatency = avgResponseTimeMs != null && !restricted("avgResponseTimeMs");
   const showMinute = currentMinuteHits != null && !restricted("currentMinuteHits");
@@ -90,7 +81,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
     "",
     "grid-cols-1",
     "grid-cols-2",
-    "grid-cols-2 md:grid-cols-3",
+    "grid-cols-2 max-md:[&>:first-child]:col-span-2 md:grid-cols-3",
     "grid-cols-2 md:grid-cols-4",
   ][count];
 
@@ -140,6 +131,11 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           label={t("apikeys.stats.totalHits")}
           value={number.format(total)}
         >
+          {usage.state === "unconfirmed" && (
+            <div className="text-nx-warning-strong">
+              {t("apikeys.stats.successRateUnconfirmed")}
+            </div>
+          )}
           {showMinute && (
             <>
               <bdi>{number.format(currentMinuteHits)}</bdi> {t("apikeys.stats.thisMinute")}
@@ -153,19 +149,21 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           tint="bg-success/10 text-success"
           label={t("apikeys.stats.successRate")}
           value={
-            <bdi className={successTone}>{successPercent.format(successRatePercent / 100)}</bdi>
+            <bdi className={successTone}>
+              {successPercent.format(usage.successRatePercent / 100)}
+            </bdi>
           }
         >
           <div className="flex flex-wrap gap-x-2">
             <span>
-              {number.format(totalSuccessHits)} {t("apikeys.stats.successful")}
+              {number.format(usage.totalSuccessHits)} {t("apikeys.stats.successful")}
             </span>
             <span>
-              {number.format(totalFailureHits)} {t("apikeys.stats.failed")}
+              {number.format(usage.totalFailureHits)} {t("apikeys.stats.failed")}
             </span>
-            {!restricted("blockedHits") && blockedHits != null && blockedHits > 0 && (
+            {usage.blockedHits != null && usage.blockedHits > 0 && (
               <span className="font-medium text-destructive">
-                {number.format(blockedHits)} {t("apikeys.stats.blocked")}
+                {number.format(usage.blockedHits)} {t("apikeys.stats.blocked")}
               </span>
             )}
           </div>

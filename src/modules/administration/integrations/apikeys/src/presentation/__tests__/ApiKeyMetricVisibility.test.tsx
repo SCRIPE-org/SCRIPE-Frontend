@@ -50,11 +50,22 @@ const statsResponse = {
   rateLimitUsedPercent: 2,
 };
 const stats = new ApiKeyStats(ApiKeyDetailMapper.toStatsEntity(statsResponse));
+const unusedStats = stats.copyWith({
+  totalHits: 0,
+  totalSuccessHits: 0,
+  totalFailureHits: 0,
+  successRatePercent: 0,
+  blockedHits: 0,
+  currentMonthHits: 0,
+  currentMinuteHits: 0,
+  rateLimitUsedPercent: 0,
+});
 const detail = {
   isScopeReady: true,
   detail: { id: "key" },
   lifecycleStatus: "active",
   activityParams: { page: 1 },
+  statsSettled: true,
   stats,
 };
 
@@ -92,7 +103,7 @@ describe("API key metric visibility", () => {
       ...detail,
       detailPaused: true,
       verifyingDetail: true,
-      stats: stats.copyWith({ totalHits: 0 }),
+      stats: unusedStats,
     });
     view.rerender(<ApiKeyDetailView />);
     expect(view.getByText("apikeys.error.cachedDetails")).toBeVisible();
@@ -350,8 +361,131 @@ describe("API key metric visibility", () => {
     },
   );
 
+  it.each([
+    [100, 100, 100, 100],
+    [10, 9, 2, 90],
+    [10, 9, 1, 100],
+    [0, 9, 1, 90],
+    [0, 0, 0, 100],
+  ])(
+    "withholds conflicting usage for total %i, success %i, failed %i and rate %i",
+    (totalHits, totalSuccessHits, totalFailureHits, successRatePercent) => {
+      model.mockReturnValue({
+        ...detail,
+        stats: unusedStats.copyWith({
+          totalHits,
+          totalSuccessHits,
+          totalFailureHits,
+          successRatePercent,
+        }),
+      });
+      const view = render(<ApiKeyDetailView />);
+      expect(view.getByText("apikeys.stats.successRateUnconfirmed")).toBeVisible();
+      expect(view.queryByText("apikeys.stats.successRate")).toBeNull();
+      expect(view.container).not.toHaveTextContent("apikeys.stats.successful");
+      expect(view.container).not.toHaveTextContent("apikeys.stats.failed");
+      expect(view.container).toHaveTextContent("apikeys.stats.avgResponse");
+      expect(view.container).toHaveTextContent("chart-panel");
+      expect(view.queryByRole("tabpanel")).toBeNull();
+    },
+  );
+
+  it.each([
+    [3, 1, 1, 33.3],
+    [16, 1, 14, 6.2],
+    [16, 3, 13, 18.8],
+    [10, 9, 1, 90],
+  ])(
+    "accepts rounded rates and unclassified responses at %i hits, %i successes, %i failures and %f percent",
+    (totalHits, totalSuccessHits, totalFailureHits, successRatePercent) => {
+      const metrics = stats.copyWith({
+        totalHits,
+        totalSuccessHits,
+        totalFailureHits,
+        successRatePercent,
+      });
+      const view = render(<ApiKeyStatsCards stats={metrics} isLoading={false} />);
+      expect(view.getByText("apikeys.stats.successRate")).toBeVisible();
+      expect(view.container).toHaveTextContent("apikeys.stats.blocked");
+      expect(view.queryByText("apikeys.stats.successRateUnconfirmed")).toBeNull();
+    },
+  );
+
+  it.each([
+    ["blockedHits", "blockedHits"],
+    ["currentMinuteHits", "currentMinuteHits"],
+    ["currentMonthHits", "currentMonthHits"],
+    ["currentMonthHits", "monthlyQuota"],
+    ["currentMonthHits", "monthlyQuotaUsedPercent"],
+  ])("respects visible %s and never infers it through restricted %s", (counter, field) => {
+    const active = unusedStats.copyWith({ [counter]: 1 });
+    model.mockReturnValue({ ...detail, stats: active });
+    const view = render(<ApiKeyDetailView />);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+    expect(view.getByText("chart-panel")).toBeVisible();
+    restricted.add("integrations." + field);
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.getByRole("tabpanel")).toBeVisible();
+    const hidden = view.container.textContent;
+    model.mockReturnValue({ ...detail, stats: unusedStats });
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.container.textContent).toBe(hidden);
+  });
+
+  it("omits a blocked count larger than failures without changing valid outcomes", () => {
+    const metrics = stats.copyWith({ blockedHits: 2 });
+    const view = render(<ApiKeyStatsCards stats={metrics} isLoading={false} />);
+    expect(view.container).not.toHaveTextContent("apikeys.stats.blocked");
+    expect(view.getByText("90%")).toBeVisible();
+  });
+
+  it.each(["apikeys", "integrations"])(
+    "does not signal conflicts or first use through restricted %s fields",
+    (resource) => {
+      for (const field of [
+        "totalHits",
+        "totalSuccessHits",
+        "totalFailureHits",
+        "successRatePercent",
+      ]) {
+        restricted.clear();
+        restricted.add(resource + "." + field);
+        model.mockReturnValue({ ...detail, stats: unusedStats });
+        const view = render(<ApiKeyDetailView />);
+        expect(view.queryByRole("tabpanel")).toBeNull();
+        expect(view.queryByText("apikeys.stats.successRate")).toBeNull();
+        const hidden = view.container.textContent;
+        const changed = unusedStats.copyWith({ [field]: 3 });
+        model.mockReturnValue({ ...detail, stats: changed });
+        view.rerender(<ApiKeyDetailView />);
+        expect(view.container.textContent).toBe(hidden);
+        expect(view.queryByText("apikeys.stats.successRateUnconfirmed")).toBeNull();
+        view.unmount();
+      }
+    },
+  );
+
+  it.each(["totalSuccessHits", "totalFailureHits", "successRatePercent"])(
+    "does not infer first use from a projected %s",
+    (field) => {
+      model.mockReturnValue({ ...detail, stats: unusedStats.copyWith({ [field]: null }) });
+      const view = render(<ApiKeyDetailView />);
+      expect(view.getByText("chart-panel")).toBeVisible();
+      expect(view.queryByRole("tabpanel")).toBeNull();
+      expect(view.queryByText("apikeys.stats.successRateUnconfirmed")).toBeNull();
+    },
+  );
+
+  it("keeps cached metrics visible without opening first use during a refresh", () => {
+    model.mockReturnValue({ ...detail, stats: unusedStats, statsSettled: false });
+    const view = render(<ApiKeyDetailView />);
+    expect(view.getByText("apikeys.stats.totalHits")).toBeVisible();
+    expect(view.getByText("chart-panel")).toBeVisible();
+    expect(view.queryByRole("tabpanel")).toBeNull();
+  });
+
   it("opens when zero usage arrives late, then respects an explicit collapse", () => {
-    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    const unused = { ...detail, stats: unusedStats };
     model.mockReturnValue({ ...unused, isStatsLoading: true });
     const view = render(<ApiKeyDetailView />);
     expect(view.queryByRole("tabpanel")).toBeNull();
@@ -367,7 +501,7 @@ describe("API key metric visibility", () => {
   });
 
   it("opens first-use instructions for a verified unused key and hides them on stale data", () => {
-    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    const unused = { ...detail, stats: unusedStats };
     model.mockReturnValue(unused);
     const view = render(<ApiKeyDetailView />);
     expect(view.getByRole("tabpanel")).toBeVisible();
@@ -388,7 +522,7 @@ describe("API key metric visibility", () => {
   );
 
   it("only suggests first use for an active key with a visible, successful zero count", () => {
-    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    const unused = { ...detail, stats: unusedStats };
     model.mockReturnValue(unused);
     const view = render(<ApiKeyDetailView />);
     expect(view.container).toHaveTextContent("apikeys.quickstart.title");

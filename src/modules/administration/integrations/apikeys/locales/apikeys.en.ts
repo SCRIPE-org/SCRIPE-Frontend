@@ -221,6 +221,7 @@ export const en = {
       totalHits: "Total requests",
       thisMinute: "this minute",
       successRate: "Success rate",
+      successRateUnconfirmed: "Request counts disagree. We can’t confirm the success rate.",
       successful: "successful",
       failed: "failed",
       blocked: "blocked",

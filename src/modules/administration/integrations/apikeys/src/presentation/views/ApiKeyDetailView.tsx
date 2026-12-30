@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { WifiOff } from "lucide-react";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import { apiKeyUsageSummary } from "../viewmodels/apiKeyUsageSummary";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useParams, useRouter } from "@core/routing/navigation";
@@ -154,10 +155,11 @@ function KeyDetail({
   const unused =
     active &&
     !vm.verifyingDetail &&
-    !restricted("totalHits") &&
     !vm.statsFailed &&
     !vm.isStatsLoading &&
-    vm.stats?.totalHits === 0;
+    vm.statsSettled &&
+    vm.stats != null &&
+    apiKeyUsageSummary(vm.stats, restricted).state === "unused";
   const recovery = vm.writeNotice ? t(vm.writeNotice.recovery) : undefined;
   function requestRevoke() {
     if (!vm.canRevoke || !active || vm.isBusy) return;
