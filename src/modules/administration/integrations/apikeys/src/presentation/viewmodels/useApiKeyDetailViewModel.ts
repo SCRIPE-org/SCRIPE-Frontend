@@ -60,14 +60,56 @@ export function useApiKeyDetailViewModel(keyId: string) {
     queryKey: detailKey,
     queryFn: () => repo.getById(keyId),
     enabled: isScopeReady && !!keyId,
-    staleTime: 30_000,
+    // A deep link must revalidate on entry, even with a warm cache.
+    staleTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: ({ state }) => {
+      const status = state.error && "status" in state.error ? state.error.status : undefined;
+      return status !== 401 && status !== 403 && status !== 404;
+    },
   });
+
+  const writeScope = JSON.stringify([tenantScope, epoch, keyId]);
+  const [verifiedEntry, setVerifiedEntry] = useState<string | null>(null);
+  const usageReady =
+    isScopeReady &&
+    !!keyId &&
+    detailQuery.isFetchedAfterMount &&
+    !detailQuery.isPlaceholderData &&
+    !!detailQuery.data &&
+    hasCurrentDetail();
+  // Keep a mounted editor across a temporary readback failure, never an old
+  // cached record from before this visit.
+  const failure = detailQuery.error;
+  const retainEditor = !failure || ("status" in failure && failure.status === 503);
+  const verified =
+    usageReady ||
+    (isScopeReady &&
+      verifiedEntry === writeScope &&
+      !detailQuery.isPlaceholderData &&
+      retainEditor);
+  const nextEntry = verified ? writeScope : null;
+  if (verifiedEntry !== nextEntry) setVerifiedEntry(nextEntry);
+
+  // Disabling an observer alone does not cancel a paused retry.
+  useLayoutEffect(() => {
+    if (usageReady) return;
+    void qc.cancelQueries({
+      predicate: ({ queryKey }) =>
+        queryKey[1] === keyId &&
+        queryKey.at(-1) === tenantScope &&
+        (queryKey[0] === "apikey-stats" ||
+          queryKey[0] === "apikey-chart" ||
+          queryKey[0] === "apikey-activity"),
+    });
+  }, [qc, keyId, tenantScope, usageReady]);
 
   // --- Stats Query (auto-refresh every 30s) ---
   const statsQuery = useQuery({
     queryKey: ["apikey-stats", keyId, tenantScope],
     queryFn: () => repo.getStats(keyId),
-    enabled: isScopeReady && !!keyId,
+    enabled: usageReady,
     refetchInterval: 30_000,
     staleTime: 10_000,
   });
@@ -79,19 +121,12 @@ export function useApiKeyDetailViewModel(keyId: string) {
   const chartQuery = useQuery({
     queryKey: ["apikey-chart", keyId, chartParams, tenantScope],
     queryFn: () => repo.getChartData(keyId, chartParams),
-    enabled: isScopeReady && !!keyId,
+    enabled: usageReady,
     staleTime: 60_000,
   });
 
   // --- Activity Log ---
-  const [activityParams, setActivityParams] = useState(firstPage);
-
-  const activityQuery = useQuery({
-    queryKey: ["apikey-activity", keyId, activityParams, tenantScope],
-    queryFn: () => repo.getActivity(keyId, activityParams),
-    enabled: isScopeReady && !!keyId,
-    staleTime: 30_000,
-  });
+  const [savedActivityParams, setActivityParams] = useState(firstPage);
 
   const restricted = useIsApiKeyFieldRestricted();
   const hideLifecycle = isApiKeyLifecycleRestricted(restricted);
@@ -122,7 +157,6 @@ export function useApiKeyDetailViewModel(keyId: string) {
     recovery: ReturnType<typeof apiKeyWriteFailure>["recovery"];
   } | null>(null);
   const [pending, setPending] = useState<Write | "readback" | null>(null);
-  const writeScope = JSON.stringify([tenantScope, epoch, keyId]);
   const [record, setRecord] = useState({ key: recordKey, writeScope });
   if (record.key !== recordKey) {
     setRecord({ key: recordKey, writeScope });
@@ -134,6 +168,16 @@ export function useApiKeyDetailViewModel(keyId: string) {
       setActivityParams(firstPage);
     }
   }
+  // React applies the reset on the next render. Even a disabled query registers
+  // its key immediately, so never pair a previous workspace's filters with this one.
+  const activityParams = record.writeScope === writeScope ? savedActivityParams : firstPage;
+  const activityQuery = useQuery({
+    queryKey: ["apikey-activity", keyId, activityParams, tenantScope],
+    queryFn: () => repo.getActivity(keyId, activityParams),
+    enabled: usageReady,
+    staleTime: 30_000,
+  });
+
   // Invalidate callbacks on permission changes without releasing a write
   // that is still in flight for the same tenant, session and key.
   const live = useRef<typeof record | null>(null);
@@ -150,6 +194,12 @@ export function useApiKeyDetailViewModel(keyId: string) {
       live.current = null;
     };
   }, [record]);
+
+  function canRetryUsage() {
+    return (
+      usageReady && live.current === record && !isContextEpochStale(epoch) && hasCurrentDetail()
+    );
+  }
 
   function hasCurrentDetail() {
     const cached = qc.getQueryState(detailKey);
@@ -220,14 +270,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
       // hide a committed write. Reread before allowing another change.
       const refetchType = sameRecord() ? "active" : "none";
       void qc.invalidateQueries({ queryKey: ["apikeys"], refetchType });
-      if (editing) {
-        if (current()) setPending("readback");
-        void qc.invalidateQueries({
-          queryKey: ["apikey-stats", keyId, tenantScope],
-          exact: true,
-          refetchType,
-        });
-      }
+      if (editing && current()) setPending("readback");
       await qc.invalidateQueries({
         queryKey: detailKey,
         exact: true,
@@ -235,6 +278,20 @@ export function useApiKeyDetailViewModel(keyId: string) {
         // navigate away. Otherwise the detail must verify whether it still exists.
         refetchType: kind === "delete" && confirmed && current() ? "none" : refetchType,
       });
+      if (editing) {
+        const detail = qc.getQueryState(detailKey);
+        void qc.invalidateQueries({
+          queryKey: ["apikey-stats", keyId, tenantScope],
+          exact: true,
+          refetchType:
+            sameRecord() &&
+            detail?.status === "success" &&
+            detail.fetchStatus === "idle" &&
+            !detail.isInvalidated
+              ? "active"
+              : "none",
+        });
+      }
       if (!confirmed || !current()) return false;
       setWriteNotice((previous) => (previous?.kind === kind ? null : previous));
       toast.success({ title: t(message) });
@@ -251,21 +308,14 @@ export function useApiKeyDetailViewModel(keyId: string) {
     setChartWindow(chartWindow(range));
   }, []);
 
-  const handleActivityPageChange = useCallback((page: number) => {
-    setActivityParams((prev) => ({ ...prev, page }));
-  }, []);
-
-  const handleActivityFilterChange = useCallback((filters: Partial<ActivityParams>) => {
-    setActivityParams((prev) => ({ ...prev, ...filters, page: 1 }));
-  }, []);
-
-  const handleActivitySortChange = useCallback((sortBy: string, sortDesc: boolean) => {
-    setActivityParams((prev) => ({ ...prev, sortBy, sortDesc, page: 1 }));
-  }, []);
+  function changeActivity(patch: Partial<ActivityParams>) {
+    if (live.current !== record || isContextEpochStale(epoch)) return;
+    setActivityParams((previous) => ({ ...previous, ...patch }));
+  }
 
   return {
     // Data
-    detail: detailQuery.data,
+    detail: verified ? detailQuery.data : undefined,
     stats: statsQuery.data,
     chartData: chartQuery.data ?? [],
     activity: activityQuery.data,
@@ -277,7 +327,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     recordKey,
     isScopeReady,
     // Loading states
-    isDetailLoading: detailQuery.isLoading,
+    isDetailLoading: detailQuery.isLoading || (!verified && detailQuery.isFetching),
     detailPaused: detailQuery.isPaused,
     verifyingDetail:
       detailQuery.isPaused ||
@@ -292,8 +342,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     statsFailed: statsQuery.isError,
     chartFailed: chartQuery.isError,
     activityFailed: activityQuery.isError,
-    retryStats: statsQuery.refetch,
-    retryChart: chartQuery.refetch,
+    retryStats: () => canRetryUsage() && statsQuery.refetch(),
+    retryChart: () => canRetryUsage() && chartQuery.refetch(),
     // Mutations
     update: async (request: UpdateApiKeyDetailRequest) => {
       if (request.scopes !== undefined && !currentScopeEdit(request.scopes)) return false;
@@ -327,16 +377,18 @@ export function useApiKeyDetailViewModel(keyId: string) {
     permissionsFailed: catalog.isError,
     permissionsPaused: catalog.isPaused,
     retryPermissions: catalog.refetch,
-    refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
+    refetchActivity: () => canRetryUsage() && activityQuery.refetch(),
     // Params/Controls
     chartView,
     setChartView,
     chartRange,
     activityParams,
     handleChartRangeChange,
-    handleActivityPageChange,
-    handleActivityFilterChange,
-    handleActivitySortChange,
+    handleActivityPageChange: (page: number) => changeActivity({ page }),
+    handleActivityFilterChange: (filters: Partial<ActivityParams>) =>
+      changeActivity({ ...filters, page: 1 }),
+    handleActivitySortChange: (sortBy: string, sortDesc: boolean) =>
+      changeActivity({ sortBy, sortDesc, page: 1 }),
     // Clear rotated key after dialog is closed
     clearRotatedKey: rotation.clear,
   };

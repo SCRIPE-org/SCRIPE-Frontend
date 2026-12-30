@@ -550,6 +550,42 @@ describe("API key issuance", () => {
     expect(revoke).not.toHaveBeenCalled();
   });
 
+  it("keeps previous activity filters out of the next workspace's query keys", async () => {
+    const { result, rerender, client } = await mountDetail();
+    const first = result.current;
+    act(() => {
+      first.handleActivityFilterChange({ endpoint: "/first-only", statusCode: 429 });
+      first.handleActivitySortChange("requestedAt", false);
+      first.handleActivityPageChange(3);
+    });
+    expect(result.current.activityParams).toMatchObject({ endpoint: "/first-only", page: 3 });
+
+    const next = Promise.withResolvers<ApiKeyDetail>();
+    getById.mockReturnValueOnce(next.promise);
+    scope.tenantScope = "two";
+    scope.epoch++;
+    rerender("record");
+    const queries = () =>
+      client
+        .getQueryCache()
+        .findAll({ queryKey: ["apikey-activity", "record"] })
+        .filter(({ queryKey }) => queryKey.at(-1) === "two")
+        .map(({ queryKey }) => queryKey[2]);
+    const defaults = { page: 1, pageSize: 50 };
+    expect(queries()).toEqual([defaults]);
+    await act(async () => {
+      next.resolve(active);
+    });
+    await waitFor(() => expect(result.current.detail).toBeDefined());
+    act(() => {
+      first.handleActivityFilterChange({ endpoint: "/late" });
+      first.handleActivitySortChange("statusCode", true);
+      first.handleActivityPageChange(7);
+    });
+    expect(result.current.activityParams).toEqual(defaults);
+    expect(queries()).toEqual([defaults]);
+  });
+
   it("refreshes usage limits only for the edited key and tenant", async () => {
     const { result, client } = await mountDetail();
     const stats = ["apikey-stats", "record", "one"];
