@@ -96,7 +96,14 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
               </Badge>
 
               {payslip.paymentReference && (
-                <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
+                <Badge
+                  variant="outline"
+                  className={
+                    payslip.paymentStatus === "Reconciled"
+                      ? "border-success/30 bg-success/10 text-success"
+                      : "border-info/30 bg-info/10 text-info"
+                  }
+                >
                   <CheckCircle2 className="me-1 h-3 w-3 inline" />
                   {payslip.paymentMethod === "BankTransfer"
                     ? t("hrms.payroll.paymentMethodBankTransfer")
@@ -107,7 +114,11 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
                         : payslip.paymentMethod === "InstaPay"
                           ? t("hrms.payroll.paymentMethodInstaPay")
                           : payslip.paymentMethod}
-                  : {payslip.paymentReference} ({t("hrms.payroll.unverifiedStatusLabel")})
+                  : {payslip.paymentReference} (
+                  {payslip.paymentStatus === "Reconciled"
+                    ? t("hrms.payroll.reconciledStatusLabel")
+                    : t("hrms.payroll.unverifiedStatusLabel")}
+                  )
                 </Badge>
               )}
             </div>

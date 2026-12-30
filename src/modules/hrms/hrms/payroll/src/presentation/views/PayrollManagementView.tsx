@@ -293,20 +293,35 @@ export function PayrollManagementView() {
                     })
                   : t("hrms.payroll.draftNotice")}
               </p>
-              {vm.selectedRun.paymentReference && (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    className="border-info/30 bg-info/10 text-info max-w-full whitespace-normal break-all text-start"
-                  >
-                    {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
-                    {vm.selectedRun.paymentReference}
-                  </Badge>
-                  <span className="text-[11px] text-nx-ink-3">
-                    ({t("hrms.payroll.unverifiedNotice")})
-                  </span>
-                </div>
-              )}
+              {vm.selectedRun.paymentReference &&
+                (vm.selectedRun.paymentStatus === "Reconciled" ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="border-success/30 bg-success/10 text-success max-w-full whitespace-normal break-all text-start"
+                    >
+                      <CheckCircle2 className="me-1 h-3 w-3 inline" />
+                      {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
+                      {vm.selectedRun.paymentReference}
+                    </Badge>
+                    <span className="text-[11px] text-success">
+                      ({t("hrms.payroll.reconciledNotice")})
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="border-info/30 bg-info/10 text-info max-w-full whitespace-normal break-all text-start"
+                    >
+                      {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
+                      {vm.selectedRun.paymentReference}
+                    </Badge>
+                    <span className="text-[11px] text-nx-ink-3">
+                      ({t("hrms.payroll.unverifiedNotice")})
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
 
