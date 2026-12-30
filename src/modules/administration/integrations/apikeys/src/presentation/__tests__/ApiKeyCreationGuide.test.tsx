@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { Button } from "@core/ui/button";
 import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import * as registry from "@core/crud/customFieldsExtensionRegistry";
@@ -126,6 +127,16 @@ describe("API key creation guide", () => {
   });
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("localizes the creation breadcrumb and restores list navigation on cancel", () => {
+    const { result } = openGuide();
+    expect(useNavigationStore.getState().breadcrumbOverride).toBe(en.apikeys.guide.title);
+    act(() => result.current.setLanguage("ar"));
+    expect(useNavigationStore.getState().breadcrumbOverride).toBe(ar.apikeys.guide.title);
+    click(coreAr.common.cancel);
+    expect(useNavigationStore.getState().breadcrumbOverride).toBeNull();
+    expect(create).not.toHaveBeenCalled();
   });
 
   it("localizes shared and native field errors without echoing custom validity text", async () => {

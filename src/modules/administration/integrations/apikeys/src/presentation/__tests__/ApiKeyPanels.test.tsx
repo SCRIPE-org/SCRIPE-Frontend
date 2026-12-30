@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
 import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
@@ -70,6 +70,108 @@ const permissions = [
 
 describe("API key settings and scopes", () => {
   beforeEach(() => restricted.clear());
+  it.each(["settings", "scopes"] as const)("moves focus into %s and back on cancel", (panel) => {
+    const view = render(
+      panel === "settings" ? (
+        <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={vi.fn()} />
+      ) : (
+        <ApiKeyScopesPanel
+          detail={detail}
+          permissions={permissions}
+          canUpdate
+          isUpdating={false}
+          onUpdateScopes={vi.fn()}
+        />
+      ),
+    );
+    const trigger = () =>
+      view.getByRole("button", {
+        name: panel === "settings" ? "apikeys.settings.edit" : "apikeys.scopesPanel.edit",
+      });
+    trigger().focus();
+    fireEvent.click(trigger());
+    const first =
+      panel === "settings"
+        ? view.getByLabelText("apikeys.settings.name")
+        : view.getByRole("searchbox");
+    expect(first).toHaveFocus();
+    const cancel = view.getByRole("button", { name: "common.cancel" });
+    cancel.focus();
+    fireEvent.click(cancel);
+    expect(trigger()).toHaveFocus();
+  });
+
+  it("focuses the first permitted field and restores the trigger after a confirmed save", async () => {
+    restricted.add("name");
+    const save = vi.fn().mockResolvedValue(true);
+    const view = render(
+      <ApiKeySettingsPanel detail={detail} canUpdate isUpdating={false} onUpdate={save} />,
+    );
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    const field = view.getByLabelText("apikeys.settings.desc");
+    expect(field).toHaveFocus();
+    fireEvent.change(field, { target: { value: "Updated" } });
+    fireEvent.click(view.getByText("common.saveChanges"));
+    await waitFor(() =>
+      expect(view.getByRole("button", { name: "apikeys.settings.edit" })).toHaveFocus(),
+    );
+  });
+
+  it("does not take focus from a different panel while a save finishes", async () => {
+    const pending = Promise.withResolvers<boolean>();
+    const view = render(
+      <>
+        <ApiKeySettingsPanel
+          detail={detail}
+          canUpdate
+          isUpdating={false}
+          onUpdate={() => pending.promise}
+        />
+        <ApiKeyScopesPanel
+          detail={detail}
+          permissions={permissions}
+          canUpdate
+          isUpdating={false}
+          onUpdateScopes={vi.fn()}
+        />
+      </>,
+    );
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    fireEvent.change(view.getByLabelText("apikeys.settings.name"), {
+      target: { value: "Updated" },
+    });
+    fireEvent.click(view.getByText("common.saveChanges"));
+    const other = view.getByRole("button", { name: "apikeys.scopesPanel.edit" });
+    other.focus();
+    pending.resolve(true);
+    await view.findByRole("button", { name: "apikeys.settings.edit" });
+    expect(other).toHaveFocus();
+  });
+
+  it("ignores an old save after the editor loses access and is reopened", async () => {
+    const pending = Promise.withResolvers<boolean>();
+    const panel = (canUpdate: boolean) => (
+      <ApiKeySettingsPanel
+        detail={detail}
+        canUpdate={canUpdate}
+        isUpdating={false}
+        onUpdate={() => pending.promise}
+      />
+    );
+    const view = render(panel(true));
+    fireEvent.click(view.getByText("apikeys.settings.edit"));
+    fireEvent.change(view.getByLabelText("apikeys.settings.name"), {
+      target: { value: "Updated" },
+    });
+    fireEvent.click(view.getByText("common.saveChanges"));
+    view.rerender(panel(false));
+    view.rerender(panel(true));
+    const field = view.getByLabelText("apikeys.settings.name");
+    field.focus();
+    await act(async () => pending.resolve(true));
+    expect(field).toHaveFocus();
+  });
+
   it("withholds stale status and prefix while checking the key", () => {
     const header = (verifying: boolean) => (
       <ApiKeyHeroBand
@@ -446,6 +548,9 @@ describe("API key settings and scopes", () => {
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(view.getByText("common.saveChanges"));
     await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
+    await waitFor(() =>
+      expect(view.getByRole("button", { name: "apikeys.scopesPanel.edit" })).toHaveFocus(),
+    );
   });
 
   it("requires review when a pending selection disappears and keeps stored unlisted grants", async () => {

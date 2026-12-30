@@ -18,6 +18,7 @@ import { ApiKeyActivityLog } from "../components/ApiKeyActivityLog";
 import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
 import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
+import { LoadingRegion } from "@core/ui/loading-region";
 import { Skeleton } from "@core/ui/skeleton";
 import { Button } from "@core/ui/button";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
@@ -49,14 +50,14 @@ function ApiKeyRecord({ id }: { id: string }) {
   const vm = useApiKeyDetailViewModel(id);
   if (!vm.isScopeReady || vm.isDetailLoading) {
     return (
-      <div aria-busy="true" className="flex-1 space-y-5">
+      <LoadingRegion loading className="flex-1 space-y-5">
         <Skeleton className="h-10 w-1/3" />
         <Skeleton className="h-24" />
         <div className="grid gap-5 xl:grid-cols-2">
           <Skeleton className="h-64" />
           <Skeleton className="h-64" />
         </div>
-      </div>
+      </LoadingRegion>
     );
   }
   const status = vm.detailError && "status" in vm.detailError ? vm.detailError.status : undefined;

@@ -24,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CustomFieldsExtensionTrigger } from "@core/crud/components/crud-write-form";
+import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
 import { apiKeyGuide } from "../apiKeyGuide";
 import { useSettings } from "@core/providers/settings-provider";
@@ -104,6 +105,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const guide = useApiKeyCreationGuide(props);
   const { step, index, visible, values, selected, reviewing, busy, locked, issued } = guide;
   const label = apiKeyGuide(t);
+  useBreadcrumbOverride(label("title"));
   const StepIcon = icons[step];
   const showCatalog =
     !issued &&
@@ -165,10 +167,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         className={
           issued || locked
             ? "min-w-0"
-            : "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26%)]"
+            : "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26%)] xl:gap-5"
         }
       >
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-2 sm:space-y-4">
           <header className="flex min-w-0 items-center justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-accent-fill-border/50 bg-nx-accent-wash text-nx-accent sm:size-12">
@@ -188,18 +190,18 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             </div>
             <ApiKeySetupGraphic />
           </header>
-          <ol className="flex items-center justify-between gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-1.5 sm:gap-3 sm:px-4">
+          <ol className="grid grid-cols-4 items-stretch gap-1 rounded-nx-lg border border-nx-line bg-nx-surface p-2 sm:gap-2">
             {steps.map((part, i) => (
               <li
                 key={part}
                 aria-current={i === index ? "step" : undefined}
-                className="flex min-w-0 flex-1 items-center gap-2 sm:last:flex-none sm:after:h-px sm:after:flex-1 sm:after:bg-nx-line-hi/50 sm:last:after:hidden"
+                className="flex min-w-0 items-center gap-2 sm:after:h-px sm:after:flex-1 sm:after:bg-nx-line-hi/60 sm:last:after:hidden"
               >
                 <span
-                  className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-nx-md border px-1 py-1 text-center text-xs font-semibold sm:w-auto sm:flex-row sm:gap-2 sm:rounded-full sm:pe-4 sm:text-start sm:text-sm ${i === index ? "border-nx-accent-fill-border/80 bg-nx-accent-fill/25 font-bold text-nx-ink" : "border-transparent text-nx-ink-2"}`}
+                  className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-nx-md border px-1 py-1 text-center text-xs font-semibold sm:w-auto sm:flex-row sm:gap-2 sm:rounded-full sm:py-1.5 sm:ps-1.5 sm:pe-3 sm:text-start sm:text-sm ${i === index ? "border-nx-accent-fill-border/80 bg-nx-accent-fill/25 font-bold text-nx-ink" : "border-transparent text-nx-ink-2"}`}
                 >
                   <span
-                    className={`grid size-6 shrink-0 place-items-center rounded-full tabular-nums sm:size-7 ${i === index ? "bg-nx-accent-fill text-nx-on-fill" : i < index ? "bg-nx-accent-fill/20 text-nx-accent" : "border border-nx-line bg-nx-ground"}`}
+                    className={`grid size-7 shrink-0 place-items-center rounded-full tabular-nums xl:size-8 ${i === index ? "bg-nx-accent-fill text-nx-on-fill" : i < index ? "bg-nx-accent-fill/20 text-nx-accent" : "border border-nx-line bg-nx-ground"}`}
                   >
                     {i < index ? (
                       <Check aria-hidden="true" className="size-4" />
@@ -219,7 +221,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             ))}
           </ol>
           <div className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
-            <div className="flex items-start gap-3 px-4 pt-4 sm:px-5">
+            <div className="flex items-start gap-3 px-4 pt-3 sm:px-6 sm:pt-5">
               <span className="grid size-9 shrink-0 place-items-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
                 <StepIcon aria-hidden="true" className="size-5" />
               </span>
@@ -254,7 +256,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 className={
                   reviewing
                     ? "space-y-3 px-4 py-3 sm:px-5"
-                    : "space-y-3 p-4 sm:px-5 sm:pb-5 [&_label]:font-semibold [&_label]:text-nx-ink [&_input]:bg-nx-surface [&_textarea]:bg-nx-surface"
+                    : "space-y-2 px-4 py-2 sm:space-y-4 sm:px-6 sm:py-5 [&_label]:font-semibold [&_label]:text-nx-ink [&_input]:bg-nx-surface [&_textarea]:bg-nx-surface [&_textarea]:sm:min-h-32"
                 }
               >
                 {guide.blocked ? (
@@ -473,6 +475,15 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         })}
                       </div>
                     )}
+                    {step === "basics" && !issued && (
+                      <p className="flex items-start gap-2.5 rounded-nx-md border border-nx-accent-fill-border/40 bg-nx-accent-wash px-3 py-2 text-sm leading-snug text-nx-ink sm:py-2.5 sm:leading-relaxed">
+                        <LockKeyhole
+                          className="mt-0.5 size-4 shrink-0 text-nx-accent"
+                          aria-hidden="true"
+                        />
+                        {label("safeDetails")}
+                      </p>
+                    )}
                     {step === "security" && "ipWhitelist" in values && (
                       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 border-t border-nx-line pt-4">
                         <Network
@@ -557,10 +568,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   {label("singleHint")}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-ground/50 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-ground/50 px-4 py-3 sm:px-6 sm:py-4">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   className="max-sm:px-2"
                   disabled={busy}
                   onClick={guide.cancel}
@@ -637,7 +648,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         ? label("checkScopes")
                         : guide.catalogNotice && selected.length
                           ? label("unverified")
-                          : selected.length
+                          : numbers.format(selected.length)
                     }
                   />
                 )}
@@ -683,7 +694,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   {choices.map(({ title, chosen }) => (
                     <li
                       key={title}
-                      className="flex flex-col gap-2 text-center text-xs font-medium text-nx-ink-2"
+                      className="flex flex-col gap-2 text-center text-xs font-medium text-nx-ink-2 [overflow-wrap:anywhere]"
                     >
                       <span
                         aria-hidden="true"
@@ -709,8 +720,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   <ShieldCheck className="size-5 text-nx-accent" aria-hidden="true" />
                   {label("practices")}
                 </h3>
-                <ul className="space-y-3 border-t border-nx-line pt-3 text-sm leading-relaxed text-nx-ink">
-                  {(["purposeTip", "accessTip", "expiryTip"] as const).map((key) => (
+                <ul className="space-y-2.5 border-t border-nx-line pt-3 text-sm leading-relaxed text-nx-ink">
+                  {(
+                    ["purposeTip", "accessTip", "limitsTip", "expiryTip", "storageTip"] as const
+                  ).map((key) => (
                     <li key={key} className="flex items-start gap-2">
                       <Check
                         aria-hidden="true"

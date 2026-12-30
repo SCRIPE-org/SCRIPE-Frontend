@@ -5,6 +5,7 @@ import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import { useApiKeyEditorFocus } from "../viewmodels/useApiKeyEditorFocus";
 import { useI18n } from "@core/providers/i18n-provider";
 import { apiKeyGuide } from "../apiKeyGuide";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
@@ -82,6 +83,7 @@ export function ApiKeySettingsPanel({
   const restricted = useIsApiKeyFieldRestricted();
   const draft = edits?.values;
   const editable = canUpdate && detail.status === "active";
+  const focus = useApiKeyEditorFocus(editable && !!draft, () => setDraft(null));
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const rows = [
@@ -134,12 +136,16 @@ export function ApiKeySettingsPanel({
           {editable && (
             <Button
               type="button"
+              ref={focus.triggerRef}
               id="edit-key-settings"
               className="gap-2"
               variant="outline"
               size="sm"
               disabled={isUpdating}
-              onClick={() => setDraft({ values: {}, original: {} })}
+              onClick={() => {
+                focus.requestFocus();
+                setDraft({ values: {}, original: {} });
+              }}
             >
               <Pencil aria-hidden="true" className="size-3.5" />
               {t("apikeys.settings.edit")}
@@ -260,11 +266,12 @@ export function ApiKeySettingsPanel({
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!valid || isUpdating || detail.status !== "active" || !canUpdate) return;
-    if (await onUpdate(patch)) setDraft(null);
+    const form = event.currentTarget;
+    if (await onUpdate(patch)) focus.close(form);
   }
 
   return (
-    <form onSubmit={submit} className="min-w-0">
+    <form ref={focus.formRef} onSubmit={submit} className="min-w-0">
       <Card className="flex h-full flex-col">
         <CardHeader className="p-4 sm:px-5">
           <CardTitle className="text-base">{t("apikeys.settings.edit")}</CardTitle>
@@ -371,7 +378,7 @@ export function ApiKeySettingsPanel({
             size="sm"
             variant="outline"
             disabled={isUpdating}
-            onClick={() => setDraft(null)}
+            onClick={focus.cancel}
           >
             {t("common.cancel")}
           </Button>
