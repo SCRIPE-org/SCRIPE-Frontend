@@ -381,7 +381,7 @@ describe("API key settings and scopes", () => {
     );
     const view = render(panel(false));
     fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
-    fireEvent.click(view.getByRole("checkbox", { name: /Write reports/ }));
+    fireEvent.click(view.getByRole("checkbox", { name: /Read reports/ }));
     view.rerender(panel(true));
     const notice = view.getByText("apikeys.guide.catalogPaused");
     expect(notice).toBeVisible();
@@ -392,7 +392,7 @@ describe("API key settings and scopes", () => {
     expect(save).not.toHaveBeenCalled();
     view.rerender(panel(false));
     expect(view.queryByText("apikeys.guide.catalogPaused")).toBeNull();
-    expect(view.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
+    expect(view.getByRole("checkbox", { name: /Read reports/ })).not.toBeChecked();
     expect(submit).toBeEnabled();
   });
 
@@ -474,7 +474,30 @@ describe("API key settings and scopes", () => {
     await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
   });
 
-  it("shows the exact pending changes across searches and leaves unknown grants intact", async () => {
+  it.each(["", "reports.read"])("blocks a new permission on a key with scopes %j", (scopes) => {
+    const save = vi.fn();
+    const view = render(
+      <ApiKeyScopesPanel
+        detail={detail.copyWith({ scopes })}
+        permissions={permissions}
+        canUpdate
+        isUpdating={false}
+        onUpdateScopes={save}
+      />,
+    );
+    fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
+    fireEvent.click(view.getByRole("checkbox", { name: /Write reports/ }));
+    const submit = view.getByText("common.saveChanges");
+    expect(fireEvent.keyDown(view.getByRole("searchbox"), { key: "Enter" })).toBe(false);
+    fireEvent.click(submit);
+    fireEvent.submit(submit.closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAccessibleDescription("apikeys.scopesPanel.approvalRequired");
+    expect(view.getByRole("alert")).toHaveTextContent("apikeys.scopesPanel.approvalRequired");
+  });
+
+  it("blocks mixed replacements across searches until all additions are undone", async () => {
     const save = vi.fn().mockResolvedValue(true);
     const view = render(
       <ApiKeyScopesPanel
@@ -494,10 +517,17 @@ describe("API key settings and scopes", () => {
     expect(summary).toHaveTextContent(/removed.*reports.read/i);
     expect(summary).not.toHaveTextContent("legacy.export");
     expect(save).not.toHaveBeenCalled();
-    fireEvent.click(view.getByText("common.saveChanges"));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export,reports.write"),
-    );
+    const submit = view.getByText("common.saveChanges");
+    fireEvent.submit(submit.closest("form")!);
+    expect(save).not.toHaveBeenCalled();
+    expect(submit).toBeDisabled();
+    expect(view.getByText("apikeys.scopesPanel.approvalRequired")).toBeVisible();
+    fireEvent.change(view.getByRole("searchbox"), { target: { value: "write" } });
+    fireEvent.click(view.getByRole("checkbox", { name: /Write reports/ }));
+    expect(view.queryByText("apikeys.scopesPanel.approvalRequired")).toBeNull();
+    expect(submit).toBeEnabled();
+    fireEvent.click(submit);
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("legacy.export"));
   });
 
   it("protects an open edit when the stored scope membership changes", () => {
@@ -513,17 +543,17 @@ describe("API key settings and scopes", () => {
     );
     const view = render(panel("reports.read,legacy.export"));
     fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
-    fireEvent.click(view.getByText("Write reports"));
-    view.rerender(panel("Legacy.Export,REPORTS.READ"));
+    fireEvent.click(view.getByText("Read reports"));
+    view.rerender(panel(" Legacy.Export , REPORTS.READ "));
     expect(view.getByText("common.saveChanges")).toBeEnabled();
-    view.rerender(panel("legacy.export"));
+    view.rerender(panel("reports.read"));
     expect(view.getByText("apikeys.scopesPanel.grantsChanged")).toBeVisible();
     expect(view.getByText("common.saveChanges")).toBeDisabled();
     fireEvent.submit(view.getByText("common.saveChanges").closest("form")!);
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(view.getByText("common.cancel"));
     fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
-    expect(view.getByRole("checkbox", { name: /Write reports/ })).not.toBeChecked();
+    expect(view.getByRole("checkbox", { name: /Read reports/ })).toBeChecked();
   });
 
   it("counts retained codes in the available budget and never applies a partial bulk selection", () => {
@@ -544,11 +574,12 @@ describe("API key settings and scopes", () => {
     fireEvent.click(view.getByText("Read reports"));
     expect(view.getByRole("checkbox", { name: /Write reports/ })).toBeDisabled();
     fireEvent.click(view.getByText("common.saveChanges"));
-    expect(save).toHaveBeenCalledExactlyOnceWith(kept + ",reports.read");
+    expect(view.getByText("common.saveChanges")).toBeDisabled();
+    expect(save).not.toHaveBeenCalled();
   });
 
-  it("limits a bulk change to the visible page inside one resource", async () => {
-    const save = vi.fn().mockResolvedValue(true);
+  it("previews only the visible page of one resource and blocks bulk additions", () => {
+    const save = vi.fn();
     const items = Array.from({ length: 8 }, (_, i) => ({
       code: "sales.read" + i,
       id: String(i),
@@ -568,36 +599,36 @@ describe("API key settings and scopes", () => {
     fireEvent.click(view.getAllByRole("button", { name: /searchWithin/ })[0]);
     expect(view.getAllByRole("checkbox")).toHaveLength(6);
     fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
-    fireEvent.click(view.getByText("common.saveChanges"));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledExactlyOnceWith(
-        "reports.read,legacy.export,sales.read0,sales.read1,sales.read2,sales.read3,sales.read4,sales.read5",
-      ),
+    const summary = view.getByRole("region", { name: "apikeys.scopesPanel.pending" });
+    expect([...summary.querySelectorAll("bdi")].map((item) => item.textContent)).toEqual(
+      items.slice(0, 6).map((item) => item.code),
     );
+    const submit = view.getByText("common.saveChanges");
+    expect(submit).toBeDisabled();
+    fireEvent.submit(submit.closest("form")!);
+    expect(save).not.toHaveBeenCalled();
   });
 
   it("edits only the visible matches while retaining hidden and unlisted scopes", async () => {
     const save = vi.fn().mockResolvedValue(true);
     const view = render(
       <ApiKeyScopesPanel
-        detail={detail}
+        detail={detail.copyWith({ scopes: "reports.read,legacy.export,reports.write" })}
         permissions={permissions}
         canUpdate
         isUpdating={false}
         onUpdateScopes={save}
       />,
     );
-    expect(view.queryByText("reports.write")).toBeNull();
+    expect(view.getByText("reports.write")).toBeVisible();
     expect(view.getByText("legacy.export")).toBeTruthy();
     fireEvent.click(view.getByText("apikeys.scopesPanel.edit"));
     fireEvent.change(view.getByPlaceholderText("apikeys.scopesPanel.searchPlaceholder"), {
       target: { value: "write" },
     });
-    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("apikeys.scopesPanel.clearVisible"));
     fireEvent.click(view.getByText("common.saveChanges"));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledWith("reports.read,legacy.export,reports.write"),
-    );
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("reports.read,legacy.export"));
     await waitFor(() => expect(view.queryByRole("checkbox")).toBeNull());
   });
 
@@ -631,7 +662,9 @@ describe("API key settings and scopes", () => {
     const save = vi.fn().mockResolvedValue(true);
     const view = render(
       <ApiKeyScopesPanel
-        detail={detail.copyWith({ scopes: "Reports.Read,reports.read,Legacy.Export" })}
+        detail={detail.copyWith({
+          scopes: " Reports.Read ,reports.read,Legacy.Export,reports.write",
+        })}
         permissions={[...permissions, { id: "3", code: "REPORTS.READ", nameEn: "Read reports" }]}
         canUpdate
         isUpdating={false}
@@ -642,11 +675,9 @@ describe("API key settings and scopes", () => {
     expect(view.getAllByRole("checkbox")).toHaveLength(2);
     fireEvent.click(view.getByText("common.saveChanges"));
     expect(save).not.toHaveBeenCalled();
-    fireEvent.click(view.getByText("apikeys.scopesPanel.selectVisible"));
+    fireEvent.click(view.getByText("Write reports"));
     fireEvent.click(view.getByText("common.saveChanges"));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledWith("Reports.Read,Legacy.Export,reports.write"),
-    );
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith("Reports.Read,Legacy.Export"));
   });
 
   it("keeps a single scope readable and exposes search when choosing new permissions", () => {

@@ -87,7 +87,7 @@ const active = new ApiKeyDetail({
   name: "sample",
   description: "",
   prefix: "display",
-  scopes: "read",
+  scopes: "read,export,print",
   isActive: true,
   expiresAt: null,
   revokedAt: null,
@@ -311,6 +311,36 @@ describe("API key issuance", () => {
     expect(error).not.toHaveBeenCalled();
     checkCaches();
   });
+
+  it.each([
+    ["", "read"],
+    ["read", "read,export"],
+    ["read", "export"],
+    ["read,print,export", " READ , Reports.Read "],
+    ["read", "read,unknown"],
+  ])("rejects direct scope growth from %j to %j before writing", async (stored, scopes) => {
+    getById.mockResolvedValue(active.copyWith({ scopes: stored }));
+    const { result, checkCaches } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    await act(async () => {
+      expect(await result.current.update({ scopes })).toBe(false);
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(getById).toHaveBeenCalledOnce();
+    expect(success).not.toHaveBeenCalled();
+    expect(result.current.isBusy).toBe(false);
+    checkCaches();
+  });
+
+  it("allows clearing every listed scope explicitly", async () => {
+    const { result } = await mountDetail();
+    await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+    await act(async () => {
+      expect(await result.current.update({ scopes: "" })).toBe(true);
+    });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "" });
+  });
+
   it("blocks stale scope callbacks during a catalog refresh and after withdrawal", async () => {
     const { result } = await mountDetail();
     await waitFor(() => expect(result.current.permissions).toHaveLength(4));
@@ -332,9 +362,9 @@ describe("API key issuance", () => {
       expect(await old.update({ scopes: "read,export" })).toBe(false);
       expect(await result.current.update({ scopes: "read,export" })).toBe(false);
       expect(update).not.toHaveBeenCalled();
-      expect(await result.current.update({ scopes: "" })).toBe(true);
+      expect(await result.current.update({ scopes: "export,print" })).toBe(true);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "" });
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "export,print" });
   });
 
   it("keeps unavailable stored scopes and blocks cached callbacks after a failed refresh", async () => {
@@ -379,7 +409,7 @@ describe("API key issuance", () => {
 
   it.each([
     [{ name: "reporting" }, "apikeys.updateToast.successSettings"],
-    [{ scopes: "reports.read" }, "apikeys.updateToast.successScopes"],
+    [{ scopes: "read" }, "apikeys.updateToast.successScopes"],
   ] as const)("confirms a detail edit only after the server responds %s", async (change, title) => {
     const deferred = Promise.withResolvers<void>();
     update.mockReturnValueOnce(deferred.promise);

@@ -125,9 +125,18 @@ export function ApiKeyScopesPanel({
     }
   }
   const value = [...selected.values()].join(",");
-  const changed =
-    selected.size !== original.size || [...selected.keys()].some((key) => !original.has(key));
+  const added = [...selected].filter(([key]) => !original.has(key)).map(([, code]) => code);
+  const removed = [...original].filter(([key]) => !selected.has(key)).map(([, code]) => code);
+  const requiresApproval = added.length > 0;
+  const changed = requiresApproval || removed.length > 0;
   const tooLong = changed && value.length > 200;
+  const canSave = editing && !disabled && changed && !requiresApproval && !tooLong;
+  const saveDescription = [
+    requiresApproval && "key-scopes-approval",
+    recovery && "key-scopes-recovery",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const unknown = [...original.values()].filter((code) => !catalog.has(code.toLowerCase()));
   const terms = scopeTokens(query);
   const items = [...(editing ? catalog.keys() : original.keys())].map((key) => {
@@ -165,8 +174,6 @@ export function ApiKeyScopesPanel({
           ...permissionNames(catalog.get(row.key)),
         ]),
       );
-  const added = [...selected].filter(([key]) => !original.has(key)).map(([, code]) => code);
-  const removed = [...original].filter(([key]) => !selected.has(key)).map(([, code]) => code);
   const listed = items.filter((item) => selected.has(item.key)).map((item) => item.code);
   function changeListed(codes: string[]) {
     if (!draft || !editing || disabled) return;
@@ -186,7 +193,7 @@ export function ApiKeyScopesPanel({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editing || disabled || !changed || tooLong || detail.status !== "active") return;
+    if (!canSave || detail.status !== "active") return;
     if (await onUpdateScopes(value)) close();
   }
 
@@ -315,6 +322,13 @@ export function ApiKeyScopesPanel({
                 )}
               </section>
             )}
+            {requiresApproval && (
+              <Alert variant="warning">
+                <AlertDescription id="key-scopes-approval">
+                  {t("apikeys.scopesPanel.approvalRequired")}
+                </AlertDescription>
+              </Alert>
+            )}
             {changed && selected.size === 0 && (
               <p role="alert" className="text-sm text-warning">
                 {t("apikeys.scopesPanel.noAccess")}
@@ -334,8 +348,8 @@ export function ApiKeyScopesPanel({
             <Button
               type="submit"
               size="sm"
-              aria-describedby={recovery ? "key-scopes-recovery" : undefined}
-              disabled={!changed || tooLong || disabled}
+              aria-describedby={saveDescription || undefined}
+              disabled={!canSave}
             >
               {isSaving ? t("common.saving") : t("common.saveChanges")}
             </Button>

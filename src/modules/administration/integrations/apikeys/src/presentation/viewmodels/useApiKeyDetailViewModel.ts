@@ -161,8 +161,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     );
   }
 
-  // Scope updates replace the entire set. Edits can change only current catalog
-  // entries, and must carry forward any stored grants absent from this catalog.
+  // Ordinary edits can only remove listed grants. Catalog visibility does not
+  // authorize additions, and unlisted grants must survive the replacement.
   function currentScopeEdit(scopes: string) {
     if (!available?.length || currentCatalog.current !== available || !detailQuery.data)
       return false;
@@ -174,7 +174,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
         .map((code) => code.trim().toLowerCase())
         .filter(Boolean),
     );
-    for (const code of next) if (!stored.has(code) && !listed.has(code)) return false;
+    for (const code of next) if (!stored.has(code)) return false;
     for (const code of stored) if (!next.has(code) && !listed.has(code)) return false;
     return true;
   }
