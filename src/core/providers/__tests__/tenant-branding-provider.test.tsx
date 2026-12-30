@@ -142,6 +142,22 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     vi.restoreAllMocks();
   });
 
+  async function renderTenantBranding(name: string) {
+    const branding = Promise.resolve({ tenantId: "t1", name, displayName: name });
+    mockApiGet.mockReturnValueOnce(branding);
+    const view = render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+    // The title effect runs after the context update, even when the title stays unchanged.
+    await act(async () => {
+      await branding;
+    });
+    expect(screen.getByTestId("app-name").textContent).toBe(name);
+    return view;
+  }
+
   it.each([
     ["Keys | SCRIPE", "Keys | Club", "Dashboard | Club"],
     ["Keys | Club", "Keys | Club", "Dashboard | Club"],
@@ -153,13 +169,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       const previous = document.title;
       try {
         document.title = initial;
-        mockApiGet.mockResolvedValueOnce({ tenantId: "t1", name: "Club", displayName: "Club" });
-        const view = render(
-          <TenantBrandingProvider>
-            <BrandingProbe />
-          </TenantBrandingProvider>,
-        );
-        await waitFor(() => expect(screen.getByTestId("app-name").textContent).toBe("Club"));
+        const view = await renderTenantBranding("Club");
         expect(document.title).toBe(branded);
         if (next) document.title = next;
         view.unmount();
@@ -176,13 +186,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       const previous = document.title;
       try {
         document.title = "Keys | SCRIPE";
-        mockApiGet.mockResolvedValueOnce({ tenantId: "t1", name, displayName: name });
-        const view = render(
-          <TenantBrandingProvider>
-            <BrandingProbe />
-          </TenantBrandingProvider>,
-        );
-        await waitFor(() => expect(document.title).toBe(`Keys | ${name}`));
+        const view = await renderTenantBranding(name);
+        expect(document.title).toBe(`Keys | ${name}`);
         const replacement = document.createElement("title");
         replacement.textContent = document.title;
         document.head.querySelector("title")!.replaceWith(replacement);
@@ -199,13 +204,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     try {
       const name = "Club | SCRIPE";
       document.title = `Keys | ${name}`;
-      mockApiGet.mockResolvedValueOnce({ tenantId: "t1", name, displayName: name });
-      render(
-        <TenantBrandingProvider>
-          <BrandingProbe />
-        </TenantBrandingProvider>,
-      );
-      await waitFor(() => expect(screen.getByTestId("app-name").textContent).toBe(name));
+      await renderTenantBranding(name);
       expect(document.title).toBe(`Keys | ${name}`);
     } finally {
       document.title = previous;
