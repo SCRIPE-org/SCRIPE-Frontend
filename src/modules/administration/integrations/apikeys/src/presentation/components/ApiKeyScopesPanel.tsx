@@ -60,7 +60,8 @@ export function ApiKeyScopesPanel({
   const changes = draft?.changes;
   const [query, setQuery] = useState("");
   const hidden = restricted("scopes");
-  const editable = !hidden && canUpdate && detail.status === "active";
+  const known = typeof detail.scopes === "string";
+  const editable = known && !hidden && canUpdate && detail.status === "active";
   const editing = editable && !!draft;
   const focus = useApiKeyEditorFocus(editing, () => {
     setQuery("");
@@ -229,7 +230,7 @@ export function ApiKeyScopesPanel({
           />
           {t("apikeys.scopesPanel.title")}
           <Badge variant="secondary" aria-live="polite">
-            {numbers.format(selected.size)}
+            {known ? numbers.format(selected.size) : t("apikeys.status.unknown")}
           </Badge>
         </CardTitle>
         {editable && !editing && (
@@ -252,7 +253,9 @@ export function ApiKeyScopesPanel({
           </Button>
         )}
       </CardHeader>
-      {editing ? (
+      {!known ? (
+        guidance
+      ) : editing ? (
         <form ref={focus.formRef} className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
           <CardContent
             aria-busy={isLoading && !catalogPaused}

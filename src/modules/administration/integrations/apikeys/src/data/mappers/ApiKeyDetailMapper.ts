@@ -18,29 +18,37 @@ function count(value: unknown): number | null {
   return Number.isSafeInteger(number) ? number : null;
 }
 
+// Only an explicit null clears a nullable limit. A projection can omit it entirely.
+function optionalLimit(value: unknown) {
+  return value === null ? null : (count(value) ?? undefined);
+}
+
 export class ApiKeyDetailMapper {
   static toDetailEntity(dto: ApiKeyDetailDto): ApiKeyDetailData {
     return {
       id: dto.id ?? "",
       name: dto.name ?? "",
-      description: dto.description ?? "",
+      description: typeof dto.description === "string" ? dto.description : undefined,
       prefix: dto.prefix ?? "",
-      scopes: dto.scopes ?? "",
+      scopes: typeof dto.scopes === "string" ? dto.scopes : undefined,
       expiresAt: dto.expiresAt,
       revokedAt: dto.revokedAt,
       isActive: dto.isActive,
       createdAt: dto.createdAt ?? "",
-      rateLimitPerMinute: dto.rateLimitPerMinute ?? null,
+      rateLimitPerMinute: optionalLimit(dto.rateLimitPerMinute),
       burstAllowancePercent: dto.burstAllowancePercent ?? null,
-      monthlyQuota: dto.monthlyQuota ?? null,
-      quotaResetDay: dto.quotaResetDay ?? 1,
-      alertThresholdPercent: dto.alertThresholdPercent ?? 80,
+      monthlyQuota: optionalLimit(dto.monthlyQuota),
+      quotaResetDay: count(dto.quotaResetDay) ?? undefined,
+      alertThresholdPercent: count(dto.alertThresholdPercent) ?? undefined,
       totalHits: dto.totalHits ?? 0,
       totalSuccessHits: dto.totalSuccessHits ?? 0,
       totalFailureHits: dto.totalFailureHits ?? 0,
       lastUsedAt: dto.lastUsedAt ?? null,
       lastUsedFromIp: dto.lastUsedFromIp ?? null,
-      ipWhitelist: dto.ipWhitelist ?? null,
+      ipWhitelist:
+        dto.ipWhitelist === null || typeof dto.ipWhitelist === "string"
+          ? dto.ipWhitelist
+          : undefined,
       // Omitted fields are not proof of an empty grant set.
       scopeChanges: (dto.scopeChanges ?? [])
         .filter(

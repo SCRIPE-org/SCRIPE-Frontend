@@ -17,17 +17,17 @@ export interface ApiKeyScopeChangeData {
 export interface ApiKeyDetailData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   prefix: string;
-  scopes: string;
+  scopes?: string;
   createdAt: string;
   // Rate Limiting
-  rateLimitPerMinute: number | null;
+  rateLimitPerMinute?: number | null;
   burstAllowancePercent: number | null;
   // Quota
-  monthlyQuota: number | null;
-  quotaResetDay: number;
-  alertThresholdPercent: number;
+  monthlyQuota?: number | null;
+  quotaResetDay?: number;
+  alertThresholdPercent?: number;
   // Usage
   totalHits: number;
   totalSuccessHits: number;
@@ -35,7 +35,7 @@ export interface ApiKeyDetailData extends ApiKeyLifecycleFields {
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
   // Security
-  ipWhitelist: string | null;
+  ipWhitelist?: string | null;
   // Audit
   scopeChanges: ApiKeyScopeChangeData[];
 }

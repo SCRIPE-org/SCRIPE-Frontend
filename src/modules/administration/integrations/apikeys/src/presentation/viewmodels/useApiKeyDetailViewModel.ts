@@ -353,6 +353,17 @@ export function useApiKeyDetailViewModel(keyId: string) {
     retryChart: () => canRetryUsage() && chartQuery.refetch(),
     // Mutations
     update: async (request: UpdateApiKeyDetailRequest) => {
+      const detail = detailQuery.data;
+      if (
+        !detail ||
+        (Object.keys(request) as (keyof UpdateApiKeyDetailRequest)[]).some(
+          (field) =>
+            restricted(field) ||
+            detail[field] === undefined ||
+            (field === "name" && !detail.name.trim()),
+        )
+      )
+        return false;
       if (request.scopes !== undefined && !currentScopeEdit(request.scopes)) return false;
       return write(
         request.scopes === undefined ? "settings" : "scopes",
