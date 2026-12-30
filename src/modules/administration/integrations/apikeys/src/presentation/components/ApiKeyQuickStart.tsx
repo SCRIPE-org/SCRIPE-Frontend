@@ -3,8 +3,6 @@
 import { resolveIntlLocale } from "@core/common/utils";
 import { useState } from "react";
 import {
-  BookOpen,
-  ExternalLink,
   Braces,
   Check,
   ChevronDown,
@@ -16,8 +14,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { portalLink } from "@core/routing/docs";
-import Link from "@core/routing/link";
+import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@core/ui/collapsible";
@@ -110,8 +107,6 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
 export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
   const { t, language } = useI18n();
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
-  const docs = portalLink("/technical/modules/integrations-overview");
-  docs.hash = "api-key-usage";
   const [manualOpen, setManualOpen] = useState<boolean>();
   return (
     <Card className="min-w-0 overflow-hidden">
@@ -151,13 +146,7 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
                 <LockKeyhole aria-hidden className="size-4 shrink-0 text-nx-accent" />
                 {t("apikeys.quickstart.server")}
               </p>
-              <Button asChild variant="ghost" size="sm" className="gap-1.5">
-                <Link href={docs.href} target="_blank" rel="noopener noreferrer">
-                  <BookOpen aria-hidden className="size-4" />
-                  {t("apikeys.quickstart.docs")}
-                  <ExternalLink aria-hidden className="size-3.5" />
-                </Link>
-              </Button>
+              <ApiKeySetupGuideLink />
             </div>
             <ol className="grid min-w-0 gap-3 text-sm">
               {(["url", "secret", "run"] as const).map((step, index) => (

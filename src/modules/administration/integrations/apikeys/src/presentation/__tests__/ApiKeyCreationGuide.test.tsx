@@ -34,7 +34,6 @@ vi.mock("@core/providers/settings-provider", () => ({
 }));
 vi.mock("@core/hooks/use-module-locales", () => ({ useModuleLocales: vi.fn() }));
 vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
-vi.mock("@core/routing/link", () => ({ default: vi.fn() }));
 vi.mock("@core/hooks/use-restricted-fields", () => ({
   useRestrictedFields: (resource: string) => restrictions.get(resource) ?? [],
   useIsFieldRestricted: (resource: string) => (field: string) =>
@@ -201,6 +200,89 @@ describe("API key creation guide", () => {
       expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
     },
   );
+
+  it.each(["invalid", "file:///docs", "https://user@docs.example.test"])(
+    "keeps creation available without a usable portal origin (%s)",
+    (origin) => {
+      vi.stubEnv("VITE_DOCS_URL", origin);
+      try {
+        openGuide();
+        expect(
+          screen.queryByRole("link", { name: en.apikeys.quickstart.docs }),
+        ).not.toBeInTheDocument();
+        fireEvent.change(keyName(), { target: { value: name } });
+        expect(keyName()).toHaveValue(name);
+        expect(create).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
+  it("links to setup in both languages without forwarding draft or query data", () => {
+    vi.stubEnv("VITE_DOCS_URL", "https://docs.example.test/old?discard=1#old");
+    try {
+      const { result } = openGuide();
+      fireEvent.change(keyName(), { target: { value: name } });
+      for (const language of ["en", "ar"] as const) {
+        act(() => result.current.setLanguage(language));
+        const link = screen.getByRole("link", {
+          name: { en, ar }[language].apikeys.quickstart.docs,
+        });
+        expect(link).toHaveAttribute(
+          "href",
+          "https://docs.example.test/technical/modules/integrations-overview#api-key-usage",
+        );
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      }
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps the draft after a confirmed quota refusal and retries only on request", async () => {
+    create
+      .mockRejectedValueOnce({
+        status: 503,
+        details: { statusCode: 503, errorCode: "ApiKey.QuotaUnavailable", message: secret },
+      })
+      .mockRejectedValueOnce({ status: 422 });
+    const { result } = openGuide();
+    fireEvent.click(await reachReview());
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith({
+        title: core.common.error,
+        description: en.apikeys.quotaUnavailable,
+      }),
+    );
+    expect(screen.getByText(en.apikeys.quotaUnavailable)).toBeVisible();
+    act(() => result.current.setLanguage("ar"));
+    expect(screen.getByText(ar.apikeys.quotaUnavailable)).toBeVisible();
+    expect(screen.queryByText(en.apikeys.quotaUnavailable)).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(secret);
+    expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
+    expect(create).toHaveBeenCalledTimes(1);
+    act(() => result.current.setLanguage("en"));
+    click("Generate API Key");
+    expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
+  });
+
+  it.each([
+    [503, { statusCode: 502, errorCode: "ApiKey.QuotaUnavailable" }],
+    [502, { statusCode: 503, errorCode: "ApiKey.QuotaUnavailable" }],
+    [503, { statusCode: 503, errorCode: "Other" }],
+  ])("keeps reconciliation for mismatched quota envelopes (%s, %o)", async (status, details) => {
+    create.mockRejectedValueOnce({ status, details });
+    openGuide();
+    fireEvent.click(await reachReview());
+    expect(await screen.findByText(en.apikeys.issuanceUnconfirmed)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Generate API Key" })).not.toBeInTheDocument();
+    expect(create).toHaveBeenCalledTimes(1);
+  });
 
   it("translates a rejected creation without resubmitting or disclosing the server message", async () => {
     create.mockRejectedValueOnce({ status: 422, message: secret });

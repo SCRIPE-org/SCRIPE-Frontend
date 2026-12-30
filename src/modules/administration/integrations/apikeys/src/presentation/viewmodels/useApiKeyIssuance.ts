@@ -12,14 +12,15 @@ function isRejected(cause: unknown) {
   return typeof cause === "object" && cause !== null && "status" in cause && cause.status === 422;
 }
 
-// A 409 can also mean a secret was already issued and cannot be replayed.
-// Only the complete concurrency response identifies a rejected stale write.
-function isRotationConflict(cause: unknown) {
+export class ApiKeyQuotaUnavailableError extends Error {}
+
+// A status alone cannot rule out a completed write with a lost secret.
+function matchesFailure(cause: unknown, status: number, code: string) {
   if (
     !cause ||
     typeof cause !== "object" ||
     !("status" in cause) ||
-    cause.status !== 409 ||
+    cause.status !== status ||
     !("details" in cause)
   )
     return false;
@@ -28,9 +29,9 @@ function isRotationConflict(cause: unknown) {
     typeof details === "object" &&
     details !== null &&
     "statusCode" in details &&
-    details.statusCode === 409 &&
+    details.statusCode === status &&
     "errorCode" in details &&
-    details.errorCode === "ENTITY_CONCURRENCY_CONFLICT"
+    details.errorCode === code
   );
 }
 
@@ -179,7 +180,10 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     } catch (cause) {
       if (!current()) return;
       const t = translator.current;
-      if (keyId && isRotationConflict(cause)) return failure(t("apikeys.rotate.changed"));
+      if (keyId && matchesFailure(cause, 409, "ENTITY_CONCURRENCY_CONFLICT"))
+        return failure(t("apikeys.rotate.changed"));
+      if (!keyId && matchesFailure(cause, 503, "ApiKey.QuotaUnavailable"))
+        return new ApiKeyQuotaUnavailableError(failure(t("apikeys.quotaUnavailable")).message);
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }

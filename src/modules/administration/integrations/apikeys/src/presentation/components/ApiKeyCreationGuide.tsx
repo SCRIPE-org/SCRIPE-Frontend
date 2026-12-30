@@ -46,6 +46,7 @@ import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
 import { apiKeyOpenNetwork } from "../viewmodels/apiKeyAddresses";
 import { ApiKeyScopePicker } from "./ApiKeyScopePicker";
 import { ApiKeySetupGraphic } from "./ApiKeySetupGraphic";
+import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
 import { ApiKeySetupReview } from "./ApiKeySetupReview";
 
 const icons = {
@@ -741,6 +742,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   </h3>
                   <p className="mt-1 leading-snug">{label("singleHint")}</p>
                 </div>
+                <ApiKeySetupGuideLink />
               </Card>
             )}
           </aside>

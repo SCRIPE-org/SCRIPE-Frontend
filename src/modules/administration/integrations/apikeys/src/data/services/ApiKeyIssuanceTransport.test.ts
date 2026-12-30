@@ -9,7 +9,7 @@ type Outcome = 200 | 401 | 403 | 409 | 503 | "network";
 
 function transport(
   first: Outcome,
-  conflictBody: object = { code: "idempotency.non_replayable_secret" },
+  errorBody: object = { code: "idempotency.non_replayable_secret" },
 ) {
   const api = new ApiService("/api");
   const refresh = vi.fn(async () => "refreshed");
@@ -34,7 +34,7 @@ function transport(
     };
     if (status === 200) return response;
     if (status === 403) response.data = { errorCode: "Identity.SudoRequired" };
-    if (status === 409) response.data = conflictBody;
+    if (status === 409 || status === 503) response.data = errorBody;
     throw new AxiosError("Request failed", undefined, config, undefined, response);
   };
   return { api, requests, refresh, elevate };
@@ -42,6 +42,15 @@ function transport(
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+it("preserves the confirmed quota refusal without replaying creation", async () => {
+  const details = { statusCode: 503, errorCode: "ApiKey.QuotaUnavailable" };
+  const { api, requests } = transport(503, details);
+  await expect(
+    new ApiKeyService(api).create({ name: "Example", scopes: "read", expiryDays: null }),
+  ).rejects.toMatchObject({ status: 503, details });
+  expect(requests).toHaveLength(1);
 });
 
 it("preserves the typed retirement conflict without repeating rotation", async () => {

@@ -307,6 +307,7 @@ export function useApiKeysViewModel() {
 
     const created = await issuance.issue(() => apiKeyRepository.create(request));
     if (!created || !current() || activeForm.current !== form) throw cancelled;
+    if (created instanceof Error) throw created;
     if ("message" in created) throw new Error(created.message);
     receipt.current = { id: created.id, request };
     return created;
