@@ -238,6 +238,7 @@ function KeyDetail({
               <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
             ) : (
               <ApiKeyChartSection
+                range={vm.chartRange}
                 data={vm.chartData}
                 isLoading={vm.isChartLoading}
                 onRangeChange={vm.handleChartRangeChange}
@@ -281,10 +282,7 @@ function KeyDetail({
           <ApiKeyActivityLog
             activity={vm.activity}
             isLoading={vm.isActivityLoading}
-            page={vm.activityParams.page}
-            pageSize={vm.activityParams.pageSize ?? 50}
-            sortBy={vm.activityParams.sortBy}
-            sortDesc={vm.activityParams.sortDesc ?? true}
+            params={vm.activityParams}
             onPageChange={vm.handleActivityPageChange}
             onFilterChange={vm.handleActivityFilterChange}
             onSortChange={vm.handleActivitySortChange}

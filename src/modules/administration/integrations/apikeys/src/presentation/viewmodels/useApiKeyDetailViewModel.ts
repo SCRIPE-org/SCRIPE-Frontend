@@ -20,6 +20,21 @@ import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
 type Write = "settings" | "scopes" | "revoke" | "delete";
 
+export type ChartRange = "24h" | "7d" | "30d";
+
+function chartWindow(range: ChartRange = "24h") {
+  const end = Date.now();
+  const days = { "24h": 1, "7d": 7, "30d": 30 }[range];
+  const params: ChartParams = {
+    granularity: range === "24h" ? "hourly" : "daily",
+    startDate: new Date(end - days * 86_400_000).toISOString(),
+    endDate: new Date(end).toISOString(),
+  };
+  return { range, params };
+}
+
+const firstPage: ActivityParams = { page: 1, pageSize: 50 };
+
 /** Keep a key's metadata, usage and writes bound to the requesting workspace. */
 export function useApiKeyDetailViewModel(keyId: string) {
   const qc = useQueryClient();
@@ -56,11 +71,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
   });
 
   // --- Chart Data ---
-  const [chartParams, setChartParams] = useState<ChartParams>(() => ({
-    granularity: "hourly",
-    startDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    endDate: new Date().toISOString(),
-  }));
+  const [{ range: chartRange, params: chartParams }, setChartWindow] = useState(chartWindow);
 
   const chartQuery = useQuery({
     queryKey: ["apikey-chart", keyId, chartParams, tenantScope],
@@ -70,10 +81,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
   });
 
   // --- Activity Log ---
-  const [activityParams, setActivityParams] = useState<ActivityParams>({
-    page: 1,
-    pageSize: 50,
-  });
+  const [activityParams, setActivityParams] = useState(firstPage);
 
   const activityQuery = useQuery({
     queryKey: ["apikey-activity", keyId, activityParams, tenantScope],
@@ -113,7 +121,11 @@ export function useApiKeyDetailViewModel(keyId: string) {
   if (record.key !== recordKey) {
     setRecord({ key: recordKey, writeScope });
     setWriteNotice(null);
-    if (record.writeScope !== writeScope) setPending(null);
+    if (record.writeScope !== writeScope) {
+      setPending(null);
+      setChartWindow(chartWindow());
+      setActivityParams(firstPage);
+    }
   }
   // Invalidate callbacks on permission changes without releasing a write
   // that is still in flight for the same tenant, session and key.
@@ -228,20 +240,9 @@ export function useApiKeyDetailViewModel(keyId: string) {
     }
   }
 
-  const handleChartRangeChange = useCallback(
-    (preset: "24h" | "7d" | "30d") => {
-      const now = new Date();
-      const map = { "24h": 1, "7d": 7, "30d": 30 };
-      const days = map[preset];
-      setChartParams((prev) => ({
-        ...prev,
-        granularity: preset === "24h" ? "hourly" : "daily",
-        startDate: new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString(),
-        endDate: now.toISOString(),
-      }));
-    },
-    [setChartParams],
-  );
+  const handleChartRangeChange = useCallback((range: ChartRange) => {
+    setChartWindow(chartWindow(range));
+  }, []);
 
   const handleActivityPageChange = useCallback((page: number) => {
     setActivityParams((prev) => ({ ...prev, page }));
@@ -321,8 +322,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     retryPermissions: catalog.refetch,
     refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
     // Params/Controls
-    chartParams,
-    setChartParams,
+    chartRange,
     activityParams,
     handleChartRangeChange,
     handleActivityPageChange,

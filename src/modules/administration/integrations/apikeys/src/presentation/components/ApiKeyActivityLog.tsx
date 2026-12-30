@@ -15,6 +15,7 @@ import {
   type DataGridColumn,
 } from "@core/crud";
 import { RefreshCw, Logs } from "lucide-react";
+import type { ActivityParams } from "../../domain/interfaces/IApiKeyDetailService";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
 import { getStatusCodeGroup } from "../../domain/entities/ApiKeyActivity";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -28,14 +29,7 @@ export interface ApiKeyActivityLogProps {
   activity: { items: ApiKeyActivityEntry[]; totalCount: number } | undefined;
   /** Whether activity items are currently loading */
   isLoading: boolean;
-  /** Active page index (1-indexed) */
-  page: number;
-  /** Maximum records displayed per page */
-  pageSize: number;
-  /** Selected column sorting identifier */
-  sortBy: string | undefined;
-  /** Whether sort order is descending */
-  sortDesc: boolean;
+  params: ActivityParams;
   /** Callback fired when user selects a different page */
   onPageChange: (page: number) => void;
   /** Callback fired when filter criteria changes */
@@ -66,10 +60,7 @@ const STATUS_TONE: Record<ReturnType<typeof getStatusCodeGroup>, CellStatusDotTo
 export function ApiKeyActivityLog({
   activity,
   isLoading,
-  page,
-  pageSize,
-  sortBy,
-  sortDesc,
+  params,
   onPageChange,
   onFilterChange,
   onSortChange,
@@ -78,6 +69,7 @@ export function ApiKeyActivityLog({
   const { t } = useI18n();
   const timeFormat = useApiKeyTimeFormat();
 
+  const { page, pageSize, sortBy, sortDesc = true } = params;
   const totalCount = activity?.totalCount ?? 0;
   const items = activity?.items ?? [];
 
@@ -187,7 +179,11 @@ export function ApiKeyActivityLog({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col overflow-hidden p-0">
         {/* Filter Bar */}
-        <ApiKeyActivityFilterBar isLoading={isLoading} onFilterChange={onFilterChange} />
+        <ApiKeyActivityFilterBar
+          applied={params}
+          isLoading={isLoading}
+          onFilterChange={onFilterChange}
+        />
 
         {/* DataGrid Table + Pagination */}
         <div className="min-w-0 flex-1 p-2 md:p-4">
