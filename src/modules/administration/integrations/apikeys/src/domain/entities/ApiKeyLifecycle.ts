@@ -20,7 +20,7 @@ export function apiKeyStatus({
   if (expiresAt !== null) {
     const expiry = parseUtcDate(expiresAt);
     if (!expiry) return "unknown";
-    if (expiry.getTime() < Date.now()) return "expired";
+    if (expiry.getTime() <= Date.now()) return "expired";
   }
   return isActive === true ? "active" : "unknown";
 }

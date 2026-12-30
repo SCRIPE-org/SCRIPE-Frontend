@@ -12,6 +12,7 @@ import { ar } from "../../../locales/apikeys.ar";
 import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
 import { ApiKey } from "../../domain/entities/ApiKey";
 import { ApiKeysView } from "../views/ApiKeysView";
+import { useApiKeyExpiryRefresh } from "../viewmodels/useApiKeyExpiryRefresh";
 import type { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 
 type Host = { config: CrudConfig<ApiKey>; viewModel: ReturnType<typeof useApiKeysViewModel>["vm"] };
@@ -270,6 +271,93 @@ describe("API key list revocation", () => {
     expect(latest().config.customTableProps?.searchValue).toBe("");
     expect(latest().viewModel.items).toEqual([row]);
   });
+  it("refreshes unknown activity only when expiry is known and revocation is explicitly absent", () => {
+    vi.useFakeTimers();
+    try {
+      const expiresAt = new Date(Date.now() + 1_000).toISOString();
+      const unknown = row.copyWith({ isActive: false, expiresAt });
+      const { result, rerender, unmount } = renderHook(
+        (key: ApiKey) => {
+          useApiKeyExpiryRefresh([key]);
+          return key.status;
+        },
+        { initialProps: unknown.copyWith({ revokedAt: undefined }) },
+      );
+      expect(vi.getTimerCount()).toBe(0);
+      rerender(unknown);
+      expect(result.current).toBe("unknown");
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      expect(result.current).toBe("expired");
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rearms a long expiry and releases the timer when the visible page changes", () => {
+    vi.useFakeTimers();
+    try {
+      const month = 30 * 86_400_000;
+      const key = row.copyWith({ expiresAt: new Date(Date.now() + month).toISOString() });
+      const { result, rerender, unmount } = renderHook(
+        (keys: ApiKey[]) => {
+          useApiKeyExpiryRefresh(keys);
+          return keys[0]?.status;
+        },
+        { initialProps: [key] },
+      );
+      expect(vi.getTimerCount()).toBe(1);
+      act(() => {
+        vi.advanceTimersByTime(month - 1);
+      });
+      expect(result.current).toBe("active");
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(result.current).toBe("expired");
+      expect(vi.getTimerCount()).toBe(0);
+      rerender([row.copyWith({ expiresAt: new Date(Date.now() + month).toISOString() })]);
+      expect(vi.getTimerCount()).toBe(1);
+      rerender([]);
+      expect(vi.getTimerCount()).toBe(0);
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("adds successive expiries to an idle expired-only list without a network refresh", async () => {
+    vi.useFakeTimers();
+    try {
+      const start = Date.now();
+      const previous = row.copyWith({ expiresAt: new Date(start - 1).toISOString() });
+      const first = row.copyWith({ id: "first", expiresAt: new Date(start + 1_000).toISOString() });
+      const next = row.copyWith({ id: "next", expiresAt: new Date(start + 3_000).toISOString() });
+      getAll.mockResolvedValue({ items: [previous, next, first], totalCount: 3 });
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const view = render(
+        <QueryClientProvider client={client}>
+          <ApiKeysView />
+        </QueryClientProvider>,
+      );
+      await act(() => vi.advanceTimersByTimeAsync(10));
+      const latest = () => host.mock.calls.at(-1)![0];
+      const summary = render(<>{latest().config.customHeaderContent}</>);
+      fireEvent.click(summary.getByRole("button", { name: /apikeys.status.expired/ }));
+      expect(latest().viewModel.items).toEqual([previous]);
+      await act(() => vi.advanceTimersByTimeAsync(990));
+      expect(latest().viewModel.items).toEqual([previous, first]);
+      await act(() => vi.advanceTimersByTimeAsync(2_000));
+      expect(latest().viewModel.items).toEqual([previous, next, first]);
+      expect(getAll).toHaveBeenCalledTimes(1);
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("limits status counts and selections to the returned page and keeps the real total", async () => {
     const { client, latest } = await mountList();
     const expired = row.copyWith({
@@ -320,6 +408,21 @@ describe("API key list revocation", () => {
       expect((await menu()).queryByRole("menuitem", { name: "apikeys.revoke" })).toBeNull();
     },
   );
+
+  it("expires a list row at the exact UTC cutoff without another fetch", () => {
+    const expiresAt = "2030-01-02T00:00:00.000Z";
+    const cutoff = Date.parse(expiresAt);
+    using now = vi.spyOn(Date, "now").mockReturnValue(cutoff - 1);
+    const item = row.copyWith({ expiresAt });
+    expect(item.status).toBe("active");
+    expect(item.isExpired).toBe(false);
+
+    now.mockReturnValue(cutoff);
+    expect(item.status).toBe("expired");
+    expect(item.isExpired).toBe(true);
+    expect(row.status).toBe("active");
+    expect(row.isExpired).toBe(false);
+  });
 
   it("keeps incomplete lifecycle metadata unknown and never invents a creation time", () => {
     const item = ApiKeyMapper.toEntity({ id: "opaque", name: "Partial" } as Parameters<
