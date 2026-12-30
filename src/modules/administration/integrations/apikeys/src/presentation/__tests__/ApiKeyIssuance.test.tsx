@@ -1045,6 +1045,91 @@ describe("API key issuance", () => {
     checkCaches();
   });
 
+  it("catches up on return from a suspended tab without waiting for the stats poll", async () => {
+    vi.useFakeTimers();
+    try {
+      const cutoff = Date.now() + 60_000;
+      getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(cutoff).toISOString() }));
+      const { wrapper } = setup();
+      const { result, unmount } = renderHook(() => useApiKeyDetailViewModel("record"), { wrapper });
+      await act(() => vi.advanceTimersByTimeAsync(10));
+      expect(result.current.lifecycleStatus).toBe("active");
+      vi.setSystemTime(cutoff);
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(result.current.lifecycleStatus).toBe("expired");
+      expect(getById).toHaveBeenCalledTimes(1);
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("retires an idle detail and its one-time rotation receipt without refetching", async () => {
+    vi.useFakeTimers();
+    try {
+      const cutoff = Date.now() + 10_000;
+      getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(cutoff).toISOString() }));
+      const { wrapper, checkCaches } = setup();
+      const { result, unmount } = renderHook(() => useApiKeyDetailViewModel("record"), { wrapper });
+      await act(() => vi.advanceTimersByTimeAsync(10));
+      expect(result.current.lifecycleStatus).toBe("active");
+      await act(async () => {
+        await result.current.rotate();
+        await vi.advanceTimersByTimeAsync(10);
+      });
+      expect(result.current.rotatedKey).toBe(value);
+      const reads = getById.mock.calls.length;
+      await act(() => vi.advanceTimersByTimeAsync(cutoff - Date.now()));
+      expect(result.current.lifecycleStatus).toBe("expired");
+      expect(result.current.rotatedKey).toBeNull();
+      expect(getById).toHaveBeenCalledTimes(reads);
+      expect(rotate).toHaveBeenCalledTimes(1);
+      checkCaches();
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("expires a detail record at the same instant as its rotation eligibility", () => {
+    const expiresAt = "2030-01-02T00:00:00.000Z";
+    const cutoff = Date.parse(expiresAt);
+    using now = vi.spyOn(Date, "now").mockReturnValue(cutoff - 1);
+    const detail = active.copyWith({ expiresAt });
+    expect(detail.status).toBe("active");
+    expect(detail.isExpired).toBe(false);
+
+    now.mockReturnValue(cutoff);
+    expect(detail.status).toBe("expired");
+    expect(detail.isExpired).toBe(true);
+    expect(active.copyWith({ expiresAt: undefined }).status).toBe("unknown");
+    expect(active.copyWith({ expiresAt: "invalid" }).isExpired).toBe(false);
+  });
+
+  it.each([{ name: "New name" }, { scopes: "read" }])(
+    "blocks a saved editor callback at the expiry instant without sending %o",
+    async (patch) => {
+      const cutoff = Date.now() + 60_000;
+      getById.mockResolvedValue(
+        active.copyWith({ expiresAt: new Date(cutoff).toISOString(), scopes: "read,export" }),
+      );
+      const { result, checkCaches } = await mountDetail();
+      await waitFor(() => expect(result.current.permissions).toHaveLength(4));
+      expect(result.current.lifecycleStatus).toBe("active");
+      const save = result.current.update;
+
+      using _now = vi.spyOn(Date, "now").mockReturnValue(cutoff);
+      await act(async () => {
+        expect(await save(patch)).toBe(false);
+      });
+      expect(update).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
+      checkCaches();
+    },
+  );
+
   it("checks expiry again at dispatch", async () => {
     const expiry = Date.now() + 60000;
     getById.mockResolvedValue(active.copyWith({ expiresAt: new Date(expiry).toISOString() }));

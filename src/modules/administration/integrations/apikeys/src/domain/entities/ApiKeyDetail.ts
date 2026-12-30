@@ -121,7 +121,7 @@ export class ApiKeyDetail {
 
   get isExpired(): boolean {
     const expiry = parseUtcDate(this.data.expiresAt);
-    return expiry !== null && expiry.getTime() < Date.now();
+    return expiry !== null && expiry.getTime() <= Date.now();
   }
   get isRevoked(): boolean {
     return parseUtcDate(this.data.revokedAt) !== null;
