@@ -158,7 +158,7 @@ export const en = {
     scopes: "Permissions / Scopes",
     scopesPlaceholder: "Select scopes for this key",
     selectScopes: "Select Scopes",
-    more: "more",
+    more: "+{{value}} more",
     statusLabel: "Status",
     createdAt: "Created At",
     expiresAt: "Expires At",

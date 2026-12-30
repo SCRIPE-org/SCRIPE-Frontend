@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import type { ReactNode } from "react";
 import { FileKey, ListChecks, Pencil, SlidersHorizontal } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -67,7 +68,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
   const { t, language } = useI18n();
   const { values, addresses, selected, options, locked, busy } = guide;
   const edit = locked || busy ? undefined : guide.back;
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const limits = guide.visible.filter((f) =>
     ["expiryDays", "rateLimitPerMinute", "monthlyQuota"].includes(f.name),
   );

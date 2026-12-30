@@ -3,6 +3,7 @@
  */
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { useState, useEffect } from "react";
 import { Input } from "@core/ui/input";
 import {
@@ -46,7 +47,7 @@ export function ApiKeyActivityPagination({
   onPageChange,
 }: ApiKeyActivityPaginationProps) {
   const { t, direction, language } = useI18n();
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const [jumpPageVal, setJumpPageVal] = useState(page.toString());
 
   useEffect(() => {

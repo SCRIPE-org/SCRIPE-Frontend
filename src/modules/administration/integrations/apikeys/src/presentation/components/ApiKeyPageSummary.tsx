@@ -12,7 +12,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Progress } from "@core/ui/progress";
-import { cn } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 
 type Status = ApiKey["status"];
@@ -40,7 +40,7 @@ export function ApiKeyPageSummary({
   paged,
 }: ApiKeyPageSummaryProps) {
   const { t, language } = useI18n();
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const counts: Record<Status, number> = { active: 0, revoked: 0, expired: 0, unknown: 0 };
   let unbounded = 0;
   for (const item of items) {
@@ -64,9 +64,10 @@ export function ApiKeyPageSummary({
       icon: Zap,
       tone: "text-success bg-success/15",
       share: items.length
-        ? new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 }).format(
-            counts.active / items.length,
-          )
+        ? new Intl.NumberFormat(resolveIntlLocale(language), {
+            style: "percent",
+            maximumFractionDigits: 1,
+          }).format(counts.active / items.length)
         : undefined,
       hint: items.length > 0 && (
         <Progress

@@ -1,3 +1,4 @@
+import { resolveIntlLocale } from "@core/common/utils";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@core/providers/i18n-provider";
@@ -6,7 +7,7 @@ import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
 
 type ChartProps = {
   ariaLabel: string;
-  data: { errorRate: number }[];
+  data: { errorRate: number; label: string }[];
   valueFormatter: (value: number) => string;
   yTickFormatter: (value: number) => string;
 };
@@ -14,7 +15,7 @@ type ChartProps = {
 vi.mock("@core/ui/chart", () => ({
   chartColor: vi.fn(),
   ScripeBarChart: ({ ariaLabel, data, valueFormatter, yTickFormatter }: ChartProps) => (
-    <output data-testid="chart-values" aria-label={ariaLabel}>
+    <output data-testid="chart-values" data-period={data[0]!.label} aria-label={ariaLabel}>
       {valueFormatter(data[0]!.errorRate)} / {yTickFormatter(data[0]!.errorRate)}
     </output>
   ),
@@ -45,12 +46,15 @@ describe("API key activity chart", () => {
           />
         </I18nProvider>,
       );
-      const expected = new Intl.NumberFormat(language, {
+      const expected = new Intl.NumberFormat(resolveIntlLocale(language), {
         style: "percent",
         maximumFractionDigits: 3,
       }).format(0.001);
       const output = result.getByTestId("chart-values");
       expect(output.textContent).toBe(`${expected} / ${expected}`);
+      const period = output.getAttribute("data-period");
+      expect(period).toContain("2");
+      expect(period).toMatch(language === "ar" ? /يناير/ : /Jan/);
       expect(output.getAttribute("aria-label")).toContain(chart.view.errors);
       expect(output.getAttribute("aria-label")).toContain(chart.range["7d"]);
     },

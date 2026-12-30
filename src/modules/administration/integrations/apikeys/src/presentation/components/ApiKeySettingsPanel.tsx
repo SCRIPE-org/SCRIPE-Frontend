@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
@@ -82,7 +83,7 @@ export function ApiKeySettingsPanel({
   const draft = edits?.values;
   const editable = canUpdate && detail.status === "active";
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const rows = [
     ...visibleLimits.flatMap(({ field, label, icon }) => {
       const row = { field, label, icon, value: detail[field] };
@@ -99,7 +100,7 @@ export function ApiKeySettingsPanel({
           field: "burstAllowancePercent",
           label: "apikeys.settings.burst",
           icon: Zap,
-          value: new Intl.NumberFormat(language, { style: "percent" }).format(
+          value: new Intl.NumberFormat(resolveIntlLocale(language), { style: "percent" }).format(
             detail.burstAllowancePercent / 100,
           ),
         },

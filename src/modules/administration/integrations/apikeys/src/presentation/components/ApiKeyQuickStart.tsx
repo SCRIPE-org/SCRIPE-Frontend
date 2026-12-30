@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { useState } from "react";
 import {
   BookOpen,
@@ -108,7 +109,7 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
 /** This guide accepts no credential. Active keys can revisit it after the first request. */
 export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
   const { t, language } = useI18n();
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const docs = portalLink("/technical/modules/integrations-overview");
   docs.hash = "api-key-usage";
   const [manualOpen, setManualOpen] = useState<boolean>();

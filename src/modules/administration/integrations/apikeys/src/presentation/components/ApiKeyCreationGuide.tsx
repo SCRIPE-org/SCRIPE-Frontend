@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { useRef } from "react";
 import {
   ArrowLeft,
@@ -123,7 +124,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const days = String(values.expiryDays ?? "");
   const selectedDuration = guide.customExpiry ? "custom" : days;
   const durationControl = useRef<HTMLButtonElement>(null);
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const duration = !guide.expirySelected
     ? undefined
     : guide.customExpiry

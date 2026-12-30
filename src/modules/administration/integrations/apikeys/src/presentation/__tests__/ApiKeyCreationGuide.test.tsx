@@ -1,13 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@core/ui/button";
 import { encodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import * as registry from "@core/crud/customFieldsExtensionRegistry";
 import { en as core } from "@core/locales/en";
+import { ar as coreAr } from "@core/locales/ar";
 import { interpolateI18nParams, resolveI18nEntry } from "@core/providers/utils/i18n-plural";
-import { en } from "../../../locales/apikeys.en";
+import { I18nProvider, useI18n } from "@core/providers/i18n-provider";
+import { ar, en } from "../../../locales";
+import { maxApiKeyDays } from "../viewmodels/apiKeyExpiry";
 import { ApiKeysView } from "../views/ApiKeysView";
 import type { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 
@@ -35,9 +38,6 @@ vi.mock("@core/hooks/use-restricted-fields", () => ({
   useRestrictedFields: (resource: string) => restrictions.get(resource) ?? [],
   useIsFieldRestricted: (resource: string) => (field: string) =>
     restrictions.get(resource)?.includes(field) ?? false,
-}));
-vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({ t: translate, language: "en", direction: "ltr" }),
 }));
 vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
@@ -78,13 +78,18 @@ const click = (label: string) => fireEvent.click(button(label));
 const keyName = () => screen.getByRole("textbox", { name: /key name/i });
 function openGuide() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={client}>
-      <ApiKeysView />
-    </QueryClientProvider>,
-  );
+  const { result } = renderHook(useI18n, {
+    wrapper: ({ children }) => (
+      <I18nProvider isolatedPreview locales={[{ en, ar }]}>
+        {children}
+        <QueryClientProvider client={client}>
+          <ApiKeysView />
+        </QueryClientProvider>
+      </I18nProvider>
+    ),
+  });
   click("Open guide");
-  return client;
+  return { client, result };
 }
 
 function enterName() {
@@ -106,14 +111,79 @@ async function reachReview() {
 
 describe("API key creation guide", () => {
   beforeEach(() => {
+    const { lang, dir } = document.documentElement;
+    const { className } = document.body;
     vi.clearAllMocks();
     create.mockReset();
     catalog.mockReset();
     restrictions.clear();
     catalog.mockResolvedValue([{ id: "1", code: "reports.read", nameEn: "Read reports" }]);
+    return () => {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dir;
+      document.body.className = className;
+    };
   });
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("localizes shared and native field errors without echoing custom validity text", async () => {
+    const { result } = openGuide();
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: /key name/i });
+    fireEvent.change(input, { target: { value: name } });
+    input.setCustomValidity(secret);
+    click("Continue");
+    expect(screen.getByText(core.validation.patternMismatch)).toBeVisible();
+    act(() => result.current.setLanguage("ar"));
+    expect(screen.getByText(coreAr.validation.patternMismatch)).toBeVisible();
+    expect(document.body).not.toHaveTextContent(secret);
+    act(() => result.current.setLanguage("en"));
+    input.setCustomValidity("");
+    await reachSecurity();
+    click("Continue");
+    expect(screen.getByText(core.validation.required)).toBeVisible();
+    act(() => result.current.setLanguage("ar"));
+    expect(screen.getByText(coreAr.validation.required)).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("translates active validation errors when switching languages without losing input", async () => {
+    const { result } = openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.custom }));
+    const days = screen.getByRole("textbox", { name: en.apikeys.customDays });
+    fireEvent.change(days, { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    click("Continue");
+    const max = maxApiKeyDays();
+    const english = interpolateI18nParams(en.apikeys.guide.invalidDays, { max });
+    const arabic = interpolateI18nParams(ar.apikeys.guide.invalidDays, { max });
+    expect(screen.getByText(english)).toBeVisible();
+    expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
+    act(() => result.current.setLanguage("ar"));
+    expect(screen.queryByText(english)).not.toBeInTheDocument();
+    expect(screen.getByText(arabic)).toBeVisible();
+    expect(screen.getByText(ar.apikeys.guide.addressNeeded)).toBeVisible();
+    expect(screen.getByRole("textbox", { name: ar.apikeys.customDays })).toHaveValue("0");
+    act(() => result.current.setLanguage("en"));
+    expect(screen.getByText(english)).toBeVisible();
+    expect(screen.queryByText(arabic)).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("translates a rejected creation without resubmitting or disclosing the server message", async () => {
+    create.mockRejectedValueOnce({ status: 422, message: secret });
+    const { result } = openGuide();
+    fireEvent.click(await reachReview());
+    expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
+    act(() => result.current.setLanguage("ar"));
+    expect(screen.queryByText(en.apikeys.createRejected)).not.toBeInTheDocument();
+    expect(screen.getByText(ar.apikeys.createRejected)).toBeVisible();
+    expect(screen.getByRole("button", { name: ar.apikeys.create })).toBeEnabled();
+    expect(document.body).not.toHaveTextContent(secret);
+    expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
+    expect(create).toHaveBeenCalledTimes(1);
   });
 
   it("counts only valid addresses and checks the three required choices without issuing", async () => {
@@ -175,7 +245,7 @@ describe("API key creation guide", () => {
   });
 
   it("keeps an unselected permission search through a background refresh", async () => {
-    const client = openGuide();
+    const { client } = openGuide();
     enterName();
     const search = await screen.findByRole("searchbox");
     fireEvent.change(search, { target: { value: "reports" } });
@@ -320,7 +390,7 @@ describe("API key creation guide", () => {
     ["rateLimitPerMinute", "0"],
     ["monthlyQuota", "5000"],
   ])("blocks submission when %s disappears at final review", async (field, value) => {
-    const client = openGuide();
+    const { client } = openGuide();
     await reachSecurity();
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
     if (field === "ipWhitelist") {
@@ -460,7 +530,7 @@ describe("API key creation guide", () => {
     const writes = vi.spyOn(Storage.prototype, "setItem");
     const response = Promise.withResolvers<{ id: string; plainTextKey: string }>();
     create.mockReturnValueOnce(response.promise);
-    const client = openGuide();
+    const { client } = openGuide();
     expect(screen.getByRole("textbox", { name: /description/i })).toBeVisible();
     const submit = await reachReview();
     const form = submit.closest("form")!;
@@ -494,7 +564,7 @@ describe("API key creation guide", () => {
   });
 
   it("blocks issuance during a paused catalog refresh and checks withdrawn grants on reconnect", async () => {
-    const client = openGuide();
+    const { client } = openGuide();
     const submit = await reachReview();
     const online = onlineManager.isOnline();
     try {
@@ -523,7 +593,7 @@ describe("API key creation guide", () => {
   });
 
   it("requires removing a scope withdrawn between selection and final review", async () => {
-    const client = openGuide();
+    const { client } = openGuide();
     const submit = await reachReview();
     const refresh = Promise.withResolvers<{ id: string; code: string; nameEn: string }[]>();
     catalog.mockReturnValueOnce(refresh.promise);

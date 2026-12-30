@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { useId, useRef, useState } from "react";
 import {
   Activity,
@@ -97,7 +98,7 @@ function ScopePages({
   onPage: (page: number) => void;
 }) {
   const { t, language } = useI18n();
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   if (!last) return null;
   return (
     <Pagination
@@ -210,7 +211,7 @@ function ScopeCard({
   limitId: string;
 }) {
   const { t, language } = useI18n();
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const id = useId();
   const [open, setOpen] = useState(true);
   const [page, setPage] = useState(0);
@@ -397,7 +398,7 @@ export function ApiKeyScopePicker({
   error,
 }: PickerProps) {
   const { t, language } = useI18n();
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const id = useId();
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");

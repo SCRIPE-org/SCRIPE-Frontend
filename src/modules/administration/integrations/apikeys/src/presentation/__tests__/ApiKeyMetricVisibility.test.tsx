@@ -1,3 +1,4 @@
+import { resolveIntlLocale } from "@core/common/utils";
 import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "../../../locales/apikeys.en";
@@ -68,8 +69,11 @@ describe("API key metric visibility", () => {
     locale.language = "ar";
     const metrics = stats.copyWith({ monthlyQuota: 20, monthlyQuotaUsedPercent: 50 });
     const view = render(<ApiKeyStatsCards stats={metrics} isLoading={false} />);
-    const percent = new Intl.NumberFormat("ar", { style: "percent" });
-    const quota = new Intl.NumberFormat("ar", { style: "percent", minimumFractionDigits: 1 });
+    const percent = new Intl.NumberFormat(resolveIntlLocale("ar"), { style: "percent" });
+    const quota = new Intl.NumberFormat(resolveIntlLocale("ar"), {
+      style: "percent",
+      minimumFractionDigits: 1,
+    });
     expect(view.container.textContent).toContain(percent.format(0.9));
     expect(view.container.textContent).toContain(quota.format(0.5));
   });

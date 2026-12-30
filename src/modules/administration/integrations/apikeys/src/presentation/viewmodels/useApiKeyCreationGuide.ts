@@ -20,6 +20,59 @@ import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
 import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
 import type { useApiKeysViewModel } from "./useApiKeysViewModel";
 
+type FieldIssue =
+  | "required"
+  | "invalidPhone"
+  | "invalidEmail"
+  | "invalidFormat"
+  | "nameRequired"
+  | "addressNeeded"
+  | "noScopesSelected"
+  | "integerRange"
+  | { guide: GuideLabel }
+  | { kind: "fieldLength" | "invalidDays"; max: number };
+
+// Keep only known validation codes. Native validation text and custom pattern
+// messages may use a different language from the active workspace.
+function sharedIssue(key: string): FieldIssue {
+  switch (key) {
+    case "validation.required":
+      return "required";
+    case "validation.invalidPhone":
+      return "invalidPhone";
+    case "validation.invalidEmail":
+      return "invalidEmail";
+    default:
+      return "invalidFormat";
+  }
+}
+
+function issueText(issue: FieldIssue, t: ReturnType<typeof useI18n>["t"]) {
+  switch (issue) {
+    case "required":
+      return t("validation.required");
+    case "invalidPhone":
+      return t("validation.invalidPhone");
+    case "invalidEmail":
+      return t("validation.invalidEmail");
+    case "invalidFormat":
+      return t("validation.patternMismatch");
+    case "addressNeeded":
+      return t("apikeys.guide.addressNeeded");
+    case "nameRequired":
+      return t("apikeys.settings.nameRequired");
+    case "noScopesSelected":
+      return t("apikeys.noScopesSelected");
+    case "integerRange":
+      return t("apikeys.settings.integerRange", { min: 0, max: 2147483647 });
+    default:
+      if ("guide" in issue) return apiKeyGuide(t)(issue.guide);
+      return issue.kind === "fieldLength"
+        ? t("apikeys.guide.fieldLength", { max: issue.max })
+        : t("apikeys.guide.invalidDays", { max: issue.max });
+  }
+}
+
 type Values = Record<string, unknown>;
 export type CreationProps = Pick<
   ReturnType<typeof useApiKeysViewModel>,
@@ -53,7 +106,6 @@ export function useApiKeyCreationGuide({
   hasReceipt,
 }: CreationProps) {
   const { t } = useI18n();
-  const label = apiKeyGuide(t);
   const { scope } = useEffectiveQueryScope({ requireAuth: true });
   const restricted = useIsApiKeyFieldRestricted();
   const { hasPermission, hasAnyPermission } = usePermissions();
@@ -91,8 +143,18 @@ export function useApiKeyCreationGuide({
   const [listRequired, setListRequired] = useState(false);
   const [customExpiry, setCustomExpiry] = useState(false);
   const [step, setStep] = useState<Step>("basics");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [notice, setNotice] = useState("");
+  const [issues, setIssues] = useState<Record<string, FieldIssue>>({});
+  const errors = Object.fromEntries(
+    Object.entries(issues).map(([name, issue]) => [name, issueText(issue, t)]),
+  );
+  function clearIssue(name: string) {
+    setIssues((previous) => {
+      const remaining = { ...previous };
+      delete remaining[name];
+      return remaining;
+    });
+  }
+  const [rejected, setRejected] = useState(false);
   const [pending, setPending] = useState(false);
   const [issued, setIssued] = useState(false);
   const submitting = useRef(false);
@@ -173,14 +235,14 @@ export function useApiKeyCreationGuide({
       ...(update && typeof update === "object" ? update : {}),
     }))
       if (canChange(key)) lifecycle.setFieldValue(key, next);
-    setErrors((previous) => ({ ...previous, [name]: "" }));
-    setNotice("");
+    clearIssue(name);
+    setRejected(false);
   }
 
   function chooseNetwork(value: string) {
     if (busy || locked || !("ipWhitelist" in values) || ipList) return;
     setListRequired(value === "listed");
-    setErrors((previous) => ({ ...previous, ipWhitelist: "" }));
+    clearIssue("ipWhitelist");
   }
 
   function chooseExpiry(value: unknown) {
@@ -197,8 +259,8 @@ export function useApiKeyCreationGuide({
 
   function back(target: Step) {
     if (locked || busy || steps.indexOf(target) >= index) return;
-    setErrors({});
-    setNotice("");
+    setIssues({});
+    setRejected(false);
     setStep(target);
   }
 
@@ -212,31 +274,31 @@ export function useApiKeyCreationGuide({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (disabled || submitting.current) return;
-    const { newErrors, firstNativeInvalid } = validateForm(
+    const { newErrors: sharedErrors, firstNativeInvalid } = validateForm(
       reviewing && !issued ? visible : currentFields,
       values,
       event.currentTarget,
-      t,
+      (key) => key,
     );
+    const newErrors: Record<string, FieldIssue> = {};
+    for (const [name, key] of Object.entries(sharedErrors)) newErrors[name] = sharedIssue(key);
     if (!issued) {
       for (const field of reviewing ? visible : currentFields) {
         const value = values[field.name];
-        if (field.name === "name" && !String(value ?? "").trim())
-          newErrors.name = t("apikeys.settings.nameRequired");
+        if (field.name === "name" && !String(value ?? "").trim()) newErrors.name = "nameRequired";
         if (field.name === "ipWhitelist") {
-          if (addressIssue) newErrors.ipWhitelist = label(addressIssue);
-          else if (restrictNetwork && !addresses)
-            newErrors.ipWhitelist = t("apikeys.guide.addressNeeded");
+          if (addressIssue) newErrors.ipWhitelist = { guide: addressIssue };
+          else if (restrictNetwork && !addresses) newErrors.ipWhitelist = "addressNeeded";
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
-          newErrors[field.name] = t("apikeys.guide.fieldLength", { max: field.maxLength });
+          newErrors[field.name] = { kind: "fieldLength", max: field.maxLength };
         if (field.name === "expiryDays" && customExpiry) {
           const maxDays = maxApiKeyDays();
           if (!validApiKeyDays(value, maxDays))
-            newErrors.expiryDays = t("apikeys.guide.invalidDays", { max: maxDays });
+            newErrors.expiryDays = { kind: "invalidDays", max: maxDays };
         }
         if (field.name === "scopes") {
-          if (!selected.length) newErrors.scopes = t("apikeys.noScopesSelected");
-          else if (scopeIssue) newErrors.scopes = label(scopeIssue);
+          if (!selected.length) newErrors.scopes = "noScopesSelected";
+          else if (scopeIssue) newErrors.scopes = { guide: scopeIssue };
         }
         if (
           ["rateLimitPerMinute", "monthlyQuota"].includes(field.name) &&
@@ -245,11 +307,11 @@ export function useApiKeyCreationGuide({
         ) {
           const n = Number(value);
           if (!Number.isInteger(n) || n < 0 || n > 2147483647)
-            newErrors[field.name] = t("apikeys.settings.integerRange", { min: 0, max: 2147483647 });
+            newErrors[field.name] = "integerRange";
         }
       }
     }
-    setErrors(newErrors);
+    setIssues(newErrors);
     const invalid = visible.find((f) => newErrors[f.name]);
     if (invalid) {
       setStep(stage(invalid.name));
@@ -268,7 +330,7 @@ export function useApiKeyCreationGuide({
     }
     submitting.current = true;
     setPending(true);
-    setNotice("");
+    setRejected(false);
     try {
       await submitCrudCreate(vm, {
         data: toSubmitData(
@@ -286,7 +348,7 @@ export function useApiKeyCreationGuide({
       });
     } catch (cause) {
       if (hasReceipt()) setIssued(true);
-      else if (!isSudoCancelledError(cause)) setNotice(t("apikeys.createRejected"));
+      else if (!isSudoCancelledError(cause)) setRejected(true);
     } finally {
       submitting.current = false;
       setPending(false);
@@ -311,7 +373,7 @@ export function useApiKeyCreationGuide({
     permissions: catalog.data,
     addresses,
     errors,
-    notice,
+    notice: rejected ? t("apikeys.createRejected") : "",
     blocked,
     lostRestriction,
     issued,
