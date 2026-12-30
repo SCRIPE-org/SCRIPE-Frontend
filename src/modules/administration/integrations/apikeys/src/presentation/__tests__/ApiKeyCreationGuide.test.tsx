@@ -172,6 +172,25 @@ describe("API key creation guide", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it.each([422, 503])(
+    "uses the current language when a pending request returns %s",
+    async (status) => {
+      const response = Promise.withResolvers<never>();
+      create.mockReturnValueOnce(response.promise);
+      const { result } = openGuide();
+      fireEvent.click(await reachReview());
+      await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+      act(() => result.current.setLanguage("ar"));
+      await act(async () => response.reject({ status, message: secret }));
+      expect(toast).toHaveBeenCalledWith({
+        title: coreAr.common.error,
+        description: status === 422 ? ar.apikeys.createRejected : ar.apikeys.issuanceUnconfirmed,
+      });
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
+    },
+  );
+
   it("translates a rejected creation without resubmitting or disclosing the server message", async () => {
     create.mockRejectedValueOnce({ status: 422, message: secret });
     const { result } = openGuide();
