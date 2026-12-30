@@ -335,9 +335,10 @@ export const en = {
       copy: "Copy example",
       copied: "Example copied without a key.",
       failed: "Select the example and copy it manually.",
-      saveConfig: "Save the example below as scripe.curl, then run this command in CMD.",
+      saveConfig:
+        "Save the example as scripe.curl and run this command in CMD. A code of 000 means curl received no HTTP status.",
       result:
-        "The example prints the HTTP status. Check the key for 401, review access for 403, and respect Retry-After for 429. Each request can count toward your quota.",
+        "The example prints only the status. Check the key for 401 and permissions for 403. For 429, check the Retry-After response header in your server client before retrying. For 503, check service availability. Requests may count toward your quota.",
       powershell: "PowerShell",
       cmd: "CMD",
       dotnet: ".NET",

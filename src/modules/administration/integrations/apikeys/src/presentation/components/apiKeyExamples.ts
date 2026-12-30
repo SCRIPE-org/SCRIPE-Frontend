@@ -4,15 +4,21 @@ export const apiKeyExamples = {
 $key = $env:SCRIPE_API_KEY
 if ($url.Scheme -ne 'https' -or !$key) { throw 'SCRIPE_API_URL / SCRIPE_API_KEY' }
 
-$request = @{
-  Uri = $url
-  Method = 'GET'
-  Headers = @{ 'X-API-Key' = $key }
-  MaximumRedirection = 0
-  TimeoutSec = 15
-  SkipHttpErrorCheck = $true
-}
-(Invoke-WebRequest @request -ErrorAction Stop).StatusCode`,
+$handler = [System.Net.Http.HttpClientHandler]::new()
+$handler.AllowAutoRedirect = $false
+$handler.UseCookies = $false
+$http = [System.Net.Http.HttpClient]::new($handler)
+$response = $null
+try {
+  $http.Timeout = [TimeSpan]::FromSeconds(15)
+  $http.DefaultRequestHeaders.Add('X-API-Key', $key)
+  $mode = [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead
+  $response = $http.GetAsync($url, $mode).GetAwaiter().GetResult()
+  [int]$response.StatusCode
+} finally {
+  if ($null -ne $response) { $response.Dispose() }
+  $http.Dispose()
+}`,
   cmd: `variable = "%SCRIPE_API_URL"
 variable = "%SCRIPE_API_KEY"
 expand-url = "{{SCRIPE_API_URL}}"
