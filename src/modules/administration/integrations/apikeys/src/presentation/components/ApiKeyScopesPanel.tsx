@@ -5,6 +5,7 @@ import { matchesScope, permissionNames, scopeTokens } from "../viewmodels/apiKey
 import { ListChecks, Pencil, Search } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import { useApiKeyEditorFocus } from "../viewmodels/useApiKeyEditorFocus";
 import type { PermissionCatalogItem } from "@core/hooks/use-permission-catalog";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
@@ -58,7 +59,14 @@ export function ApiKeyScopesPanel({
   const restricted = useIsApiKeyFieldRestricted();
   const changes = draft?.changes;
   const [query, setQuery] = useState("");
-  if (restricted("scopes")) return null;
+  const hidden = restricted("scopes");
+  const editable = !hidden && canUpdate && detail.status === "active";
+  const editing = editable && !!draft;
+  const focus = useApiKeyEditorFocus(editing, () => {
+    setQuery("");
+    setDraft(null);
+  });
+  if (hidden) return null;
 
   // Membership is case-insensitive. Retain the first spelling of each stored grant on save.
   const original = new Map<string, string>();
@@ -72,8 +80,6 @@ export function ApiKeyScopesPanel({
     const key = permission.code.toLowerCase();
     if (!catalog.has(key)) catalog.set(key, permission);
   }
-  const editable = canUpdate && detail.status === "active";
-  const editing = editable && !!draft;
   // A scope write replaces the whole set. Never silently rebase a draft over a grant change.
   const baseline = JSON.stringify([detail.id, [...original.keys()].sort()]);
   const grantsChanged = editing && draft.baseline !== baseline;
@@ -186,15 +192,11 @@ export function ApiKeyScopesPanel({
     setDraft({ ...draft, changes: next });
   }
 
-  function close() {
-    setQuery("");
-    setDraft(null);
-  }
-
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSave || detail.status !== "active") return;
-    if (await onUpdateScopes(value)) close();
+    const form = event.currentTarget;
+    if (await onUpdateScopes(value)) focus.close(form);
   }
 
   const search = (
@@ -232,6 +234,7 @@ export function ApiKeyScopesPanel({
         </CardTitle>
         {editable && !editing && (
           <Button
+            ref={focus.triggerRef}
             id="edit-key-scopes"
             className="gap-2"
             type="button"
@@ -239,6 +242,7 @@ export function ApiKeyScopesPanel({
             size="sm"
             disabled={disabled}
             onClick={() => {
+              focus.requestFocus();
               setQuery("");
               setDraft({ baseline, changes: new Map() });
             }}
@@ -249,7 +253,7 @@ export function ApiKeyScopesPanel({
         )}
       </CardHeader>
       {editing ? (
-        <form className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
+        <form ref={focus.formRef} className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
           <CardContent
             aria-busy={isLoading && !catalogPaused}
             className="flex-1 space-y-3 px-4 pb-4 sm:px-5"
@@ -345,7 +349,13 @@ export function ApiKeyScopesPanel({
           </CardContent>
           <CardFooter className="flex-wrap justify-end gap-2 border-t border-nx-line px-4 py-3">
             {guidance}
-            <Button type="button" size="sm" variant="outline" disabled={isUpdating} onClick={close}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={isUpdating}
+              onClick={focus.cancel}
+            >
               {t("common.cancel")}
             </Button>
             <Button

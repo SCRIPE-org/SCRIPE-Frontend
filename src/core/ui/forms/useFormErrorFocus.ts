@@ -1,4 +1,5 @@
 import { useCallback, useRef, useEffect } from "react";
+import { readEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 
 const INITIAL_FOCUS_DELAY_MS = 50;
 const LAZY_MOUNT_FOCUS_TIMEOUT_MS = 3000;
@@ -80,7 +81,10 @@ export function useFormErrorFocus() {
         if (!form) return;
 
         const { anchor, focusTarget } = resolveErrorFocusTarget(form, fieldName);
-        anchor?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+        anchor?.scrollIntoView?.({
+          behavior: readEffectiveReducedMotion() ? "instant" : "smooth",
+          block: "center",
+        });
 
         if (focusTarget && typeof focusTarget.focus === "function") {
           focusTarget.focus({ preventScroll: true });

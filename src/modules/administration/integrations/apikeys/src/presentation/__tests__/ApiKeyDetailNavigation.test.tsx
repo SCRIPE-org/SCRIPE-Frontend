@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { en as coreEn } from "@core/locales/en";
+import { ar as coreAr } from "@core/locales/ar";
 import { I18nProvider } from "@core/providers/i18n-provider";
 import { ar, en } from "../../../locales";
 import ApiKeyDetailView from "../views/ApiKeyDetailView";
@@ -76,6 +78,18 @@ describe.each(["en", "ar"] as const)("API key detail navigation in %s", (languag
     expect(useNavigationStore.getState().breadcrumbOverride).toBe(copy.detailTitle);
     view.unmount();
     expect(useNavigationStore.getState().breadcrumbOverride).toBeNull();
+  });
+
+  it.each([false, true])("announces the pending detail once while scope ready is %s", (ready) => {
+    params.mockReturnValue({ id: "record" });
+    model.mockReturnValue({ isScopeReady: ready, isDetailLoading: ready });
+    const view = render(page());
+    expect(screen.getByRole("status")).toHaveTextContent(
+      { en: coreEn, ar: coreAr }[language].common.loading,
+    );
+    model.mockReturnValue({ isScopeReady: true, detailError: { status: 404 } });
+    view.rerender(page());
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it.each(malformed)("rejects parameter case %# before mounting the model", (route) => {
