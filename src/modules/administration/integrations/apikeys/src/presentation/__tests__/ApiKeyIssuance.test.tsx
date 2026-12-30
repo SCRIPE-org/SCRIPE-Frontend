@@ -1,3 +1,5 @@
+import { resolveI18nEntry } from "@core/providers/utils/i18n-plural";
+import { ar } from "../../../locales/apikeys.ar";
 import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -65,7 +67,8 @@ vi.mock("@core/hooks/use-permission-catalog", () => ({
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
   useEnhancedToast: () => ({ error, success, operationSuccess }),
 }));
-vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+const feedback = vi.hoisted(() => ({ t: (key: string) => key }));
+vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: feedback.t }) }));
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
     apiKeyRepository: { create, revoke },
@@ -155,6 +158,7 @@ async function mountDetail() {
 describe("API key issuance", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    feedback.t = (key) => key;
     hidden.clear();
     Object.assign(scope, { tenantScope: "one", epoch: 1, isScopeReady: true, allowed: true });
     create.mockResolvedValue(issued);
@@ -225,6 +229,38 @@ describe("API key issuance", () => {
       checkCaches();
     },
   );
+
+  it.each([
+    ["settings", ar.apikeys.updateToast.successSettings],
+    ["revoke", ar.apikeys.revokeToast.successMsg],
+    ["delete", ar.apikeys.deleteToast.successMsg],
+    ["conflict", ar.apikeys.error.conflict],
+  ])("uses the current language when %s settles after a language change", async (action, title) => {
+    const { result, rerender, checkCaches } = await mountDetail();
+    const deferred = Promise.withResolvers<void>();
+    const send = action === "delete" ? remove : action === "revoke" ? revoke : update;
+    send.mockReturnValueOnce(deferred.promise);
+    let pending!: Promise<boolean>;
+    act(() => {
+      pending =
+        action === "delete"
+          ? result.current.deleteKey()
+          : action === "revoke"
+            ? result.current.revokeKey()
+            : result.current.update({ name: "new" });
+    });
+    feedback.t = (key) => resolveI18nEntry(ar, key, "ar") ?? key;
+    rerender("record");
+    const failed = action === "conflict";
+    await act(async () => {
+      if (failed) deferred.reject({ status: 409, message: value });
+      else deferred.resolve();
+      expect(await pending).toBe(!failed);
+    });
+    expect(failed ? error : success).toHaveBeenCalledExactlyOnceWith({ title });
+    expect(send).toHaveBeenCalledOnce();
+    checkCaches();
+  });
 
   it.each(["settings", "delete", "revoke"])(
     "retains the %s write lock while field access changes",

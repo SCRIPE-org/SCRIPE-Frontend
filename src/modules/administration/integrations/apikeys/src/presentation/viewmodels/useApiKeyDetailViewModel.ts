@@ -4,7 +4,7 @@ import { useState, useCallback, useLayoutEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApiKeyExpiryRefresh } from "./useApiKeyExpiryRefresh";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
-import { useI18n } from "@core/providers/i18n-provider";
+import { useApiKeyFeedbackTranslation } from "./useApiKeyFeedbackTranslation";
 import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { integrationsContainer } from "@modules/integrations/di";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
@@ -41,7 +41,7 @@ const firstPage: ActivityParams = { page: 1, pageSize: 50 };
 export function useApiKeyDetailViewModel(keyId: string) {
   const qc = useQueryClient();
   const { tenantScope, epoch, isScopeReady } = useModuleQueryScope({ requireAuth: true });
-  const { t } = useI18n();
+  const t = useApiKeyFeedbackTranslation();
   const toast = useEnhancedToast();
   const repo = integrationsContainer.apiKeyDetailRepository;
   const apiKeyRepo = integrationsContainer.apiKeyRepository;
