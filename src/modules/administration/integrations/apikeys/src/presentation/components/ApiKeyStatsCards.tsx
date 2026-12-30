@@ -45,18 +45,46 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
   const { t, language } = useI18n();
 
   const restricted = useIsApiKeyFieldRestricted();
-  const showTotal = !restricted("totalHits");
+  const total = stats.totalHits;
+  const showTotal = !restricted("totalHits") && total !== null;
+  const {
+    totalSuccessHits,
+    totalFailureHits,
+    successRatePercent,
+    blockedHits,
+    monthlyQuota: quota,
+    currentMonthHits,
+    monthlyQuotaUsedPercent,
+    avgResponseTimeMs,
+    currentMinuteHits,
+    effectiveRateLimitPerMinute,
+  } = stats;
   const showSuccess =
-    showTotal && !["totalSuccessHits", "totalFailureHits", "successRatePercent"].some(restricted);
-  const showQuota = !["monthlyQuota", "currentMonthHits", "monthlyQuotaUsedPercent"].some(
+    showTotal &&
+    totalSuccessHits != null &&
+    totalFailureHits != null &&
+    successRatePercent != null &&
+    !["totalSuccessHits", "totalFailureHits", "successRatePercent"].some(restricted);
+  const quotaVisible = !["monthlyQuota", "currentMonthHits", "monthlyQuotaUsedPercent"].some(
     restricted,
   );
-  const showLatency = !restricted("avgResponseTimeMs");
-  const showMinute = !restricted("currentMinuteHits");
+  const showQuota = quotaVisible && currentMonthHits != null;
+  const showLatency = avgResponseTimeMs != null && !restricted("avgResponseTimeMs");
+  const showMinute = currentMinuteHits != null && !restricted("currentMinuteHits");
   const showRate =
-    showMinute && !restricted("effectiveRateLimitPerMinute") && !restricted("rateLimitPerMinute");
+    showMinute &&
+    effectiveRateLimitPerMinute != null &&
+    !restricted("effectiveRateLimitPerMinute") &&
+    !restricted("rateLimitPerMinute");
   const count = [showTotal, showSuccess, showQuota, showLatency].filter(Boolean).length;
-  if (!count) return null;
+  if (!count) {
+    if (restricted("totalHits") && restricted("avgResponseTimeMs") && !quotaVisible) return null;
+    return isLoading ? (
+      <Skeleton shape="block" className="h-20" />
+    ) : (
+      <output className="block text-sm text-nx-ink-2">{t("apikeys.error.stats")}</output>
+    );
+  }
   const columns = [
     "",
     "grid-cols-1",
@@ -75,18 +103,19 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
     );
   }
 
-  const quota = stats.monthlyQuota;
   const number = new Intl.NumberFormat(language);
   const decimal = new Intl.NumberFormat(language, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
   const successTone = {
+    unknown: "",
     green: "text-success",
     yellow: "text-warning",
     red: "text-destructive",
   }[stats.successRateColor];
   const quotaTone = {
+    unknown: "",
     green: "bg-success",
     yellow: "bg-warning",
     red: "bg-destructive",
@@ -99,11 +128,11 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           icon={Activity}
           tint="bg-nx-accent-wash text-nx-accent"
           label={t("apikeys.stats.totalHits")}
-          value={number.format(stats.totalHits)}
+          value={number.format(total)}
         >
           {showMinute && (
             <>
-              <bdi>{number.format(stats.currentMinuteHits)}</bdi> {t("apikeys.stats.thisMinute")}
+              <bdi>{number.format(currentMinuteHits)}</bdi> {t("apikeys.stats.thisMinute")}
             </>
           )}
         </Metric>
@@ -115,20 +144,20 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           label={t("apikeys.stats.successRate")}
           value={
             <bdi dir="ltr" className={successTone}>
-              {number.format(stats.successRatePercent)}%
+              {number.format(successRatePercent)}%
             </bdi>
           }
         >
           <div className="flex flex-wrap gap-x-2">
             <span>
-              {number.format(stats.totalSuccessHits)} {t("apikeys.stats.successful")}
+              {number.format(totalSuccessHits)} {t("apikeys.stats.successful")}
             </span>
             <span>
-              {number.format(stats.totalFailureHits)} {t("apikeys.stats.failed")}
+              {number.format(totalFailureHits)} {t("apikeys.stats.failed")}
             </span>
-            {!restricted("blockedHits") && stats.blockedHits > 0 && (
+            {!restricted("blockedHits") && blockedHits != null && blockedHits > 0 && (
               <span className="font-medium text-destructive">
-                {number.format(stats.blockedHits)} {t("apikeys.stats.blocked")}
+                {number.format(blockedHits)} {t("apikeys.stats.blocked")}
               </span>
             )}
           </div>
@@ -138,20 +167,21 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
         <Metric
           icon={Gauge}
           tint="bg-nx-info/10 text-nx-info"
-          label={t("apikeys.stats.monthlyQuota")}
+          label={t(quota == null ? "apikeys.stats.monthRequests" : "apikeys.stats.monthlyQuota")}
           value={
-            quota === null ? (
-              t("apikeys.stats.unlimited")
+            quota == null ? (
+              number.format(currentMonthHits)
             ) : (
               <bdi dir="ltr">
-                {number.format(stats.currentMonthHits)} / {number.format(quota)}
+                {number.format(currentMonthHits)} / {number.format(quota)}
               </bdi>
             )
           }
         >
-          {quota === null
-            ? t("apikeys.stats.noLimit")
-            : quota > 0 && (
+          {quota == null
+            ? t("apikeys.stats.limitUnconfirmed")
+            : quota > 0 &&
+              monthlyQuotaUsedPercent != null && (
                 <div className="flex items-center gap-2">
                   <div
                     aria-hidden="true"
@@ -160,11 +190,11 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
                     <div
                       className={`h-full rounded-full transition-[width] duration-nx-standard ease-nx-enter motion-reduce:transition-none ${quotaTone}`}
                       style={{
-                        width: `${Math.max(0, Math.min(stats.monthlyQuotaUsedPercent, 100))}%`,
+                        width: `${Math.max(0, Math.min(monthlyQuotaUsedPercent, 100))}%`,
                       }}
                     />
                   </div>
-                  <bdi dir="ltr">{decimal.format(stats.monthlyQuotaUsedPercent)}%</bdi>
+                  <bdi dir="ltr">{decimal.format(monthlyQuotaUsedPercent)}%</bdi>
                 </div>
               )}
         </Metric>
@@ -176,7 +206,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           label={t("apikeys.stats.avgResponse")}
           value={
             <>
-              <bdi>{decimal.format(stats.avgResponseTimeMs)}</bdi>{" "}
+              <bdi>{decimal.format(avgResponseTimeMs)}</bdi>{" "}
               <span className="text-sm font-medium">{t("apikeys.stats.milliseconds")}</span>
             </>
           }
@@ -185,8 +215,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
             <>
               {t("apikeys.stats.rateLimit")}{" "}
               <bdi dir="ltr">
-                {number.format(stats.currentMinuteHits)} /{" "}
-                {number.format(stats.effectiveRateLimitPerMinute)}
+                {number.format(currentMinuteHits)} / {number.format(effectiveRateLimitPerMinute)}
               </bdi>
               {t("apikeys.stats.perMin")}
             </>

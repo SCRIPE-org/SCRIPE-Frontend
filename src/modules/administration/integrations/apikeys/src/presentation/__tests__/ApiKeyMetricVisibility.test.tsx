@@ -1,5 +1,8 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { en } from "../../../locales/apikeys.en";
+import { ar } from "../../../locales/apikeys.ar";
+import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
 import { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import ApiKeyDetailView from "../views/ApiKeyDetailView";
@@ -28,7 +31,7 @@ vi.mock("../components/RevokeApiKeyDialog", () => ({ RevokeApiKeyDialog: () => n
 vi.mock("../components/ApiKeyChartSection", () => ({ ApiKeyChartSection: () => "chart-panel" }));
 vi.mock("../components/ApiKeyActivityLog", () => ({ ApiKeyActivityLog: () => "activity-panel" }));
 
-const stats = new ApiKeyStats({
+const statsResponse = {
   totalHits: 10,
   totalSuccessHits: 9,
   totalFailureHits: 1,
@@ -43,7 +46,8 @@ const stats = new ApiKeyStats({
   currentMinuteHits: 2,
   effectiveRateLimitPerMinute: 100,
   rateLimitUsedPercent: 2,
-});
+};
+const stats = new ApiKeyStats(ApiKeyDetailMapper.toStatsEntity(statsResponse));
 const detail = {
   isScopeReady: true,
   detail: { id: "key" },
@@ -82,10 +86,115 @@ describe("API key metric visibility", () => {
     expect(view.queryByText("apikeys.error.cachedDetails")).toBeNull();
   });
 
-  it("distinguishes an unlimited quota from a hidden quota and preserves other metrics", () => {
+  it("does not treat missing measurements as unlimited, zero, or a platform default", () => {
+    const metrics = ApiKeyDetailMapper.toStatsEntity({
+      totalHits: 10,
+      lastUsedAt: null,
+      lastUsedFromIp: null,
+    });
+    const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+    expect(view.container).toHaveTextContent("apikeys.stats.totalHits");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.unlimited");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.monthlyQuota");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.thisMinute");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.avgResponse");
+    expect(metrics.effectiveRateLimitPerMinute).toBeNull();
+    expect(metrics.blockedHits).toBeNull();
+  });
+
+  it("keeps a real zero and does not invent a percentage or a minute limit", () => {
+    const metrics = ApiKeyDetailMapper.toStatsEntity({
+      ...statsResponse,
+      monthlyQuota: 1200,
+      currentMonthHits: 0,
+      monthlyQuotaUsedPercent: null,
+      effectiveRateLimitPerMinute: null,
+    });
+    const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+    expect(view.getByText("0 / 1,200")).toBeVisible();
+    expect(view.queryByText("0.0%")).toBeNull();
+    expect(view.container).toHaveTextContent("apikeys.stats.thisMinute");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.rateLimit");
+  });
+
+  it.each([-1, 1.5, Number.MAX_SAFE_INTEGER + 1, NaN, Infinity])(
+    "rejects malformed counts %s independently of valid fields",
+    (value) => {
+      const metrics = ApiKeyDetailMapper.toStatsEntity({
+        ...statsResponse,
+        monthlyQuota: value,
+        currentMinuteHits: value,
+        totalFailureHits: value,
+      });
+      const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+      for (const field of ["successRate", "monthlyQuota", "thisMinute", "rateLimit"])
+        expect(view.container).not.toHaveTextContent("apikeys.stats." + field);
+      expect(view.container).toHaveTextContent("apikeys.stats.avgResponse");
+      expect(view.container).toHaveTextContent("apikeys.stats.totalHits");
+    },
+  );
+
+  it("allows usage above the limit but rejects impossible success rates and latency", () => {
+    const metrics = ApiKeyDetailMapper.toStatsEntity({
+      ...statsResponse,
+      monthlyQuota: 8,
+      monthlyQuotaUsedPercent: 125,
+      successRatePercent: 101,
+      avgResponseTimeMs: -1,
+    });
+    const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+    expect(view.getByText("125.0%")).toBeVisible();
+    expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
+    expect(view.container).not.toHaveTextContent("apikeys.stats.avgResponse");
+  });
+
+  it.each([0, 70])(
+    "does not infer unlimited access from projected null at %s percent",
+    (monthlyQuotaUsedPercent) => {
+      const metrics = ApiKeyDetailMapper.toStatsEntity({
+        ...statsResponse,
+        monthlyQuota: null,
+        currentMonthHits: 35,
+        monthlyQuotaUsedPercent,
+      });
+      const view = render(<ApiKeyStatsCards stats={new ApiKeyStats(metrics)} isLoading={false} />);
+      expect(view.getByText("35")).toBeVisible();
+      expect(view.getByText("apikeys.stats.monthRequests")).toBeVisible();
+      expect(view.getByText("apikeys.stats.limitUnconfirmed")).toBeVisible();
+      expect(view.queryByText(monthlyQuotaUsedPercent.toFixed(1) + "%")).toBeNull();
+      expect(view.container).not.toHaveTextContent("apikeys.stats.unlimited");
+    },
+  );
+
+  it("preserves a zero monthly limit without a percentage", () => {
+    const view = render(
+      <ApiKeyStatsCards
+        stats={stats.copyWith({ monthlyQuota: 0, currentMonthHits: 0 })}
+        isLoading={false}
+      />,
+    );
+    expect(view.getByText("0 / 0")).toBeVisible();
+    expect(view.queryByText("0.0%")).toBeNull();
+    expect(view.container).not.toHaveTextContent("apikeys.stats.limitUnconfirmed");
+  });
+
+  it("distinguishes missing data from a fully restricted summary", () => {
+    const metrics = new ApiKeyStats(
+      ApiKeyDetailMapper.toStatsEntity({ lastUsedAt: null, lastUsedFromIp: null }),
+    );
+    const view = render(<ApiKeyStatsCards stats={metrics} isLoading={false} />);
+    expect(view.getByRole("status")).toHaveTextContent("apikeys.error.stats");
+    for (const field of ["totalHits", "monthlyQuota", "avgResponseTimeMs"])
+      restricted.add("apikeys." + field);
+    view.rerender(<ApiKeyStatsCards stats={stats} isLoading={false} />);
+    expect(view.container).toBeEmptyDOMElement();
+  });
+
+  it("distinguishes an unconfirmed limit from a restricted quota and preserves other metrics", () => {
     const cards = () => <ApiKeyStatsCards stats={stats} isLoading={false} />;
     const view = render(cards());
-    expect(view.container).toHaveTextContent("apikeys.stats.unlimited");
+    expect(view.container).toHaveTextContent("apikeys.stats.limitUnconfirmed");
     restricted.add("integrations.monthlyQuota");
     restricted.add("apikeys.blockedHits");
     restricted.add("apikeys.currentMinuteHits");
@@ -94,6 +203,8 @@ describe("API key metric visibility", () => {
       "monthlyQuota",
       "unlimited",
       "noLimit",
+      "limitUnconfirmed",
+      "monthRequests",
       "blocked",
       "thisMinute",
       "rateLimit",
@@ -111,6 +222,113 @@ describe("API key metric visibility", () => {
       const view = render(<ApiKeyStatsCards stats={stats} isLoading={false} />);
       expect(view.container).not.toHaveTextContent("apikeys.stats.rateLimit");
       expect(view.container).toHaveTextContent("apikeys.stats.thisMinute");
+    },
+  );
+
+  it.each([en, ar])(
+    "names both server variables in localized setup instructions",
+    ({ apikeys }) => {
+      expect(apikeys.quickstart.url).toContain("HTTPS");
+      expect(apikeys.quickstart.url).toContain("GET");
+      expect(apikeys.quickstart.secret).toContain("SCRIPE_API_URL");
+      expect(apikeys.quickstart.secret).toContain("SCRIPE_API_KEY");
+    },
+  );
+
+  it("links to the configured guide without sending the record or a referring URL", () => {
+    vi.stubEnv("VITE_DOCS_URL", "https://docs.example.test/old?test=1#old");
+    try {
+      const view = render(<ApiKeyDetailView />);
+      fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
+      const link = view.getByRole("link", { name: "apikeys.quickstart.docs" });
+      expect(link).toHaveAttribute(
+        "href",
+        "https://docs.example.test/technical/modules/integrations-overview#api-key-usage",
+      );
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(view.getByText("apikeys.quickstart.url")).toBeVisible();
+      expect(view.getByText("apikeys.quickstart.secret")).toBeVisible();
+      expect(view.getByText("apikeys.quickstart.run")).toBeVisible();
+      expect(view.getByRole("tabpanel")).toHaveTextContent("Read-Host");
+      fireEvent.mouseDown(view.getAllByRole("tab")[1]!, { button: 0 });
+      expect(view.getByRole("tabpanel")).toHaveTextContent('set /p "SCRIPE_API_URL=');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps server examples accessible after usage, without replacing the chart", () => {
+    const view = render(<ApiKeyDetailView />);
+    expect(view.container).toHaveTextContent("chart-panel");
+    const trigger = view.getByRole("button", { name: /apikeys.quickstart.guide/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    const tabs = view.getAllByRole("tab");
+    expect(tabs).toHaveLength(4);
+    for (const tab of tabs) {
+      fireEvent.mouseDown(tab, { button: 0 });
+      const code = view.getByRole("tabpanel").querySelector("pre code")!;
+      expect(code).toHaveAttribute("dir", "ltr");
+      expect(code.textContent).toContain("SCRIPE_API_URL");
+      expect(code.textContent).toContain("SCRIPE_API_KEY");
+      expect(code.textContent).toContain("X-API-Key");
+      expect(code.textContent).not.toMatch(/https?:\/\/|console\.log\(.*API_KEY|%SCRIPE_API_KEY%/);
+    }
+    fireEvent.click(trigger);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+  });
+
+  it.each([undefined, null, -1, 0.5])(
+    "does not infer first use from an invalid total (%s)",
+    (totalHits) => {
+      const response = { ...statsResponse, totalHits };
+      model.mockReturnValue({
+        ...detail,
+        stats: new ApiKeyStats(ApiKeyDetailMapper.toStatsEntity(response)),
+      });
+      const view = render(<ApiKeyDetailView />);
+      expect(view.container).toHaveTextContent("chart-panel");
+      expect(view.container).not.toHaveTextContent("apikeys.quickstart.title");
+      expect(view.container).not.toHaveTextContent("apikeys.stats.totalHits");
+      expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
+    },
+  );
+
+  it("opens when zero usage arrives late, then respects an explicit collapse", () => {
+    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    model.mockReturnValue({ ...unused, isStatsLoading: true });
+    const view = render(<ApiKeyDetailView />);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+    model.mockReturnValue(unused);
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.getByRole("tabpanel")).toBeVisible();
+    fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
+    model.mockReturnValue({ ...unused, isStatsLoading: true });
+    view.rerender(<ApiKeyDetailView />);
+    model.mockReturnValue(unused);
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+  });
+
+  it("opens first-use instructions for a verified unused key and hides them on stale data", () => {
+    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    model.mockReturnValue(unused);
+    const view = render(<ApiKeyDetailView />);
+    expect(view.getByRole("tabpanel")).toBeVisible();
+    expect(view.container).not.toHaveTextContent("chart-panel");
+    model.mockReturnValue({ ...unused, verifyingDetail: true });
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+    expect(view.queryByText("apikeys.quickstart.guide")).toBeNull();
+  });
+
+  it.each(["expired", "revoked", "unknown", null])(
+    "hides examples for %s lifecycle",
+    (lifecycleStatus) => {
+      model.mockReturnValue({ ...detail, lifecycleStatus });
+      const view = render(<ApiKeyDetailView />);
+      expect(view.queryByText("apikeys.quickstart.guide")).toBeNull();
     },
   );
 

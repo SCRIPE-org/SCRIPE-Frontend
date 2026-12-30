@@ -208,7 +208,7 @@ export const en = {
     status: { unknown: "Unknown", active: "Active", revoked: "Revoked", expired: "Expired" },
     stats: {
       milliseconds: "ms",
-      unlimited: "Unlimited",
+      monthRequests: "Requests this month",
       totalHits: "Total requests",
       thisMinute: "this minute",
       successRate: "Success rate",
@@ -216,7 +216,7 @@ export const en = {
       failed: "failed",
       blocked: "blocked",
       monthlyQuota: "Monthly quota",
-      noLimit: "No monthly limit set",
+      limitUnconfirmed: "Monthly limit not confirmed",
       avgResponse: "Average response",
       rateLimit: "Rate limit",
       perMin: "/min",
@@ -326,7 +326,35 @@ export const en = {
     },
     quickstart: {
       title: "No requests recorded yet",
-      desc: "For an authorized request, send the key from your server in the HTTP header",
+      guide: "How to use this key",
+      server:
+        "Run the example on a trusted server. Keep the key out of browser code, URLs and logs.",
+      docs: "Open setup guide",
+      urlTitle: "Get the request URL",
+      url: "Ask your integration owner for the full HTTPS GET URL for your environment and tenant, including the versioned path and required scope. Confirm the scope on this key. If the URL is missing, stop. Don’t use the dashboard or docs address.",
+      secretTitle: "Set the server variables",
+      runTitle: "Run one request",
+      run: "Choose your client and copy the example. Run it in the same environment. A 2xx status means the request succeeded.",
+      prompt:
+        "To set the URL for this session, run the command below and paste only the approved URL at the prompt.",
+      secret:
+        "Set SCRIPE_API_URL to that URL. Inject the full key as SCRIPE_API_KEY from your secret manager at runtime. The prefix alone will not work.",
+      language: "Choose a client",
+      copy: "Copy example",
+      copied: "Example copied without a key.",
+      failed: "Select the example and copy it manually.",
+      saveConfig:
+        "Save the example as scripe.curl and run this command in CMD. A code of 000 means curl received no HTTP status.",
+      result:
+        "The example prints only the status. Check the key for 401 and permissions for 403. For 429, check the Retry-After response header in your server client before retrying. For 503, check service availability. Requests may count toward your quota.",
+      powershell: "PowerShell",
+      cmd: "CMD",
+      dotnet: ".NET",
+      node: "Node.js",
+      powershellRuntime: "PowerShell 7+",
+      cmdRuntime: "CMD · curl 8.3+",
+      dotnetRuntime: "C# · .NET 10",
+      nodeRuntime: "Node.js 22+ · .mjs",
     },
     activity: {
       title: "Request log",
