@@ -301,6 +301,8 @@ export const ar = {
     },
     scopesPanel: {
       pageLimit: "تحديد كل النتائج الظاهرة سيتجاوز حد 200 حرف.",
+      approvalRequired:
+        "تتطلب إضافة صلاحيات موافقة جديدة. ألغِ تحديد الصلاحيات الجديدة لحفظ ما أزلته.",
       pendingAdded: "للإضافة",
       pendingRemoved: "للإزالة",
       pending: "التغييرات قبل الحفظ",

@@ -305,6 +305,7 @@ export const en = {
     },
     scopesPanel: {
       pageLimit: "Selecting this page would exceed 200 characters.",
+      approvalRequired: "New permissions require fresh approval. Deselect them to save removals.",
       pendingAdded: "To add",
       pendingRemoved: "To remove",
       pending: "Changes before saving",
