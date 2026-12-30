@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { parseUtcDate } from "@core/common/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
-import { useI18n } from "@core/providers/i18n-provider";
+import { useApiKeyFeedbackTranslation } from "./useApiKeyFeedbackTranslation";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { CreateApiKeyResult } from "../../domain/entities/ApiKey";
 
@@ -12,7 +12,14 @@ function isRejected(cause: unknown) {
   return typeof cause === "object" && cause !== null && "status" in cause && cause.status === 422;
 }
 
-export class ApiKeyQuotaUnavailableError extends Error {}
+export class ApiKeyQuotaError extends Error {
+  readonly translationKey: "apikeys.quotaExceeded" | "apikeys.quotaUnavailable";
+
+  constructor(key: ApiKeyQuotaError["translationKey"], message: string) {
+    super(message);
+    this.translationKey = key;
+  }
+}
 
 // A status alone cannot rule out a completed write with a lost secret.
 function matchesFailure(cause: unknown, status: number, code: string) {
@@ -39,13 +46,8 @@ function matchesFailure(cause: unknown, status: number, code: string) {
 export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: string | null) {
   const { tenantScope, epoch, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const client = useQueryClient();
-  const { t } = useI18n();
+  const t = useApiKeyFeedbackTranslation();
   const { error } = useEnhancedToast();
-  // A language switch must update feedback without changing the owner of a pending credential.
-  const translator = useRef(t);
-  useLayoutEffect(() => {
-    translator.current = t;
-  }, [t]);
   const enabled = allowed && isScopeReady;
   const [owner, setOwner] = useState({ tenantScope, epoch, keyId, enabled, expiresAt });
   const [reveal, setReveal] = useState<{ secret: string } | null>(null);
@@ -117,13 +119,11 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }
 
   function failure(description: string) {
-    const t = translator.current;
     error({ title: t("common.error"), description });
     return { message: description };
   }
 
   function uncertaintyMessage() {
-    const t = translator.current;
     return keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed");
   }
 
@@ -179,11 +179,16 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       return { id: result.id };
     } catch (cause) {
       if (!current()) return;
-      const t = translator.current;
       if (keyId && matchesFailure(cause, 409, "ENTITY_CONCURRENCY_CONFLICT"))
         return failure(t("apikeys.rotate.changed"));
-      if (!keyId && matchesFailure(cause, 503, "ApiKey.QuotaUnavailable"))
-        return new ApiKeyQuotaUnavailableError(failure(t("apikeys.quotaUnavailable")).message);
+      if (!keyId) {
+        const key = matchesFailure(cause, 422, "ApiKey.QuotaExceeded")
+          ? "apikeys.quotaExceeded"
+          : matchesFailure(cause, 503, "ApiKey.QuotaUnavailable")
+            ? "apikeys.quotaUnavailable"
+            : null;
+        if (key) return new ApiKeyQuotaError(key, failure(t(key)).message);
+      }
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }

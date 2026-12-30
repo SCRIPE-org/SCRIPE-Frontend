@@ -242,39 +242,46 @@ describe("API key creation guide", () => {
     }
   });
 
-  it("keeps the draft after a confirmed quota refusal and retries only on request", async () => {
-    create
-      .mockRejectedValueOnce({
-        status: 503,
-        details: { statusCode: 503, errorCode: "ApiKey.QuotaUnavailable", message: secret },
-      })
-      .mockRejectedValueOnce({ status: 422 });
-    const { result } = openGuide();
-    fireEvent.click(await reachReview());
-    await waitFor(() =>
-      expect(toast).toHaveBeenCalledWith({
-        title: core.common.error,
-        description: en.apikeys.quotaUnavailable,
-      }),
-    );
-    expect(screen.getByText(en.apikeys.quotaUnavailable)).toBeVisible();
-    act(() => result.current.setLanguage("ar"));
-    expect(screen.getByText(ar.apikeys.quotaUnavailable)).toBeVisible();
-    expect(screen.queryByText(en.apikeys.quotaUnavailable)).not.toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(secret);
-    expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
-    expect(create).toHaveBeenCalledTimes(1);
-    act(() => result.current.setLanguage("en"));
-    click("Generate API Key");
-    expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
-    expect(create).toHaveBeenCalledTimes(2);
-    expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
-  });
+  it.each([
+    [503, "ApiKey.QuotaUnavailable", "quotaUnavailable"],
+    [422, "ApiKey.QuotaExceeded", "quotaExceeded"],
+  ] as const)(
+    "keeps the draft after %s %s and retries only on request",
+    async (status, errorCode, label) => {
+      create
+        .mockRejectedValueOnce({
+          status,
+          details: { statusCode: status, errorCode, message: secret },
+        })
+        .mockRejectedValueOnce({ status: 422 });
+      const { result } = openGuide();
+      fireEvent.click(await reachReview());
+      await waitFor(() =>
+        expect(toast).toHaveBeenCalledWith({
+          title: core.common.error,
+          description: en.apikeys[label],
+        }),
+      );
+      expect(screen.getByText(en.apikeys[label])).toBeVisible();
+      act(() => result.current.setLanguage("ar"));
+      expect(screen.getByText(ar.apikeys[label])).toBeVisible();
+      expect(screen.queryByText(en.apikeys[label])).not.toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent(secret);
+      expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
+      expect(create).toHaveBeenCalledTimes(1);
+      act(() => result.current.setLanguage("en"));
+      click("Generate API Key");
+      expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
+    },
+  );
 
   it.each([
     [503, { statusCode: 502, errorCode: "ApiKey.QuotaUnavailable" }],
     [502, { statusCode: 503, errorCode: "ApiKey.QuotaUnavailable" }],
     [503, { statusCode: 503, errorCode: "Other" }],
+    [503, { statusCode: 422, errorCode: "ApiKey.QuotaExceeded" }],
   ])("keeps reconciliation for mismatched quota envelopes (%s, %o)", async (status, details) => {
     create.mockRejectedValueOnce({ status, details });
     openGuide();
@@ -284,19 +291,26 @@ describe("API key creation guide", () => {
     expect(create).toHaveBeenCalledTimes(1);
   });
 
-  it("translates a rejected creation without resubmitting or disclosing the server message", async () => {
-    create.mockRejectedValueOnce({ status: 422, message: secret });
-    const { result } = openGuide();
-    fireEvent.click(await reachReview());
-    expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
-    act(() => result.current.setLanguage("ar"));
-    expect(screen.queryByText(en.apikeys.createRejected)).not.toBeInTheDocument();
-    expect(screen.getByText(ar.apikeys.createRejected)).toBeVisible();
-    expect(screen.getByRole("button", { name: ar.apikeys.create })).toBeEnabled();
-    expect(document.body).not.toHaveTextContent(secret);
-    expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
-    expect(create).toHaveBeenCalledTimes(1);
-  });
+  it.each([
+    undefined,
+    { statusCode: 503, errorCode: "ApiKey.QuotaExceeded" },
+    { statusCode: 422, errorCode: "ApiKey.InvalidExpiryDays" },
+  ])(
+    "keeps generic 422 guidance for %o without resubmitting or showing server text",
+    async (details) => {
+      create.mockRejectedValueOnce({ status: 422, details, message: secret });
+      const { result } = openGuide();
+      fireEvent.click(await reachReview());
+      expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
+      act(() => result.current.setLanguage("ar"));
+      expect(screen.queryByText(en.apikeys.createRejected)).not.toBeInTheDocument();
+      expect(screen.getByText(ar.apikeys.createRejected)).toBeVisible();
+      expect(screen.getByRole("button", { name: ar.apikeys.create })).toBeEnabled();
+      expect(document.body).not.toHaveTextContent(secret);
+      expect(JSON.stringify(toast.mock.calls)).not.toContain(secret);
+      expect(create).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("counts only valid addresses and checks the three required choices without issuing", async () => {
     openGuide();

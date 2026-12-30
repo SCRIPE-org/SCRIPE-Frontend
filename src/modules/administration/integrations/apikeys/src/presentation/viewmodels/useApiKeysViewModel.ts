@@ -21,6 +21,7 @@ import { apiKeyWriteFailure } from "./apiKeyWriteFailure";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useApiKeyFeedbackTranslation } from "./useApiKeyFeedbackTranslation";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useApiKeyExpiryRefresh } from "./useApiKeyExpiryRefresh";
@@ -45,6 +46,7 @@ export const apiKeyKeys = {
 export function useApiKeysViewModel() {
   const { apiKeyRepository } = integrationsContainer;
   const { t, language } = useI18n();
+  const feedback = useApiKeyFeedbackTranslation();
   const restricted = useIsApiKeyFieldRestricted();
   const hideName = restricted("name");
   const { success, error: toastError } = useEnhancedToast();
@@ -198,11 +200,14 @@ export function useApiKeysViewModel() {
       if (live.current !== active) throw cancelled;
       if (failure) {
         toastError({
-          title: t(failure.title),
-          description: t(failure.recovery),
+          title: feedback(failure.title),
+          description: feedback(failure.recovery),
         });
       } else {
-        success({ title: t("apikeys.revoked"), description: t("apikeys.revokedDesc") });
+        success({
+          title: feedback("apikeys.revoked"),
+          description: feedback("apikeys.revokedDesc"),
+        });
       }
       await vm.refreshItems();
     } finally {

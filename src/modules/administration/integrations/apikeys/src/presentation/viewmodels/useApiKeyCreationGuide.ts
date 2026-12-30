@@ -8,7 +8,7 @@ import { submitCrudCreate } from "@core/crud/submitCrudForm";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useI18n } from "@core/providers/i18n-provider";
 import { apiKeyGuide, type GuideLabel } from "../apiKeyGuide";
-import { ApiKeyQuotaUnavailableError } from "./useApiKeyIssuance";
+import { ApiKeyQuotaError } from "./useApiKeyIssuance";
 import { useFormLifecycleGuard } from "@core/record-experience/useFormLifecycleGuard";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useFormErrorFocus } from "@core/ui/forms/useFormErrorFocus";
@@ -155,7 +155,9 @@ export function useApiKeyCreationGuide({
       return remaining;
     });
   }
-  const [rejection, setRejection] = useState<"quota" | "rejected" | null>(null);
+  const [rejection, setRejection] = useState<
+    ApiKeyQuotaError["translationKey"] | "apikeys.createRejected" | null
+  >(null);
   const [pending, setPending] = useState(false);
   const [issued, setIssued] = useState(false);
   const submitting = useRef(false);
@@ -350,7 +352,9 @@ export function useApiKeyCreationGuide({
     } catch (cause) {
       if (hasReceipt()) setIssued(true);
       else if (!isSudoCancelledError(cause))
-        setRejection(cause instanceof ApiKeyQuotaUnavailableError ? "quota" : "rejected");
+        setRejection(
+          cause instanceof ApiKeyQuotaError ? cause.translationKey : "apikeys.createRejected",
+        );
     } finally {
       submitting.current = false;
       setPending(false);
@@ -375,12 +379,7 @@ export function useApiKeyCreationGuide({
     permissions: catalog.data,
     addresses,
     errors,
-    notice:
-      rejection === "quota"
-        ? t("apikeys.quotaUnavailable")
-        : rejection
-          ? t("apikeys.createRejected")
-          : "",
+    notice: rejection ? t(rejection) : "",
     blocked,
     lostRestriction,
     issued,

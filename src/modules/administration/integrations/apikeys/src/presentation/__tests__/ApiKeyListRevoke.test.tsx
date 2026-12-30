@@ -7,6 +7,7 @@ import { SudoCancelledError } from "@core/store/useSudoStore";
 import { useCrudColumns } from "@core/crud/hooks/useCrudColumns";
 import { resolveRowAccessibleName } from "@core/crud/table/dataGridUtils";
 import type { CrudConfig } from "@core/crud/crud-config";
+import { resolveI18nEntry } from "@core/providers/utils/i18n-plural";
 import { en } from "../../../locales/apikeys.en";
 import { ar } from "../../../locales/apikeys.ar";
 import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
@@ -42,7 +43,9 @@ vi.mock("@core/hooks/use-restricted-fields", () => ({
   useIsFieldRestricted: (resource: string) => (field: string) =>
     resource === copy.restricted && field === copy.field,
 }));
-vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ t: translate }) }));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ t: translate(copy.language) }),
+}));
 vi.mock("@core/store/useAppStore", () => ({ useAppStore: () => true }));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({ useEnhancedToast: () => ({ success, error }) }));
 vi.mock("@core/hooks/use-permissions", () => ({
@@ -80,10 +83,11 @@ const row = new ApiKey({
   createdAt: "2025-01-01T00:00:00Z",
 });
 const detailKey = ["apikey-detail", row.id, "one"];
-function translate(key: string) {
-  return key === "apikeys.revokeConfirmDesc"
-    ? { en, ar }[copy.language].apikeys.revokeConfirmDesc
-    : key;
+function translate(language: "en" | "ar") {
+  return (key: string) =>
+    key === "apikeys.revokeConfirmDesc" || (language === "ar" && key !== "apikeys.revoke")
+      ? (resolveI18nEntry({ en, ar }[language], key, language) ?? key)
+      : key;
 }
 async function mountList(item = row) {
   getAll.mockResolvedValue({ items: [item], totalCount: 1 });
@@ -525,6 +529,30 @@ describe("API key list revocation", () => {
       expect(dialog()).not.toHaveTextContent(row.name);
       expect(dialog()).not.toHaveTextContent(row.prefix);
       expect(dialog()).not.toHaveTextContent(row.id);
+    },
+  );
+
+  it.each([false, true])(
+    "localizes late revocation feedback after switching to Arabic (conflict %s)",
+    async (conflict) => {
+      const pending = Promise.withResolvers<void>();
+      revoke.mockReturnValueOnce(pending.promise);
+      const { request, confirm, rerender } = await mountList();
+      await request();
+      await act(confirm);
+      copy.language = "ar";
+      rerender();
+      await act(async () => {
+        if (conflict) pending.reject({ status: 409 });
+        else pending.resolve();
+      });
+      const text = ar.apikeys;
+      expect(conflict ? error : success).toHaveBeenCalledExactlyOnceWith({
+        title: conflict ? text.error.conflict : text.revoked,
+        description: conflict ? text.error.reviewCurrent : text.revokedDesc,
+      });
+      expect(revoke).toHaveBeenCalledOnce();
+      expect(getAll).toHaveBeenCalledTimes(2);
     },
   );
 
