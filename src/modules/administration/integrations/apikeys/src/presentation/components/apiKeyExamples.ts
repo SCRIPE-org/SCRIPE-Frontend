@@ -1,23 +1,25 @@
 /** Static server-side templates. No record, credential, or tenant data enters these strings. */
 export const apiKeyExamples = {
-  powershell: `$url = [uri]$env:SCRIPE_API_URL
-$key = $env:SCRIPE_API_KEY
-if ($url.Scheme -ne 'https' -or !$key) { throw 'SCRIPE_API_URL / SCRIPE_API_KEY' }
-
-$handler = [System.Net.Http.HttpClientHandler]::new()
-$handler.AllowAutoRedirect = $false
-$handler.UseCookies = $false
-$http = [System.Net.Http.HttpClient]::new($handler)
-$response = $null
-try {
-  $http.Timeout = [TimeSpan]::FromSeconds(15)
-  $http.DefaultRequestHeaders.Add('X-API-Key', $key)
-  $mode = [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead
-  $response = $http.GetAsync($url, $mode).GetAwaiter().GetResult()
-  [int]$response.StatusCode
-} finally {
-  if ($null -ne $response) { $response.Dispose() }
-  $http.Dispose()
+  powershell: `& {
+  $ErrorActionPreference = 'Stop'
+  $url = [uri]$env:SCRIPE_API_URL
+  $key = $env:SCRIPE_API_KEY
+  if ($url.Scheme -ne 'https' -or [string]::IsNullOrWhiteSpace($key)) { throw 'SCRIPE_API_URL / SCRIPE_API_KEY' }
+  $handler = [System.Net.Http.HttpClientHandler]::new()
+  $handler.AllowAutoRedirect = $false
+  $handler.UseCookies = $false
+  $http = [System.Net.Http.HttpClient]::new($handler)
+  $response = $null
+  try {
+    $http.Timeout = [TimeSpan]::FromSeconds(15)
+    $http.DefaultRequestHeaders.Add('X-API-Key', $key)
+    $mode = [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead
+    $response = $http.GetAsync($url, $mode).GetAwaiter().GetResult()
+    [int]$response.StatusCode
+  } finally {
+    if ($null -ne $response) { $response.Dispose() }
+    $http.Dispose()
+  }
 }`,
   cmd: `variable = "%SCRIPE_API_URL"
 variable = "%SCRIPE_API_KEY"

@@ -30,10 +30,11 @@ const clients = [
   ["node", Hexagon],
 ] as const;
 
-function Example({ client }: { client: keyof typeof apiKeyExamples }) {
+type CopyLabel = "copy" | "copyConfig" | "copySetup" | "copyRun";
+
+function Instruction({ title, code, label }: { title: string; code: string; label: CopyLabel }) {
   const { t } = useI18n();
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
-  const code = apiKeyExamples[client];
 
   async function copyExample() {
     try {
@@ -45,50 +46,61 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-nx-md border border-nx-line">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line bg-nx-raised px-3 py-1.5">
-        <span className="text-xs font-medium text-nx-ink-2" dir="ltr">
-          {t(`apikeys.quickstart.${client}Runtime`)}
-        </span>
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 pt-2">
+        <span className="min-w-0 flex-1 basis-48 text-sm text-nx-ink-2">{title}</span>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={copyExample}>
           {result === "copied" ? (
             <Check aria-hidden className="size-4" />
           ) : (
             <Copy aria-hidden className="size-4" />
           )}
-          {t("apikeys.quickstart.copy")}
+          {t(`apikeys.quickstart.${label}`)}
         </Button>
       </div>
       <output className="block text-xs text-nx-ink-2">
-        {result && <span className="block px-3 pt-2">{t(`apikeys.quickstart.${result}`)}</span>}
+        {result && <span className="block px-3 pt-1">{t(`apikeys.quickstart.${result}`)}</span>}
       </output>
-      {(client === "powershell" || client === "cmd") && (
-        <div className="grid min-w-0 gap-1 border-b border-nx-line px-3 py-2 text-sm">
-          <span>{t("apikeys.quickstart.prompt")}</span>
-          <code
-            dir="ltr"
-            className="whitespace-pre-wrap text-start text-xs [overflow-wrap:anywhere]"
-          >
-            {client === "powershell"
-              ? "$env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'"
-              : 'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "'}
-          </code>
-        </div>
-      )}
-      {client === "cmd" && (
-        <div className="grid gap-1 border-b border-nx-line p-3 text-sm">
-          <span>{t("apikeys.quickstart.saveConfig")}</span>
-          <code dir="ltr" className="break-all text-start">
-            curl.exe -q --config scripe.curl
-          </code>
-        </div>
-      )}
       <pre
-        className="m-0 whitespace-pre-wrap p-3 text-start font-mono text-xs leading-5 text-nx-ink [overflow-wrap:anywhere]"
+        className="m-0 whitespace-pre-wrap px-3 pb-3 pt-1 text-start font-mono text-xs leading-5 text-nx-ink [overflow-wrap:anywhere]"
         dir="ltr"
       >
         <code dir="ltr">{code}</code>
       </pre>
+    </div>
+  );
+}
+
+function Example({ client }: { client: keyof typeof apiKeyExamples }) {
+  const { t } = useI18n();
+  return (
+    <div className="divide-y divide-nx-line overflow-hidden rounded-nx-md border border-nx-line">
+      <div className="bg-nx-raised px-3 py-2 text-xs font-medium text-nx-ink-2">
+        <bdi dir="ltr">{t(`apikeys.quickstart.${client}Runtime`)}</bdi>
+      </div>
+      {(client === "powershell" || client === "cmd") && (
+        <Instruction
+          title={t("apikeys.quickstart.prompt")}
+          label="copySetup"
+          code={
+            client === "powershell"
+              ? "$env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'"
+              : 'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "'
+          }
+        />
+      )}
+      <Instruction
+        title={t(client === "cmd" ? "apikeys.quickstart.saveConfig" : "apikeys.quickstart.request")}
+        label={client === "cmd" ? "copyConfig" : "copy"}
+        code={apiKeyExamples[client]}
+      />
+      {client === "cmd" && (
+        <Instruction
+          title={t("apikeys.quickstart.launch")}
+          label="copyRun"
+          code="curl.exe -q --config scripe.curl"
+        />
+      )}
     </div>
   );
 }

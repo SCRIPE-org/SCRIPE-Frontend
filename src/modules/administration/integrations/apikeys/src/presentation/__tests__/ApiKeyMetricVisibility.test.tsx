@@ -258,6 +258,43 @@ describe("API key metric visibility", () => {
     }
   });
 
+  it("copies each static step separately, in execution order, and recovers from clipboard denial", async () => {
+    const writeText = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("denied"))
+      .mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    try {
+      const view = render(<ApiKeyDetailView />);
+      fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
+      const copy = (label: string) =>
+        fireEvent.click(view.getByRole("button", { name: "apikeys.quickstart." + label }));
+      copy("copySetup");
+      expect(await view.findByText("apikeys.quickstart.failed")).toBeVisible();
+      copy("copySetup");
+      expect(await view.findByText("apikeys.quickstart.copied")).toBeVisible();
+      expect(view.queryByText("apikeys.quickstart.failed")).toBeNull();
+      expect(writeText).toHaveBeenLastCalledWith(
+        "$env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'",
+      );
+      copy("copy");
+      const request = writeText.mock.lastCall![0];
+      expect(request).toMatch(/^& \{\n  \$ErrorActionPreference = 'Stop'/);
+      expect(request).toMatch(/\n\}$/);
+      expect(request).not.toContain("\n\n");
+      fireEvent.mouseDown(view.getAllByRole("tab")[1]!, { button: 0 });
+      for (const label of ["copySetup", "copyConfig", "copyRun"]) copy(label);
+      expect(writeText.mock.calls.slice(-3).map(([code]) => code)).toEqual([
+        'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "',
+        expect.stringContaining('expand-header = "X-API-Key: {{SCRIPE_API_KEY}}"'),
+        "curl.exe -q --config scripe.curl",
+      ]);
+      await view.findAllByText("apikeys.quickstart.copied");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("keeps server examples accessible after usage, without replacing the chart", () => {
     const view = render(<ApiKeyDetailView />);
     expect(view.container).toHaveTextContent("chart-panel");
@@ -268,7 +305,9 @@ describe("API key metric visibility", () => {
     expect(tabs).toHaveLength(4);
     for (const tab of tabs) {
       fireEvent.mouseDown(tab, { button: 0 });
-      const code = view.getByRole("tabpanel").querySelector("pre code")!;
+      const code = view.getByRole("tabpanel").querySelectorAll("pre code")[
+        tab === tabs[0] || tab === tabs[1] ? 1 : 0
+      ]!;
       expect(code).toHaveAttribute("dir", "ltr");
       expect(code.textContent).toContain("SCRIPE_API_URL");
       expect(code.textContent).toContain("SCRIPE_API_KEY");
