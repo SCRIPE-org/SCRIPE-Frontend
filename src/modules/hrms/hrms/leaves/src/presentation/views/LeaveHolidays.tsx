@@ -1,28 +1,18 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { Button } from "@core/ui/button";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import { hrmsContainer } from "../../../../di";
 import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
 import type { LeavePanelProps } from "./LeavePanelProps";
 
 export function LeaveHolidays({ vm }: LeavePanelProps) {
   const { t, language } = useI18n();
-  const tenantId = useCurrentTenantId() ?? "platform";
   const { canManageHolidays } = vm.permissions;
   const [holidayToDelete, setHolidayToDelete] = useState<PublicHoliday | null>(null);
 
-  const branchesQuery = useQuery({
-    queryKey: ["hrms", tenantId, "branch-options"],
-    queryFn: () => hrmsContainer.staffMemberRepository.getBranchOptions(),
-    staleTime: 60 * 1000,
-    retry: false,
-  });
-  const branchNameById = new Map((branchesQuery.data ?? []).map((b) => [b.id, b.name]));
+  const branchNameById = new Map(vm.branches.map((b) => [b.id, b.name]));
 
   return (
     <>

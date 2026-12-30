@@ -142,6 +142,14 @@ export function useLeaveWorkspace({
     queryFn: () => repo.getPublicHolidays(selectedYear),
   });
 
+  const branchesQuery = useQuery({
+    enabled: activeTab === "holidays" || modals.holidayModalOpen,
+    queryKey: ["hrms", tenantScope, "branch-options"],
+    queryFn: () => hrmsContainer.staffMemberRepository.getBranchOptions(),
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+
   const summaryReportQuery = useQuery({
     queryKey: [
       "hrms",
@@ -236,6 +244,7 @@ export function useLeaveWorkspace({
     isLeaveTypesLoading: typesQuery.isLoading,
     holidays: holidaysQuery.data ?? [],
     isHolidaysLoading: holidaysQuery.isLoading,
+    branches: branchesQuery.data ?? [],
 
     ...modals,
     openAdjustModal: (staff: LeaveBalance | null) => {

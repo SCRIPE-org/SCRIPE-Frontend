@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -10,8 +9,6 @@ import { Checkbox } from "@core/ui/checkbox";
 import { DatePicker } from "@core/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
-import { hrmsContainer } from "../../../../di";
 import {
   getHrmsDateLocale,
   toDateInputSlice,
@@ -20,17 +17,29 @@ import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
 
 const NATIONAL_BRANCH_VALUE = "__national__";
 
+interface BranchOption {
+  id: string;
+  name: string;
+}
+
 interface Props {
   holiday: PublicHoliday | null;
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: Record<string, unknown>) => void;
   isLoading: boolean;
+  branches: BranchOption[];
 }
 
-export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoading }: Props) {
+export function PublicHolidayModal({
+  holiday,
+  isOpen,
+  onClose,
+  onSubmit,
+  isLoading,
+  branches,
+}: Props) {
   const { t, language } = useI18n();
-  const tenantId = useCurrentTenantId() ?? "platform";
 
   const [nameEn, setNameEn] = useState<string>(holiday?.nameEn ?? "");
   const [nameAr, setNameAr] = useState<string>(holiday?.nameAr ?? "");
@@ -46,15 +55,6 @@ export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoadi
     setBranchId(holiday?.branchId ?? "");
     setIsActive(holiday?.isActive ?? true);
   }, [isOpen, holiday]);
-
-  const branchesQuery = useQuery({
-    queryKey: ["hrms", tenantId, "branch-options"],
-    queryFn: () => hrmsContainer.staffMemberRepository.getBranchOptions(),
-    enabled: isOpen,
-    staleTime: 60 * 1000,
-    retry: false,
-  });
-  const branches = branchesQuery.data ?? [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

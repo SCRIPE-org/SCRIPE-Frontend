@@ -92,6 +92,7 @@ export function LeaveDialogs({ vm }: LeavePanelProps) {
           }}
           onSubmit={vm.saveHoliday}
           isLoading={vm.isSavingHoliday}
+          branches={vm.branches}
         />
       )}
       {vm.carryoverModalOpen && (
