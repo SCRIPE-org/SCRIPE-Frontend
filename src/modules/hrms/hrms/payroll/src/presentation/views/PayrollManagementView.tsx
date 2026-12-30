@@ -182,7 +182,10 @@ export function PayrollManagementView() {
             </Button>
           )}
 
-          {canApprove && vm.selectedRun && vm.selectedRun.isFinalized && (
+          {canApprove &&
+            vm.selectedRun &&
+            vm.selectedRun.isFinalized &&
+            vm.selectedRun.paymentStatus !== "Reconciled" && (
             <Button
               size="sm"
               onClick={() => vm.setIsRecordPaymentOpen(true)}

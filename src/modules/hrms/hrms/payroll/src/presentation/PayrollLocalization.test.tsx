@@ -15,6 +15,12 @@ import { EmployeeBreakdownDrawer } from "./components/EmployeeBreakdownDrawer";
 
 let currentLocale: "en" | "ar" = "ar";
 let mockVmState: Record<string, unknown> = {};
+let mockHasPermission = false;
+
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => mockHasPermission,
+  usePermissions: () => ({ has: () => mockHasPermission }),
+}));
 
 function translateKey(key: string, params?: Record<string, unknown>): string {
   const dict = currentLocale === "ar" ? payrollAr : payrollEn;
@@ -172,6 +178,41 @@ describe("Payroll Localization Regression", () => {
     expect(text).toContain("جاهز");
     expect(text).not.toContain("Zero anomalies flagged");
     expect(text).not.toContain(">Ready<");
+  });
+
+  it("shows Add Payment Reference when PaymentReported and hides it when Reconciled", () => {
+    mockHasPermission = true;
+    try {
+      const baseRun = buildMockRun(0, "Finalized");
+      const reportedVm = buildVm(0, "Finalized");
+      reportedVm.selectedRun = new PayrollRun(
+        {
+          ...(baseRun as unknown as { data: Record<string, unknown> }).data,
+          paymentStatus: "PaymentReported",
+        } as never,
+        baseRun.employees,
+      );
+      mockVmState = reportedVm;
+
+      const { container: reportedContainer } = render(<PayrollManagementView />);
+      expect(reportedContainer.textContent).toContain(payrollAr.addPaymentReference);
+
+      const reconciledVm = buildVm(0, "Finalized");
+      reconciledVm.selectedRun = new PayrollRun(
+        {
+          ...(baseRun as unknown as { data: Record<string, unknown> }).data,
+          paymentStatus: "Reconciled",
+          paymentReference: "FIN-WIRE-999",
+        } as never,
+        baseRun.employees,
+      );
+      mockVmState = reconciledVm;
+
+      const { container: reconciledContainer } = render(<PayrollManagementView />);
+      expect(reconciledContainer.textContent).not.toContain(payrollAr.addPaymentReference);
+    } finally {
+      mockHasPermission = false;
+    }
   });
 
   it("preserves English KPI sub-captions cleanly when locale is EN", () => {
