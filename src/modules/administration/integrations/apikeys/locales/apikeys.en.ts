@@ -326,7 +326,26 @@ export const en = {
     },
     quickstart: {
       title: "No requests recorded yet",
-      desc: "For an authorized request, send the key from your server in the HTTP header",
+      guide: "How to use this key",
+      server:
+        "Run the example on a trusted server. Keep the key out of browser code, URLs and logs.",
+      url: "Full HTTPS URL of a trusted SCRIPE GET endpoint this key can already access.",
+      secret: "Inject the full key from your secret manager at runtime. The prefix won’t work.",
+      language: "Choose a client",
+      copy: "Copy example",
+      copied: "Example copied without a key.",
+      failed: "Select the example and copy it manually.",
+      saveConfig: "Save the example below as scripe.curl, then run this command in CMD.",
+      result:
+        "The example prints the HTTP status. Check the key for 401, review access for 403, and respect Retry-After for 429. Each request can count toward your quota.",
+      powershell: "PowerShell",
+      cmd: "CMD",
+      dotnet: ".NET",
+      node: "Node.js",
+      powershellRuntime: "PowerShell 7+",
+      cmdRuntime: "CMD · curl 8.3+",
+      dotnetRuntime: "C# · .NET 10",
+      nodeRuntime: "Node.js 22+ · .mjs",
     },
     activity: {
       title: "Request log",

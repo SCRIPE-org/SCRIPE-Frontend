@@ -233,10 +233,9 @@ function KeyDetail({
       <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,32%)]">
         <div className="grid min-w-0 gap-4 empty:hidden xl:has-[+:empty]:col-span-full">
           {showChart &&
+            (!unused || vm.chartFailed) &&
             (vm.chartFailed ? (
               <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
-            ) : unused ? (
-              <ApiKeyQuickStart />
             ) : (
               <ApiKeyChartSection
                 data={vm.chartData}
@@ -244,6 +243,9 @@ function KeyDetail({
                 onRangeChange={vm.handleChartRangeChange}
               />
             ))}
+          {active && !vm.verifyingDetail && !vm.detailError && (
+            <ApiKeyQuickStart firstUse={unused && showChart && !vm.chartFailed} />
+          )}
           <ApiKeyScopesPanel
             draftState={scopes}
             detail={detail}

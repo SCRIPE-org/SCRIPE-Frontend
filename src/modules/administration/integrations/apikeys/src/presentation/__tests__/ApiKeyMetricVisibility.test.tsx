@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
@@ -111,6 +111,48 @@ describe("API key metric visibility", () => {
       const view = render(<ApiKeyStatsCards stats={stats} isLoading={false} />);
       expect(view.container).not.toHaveTextContent("apikeys.stats.rateLimit");
       expect(view.container).toHaveTextContent("apikeys.stats.thisMinute");
+    },
+  );
+
+  it("keeps server examples accessible after usage, without replacing the chart", () => {
+    const view = render(<ApiKeyDetailView />);
+    expect(view.container).toHaveTextContent("chart-panel");
+    const trigger = view.getByRole("button", { name: /apikeys.quickstart.guide/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    const tabs = view.getAllByRole("tab");
+    expect(tabs).toHaveLength(4);
+    for (const tab of tabs) {
+      fireEvent.mouseDown(tab, { button: 0 });
+      const code = view.getByRole("tabpanel").querySelector("pre code")!;
+      expect(code).toHaveAttribute("dir", "ltr");
+      expect(code.textContent).toContain("SCRIPE_API_URL");
+      expect(code.textContent).toContain("SCRIPE_API_KEY");
+      expect(code.textContent).toContain("X-API-Key");
+      expect(code.textContent).not.toMatch(/https?:\/\/|console\.log\(.*API_KEY|%SCRIPE_API_KEY%/);
+    }
+    fireEvent.click(trigger);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+  });
+
+  it("opens first-use instructions for a verified unused key and hides them on stale data", () => {
+    const unused = { ...detail, stats: stats.copyWith({ totalHits: 0 }) };
+    model.mockReturnValue(unused);
+    const view = render(<ApiKeyDetailView />);
+    expect(view.getByRole("tabpanel")).toBeVisible();
+    expect(view.container).not.toHaveTextContent("chart-panel");
+    model.mockReturnValue({ ...unused, verifyingDetail: true });
+    view.rerender(<ApiKeyDetailView />);
+    expect(view.queryByRole("tabpanel")).toBeNull();
+    expect(view.queryByText("apikeys.quickstart.guide")).toBeNull();
+  });
+
+  it.each(["expired", "revoked", "unknown", null])(
+    "hides examples for %s lifecycle",
+    (lifecycleStatus) => {
+      model.mockReturnValue({ ...detail, lifecycleStatus });
+      const view = render(<ApiKeyDetailView />);
+      expect(view.queryByText("apikeys.quickstart.guide")).toBeNull();
     },
   );
 
