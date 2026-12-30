@@ -321,7 +321,7 @@ describe("API key settings and scopes", () => {
       const dto = { id: "key", ...fields } as ApiKeyDetailDto;
       const mapped = new ApiKeyDetail(ApiKeyDetailMapper.toDetailEntity(dto));
       expect(mapped.status).toBe(status);
-      expect(ApiKeyMapper.toEntity({ ...dto, scopes: "" }).status).toBe(status);
+      expect(ApiKeyMapper.toEntity(dto).status).toBe(status);
       if (!("expiresAt" in fields)) expect(mapped.expiresAt).toBeUndefined();
     },
   );

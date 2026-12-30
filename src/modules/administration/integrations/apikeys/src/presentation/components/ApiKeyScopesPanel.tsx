@@ -1,5 +1,6 @@
 "use client";
 
+import { indexApiKeyScopes } from "../../domain/entities/ApiKey";
 import { useState } from "react";
 import { matchesScope, permissionNames, scopeTokens } from "../viewmodels/apiKeyScopeSearch";
 import { ListChecks, Pencil, Search } from "lucide-react";
@@ -69,12 +70,7 @@ export function ApiKeyScopesPanel({
   });
   if (hidden) return null;
 
-  // Membership is case-insensitive. Retain the first spelling of each stored grant on save.
-  const original = new Map<string, string>();
-  for (const code of detail.scopesList) {
-    const key = code.toLowerCase();
-    if (!original.has(key)) original.set(key, code);
-  }
+  const original = indexApiKeyScopes(detail.scopesList);
   const catalog = new Map<string, Permission>();
   for (const permission of permissions) {
     if (!permission.code) continue;

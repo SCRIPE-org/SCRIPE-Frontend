@@ -7,6 +7,6 @@ export interface ApiKeyDto extends ApiKeyLifecycleFields {
   id: string;
   name: string;
   prefix: string;
-  scopes: string;
+  scopes?: string | null;
   createdAt: string;
 }

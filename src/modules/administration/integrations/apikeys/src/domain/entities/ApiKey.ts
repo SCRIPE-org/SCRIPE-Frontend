@@ -7,11 +7,22 @@
 import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
 import { parseUtcDate } from "@core/common/utils";
 
+/** Match grants case-insensitively, retaining the first spelling for display and edits. */
+export function indexApiKeyScopes(codes: readonly string[]) {
+  const index = new Map<string, string>();
+  for (const value of codes) {
+    const code = value.trim();
+    const key = code.toLowerCase();
+    if (code && !index.has(key)) index.set(key, code);
+  }
+  return index;
+}
+
 export interface ApiKeyData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
   prefix: string;
-  scopes: string;
+  scopes?: string;
   createdAt: string | undefined;
 }
 
@@ -30,7 +41,7 @@ export class ApiKey {
   get prefix(): string {
     return this.data.prefix;
   }
-  get scopes(): string {
+  get scopes(): string | undefined {
     return this.data.scopes;
   }
   get expiresAt(): string | null | undefined {
@@ -61,15 +72,9 @@ export class ApiKey {
     return apiKeyStatus(this.data);
   }
 
-  get scopesList(): string[] {
-    return [
-      ...new Set(
-        this.data.scopes
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      ),
-    ];
+  get scopesList(): string[] | undefined {
+    if (this.data.scopes === undefined) return undefined;
+    return [...indexApiKeyScopes(this.data.scopes.split(",")).values()];
   }
 
   copyWith(updates: Partial<ApiKeyData>): ApiKey {
