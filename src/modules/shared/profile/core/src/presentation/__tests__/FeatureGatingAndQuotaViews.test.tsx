@@ -10,6 +10,8 @@ import { PatConsoleListSection } from "../sections/integrations/PatConsoleListSe
 import { AccountIntegrationsView } from "../views/AccountIntegrationsView";
 import { AccountSecurityView } from "../views/AccountSecurityView";
 import { AccountGovernanceView } from "../views/AccountGovernanceView";
+import { PatCreatePageView } from "../views/PatCreatePageView";
+import { mapIntegrationsSlice } from "../../data/mappers/SovereignAccountIntegrationsMapper";
 import { PatDetailPageView } from "../views/PatDetailPageView";
 
 const mockContextVm = vi.fn();
@@ -212,6 +214,132 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     });
   });
 
+  it("keeps personal PAT usage distinct from the shared credential allowance", () => {
+    mockIntegrationsVm.mockReturnValue({
+      ...mockIntegrationsVm(),
+      patQuota: { activeCount: 2, maxLimit: 10, remaining: 3, isEnabled: true, isUnlimited: false },
+    });
+    render(<AccountIntegrationsView />);
+    expect(screen.getByTestId("integrations-active-pats-value")).toHaveTextContent(/^2$/);
+    expect(screen.getByTestId("integrations-pat-quota-hint")).toHaveTextContent('"remaining":"3"');
+    expect(screen.getByTestId("open-create-pat-modal-btn")).toBeEnabled();
+  });
+
+  it("keeps the draft available when quota is unknown and blocks only confirmed exhaustion", () => {
+    const vm = { ...mockIntegrationsVm(), scopeCatalog: [], patQuota: null };
+    mockIntegrationsVm.mockReturnValue(vm);
+    const { rerender } = render(<PatCreatePageView />);
+    const name = screen.getByTestId("create-pat-name-input");
+    fireEvent.change(name, { target: { value: "test token" } });
+    expect(screen.getByText("profile.integrations.patQuotaUnavailableHint")).toBeInTheDocument();
+    expect(screen.getByTestId("review-create-pat-btn")).toBeEnabled();
+    mockIntegrationsVm.mockReturnValue({
+      ...vm,
+      patQuota: { activeCount: 1, maxLimit: 10, remaining: 0, isEnabled: true, isUnlimited: false },
+    });
+    rerender(<PatCreatePageView />);
+    expect(screen.queryByTestId("review-create-pat-btn")).not.toBeInTheDocument();
+    mockIntegrationsVm.mockReturnValue(vm);
+    rerender(<PatCreatePageView />);
+    expect(screen.getByTestId("create-pat-name-input")).toHaveValue("test token");
+    expect(vm.generateToken).not.toHaveBeenCalled();
+  });
+
+  it("requests issuance once after explicit confirmation when the server omitted quota", async () => {
+    const generateToken = vi.fn().mockRejectedValue(new Error("Request denied"));
+    mockIntegrationsVm.mockReturnValue({
+      ...mockIntegrationsVm(),
+      ...mapIntegrationsSlice({ availableScopes: ["venue:read"], patQuota: null }),
+      generateToken,
+    });
+    render(<PatCreatePageView />);
+    fireEvent.change(screen.getByTestId("create-pat-name-input"), {
+      target: { value: "test token" },
+    });
+    fireEvent.click(screen.getByTestId("review-create-pat-btn"));
+    expect(generateToken).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByTestId("confirm-create-pat-btn"));
+    await waitFor(() => expect(screen.getAllByText("Request denied").length).toBeGreaterThan(0));
+    expect(generateToken).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("create-pat-name-input")).toHaveValue("test token");
+  });
+
+  it("does not substitute a list length for missing telemetry", () => {
+    mockIntegrationsVm.mockReturnValue({ ...mockIntegrationsVm(), patQuota: null });
+    render(<AccountIntegrationsView />);
+    expect(screen.getByTestId("integrations-active-pats-value")).toHaveTextContent(
+      "profile.integrations.patCountUnavailable",
+    );
+    expect(screen.getByTestId("integrations-pat-quota-hint")).toHaveTextContent(
+      "profile.integrations.patQuotaUnavailableHint",
+    );
+    expect(screen.getByTestId("open-create-pat-modal-btn")).toBeEnabled();
+  });
+
+  it("keeps explicit platform unlimited state and preserves a disabled gate without counts", () => {
+    const patQuota = {
+      activeCount: 2,
+      maxLimit: -1,
+      remaining: null,
+      isEnabled: true,
+      isUnlimited: true,
+    };
+    expect(mapIntegrationsSlice({ patQuota }).patQuota).toEqual(patQuota);
+    mockIntegrationsVm.mockReturnValue({ ...mockIntegrationsVm(), patQuota });
+    const { rerender } = render(<AccountIntegrationsView />);
+    expect(screen.getByTestId("integrations-pat-quota-hint")).toHaveTextContent(
+      "profile.integrations.patQuotaUnlimitedSummary",
+    );
+    expect(screen.getByTestId("open-create-pat-modal-btn")).toBeEnabled();
+    const disabled = mapIntegrationsSlice({
+      integrationsFeatureEnabled: true,
+      patQuota: { isEnabled: false },
+    });
+    expect(disabled.integrationsFeatureEnabled).toBe(false);
+    expect(disabled.patQuota).toBeNull();
+    mockIntegrationsVm.mockReturnValue({ ...mockIntegrationsVm(), ...disabled });
+    rerender(<AccountIntegrationsView />);
+    expect(screen.getByTestId("feature-unavailable-gate")).toBeInTheDocument();
+    expect(screen.queryByTestId("open-create-pat-modal-btn")).not.toBeInTheDocument();
+  });
+
+  it("preserves confirmed exhaustion after a downgrade below personal usage", () => {
+    const patQuota = {
+      activeCount: 7,
+      maxLimit: 3,
+      isEnabled: true,
+      isUnlimited: false,
+      remaining: 0,
+    };
+    expect(mapIntegrationsSlice({ patQuota }).patQuota).toEqual(patQuota);
+  });
+
+  it.each([
+    { activeCount: null },
+    { activeCount: 2_147_483_648, remaining: 0 },
+    { maxLimit: 2_147_483_648 },
+    { activeCount: 8, remaining: 3 },
+    { activeCount: -1 },
+    { remaining: null },
+    { remaining: 11 },
+    { remaining: 1.5 },
+    { maxLimit: null },
+    { isUnlimited: undefined },
+    { isUnlimited: true },
+    { isEnabled: undefined },
+    { maxLimit: -1, isUnlimited: true, remaining: 2 },
+  ])("rejects incomplete or contradictory telemetry %j", (invalid) => {
+    const patQuota = {
+      activeCount: 2,
+      maxLimit: 10,
+      remaining: 3,
+      isEnabled: true,
+      isUnlimited: false,
+      ...invalid,
+    };
+    expect(mapIntegrationsSlice({ patQuota }).patQuota).toBeNull();
+  });
+
   it("omits rate-limit card when unthrottled and shows finite PAT quota exhaustion state", () => {
     const t = (key: string, params?: Record<string, string | number>) =>
       params ? `${key}:${JSON.stringify(params)}` : key;
@@ -230,20 +358,22 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
           remainingQuotaPercentage: null,
         }}
         patQuota={{
-          activeCount: 5,
+          activeCount: 1,
           maxLimit: 5,
           isUnlimited: false,
           remaining: 0,
           isEnabled: true,
         }}
-        activeTokensCount={5}
         cidrEnforcedCount={1}
         trustedCidrsCount={1}
         currentClientIp="197.38.14.88"
       />,
     );
     expect(screen.queryByTestId("integrations-rate-limit-card")).not.toBeInTheDocument();
-    expect(screen.getByTestId("integrations-active-pats-value")).toHaveTextContent("5 / 5");
+    expect(screen.getByTestId("integrations-active-pats-value")).toHaveTextContent(/^1$/);
+    expect(screen.getByTestId("integrations-pat-quota-hint")).toHaveTextContent(
+      "profile.integrations.patQuotaExhaustedSummary",
+    );
 
     render(
       <IntegrationsTelemetryStrip
@@ -265,7 +395,6 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
           remaining: 9,
           isEnabled: true,
         }}
-        activeTokensCount={1}
         cidrEnforcedCount={0}
         trustedCidrsCount={0}
         currentClientIp="197.38.14.88"
@@ -278,7 +407,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
         t={t}
         personalTokens={[]}
         patQuota={{
-          activeCount: 5,
+          activeCount: 1,
           maxLimit: 5,
           isUnlimited: false,
           remaining: 0,

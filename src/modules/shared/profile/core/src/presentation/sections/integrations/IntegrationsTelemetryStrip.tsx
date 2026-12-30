@@ -1,5 +1,7 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
+import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardDescription, CardHeader } from "@core/ui/card";
 
 /**
@@ -34,7 +36,6 @@ export interface IntegrationsTelemetryStripProps {
   t: (key: string, params?: Record<string, string | number>) => string;
   rateLimitTelemetry?: IntegrationsRateLimitTelemetryItem | null;
   patQuota?: IntegrationsPatQuotaItem | null;
-  activeTokensCount: number;
   cidrEnforcedCount: number;
   trustedCidrsCount?: number;
   currentClientIp: string | null | undefined;
@@ -48,7 +49,6 @@ export function IntegrationsTelemetryStrip({
   t,
   rateLimitTelemetry,
   patQuota,
-  activeTokensCount,
   cidrEnforcedCount,
   trustedCidrsCount,
   currentClientIp,
@@ -70,29 +70,17 @@ export function IntegrationsTelemetryStrip({
         10
       : null);
 
-  const patQuotaRemaining =
-    patQuota && !patQuota.isUnlimited
-      ? (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount))
-      : null;
-
+  const { language } = useI18n();
+  const formatCount = new Intl.NumberFormat(resolveIntlLocale(language)).format;
   const patQuotaHint = (() => {
-    if (patQuota && !patQuota.isUnlimited) {
-      if ((patQuotaRemaining ?? 0) <= 0) {
-        return t("profile.integrations.patQuotaExhaustedSummary", {
-          max: patQuota.maxLimit,
-          cidrCount: cidrEnforcedCount,
-        });
-      }
-      return t("profile.integrations.patQuotaRemainingSummary", {
-        remaining: patQuotaRemaining ?? 0,
-        max: patQuota.maxLimit,
-        cidrCount: cidrEnforcedCount,
-      });
-    }
-    if (patQuota?.isUnlimited) {
-      return t("profile.integrations.patQuotaUnlimitedSummary", { cidrCount: cidrEnforcedCount });
-    }
-    return t("profile.integrations.cidrRestrictedSummary", { count: cidrEnforcedCount });
+    if (!patQuota) return t("profile.integrations.patQuotaUnavailableHint");
+    if (patQuota.isUnlimited) return t("profile.integrations.patQuotaUnlimitedSummary");
+    if (patQuota.remaining === null) return t("profile.integrations.patQuotaUnavailableHint");
+    if (patQuota.remaining === 0) return t("profile.integrations.patQuotaExhaustedSummary");
+    return t("profile.integrations.patQuotaRemainingSummary", {
+      remaining: formatCount(patQuota.remaining),
+      max: formatCount(patQuota.maxLimit),
+    });
   })();
 
   const visibleCount = (showRateLimitCard ? 1 : 0) + (showPatCard ? 1 : 0) + 1;
@@ -152,11 +140,9 @@ export function IntegrationsTelemetryStrip({
               data-testid="integrations-active-pats-value"
               className="text-2xl font-bold font-mono text-nx-accent"
             >
-              {patQuota && !patQuota.isUnlimited ? (
-                <bdi dir="ltr">{`${patQuota.activeCount} / ${patQuota.maxLimit}`}</bdi>
-              ) : (
-                (patQuota?.activeCount ?? activeTokensCount)
-              )}
+              {patQuota
+                ? formatCount(patQuota.activeCount)
+                : t("profile.integrations.patCountUnavailable")}
             </p>
           </CardHeader>
           <CardContent data-testid="integrations-pat-quota-hint" className="text-xs text-nx-ink-2">
