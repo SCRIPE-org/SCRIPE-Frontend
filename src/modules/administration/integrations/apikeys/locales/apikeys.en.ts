@@ -150,6 +150,7 @@ export const en = {
     utc: "UTC",
     title: "API Keys",
     detailTitle: "API Key Details",
+    detailDescription: "Review API key details, usage and security settings.",
     description: "Manage access, scopes and expiry for your integrations.",
     name: "Key Name",
     namePlaceholder: "e.g. CI/CD integration key",

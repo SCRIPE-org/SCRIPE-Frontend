@@ -148,6 +148,7 @@ export const ar = {
     utc: "UTC",
     title: "مفاتيح API",
     detailTitle: "تفاصيل مفتاح API",
+    detailDescription: "راجع تفاصيل مفتاح API واستخدامه وإعدادات الأمان.",
     description: "إدارة صلاحيات التكاملات ونطاقاتها وتواريخ انتهاء مفاتيحها.",
     name: "اسم المفتاح",
     namePlaceholder: "مثال: مفتاح تكامل CI/CD",
