@@ -17,6 +17,7 @@ import {
   isApiKeyLifecycleRestricted,
   useIsApiKeyFieldRestricted,
 } from "./useApiKeyRestrictedFields";
+import { apiKeyWriteFailure } from "./apiKeyWriteFailure";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -164,17 +165,12 @@ export function useApiKeysViewModel() {
 
     active.pending = true;
     try {
-      let failure: "rejected" | "unconfirmed" | undefined;
+      let failure: ReturnType<typeof apiKeyWriteFailure> | undefined;
       try {
         await apiKeyRepository.revoke(item.id);
       } catch (cause) {
         if (isSudoCancelledError(cause)) throw cause;
-        const status =
-          typeof cause === "object" && cause && "status" in cause ? cause.status : undefined;
-        failure =
-          typeof status === "number" && [400, 401, 403, 404, 409, 422].includes(status)
-            ? "rejected"
-            : "unconfirmed";
+        failure = apiKeyWriteFailure(cause);
       }
 
       // The row action owns the single refresh after a confirmed revocation attempt.
@@ -197,10 +193,8 @@ export function useApiKeysViewModel() {
       if (live.current !== active) throw cancelled;
       if (failure) {
         toastError({
-          title: t(failure === "rejected" ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
-          description: t(
-            failure === "rejected" ? "apikeys.error.checkAccess" : "apikeys.error.checkResult",
-          ),
+          title: t(failure.title),
+          description: t(failure.recovery),
         });
       } else {
         success({ title: t("apikeys.revoked"), description: t("apikeys.revokedDesc") });

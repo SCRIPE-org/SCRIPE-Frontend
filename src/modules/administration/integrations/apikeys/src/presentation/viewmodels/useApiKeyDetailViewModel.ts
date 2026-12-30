@@ -15,6 +15,7 @@ import {
   isApiKeyLifecycleRestricted,
   useIsApiKeyFieldRestricted,
 } from "./useApiKeyRestrictedFields";
+import { apiKeyWriteFailure } from "./apiKeyWriteFailure";
 import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
 type Write = "settings" | "scopes" | "revoke" | "delete";
@@ -102,7 +103,10 @@ export function useApiKeyDetailViewModel(keyId: string) {
     canDelete,
     hideLifecycle,
   ]);
-  const [writeNotice, setWriteNotice] = useState<{ kind: Write; rejected: boolean } | null>(null);
+  const [writeNotice, setWriteNotice] = useState<{
+    kind: Write;
+    recovery: ReturnType<typeof apiKeyWriteFailure>["recovery"];
+  } | null>(null);
   const [pending, setPending] = useState<Write | "readback" | null>(null);
   const writeScope = JSON.stringify([tenantScope, epoch, keyId]);
   const [record, setRecord] = useState({ key: recordKey, writeScope });
@@ -185,19 +189,12 @@ export function useApiKeyDetailViewModel(keyId: string) {
         await send();
         confirmed = true;
       } catch (cause) {
-        const status =
-          typeof cause === "object" && cause !== null && "status" in cause
-            ? cause.status
-            : undefined;
-        const rejected =
-          typeof status === "number" && [400, 401, 403, 404, 409, 422].includes(status);
+        const failure = apiKeyWriteFailure(cause);
         if (current()) {
-          setWriteNotice({ kind, rejected });
-          toast.error({
-            title: t(rejected ? "apikeys.error.rejected" : "apikeys.error.unconfirmed"),
-          });
+          setWriteNotice({ kind, recovery: failure.recovery });
+          toast.error({ title: t(failure.title) });
         }
-        if (!sameRecord() || (rejected && status !== 409)) return false;
+        if (!sameRecord() || !failure.readBack) return false;
       }
 
       // A conflict means the record may have changed. A lost response may

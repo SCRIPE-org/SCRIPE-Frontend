@@ -160,9 +160,7 @@ function KeyDetail({
     !vm.statsFailed &&
     !vm.isStatsLoading &&
     vm.stats?.totalHits === 0;
-  const recovery = vm.writeNotice
-    ? t(vm.writeNotice.rejected ? "apikeys.error.checkAccess" : "apikeys.error.checkResult")
-    : undefined;
+  const recovery = vm.writeNotice ? t(vm.writeNotice.recovery) : undefined;
   function requestRevoke() {
     if (!vm.canRevoke || !active || vm.isBusy) return;
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;

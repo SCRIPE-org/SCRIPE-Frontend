@@ -355,6 +355,9 @@ export const en = {
       unconfirmed: "Change unconfirmed",
       checkResult:
         "We could not confirm the change. Check the current key details before trying again.",
+      conflict: "Change conflicted with another operation",
+      reviewCurrent:
+        "A conflict occurred. Check the latest key details and status before taking further action.",
       rejected: "Change rejected",
       checkAccess: "The change was rejected. Check your permissions and the key settings.",
       activity: "The request log is unavailable.",

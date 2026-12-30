@@ -431,8 +431,8 @@ describe("API key issuance", () => {
       expect(await before.revokeKey()).toBe(false);
       expect(send).toHaveBeenCalledOnce();
       expect(success).not.toHaveBeenCalled();
-      expect(error).toHaveBeenCalledExactlyOnceWith({ title: "apikeys.error.rejected" });
-      expect(result.current.writeNotice).toEqual({ kind, rejected: true });
+      expect(error).toHaveBeenCalledExactlyOnceWith({ title: "apikeys.error.conflict" });
+      expect(result.current.writeNotice).toEqual({ kind, recovery: "apikeys.error.reviewCurrent" });
       checkCaches();
     },
   );
@@ -470,7 +470,10 @@ describe("API key issuance", () => {
         title: status === 503 ? "apikeys.error.unconfirmed" : "apikeys.error.rejected",
       });
       expect(update).toHaveBeenCalledOnce();
-      expect(result.current.writeNotice).toEqual({ kind: "scopes", rejected: status !== 503 });
+      expect(result.current.writeNotice).toEqual({
+        kind: "scopes",
+        recovery: status === 503 ? "apikeys.error.checkResult" : "apikeys.error.checkAccess",
+      });
       checkCaches();
     },
   );
