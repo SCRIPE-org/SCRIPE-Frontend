@@ -119,6 +119,7 @@ export function useJobPositionsViewModel() {
     try {
       if (editingItem) {
         await repo.update(editingItem.id, {
+          code: formData.code.trim(),
           title: formData.title.trim(),
           description: formData.description.trim() || null,
           isActive: formData.isActive,
