@@ -92,6 +92,7 @@ export const en = {
       notLinked: "Not linked",
       active: "Active",
       pendingStart: "Pending Start",
+      probation: "Probation",
       onLeave: "On Leave",
       inactive: "Inactive",
       ended: "Ended",

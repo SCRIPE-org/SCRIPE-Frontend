@@ -91,6 +91,7 @@ export const ar = {
       notLinked: "غير مرتبط",
       active: "نشط",
       pendingStart: "في انتظار المباشرة",
+      probation: "فترة التجربة",
       onLeave: "في إجازة",
       inactive: "غير نشط",
       ended: "انتهى العقد",
