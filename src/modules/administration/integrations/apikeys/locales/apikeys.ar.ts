@@ -221,6 +221,7 @@ export const ar = {
       totalHits: "إجمالي الطلبات",
       thisMinute: "هذه الدقيقة",
       successRate: "نسبة النجاح",
+      successRateUnconfirmed: "أعداد الطلبات غير متطابقة، لذا تعذّر تأكيد نسبة النجاح.",
       successful: "ناجحة",
       failed: "فاشلة",
       blocked: "محجوبة",
