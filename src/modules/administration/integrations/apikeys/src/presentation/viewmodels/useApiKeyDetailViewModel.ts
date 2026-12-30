@@ -126,14 +126,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
   });
 
   // --- Activity Log ---
-  const [activityParams, setActivityParams] = useState(firstPage);
-
-  const activityQuery = useQuery({
-    queryKey: ["apikey-activity", keyId, activityParams, tenantScope],
-    queryFn: () => repo.getActivity(keyId, activityParams),
-    enabled: usageReady,
-    staleTime: 30_000,
-  });
+  const [savedActivityParams, setActivityParams] = useState(firstPage);
 
   const restricted = useIsApiKeyFieldRestricted();
   const hideLifecycle = isApiKeyLifecycleRestricted(restricted);
@@ -175,6 +168,16 @@ export function useApiKeyDetailViewModel(keyId: string) {
       setActivityParams(firstPage);
     }
   }
+  // React applies the reset on the next render. Even a disabled query registers
+  // its key immediately, so never pair a previous workspace's filters with this one.
+  const activityParams = record.writeScope === writeScope ? savedActivityParams : firstPage;
+  const activityQuery = useQuery({
+    queryKey: ["apikey-activity", keyId, activityParams, tenantScope],
+    queryFn: () => repo.getActivity(keyId, activityParams),
+    enabled: usageReady,
+    staleTime: 30_000,
+  });
+
   // Invalidate callbacks on permission changes without releasing a write
   // that is still in flight for the same tenant, session and key.
   const live = useRef<typeof record | null>(null);
@@ -305,17 +308,10 @@ export function useApiKeyDetailViewModel(keyId: string) {
     setChartWindow(chartWindow(range));
   }, []);
 
-  const handleActivityPageChange = useCallback((page: number) => {
-    setActivityParams((prev) => ({ ...prev, page }));
-  }, []);
-
-  const handleActivityFilterChange = useCallback((filters: Partial<ActivityParams>) => {
-    setActivityParams((prev) => ({ ...prev, ...filters, page: 1 }));
-  }, []);
-
-  const handleActivitySortChange = useCallback((sortBy: string, sortDesc: boolean) => {
-    setActivityParams((prev) => ({ ...prev, sortBy, sortDesc, page: 1 }));
-  }, []);
+  function changeActivity(patch: Partial<ActivityParams>) {
+    if (live.current !== record || isContextEpochStale(epoch)) return;
+    setActivityParams((previous) => ({ ...previous, ...patch }));
+  }
 
   return {
     // Data
@@ -388,9 +384,11 @@ export function useApiKeyDetailViewModel(keyId: string) {
     chartRange,
     activityParams,
     handleChartRangeChange,
-    handleActivityPageChange,
-    handleActivityFilterChange,
-    handleActivitySortChange,
+    handleActivityPageChange: (page: number) => changeActivity({ page }),
+    handleActivityFilterChange: (filters: Partial<ActivityParams>) =>
+      changeActivity({ ...filters, page: 1 }),
+    handleActivitySortChange: (sortBy: string, sortDesc: boolean) =>
+      changeActivity({ sortBy, sortDesc, page: 1 }),
     // Clear rotated key after dialog is closed
     clearRotatedKey: rotation.clear,
   };
