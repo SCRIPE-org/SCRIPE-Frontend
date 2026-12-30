@@ -108,6 +108,15 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
+  const successPercent = new Intl.NumberFormat(language, {
+    style: "percent",
+    maximumFractionDigits: 3,
+  });
+  const quotaPercent = new Intl.NumberFormat(language, {
+    style: "percent",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const successTone = {
     unknown: "",
     green: "text-success",
@@ -143,9 +152,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
           tint="bg-success/10 text-success"
           label={t("apikeys.stats.successRate")}
           value={
-            <bdi dir="ltr" className={successTone}>
-              {number.format(successRatePercent)}%
-            </bdi>
+            <bdi className={successTone}>{successPercent.format(successRatePercent / 100)}</bdi>
           }
         >
           <div className="flex flex-wrap gap-x-2">
@@ -194,7 +201,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
                       }}
                     />
                   </div>
-                  <bdi dir="ltr">{decimal.format(monthlyQuotaUsedPercent)}%</bdi>
+                  <bdi>{quotaPercent.format(monthlyQuotaUsedPercent / 100)}</bdi>
                 </div>
               )}
         </Metric>

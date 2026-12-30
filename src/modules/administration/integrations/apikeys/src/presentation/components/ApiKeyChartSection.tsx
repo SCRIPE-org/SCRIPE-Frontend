@@ -36,8 +36,23 @@ export function ApiKeyChartSection({
 }: ApiKeyChartSectionProps) {
   const { t, language, direction } = useI18n();
   // Server-side hourly and daily buckets start in UTC, regardless of the display zone.
-  const title = `${t("apikeys.chart.title")} (${t("apikeys.utc")})`;
-  const milliseconds = t("apikeys.stats.milliseconds");
+  const title = t("apikeys.chart.heading", {
+    title: t("apikeys.chart.title"),
+    zone: t("apikeys.utc"),
+  });
+  const chartLabel = t("apikeys.chart.description", {
+    title,
+    metric: t(`apikeys.chart.view.${view}`),
+    range: t(`apikeys.chart.range.${range}`),
+  });
+  const number = new Intl.NumberFormat(language);
+  const percent = new Intl.NumberFormat(language, {
+    style: "percent",
+    maximumSignificantDigits: 4,
+  });
+  const formatRate = (value: number) => percent.format(value / 100);
+  const formatLatency = (value: number) =>
+    t("apikeys.chart.latency", { value: number.format(value) });
 
   const handleRangeChange = (r: string) => {
     const preset = RANGES.find((value) => value === r);
@@ -51,7 +66,7 @@ export function ApiKeyChartSection({
         ? formatTimeUtc(d.period)
         : formatDateUtc(d.period, language)
       : "",
-    errorRate: d.totalHits > 0 ? Math.round((d.failureHits / d.totalHits) * 100) : 0,
+    errorRate: d.totalHits > 0 ? (d.failureHits / d.totalHits) * 100 : 0,
   }));
 
   // Colour follows the ENTITY, never the view — success/failure keep the same
@@ -159,33 +174,35 @@ export function ApiKeyChartSection({
         >
           {view === "volume" ? (
             <ScripeAreaChart
-              ariaLabel={title}
+              ariaLabel={chartLabel}
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}
               allowDecimals={false}
               showLegend
+              valueFormatter={number.format}
+              yTickFormatter={number.format}
               series={volumeSeries}
             />
           ) : view === "errors" ? (
             <ScripeBarChart
-              ariaLabel={title}
+              ariaLabel={chartLabel}
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}
-              allowDecimals={false}
-              valueFormatter={(v) => `${v}%`}
-              yTickFormatter={(v) => `${v}%`}
+              allowDecimals
+              valueFormatter={formatRate}
+              yTickFormatter={formatRate}
               series={errorsSeries}
             />
           ) : (
             <ScripeAreaChart
-              ariaLabel={title}
+              ariaLabel={chartLabel}
               data={formatted}
               xKey="label"
               height={CHART_HEIGHT}
-              valueFormatter={(v) => `${v} ${milliseconds}`}
-              yTickFormatter={(v) => `${v} ${milliseconds}`}
+              valueFormatter={formatLatency}
+              yTickFormatter={formatLatency}
               series={responseSeries}
             />
           )}

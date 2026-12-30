@@ -98,7 +98,7 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
         <Instruction
           title={t("apikeys.quickstart.launch")}
           label="copyRun"
-          code="curl.exe -q --config scripe.curl"
+          code="if not defined SCRIPE_API_URL (echo 000) else if not defined SCRIPE_API_KEY (echo 000) else (curl.exe -q --config scripe.curl)"
         />
       )}
     </div>
@@ -107,7 +107,8 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
 
 /** This guide accepts no credential. Active keys can revisit it after the first request. */
 export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(language);
   const docs = portalLink("/technical/modules/integrations-overview");
   docs.hash = "api-key-usage";
   const [manualOpen, setManualOpen] = useState<boolean>();
@@ -164,7 +165,7 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
                     aria-hidden
                     className="grid size-6 shrink-0 place-items-center rounded-full bg-nx-accent-wash font-semibold text-nx-ink"
                   >
-                    {index + 1}
+                    {numbers.format(index + 1)}
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold leading-6 text-nx-ink">

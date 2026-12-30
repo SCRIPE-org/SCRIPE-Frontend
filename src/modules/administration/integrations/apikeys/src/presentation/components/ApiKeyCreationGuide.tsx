@@ -122,14 +122,15 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const days = String(values.expiryDays ?? "");
   const selectedDuration = guide.customExpiry ? "custom" : days;
   const durationControl = useRef<HTMLButtonElement>(null);
+  const numbers = new Intl.NumberFormat(language);
   const duration = !guide.expirySelected
     ? undefined
     : guide.customExpiry
-      ? t(Number(days) === 1 ? "apikeys.guide.oneDay" : "apikeys.guide.days", {
-          days: Number(days),
+      ? t("apikeys.guide.days", {
+          count: Number(days),
+          days: numbers.format(Number(days)),
         })
       : expiry?.options?.find((opt) => opt.value === days)?.label;
-  const numbers = new Intl.NumberFormat(language);
   function limitSummary(value: unknown) {
     const raw = String(value ?? "").trim();
     return raw && Number.isSafeInteger(Number(raw)) ? numbers.format(Number(raw)) : raw;
@@ -142,7 +143,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
     ? label("checkAddresses")
     : openNetwork
       ? label({ v4: "allV4", v6: "allV6", both: "allNetworks" }[openNetwork])
-      : count || label(guide.restrictNetwork ? "unset" : "noIpLimit");
+      : count
+        ? numbers.format(count)
+        : label(guide.restrictNetwork ? "unset" : "noIpLimit");
   const zeroLimit = [values.rateLimitPerMinute, values.monthlyQuota].some(
     (value) => String(value ?? "").trim() !== "" && Number(value) === 0,
   );
@@ -196,7 +199,11 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   <span
                     className={`grid size-6 shrink-0 place-items-center rounded-full tabular-nums sm:size-7 ${i === index ? "bg-nx-accent-fill text-nx-on-fill" : i < index ? "bg-nx-accent-fill/20 text-nx-accent" : "border border-nx-line bg-nx-ground"}`}
                   >
-                    {i < index ? <Check aria-hidden="true" className="size-4" /> : i + 1}
+                    {i < index ? (
+                      <Check aria-hidden="true" className="size-4" />
+                    ) : (
+                      numbers.format(i + 1)
+                    )}
                   </span>
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     {label(part)}
@@ -221,7 +228,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   className="flex items-center gap-2.5 text-lg font-bold text-nx-ink outline-none sm:text-xl"
                 >
                   <span className="sr-only">
-                    {t("apikeys.guide.step", { step: index + 1, total: steps.length })}{" "}
+                    {t("apikeys.guide.step", {
+                      step: numbers.format(index + 1),
+                      total: numbers.format(steps.length),
+                    })}{" "}
                   </span>
                   {label(titles[step])}
                 </h2>
@@ -664,7 +674,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                     dir="ltr"
                     className="ms-auto text-sm font-semibold tabular-nums text-nx-ink-2"
                   >
-                    {chosenCount} / {choices.length}
+                    {numbers.format(chosenCount)} / {numbers.format(choices.length)}
                   </span>
                 </h3>
                 <ul aria-label={label("requiredChoices")} className="grid grid-cols-3 gap-1.5">

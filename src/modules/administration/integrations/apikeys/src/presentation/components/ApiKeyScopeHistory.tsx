@@ -22,7 +22,8 @@ function grants(text: string) {
 /** Only show change counts. Historical permission names and actor details stay private. */
 export function ApiKeyScopeHistory({ detail }: { detail: ApiKeyDetail }) {
   const restricted = useIsApiKeyFieldRestricted();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const number = new Intl.NumberFormat(language);
   const timeFormat = useApiKeyTimeFormat();
   if (
     restricted("scopes") ||
@@ -61,11 +62,11 @@ export function ApiKeyScopeHistory({ detail }: { detail: ApiKeyDetail }) {
               <span className="flex gap-1.5 font-semibold tabular-nums">
                 <span className="rounded-nx-md bg-nx-accent-wash px-2 py-1 text-nx-ink">
                   <span className="sr-only">{t("apikeys.scopesPanel.added")} </span>
-                  <bdi dir="ltr">+{added}</bdi>
+                  <bdi dir="ltr">+{number.format(added)}</bdi>
                 </span>
                 <span className="rounded-nx-md border border-nx-line bg-nx-ground px-2 py-1 text-nx-ink">
                   <span className="sr-only">{t("apikeys.scopesPanel.removed")} </span>
-                  <bdi dir="ltr">−{removed}</bdi>
+                  <bdi dir="ltr">−{number.format(removed)}</bdi>
                 </span>
               </span>
             </li>

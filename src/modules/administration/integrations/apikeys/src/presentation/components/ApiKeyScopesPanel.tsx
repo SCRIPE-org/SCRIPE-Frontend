@@ -54,6 +54,7 @@ export function ApiKeyScopesPanel({
   onRetryCatalog,
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(language);
   const restricted = useIsApiKeyFieldRestricted();
   const changes = draft?.changes;
   const [query, setQuery] = useState("");
@@ -219,7 +220,7 @@ export function ApiKeyScopesPanel({
           />
           {t("apikeys.scopesPanel.title")}
           <Badge variant="secondary" aria-live="polite">
-            {selected.size}
+            {numbers.format(selected.size)}
           </Badge>
         </CardTitle>
         {editable && !editing && (
@@ -298,7 +299,7 @@ export function ApiKeyScopesPanel({
                     codes.length > 0 && (
                       <div key={kind} className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="me-1 text-xs font-medium text-nx-ink-2">
-                          {t("apikeys.scopesPanel." + kind)} ({codes.length})
+                          {t("apikeys.scopesPanel." + kind)} ({numbers.format(codes.length)})
                         </span>
                         {codes.map((code) => (
                           <bdi

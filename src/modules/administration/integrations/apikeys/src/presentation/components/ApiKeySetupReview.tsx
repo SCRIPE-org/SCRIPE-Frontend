@@ -16,7 +16,7 @@ function ReviewGroup({
   children,
   count,
 }: {
-  count?: number;
+  count?: string;
   section: keyof typeof sectionIcons;
   onEdit?: Guide["back"];
   children: ReactNode;
@@ -84,7 +84,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
           </p>
         )}
       </ReviewGroup>
-      <ReviewGroup section="permissions" onEdit={edit} count={selected.length}>
+      <ReviewGroup section="permissions" onEdit={edit} count={numbers.format(selected.length)}>
         <ApiKeyScopeReview options={options} selected={selected} permissions={guide.permissions} />
       </ReviewGroup>
       {(limits.length > 0 || "ipWhitelist" in values) && (

@@ -96,7 +96,8 @@ function ScopePages({
   last: number;
   onPage: (page: number) => void;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(language);
   if (!last) return null;
   return (
     <Pagination
@@ -116,7 +117,7 @@ function ScopePages({
       >
         <bdi className="max-w-full truncate font-semibold">{label}</bdi>
         <bdi dir="ltr" className="tabular-nums">
-          {current + 1} / {last + 1}
+          {numbers.format(current + 1)} / {numbers.format(last + 1)}
         </bdi>
       </span>
       <PaginationNext
@@ -208,7 +209,8 @@ function ScopeCard({
   showLabels: boolean;
   limitId: string;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(language);
   const id = useId();
   const [open, setOpen] = useState(true);
   const [page, setPage] = useState(0);
@@ -279,7 +281,7 @@ function ScopeCard({
             dir="ltr"
             className="whitespace-nowrap text-xs font-semibold tabular-nums text-nx-ink-2"
           >
-            {group.count} / {group.total}
+            {numbers.format(group.count)} / {numbers.format(group.total)}
           </bdi>
           <ChevronDown
             aria-hidden="true"
@@ -394,7 +396,8 @@ export function ApiKeyScopePicker({
   disabled,
   error,
 }: PickerProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(language);
   const id = useId();
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -531,13 +534,15 @@ export function ApiKeyScopePicker({
                 ? t(only ? "apikeys.guide.scopeGroupSelected" : "apikeys.guide.scopeGroupAll")
                 : t(only ? "apikeys.guide.scopeSelected" : "apikeys.guide.scopeAll")}{" "}
               <span className="text-xs tabular-nums text-nx-ink-2">
-                {focused
-                  ? only
-                    ? (active?.count ?? 0)
-                    : (active?.total ?? 0)
-                  : only
-                    ? chosen.size
-                    : catalog.size + withdrawn.length}
+                {numbers.format(
+                  focused
+                    ? only
+                      ? (active?.count ?? 0)
+                      : (active?.total ?? 0)
+                    : only
+                      ? chosen.size
+                      : catalog.size + withdrawn.length,
+                )}
               </span>
             </Button>
           ))}
@@ -564,24 +569,25 @@ export function ApiKeyScopePicker({
       )}
       <output className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-nx-ink-2">
         <span>
-          {t("apikeys.guide.scopeMatches")} <bdi dir="ltr">{matchCount}</bdi>
+          {t("apikeys.guide.scopeMatches")} <bdi dir="ltr">{numbers.format(matchCount)}</bdi>
           <span className="mx-1.5" aria-hidden="true">
             ·
           </span>
           {focused ? (
             <>
-              {t("apikeys.guide.scopeTotalSelected")} <bdi dir="ltr">{chosen.size}</bdi>
+              {t("apikeys.guide.scopeTotalSelected")}{" "}
+              <bdi dir="ltr">{numbers.format(chosen.size)}</bdi>
             </>
           ) : (
             <>
-              {t("apikeys.guide.scopeGroups")} {matches.length}
+              {t("apikeys.guide.scopeGroups")} {numbers.format(matches.length)}
             </>
           )}
         </span>
         <span>
           {t("apikeys.guide.scopeBudget")}{" "}
           <bdi dir="ltr" className="font-semibold text-nx-ink">
-            {used} / {maxLength}
+            {numbers.format(used)} / {numbers.format(maxLength)}
           </bdi>
         </span>
       </output>
