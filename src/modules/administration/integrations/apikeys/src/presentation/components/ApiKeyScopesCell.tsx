@@ -22,9 +22,14 @@ function Scope({ code, preview = false }: { code: string; preview?: boolean }) {
   );
 }
 
-export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] }) {
+export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undefined }) {
   const { t, language } = useI18n();
-  if (!scopes.length) return <span className="text-sm text-nx-ink-2">—</span>;
+  if (!scopes?.length)
+    return (
+      <span className="text-sm text-nx-ink-2">
+        {t(scopes === undefined ? "apikeys.status.unknown" : "apikeys.scopesPanel.empty")}
+      </span>
+    );
   const visible = scopes.slice(0, scopes.length > 2 ? 1 : 2);
   const extra = scopes.length - visible.length;
   return (

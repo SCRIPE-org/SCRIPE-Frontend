@@ -188,6 +188,30 @@ describe("API key list revocation", () => {
     },
   );
 
+  it("matches scopes across spellings and excludes unknown grants from filter results", async () => {
+    const { client, latest } = await mountList();
+    const second = row.copyWith({ id: "second", scopes: "READ, Read" });
+    const unknown = row.copyWith({ id: "unknown", scopes: undefined });
+    const items = [row, second, unknown];
+    getAll.mockResolvedValueOnce({ items, totalCount: items.length });
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["apikeys"] });
+    });
+    await waitFor(() => expect(latest().viewModel.items).toEqual(items));
+    const filters = render(<>{latest().config.toolbarFilters}</>);
+    fireEvent.keyDown(filters.getByRole("combobox"), { key: "Enter" });
+    const option = await filters.findByRole("option", { name: "read" });
+    expect(filters.getAllByRole("option")).toHaveLength(2);
+    fireEvent.click(option);
+    expect(latest().viewModel.items).toEqual([row, second]);
+    getAll.mockResolvedValueOnce({ items: [second, unknown], totalCount: 2 });
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["apikeys"] });
+    });
+    await waitFor(() => expect(latest().viewModel.items).toEqual([second]));
+    expect(latest().config.toolbarAppliedFilters).toBeTruthy();
+  });
+
   it("drops a stale scope when a refreshed page no longer contains it", async () => {
     const { client, latest } = await mountList();
     const filters = render(<>{latest().config.toolbarFilters}</>);

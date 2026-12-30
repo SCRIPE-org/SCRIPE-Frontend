@@ -28,7 +28,11 @@ import { useApiKeyExpiryRefresh } from "./useApiKeyExpiryRefresh";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
-import type { ApiKey, CreateApiKeyRequest } from "../../domain/entities/ApiKey";
+import {
+  indexApiKeyScopes,
+  type ApiKey,
+  type CreateApiKeyRequest,
+} from "../../domain/entities/ApiKey";
 import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
 
 // Query keys for caching
@@ -111,23 +115,28 @@ export function useApiKeysViewModel() {
     status: ApiKey["status"] | null;
     code: string | null;
   }>({ scope: filterScope, name: "", status: null, code: null });
-  const scopeCodes =
+  const pageScopes = indexApiKeyScopes(
     hideScopes || vm.isPlaceholderData || vm.error || !isScopeReady
       ? []
-      : [...new Set(vm.items.flatMap((item) => item.scopesList))].sort();
+      : vm.items.flatMap((item) => item.scopesList ?? []),
+  );
+  const scopeCodes = [...pageScopes.values()].sort();
+  const selectedScope =
+    filters.code === null ? null : (pageScopes.get(filters.code.toLowerCase()) ?? null);
   if (filters.scope !== filterScope) {
     setFilters({ scope: filterScope, name: "", status: null, code: null });
-  } else if (filters.code !== null && !scopeCodes.includes(filters.code)) {
+  } else if (filters.code !== null && selectedScope === null) {
     setFilters({ ...filters, code: null });
   }
-  const selectedScope = hideScopes ? null : filters.code;
+  const selectedCode = selectedScope?.toLowerCase();
   const searchValue = hideName ? "" : filters.name;
   const selectedStatus = hideStatus ? null : filters.status;
   const term = searchValue.trim().toLowerCase();
   const pageItems = vm.items.filter(
     (item) =>
       (!term || item.name.toLowerCase().includes(term)) &&
-      (selectedScope === null || item.scopesList.includes(selectedScope)),
+      (selectedCode === undefined ||
+        item.scopesList?.some((code) => code.toLowerCase() === selectedCode)),
   );
   // The expired-only filter must also pick up newly expired keys.
   useApiKeyExpiryRefresh(

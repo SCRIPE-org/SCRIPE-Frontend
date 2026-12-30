@@ -2,9 +2,44 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { I18nProvider } from "@core/providers/i18n-provider";
 import { ar, en } from "../../../locales";
+import { ApiKeyMapper } from "../../data/mappers/ApiKeyMapper";
 import { ApiKeyScopesCell } from "../components/ApiKeyScopesCell";
 
 describe("API key scope overflow", () => {
+  it.each(["ar", "en"] as const)(
+    "distinguishes unknown and empty scopes and counts grants once in %s",
+    (language) => {
+      const copy = { ar, en }[language].apikeys;
+      const cell = (fields: { scopes?: string | null }) => {
+        const key = ApiKeyMapper.toEntity({
+          id: "id",
+          name: "Key",
+          prefix: "prefix",
+          createdAt: "2026-01-01T00:00:00Z",
+          isActive: true,
+          revokedAt: null,
+          expiresAt: null,
+          ...fields,
+        });
+        return (
+          <I18nProvider isolatedPreview initialLanguage={language} locales={[{ ar, en }]}>
+            <ApiKeyScopesCell scopes={key.scopesList} />
+          </I18nProvider>
+        );
+      };
+      const view = render(cell({}));
+      expect(view.container.textContent).toBe(copy.status.unknown);
+      view.rerender(cell({ scopes: null }));
+      expect(view.container.textContent).toBe(copy.status.unknown);
+      view.rerender(cell({ scopes: "" }));
+      expect(view.container.textContent).toBe(copy.scopesPanel.empty);
+      view.rerender(cell({ scopes: " Read ,read,WRITE,write" }));
+      expect(view.getByText("Read")).toBeTruthy();
+      expect(view.getByText("WRITE")).toBeTruthy();
+      expect(view.queryByRole("button")).toBeNull();
+    },
+  );
+
   it.each(["ar", "en"] as const)(
     "localizes overflow counts and keeps the accessible label in %s",
     (language) => {

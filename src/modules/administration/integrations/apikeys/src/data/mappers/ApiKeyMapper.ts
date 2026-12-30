@@ -10,7 +10,7 @@ export class ApiKeyMapper {
       id: dto.id,
       name: dto.name ?? "",
       prefix: dto.prefix ?? "",
-      scopes: dto.scopes ?? "",
+      scopes: typeof dto.scopes === "string" ? dto.scopes : undefined,
       expiresAt: dto.expiresAt,
       revokedAt: dto.revokedAt,
       isActive: dto.isActive,
