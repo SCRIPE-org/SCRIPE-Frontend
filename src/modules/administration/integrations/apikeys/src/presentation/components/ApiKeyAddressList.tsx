@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { apiKeyGuide } from "../apiKeyGuide";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -18,10 +19,10 @@ export function ApiKeyNetworkNotice({ value }: { value: string }) {
   const { t } = useI18n();
   const coverage = apiKeyOpenNetwork(value);
   if (!coverage) return null;
-  const message = { v4: "openV4", v6: "openV6", both: "openBoth" }[coverage];
+  const message = ({ v4: "openV4", v6: "openV6", both: "openBoth" } as const)[coverage];
   return (
     <Alert variant="warning" className="mt-2">
-      <AlertDescription>{t("apikeys.guide." + message)}</AlertDescription>
+      <AlertDescription>{apiKeyGuide(t)(message)}</AlertDescription>
     </Alert>
   );
 }
@@ -60,7 +61,7 @@ export function ApiKeyAddressList({
   const plainIpv6 = entries.some(
     (item) => item.includes(":") && !item.includes("/") && !validateApiKeyAddresses(item),
   );
-  const message = error || (issue && t("apikeys.guide." + issue));
+  const message = error || (issue && apiKeyGuide(t)(issue));
 
   function update(addresses: string[], input: string, commit = false) {
     if (disabled) return;

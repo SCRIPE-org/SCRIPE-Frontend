@@ -7,6 +7,7 @@ import { decodeCustomFieldName } from "@core/crud/customFieldsExtension";
 import { submitCrudCreate } from "@core/crud/submitCrudForm";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useI18n } from "@core/providers/i18n-provider";
+import { apiKeyGuide, type GuideLabel } from "../apiKeyGuide";
 import { useFormLifecycleGuard } from "@core/record-experience/useFormLifecycleGuard";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useFormErrorFocus } from "@core/ui/forms/useFormErrorFocus";
@@ -52,6 +53,7 @@ export function useApiKeyCreationGuide({
   hasReceipt,
 }: CreationProps) {
   const { t } = useI18n();
+  const label = apiKeyGuide(t);
   const { scope } = useEffectiveQueryScope({ requireAuth: true });
   const restricted = useIsApiKeyFieldRestricted();
   const { hasPermission, hasAnyPermission } = usePermissions();
@@ -113,7 +115,7 @@ export function useApiKeyCreationGuide({
   const ipList = String(values.ipWhitelist ?? "");
   const addresses = normalizeApiKeyAddresses(ipList);
   const stale = selected.some((code) => !available.has(code));
-  const catalogNotice = catalog.isPaused
+  const catalogNotice: GuideLabel | null = catalog.isPaused
     ? "catalogPaused"
     : catalog.isError
       ? "catalogError"
@@ -122,7 +124,7 @@ export function useApiKeyCreationGuide({
         : !options.length
           ? "catalogEmpty"
           : null;
-  const customNotice = !writableEntityTypeKey
+  const customNotice: GuideLabel | null = !writableEntityTypeKey
     ? null
     : discovery.error
       ? "customUnavailable"
@@ -130,7 +132,7 @@ export function useApiKeyCreationGuide({
         ? "customLoading"
         : null;
   const locked = issued || unconfirmed;
-  const scopeIssue = stale
+  const scopeIssue: GuideLabel | null = stale
     ? "catalogChanged"
     : selected.join(",").length > 200
       ? "scopeLength"
@@ -222,7 +224,7 @@ export function useApiKeyCreationGuide({
         if (field.name === "name" && !String(value ?? "").trim())
           newErrors.name = t("apikeys.settings.nameRequired");
         if (field.name === "ipWhitelist") {
-          if (addressIssue) newErrors.ipWhitelist = t("apikeys.guide." + addressIssue);
+          if (addressIssue) newErrors.ipWhitelist = label(addressIssue);
           else if (restrictNetwork && !addresses)
             newErrors.ipWhitelist = t("apikeys.guide.addressNeeded");
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
@@ -234,7 +236,7 @@ export function useApiKeyCreationGuide({
         }
         if (field.name === "scopes") {
           if (!selected.length) newErrors.scopes = t("apikeys.noScopesSelected");
-          else if (scopeIssue) newErrors.scopes = t("apikeys.guide." + scopeIssue);
+          else if (scopeIssue) newErrors.scopes = label(scopeIssue);
         }
         if (
           ["rateLimitPerMinute", "monthlyQuota"].includes(field.name) &&

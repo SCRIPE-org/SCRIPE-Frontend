@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { interpolateI18nParams, resolveI18nEntry } from "@core/providers/utils/i18n-plural";
 import { ar, en } from "../../../locales";
+import { apiKeyGuide } from "../apiKeyGuide";
 
 function signature(dictionary: Record<string, unknown>, prefix = "") {
   const keys: Record<string, string[]> = {};
@@ -35,9 +36,11 @@ describe("API key translations", () => {
       ["en", en, english],
       ["ar", ar, arabic],
     ] as const) {
-      const params = { count, days: String(count) };
-      const result = resolveI18nEntry(dictionary, "apikeys.guide.days", language, params);
-      expect(interpolateI18nParams(result ?? "", params)).toBe(expected);
+      const label = apiKeyGuide((key, params) => {
+        const result = resolveI18nEntry(dictionary, key, language, params);
+        return interpolateI18nParams(result ?? "", params);
+      });
+      expect(label("days", { count, days: String(count) })).toBe(expected);
     }
   });
 });

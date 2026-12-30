@@ -5,6 +5,7 @@ import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
+import { apiKeyGuide } from "../apiKeyGuide";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
@@ -235,7 +236,7 @@ export function ApiKeySettingsPanel({
   if (patch.ipWhitelist != null) {
     const issue = validateApiKeyAddresses(patch.ipWhitelist);
     const normalized = normalizeApiKeyAddresses(patch.ipWhitelist);
-    if (issue) errors.ipWhitelist = t("apikeys.guide." + issue);
+    if (issue) errors.ipWhitelist = apiKeyGuide(t)(issue);
     else if (normalized === (detail.ipWhitelist ?? "")) delete patch.ipWhitelist;
     else if (!normalized) errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
     else patch.ipWhitelist = normalized;

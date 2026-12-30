@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { FileKey, ListChecks, Pencil, SlidersHorizontal } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { apiKeyGuide } from "../apiKeyGuide";
 import { Button } from "@core/ui/button";
 import type { useApiKeyCreationGuide } from "../viewmodels/useApiKeyCreationGuide";
 import { ApiKeyScopeReview } from "./ApiKeyScopePicker";
@@ -23,7 +24,7 @@ function ReviewGroup({
 }) {
   const { t } = useI18n();
   const Icon = sectionIcons[section];
-  const title = t("apikeys.guide." + section);
+  const title = apiKeyGuide(t)(section);
   return (
     <section
       aria-label={title}
@@ -71,7 +72,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
     ["expiryDays", "rateLimitPerMinute", "monthlyQuota"].includes(f.name),
   );
   const description = String(values.description ?? "").trim();
-  const label = (key: string) => t("apikeys.guide." + key);
+  const label = apiKeyGuide(t);
   return (
     <div className="grid min-w-0 gap-y-3 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-5">
       <ReviewGroup section="basics" onEdit={edit}>

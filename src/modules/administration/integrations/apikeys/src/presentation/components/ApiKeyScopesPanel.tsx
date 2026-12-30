@@ -299,7 +299,10 @@ export function ApiKeyScopesPanel({
                     codes.length > 0 && (
                       <div key={kind} className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="me-1 text-xs font-medium text-nx-ink-2">
-                          {t("apikeys.scopesPanel." + kind)} ({numbers.format(codes.length)})
+                          {kind === "pendingAdded"
+                            ? t("apikeys.scopesPanel.pendingAdded")
+                            : t("apikeys.scopesPanel.pendingRemoved")}{" "}
+                          ({numbers.format(codes.length)})
                         </span>
                         {codes.map((code) => (
                           <bdi
