@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { WifiOff } from "lucide-react";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useParams, useRouter } from "@core/routing/navigation";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
@@ -36,8 +37,15 @@ function RetryNotice({ message, retry }: { message: string; retry: () => void })
 }
 
 export default function ApiKeyDetailView() {
-  const params = useParams();
-  const id = Array.isArray(params?.id) ? params.id[0] : (params?.id ?? "");
+  const id = useParams()?.id;
+  const { t } = useI18n();
+  useBreadcrumbOverride(t("apikeys.detailTitle"));
+  // Integrations emits one unpadded base64url segment. The server resolves ownership.
+  if (typeof id !== "string" || !id || /[^A-Za-z0-9_-]/.test(id)) return <DetailReadError />;
+  return <ApiKeyRecord key={id} id={id} />;
+}
+
+function ApiKeyRecord({ id }: { id: string }) {
   const vm = useApiKeyDetailViewModel(id);
   if (!vm.isScopeReady || vm.isDetailLoading) {
     return (
@@ -52,11 +60,8 @@ export default function ApiKeyDetailView() {
     );
   }
   const status = vm.detailError && "status" in vm.detailError ? vm.detailError.status : undefined;
-  const retainEdits = status === 503 && !!id && vm.canUpdate && vm.lifecycleStatus === "active";
-  const failure =
-    vm.detailError || !vm.detail ? (
-      <DetailReadError vm={vm} missingId={!id} status={status} />
-    ) : null;
+  const retainEdits = status === 503 && vm.canUpdate && vm.lifecycleStatus === "active";
+  const failure = vm.detailError || !vm.detail ? <DetailReadError vm={vm} status={status} /> : null;
   if (!vm.detail || (vm.detailError && !retainEdits)) return failure;
   return (
     <EditorSession
@@ -68,20 +73,12 @@ export default function ApiKeyDetailView() {
   );
 }
 
-function DetailReadError({
-  vm,
-  missingId,
-  status,
-}: {
-  vm: DetailModel;
-  missingId: boolean;
-  status: unknown;
-}) {
+function DetailReadError({ vm, status }: { vm?: DetailModel; status?: unknown }) {
   const router = useRouter();
   const { t } = useI18n();
-  const missing = missingId || status === 404;
+  const missing = !vm || status === 404;
   const denied = status === 401 || status === 403;
-  const waiting = vm.detailPaused && !missing && !denied;
+  const waiting = !missing && !denied && vm.detailPaused;
   return (
     <div className="mx-auto flex max-w-lg flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
       {waiting && <WifiOff className="size-6 text-nx-ink-2" aria-hidden="true" />}
