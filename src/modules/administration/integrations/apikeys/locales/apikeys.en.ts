@@ -201,6 +201,7 @@ export const en = {
     keyAlreadyIssued:
       "This key was already issued. Restore the original key settings to save custom fields, or close this form and edit the key from its detail page.",
     createRejected: "The API key was not created. Check your entries and the API key limit.",
+    quotaUnavailable: "We couldn't verify the API key limit. No key was created. Try again later.",
     issuanceUnconfirmed:
       "We could not confirm whether the key was created. Close this form and check the current tenant API keys before creating another key.",
     created: "API Key Generated Successfully",

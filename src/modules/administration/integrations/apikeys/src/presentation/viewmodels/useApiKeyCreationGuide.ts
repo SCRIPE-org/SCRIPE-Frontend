@@ -8,6 +8,7 @@ import { submitCrudCreate } from "@core/crud/submitCrudForm";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useI18n } from "@core/providers/i18n-provider";
 import { apiKeyGuide, type GuideLabel } from "../apiKeyGuide";
+import { ApiKeyQuotaUnavailableError } from "./useApiKeyIssuance";
 import { useFormLifecycleGuard } from "@core/record-experience/useFormLifecycleGuard";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useFormErrorFocus } from "@core/ui/forms/useFormErrorFocus";
@@ -154,7 +155,7 @@ export function useApiKeyCreationGuide({
       return remaining;
     });
   }
-  const [rejected, setRejected] = useState(false);
+  const [rejection, setRejection] = useState<"quota" | "rejected" | null>(null);
   const [pending, setPending] = useState(false);
   const [issued, setIssued] = useState(false);
   const submitting = useRef(false);
@@ -236,7 +237,7 @@ export function useApiKeyCreationGuide({
     }))
       if (canChange(key)) lifecycle.setFieldValue(key, next);
     clearIssue(name);
-    setRejected(false);
+    setRejection(null);
   }
 
   function chooseNetwork(value: string) {
@@ -260,7 +261,7 @@ export function useApiKeyCreationGuide({
   function back(target: Step) {
     if (locked || busy || steps.indexOf(target) >= index) return;
     setIssues({});
-    setRejected(false);
+    setRejection(null);
     setStep(target);
   }
 
@@ -330,7 +331,7 @@ export function useApiKeyCreationGuide({
     }
     submitting.current = true;
     setPending(true);
-    setRejected(false);
+    setRejection(null);
     try {
       await submitCrudCreate(vm, {
         data: toSubmitData(
@@ -348,7 +349,8 @@ export function useApiKeyCreationGuide({
       });
     } catch (cause) {
       if (hasReceipt()) setIssued(true);
-      else if (!isSudoCancelledError(cause)) setRejected(true);
+      else if (!isSudoCancelledError(cause))
+        setRejection(cause instanceof ApiKeyQuotaUnavailableError ? "quota" : "rejected");
     } finally {
       submitting.current = false;
       setPending(false);
@@ -373,7 +375,12 @@ export function useApiKeyCreationGuide({
     permissions: catalog.data,
     addresses,
     errors,
-    notice: rejected ? t("apikeys.createRejected") : "",
+    notice:
+      rejection === "quota"
+        ? t("apikeys.quotaUnavailable")
+        : rejection
+          ? t("apikeys.createRejected")
+          : "",
     blocked,
     lostRestriction,
     issued,

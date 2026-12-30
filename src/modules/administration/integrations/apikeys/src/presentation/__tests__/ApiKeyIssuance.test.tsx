@@ -1321,6 +1321,7 @@ describe("API key issuance", () => {
     [409, { statusCode: 409, errorCode: "OPERATION_CONFLICT" }, false],
     [409, { statusCode: 503, errorCode: "ENTITY_CONCURRENCY_CONFLICT" }, false],
     [503, { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" }, false],
+    [503, { statusCode: 503, errorCode: "ApiKey.QuotaUnavailable" }, false],
   ] as const)(
     "distinguishes a rotation conflict from an uncertain result (%i, %o)",
     async (status, details, conflict) => {
