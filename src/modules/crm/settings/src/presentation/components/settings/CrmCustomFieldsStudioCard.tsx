@@ -162,7 +162,7 @@ export function CrmCustomFieldsStudioCard({
           <span className="text-xs font-semibold text-nx-ink">
             {t("crm.settings.integrations.customFieldsTitle")}
           </span>
-          <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px] font-mono">
+          <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[11px] font-mono">
             custom:&lt;field_key&gt;
           </Badge>
         </div>
@@ -366,20 +366,20 @@ export function CrmCustomFieldsStudioCard({
               </span>
               <Badge
                 variant="outline"
-                className="font-mono text-[10px] border-nx-line bg-nx-surface text-nx-ink-2"
+                className="font-mono text-[11px] border-nx-line bg-nx-surface text-nx-ink-2"
               >
                 custom:{field.key}
               </Badge>
-              <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-3">
+              <Badge variant="outline" className="text-[11px] border-nx-line text-nx-ink-3">
                 {field.entityTypeKey}
               </Badge>
-              <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-3">
+              <Badge variant="outline" className="text-[11px] border-nx-line text-nx-ink-3">
                 {field.valueType}
               </Badge>
               {field.defaultStageGateKey && (
                 <Badge
                   variant="outline"
-                  className="border-primary/40 bg-nx-accent-wash text-nx-accent text-[10px] gap-1"
+                  className="border-primary/40 bg-nx-accent-wash text-nx-accent text-[11px] gap-1"
                 >
                   <CheckCircle2 className="size-2.5" /> {t("crm.settings.integrations.gatePrefix")}:{" "}
                   {field.defaultStageGateKey}

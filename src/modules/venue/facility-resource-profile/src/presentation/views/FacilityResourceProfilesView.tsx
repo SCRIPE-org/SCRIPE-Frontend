@@ -144,7 +144,7 @@ export const FacilityResourceProfilesView = React.memo(function FacilityResource
           description={t("resourceProfile.noFacilitiesDescription")}
           action={
             <Button onClick={() => setQuickCreateFacilityOpen(true)}>
-              <Plus className="mr-1 size-4" />
+              <Plus className="me-1 size-4" />
               {t("facility.addNew") || "New Facility"}
             </Button>
           }

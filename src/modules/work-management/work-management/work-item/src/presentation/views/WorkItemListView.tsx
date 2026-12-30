@@ -36,7 +36,7 @@ const PRIORITY_TONES: Record<number, "neutral" | "info" | "warning" | "danger"> 
 // blocks leaving the optional field empty). The backend is the real gate:
 // OwnerEntityId's type key is validated against the cross-module registry
 // server-side. assignedToId used to be a raw-GUID text field too, but is now
-// a server-searched admin picker (below) -- AssignedToId is still
+// a server-searched user picker (below) -- AssignedToId is still
 // existence/tenant-validated server-side (F-29), the picker just removes the
 // need to already know and type the GUID by hand.
 const GUID_PATTERN =
@@ -48,7 +48,7 @@ const GUID_PATTERN =
 export const WorkItemListView = React.memo(function WorkItemListView() {
   useModuleLocales(() => import("../../../locales"), "workManagement");
   const { t, language } = useI18n();
-  const { vm, searchAssignableAdmins } = useWorkItemViewModel();
+  const { vm, searchAssignableUsers } = useWorkItemViewModel();
 
   const statusOptions = useMemo(
     () => [
@@ -210,17 +210,17 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
         {
           name: "assignedToId",
           label: t("workItem.fields.assignedToId"),
-          // Server-searched admin picker instead of a raw-GUID text field —
-          // reuses the same GET /api/v1/Admins search the Leads module's
-          // assignable-admins picker calls (see useWorkItemViewModel
-          // .searchAssignableAdmins / WorkItemService.searchAssignableAdmins).
+          // Server-searched user picker instead of a raw-GUID text field —
+          // reuses the same GET /api/v1/users search the Leads module's
+          // assignable-users picker calls (see useWorkItemViewModel
+          // .searchAssignableUsers / WorkItemService.searchAssignableUsers).
           type: "server-select" as const,
           searchType: "server" as const,
-          onServerSearch: searchAssignableAdmins,
+          onServerSearch: searchAssignableUsers,
           placeholder: t("workItem.placeholders.assignedToId"),
           searchPlaceholder: t("workItem.placeholders.assignedToSearch"),
-          noResultsText: t("workItem.search.noAdminsFound"),
-          searchingText: t("workItem.search.searchingAdmins"),
+          noResultsText: t("workItem.search.noUsersFound"),
+          searchingText: t("workItem.search.searchingUsers"),
           description: t("workItem.help.assignedTo"),
         },
       ],
@@ -256,11 +256,11 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
           label: t("workItem.fields.assignedToId"),
           type: "server-select" as const,
           searchType: "server" as const,
-          onServerSearch: searchAssignableAdmins,
+          onServerSearch: searchAssignableUsers,
           placeholder: t("workItem.placeholders.assignedToId"),
           searchPlaceholder: t("workItem.placeholders.assignedToSearch"),
-          noResultsText: t("workItem.search.noAdminsFound"),
-          searchingText: t("workItem.search.searchingAdmins"),
+          noResultsText: t("workItem.search.noUsersFound"),
+          searchingText: t("workItem.search.searchingUsers"),
           description: t("workItem.help.assignedTo"),
         },
         { name: "isActive", label: t("workItem.fields.isActive"), type: "switch" as const },
@@ -311,7 +311,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       priorityOptions,
       priorityLabels,
       vm,
-      searchAssignableAdmins,
+      searchAssignableUsers,
     ],
   );
 

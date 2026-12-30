@@ -9,7 +9,7 @@
  * `useAppStore.restrictedFields` (`Record<resource, fieldName[]>`).
  *
  * @example
- * const isRestricted = useIsFieldRestricted("admins");
+ * const isRestricted = useIsFieldRestricted("users");
  * columns.filter((col) => !isRestricted(col.key));
  */
 
@@ -30,10 +30,10 @@ export function useRestrictedFields(resource?: string): string[] {
   return useMemo(() => {
     if (!resource) return EMPTY;
     // The map's KEYS are lowercased server-side when the token data is built
-    // (`AdminSecurityService.ExtractTokenData` lowercases the permission resource,
+    // (`UserSecurityService.ExtractTokenData` lowercases the permission resource,
     // and the group-restriction merge lowercases its own key too). Every screen's
     // `resource` string happens to be lowercase today, so an exact-match index
-    // works by luck; lowercasing here means one screen declaring `"Admins"` cannot
+    // works by luck; lowercasing here means one screen declaring `"Users"` cannot
     // silently make the whole filter inert.
     return allRestrictedFields[resource.toLowerCase()] ?? EMPTY;
   }, [allRestrictedFields, resource]);
@@ -49,7 +49,7 @@ export function useRestrictedFields(resource?: string): string[] {
  *   enforcement surfaces (the response middleware, the authorization filter, and
  *   `CustomFieldRestrictionResolver`).
  *
- * A case-SENSITIVE client filter therefore disagrees with the server: an admin who
+ * A case-SENSITIVE client filter therefore disagrees with the server: a user who
  * restricts `Salary` gets a column that still renders, against a server that has
  * already stopped sending the value. Nulled cells look like missing data, not like
  * security. The two tiers have to agree.

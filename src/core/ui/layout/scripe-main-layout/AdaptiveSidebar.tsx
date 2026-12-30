@@ -12,7 +12,7 @@
  *  - Scroll-aware `.navScroll` hairline shadow (`data-scrolled="true"` when `scrollTop > 2`).
  *  - Collapsible workspace-scoped "Pinned" section (`scr_pref_sidebar_pins`, max 4, 0 defaults).
  *  - Footer workspace quick-tools menu (`Focus Mode`, `Expand/Collapse Sidebar`, `All Workspaces`,
- *    `Back to Admin`, `Start Page`, and `Preferences`), zero static/fake version controls.
+ *    `Back to User`, `Start Page`, and `Preferences`), zero static/fake version controls.
  */
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -123,10 +123,10 @@ export interface AdaptiveSidebarProps {
   startPageIndicatorLabel?: string;
   /** Contextual in-sidebar action state from `useRailStartPageToggle`. */
   startPageAction?: RailStartPageActionState;
-  /** True when inside a non-primary module workspace with an accessible Admin workspace. */
-  canGoBackToAdmin?: boolean;
-  /** Navigates back to the user's primary Admin workspace. */
-  onGoBackToAdmin?: () => void;
+  /** True when inside a non-primary module workspace with an accessible User workspace. */
+  canGoBackToUser?: boolean;
+  /** Navigates back to the user's primary User workspace. */
+  onGoBackToUser?: () => void;
   /** Optional toggle button ref for focus restoration. */
   toggleButtonRef?: React.Ref<HTMLButtonElement>;
   /** Optional workspace switcher slot rendered inside mobile/tablet drawers. */
@@ -206,8 +206,8 @@ export function AdaptiveSidebar({
   customStartPageHref,
   startPageIndicatorLabel,
   startPageAction,
-  canGoBackToAdmin = false,
-  onGoBackToAdmin,
+  canGoBackToUser = false,
+  onGoBackToUser,
   toggleButtonRef,
   drawerWorkspaceHeader,
   isLoading = false,
@@ -884,10 +884,10 @@ export function AdaptiveSidebar({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              data-nav-chrome="dark"
               side="top"
               align="start"
               sideOffset={8}
+              data-adaptive-overlay="true"
               className="w-60"
             >
               <DropdownMenuItem
@@ -942,16 +942,16 @@ export function AdaptiveSidebar({
                   <span>{t("chrome.allWorkspaces")}</span>
                 </Link>
               </DropdownMenuItem>
-              {canGoBackToAdmin && onGoBackToAdmin && (
+              {canGoBackToUser && onGoBackToUser && (
                 <DropdownMenuItem
-                  data-testid="adaptive-footer-back-to-admin"
+                  data-testid="adaptive-footer-back-to-user"
                   onSelect={() => {
                     onNavigate?.();
-                    onGoBackToAdmin();
+                    onGoBackToUser();
                   }}
                 >
                   <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  <span>{t("chrome.backToAdmin")}</span>
+                  <span>{t("chrome.backToUser")}</span>
                 </DropdownMenuItem>
               )}
               {startPageAction && startPageAction.kind !== "hidden" && (

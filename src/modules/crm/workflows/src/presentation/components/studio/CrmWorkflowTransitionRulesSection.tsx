@@ -63,7 +63,7 @@ export function CrmWorkflowTransitionRulesSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between pt-1">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-nx-ink-2 font-semibold">
+        <span className="text-[11px] text-nx-ink-2 font-semibold ltr:font-mono ltr:uppercase ltr:tracking-wider">
           {t("crmWorkflows.pipelinesPage.rulesFourCategoriesHeader")}
         </span>
         <Button
@@ -94,7 +94,7 @@ export function CrmWorkflowTransitionRulesSection({
               {openSection === cat.id ? (
                 <ChevronDown className="w-3.5 h-3.5" />
               ) : (
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
               )}
             </Button>
             <Button

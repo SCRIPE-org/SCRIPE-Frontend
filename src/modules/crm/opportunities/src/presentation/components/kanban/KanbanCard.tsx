@@ -84,7 +84,7 @@ export function KanbanCard({
 
   const accountLabel =
     opportunity.accountDisplayName ||
-    opportunity.partyDisplayName ||
+    opportunity.canonicalContactDisplayName ||
     opportunity.primaryContactName;
   const winPct = matchedStage?.winProbabilityPercent;
   const canMoveBackward = currentStageIndex > 0;

@@ -52,7 +52,7 @@ export function PlanFeaturesMatrixSection({
                   <span className="text-xs font-bold text-nx-ink">{feat.featureName}</span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-mono border-nx-line text-nx-ink-3"
+                    className="text-[11px] font-mono border-nx-line text-nx-ink-3"
                   >
                     {feat.category}
                   </Badge>
@@ -63,7 +63,7 @@ export function PlanFeaturesMatrixSection({
               {feat.state === "allowed" ? (
                 <Badge
                   variant="outline"
-                  className="border-success/30 text-success bg-success/10 text-[10px] gap-1 shrink-0"
+                  className="border-success/30 text-success bg-success/10 text-[11px] gap-1 shrink-0"
                 >
                   <CheckCircle2 className="h-3 w-3" />
                   <span>{t("profile.plan.stateAllowed")}</span>

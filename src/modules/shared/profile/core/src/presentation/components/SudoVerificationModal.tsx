@@ -161,7 +161,7 @@ export function SudoVerificationModal() {
                 <Badge
                   variant="outline"
                   data-testid="sudo-policy-badge"
-                  className="text-[10px] border-nx-line text-nx-ink-2 mt-1"
+                  className="text-[11px] border-nx-line text-nx-ink-2 mt-1"
                 >
                   {policyLabel}
                 </Badge>

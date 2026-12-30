@@ -165,7 +165,7 @@ export const ar = {
       englishLabelField: "التسمية بالإنجليزية",
       arabicLabelField: "التسمية بالعربية",
       // نفس القيمة الحرفية في كلا الملفين عمداً — انظر التعليق في editions.en.ts.
-      englishLabelPlaceholder: "e.g. Up to 25 Admins",
+      englishLabelPlaceholder: "e.g. Up to 25 Users",
       arabicLabelPlaceholder: "مثال: حتى 25 مشرف",
       removeFeature: "إزالة الميزة",
       featureRemoved: "تمت إزالة الميزة",
@@ -324,7 +324,7 @@ export const ar = {
         compareAll: "مقارنة جميع الميزات",
         allPreviousPlus: "جميع ميزات {prev}، بالإضافة إلى:",
         customPricing: "مخصص",
-        adminPreview: "معاينة المدير فقط",
+        userPreview: "معاينة المدير فقط",
         matrixTitle: "مقارنة الميزات",
         showAllFeatures: "عرض جميع الميزات",
         hideFeatures: "إخفاء تفاصيل الميزات",

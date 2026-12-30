@@ -7,7 +7,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
 import { dossierKeys, useProfileDossierViewModel } from "../viewmodels/useProfileDossierViewModel";
 import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
 
 const { mockGetProfile, mockUpdateProfile, mockToastError, mockToastWarning } = vi.hoisted(() => ({
@@ -87,12 +87,12 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
     useAppStore.setState({
       user: {
         id: "adm-1",
-        username: "branch.admin",
+        username: "branch.user",
         email: "ops@ahly.test",
         firstName: "Omar",
         lastName: "Nabil",
         tenantId: "tenant-a",
-        roles: ["ADMIN"],
+        roles: ["USER"],
         permissions: [],
       } as unknown as ReturnType<typeof useAppStore.getState>["user"],
       tenantCode: "ahly",
@@ -103,17 +103,17 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
   it("hides branch selector when principalContext has empty availableBranches even if legacy profile.availableAcademies is non-empty", () => {
     const profileWithStaleAcademies = {
       id: "adm-1",
-      username: "branch.admin",
+      username: "branch.user",
       firstName: "Omar",
       lastName: "Nabil",
       availableAcademies: [
         { id: "stale-club-id", name: "Tenant Conflated As Branch", isCurrent: true },
       ],
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     const emptyBranchesPrincipal: AccountPrincipalContext = {
       principalKind: "TenantUser",
-      isSuperAdmin: false,
+      isSuperUser: false,
       controlPlaneLabel: "Al-Ahly Sporting Club",
       activeTenantId: "tenant-a",
       activeTenantName: "Al-Ahly Sporting Club",
@@ -142,7 +142,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
   it("submits validated activeBranchId, scopes profile query keys per tenant, and refuses/rolls back unauthorized switches", async () => {
     const baseProfile = {
       id: "adm-1",
-      username: "branch.admin",
+      username: "branch.user",
       firstName: "Omar",
       lastName: "Nabil",
       phoneNumber: "+201000000001",
@@ -157,7 +157,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
       ],
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "Al-Ahly Sporting Club",
         activeTenantId: "tenant-a",
         activeTenantName: "Al-Ahly Sporting Club",
@@ -170,7 +170,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
           { branchId: "enc-branch-2", branchName: "Zamalek HQ", isCurrent: false },
         ],
       },
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     mockGetProfile.mockResolvedValue(baseProfile);
     mockUpdateProfile.mockResolvedValueOnce({
@@ -217,11 +217,11 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
 
     // Next attempt rejected by backend 403 -> must rollback UI selection + cached profile & context and surface error toast
     client.setQueryData(sovereignAccountKeys.context("tenant-a"), {
-      adminId: "adm-1",
+      userId: "adm-1",
       activeBranchName: "Zamalek HQ",
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "Al-Ahly Sporting Club",
         activeBranchId: "enc-branch-2",
         activeBranchName: "Zamalek HQ",
@@ -244,7 +244,7 @@ describe("ORG-NART-14 & OSEC-15 Account real-branch parity", () => {
 
     await waitFor(() => expect(mockToastError).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(result.current.selectedAcademyId).toBe("enc-branch-2"));
-    const rolledBackProfile = client.getQueryData<AdminProfile>(dossierKeys.profile("tenant-a"));
+    const rolledBackProfile = client.getQueryData<UserProfile>(dossierKeys.profile("tenant-a"));
     expect(rolledBackProfile?.activeBranchName).toBe("Zamalek HQ");
   });
 });

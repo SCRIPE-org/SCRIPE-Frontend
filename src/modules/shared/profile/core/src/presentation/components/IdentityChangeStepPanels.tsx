@@ -42,7 +42,7 @@ export function IdentityChangeStepProgress({ step }: { step: 1 | 2 | 3 }) {
                 style={{ minWidth: 14, minHeight: 14 }}
               />
             ) : (
-              <span className="font-mono text-[10px]">{item.num}.</span>
+              <span className="font-mono text-[11px]">{item.num}.</span>
             )}
             <span className="truncate">{item.label}</span>
           </div>
@@ -92,7 +92,7 @@ export function IdentityChangeStep1({
           </p>
           <p className="text-xs font-mono font-semibold text-nx-ink">{currentValue}</p>
         </div>
-        <Badge variant="outline" className="border-success/40 text-success text-[10px]">
+        <Badge variant="outline" className="border-success/40 text-success text-[11px]">
           {t("profile.verified")}
         </Badge>
       </div>

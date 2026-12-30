@@ -106,8 +106,13 @@ export type HostCustomFieldsSectionProps = Omit<CustomFieldsSectionProps, "confi
   disabled?: boolean;
 };
 
+/** Localized copy travels with the cached form definition, separately from values and rules. */
+export type CustomFieldFormConfig = FieldConfig & {
+  arabicDisplay?: Pick<FieldConfig, "label" | "placeholder" | "description">;
+};
+
 export interface CustomFieldsExtensionApi {
-  getFormFields: (entityTypeKey: string, ownerId?: string) => Promise<FieldConfig[]>;
+  getFormFields: (entityTypeKey: string, ownerId?: string) => Promise<CustomFieldFormConfig[]>;
   saveValues: (
     entityTypeKey: string,
     ownerId: string,

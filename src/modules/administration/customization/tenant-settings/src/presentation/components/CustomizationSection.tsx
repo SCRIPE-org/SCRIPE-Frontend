@@ -1,0 +1,271 @@
+// FILE-EXCEPTION: file length
+"use client";
+import { useMemo } from "react";
+import { useI18n } from "@core/providers/i18n-provider";
+
+import { useCustomizationViewModel } from "../viewmodels/useCustomizationViewModel";
+import { Button } from "@core/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
+import { Badge } from "@core/ui/badge";
+import { Switch } from "@core/ui/switch";
+import { Label } from "@core/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { EmptyState } from "@core/ui/empty-state";
+import {
+  TanStackCrudTable,
+  CellDate,
+  CellStatusDot,
+  type CellStatusDotTone,
+  type DataGridColumn,
+} from "@core/crud";
+import { RotateCcw, History, Settings, User, CheckCircle2, Info } from "lucide-react";
+import type { TenantSettings } from "../../domain/entities/TenantSettings";
+
+interface CustomizationSectionProps {
+  settings: TenantSettings;
+}
+
+/** Maps an audit-log change type to the semantic dot tone that best reports it. */
+function changeTypeTone(changeType: string): CellStatusDotTone {
+  if (changeType === "rollback") return "info";
+  if (changeType === "draft-discard") return "warning";
+  if (changeType.includes("safe-mode") || changeType === "publish") return "accent";
+  return "neutral";
+}
+
+/**
+ * CustomizationSection — Unpublished Draft Lifecycle + Audit Log + User Preferences.
+ * Basic branding saves directly via the main settings form (`SCRIPE-825` lean governed branding).
+ */
+export function CustomizationSection({ settings }: CustomizationSectionProps) {
+  const { t } = useI18n();
+  const vm = useCustomizationViewModel();
+  const c = (key: string) => t(`tenantSettings.customization.${key}`);
+
+  type AuditLogEntry = NonNullable<typeof vm.auditLog>["items"][number];
+
+  const auditColumns = useMemo<DataGridColumn<AuditLogEntry>[]>(
+    () => [
+      {
+        key: "versionNumber",
+        label: c("version"),
+        priority: "core",
+        locked: true,
+        render: (_val, entry) => (
+          <Badge variant="outline" className="tabular-nums">
+            v{entry.versionNumber}
+          </Badge>
+        ),
+      },
+      {
+        key: "changeType",
+        label: c("action"),
+        priority: "core",
+        render: (_val, entry) => (
+          <CellStatusDot label={entry.changeType} tone={changeTypeTone(entry.changeType)} />
+        ),
+      },
+      {
+        key: "changedByUserName",
+        label: c("changedBy"),
+        priority: "secondary",
+        render: (_val, entry) => (
+          <span className="text-nx-ink-2">{entry.changedByUserName || "—"}</span>
+        ),
+      },
+      {
+        key: "changedAt",
+        label: c("date"),
+        priority: "core",
+        render: (_val, entry) => <CellDate value={entry.changedAt} format="datetime" />,
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t],
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* ── Unpublished Draft Indicator ────────────── */}
+      {settings.draftBrandingJson && (
+        <Card className="border-warning/30 bg-warning/5">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-warning">
+              <Info className="h-5 w-5" aria-hidden="true" />
+              {c("draftPending")}
+            </CardTitle>
+            <CardDescription>
+              {c("draftPendingDesc")}
+              {" · "}
+              {c("currentVersion")}: <Badge variant="outline">v{settings.settingsVersion}</Badge>
+            </CardDescription>
+          </CardHeader>
+          {vm.canUpdateSettings && (
+            <CardContent className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                loading={vm.isPublishing}
+                disabled={vm.isPublishing || vm.isDiscarding}
+                onClick={() => vm.publishBranding(settings.settingsVersion)}
+              >
+                {vm.isPublishing ? c("publishing") : c("publish")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={vm.isDiscarding}
+                disabled={vm.isPublishing || vm.isDiscarding}
+                onClick={() => vm.discardDraft()}
+                className="border-warning/30 text-warning hover:bg-warning/10"
+              >
+                {vm.isDiscarding ? c("discarding") : c("discardDraft")}
+              </Button>
+            </CardContent>
+          )}
+        </Card>
+      )}
+
+      {/* ── Version History (Audit Log) ────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <History className="h-5 w-5" aria-hidden="true" />
+            {c("versionHistory")}
+          </CardTitle>
+          <CardDescription>
+            {c("versionHistoryDesc")} · {c("currentVersion")}:{" "}
+            <Badge variant="outline">v{settings.settingsVersion}</Badge>
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TanStackCrudTable
+            tableId="user.tenant-settings.audit"
+            data={vm.auditLog?.items ?? []}
+            columns={auditColumns}
+            loading={vm.isAuditLogLoading}
+            overrideTableStyle="minimal"
+            hideToolbar
+            enableColumnVisibility={false}
+            hidePagination={false}
+            pagination={{
+              currentPage: vm.auditPage,
+              pageSize: 10,
+              itemsCount: vm.auditLog?.totalCount ?? 0,
+              onPageChange: vm.setAuditPage,
+            }}
+            renderActions={
+              vm.canUpdateSettings
+                ? (entry) => (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => vm.rollback(entry.versionNumber)}
+                      disabled={vm.isRollingBack}
+                    >
+                      <RotateCcw className="me-1 h-3 w-3" aria-hidden="true" />
+                      {c("restore")}
+                    </Button>
+                  )
+                : undefined
+            }
+            emptyState={<EmptyState bare size="sm" icon={History} title={c("noHistory")} />}
+          />
+        </CardContent>
+      </Card>
+
+      {/* ── Tenant Default Display Preferences (typed TenantSettings fields) ── */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <User className="h-5 w-5" aria-hidden="true" />
+            {c("userPrefs")}
+          </CardTitle>
+          <CardDescription>{c("userPrefsDesc")}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <>
+            {/* Theme Selector */}
+            <div className="grid gap-2">
+              <Label>{c("theme")}</Label>
+              <Select
+                value={vm.prefsForm.theme}
+                onValueChange={(val) => vm.updatePrefsField("theme", val)}
+              >
+                <SelectTrigger className="w-full sm:w-[250px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="dark">{c("themeDark")}</SelectItem>
+                  <SelectItem value="light">{c("themeLight")}</SelectItem>
+                  <SelectItem value="system">{c("themeSystem")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Sidebar Collapsed Toggle */}
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label>{c("sidebarCollapsed")}</Label>
+              </div>
+              <Switch
+                checked={vm.prefsForm.sidebarCollapsed}
+                onCheckedChange={(val) => vm.updatePrefsField("sidebarCollapsed", val)}
+              />
+            </div>
+
+            {/* Language Selector */}
+            <div className="grid gap-2">
+              <Label>{c("language")}</Label>
+              <Select
+                value={vm.prefsForm.language}
+                onValueChange={(val) => vm.updatePrefsField("language", val)}
+              >
+                <SelectTrigger className="w-full sm:w-[250px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">{c("langEn")}</SelectItem>
+                  <SelectItem value="ar">{c("langAr")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Info about how prefs work */}
+            <div className="border-t border-nx-line pt-3 text-xs text-nx-ink-3">
+              <p>{c("prefsInfo")}</p>
+            </div>
+
+            {/* Save Button with Success Animation */}
+            <Button
+              onClick={vm.saveUserPrefs}
+              disabled={(!vm.isPrefsChanged && !vm.isSaveSuccess) || !vm.canUpdateSettings}
+              loading={vm.isSavingUserPrefs}
+              size="sm"
+              className={
+                vm.isSaveSuccess
+                  ? "pointer-events-none bg-success transition-colors duration-nx-panel ease-nx-enter hover:bg-success motion-reduce:transition-none"
+                  : "transition-colors duration-nx-panel ease-nx-enter motion-reduce:transition-none"
+              }
+            >
+              {!vm.isSavingUserPrefs &&
+                (vm.isSaveSuccess ? (
+                  <>
+                    <CheckCircle2 className="me-2 h-4 w-4" aria-hidden="true" />
+                    {c("prefsSaved")}
+                  </>
+                ) : (
+                  <>
+                    <Settings className="me-2 h-4 w-4" aria-hidden="true" />
+                    {c("savePreferences")}
+                  </>
+                ))}
+              {vm.isSavingUserPrefs && c("savingPreferences")}
+            </Button>
+          </>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

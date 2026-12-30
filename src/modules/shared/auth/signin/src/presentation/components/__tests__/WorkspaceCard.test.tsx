@@ -25,7 +25,7 @@ function buildWorkspace(overrides: Partial<WorkspaceChoice> = {}): WorkspaceChoi
     tenantCode: "acme",
     tenantName: "Acme Co",
     logoUrl: null,
-    isPlatformAdmin: false,
+    isPlatformUser: false,
     isActivated: true,
     isPasswordVerified: false, // -> "passwordRequired" state, expandable inline password form
     ...overrides,

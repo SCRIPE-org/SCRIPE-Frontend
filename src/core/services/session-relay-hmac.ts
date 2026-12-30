@@ -4,6 +4,8 @@ export {
   clearRelayCookies,
   extractRelaySessionTokens,
   isValidPrincipalType,
+  LEGACY_RELAY_COOKIE_DEV_HTTP,
+  LEGACY_RELAY_COOKIE_PROD,
   readRelayCookie,
   RELAY_COOKIE_DEV_HTTP,
   RELAY_COOKIE_PROD,

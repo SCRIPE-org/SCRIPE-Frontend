@@ -45,7 +45,7 @@ export interface TenantKpiProductsMetric {
 
 export interface TenantKpisData {
   setupCompletion: TenantKpiCardMetric;
-  adminsAndUsers: TenantKpiCardMetric;
+  operationalUsers: TenantKpiCardMetric;
   branchesAndSites: TenantKpiBranchesMetric;
   enabledProducts: TenantKpiProductsMetric;
 }

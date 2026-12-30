@@ -44,8 +44,8 @@ export interface CrmOpportunity {
   leadId?: string | null;
   accountId?: string | null;
   accountDisplayName?: string | null;
-  partyId?: string | null;
-  partyDisplayName?: string | null;
+  canonicalContactId?: string | null;
+  canonicalContactDisplayName?: string | null;
   contactId?: string | null;
   primaryContactName?: string | null;
   pipelineId: string;
@@ -122,7 +122,7 @@ export interface CreateOpportunityInput {
   targetStageKey?: string;
   targetCloseDate?: string;
   dealKind?: DealKind;
-  partyId?: string;
+  canonicalContactId?: string;
   accountId?: string;
   leadId?: string;
   ownerUserId?: string;
@@ -142,7 +142,7 @@ export interface UpdateOpportunityInput {
   targetCloseDate?: string;
   dealKind?: DealKind;
   accountId?: string;
-  partyId?: string;
+  canonicalContactId?: string;
   expectedRowVersion?: string;
   idempotencyKey?: string;
 }
@@ -165,7 +165,7 @@ export interface MoveOpportunityStageInput {
   reason?: string;
   expectedRowVersion?: string;
   idempotencyKey?: string;
-  partyId?: string;
+  canonicalContactId?: string;
   accountId?: string;
   contactId?: string;
   ownerUserId?: string;

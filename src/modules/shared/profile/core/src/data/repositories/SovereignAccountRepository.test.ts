@@ -31,9 +31,9 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     await repo.sendEmailVerification();
     expect(api.post).toHaveBeenCalledWith(PROFILE_ENDPOINTS.ACCOUNT.SEND_EMAIL_VERIFICATION, {});
 
-    await repo.sendEmailVerification({ targetEmail: "new.admin@scripe.org", mode: "email" });
+    await repo.sendEmailVerification({ targetEmail: "new.user@scripe.org", mode: "email" });
     expect(api.post).toHaveBeenCalledWith(PROFILE_ENDPOINTS.ACCOUNT.SEND_EMAIL_VERIFICATION, {
-      targetEmail: "new.admin@scripe.org",
+      targetEmail: "new.user@scripe.org",
       mode: "email",
     });
 
@@ -86,7 +86,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     expect(gov.provenanceGraph).toEqual([]);
 
     await repo.createDelegation({
-      delegateAdminId: "adm-2",
+      delegateUserId: "adm-2",
       delegateDisplayName: "Deputy Director",
       delegationType: "ACTING_AS",
       grantedScopes: ["CRM.*"],
@@ -96,7 +96,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     });
     expect(api.post).toHaveBeenCalledWith(PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS, {
       actionType: "DelegateAuthority",
-      targetAdminId: "adm-2",
+      targetUserId: "adm-2",
       targetDelegateEmailOrId: "adm-2",
       permissions: ["CRM.*"],
       justification: "Annual Leave",
@@ -105,7 +105,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     });
 
     await repo.createDelegation({
-      delegateAdminId: "enc-colleague-id",
+      delegateUserId: "enc-colleague-id",
       delegateDisplayName: "Ahmed El-Shenawy",
       delegationType: "TemporaryCoverage",
       grantedScopes: ["Venue.Read"],
@@ -115,7 +115,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     });
     expect(api.post).toHaveBeenLastCalledWith(PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS, {
       actionType: "DelegateAuthority",
-      targetAdminId: "enc-colleague-id",
+      targetUserId: "enc-colleague-id",
       targetDelegateEmailOrId: "enc-colleague-id",
       permissions: ["Venue.Read"],
       justification: "Coverage",
@@ -124,7 +124,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     });
 
     await repo.createDelegation({
-      delegateAdminId: "00000000-0000-0000-0000-000000000000",
+      delegateUserId: "00000000-0000-0000-0000-000000000000",
       delegateDisplayName: "ahly.booking@scripe-dev.local",
       delegationType: "SuccessionCustody",
       grantedScopes: ["Venue.Read"],
@@ -142,7 +142,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     });
 
     await repo.createDelegation({
-      delegateAdminId: "adm-9",
+      delegateUserId: "adm-9",
       delegateDisplayName: "Incident Lead",
       delegationType: "BreakGlassJitElevation",
       grantedScopes: ["Identity.*"],
@@ -154,7 +154,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
       PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS,
       expect.objectContaining({
         actionType: "BreakGlassElevation",
-        targetAdminId: "adm-9",
+        targetUserId: "adm-9",
         targetDelegateEmailOrId: "adm-9",
       }),
     );
@@ -497,7 +497,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     const gatedCtxRepo = new SovereignAccountRepository(
       createMockApi({
         get: vi.fn().mockResolvedValue({
-          adminId: "starter-1",
+          userId: "starter-1",
           featureFlags: {
             integrationsEnabled: false,
             twoFactorEnabled: false,

@@ -26,13 +26,13 @@ export interface OptionItem {
   isActive?: boolean;
 }
 
-/** One Identity Admin or User match for the Linked User Account picker (F-86). */
-export interface IdentityUserSearchResult {
-  /** Encrypted Identity Admin/User id — sent as-is to the backend. */
+/** One operational user or customer account match for the linked account picker. */
+export interface IdentityAccountSearchResult {
+  /** Encrypted operational user or customer account id — sent as-is to the backend. */
   id: string;
   name: string;
   email: string;
-  kind: "admin" | "user";
+  kind: "user" | "customer_account";
 }
 
 import type {
@@ -68,7 +68,7 @@ export interface IStaffMemberService {
   evaluateProbation(id: string, data: EvaluateProbationRequestJson): Promise<void>;
   terminate(id: string, data: TerminateEmploymentRequestJson): Promise<void>;
   getHistory(id: string): Promise<EmploymentLifecycleChangeJson[]>;
-  searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]>;
+  searchIdentityAccounts(query: string): Promise<IdentityAccountSearchResult[]>;
   getBranches(): Promise<OptionItem[]>;
   getDepartments(branchId?: string, activeOnly?: boolean): Promise<OptionItem[]>;
   getJobDefinitions(): Promise<OptionItem[]>;

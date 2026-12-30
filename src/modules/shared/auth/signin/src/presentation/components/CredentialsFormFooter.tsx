@@ -54,7 +54,7 @@ export function CredentialsFormFooter({
             </>
           ) : (
             <span style={{ color: "var(--sx-text-faint)" }}>
-              {t("auth.needAccount") || "Contact your workspace admin for access."}
+              {t("auth.needAccount") || "Contact your workspace user for access."}
             </span>
           )}
         </span>

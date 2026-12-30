@@ -34,7 +34,7 @@ export interface GovernanceBreakGlassSectionProps {
 }
 
 /**
- * Role-aware Emergency Break-Glass card showing standing root notice for root admins
+ * Role-aware Emergency Break-Glass card showing standing root notice for root users
  * or policy-validated incident ticket, scope, and justification submission for eligible tenant operators.
  */
 export function GovernanceBreakGlassSection({
@@ -166,7 +166,7 @@ export function GovernanceBreakGlassSection({
                   {selectedScopes.length > 0 && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-mono border-nx-line text-nx-ink-2"
+                      className="text-[11px] font-mono border-nx-line text-nx-ink-2"
                     >
                       {selectedScopes.length} / 15
                     </Badge>

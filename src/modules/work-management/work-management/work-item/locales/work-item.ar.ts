@@ -21,7 +21,7 @@ export const ar = {
 
     // Form placeholders
     placeholders: {
-      ownerEntityTypeKey: "مثال: party.person",
+      ownerEntityTypeKey: "مثال: contacts.person",
       ownerEntityId: "معرّف السجل المرتبط بهذه المهمة (اختياري)",
       assignedToId: "اختر المسؤول عن المهمة (اختياري)",
       assignedToSearch: "ابحث بالاسم أو اسم المستخدم أو البريد الإلكتروني...",
@@ -32,13 +32,13 @@ export const ar = {
     // about, Assigned To is WHO does it.
     help: {
       owner: "ما تتعلق به هذه المهمة — سجل موجود مثل شخص أو حجز. اتركه فارغًا لمهمة مستقلة.",
-      assignedTo: "الشخص المسؤول عن تنفيذ هذه المهمة. ابحث بالاسم للعثور على أحد مشرفي المستأجر.",
+      assignedTo: "الشخص المسؤول عن تنفيذ هذه المهمة. ابحث بالاسم للعثور على أحد مستخدمي المستأجر.",
     },
 
     // Assigned To search-select states
     search: {
-      noAdminsFound: "لم يتم العثور على مشرفين مطابقين",
-      searchingAdmins: "جارٍ البحث عن المشرفين...",
+      noUsersFound: "لم يتم العثور على مستخدمين مطابقين",
+      searchingUsers: "جارٍ البحث عن المستخدمين...",
     },
 
     // WorkItemStatus enum (0..4)

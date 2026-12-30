@@ -34,7 +34,6 @@ export interface Verify2FAResponseJson {
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
-  customerAccount?: UserProfileJson | null;
   userProfile?: UserProfileJson | null;
   defaultRedirectPath?: string | null;
   handoffCode?: string | null;
@@ -60,7 +59,7 @@ export class Verify2FARequestModel {
     public readonly staySignedIn: boolean = false,
     public readonly returnOrigin?: string | null,
     public readonly returnPath?: string | null,
-    public readonly principalType: "admin" | "customer_account" = "admin",
+    public readonly principalType: "user" | "customer_account" = "user",
   ) {}
 
   toJson(): Verify2FARequestJson {
@@ -105,7 +104,7 @@ export class Verify2FAResponseModel {
       json.subscriptionStatus ?? null,
       json.gracePhase ?? null,
       json.editionName ?? null,
-      json.customerAccount ?? json.userProfile ?? null,
+      json.userProfile ?? null,
       json.defaultRedirectPath ?? "/",
       json.requireMfaEnrollment ?? false,
       json.handoffCode ?? null,

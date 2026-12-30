@@ -22,7 +22,7 @@ interface WorkspacePickerProps {
  *
  * Flow:
  * 1. User enters their email
- * 2. POST /auth/admin/discover-workspaces → list of tenants for that email
+ * 2. POST /auth/user/discover-workspaces → list of tenants for that email
  * 3. Single result → auto-navigate
  * 4. Multiple results → card list to choose from
  * 5. Empty → neutral "not found" (no email enumeration)
@@ -81,7 +81,7 @@ export function WorkspacePicker({
               reset();
             }}
             onKeyDown={handleKeyDown}
-            placeholder={t("auth.workspacePicker.emailPlaceholder") || "admin@example.com"}
+            placeholder={t("auth.workspacePicker.emailPlaceholder") || "user@example.com"}
             autoComplete="email"
             disabled={isLoading}
             className="h-9 flex-1 text-sm"
@@ -94,16 +94,21 @@ export function WorkspacePicker({
             onClick={handleDiscover}
             disabled={isLoading || !email.trim()}
             aria-busy={isLoading}
+            aria-label={
+              isLoading
+                ? t("auth.workspacePicker.searching") || "Searching…"
+                : t("auth.workspacePicker.find") || "Find"
+            }
             className="h-9 shrink-0 gap-1.5"
           >
             {isLoading ? (
               <Loader2
                 size={14}
                 className="animate-spin motion-reduce:animate-none"
-                aria-label="Searching…"
+                aria-hidden="true"
               />
             ) : (
-              <ArrowRight size={14} className="rtl:rotate-180" aria-hidden />
+              <ArrowRight size={14} className="rtl:rotate-180" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {isLoading
@@ -141,13 +146,13 @@ export function WorkspacePicker({
                       {/* Workspace icon */}
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
-                          ws.isPlatformAdmin
+                          ws.isPlatformUser
                             ? "bg-nx-accent-wash text-nx-accent"
                             : "bg-nx-raised text-nx-ink-2"
                         }`}
                         aria-hidden
                       >
-                        {ws.isPlatformAdmin ? <ShieldCheck size={16} /> : <Building2 size={16} />}
+                        {ws.isPlatformUser ? <ShieldCheck size={16} /> : <Building2 size={16} />}
                       </span>
 
                       {/* Workspace info */}
@@ -156,9 +161,9 @@ export function WorkspacePicker({
                           {ws.tenantName}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          {ws.isPlatformAdmin && (
+                          {ws.isPlatformUser && (
                             <span className="rounded bg-nx-accent-wash px-1.5 py-0.5 text-[10px] font-medium text-nx-accent">
-                              {t("auth.workspacePicker.platformAdmin") || "Platform"}
+                              {t("auth.workspacePicker.platformUser") || "Platform"}
                             </span>
                           )}
                           {!ws.isActivated && (
@@ -190,7 +195,7 @@ export function WorkspacePicker({
               <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
               <p className="text-xs leading-snug">
                 {t("auth.workspacePicker.notFound") ||
-                  "No workspaces found. Check your email or contact your administrator."}
+                  "No workspaces found. Check your email or contact your operator."}
               </p>
             </div>
           )}

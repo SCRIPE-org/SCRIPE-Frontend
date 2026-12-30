@@ -27,7 +27,7 @@ export interface CrmEntitySearchSelectProps {
   initialLabel?: string | null;
   initialDescription?: string | null;
   accountId?: string;
-  valueMode?: "id" | "partyId";
+  valueMode?: "id" | "canonicalContactId";
   enableQuickCreate?: boolean;
   quickCreateDefaultKind?: "account" | "contact";
   quickCreateInitialValues?: CrmEntityQuickCreateInitialValues;
@@ -101,10 +101,10 @@ export function CrmEntitySearchSelect({
         ? t("crm.entitySearch.placeholderContact")
         : entityKind === "user" || entityKind === "team" || entityKind === "assignee"
           ? t("crm.entitySearch.placeholderAssignee")
-          : t("crm.entitySearch.placeholderParty");
+          : t("crm.entitySearch.placeholderCanonicalContact");
 
   const supportsQuickCreate =
-    entityKind === "party" || entityKind === "account" || entityKind === "contact";
+    entityKind === "canonicalContact" || entityKind === "account" || entityKind === "contact";
   const showQuickCreate = Boolean(
     enableQuickCreate && supportsQuickCreate && !disabled && !readOnly,
   );

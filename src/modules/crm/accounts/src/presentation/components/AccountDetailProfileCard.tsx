@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Building2 } from "lucide-react";
@@ -17,7 +18,7 @@ interface AccountDetailProfileCardProps {
 export function AccountDetailProfileCard({
   account,
   language,
-  isRtl,
+  isRtl: _isRtl,
   t,
 }: AccountDetailProfileCardProps) {
   return (
@@ -30,9 +31,9 @@ export function AccountDetailProfileCard({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-bold text-nx-ink font-heading">
-                {language === "ar" && account.partyLegalNameAr
-                  ? account.partyLegalNameAr
-                  : account.partyLegalNameEn}
+                {language === "ar" && account.contactLegalNameAr
+                  ? account.contactLegalNameAr
+                  : account.contactLegalNameEn}
               </h1>
               <AccountStatusBadge tierCode={account.commercialTierCode} />
               <Badge
@@ -42,8 +43,8 @@ export function AccountDetailProfileCard({
                 {account.preferredCurrencyCode || "SAR"}
               </Badge>
             </div>
-            {account.partyLegalNameAr && language !== "ar" && (
-              <p className="text-xs text-nx-ink-3 font-arabic mt-0.5">{account.partyLegalNameAr}</p>
+            {account.contactLegalNameAr && language !== "ar" && (
+              <p className="text-xs text-nx-ink-3 font-arabic mt-0.5">{account.contactLegalNameAr}</p>
             )}
           </div>
         </div>
@@ -54,7 +55,7 @@ export function AccountDetailProfileCard({
             </span>
             <span className="text-base font-bold text-nx-ink font-mono">
               {Number(account.contacts?.length ?? account.linkedContactsCount ?? 0).toLocaleString(
-                isRtl ? "ar-SA" : "en-US",
+                resolveIntlLocale(language),
               )}
             </span>
           </div>
@@ -65,7 +66,7 @@ export function AccountDetailProfileCard({
             <span className="text-base font-bold text-nx-ink font-mono">
               {Number(
                 account.opportunities?.length ?? account.activeOpportunitiesCount ?? 0,
-              ).toLocaleString(isRtl ? "ar-SA" : "en-US")}
+              ).toLocaleString(resolveIntlLocale(language))}
             </span>
           </div>
         </div>

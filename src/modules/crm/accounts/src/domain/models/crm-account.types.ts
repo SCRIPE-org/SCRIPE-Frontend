@@ -1,18 +1,18 @@
 /**
  * CRM Commercial Account Domain Types
- * Governed by PartyKernel organization bridge, commercial tiers, and 360 overview.
+ * Governed by Contacts organization bridge, commercial tiers, and 360 overview.
  */
 
-/** PartyKernel entity classification snapshot stored on CRM Accounts. */
-export type PartyTypeSnapshot = "Organization" | "Person";
+/** Contacts entity classification snapshot stored on CRM Accounts. */
+export type ContactTypeSnapshot = "Organization" | "Person";
 
-/** Commercial CRM Account linked to a verified or candidate PartyKernel record. */
+/** Commercial CRM Account linked to a verified or candidate Contacts record. */
 export interface CrmAccount {
   id: string;
-  partyId: string;
-  partyTypeSnapshot: PartyTypeSnapshot;
-  partyLegalNameEn: string;
-  partyLegalNameAr?: string;
+  canonicalContactId: string;
+  contactTypeSnapshot: ContactTypeSnapshot;
+  contactLegalNameEn: string;
+  contactLegalNameAr?: string;
   commercialTierCode?: string;
   preferredCurrencyCode?: string;
   ownerUserId?: string;
@@ -28,7 +28,7 @@ export interface CrmAccount {
 /** Summary contact item displayed in a CRM Account 360 profile. */
 export interface CrmAccountContactItem {
   id: string;
-  personPartyId: string;
+  personContactId: string;
   fullNameEn: string;
   fullNameAr?: string;
   jobTitle?: string;
@@ -56,18 +56,18 @@ export interface CrmAccount360 extends CrmAccount {
   opportunities: CrmAccountOpportunityItem[];
 }
 
-/** Candidate PartyKernel organization or person lookup item for account onboarding. */
-export interface CrmCandidatePartyLookup {
-  partyId: string;
+/** Candidate Contacts organization or person lookup item for account onboarding. */
+export interface CrmCandidateContactLookup {
+  canonicalContactId: string;
   legalNameEn: string;
   legalNameAr?: string;
-  partyKind: string;
+  canonicalContactKind: string;
   isVerified: boolean;
 }
 
-/** Input payload for creating a CRM Account from a PartyKernel party or inline organization. */
+/** Input payload for creating a CRM Account from a Contacts contact or inline organization. */
 export interface CreateAccountInput {
-  partyId?: string;
+  canonicalContactId?: string;
   commercialTierCode?: string;
   preferredCurrencyCode?: string;
   commercialNotes?: string;

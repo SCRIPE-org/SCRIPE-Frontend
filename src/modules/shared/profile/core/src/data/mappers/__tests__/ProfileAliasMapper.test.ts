@@ -4,17 +4,17 @@ import { mapAccountContext, mapDossierSlice } from "../SovereignAccountIdentityM
 
 describe("Profile neutral organization alias mapping", () => {
   it("maps organizationAffiliation and organizationMemberships ahead of legacy club fields", () => {
-    const profile = ProfileMapper.toAdminProfile({
+    const profile = ProfileMapper.toUserProfile({
       id: "adm-1",
-      username: "admin1",
+      username: "user1",
       firstName: "Tariq",
       lastName: "Hassan",
       phoneNumber: "+966500000001",
       email: "tariq@example.com",
       isEmailVerified: true,
-      adminTypeName: "TenantAdmin",
+      userTypeName: "TenantUser",
       profileImageUrl: null,
-      roles: [{ roleCode: "Admin", roleName: "Admin" }],
+      roles: [{ roleCode: "User", roleName: "User" }],
       permissions: [],
       isTwoFactorEnabled: false,
       backupCodesRemaining: null,
@@ -33,9 +33,9 @@ describe("Profile neutral organization alias mapping", () => {
     // Tenant memberships must never fabricate operational branches in availableAcademies
     expect(profile.availableAcademies).toEqual([]);
 
-    const profileWithPrincipal = ProfileMapper.toAdminProfile({
+    const profileWithPrincipal = ProfileMapper.toUserProfile({
       id: "adm-1b",
-      username: "admin1b",
+      username: "user1b",
       firstName: "Tariq",
       lastName: "Hassan",
       phoneNumber: "+966500000001",
@@ -46,7 +46,7 @@ describe("Profile neutral organization alias mapping", () => {
       ],
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "North Academy Group",
         activeTenantId: "t-org-1",
         activeTenantName: "North Academy Group",
@@ -66,16 +66,17 @@ describe("Profile neutral organization alias mapping", () => {
 
   it("maps Sovereign account context and dossier using organization aliases with legacy fallback", () => {
     const context = mapAccountContext({
-      admin: {
-        id: "adm-2",
+      user: {
+        id: "usr-2",
         username: "ops",
         organizationAffiliation: "Commercial Tenant Co",
       },
     });
+    expect(context.userId).toBe("usr-2");
     expect(context.clubAffiliation).toBe("Commercial Tenant Co");
 
     const dossier = mapDossierSlice({
-      id: "adm-2",
+      userId: "usr-2",
       username: "ops",
       organizationAffiliation: "Commercial Tenant Co",
       organizationMemberships: [
@@ -93,6 +94,27 @@ describe("Profile neutral organization alias mapping", () => {
       tenantId: "t-2",
       clubName: "Commercial Tenant Co",
       isPrimary: true,
+    });
+  });
+});
+
+describe("account principal contracts", () => {
+  it("does not infer an operational kind from an unrecognized account", () => {
+    expect(mapAccountContext({ principalContext: { principalKind: "CustomerAccount" } }).principalContext).toBeUndefined();
+  });
+
+  it("does not interpret strings as grants", () => {
+    const ctx = mapAccountContext({ principalContext: {
+      principalKind: "TenantUser",
+      isSuperUser: "false",
+      isSolePrimaryOwner: "false",
+      hasStandingRootAuthority: "false",
+    } });
+    expect(ctx.principalContext).toMatchObject({
+      principalKind: "TenantUser",
+      isSuperUser: false,
+      isSolePrimaryOwner: false,
+      hasStandingRootAuthority: false,
     });
   });
 });

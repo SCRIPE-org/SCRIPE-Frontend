@@ -71,21 +71,21 @@ export function useWorkItemViewModel() {
   );
 
   // Server search backing the "Assigned To" picker (createFields/editFields
-  // server-select). Reuses the same GET /api/v1/Admins search the Leads
-  // module's assignable-admins picker calls -- see WorkItemService
-  // .searchAssignableAdmins. Folds display name + email into the option
+  // server-select). Reuses the same GET /api/v1/users search the Leads
+  // module's assignable-users picker calls -- see WorkItemService
+  // .searchAssignableUsers. Folds display name + email into the option
   // label because the generic form's server-select bridge only forwards
   // {value, label} from onServerSearch results, not a separate description.
-  const searchAssignableAdmins = useCallback(
+  const searchAssignableUsers = useCallback(
     async (query: string): Promise<FieldOption[]> => {
-      const admins = await workItemRepository.searchAssignableAdmins(query);
-      return admins.map((admin) => ({
-        value: admin.id,
-        label: admin.email ? `${admin.displayName} (${admin.email})` : admin.displayName,
+      const users = await workItemRepository.searchAssignableUsers(query);
+      return users.map((user) => ({
+        value: user.id,
+        label: user.email ? `${user.displayName} (${user.email})` : user.displayName,
       }));
     },
     [workItemRepository],
   );
 
-  return { vm, searchAssignableAdmins };
+  return { vm, searchAssignableUsers };
 }

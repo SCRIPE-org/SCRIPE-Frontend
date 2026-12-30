@@ -70,7 +70,7 @@ export interface SsoWorkspaceListItem {
   tenantCode: string;
   tenantName: string;
   logoUrl?: string | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   isActivated: boolean;
   isDisabled: boolean;
   isPasswordVerified: boolean;
@@ -82,7 +82,7 @@ export interface SsoCallbackResult {
   protocol?: string | null;
   returnOrigin?: string | null;
   returnPath?: string | null;
-  type?: "admin" | "customer_account" | "unknown";
+  type?: "user" | "customer_account" | "unknown";
   linked?: boolean;
   handoffCode?: string | null;
   handoffState?: string | null;

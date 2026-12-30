@@ -15,7 +15,7 @@ export const en = {
       stageTransition: "Stage Transition",
       documentGenerated: "Document Generated",
       ownerAssigned: "Owner Assigned",
-      partyLinked: "Customer Account Linked",
+      contactLinked: "Customer Account Linked",
       closedWon: "Closed Won",
       closedLost: "Closed Lost",
       reopened: "Reopened",

@@ -9,15 +9,15 @@ import { ProfileIdentityIdentifiersBar } from "./ProfileIdentityIdentifiersBar";
 import { ProfileInfoReadonlyGrid } from "./ProfileInfoReadonlyGrid";
 import { ProfileInfoEditForm } from "./ProfileInfoEditForm";
 import { isSudoCancelledError } from "../utils/sudoElevation";
-import type { AdminProfile, AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserProfile, UserCustomFieldItem } from "../../domain/entities/UserProfile";
 import type { UpdateProfileRequest } from "../../domain/interfaces/IProfileRepository";
 
 /**
  * Props for {@link ProfileInfoForm}.
  */
 export interface ProfileInfoFormProps {
-  /** Administrator profile data rendered in the personal dossier. */
-  profile: AdminProfile;
+  /** Operator profile data rendered in the personal dossier. */
+  profile: UserProfile;
   /** Submit handler invoked when saving updated profile fields. */
   onSubmit: (data: UpdateProfileRequest) => Promise<unknown>;
   /** Indicates whether a profile save request is in flight. */
@@ -31,7 +31,7 @@ export interface ProfileInfoFormProps {
   /** True when email verification has been sent in the current session. */
   verificationSent?: boolean;
   /** Enterprise custom dossier fields to render and edit. */
-  customFields?: AdminCustomFieldItem[];
+  customFields?: UserCustomFieldItem[];
   /** Controlled values for enterprise custom fields keyed by field key. */
   customFieldValues?: Record<string, string>;
   /** Change handler for enterprise custom field inputs. */
@@ -116,8 +116,8 @@ export function ProfileInfoForm({
             data-testid="profile-mode-badge"
             className={
               isEditing
-                ? "border-nx-accent text-nx-accent bg-nx-accent-wash text-[10px] font-semibold"
-                : "border-nx-line text-nx-ink-2 text-[10px] font-semibold"
+                ? "border-nx-accent text-nx-accent bg-nx-accent-wash text-[11px] font-semibold"
+                : "border-nx-line text-nx-ink-2 text-[11px] font-semibold"
             }
           >
             {isEditing ? t("profile.editingModeBadge") : t("profile.readOnlyModeBadge")}
@@ -183,7 +183,7 @@ export function ProfileInfoForm({
           firstName={firstName}
           lastName={lastName}
           phoneNumber={phoneNumber}
-          adminTypeName={profile.adminTypeName}
+          userTypeName={profile.userTypeName}
           bio={bio}
           customFields={customFields}
           customFieldValues={customFieldValues}
@@ -193,7 +193,7 @@ export function ProfileInfoForm({
           firstName={firstName}
           lastName={lastName}
           phoneNumber={phoneNumber}
-          adminTypeName={profile.adminTypeName}
+          userTypeName={profile.userTypeName}
           bio={bio}
           error={error || localError}
           isSubmitting={isSubmitting}

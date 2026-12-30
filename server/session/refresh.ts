@@ -24,7 +24,7 @@ export async function refreshSession(request: Request) {
   const canonicalPath =
     parsedCookie.principalType === "customer_account"
       ? "/api/v1/auth/customer-account/refresh"
-      : "/api/v1/auth/admin/refresh";
+      : "/api/v1/auth/user/refresh";
   const forwardBody = JSON.stringify({ refreshToken: parsedCookie.refreshToken });
   const headers = buildSignedRelayHeaders({
     request,

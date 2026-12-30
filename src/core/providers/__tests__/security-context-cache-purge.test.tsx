@@ -11,7 +11,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useCurrencyPreference } from "@core/store/useCurrencyPreference";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useCrmWorkflowsStore } from "@modules/crm/workflows/src/presentation/stores/useCrmWorkflowsStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 function makeJwtWithTenant(tenantId?: string | null): string {
   const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }))
@@ -57,22 +57,23 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       configurable: true,
     });
     useAppStore.setState({
-      user: new User({
+      user: new SessionPrincipal({
+        principalType: "user",
         id: "u-1",
         username: "alice",
         firstName: "Alice",
-        lastName: "Admin",
+        lastName: "User",
         phoneNumber: "+1000000000",
-        adminTypeName: "Admin",
+        userTypeName: "User",
         tenantId: "tenant-alpha",
       }),
       isAuthenticated: true,
       permissions: ["System.Audit.Read", "CRM.Deals.Export"],
       roles: [
         {
-          roleId: "r-admin",
-          roleName: "Tenant Admin",
-          roleCode: "TENANT_ADMIN",
+          roleId: "r-user",
+          roleName: "Tenant User",
+          roleCode: "TENANT_USER",
           inheritedPermissions: [],
         },
       ],
@@ -84,6 +85,32 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
   afterAll(() => {
     if (origLS) Object.defineProperty(window, "localStorage", origLS);
     if (origSS) Object.defineProperty(window, "sessionStorage", origSS);
+  });
+
+  it.each([
+    ["user", "customer_account"],
+    ["customer_account", "user"],
+  ] as const)("isolates the same ID from %s to %s when only the family changes", (from, to) => {
+    useAppStore.setState({ principalType: from });
+    const client = new QueryClient();
+    const cleanup = ensureContextCacheIsolation(client);
+    try {
+      const epoch = getContextCacheEpoch();
+      client.setQueryData(["private"], "prior record");
+      client.setQueryData(["public", "catalog"], "shared");
+      useAppStore.setState({
+        user: new SessionPrincipal({ ...useAppStore.getState().user!, id: "refreshed-ciphertext" }),
+      });
+      expect(getContextCacheEpoch()).toBe(epoch);
+      expect(client.getQueryData(["private"])).toBe("prior record");
+      useAppStore.setState({ principalType: to });
+      expect(getContextCacheEpoch()).toBeGreaterThan(epoch);
+      expect(client.getQueryData(["private"])).toBeUndefined();
+      expect(client.getQueryData(["public", "catalog"])).toBe("shared");
+    } finally {
+      cleanup();
+      client.clear();
+    }
   });
 
   it("purges React Query, Zustand stores, and all F-SEC-006 preference keys while keeping pre-auth signup state", () => {
@@ -148,13 +175,14 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
     secureTokenService.setAccessToken(makeJwtWithTenant(tenantGuidA));
     useAppStore.setState({
       tenantCode: "AHLY",
-      user: new User({
+      user: new SessionPrincipal({
+        principalType: "user",
         id: "enc-user-1",
         username: "alice",
         firstName: "Alice",
-        lastName: "Admin",
+        lastName: "User",
         phoneNumber: "+1000000000",
-        adminTypeName: "Admin",
+        userTypeName: "User",
         tenantId: "enc-tenant-ciphertext-v1",
       }),
     });
@@ -165,15 +193,16 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       window.localStorage.setItem("scr_pref_layout", "compact");
       const epochBefore = getContextCacheEpoch();
 
-      // Periodic /auth/admin/principal refresh rotates AES-GCM ciphertext for the SAME tenant
+      // Periodic /auth/user/principal refresh rotates AES-GCM ciphertext for the SAME tenant
       useAppStore.setState({
-        user: new User({
+        user: new SessionPrincipal({
+          principalType: "user",
           id: "enc-user-2",
           username: "alice",
           firstName: "Alice",
-          lastName: "Admin",
+          lastName: "User",
           phoneNumber: "+1000000000",
-          adminTypeName: "Admin",
+          userTypeName: "User",
           tenantId: "enc-tenant-ciphertext-v2",
         }),
       });
@@ -186,13 +215,14 @@ describe("SEC-FE-05 unified context purge, Zustand store reset & F-SEC-006 stora
       secureTokenService.setAccessToken(makeJwtWithTenant(tenantGuidB));
       useAppStore.setState({
         tenantCode: "ZAMALEK",
-        user: new User({
+        user: new SessionPrincipal({
+          principalType: "user",
           id: "enc-user-3",
           username: "alice",
           firstName: "Alice",
-          lastName: "Admin",
+          lastName: "User",
           phoneNumber: "+1000000000",
-          adminTypeName: "Admin",
+          userTypeName: "User",
           tenantId: "enc-tenant-ciphertext-b",
         }),
       });

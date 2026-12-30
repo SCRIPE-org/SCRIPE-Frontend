@@ -10,8 +10,8 @@ export interface CrmOpportunityDto {
   leadId?: string | null;
   accountId?: string | null;
   accountDisplayName?: string | null;
-  partyId?: string | null;
-  partyDisplayName?: string | null;
+  canonicalContactId?: string | null;
+  canonicalContactDisplayName?: string | null;
   contactId?: string | null;
   primaryContactName?: string | null;
   pipelineId: string;

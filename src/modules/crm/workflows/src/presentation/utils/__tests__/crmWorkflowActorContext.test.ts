@@ -51,7 +51,7 @@ const sampleWorkflow: CrmWorkflowDefinition = {
       nameAr: "الانتقال إلى التفاوض",
       rules: {
         allowRollback: true,
-        requireVerifiedParty: false,
+        requireVerifiedContact: false,
         requireEstimatedAmount: false,
         requireEstimatedAmountPositive: false,
         requireTargetCloseDate: false,
@@ -115,10 +115,48 @@ describe("crmWorkflowActorContext & quorum enforcement", () => {
   beforeEach(() => {
     useAppStore.setState({
       user: null,
+      principalType: null,
+      isAuthTransitioning: false,
       permissions: [],
       roles: [],
       isAuthenticated: false,
     });
+  });
+
+  it.each(["customer_account", null] as const)("rejects a %s principal even with stale grants", (principalType) => {
+    useAppStore.setState({
+      principalType,
+      isAuthenticated: true,
+      user: { id: "c", username: "dealdesk@club.org", isSuperUser: true } as never,
+      permissions: ["*"],
+      roles: [{ roleCode: "SalesRep" }] as never,
+    });
+    const actor = buildCrmWorkflowActorContext({ crmRoles: sampleCrmRoles });
+    expect(actor.permissions).toEqual([]);
+    expect(actor.userRoles).toEqual([]);
+    expect(actor.actorUserId).toBeUndefined();
+  });
+
+  it("uses scoped role codes and the login instead of mutable display attributes", () => {
+    useAppStore.setState({
+      principalType: "user",
+      isAuthenticated: true,
+      user: {
+        id: "u",
+        username: "seller",
+        email: "dealdesk@club.org",
+        fullName: "dealdesk@club.org",
+        tenantId: "club",
+        isSuperUser: true,
+        isOperationalUser: true,
+      } as never,
+      permissions: ["crm.opportunities.stage"],
+      roles: [{ roleCode: "SalesRep", roleName: "DealDesk" }] as never,
+    });
+    const actor = buildCrmWorkflowActorContext({ crmRoles: sampleCrmRoles });
+    expect(actor.permissions).toEqual(["crm.opportunities.stage"]);
+    expect(actor.userRoles).toEqual(["SalesRep"]);
+    expect(actor.actorUserId).toBe("u");
   });
 
   it("resolves pipe_role memberships by memberNames and permission fallback", () => {
@@ -184,9 +222,10 @@ describe("crmWorkflowActorContext & quorum enforcement", () => {
 
   it("blocks unauthorized caller via useAppStore context and enforces unanimous approval quorum", () => {
     useAppStore.setState({
-      user: { id: "u-rep", email: "rep@club.org" } as never,
+      principalType: "user",
+      user: { id: "u-rep", username: "rep@club.org", isOperationalUser: true } as never,
       permissions: ["crm.opportunities.stage"],
-      roles: ["SalesRep"] as never,
+      roles: [{ roleCode: "SalesRep", roleName: "Local display" }] as never,
       isAuthenticated: true,
     });
 
@@ -208,9 +247,10 @@ describe("crmWorkflowActorContext & quorum enforcement", () => {
 
     // Authorized role member, but only 1 of 2 unanimous approvals recorded -> still blocked
     useAppStore.setState({
-      user: { id: "u-dd", email: "dealdesk@club.org" } as never,
+      principalType: "user",
+      user: { id: "u-dd", username: "dealdesk@club.org", isOperationalUser: true } as never,
       permissions: ["crm.opportunities.stage"],
-      roles: ["DealDesk"] as never,
+      roles: [{ roleCode: "DealDesk", roleName: "Local display" }] as never,
       isAuthenticated: true,
     });
 

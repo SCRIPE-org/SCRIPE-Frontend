@@ -128,9 +128,9 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: () => true,
     canAccessPage: () => true,
     roleNames: [],
-    isPlatformSuperAdmin: false,
-    isTenantSuperAdmin: false,
-    isSuperAdmin: false,
+    isPlatformSuperUser: false,
+    isTenantSuperUser: false,
+    isSuperUser: false,
   }),
 }));
 

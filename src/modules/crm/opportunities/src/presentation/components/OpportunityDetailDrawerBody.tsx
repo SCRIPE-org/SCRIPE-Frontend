@@ -42,7 +42,7 @@ export function OpportunityDetailDrawerBody({
       ? opp.stageLabelArSnapshot
       : opp.stageLabelEnSnapshot || opp.stageKey.replace("default.", "").replace("_", " ");
   const accountLabel =
-    opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName || "—";
+    opp.accountDisplayName || opp.canonicalContactDisplayName || opp.primaryContactName || "—";
   const isMasked = Boolean(opp.maskedFieldKeys?.includes("estimatedAmount"));
   const currency = opp.currencyCode || "SAR";
   const weightedAmount =
@@ -110,7 +110,7 @@ export function OpportunityDetailDrawerBody({
         </h4>
         <dl className="divide-y divide-nx-line text-xs">
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmOpportunities.table.party")}</dt>
+            <dt className="text-nx-ink-3">{t("crmOpportunities.table.contact")}</dt>
             <dd className="font-medium text-nx-ink text-end truncate">{accountLabel}</dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">

@@ -26,8 +26,8 @@ export function VenueOverviewEditorialBanner({
         className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30 mix-blend-screen"
         style={{ backgroundImage: "url('/images/venue/venue-promo-banner.svg')" }}
       />
-      <div className="pointer-events-none absolute -end-12 -top-12 size-48 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-8 -start-8 size-40 rounded-full bg-primary/10 blur-2xl" />
+      <div className="pointer-events-none absolute -end-12 -top-12 size-48 rounded-full bg-primary/10 blur-3xl dark:hidden" />
+      <div className="pointer-events-none absolute -bottom-8 -start-8 size-40 rounded-full bg-primary/10 blur-2xl dark:hidden" />
 
       <div className="relative z-10 flex h-full min-h-[140px] flex-col justify-between space-y-4">
         <div className="max-w-sm space-y-1.5">
@@ -47,8 +47,9 @@ export function VenueOverviewEditorialBanner({
           {onNewBooking ? (
             <Button
               type="button"
+              variant="default"
               onClick={onNewBooking}
-              className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-2 rounded-nx-lg bg-nx-accent px-4 text-xs font-bold"
+              className="h-9 gap-2 rounded-nx-lg px-4 text-xs font-bold"
             >
               <span>Keep the games going</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -56,7 +57,8 @@ export function VenueOverviewEditorialBanner({
           ) : (
             <Button
               asChild
-              className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-2 rounded-nx-lg bg-nx-accent px-4 text-xs font-bold"
+              variant="default"
+              className="h-9 gap-2 rounded-nx-lg px-4 text-xs font-bold"
             >
               <Link href="/venue/calendar">
                 <span>Keep the games going</span>

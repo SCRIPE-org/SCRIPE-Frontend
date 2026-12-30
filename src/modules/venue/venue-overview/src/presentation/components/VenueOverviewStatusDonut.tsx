@@ -140,7 +140,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
                       <div className="flex shrink-0 items-center gap-3 tabular-nums">
                         <span className="font-bold text-nx-ink">{item.count}</span>
                         <span
-                          className="w-9 text-right font-mono text-[11px] text-nx-ink-3"
+                          className="w-9 text-end font-mono text-[11px] text-nx-ink-3"
                           dir="ltr"
                         >
                           {pct}%

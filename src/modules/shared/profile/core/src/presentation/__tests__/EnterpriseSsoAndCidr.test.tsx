@@ -112,7 +112,7 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
 
     useAppStore.setState({
       permissions: [],
-      user: { id: "u-1", username: "admin", isSuperAdmin: false } as never,
+      user: { id: "u-1", username: "user", isSuperUser: false } as never,
     });
     useSudoStore.getState().reset();
 

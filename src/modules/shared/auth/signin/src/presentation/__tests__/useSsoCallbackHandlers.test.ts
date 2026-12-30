@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
-  completeAdminLogin,
+  completeUserLogin,
   handleOidcCallback,
   handleSamlCallback,
   type SsoCallbackDeps,
@@ -12,7 +12,7 @@ import { useQrSignInViewModel } from "../viewmodels/useQrSignInViewModel";
 import { getSafeRedirectPath } from "../utils/redirect-safety";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { ISsoRepository } from "@modules/auth/core/domain/interfaces/ISsoRepository";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const {
   mockSetAccessToken,
@@ -157,18 +157,19 @@ function buildDeps(): {
 describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, BAM-06, BAM-09, BAM-10)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSetAccessToken.mockReturnValue(true);
     sessionStorage.clear();
   });
 
   it("handles OIDC hybrid MFA (requires2FA + twoFactorPendingToken) without storing tokens", async () => {
     const ctx = buildDeps();
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "",
       requires2FA: true,
       twoFactorPendingToken: "pending-oidc-2fa-ticket",
       staySignedIn: true,
-      email: "admin@ahly.club",
+      email: "user@ahly.club",
     });
 
     await handleOidcCallback(
@@ -180,8 +181,8 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(ctx.setTwoFactorPending).toHaveBeenCalledWith({
       token: "pending-oidc-2fa-ticket",
       staySignedIn: true,
-      email: "admin@ahly.club",
-      principalType: "admin",
+      email: "user@ahly.club",
+      principalType: "user",
     });
     expect(ctx.setState).toHaveBeenCalledWith("two_factor");
     expect(mockSetAccessToken).not.toHaveBeenCalled();
@@ -191,7 +192,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
   it("handles SAML hybrid MFA (requires2FA + twoFactorPendingToken) without storing tokens", async () => {
     const ctx = buildDeps();
     ctx.completeSamlCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "",
       requires2FA: true,
       twoFactorPendingToken: "pending-saml-2fa-ticket",
@@ -209,7 +210,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       token: "pending-saml-2fa-ticket",
       staySignedIn: false,
       email: "saml@ahly.club",
-      principalType: "admin",
+      principalType: "user",
     });
     expect(ctx.setState).toHaveBeenCalledWith("two_factor");
     expect(mockSetAccessToken).not.toHaveBeenCalled();
@@ -219,11 +220,11 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     sessionStorage.setItem("sso_linking", "true");
     const ctx = buildDeps();
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "admin",
+      type: "user",
       accessToken: "",
       linked: true,
       providerName: "Google",
-      email: "admin@scripe.org",
+      email: "user@scripe.org",
     });
 
     await handleOidcCallback(
@@ -261,10 +262,10 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
   it("useTokenLogin enforces Tier 0 gates and routes through / (preserving ?redirect=) instead of legacy /overview", async () => {
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "u-1",
-      email: "admin@ahly.club",
+      email: "user@ahly.club",
       permissions: ["tenants.view"],
-      roles: ["TenantAdmin"],
-    } as unknown as User);
+      roles: ["TenantUser"],
+    } as unknown as SessionPrincipal);
 
     const { result } = renderHook(() => useTokenLogin());
 
@@ -283,7 +284,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(mockSetAuth).toHaveBeenCalledWith(
       expect.objectContaining({ id: "u-1" }),
       ["tenants.view"],
-      ["TenantAdmin"],
+      ["TenantUser"],
       true,
     );
     expect(mockSetSubscriptionInfo).toHaveBeenCalledWith("Active", null, "Enterprise");
@@ -359,16 +360,16 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     vi.useRealTimers();
   });
 
-  it("completeAdminLogin enforces Tier 0 gates and routes through '/' cleanly", async () => {
+  it("completeUserLogin enforces Tier 0 gates and routes through '/' cleanly", async () => {
     vi.useFakeTimers();
     const ctx = buildDeps();
     ctx.getCurrentPrincipal.mockResolvedValue({
       id: "adm-sso",
       permissions: ["dashboard.view"],
-      roles: ["TenantAdmin"],
-    } as unknown as User);
+      roles: ["TenantUser"],
+    } as unknown as SessionPrincipal);
 
-    await completeAdminLogin(
+    await completeUserLogin(
       "sso-jwt-1",
       { status: "Active", mustChangePassword: false },
       ctx.deps,
@@ -378,7 +379,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(ctx.redirectTo).toHaveBeenCalledWith("/");
 
     ctx.redirectTo.mockClear();
-    await completeAdminLogin(
+    await completeUserLogin(
       "sso-jwt-2",
       { status: "PendingPayment", mustChangePassword: false },
       ctx.deps,
@@ -388,7 +389,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     expect(ctx.redirectTo).toHaveBeenCalledWith("/activate-workspace");
 
     ctx.redirectTo.mockClear();
-    await completeAdminLogin(
+    await completeUserLogin(
       "sso-jwt-3",
       { status: "PendingPayment", mustChangePassword: true },
       ctx.deps,
@@ -397,6 +398,31 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     await vi.advanceTimersByTimeAsync(350);
     expect(ctx.redirectTo).toHaveBeenCalledWith("/change-password");
     vi.useRealTimers();
+  });
+
+  it("discards an older profile response when a newer login completes", async () => {
+    vi.useFakeTimers();
+    try {
+      const ctx = buildDeps();
+      let release!: (user: unknown) => void;
+      ctx.getCurrentPrincipal
+        .mockReturnValueOnce(
+          new Promise((resolve) => {
+            release = resolve;
+          }),
+        )
+        .mockResolvedValueOnce({ id: "new", principalType: "user", permissions: [], roles: [] });
+      const old = completeUserLogin("old-token", {}, ctx.deps, ctx.setters);
+      await completeUserLogin("new-token", {}, ctx.deps, ctx.setters);
+      release({ id: "old", principalType: "user", permissions: ["stale"], roles: [] });
+      await expect(old).rejects.toThrow();
+      expect(mockSetAccessToken.mock.calls).toEqual([["new-token"]]);
+      expect(ctx.deps.setAuth).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(350);
+      expect(ctx.redirectTo).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("redirect-safety allows validated backend OIDC/SAML resume paths while blocking arbitrary external and javascript URLs", () => {
@@ -425,7 +451,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       id: "member-1",
       permissions: ["portal.view"],
       roles: ["Member"],
-    } as unknown as User);
+    } as unknown as SessionPrincipal);
     ctx.completeCallback.mockResolvedValueOnce({
       type: "customer_account",
       accessToken: "user-sso-jwt",
@@ -453,13 +479,13 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     vi.useFakeTimers();
     const ctx = buildDeps();
     ctx.getCurrentPrincipal.mockResolvedValueOnce({
-      id: "admin-1",
+      id: "user-1",
       permissions: ["customer-accounts.view"],
-      roles: ["TenantAdmin"],
-    } as unknown as User);
+      roles: ["TenantUser"],
+    } as unknown as SessionPrincipal);
     ctx.completeCallback.mockResolvedValueOnce({
-      type: "admin",
-      accessToken: "admin-sso-jwt",
+      type: "user",
+      accessToken: "user-sso-jwt",
       mustChangePassword: false,
       requireMfaEnrollment: true,
       subscriptionStatus: "PendingPayment",

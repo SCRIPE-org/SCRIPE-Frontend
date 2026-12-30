@@ -70,7 +70,7 @@ export interface CrmWorkflowsState {
       labelEn: string;
       labelAr?: string;
       winProbabilityPercent?: number;
-      requiresVerifiedParty?: boolean;
+      requiresVerifiedContact?: boolean;
       triggerDealConversion?: boolean;
       triggersDealConversion?: boolean;
       requiredExitFields?: string[];

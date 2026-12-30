@@ -26,7 +26,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { useSettings } from "@core/providers/settings-provider";
 import { usePermissions } from "@core/providers/permission-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
 import { LanguageSwitcher, NxThemeSwitcher } from "@core/ui/layout/common";
@@ -60,7 +60,7 @@ interface NexusTopbarProps {
 const KNOWN_ENTITY_SINGULAR_SEGMENTS = new Set([
   "roles",
   "customer-accounts",
-  "admins",
+  "users",
   "tenants",
   "editions",
   "user-groups",
@@ -104,7 +104,7 @@ export function NexusTopbar({
   const pathname = usePathname();
   const router = useRouter();
   const user = useAppStore((s) => s.user);
-  const { activeTenantName, isPlatform: isPlatformContext } = useAdminContext();
+  const { activeTenantName, isPlatform: isPlatformContext } = useUserContext();
   const { hasPermission, canAccessPage } = usePermissions();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const workspaceRouteMap = useNavigationStore((s) => s?.workspaceRouteMap);

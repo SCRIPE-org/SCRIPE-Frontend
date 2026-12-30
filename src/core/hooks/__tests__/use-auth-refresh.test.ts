@@ -1,9 +1,10 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useAuthRefresh } from "../use-auth-refresh";
+import { syncCurrentSessionAuthorization } from "../use-authorization-sync";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
-import type { AdminRole } from "@core/common/types/permissions";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
+import type { UserRole } from "@core/common/types/permissions";
 
 const mockGetCurrentPrincipal = vi.fn();
 
@@ -20,25 +21,26 @@ vi.mock("@core/providers/service-provider", () => ({
 }));
 
 describe("useAuthRefresh — role and permission preservation", () => {
-  const existingRole: AdminRole = {
-    roleId: "role-admin",
-    roleName: "CRM Admin",
-    roleCode: "CrmAdmin",
+  const existingRole: UserRole = {
+    roleId: "role-user",
+    roleName: "CRM User",
+    roleCode: "CrmUser",
     tenantId: "tenant-ahly",
     inheritedPermissions: [],
   };
 
-  const initialUser = new User({
+  const initialUser = new SessionPrincipal({
+    principalType: "user",
     id: "user-123",
-    username: "test.admin",
+    username: "test.user",
     firstName: "Test",
-    lastName: "Admin",
+    lastName: "User",
     phoneNumber: "123",
-    adminTypeName: "Admin",
+    userTypeName: "User",
     permissions: ["crm.leads.view", "crm.opportunities.manage"],
     roles: [existingRole],
     tenantId: "tenant-ahly",
-    isSuperAdmin: true,
+    isSuperUser: true,
   });
 
   beforeEach(() => {
@@ -52,18 +54,58 @@ describe("useAuthRefresh — role and permission preservation", () => {
     });
   });
 
-  it("preserves permissions, roles, tenantId, and isSuperAdmin on successful /auth/admin/principal refresh", async () => {
-    const refreshedUser = new User({
+  it("leaves home recovery to the route guard while the principal is absent", async () => {
+    const { result } = renderHook(() => useAuthRefresh({ enabled: false }));
+    act(() => useAppStore.getState().invalidateWorkspacePrincipal());
+    await act(async () => {
+      await result.current.refresh();
+    });
+    expect(mockGetCurrentPrincipal).not.toHaveBeenCalled();
+  });
+
+  it.each(["success", "denied"])(
+    "discards a delayed periodic result (%s) after a workspace refresh starts",
+    async (outcome) => {
+      const periodic = Promise.withResolvers<SessionPrincipal>();
+      const workspace = Promise.withResolvers<SessionPrincipal>();
+      mockGetCurrentPrincipal.mockReturnValueOnce(periodic.promise);
+      const { result } = renderHook(() => useAuthRefresh({ enabled: false }));
+      const pending = result.current.refresh();
+      const switched = syncCurrentSessionAuthorization({
+        authRepository: { getCurrentPrincipal: () => workspace.promise },
+        forcePrincipalFetch: true,
+        targetTenantId: "tenant-B",
+      });
+
+      await act(async () => {
+        if (outcome === "denied") periodic.reject({ status: 401 });
+        else periodic.resolve(initialUser.update({ permissions: ["stale"] }));
+        await pending;
+      });
+      expect(useAppStore.getState().isAuthenticated).toBe(true);
+      expect(useAppStore.getState().permissions).toEqual(initialUser.permissions);
+
+      await act(async () => {
+        workspace.resolve(initialUser.update({ tenantId: "tenant-B", permissions: ["current"] }));
+        await switched;
+      });
+      expect(useAppStore.getState().permissions).toEqual(["current"]);
+    },
+  );
+
+  it("preserves permissions, roles, tenantId, and isSuperUser on successful /auth/user/principal refresh", async () => {
+    const refreshedUser = new SessionPrincipal({
+      principalType: "user",
       id: "user-123",
-      username: "test.admin",
+      username: "test.user",
       firstName: "Test",
-      lastName: "Admin",
+      lastName: "User",
       phoneNumber: "123",
-      adminTypeName: "Admin",
+      userTypeName: "User",
       permissions: ["crm.leads.view", "crm.opportunities.manage", "crm.activities.log"],
       roles: [existingRole],
       tenantId: "tenant-ahly",
-      isSuperAdmin: true,
+      isSuperUser: true,
     });
 
     mockGetCurrentPrincipal.mockResolvedValueOnce(refreshedUser);
@@ -78,19 +120,20 @@ describe("useAuthRefresh — role and permission preservation", () => {
     expect(storeState.isAuthenticated).toBe(true);
     expect(storeState.user?.id).toBe("user-123");
     expect(storeState.roles).toHaveLength(1);
-    expect(storeState.roles[0].roleCode).toBe("CrmAdmin");
+    expect(storeState.roles[0].roleCode).toBe("CrmUser");
     expect(storeState.permissions).toContain("crm.activities.log");
-    expect(storeState.user?.isSuperAdmin).toBe(true);
+    expect(storeState.user?.isSuperUser).toBe(true);
   });
 
   it("overwrites roles and permissions with empty arrays when backend revokes privileges (zero stale retention)", async () => {
-    const userWithoutRoles = new User({
+    const userWithoutRoles = new SessionPrincipal({
+      principalType: "user",
       id: "user-123",
-      username: "test.admin",
+      username: "test.user",
       firstName: "Test",
-      lastName: "Admin",
+      lastName: "User",
       phoneNumber: "123",
-      adminTypeName: "Admin",
+      userTypeName: "User",
       permissions: [],
       roles: [],
       tenantId: "tenant-ahly",
@@ -109,7 +152,7 @@ describe("useAuthRefresh — role and permission preservation", () => {
     expect(storeState.permissions).toEqual([]);
   });
 
-  it("clears auth state and navigation when /auth/admin/principal returns 401 or 403", async () => {
+  it("clears auth state and navigation when /auth/user/principal returns 401 or 403", async () => {
     mockGetCurrentPrincipal.mockRejectedValueOnce({ status: 403, message: "Forbidden" });
 
     const { result } = renderHook(() => useAuthRefresh({ enabled: false }));

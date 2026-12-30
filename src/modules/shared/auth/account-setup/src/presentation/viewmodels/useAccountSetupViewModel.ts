@@ -17,7 +17,7 @@ import { useAccountSetupTokenLoader } from "./useAccountSetupTokenLoader";
  * - "loading": Token validation is currently in progress.
  * - "valid": The token is valid and the setup form is ready for input.
  * - "invalid": The token is invalid, expired, or missing.
- * - "activating": The administrator setup request is currently submitting.
+ * - "activating": The operator setup request is currently submitting.
  * - "success": The setup was completed successfully.
  * - "error": An error occurred during account activation.
  */

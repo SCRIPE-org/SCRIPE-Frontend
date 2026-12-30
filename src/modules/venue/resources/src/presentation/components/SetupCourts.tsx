@@ -115,7 +115,7 @@ export function SetupCourts({
           <Plus className="size-3.5" aria-hidden="true" />
           <span>
             {t("resources.wizard.addMoreCourts", {
-              defaultValue: "+ Add Another Court / Space",
+              defaultValue: "Add Another Court / Space",
             })}
           </span>
         </Button>

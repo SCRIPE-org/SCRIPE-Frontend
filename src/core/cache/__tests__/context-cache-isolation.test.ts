@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react";
+import { QueryClient, useQuery } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ContextScopeStaleError,
@@ -18,7 +19,7 @@ import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const mockTenantCtx = {
   hasContext: true,
@@ -54,14 +55,17 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   },
 }));
 
-function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {}): User {
-  return new User({
+function buildUser(
+  overrides: Partial<ConstructorParameters<typeof SessionPrincipal>[0]> = {},
+): SessionPrincipal {
+  return new SessionPrincipal({
+    principalType: "user",
     id: "u-1",
     username: "alice",
     firstName: "Alice",
-    lastName: "Admin",
+    lastName: "User",
     phoneNumber: "+1000000000",
-    adminTypeName: "Admin",
+    userTypeName: "User",
     email: "alice@scripe.test",
     tenantId: "tenant-alpha",
     ...overrides,
@@ -86,15 +90,78 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       permissions: ["CRM.Deals.Read", "CRM.Deals.Export"],
       roles: [
         {
-          roleId: "r-admin",
-          roleName: "Tenant Admin",
-          roleCode: "TENANT_ADMIN",
+          roleId: "r-user",
+          roleName: "Tenant User",
+          roleCode: "TENANT_USER",
           inheritedPermissions: [],
         },
       ],
       restrictedFields: {},
     });
   });
+
+  it.each([
+    ["user", "customer_account"],
+    ["customer_account", "user"],
+  ] as const)(
+    "isolates the same ID from %s to %s without exposing mounted data or errors",
+    async (from, to) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const next = Promise.withResolvers<string>();
+      const frames: unknown[] = [];
+      useAppStore.setState({
+        principalType: from,
+        user: buildUser({ id: "01935aab-dcde-4761-ab15-6998ac085f06" }),
+      });
+      let fetched = false;
+      const mounted = renderHook(() => {
+        const family = useAppStore((s) => s.principalType);
+        const { scopeKey } = useEffectiveQueryScope();
+        const query = useQuery<string>(
+          {
+            queryKey: ["private", "__scope", scopeKey],
+            notifyOnChangeProps: "all",
+            placeholderData: keepPreviousDataWithinScope<string>(scopeKey),
+            queryFn: async () => {
+              if (family === to) return next.promise;
+              if (fetched) throw new Error("source error");
+              fetched = true;
+              return "source row";
+            },
+          },
+          client,
+        );
+        if (family === to) frames.push([query.data, query.error?.message, query.isPlaceholderData]);
+        return { scopeKey, query };
+      });
+      try {
+        await waitFor(() => expect(mounted.result.current.query.data).toBe("source row"));
+        await act(async () => {
+          await mounted.result.current.query.refetch();
+        });
+        await waitFor(() =>
+          expect(mounted.result.current.query.error?.message).toBe("source error"),
+        );
+        const original = mounted.result.current.scopeKey;
+        act(() =>
+          useAppStore.setState({
+            user: buildUser({ id: "01935aab-dcde-4761-ab15-6998ac085f06", firstName: "Refreshed" }),
+          }),
+        );
+        expect(mounted.result.current.scopeKey).toBe(original);
+        act(() => useAppStore.setState({ principalType: to }));
+        expect(mounted.result.current.scopeKey).not.toBe(original);
+        expect(frames.length).toBeGreaterThan(0);
+        for (const frame of frames) expect(frame).toEqual([undefined, undefined, false]);
+        next.resolve("destination row");
+        await waitFor(() => expect(mounted.result.current.query.data).toBe("destination row"));
+        expect(mounted.result.current.query.error).toBeNull();
+      } finally {
+        mounted.unmount();
+        client.clear();
+      }
+    },
+  );
 
   it("blocks unresolved, loading, or transitioning authenticated sessions without host/platform fallback", () => {
     mockTenantCtx.currentTenantId = null;
@@ -203,7 +270,7 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       tenantScope: "platform",
       actorId: "alice",
       orgScope: null,
-      permissionFingerprint: computePermissionFingerprint(["System.Read"], ["SuperAdmin"], {}),
+      permissionFingerprint: computePermissionFingerprint(["System.Read"], ["SuperUser"], {}),
       isImpersonating: false,
     });
     expect(platformKey).toContain("t:platform");

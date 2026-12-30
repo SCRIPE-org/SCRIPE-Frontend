@@ -198,25 +198,25 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     });
   });
 
-  it("replays RevokeSession, ChangeAdminPassword, RotateSupportPin, UpdateAccountDossier, and IdentityProvider CRUD on 403 Identity.SudoRequired", async () => {
+  it("replays RevokeSession, ChangeUserPassword, RotateSupportPin, UpdateAccountDossier, and IdentityProvider CRUD on 403 Identity.SudoRequired", async () => {
     const { api, requests } = createRealApiWithAdapter((req) => {
       if (req.method === "GET") {
         if (req.url === "/v1/account/dossier") {
           return {
             status: 200,
             data: {
-              adminId: "adm-42",
-              username: "exec.admin",
+              userId: "adm-42",
+              username: "exec.user",
               email: "exec@scripe.org",
               firstName: "Exec",
-              lastName: "Admin",
+              lastName: "User",
               rowVersion: "v1",
             },
           };
         }
         if (req.url === "/v1/auth/passkeys") return { status: 200, data: [] };
         if (req.url === "/v1/account/security") return { status: 200, data: {} };
-        if (req.url === "/v1/auth/admin/password-policy")
+        if (req.url === "/v1/auth/user/password-policy")
           return { status: 200, data: { minLength: 12 } };
         if (req.url === "/v1/account/plan")
           return { status: 200, data: { quotas: [], entitledFeatures: [] } };
@@ -234,7 +234,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         };
       }
 
-      if (req.url === "/v1/admins/adm-42/change-password") {
+      if (req.url === "/v1/users/adm-42/change-password") {
         return {
           status: 200,
           data: {
@@ -243,11 +243,11 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
           },
         };
       }
-      if (req.url === "/v1/auth/admin/sessions/revoke-all") {
+      if (req.url === "/v1/auth/user/sessions/revoke-all") {
         return { status: 200, data: { revokedCount: 3 } };
       }
       if (req.url === "/v1/account/dossier" && req.method === "PUT") {
-        return { status: 200, data: { adminId: "adm-42", firstName: "Updated" } };
+        return { status: 200, data: { userId: "adm-42", firstName: "Updated" } };
       }
       return { status: 200, data: { ok: true } };
     });
@@ -269,7 +269,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
       });
     };
 
-    // 1. RevokeSession (DELETE /v1/auth/admin/sessions/{id})
+    // 1. RevokeSession (DELETE /v1/auth/user/sessions/{id})
     const revokePromise = liveHarness.securityRepository.revokeSession("sess-77");
     await completeSudoChallengeWhenOpen("sudo-tok-revoke");
     await expect(revokePromise).resolves.toBeUndefined();
@@ -277,14 +277,14 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     // Expire elevation before next operation to force fresh 403 -> replay cycle
     useSudoStore.getState().markLocked();
 
-    // 2. RevokeAllOtherSessions (POST /v1/auth/admin/sessions/revoke-all)
+    // 2. RevokeAllOtherSessions (POST /v1/auth/user/sessions/revoke-all)
     const revokeAllPromise = liveHarness.securityRepository.revokeAllOtherSessions();
     await completeSudoChallengeWhenOpen("sudo-tok-revoke-all");
     await expect(revokeAllPromise).resolves.toEqual({ revokedCount: 3 });
 
     useSudoStore.getState().markLocked();
 
-    // 3. ChangeAdminPassword (POST /v1/admins/{id}/change-password via useSecurityVaultViewModel)
+    // 3. ChangeUserPassword (POST /v1/users/{id}/change-password via useSecurityVaultViewModel)
     const { Wrapper } = createWrapper();
     const { result: vaultVm } = renderHook(() => useSecurityVaultViewModel(), { wrapper: Wrapper });
     const pwPromise = vaultVm.current.changePassword({
@@ -311,7 +311,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     // 5. UpdateAccountDossier (PUT /v1/account/dossier)
     const updatePromise = liveHarness.profileRepository.updateProfile({
       firstName: "Updated",
-      lastName: "Admin",
+      lastName: "User",
     });
     await completeSudoChallengeWhenOpen("sudo-tok-dossier");
     await expect(updatePromise).resolves.toBeDefined();
@@ -325,9 +325,9 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
 
     const sensitiveRetries = requests.filter((r) => r.method !== "GET" && r.sudoToken !== null);
     expect(sensitiveRetries.map((r) => [r.url, r.sudoToken])).toEqual([
-      ["/v1/auth/admin/sessions/sess-77", "sudo-tok-revoke"],
-      ["/v1/auth/admin/sessions/revoke-all", "sudo-tok-revoke-all"],
-      ["/v1/admins/adm-42/change-password", "sudo-tok-pw"],
+      ["/v1/auth/user/sessions/sess-77", "sudo-tok-revoke"],
+      ["/v1/auth/user/sessions/revoke-all", "sudo-tok-revoke-all"],
+      ["/v1/users/adm-42/change-password", "sudo-tok-pw"],
       ["/v1/account/plan", "sudo-tok-pin"],
       ["/v1/account/dossier", "sudo-tok-dossier"],
       ["/v1/identity-providers/idp-1", "sudo-tok-idp"],
@@ -341,11 +341,11 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
           return {
             status: 200,
             data: {
-              adminId: "adm-42",
-              username: "exec.admin",
+              userId: "adm-42",
+              username: "exec.user",
               email: "exec@scripe.org",
               firstName: "Exec",
-              lastName: "Admin",
+              lastName: "User",
               isAvailableForOperations: true,
               rowVersion: "v1",
             },
@@ -360,11 +360,11 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "adm-42",
-            username: "exec.admin",
+            userId: "adm-42",
+            username: "exec.user",
             principalContext: {
               principalKind: "TenantUser",
-              isSuperAdmin: false,
+              isSuperUser: false,
               isSolePrimaryOwner: false,
             },
           },
@@ -388,7 +388,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
           },
         };
       }
-      if (req.url === "/v1/auth/admin/sessions" && req.method === "GET") {
+      if (req.url === "/v1/auth/user/sessions" && req.method === "GET") {
         return {
           status: 200,
           data: [
@@ -508,11 +508,11 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "adm-42",
-            username: "exec.admin",
+            userId: "adm-42",
+            username: "exec.user",
             principalContext: {
               principalKind: "TenantUser",
-              isSuperAdmin: true,
+              isSuperUser: true,
               isSolePrimaryOwner: false,
             },
           },
@@ -525,11 +525,11 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "adm-42",
-            username: "exec.admin",
+            userId: "adm-42",
+            username: "exec.user",
             email: "exec@scripe.org",
             firstName: "Exec",
-            lastName: "Admin",
+            lastName: "User",
             clubAffiliation: "City Club",
             isEmailVerified: true,
             clubMemberships: [],
@@ -614,7 +614,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
 
     expect(screen.queryByTestId("deactivate-sudo-code-input")).not.toBeInTheDocument();
     fireEvent.change(screen.getByTestId("deactivate-confirm-username-input"), {
-      target: { value: "exec.admin" },
+      target: { value: "exec.user" },
     });
     fireEvent.click(screen.getByTestId("confirm-deactivate-account-btn"));
 
@@ -638,13 +638,13 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
       expect(useAppStore.getState().isAuthenticated).toBe(false);
       expect(secureTokenService.getAccessToken()).toBeNull();
       expect(broadcastLogoutSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ principalType: "admin", logoutScope: "app" }),
+        expect.objectContaining({ principalType: "user", logoutScope: "app" }),
       );
       expect(mockReplace).toHaveBeenCalledWith("/login");
     });
   });
 
-  it("AccountPlanView guards mfa_enroll=true and PlatformAdmin without firing wasted /v1/account/plan requests", async () => {
+  it("AccountPlanView guards mfa_enroll=true and PlatformUser without firing wasted /v1/account/plan requests", async () => {
     const requestedUrls: string[] = [];
     const { api } = createRealApiWithAdapter((req) => {
       requestedUrls.push(req.url);
@@ -652,10 +652,10 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         return {
           status: 200,
           data: {
-            adminId: "plat-1",
+            userId: "plat-1",
             principalContext: {
-              principalKind: "PlatformAdmin",
-              isSuperAdmin: true,
+              principalKind: "PlatformUser",
+              isSuperUser: true,
               isSolePrimaryOwner: false,
             },
           },
@@ -682,7 +682,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     });
     expect(requestedUrls).not.toContain("/v1/account/plan");
 
-    // 2. PlatformAdmin redirects to /account/dossier cleanly without 403 /v1/account/plan
+    // 2. PlatformUser redirects to /account/dossier cleanly without 403 /v1/account/plan
     mockReplace.mockClear();
     useAppStore.setState({ requireMfaEnrollment: false });
     const { Wrapper: PlatformWrapper } = createWrapper();

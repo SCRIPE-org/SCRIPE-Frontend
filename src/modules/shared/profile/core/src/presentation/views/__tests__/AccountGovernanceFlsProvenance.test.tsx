@@ -6,7 +6,7 @@ import { resolvePermissionRestrictedFields } from "../../utils/permission-proven
 import { AccountGovernanceView } from "../AccountGovernanceView";
 
 const mockGovernanceState = {
-  isSuperAdmin: false,
+  isSuperUser: false,
   isProtected: false,
   activeTenantName: "Al-Ahly Sports Club",
   activeBranchName: "Cairo HQ",
@@ -57,7 +57,7 @@ vi.mock("../../viewmodels/useSovereignAccountSlicesViewModel", () => ({
   useAccountContextSliceViewModel: () => ({
     principalContext: {
       principalKind: "TenantUser",
-      isSuperAdmin: false,
+      isSuperUser: false,
       controlPlaneLabel: "",
       activeTenantName: "Al-Ahly Sports Club",
       activeBranchName: "Cairo HQ",

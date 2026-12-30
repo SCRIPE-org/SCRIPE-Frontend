@@ -16,7 +16,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "venueSettings.team.teamTitle": "Me and My Team (Collaborative)",
         "venueSettings.team.openTeam": "Open Team Management",
         "venueSettings.tabs.advanced": "Advanced",
-        "venueSettings.advanced.title": "Advanced Administrative Configuration",
+        "venueSettings.advanced.title": "Advanced Operational Configuration",
         "venueSettings.advanced.registries.facilitiesTitle": "Branch & Facility Registry",
         "venueSettings.advanced.registries.availabilityTitle": "Operating Hours & Matrix",
         "venueSettings.advanced.registries.sitesTitle": "Sites & Campuses",
@@ -93,7 +93,7 @@ describe("VenueSettingsView", () => {
     expect(localStorage.getItem("scripe_venue_management_mode")).toBe("team");
     expect(screen.getByRole("link", { name: /open team management/i })).toHaveAttribute(
       "href",
-      "/admins",
+      "/users",
     );
   });
 
@@ -104,7 +104,7 @@ describe("VenueSettingsView", () => {
     const advancedTab = screen.getByRole("tab", { name: /advanced/i });
     fireEvent.mouseDown(advancedTab);
 
-    expect(screen.getByText("Advanced Administrative Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Advanced Operational Configuration")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /branch & facility registry/i })).toHaveAttribute(
       "href",
       "/venue/facilities",

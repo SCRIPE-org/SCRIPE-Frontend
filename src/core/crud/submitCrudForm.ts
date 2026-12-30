@@ -12,6 +12,7 @@ type Submission = {
   isRestricted: (name: string) => boolean;
   discovery: FieldDiscovery;
   entityTypeKey?: string;
+  typedCustomFieldRestrictions?: boolean;
 };
 
 export interface CrudWrites {
@@ -42,10 +43,14 @@ async function saveValues(
 
 export async function submitCrudCreate(
   model: Pick<CrudWrites, "createItem" | "confirmCreateSuccess" | "setIsCreateModalOpen">,
-  { data, isRestricted, discovery, entityTypeKey }: Submission,
+  { data, isRestricted, discovery, entityTypeKey, typedCustomFieldRestrictions }: Submission,
 ) {
   if (entityTypeKey && (!discovery.isReady || discovery.error)) return;
-  const { entityData, customFieldValues } = prepareCrudSubmission(data, isRestricted);
+  const { entityData, customFieldValues } = prepareCrudSubmission(
+    data,
+    isRestricted,
+    typedCustomFieldRestrictions,
+  );
   const deferred = entityData.deferCustomFieldsToSetup;
   delete entityData.deferCustomFieldsToSetup;
   const created = await model.createItem(entityData);
@@ -69,6 +74,7 @@ export async function submitCrudUpdate(
     isRestricted,
     discovery,
     entityTypeKey,
+    typedCustomFieldRestrictions,
     recordId,
     closeHost,
   }: Submission & {
@@ -76,7 +82,11 @@ export async function submitCrudUpdate(
     closeHost?: () => void;
   },
 ) {
-  const { entityData, customFieldValues } = prepareCrudSubmission(data, isRestricted);
+  const { entityData, customFieldValues } = prepareCrudSubmission(
+    data,
+    isRestricted,
+    typedCustomFieldRestrictions,
+  );
   await model.updateItem(recordId, entityData);
   if (entityTypeKey && Object.keys(customFieldValues).length > 0) {
     await saveValues(entityTypeKey, recordId, customFieldValues, discovery);

@@ -162,7 +162,7 @@ export async function authenticateCrossTenantPrincipal(options: {
   apiBaseUrl?: string;
   identifier: string;
   password: string;
-  isPlatformAdmin?: boolean;
+  isPlatformUser?: boolean;
   request?: APIRequestContext;
 }): Promise<AuthenticatedTenantSession> {
   const apiBaseUrl = resolveCrossTenantApiBaseUrl(options.apiBaseUrl);
@@ -173,13 +173,13 @@ export async function authenticateCrossTenantPrincipal(options: {
   const headers = buildReplaySafeHeaders({ method: "POST" });
   const { status, text } = await sendHttpRequest({
     request: options.request,
-    url: `${apiBaseUrl}/api/v1/auth/admin/login`,
+    url: `${apiBaseUrl}/api/v1/auth/user/login`,
     method: "POST",
     headers,
     body: {
       identifier: options.identifier,
       password: options.password,
-      isPlatformAdmin: Boolean(options.isPlatformAdmin),
+      isPlatformUser: Boolean(options.isPlatformUser),
     },
   });
 

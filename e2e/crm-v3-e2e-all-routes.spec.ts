@@ -21,7 +21,7 @@ async function safeScreenshot(page: Page, fileName: string) {
   console.log(`[E2E QA v3.0] Saved: ${fileName} (${fs.statSync(targetPath).size} bytes)`);
 }
 
-async function loginAsAdmin(page: Page) {
+async function loginAsUser(page: Page) {
   console.log("[E2E QA v3.0] Authenticating with real credentials...");
   await page.goto("/login");
   await page.waitForLoadState("domcontentloaded");
@@ -31,8 +31,8 @@ async function loginAsAdmin(page: Page) {
   await expect(identifierInput).toBeVisible({ timeout: 30_000 });
   await expect(passwordInput).toBeVisible({ timeout: 30_000 });
 
-  await identifierInput.fill(process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local");
-  await passwordInput.fill(process.env.E2E_ADMIN_PASSWORD || "P@ssw0rd");
+  await identifierInput.fill(process.env.E2E_USER_EMAIL || "ahly.admin@scripe-dev.local");
+  await passwordInput.fill(process.env.E2E_USER_PASSWORD || "P@ssw0rd");
 
   const submitBtn = page.locator("form button[type='submit']").first();
   await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
@@ -55,7 +55,7 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes Verification", () 
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // Step 0: Real Login
-    await loginAsAdmin(page);
+    await loginAsUser(page);
 
     // ─────────────────────────────────────────────────────────────
     // ROUTE 1: /crm (Overview Dashboard)

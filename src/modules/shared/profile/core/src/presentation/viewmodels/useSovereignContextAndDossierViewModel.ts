@@ -64,7 +64,7 @@ export function useSovereignDossierSlice() {
         principalId: user?.id ?? null,
         tenantId: user?.tenantId ?? null,
         tenantCode,
-        principalType: "admin",
+        principalType: "user",
         logoutScope: "app",
       });
       qc.clear();

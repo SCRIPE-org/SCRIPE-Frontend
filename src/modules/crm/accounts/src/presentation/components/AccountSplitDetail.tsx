@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Building2, Users, Briefcase, Calendar } from "lucide-react";
@@ -17,9 +18,9 @@ interface AccountSplitDetailProps {
 export function AccountSplitDetail({ account, actions, language, t }: AccountSplitDetailProps) {
   const isAr = language === "ar";
   const name =
-    isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
+    isAr && account.contactLegalNameAr ? account.contactLegalNameAr : account.contactLegalNameEn;
   const formattedDate = account.createdAt
-    ? new Date(account.createdAt).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
+    ? new Date(account.createdAt).toLocaleDateString(resolveIntlLocale(language), {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -35,8 +36,8 @@ export function AccountSplitDetail({ account, actions, language, t }: AccountSpl
           </div>
           <div>
             <h3 className="text-base font-bold text-nx-ink">{name}</h3>
-            {!isAr && account.partyLegalNameAr && (
-              <p className="text-xs text-nx-ink-3 font-arabic">{account.partyLegalNameAr}</p>
+            {!isAr && account.contactLegalNameAr && (
+              <p className="text-xs text-nx-ink-3 font-arabic">{account.contactLegalNameAr}</p>
             )}
           </div>
         </div>

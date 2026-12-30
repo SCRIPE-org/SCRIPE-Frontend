@@ -292,7 +292,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                             {activeContract.documentFileName}
                           </span>
                         ) : (
-                          <span className="text-nx-ink-3 italic">
+                          <span className="text-nx-ink-3">
                             {t("staffMember.contracts.noFileAttached")}
                           </span>
                         )}
@@ -327,7 +327,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                 </div>
 
                 {vm.contracts.length === 0 ? (
-                  <p className="text-xs text-nx-ink-3 italic py-4 text-center">
+                  <p className="text-xs text-nx-ink-3 py-4 text-center">
                     {t("staffMember.contracts.noRecords")}
                   </p>
                 ) : (
@@ -438,7 +438,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                                   {Number(c.baseSalary).toLocaleString()} {c.currency || "EGP"}
                                 </span>
                               ) : (
-                                <span className="text-nx-ink-3 italic block">
+                                <span className="text-nx-ink-3 block">
                                   {t("staffMember.contracts.restricted")}
                                 </span>
                               )}

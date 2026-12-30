@@ -13,7 +13,12 @@ export type {
   WeekDay,
 } from "./availability/src/domain/entities/Availability";
 export type { Booking360Status } from "./booking-360/src/domain/entities/Booking360";
+export {
+  isConfiguredRentalPrice,
+  normalizeIsoCurrencyCode,
+} from "./commercial/src/domain/entities/CommercialPricing";
 export type {
+  ConfiguredResourceRentalPriceConfiguration,
   PriceQuote,
   ResourceRentalPriceConfiguration,
   TaxCategory,

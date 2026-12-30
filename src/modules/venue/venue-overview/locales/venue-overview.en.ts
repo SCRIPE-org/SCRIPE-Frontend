@@ -7,7 +7,7 @@ export const en = {
     resources: "Resources & Spaces",
     setup: "Resources & Spaces",
     allResources: "Resources & Spaces",
-    addCourt: "+ Add Resource / Space",
+    addCourt: "Add Resource / Space",
     advancedSetup: "Settings",
     money: "Money",
     newBooking: "New Booking",

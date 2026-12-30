@@ -4,7 +4,7 @@ import type {
   UpdateLeadInput,
   AssignLeadOwnerInput,
   QualifyLeadInput,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
   ConvertLeadInput,
   ConvertLeadResult,
   MoveLeadStageInput,
@@ -21,7 +21,7 @@ export interface ICrmLeadRepository {
   assignOwner?(input: AssignLeadOwnerInput): Promise<CrmLead>;
   claimLead?(id: string, expectedRowVersion?: string): Promise<CrmLead>;
   qualifyLead(input: QualifyLeadInput): Promise<CrmLead>;
-  linkParty(input: LinkPartyToLeadInput): Promise<CrmLead>;
+  linkContact(input: LinkContactToLeadInput): Promise<CrmLead>;
   convertLead(input: ConvertLeadInput): Promise<ConvertLeadResult>;
   moveLeadStage(input: MoveLeadStageInput): Promise<CrmLead>;
 }

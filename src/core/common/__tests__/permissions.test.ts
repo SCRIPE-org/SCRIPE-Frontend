@@ -1,19 +1,19 @@
 import { describe, it, expect } from "vitest";
 import {
   extractPermissionResource,
-  isPlatformSuperAdminUser,
-  isTenantSuperAdminUser,
+  hasPlatformSuperUserAccess,
+  hasTenantSuperUserAccess,
   PAGE_PERMISSIONS,
   SYSTEM_PERMISSIONS,
-  type AdminRole,
+  type UserRole,
 } from "../types/permissions";
 
-function role(roleCode: string, roleName = roleCode, isTenantSuperAdmin = false): AdminRole {
+function role(roleCode: string, roleName = roleCode, isTenantSuperUser = false): UserRole {
   return {
     roleId: `id-${roleCode}`,
     roleCode,
     roleName,
-    isTenantSuperAdmin,
+    isTenantSuperUser,
     inheritedPermissions: [],
   };
 }
@@ -34,63 +34,84 @@ describe("permissions helpers & PAGE_PERMISSIONS contracts", () => {
       expect(extractPermissionResource("crm.opportunities.stage.override")).toBe(
         "crm.opportunities",
       );
-      expect(extractPermissionResource("admins.view")).toBe("admins");
+      expect(extractPermissionResource("users.view")).toBe("users");
       expect(extractPermissionResource("   ")).toBe("");
     });
   });
 
-  describe("isPlatformSuperAdminUser & isTenantSuperAdminUser separation", () => {
-    it("grants platform superadmin exclusively when tenantId is absent", () => {
+  describe("hasPlatformSuperUserAccess & hasTenantSuperUserAccess separation", () => {
+    it("uses only the current platform grant, independent of protection and home roles", () => {
+      const roles = [role("SYSTEM_SUPER_USER", "System Super User")];
+      const home = { tenantId: null, isProtected: true, userTypeName: "System Super User" };
+      expect(hasPlatformSuperUserAccess({ ...home, isSuperUser: false }, [], roles)).toBe(false);
+      expect(hasPlatformSuperUserAccess(home, ["*"], roles)).toBe(false);
+      expect(hasPlatformSuperUserAccess(null, ["*"], roles)).toBe(false);
+      expect(hasPlatformSuperUserAccess({ tenantId: "", isSuperUser: true })).toBe(false);
+      expect(hasPlatformSuperUserAccess({ isSuperUser: true })).toBe(false);
+    });
+
+    it("does not infer a tenant grant from a role code when the role flag is false or absent", () => {
+      const principal = { tenantId: "tenant-1" };
+      for (const code of ["TENANT_SUPER_USER", "T_SCRIPE_SA", "CUSTOM_SUPER_USER"]) {
+        expect(hasTenantSuperUserAccess(principal, [role(code)])).toBe(false);
+        expect(hasTenantSuperUserAccess(principal, [{ ...role(code), isTenantSuperUser: undefined }])).toBe(false);
+      }
+      const granted = [role("TENANT_SUPER_USER", "Tenant Super User", true)];
+      expect(hasTenantSuperUserAccess(principal, granted)).toBe(true);
+      expect(hasTenantSuperUserAccess({ ...principal, isTenantSuperUser: false }, granted)).toBe(false);
+    });
+
+    it("grants platform superuser exclusively when tenantId is absent", () => {
       expect(
-        isPlatformSuperAdminUser(
-          { tenantId: null, isSuperAdmin: true },
+        hasPlatformSuperUserAccess(
+          { tenantId: null, isSuperUser: true },
           [],
-          [role("SYSTEM_SUPER_ADMIN", "System Super Admin")],
+          [role("SYSTEM_SUPER_USER", "System Super User")],
         ),
       ).toBe(true);
 
       expect(
-        isPlatformSuperAdminUser(
-          { tenantId: "tenant-1", isSuperAdmin: true },
+        hasPlatformSuperUserAccess(
+          { tenantId: "tenant-1", isSuperUser: true },
           ["*"],
-          [role("TENANT_SUPER_ADMIN", "superadmin", true)],
+          [role("TENANT_SUPER_USER", "superadmin", true)],
         ),
       ).toBe(false);
     });
 
-    it("excludes SYSTEM_SUPER_ADMIN, PLATFORM_SUPER_ADMIN, superadmin heuristic, and Supervisor from isTenantSuperAdminUser", () => {
+    it("excludes SYSTEM_SUPER_USER, PLATFORM_SUPER_USER, superuser heuristic, and Supervisor from hasTenantSuperUserAccess", () => {
       expect(
-        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: true }, [
-          role("TENANT_SUPER_ADMIN", "Tenant Super Admin", true),
+        hasTenantSuperUserAccess({ tenantId: "tenant-1", isSuperUser: true }, [
+          role("TENANT_SUPER_USER", "Tenant Super User", true),
         ]),
       ).toBe(true);
 
       expect(
-        isTenantSuperAdminUser({ tenantId: null, isSuperAdmin: true, isTenantSuperAdmin: true }, [
-          role("TENANT_SUPER_ADMIN", "Tenant Super Admin", true),
+        hasTenantSuperUserAccess({ tenantId: null, isSuperUser: true, isTenantSuperUser: true }, [
+          role("TENANT_SUPER_USER", "Tenant Super User", true),
         ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
-          role("SYSTEM_SUPER_ADMIN"),
+        hasTenantSuperUserAccess({ tenantId: "tenant-1", isSuperUser: false }, [
+          role("SYSTEM_SUPER_USER"),
         ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
-          role("PLATFORM_SUPER_ADMIN"),
+        hasTenantSuperUserAccess({ tenantId: "tenant-1", isSuperUser: false }, [
+          role("PLATFORM_SUPER_USER"),
         ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
+        hasTenantSuperUserAccess({ tenantId: "tenant-1", isSuperUser: false }, [
           role("Supervisor", "Supervisor", false),
         ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
+        hasTenantSuperUserAccess({ tenantId: "tenant-1", isSuperUser: false }, [
           role("superadmin", "superadmin", false),
         ]),
       ).toBe(false);

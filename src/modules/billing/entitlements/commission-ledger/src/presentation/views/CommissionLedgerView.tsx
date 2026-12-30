@@ -39,7 +39,7 @@ export function CommissionLedgerView() {
                 variant="ghost"
                 size="sm"
                 onClick={() =>
-                  vm.actions.waive(invoice.id, t("entitlements.commissionLedger.adminWaiver"))
+                  vm.actions.waive(invoice.id, t("entitlements.commissionLedger.userWaiver"))
                 }
                 disabled={vm.actions.isWaiving(invoice.id)}
                 className="text-destructive"

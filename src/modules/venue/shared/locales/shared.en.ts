@@ -18,7 +18,7 @@ export const en = {
     },
     quickLookup: {
       searchPlaceholder: "Search player by name, phone or email...",
-      createPlayer: "+ Quick Add Player",
+      createPlayer: "Quick Add Player",
       individual: "Player / Individual",
       organization: "Corporate / Org",
       noResults: "No players found",
@@ -39,7 +39,7 @@ export const en = {
       courtNotReady:
         "This court or space is not ready for bookings. Please complete configuration first.",
       resourceHasReservations:
-        "This court still has booking history and cannot be archived. Cancel or complete active bookings, then contact an administrator if historical retention still applies.",
+        "This court still has booking history and cannot be archived. Cancel or complete active bookings, then contact an operator if historical retention still applies.",
       resourceHasChildren:
         "This space still contains child resources. Archive the child resources before archiving this space.",
       facilityDeleteBusy:

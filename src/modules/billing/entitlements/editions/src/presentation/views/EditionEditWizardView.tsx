@@ -11,6 +11,7 @@ import { LoadingRegion } from "@core/ui/loading-region";
 import { FormSkeleton } from "@core/ui/skeleton-composites";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import {
+  AlertTriangle,
   ChevronRight,
   ChevronLeft,
   Check,
@@ -115,8 +116,11 @@ export function EditionEditWizardView({ editionId }: EditionEditWizardViewProps)
 
       {/* ── Error ── */}
       {vm.error && (
-        <div className="flex items-center gap-2 border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          <span className="shrink-0">⚠</span>
+        <div
+          role="alert"
+          className="flex items-center gap-2 border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {vm.error}
         </div>
       )}

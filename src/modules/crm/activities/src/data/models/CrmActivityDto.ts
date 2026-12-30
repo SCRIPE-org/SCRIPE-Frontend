@@ -9,7 +9,7 @@ export interface CrmSalesActivityDto {
   readonly leadId?: string | null;
   readonly accountId?: string | null;
   readonly opportunityId?: string | null;
-  readonly partyId?: string | null;
+  readonly canonicalContactId?: string | null;
   readonly activityKind: string;
   readonly summary: string;
   readonly bodyText?: string | null;

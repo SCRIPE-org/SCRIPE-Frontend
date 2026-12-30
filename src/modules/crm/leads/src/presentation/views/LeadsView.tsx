@@ -25,7 +25,7 @@ import type { DropEvaluationResult } from "@core/crud/components/generic-crud-vi
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { CreateLeadDialog } from "../components/CreateLeadDialog";
 import { QualifyLeadDialog } from "../components/QualifyLeadDialog";
-import { LinkPartyDialog } from "../components/LinkPartyDialog";
+import { LinkContactDialog } from "../components/LinkContactDialog";
 import { ConvertLeadDialog } from "../components/ConvertLeadDialog";
 import { AssignLeadOwnerDialog } from "../components/AssignLeadOwnerDialog";
 import { stageToLeadStatusValue } from "../components/LeadsKanbanCardItem";
@@ -71,7 +71,7 @@ export function LeadsView() {
     ownerTeamIdFilter,
     isCreateOpen,
     isQualifyOpen,
-    isLinkPartyOpen,
+    isLinkContactOpen,
     isConvertOpen,
     isAssignOwnerOpen,
     activeLead,
@@ -79,7 +79,7 @@ export function LeadsView() {
     submitError,
     setIsCreateOpen,
     setIsQualifyOpen,
-    setIsLinkPartyOpen,
+    setIsLinkContactOpen,
     setIsConvertOpen,
     setIsAssignOwnerOpen,
     handleSearchChange,
@@ -89,13 +89,13 @@ export function LeadsView() {
     handleOwnerTeamIdFilterChange,
     handleCreateLead,
     handleQualifyLead,
-    handleLinkParty,
+    handleLinkContact,
     handleConvertLead,
     handleAssignLeadOwner,
     handleClaimLead,
-    linkPartyBeforeConvert,
+    linkContactBeforeConvert,
     openQualifyDialog,
-    openLinkPartyDialog,
+    openLinkContactDialog,
     openConvertDialog,
     openAssignOwnerDialog,
     handleUpdateLeadStatus,
@@ -219,7 +219,7 @@ export function LeadsView() {
     handleLeadStageTransition,
     handleUpdateLeadStatus,
     openQualifyDialog,
-    openLinkPartyDialog,
+    openLinkContactDialog,
     openConvertDialog,
     openAssignOwnerDialog,
     canAssignOwner,
@@ -295,7 +295,7 @@ export function LeadsView() {
           {(state.error || submitError) &&
             !isCreateOpen &&
             !isQualifyOpen &&
-            !isLinkPartyOpen &&
+            !isLinkContactOpen &&
             !isConvertOpen &&
             !isAssignOwnerOpen && (
               <Alert
@@ -348,11 +348,11 @@ export function LeadsView() {
         isSubmitting={isSubmitting}
         submitError={submitError}
       />
-      <LinkPartyDialog
-        open={isLinkPartyOpen}
-        onOpenChange={setIsLinkPartyOpen}
+      <LinkContactDialog
+        open={isLinkContactOpen}
+        onOpenChange={setIsLinkContactOpen}
         lead={activeLead}
-        onSubmit={handleLinkParty}
+        onSubmit={handleLinkContact}
         isSubmitting={isSubmitting}
         submitError={submitError}
       />
@@ -360,7 +360,7 @@ export function LeadsView() {
         open={isConvertOpen}
         onOpenChange={setIsConvertOpen}
         lead={activeLead}
-        onLinkPartyBeforeConvert={linkPartyBeforeConvert}
+        onLinkContactBeforeConvert={linkContactBeforeConvert}
         onSubmit={handleConvertLead}
         isSubmitting={isSubmitting}
         submitError={submitError}

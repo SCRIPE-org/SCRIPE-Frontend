@@ -31,7 +31,7 @@ import type {
   LandingTargetScopeMode,
 } from "../../domain/entities/LandingTargetCatalog";
 import { NavigationData, type NavigationDataInput } from "../../domain/entities/NavigationData";
-import type { AdminWorkspaceEntryPreference } from "../../domain/entities/WorkspaceEntryPreference";
+import type { UserWorkspaceEntryPreference } from "../../domain/entities/WorkspaceEntryPreference";
 import { LandingTargetCatalogMapper } from "../mappers/LandingTargetCatalogMapper";
 import { WorkspaceEntryPreferenceMapper } from "../mappers/WorkspaceEntryPreferenceMapper";
 import { WorkspaceGroupMapper } from "../mappers/WorkspaceGroupMapper";
@@ -227,7 +227,7 @@ export class NavigationRepository implements INavigationRepository {
   }
 
   /**
-   * Fetches the default (admin) workspace menu tree + all workspace group metadata.
+   * Fetches the default (user) workspace menu tree + all workspace group metadata.
    */
   async fetchDefaultWorkspace(): Promise<NavigationData> {
     return this.fetchWorkspaceMenu();
@@ -285,7 +285,7 @@ export class NavigationRepository implements INavigationRepository {
     workspaceKey: string,
     target: string,
     rowVersion?: string | null,
-  ): Promise<AdminWorkspaceEntryPreference> {
+  ): Promise<UserWorkspaceEntryPreference> {
     const normalizedKey = workspaceKey.trim().toLowerCase();
     const normalizedTarget = target.trim().toLowerCase();
     appLogger.debug(

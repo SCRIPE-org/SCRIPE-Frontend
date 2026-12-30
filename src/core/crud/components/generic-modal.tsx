@@ -157,7 +157,7 @@ function GenericModalInner({
 
         <div className="min-h-0 flex-1 overflow-hidden">
           <ScrollArea className="h-full">
-            <div className={cn(sectionPaddingClasses, "pe-4", contentClassName)}>
+            <div className={cn(sectionPaddingClasses, contentClassName)}>
               {formKey ? <div key={formKey}>{children}</div> : children}
             </div>
           </ScrollArea>

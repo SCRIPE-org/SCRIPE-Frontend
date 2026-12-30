@@ -197,7 +197,7 @@ export class AnalyticsMapper {
 
   // ── Health Score ──
   // Backend: TenantHealthScoreResponse { currentMrr, paymentScore, activityScore, growthScore }
-  // Domain: TenantHealthScore { mrrEnd, activeUserCount, totalUserCount, adminLoginCount }
+  // Domain: TenantHealthScore { mrrEnd, activeUserCount, totalUserCount, userLoginCount }
   static toTenantHealthScore(dto: TenantHealthScoreModel): TenantHealthScore {
     return new TenantHealthScore({
       tenantId: dto.tenantId ?? "",
@@ -210,7 +210,7 @@ export class AnalyticsMapper {
       activeSubscriptions: dto.activeSubscriptions ?? 0,
       activeUserCount: dto.activeUserCount ?? 0,
       totalUserCount: dto.totalUserCount ?? 0,
-      adminLoginCount: dto.adminLoginCount ?? 0,
+      userLoginCount: dto.userLoginCount ?? 0,
       lastSnapshotMonth: "",
     });
   }
@@ -225,12 +225,12 @@ export class AnalyticsMapper {
   }
 
   // ── Report Preference ──
-  // Backend: ReportPreferenceResponse (flat, no id/adminId/includeOverview/includeMrr/etc.)
+  // Backend: ReportPreferenceResponse (flat, no id/userId/includeOverview/includeMrr/etc.)
   // Domain: ReportPreference (rich with computed props)
   static toReportPreference(dto: ReportPreferenceModel): ReportPreference {
     return new ReportPreference({
       id: "",
-      adminId: "",
+      userId: "",
       cadence: dto.cadence ?? "None",
       email: dto.email ?? "",
       includeOverview: true,

@@ -32,7 +32,7 @@ export interface SettingsContextType extends Settings, IndividualSetters {
   exportSettings: () => string;
   importSettings: (settings: string) => boolean;
 
-  // M11: Admin override control
+  // M11: User override control
   overrideControl: OverrideControl;
 }
 

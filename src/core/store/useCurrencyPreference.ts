@@ -1,7 +1,7 @@
 /**
  * Currency Display Preference Store
  *
- * Zustand store managing the admin's preferred display currency.
+ * Zustand store managing the user's preferred display currency.
  *
  * Three modes:
  *  - "native"  → show amounts in their original currency (default)

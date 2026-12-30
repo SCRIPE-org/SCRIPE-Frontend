@@ -7,6 +7,10 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import { isExternalCustomDomain } from "@core/common/origin-routing";
+import {
+  createSessionSupersededError,
+  getSessionAuthGeneration,
+} from "@core/auth/session-refresh-coordinator";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
 import { PROFILE_ENDPOINTS } from "../services/profile.endpoints";
@@ -22,11 +26,11 @@ import type {
   ForceChangePasswordRequest,
   ForceChangePasswordResult,
 } from "../../domain/interfaces/IProfileRepository";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { ActiveSession } from "../../domain/entities/ActiveSession";
 import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
 import type {
-  AdminProfileDto,
+  UserProfileDto,
   ActiveSessionDto,
   SecurityLogEntryDto,
   Enable2FAResultDto,
@@ -52,18 +56,18 @@ export class ProfileRepository implements IProfileRepository {
 
   // ── Profile ──────────────────────────────────────────
 
-  async getProfile(): Promise<AdminProfile> {
-    const dto = await this.api.get<AdminProfileDto>(PROFILE_ENDPOINTS.DOSSIER);
-    return ProfileMapper.toAdminProfile(dto);
+  async getProfile(): Promise<UserProfile> {
+    const dto = await this.api.get<UserProfileDto>(PROFILE_ENDPOINTS.DOSSIER);
+    return ProfileMapper.toUserProfile(dto);
   }
 
-  async updateProfile(data: UpdateProfileRequest): Promise<AdminProfile> {
+  async updateProfile(data: UpdateProfileRequest): Promise<UserProfile> {
     const payload: UpdateProfileRequest = {
       ...data,
       ...(data.rowVersion !== undefined ? { rowVersion: data.rowVersion } : {}),
     };
-    const dto = await this.api.put<AdminProfileDto>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, payload);
-    return ProfileMapper.toAdminProfile(dto);
+    const dto = await this.api.put<UserProfileDto>(PROFILE_ENDPOINTS.UPDATE_DOSSIER, payload);
+    return ProfileMapper.toUserProfile(dto);
   }
 
   // ── Avatar ───────────────────────────────────────────
@@ -212,19 +216,29 @@ export class ProfileRepository implements IProfileRepository {
     await this.api.delete(PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId));
   }
 
-  async forceChangePassword(data: ForceChangePasswordRequest): Promise<ForceChangePasswordResult> {
+  async forceChangePassword(
+    data: ForceChangePasswordRequest,
+    principalType: "user" | "customer_account",
+  ): Promise<ForceChangePasswordResult> {
+    if (principalType !== "user" && principalType !== "customer_account")
+      throw new Error("invalid_principal_type");
+    const generation = getSessionAuthGeneration();
+    const isCustomer = principalType === "customer_account";
     const result = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<ForceChangePasswordResult>(
           "/api/auth/session/establish",
           {
-            mode: "force-change-password",
             ...data,
+            mode: isCustomer ? "customer-account-force-change-password" : "force-change-password",
           },
         )
       : await this.api.post<ForceChangePasswordResult>(
-          PROFILE_ENDPOINTS.FORCE_CHANGE_PASSWORD,
+          isCustomer
+            ? PROFILE_ENDPOINTS.CUSTOMER_ACCOUNT_FORCE_CHANGE_PASSWORD
+            : PROFILE_ENDPOINTS.FORCE_CHANGE_PASSWORD,
           data,
         );
+    if (generation !== getSessionAuthGeneration()) throw createSessionSupersededError();
     if (result?.accessToken) {
       secureTokenService.setAccessToken(result.accessToken);
     }

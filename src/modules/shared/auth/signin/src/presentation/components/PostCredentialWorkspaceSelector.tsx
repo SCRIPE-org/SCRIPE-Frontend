@@ -55,7 +55,7 @@ export function PostCredentialWorkspaceSelector({
   const [selectingId, setSelectingId] = useState<string | null>(null);
 
   const getWorkspaceKey = (ws: WorkspaceChoice): string =>
-    ws.isPlatformAdmin ? "__platform__" : ws.tenantId;
+    ws.isPlatformUser ? "__platform__" : ws.tenantId;
 
   const handleSelect = async (workspace: WorkspaceChoice) => {
     if (isLoading || selectingId !== null) return;
@@ -99,12 +99,12 @@ export function PostCredentialWorkspaceSelector({
           )}
         </div>
 
-        <h2
+        <h1
           id="workspace-selector-heading"
           className="text-xl font-semibold tracking-tight text-nx-ink"
         >
           {t("auth.workspaceSelection.heading") || "Choose a workspace"}
-        </h2>
+        </h1>
 
         <p className="mt-1 text-sm text-nx-ink-2">
           {lockedCount > 0 && unlockedCount > 0

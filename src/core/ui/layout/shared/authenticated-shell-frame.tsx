@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminSettingsSync } from "@core/providers/useAdminSettingsSync";
+import { useUserSettingsSync } from "@core/providers/useUserSettingsSync";
 import {
   TenantBrandingProvider,
   useTenantBranding,
@@ -137,7 +137,7 @@ function AuthenticatedShellFrameContent({
   children: React.ReactNode;
   isFreshLogin: boolean;
 }) {
-  const { isSettingsReady, isTransitioning } = useAdminSettingsSync();
+  const { isSettingsReady, isTransitioning } = useUserSettingsSync();
   const { isLoading: isBrandingLoading } = useTenantBranding();
 
   const isInitialLoading = useNavigationStore((s) => s.isInitialLoading);

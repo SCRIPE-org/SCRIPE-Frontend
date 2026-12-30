@@ -28,6 +28,7 @@ import {
   AlertCircle,
   Calendar,
   Clock,
+  Globe,
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────
@@ -128,7 +129,11 @@ export function SubscriptionsExportDialog({
   ];
 
   const CURRENCY_OPTIONS: GenericSelectOption[] = [
-    { value: "_native", label: `🌐  ${te("currencyHint").split(".")[0]}` },
+    {
+      value: "_native",
+      label: te("currencyHint").split(".")[0],
+      icon: <Globe className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />,
+    },
     { value: "USD", label: "🇺🇸  USD — US Dollar" },
     { value: "EUR", label: "🇪🇺  EUR — Euro" },
     { value: "GBP", label: "🇬🇧  GBP — British Pound" },
@@ -139,23 +144,54 @@ export function SubscriptionsExportDialog({
     { value: "INR", label: "🇮🇳  INR — Indian Rupee" },
   ];
 
+  const dateOptionIcon = (
+    <Calendar className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+  );
   const DATE_PRESET_OPTIONS: GenericSelectOption[] = [
-    { value: "all", label: `📅  ${te("allTime")}` },
-    { value: "last7", label: `📅  ${te("last7Days")}` },
-    { value: "last30", label: `📅  ${te("last30Days")}` },
-    { value: "last90", label: `📅  ${te("last90Days")}` },
-    { value: "lastYear", label: `📅  ${te("lastYear")}` },
-    { value: "custom", label: `📅  ${te("customRange")}` },
+    { value: "all", label: te("allTime"), icon: dateOptionIcon },
+    { value: "last7", label: te("last7Days"), icon: dateOptionIcon },
+    { value: "last30", label: te("last30Days"), icon: dateOptionIcon },
+    { value: "last90", label: te("last90Days"), icon: dateOptionIcon },
+    { value: "lastYear", label: te("lastYear"), icon: dateOptionIcon },
+    { value: "custom", label: te("customRange"), icon: dateOptionIcon },
   ];
 
   const EXPIRING_OPTIONS: GenericSelectOption[] = [
-    { value: "0", label: `⏰  ${te("expiringNoFilter")}` },
-    { value: "5", label: `🔴  ${te("expiringIn5Days")}` },
-    { value: "7", label: `🔴  ${te("expiringIn7Days")}` },
-    { value: "14", label: `🟡  ${te("expiringIn14Days")}` },
-    { value: "30", label: `🟡  ${te("expiringIn30Days")}` },
-    { value: "60", label: `🟢  ${te("expiringIn60Days")}` },
-    { value: "90", label: `🟢  ${te("expiringIn90Days")}` },
+    {
+      value: "0",
+      label: te("expiringNoFilter"),
+      icon: <Clock className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />,
+    },
+    {
+      value: "5",
+      label: te("expiringIn5Days"),
+      icon: <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />,
+    },
+    {
+      value: "7",
+      label: te("expiringIn7Days"),
+      icon: <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />,
+    },
+    {
+      value: "14",
+      label: te("expiringIn14Days"),
+      icon: <span className="h-2 w-2 shrink-0 rounded-full bg-warning" aria-hidden="true" />,
+    },
+    {
+      value: "30",
+      label: te("expiringIn30Days"),
+      icon: <span className="h-2 w-2 shrink-0 rounded-full bg-warning" aria-hidden="true" />,
+    },
+    {
+      value: "60",
+      label: te("expiringIn60Days"),
+      icon: <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />,
+    },
+    {
+      value: "90",
+      label: te("expiringIn90Days"),
+      icon: <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />,
+    },
   ];
 
   const handleExport = async () => {
@@ -210,12 +246,12 @@ export function SubscriptionsExportDialog({
         );
     } else {
       const opt = DATE_PRESET_OPTIONS.find((o) => o.value === datePreset);
-      if (opt) activeFilters.push(opt.label.replace(/📅\s+/, ""));
+      if (opt) activeFilters.push(opt.label);
     }
   }
   if (parseInt(expiringInDays) > 0) {
     const opt = EXPIRING_OPTIONS.find((o) => o.value === expiringInDays);
-    if (opt) activeFilters.push(opt.label.replace(/[🔴🟡🟢⏰]\s+/, ""));
+    if (opt) activeFilters.push(opt.label);
   }
 
   return (
@@ -332,7 +368,7 @@ export function SubscriptionsExportDialog({
             searchType="client"
             searchPlaceholder={t("common.search")}
           />
-          <p className="text-[10px] italic text-nx-ink-3">{te("currencyHint")}</p>
+          <p className="text-[10px] text-nx-ink-3">{te("currencyHint")}</p>
         </div>
 
         {/* Active Filters Summary */}

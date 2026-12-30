@@ -58,7 +58,7 @@ export function TenantKpiCards({ kpis }: TenantKpiCardsProps) {
         </div>
       </Card>
 
-      {/* 2. Admins & Users */}
+      {/* 2. Operational Users */}
       <Card className="min-w-0 overflow-hidden border-nx-line bg-nx-surface p-3.5 text-nx-ink transition-[border-color,background-color] duration-nx-micro ease-nx-enter hover:border-nx-line-hi sm:p-4">
         <div className="flex min-w-0 items-start gap-3">
           <div
@@ -74,22 +74,22 @@ export function TenantKpiCards({ kpis }: TenantKpiCardsProps) {
             <div className="flex min-w-0 items-center justify-between gap-1.5">
               <span
                 className="truncate text-xs font-medium text-nx-ink-3"
-                title={t("tenantCommandCenter.kpis.adminsAndUsers") || "Admins & users"}
+                title={t("tenantCommandCenter.kpis.operationalUsers") || "Operational users"}
               >
-                {t("tenantCommandCenter.kpis.adminsAndUsers") || "Admins & users"}
+                {t("tenantCommandCenter.kpis.operationalUsers") || "Operational users"}
               </span>
               <span className="shrink-0 font-mono text-[11px] font-bold text-info">
-                {kpis.adminsAndUsers.trend}
+                {kpis.operationalUsers.trend}
               </span>
             </div>
             <b className="mt-1 block truncate font-mono text-xl font-extrabold leading-tight tracking-tight text-nx-ink sm:text-2xl">
-              {kpis.adminsAndUsers.value}
+              {kpis.operationalUsers.value}
             </b>
             <span
               className="mt-3 block truncate text-[10px] text-nx-ink-3"
-              title={kpis.adminsAndUsers.sub}
+              title={kpis.operationalUsers.sub}
             >
-              {kpis.adminsAndUsers.sub}
+              {kpis.operationalUsers.sub}
             </span>
           </div>
         </div>

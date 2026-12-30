@@ -46,8 +46,8 @@ describe("credentials-csv and build-job security utilities", () => {
 
     const multi = buildJobFromExecution(
       baseResult,
-      { entityKey: "party.person", format: "xlsx", fileName: "multi.xlsx" },
-      "party.person",
+      { entityKey: "contacts.person", format: "xlsx", fileName: "multi.xlsx" },
+      "contacts.person",
       true,
       "Upsert",
       "StagedPendingInvite",

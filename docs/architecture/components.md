@@ -1,6 +1,6 @@
 # Route components and module views
 
-An administrator opening `/roles/42` reaches the pathless `_modules` layout and the `roles/$id.tsx` route. That file reads the identifier, sets route metadata and renders the identity module's view. The view delegates queries, mutations and UI state to its ViewModel.
+An operator opening `/roles/42` reaches the pathless `_modules` layout and the `roles/$id.tsx` route. That file reads the identifier, sets route metadata and renders the identity module's view. The view delegates queries, mutations and UI state to its ViewModel.
 
 ```mermaid
 flowchart LR
@@ -12,9 +12,23 @@ flowchart LR
   Service --> API[IApiService]
 ```
 
+## Choose the workspace
+
+Use the owning workspace from navigation for both the route group and the feature directory. For example, the file `src/routes/_modules/(administration)/users.tsx` renders the Users feature under `src/modules/administration/identity/users/`. Keep `@modules/identity` as the public import. The existing `user` menu key stays on the wire. Users and Customer Accounts are separate features in Administration.
+
+| Workspace group | Example source inside the group | Browser path |
+| --- | --- | --- |
+| `(administration)` | `roles/$id.tsx` | `/roles/42` |
+| `(billing)` | `my-plan.tsx` | `/my-plan` |
+| `(compliance)` | `compliance/data-inventory.tsx` | `/compliance/data-inventory` |
+| `(contacts)` | `contacts/index.tsx` | `/contacts` |
+| `(shared)` | `index.tsx` | `/` |
+
+Keep URL segments inside the group. Retain nested layouts such as `(venue)/_workspace-venue` when they provide workspace behavior. For a new page, check direct navigation, the route manifest, permission mapping and the generated destinations. Keep the generated tree out of Git.
+
 ## Define a route
 
-Edit the file under `src/routes/` directly. The route identifier includes the pathless layout. The browser URL omits it. This abbreviated example from [the role detail route](../../src/routes/_modules/roles/$id.tsx) keeps the parameter handling beside the route declaration.
+Edit the file under `src/routes/` directly. The route identifier includes the pathless layout and workspace group. The browser URL omits both. This abbreviated example from [the role detail route](../../src/routes/_modules/(administration)/roles/$id.tsx) keeps the parameter handling beside the route declaration.
 
 ```tsx
 import { createFileRoute } from "@tanstack/react-router";
@@ -25,7 +39,7 @@ const RoleDetailView = dynamic(
   () => import("@modules/identity/roles/src/presentation/views/RoleDetailView"),
 );
 
-export const Route = createFileRoute("/_modules/roles/$id")({
+export const Route = createFileRoute("/_modules/(administration)/roles/$id")({
   component: RolePage,
 });
 
@@ -46,7 +60,7 @@ Follow the neighbouring routes for `head`, `pendingComponent`, `errorComponent` 
 | Location                | Responsibility                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------ |
 | `src/routes/__root.tsx` | Root layout and shared routing context                                         |
-| `src/routes/_modules/`  | Protected route definitions, URL parameters and page composition               |
+| `src/routes/_modules/({workspace})/`  | Protected route definitions, URL parameters and page composition               |
 | `src/shell/`            | Shared React layouts, standalone views and styles                              |
 | `server/session/`       | First-party session handlers                                                   |
 | `src/modules/`          | Feature views, ViewModels, components, repositories, services and locale files |

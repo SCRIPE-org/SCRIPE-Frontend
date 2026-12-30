@@ -162,6 +162,7 @@ function createWrapper() {
 describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSetAccessToken.mockReturnValue(true);
     mockSearchParams = new URLSearchParams();
   });
 
@@ -227,7 +228,7 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
           tenantCode: "AHLY",
           tenantName: "Al Ahly",
           logoUrl: null,
-          isPlatformAdmin: false,
+          isPlatformUser: false,
           isActivated: true,
           isDisabled: false,
         },

@@ -33,7 +33,7 @@ import {
 } from "@modules/monitoring/platform-health/locales";
 
 // ─── Identity ──────────────────────────────────────────
-import { en as adminEn, ar as adminAr } from "@modules/identity/admin/locales";
+import { en as userEn, ar as userAr } from "@modules/identity/users/locales";
 import { en as idpEn, ar as idpAr } from "@modules/identity/identity-providers/locales";
 import { en as oauthEn, ar as oauthAr } from "@modules/identity/oauth-apps/locales";
 import { en as permissionsEn, ar as permissionsAr } from "@modules/identity/permissions/locales";
@@ -50,7 +50,6 @@ import {
   en as custSettingsEn,
   ar as custSettingsAr,
 } from "@modules/customization/settings/locales";
-import { en as custStudioEn, ar as custStudioAr } from "@modules/customization/studio/locales";
 import {
   en as tenantSettingsEn,
   ar as tenantSettingsAr,
@@ -78,9 +77,9 @@ import {
   ar as tenantPlansAr,
 } from "@modules/entitlements/tenant-plans/locales";
 import {
-  en as userSubscriptionsEn,
-  ar as userSubscriptionsAr,
-} from "@modules/entitlements/user-subscriptions/locales";
+  en as customerAccountSubscriptionsEn,
+  ar as customerAccountSubscriptionsAr,
+} from "@modules/entitlements/customer-account-subscriptions/locales";
 import {
   en as stripeConnectEn,
   ar as stripeConnectAr,
@@ -269,29 +268,23 @@ import {
 import { en as catalogPricingEn, ar as catalogPricingAr } from "@modules/catalog-pricing/locales";
 import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
-// ─── Party Kernel (7 sub-modules) ───────────────────────────────────────────
-import { en as partyEn, ar as partyAr } from "@modules/party-kernel/party/locales";
-import { en as partyRoleEn, ar as partyRoleAr } from "@modules/party-kernel/party-role/locales";
+// ─── Contacts (7 sub-modules) ───────────────────────────────────────────────
+import { en as contactEn, ar as contactAr } from "@modules/contacts/contact/locales";
+import { en as contactRoleEn, ar as contactRoleAr } from "@modules/contacts/contact-role/locales";
 import {
-  en as partyPersonEn,
-  ar as partyPersonAr,
-} from "@modules/party-kernel/party-person/locales";
-import {
-  en as partyOrgEn,
-  ar as partyOrgAr,
-} from "@modules/party-kernel/party-organization/locales";
-import {
-  en as partyRelEn,
-  ar as partyRelAr,
-} from "@modules/party-kernel/party-relationship/locales";
+  en as personProfileEn,
+  ar as personProfileAr,
+} from "@modules/contacts/person-profile/locales";
+import { en as contactOrgEn, ar as contactOrgAr } from "@modules/contacts/organization-profile/locales";
+import { en as contactRelEn, ar as contactRelAr } from "@modules/contacts/contact-relationship/locales";
 import {
   en as contactPointEn,
   ar as contactPointAr,
-} from "@modules/party-kernel/contact-point/locales";
+} from "@modules/contacts/contact-point/locales";
 import {
   en as mergeCandidateEn,
   ar as mergeCandidateAr,
-} from "@modules/party-kernel/merge-candidate/locales";
+} from "@modules/contacts/merge-candidate/locales";
 
 // ─── Venue (9 sub-modules) ──────────────────────────────────────────────────
 import { en as venueProfileEn, ar as venueProfileAr } from "@modules/venue/venue-profile/locales";
@@ -427,7 +420,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   securityEn,
   platformHealthEn,
   // Identity
-  adminEn,
+  userEn,
   idpEn,
   oauthEn,
   permissionsEn,
@@ -437,7 +430,6 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   customerAccountsEn,
   // Customization
   custSettingsEn,
-  custStudioEn,
   tenantSettingsEn,
   // Entitlements (all share "entitlements" top-level key — deepMerge required)
   entitlementsEn,
@@ -448,7 +440,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   subscriptionsEn,
   billingEn,
   tenantPlansEn,
-  userSubscriptionsEn,
+  customerAccountSubscriptionsEn,
   stripeConnectEn,
   platformStripeEn,
   revenueAnalyticsEn,
@@ -516,12 +508,12 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   keyManagementEn,
   workManagementEn,
   analyticsEventsEn,
-  // Party Kernel
-  partyEn,
-  partyRoleEn,
-  partyPersonEn,
-  partyOrgEn,
-  partyRelEn,
+  // Contacts
+  contactEn,
+  contactRoleEn,
+  personProfileEn,
+  contactOrgEn,
+  contactRelEn,
   contactPointEn,
   mergeCandidateEn,
   // Venue (12 sub-modules)
@@ -593,7 +585,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   securityAr,
   platformHealthAr,
   // Identity
-  adminAr,
+  userAr,
   idpAr,
   oauthAr,
   permissionsAr,
@@ -603,7 +595,6 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   customerAccountsAr,
   // Customization
   custSettingsAr,
-  custStudioAr,
   tenantSettingsAr,
   // Entitlements (all share "entitlements" top-level key — deepMerge required)
   entitlementsAr,
@@ -614,7 +605,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   subscriptionsAr,
   billingAr,
   tenantPlansAr,
-  userSubscriptionsAr,
+  customerAccountSubscriptionsAr,
   stripeConnectAr,
   platformStripeAr,
   revenueAnalyticsAr,
@@ -682,12 +673,12 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   keyManagementAr,
   workManagementAr,
   analyticsEventsAr,
-  // Party Kernel
-  partyAr,
-  partyRoleAr,
-  partyPersonAr,
-  partyOrgAr,
-  partyRelAr,
+  // Contacts
+  contactAr,
+  contactRoleAr,
+  personProfileAr,
+  contactOrgAr,
+  contactRelAr,
   contactPointAr,
   mergeCandidateAr,
   // Venue (12 sub-modules)

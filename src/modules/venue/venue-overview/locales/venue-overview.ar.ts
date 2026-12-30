@@ -7,7 +7,7 @@ export const ar = {
     resources: "الموارد والمساحات",
     setup: "الموارد والمساحات",
     allResources: "الموارد والمساحات",
-    addCourt: "+ إضافة مورد / مساحة",
+    addCourt: "إضافة مورد / مساحة",
     advancedSetup: "الإعدادات",
     money: "المالية",
     newBooking: "حجز جديد",

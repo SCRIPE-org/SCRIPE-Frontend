@@ -29,7 +29,6 @@ export type {
   LogoType,
   LogoAnimation,
   LogoSize,
-  TooltipStyle,
   ToastDesign,
   SelectStyle,
   ToastStyle,
@@ -59,9 +58,9 @@ export { applySettingsToDOM } from "./dom-applicator";
 // Persistence
 export {
   readTenantDefaults,
-  readAdminOverrides,
-  writeAdminOverrides,
-  clearStaleAdminOverrides,
+  readUserOverrides,
+  writeUserOverrides,
+  clearStaleUserOverrides,
 } from "./persistence";
 
 // Provider

@@ -305,7 +305,7 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
                       </span>
                     </>
                   ) : (
-                    <span className="font-normal italic text-nx-ink-3">
+                    <span className="font-normal text-nx-ink-3">
                       {t("resources.card.notConfigured", { defaultValue: "Not configured" })}
                     </span>
                   )}

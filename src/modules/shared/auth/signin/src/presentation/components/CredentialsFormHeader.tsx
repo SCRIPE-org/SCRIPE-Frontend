@@ -27,7 +27,7 @@ export function CredentialsFormHeader({ t }: CredentialsFormHeaderProps) {
           <ThemeSwitcher />
         </div>
       </div>
-      <h2
+      <h1
         className="m-0 text-[26px] font-semibold leading-tight"
         style={{
           letterSpacing: "-0.02em",
@@ -35,7 +35,7 @@ export function CredentialsFormHeader({ t }: CredentialsFormHeaderProps) {
         }}
       >
         {t("auth.signInHeading")}
-      </h2>
+      </h1>
       <p
         className="mt-1.5 text-[14px] leading-relaxed"
         style={{ color: "var(--sx-text-mute, hsl(var(--muted-foreground)))" }}

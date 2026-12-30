@@ -3,10 +3,10 @@
  *
  * Visual & Structural Contract (V02 S00 -> V03 S01 -> V04 S02):
  *  - 100% logical CSS properties (RTL mirrors cleanly with zero physical bias).
- *  - Always-dark charcoal navigation chrome (`#11141b` Light / `#0d0f12` Dark)
+ *  - Light Mode Forest Green rail/brand/drawer (`#203824`) + Dark Mode True Black (`#000000`)
  *    framing the semantic `--nx-ground` canvas via a single 16px leading corner.
- *  - WCAG 2.2 AA contrast & focus: `#c6ff00` focus ring inside dark nav chrome
- *    (15.46:1), `--nx-focus` on light/dark canvas, `--nx-line-hi` on controls.
+ *  - WCAG 2.2 AA contrast & focus: two-tone `#203824`/`#ffffff` (Light rail) and `#000000`/`#ffffff`
+ *    (Dark rail) focus rings, `--nx-focus` on light/dark canvas, `--adaptive-nav-border` on controls.
  *  - Opaque tablet & mobile overlay drawers (`alpha === 1`, z-modal: 1000)
  *    above scrim (`z-overlay: 999`) and below Radix menus (`z-dropdown: 1050`).
  *  - Zero leakage into Legacy Nexus (`src/core/ui/layout/nexus/*`).
@@ -14,17 +14,25 @@
 
 .shellRoot,
 .darkChrome {
-  --adaptive-nav-bg: #11141b;
-  --adaptive-nav-hover: #20252c;
-  --adaptive-nav-card: #22262d;
-  --adaptive-nav-ink: #f6f7f8;
-  --adaptive-nav-muted: #c4c8ce;
-  --adaptive-nav-line: #262b33;
-  --adaptive-nav-border: #343941;
-  --adaptive-nav-child-line: #353a43;
-  --adaptive-workspace-badge: #354c0b;
+  --adaptive-nav-bg: #203824;
+  --adaptive-nav-hover: #2b452f;
+  --adaptive-nav-active: #36523a;
+  --adaptive-nav-card: #2b452f;
+  --adaptive-nav-ink: #ffffff;
+  --adaptive-nav-muted: #dce8de;
+  --adaptive-nav-faint: #b9cdbd;
+  --adaptive-nav-line: #2f4b34;
+  --adaptive-nav-border: #91ab95;
+  --adaptive-nav-child-line: #36523a;
+  --adaptive-nav-control-bg: #2b452f;
+  --adaptive-nav-control-hover: #36523a;
+  --adaptive-nav-focus-gap: #203824;
+  --adaptive-nav-focus-ring: #ffffff;
+  --adaptive-workspace-badge: #2b452f;
   --adaptive-accent-fill: #c6ff00;
-  --adaptive-on-accent: #111318;
+  --adaptive-accent-fill-hover: #d7ff49;
+  --adaptive-accent-fill-active: #b4e600;
+  --adaptive-on-accent: #101010;
 }
 
 .shellRoot {
@@ -49,7 +57,25 @@
 
 :global(html.dark) .shellRoot,
 :global(html.dark) .darkChrome {
-  --adaptive-nav-bg: #0d0f12;
+  --adaptive-nav-bg: #0a0b0d;
+  --adaptive-nav-hover: #14161b;
+  --adaptive-nav-active: #1c1f25;
+  --adaptive-nav-card: #131519;
+  --adaptive-nav-ink: #f1f3f5;
+  --adaptive-nav-muted: #9499a5;
+  --adaptive-nav-faint: #848a96;
+  --adaptive-nav-line: rgba(255, 255, 255, 0.07);
+  --adaptive-nav-border: rgba(255, 255, 255, 0.12);
+  --adaptive-nav-child-line: rgba(255, 255, 255, 0.08);
+  --adaptive-nav-control-bg: #131519;
+  --adaptive-nav-control-hover: #1c1f25;
+  --adaptive-nav-focus-gap: #0a0b0d;
+  --adaptive-nav-focus-ring: #b6e61d;
+  --adaptive-workspace-badge: #131519;
+  --adaptive-accent-fill: #b6e61d;
+  --adaptive-accent-fill-hover: #c6f02e;
+  --adaptive-accent-fill-active: #a4d116;
+  --adaptive-on-accent: #0a0b0d;
 }
 
 .shellRoot[data-nav-mode="rail"] {
@@ -60,12 +86,13 @@
   --adaptive-sidebar-w: 0px;
 }
 
-/* Always-dark nav chrome focus ring (WCAG 2.2 AA: #c6ff00 on #11141b = 15.46:1) */
+/* Two-tone navigation chrome focus ring (separates cleanly even around active lime) */
 .shellRoot [data-nav-chrome="dark"] :focus-visible,
 .darkChrome :focus-visible {
-  outline: 2px solid #c6ff00;
-  outline-offset: 2px;
-  box-shadow: none;
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--adaptive-nav-focus-gap),
+    0 0 0 4px var(--adaptive-nav-focus-ring);
 }
 
 /* ── Global Topbar ──────────────────────────────────────────────────────── */
@@ -129,7 +156,7 @@
 .brandDivider {
   height: 22px;
   width: 1px;
-  background-color: #4a4d52;
+  background-color: var(--adaptive-nav-border);
   flex: none;
   margin-inline: 2px;
 }
@@ -160,6 +187,11 @@
   border-color: var(--adaptive-nav-border);
 }
 
+.workspaceTrigger:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+  border-color: var(--adaptive-nav-border);
+}
+
 .workspaceTriggerLabel {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -175,7 +207,7 @@
   align-items: center;
   gap: 10px;
   padding-inline: 18px;
-  background-color: var(--nx-surface);
+  background-color: var(--nx-header, var(--nx-surface));
   color: var(--nx-ink);
   border-end-start-radius: 14px;
   border-block-end: 1px solid var(--nx-line);
@@ -197,6 +229,10 @@
 
 .mobileMenuTrigger:hover {
   background-color: var(--adaptive-nav-hover);
+}
+
+.mobileMenuTrigger:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
 }
 
 .focusExitBtn {
@@ -447,7 +483,7 @@
   display: block;
   font-size: 11.5px;
   line-height: 1.3;
-  color: var(--adaptive-nav-muted);
+  color: var(--adaptive-nav-faint);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -460,7 +496,7 @@
   width: 30px;
   height: 30px;
   border-radius: 7px;
-  background-color: #252a32;
+  background-color: var(--adaptive-nav-control-bg);
   color: var(--adaptive-nav-ink);
   border: 1px solid var(--adaptive-nav-border);
   cursor: pointer;
@@ -480,7 +516,11 @@
 }
 
 .collapseToggle:hover {
-  background-color: #303740;
+  background-color: var(--adaptive-nav-control-hover);
+}
+
+.collapseToggle:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
 }
 
 @media (hover: none) {
@@ -497,7 +537,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #343941 transparent;
+  scrollbar-color: var(--adaptive-nav-border) transparent;
   border-block-start: 1px solid transparent;
   transition:
     border-color 140ms ease,
@@ -526,7 +566,7 @@
   border-radius: 8px;
   border: 0;
   background: transparent;
-  color: var(--adaptive-nav-muted);
+  color: var(--adaptive-nav-faint);
   font-size: 11px;
   font-weight: 650;
   text-transform: uppercase;
@@ -537,6 +577,11 @@
 
 .pinnedToggleBtn:hover {
   background-color: var(--adaptive-nav-hover);
+  color: var(--adaptive-nav-ink);
+}
+
+.pinnedToggleBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
   color: var(--adaptive-nav-ink);
 }
 
@@ -589,6 +634,11 @@
   color: var(--adaptive-nav-ink);
 }
 
+.pinToggleBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+  color: var(--adaptive-nav-ink);
+}
+
 .pinToggleBtnActive {
   color: var(--adaptive-accent-fill);
 }
@@ -626,6 +676,10 @@
   background-color: var(--adaptive-nav-hover);
 }
 
+.drillBackBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+}
+
 .drillTitle {
   font-size: 16px;
   font-weight: 650;
@@ -636,7 +690,7 @@
 
 .drillPath {
   font-size: 11.5px;
-  color: var(--adaptive-nav-muted);
+  color: var(--adaptive-nav-faint);
   margin: 2px 10px 4px;
   line-height: 1.4;
 }
@@ -646,7 +700,7 @@
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--adaptive-nav-muted);
+  color: var(--adaptive-nav-faint);
   padding: 12px 12px 4px;
   user-select: none;
 }
@@ -682,6 +736,11 @@
   background-color: var(--adaptive-nav-hover);
 }
 
+.navItem:active:not(:disabled),
+.navParentBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+}
+
 .navItemLabel {
   flex: 1 1 auto;
   min-width: 0;
@@ -697,8 +756,34 @@
 }
 
 .navItemActive:hover {
-  background-color: var(--adaptive-accent-fill);
+  background-color: var(--adaptive-accent-fill-hover);
   color: var(--adaptive-on-accent);
+}
+
+.navItemActive:active:not(:disabled) {
+  background-color: var(--adaptive-accent-fill-active);
+  color: var(--adaptive-on-accent);
+}
+
+:global(html.dark) .navItemActive {
+  background-color: var(--brand-lime-muted, rgba(182, 230, 29, 0.08));
+  color: var(--brand-lime-text, #a8d122);
+  border: 1px solid rgba(182, 230, 29, 0.16);
+  box-shadow: inset 2px 0 0 var(--brand-lime, #b6e61d);
+}
+
+:global(html.dark[dir="rtl"]) .navItemActive {
+  box-shadow: inset -2px 0 0 var(--brand-lime, #b6e61d);
+}
+
+:global(html.dark) .navItemActive:hover {
+  background-color: rgba(182, 230, 29, 0.13);
+  color: var(--brand-lime-hover, #c6f02e);
+}
+
+:global(html.dark) .navItemActive:active:not(:disabled) {
+  background-color: rgba(182, 230, 29, 0.18);
+  color: var(--brand-lime-hover, #c6f02e);
 }
 
 .navAncestorCollapsed {
@@ -735,6 +820,28 @@
 .disclosureBtn:hover {
   background-color: var(--adaptive-nav-hover);
   color: var(--adaptive-nav-ink);
+}
+
+.disclosureBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+  color: var(--adaptive-nav-ink);
+}
+
+/* Body-portaled overlays (.flyoutPanel) omit .darkChrome so Light menus stay
+   #ffffff and Dark menus stay #0a0a0a; bind pin buttons inside them to semantic
+   overlay tokens instead of shell-scoped --adaptive-nav-* variables. */
+.flyoutPanel .disclosureBtn {
+  color: var(--nx-ink-2);
+}
+
+.flyoutPanel .disclosureBtn:hover {
+  background-color: var(--nx-hover);
+  color: var(--nx-ink);
+}
+
+.flyoutPanel .disclosureBtn:active:not(:disabled) {
+  background-color: var(--nx-active);
+  color: var(--nx-ink);
 }
 
 .navChildren {
@@ -779,6 +886,10 @@
   background-color: var(--adaptive-nav-hover);
 }
 
+.railItemBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+}
+
 /* Loading Skeleton Placeholders inside Dark Nav Chrome (100% logical spacing) */
 .navSkeletonGroup {
   display: flex;
@@ -813,31 +924,52 @@
 }
 
 .railItemActive:hover {
-  background-color: var(--adaptive-accent-fill);
+  background-color: var(--adaptive-accent-fill-hover);
   color: var(--adaptive-on-accent);
 }
 
-/* Rail Flyout Popover Surface (V04 04-rail-flyout) */
+.railItemActive:active:not(:disabled) {
+  background-color: var(--adaptive-accent-fill-active);
+  color: var(--adaptive-on-accent);
+}
+
+:global(html.dark) .railItemActive {
+  background-color: var(--brand-lime-muted, rgba(182, 230, 29, 0.08));
+  color: var(--brand-lime-text, #a8d122);
+  border: 1px solid rgba(182, 230, 29, 0.16);
+}
+
+:global(html.dark) .railItemActive:hover {
+  background-color: rgba(182, 230, 29, 0.13);
+  color: var(--brand-lime-hover, #c6f02e);
+}
+
+:global(html.dark) .railItemActive:active:not(:disabled) {
+  background-color: rgba(182, 230, 29, 0.18);
+  color: var(--brand-lime-hover, #c6f02e);
+}
+
+/* Rail Flyout Popover Surface (V04 04-rail-flyout — follows semantic Light #ffffff / Dark #0a0a0a overlay tokens) */
 .flyoutPanel {
-  background-color: var(--adaptive-nav-bg);
-  color: var(--adaptive-nav-ink);
-  border: 1px solid var(--adaptive-nav-border);
+  background-color: var(--nx-popover);
+  color: var(--nx-ink);
+  border: 1px solid var(--nx-line);
   border-radius: 12px;
   padding: 6px;
   width: 248px;
   max-width: calc(100vw - 84px);
   max-height: 70vh;
   overflow-y: auto;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--nx-shadow-popover, 0 14px 36px rgba(0, 0, 0, 0.45));
   z-index: 1060;
 }
 
 .flyoutTitle {
   font-size: 12.5px;
   font-weight: 650;
-  color: var(--adaptive-nav-ink);
+  color: var(--nx-ink);
   padding: 6px 10px 8px;
-  border-block-end: 1px solid var(--adaptive-nav-line);
+  border-block-end: 1px solid var(--nx-line);
   margin-block-end: 4px;
 }
 
@@ -849,7 +981,7 @@
   min-height: 36px;
   padding: 7px 10px;
   border-radius: 7px;
-  color: var(--adaptive-nav-ink);
+  color: var(--nx-ink);
   font-size: 13px;
   font-weight: 500;
   text-align: start;
@@ -860,26 +992,51 @@
 }
 
 .flyoutOption:hover {
-  background-color: var(--adaptive-nav-hover);
+  background-color: var(--nx-hover);
+}
+
+.flyoutOption:active:not(:disabled) {
+  background-color: var(--nx-active);
 }
 
 .flyoutOptionActive {
-  background-color: var(--adaptive-accent-fill);
-  color: var(--adaptive-on-accent);
+  background-color: var(--nx-accent-fill);
+  color: var(--nx-on-fill);
   font-weight: 650;
 }
 
 .flyoutOptionActive:hover {
-  background-color: var(--adaptive-accent-fill);
-  color: var(--adaptive-on-accent);
+  background-color: var(--nx-accent-fill-hover);
+  color: var(--nx-on-fill);
+}
+
+.flyoutOptionActive:active:not(:disabled) {
+  background-color: var(--nx-accent-fill-active);
+  color: var(--nx-on-fill);
+}
+
+:global(html.dark) .flyoutOptionActive {
+  background-color: var(--brand-lime-muted, rgba(182, 230, 29, 0.08));
+  color: var(--brand-lime-text, #a8d122);
+  border: 1px solid rgba(182, 230, 29, 0.16);
+}
+
+:global(html.dark) .flyoutOptionActive:hover {
+  background-color: rgba(182, 230, 29, 0.13);
+  color: var(--brand-lime-hover, #c6f02e);
+}
+
+:global(html.dark) .flyoutOptionActive:active:not(:disabled) {
+  background-color: rgba(182, 230, 29, 0.18);
+  color: var(--brand-lime-hover, #c6f02e);
 }
 
 .flyoutFooterHint {
   margin-block-start: 6px;
   padding: 6px 10px 4px;
-  border-block-start: 1px solid var(--adaptive-nav-line);
+  border-block-start: 1px solid var(--nx-line);
   font-size: 11px;
-  color: var(--adaptive-nav-muted);
+  color: var(--nx-ink-2);
 }
 
 .wsSearchWrap {
@@ -895,33 +1052,33 @@
   transform: translateY(-50%);
   width: 14px;
   height: 14px;
-  color: var(--adaptive-nav-muted);
+  color: var(--nx-ink-2);
 }
 
 .wsSearchInput {
   height: 36px;
-  border-color: var(--nx-line-hi, #6e7681);
-  background-color: var(--adaptive-nav-hover);
+  border-color: var(--nx-line-hi);
+  background-color: var(--nx-ground);
   padding-inline-start: 32px;
   font-size: 12.5px;
-  color: var(--adaptive-nav-ink);
+  color: var(--nx-ink);
 }
 
 .wsSearchInput::placeholder {
-  color: var(--adaptive-nav-muted);
+  color: var(--nx-ink-3);
 }
 
 .wsEmpty {
   padding: 16px 10px;
   text-align: center;
   font-size: 12.5px;
-  color: var(--adaptive-nav-muted);
+  color: var(--nx-ink-2);
 }
 
 .wsHubDivider {
   margin-block-start: 8px;
   padding-block-start: 6px;
-  border-block-start: 1px solid var(--adaptive-nav-line);
+  border-block-start: 1px solid var(--nx-line);
 }
 
 /* Sidebar Footer Card */
@@ -949,6 +1106,10 @@
   background-color: var(--adaptive-nav-hover);
 }
 
+.footerBtn:active:not(:disabled) {
+  background-color: var(--adaptive-nav-active);
+}
+
 .sidebar[data-nav-mode="rail"] .footerBtn {
   justify-content: center;
   padding: 4px;
@@ -963,7 +1124,7 @@
   border-radius: 8px;
   display: inline-grid;
   place-items: center;
-  background-color: #303740;
+  background-color: var(--adaptive-nav-control-bg);
   color: var(--adaptive-nav-ink);
   flex: none;
 }
@@ -986,7 +1147,7 @@
 .footerSub {
   display: block;
   font-size: 11px;
-  color: var(--adaptive-nav-muted);
+  color: var(--adaptive-nav-faint);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1049,7 +1210,7 @@
   color: var(--nx-ink);
   border-start-start-radius: 16px;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 16px var(--adaptive-canvas-pad) 28px;
   scrollbar-width: thin;
   scrollbar-color: var(--nx-line-hi) transparent;
@@ -1075,10 +1236,13 @@
   flex-wrap: nowrap;
   gap: 8px;
   min-height: 36px;
-  margin-block-end: 12px;
+  padding: 4px;
+  margin: -4px;
+  margin-block-end: 8px;
   font-size: 12.5px;
   color: var(--nx-ink-2);
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   white-space: nowrap;
 }
 
@@ -1178,7 +1342,7 @@
   .shellRoot {
     --adaptive-sidebar-w: 64px;
     --adaptive-brand-w: 190px;
-    --adaptive-canvas-pad: 18px;
+    --adaptive-canvas-pad: 20px;
   }
 
   .brandZone .brandDivider,
@@ -1197,7 +1361,7 @@
     --adaptive-sidebar-w: 0px;
     --adaptive-top-h: 60px;
     --adaptive-brand-w: auto;
-    --adaptive-canvas-pad: 14px;
+    --adaptive-canvas-pad: 16px;
   }
 
   .brandZone {

@@ -1,7 +1,7 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 import { buildMultiSheetXlsxBuffer } from "./helpers/xlsx-builder";
 
 const SCREENSHOT_DIR = path.resolve(
@@ -168,7 +168,7 @@ async function assertTableRowHasCompactDropdownAndZeroOverlap(page: Page): Promi
  * Logs in via the real `/login` page against live `:5035` API.
  */
 async function loginRealSession(page: Page, redirectPath: string, email: string): Promise<void> {
-  const password = getDevAdminPassword();
+  const password = getDevUserPassword();
   await page.goto(`/login?redirect=${encodeURIComponent(redirectPath)}`);
   await page.waitForLoadState("domcontentloaded");
 
@@ -185,7 +185,7 @@ async function loginRealSession(page: Page, redirectPath: string, email: string)
 }
 
 test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Founder UAT", () => {
-  test("Verifies 5 CRM headers, Smart Templates, Step 1-4 Studio, Normalization Popover, Background Dock & Cancel, 3-Route Admin Module, ContactPoints Zero-Config, Dark Theme, RTL Arabic & Archify SSOT", async ({
+  test("Verifies 5 CRM headers, Smart Templates, Step 1-4 Studio, Normalization Popover, Background Dock & Cancel, 3-Route User Module, ContactPoints Zero-Config, Dark Theme, RTL Arabic & Archify SSOT", async ({
     page,
   }) => {
     test.setTimeout(360_000);
@@ -953,7 +953,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     }
 
     // -------------------------------------------------------------------------
-    // 10. 3-Route Admin Data Exchange Module (/data-exchange, /jobs, /presets)
+    // 10. 3-Route User Data Exchange Module (/data-exchange, /jobs, /presets)
     //     Screenshots 14, 15, 16, 17, 32, 18, 19
     // -------------------------------------------------------------------------
     // 10a. /data-exchange — Entities Table + KPIs (Screenshot 14)
@@ -961,7 +961,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(page).toHaveURL(/\/data-exchange$/, { timeout: 15_000 });
     // Floating Dock persists across route navigation
     await expect(floatingDock).toBeVisible({ timeout: 15_000 });
-    // Dismiss Floating Dock items now so admin screenshots 14..19 have full unobstructed canvas
+    // Dismiss Floating Dock items now so user screenshots 14..19 have full unobstructed canvas
     const dismissBtns = floatingDock.locator('button[title="Dismiss"], button[title="إغلاق"]');
     const dismissCount = await dismissBtns.count();
     for (let i = 0; i < dismissCount; i++) {
@@ -981,7 +981,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "14-admin-data-exchange-entities-table.png",
+      "14-user-data-exchange-entities-table.png",
       firstEntityRow,
     );
 
@@ -993,7 +993,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "15-admin-data-exchange-entities-cards-and-detail.png",
+      "15-user-data-exchange-entities-cards-and-detail.png",
       cardGridToggle,
     );
 
@@ -1012,7 +1012,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "16-admin-data-exchange-jobs-table-filters.png",
+      "16-user-data-exchange-jobs-table-filters.png",
       firstJobRow,
     );
 
@@ -1024,7 +1024,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "17-admin-data-exchange-jobs-split-pane-detail.png",
+      "17-user-data-exchange-jobs-split-pane-detail.png",
       jobsSplitToggle,
     );
 
@@ -1041,7 +1041,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "32-admin-jobs-and-presets-cardgrid-nexus.png",
+      "32-user-jobs-and-presets-cardgrid-nexus.png",
       jobsCardGridToggle,
     );
 
@@ -1058,7 +1058,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await assertTableRowHasCompactDropdownAndZeroOverlap(page);
     await assertZeroHorizontalOverflow(page);
 
-    await captureSteadyScreenshot(page, "18-admin-data-exchange-presets-table.png", firstPresetRow);
+    await captureSteadyScreenshot(page, "18-user-data-exchange-presets-table.png", firstPresetRow);
 
     // 10f. /data-exchange/presets — Delete Preset Confirmation Dialog & Detail (Screenshot 19)
     const presetActionsMenuBtn = firstPresetRow.locator('button[aria-haspopup="menu"]').first();
@@ -1074,7 +1074,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "19-admin-data-exchange-presets-dialog-detail.png",
+      "19-user-data-exchange-presets-dialog-detail.png",
       deletePresetDialog,
     );
     await deletePresetDialog
@@ -1083,7 +1083,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .click();
     await expect(deletePresetDialog).toBeHidden({ timeout: 10_000 });
 
-    // 10g. Unified `⋯` Dropdown Actions Across CRM Tables & Party Directory (Screenshots 30 & 31)
+    // 10g. Unified `⋯` Dropdown Actions Across CRM Tables & Contact Directory (Screenshots 30 & 31)
     await page.goto("/crm/activities");
     const activitiesMenuBtn = await assertTableRowHasCompactDropdownAndZeroOverlap(page);
     await activitiesMenuBtn.click();
@@ -1096,15 +1096,15 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     );
     await page.keyboard.press("Escape");
 
-    await page.goto("/party-kernel/parties");
-    const partyMenuBtn = await assertTableRowHasCompactDropdownAndZeroOverlap(page);
-    await partyMenuBtn.click();
-    const partyMenuContent = page.locator('[role="menu"]').first();
-    await expect(partyMenuContent).toBeVisible({ timeout: 10_000 });
+    await page.goto("/contacts/directory");
+    const contactMenuBtn = await assertTableRowHasCompactDropdownAndZeroOverlap(page);
+    await contactMenuBtn.click();
+    const contactMenuContent = page.locator('[role="menu"]').first();
+    await expect(contactMenuContent).toBeVisible({ timeout: 10_000 });
     await captureSteadyScreenshot(
       page,
-      "31-party-directory-unified-dropdown-actions.png",
-      partyMenuContent,
+      "31-contact-directory-unified-dropdown-actions.png",
+      contactMenuContent,
     );
     await page.keyboard.press("Escape");
 
@@ -1310,22 +1310,22 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(msDialog).toBeHidden({ timeout: 10_000 });
 
     // -------------------------------------------------------------------------
-    // 11. Zero-Config Contact Points Auto-Discovery (/party-kernel/contact-points)
+    // 11. Zero-Config Contact Points Auto-Discovery (/contacts/contact-points)
     //     Screenshot 20
     // -------------------------------------------------------------------------
-    await page.goto("/party-kernel/contact-points");
-    await expect(page).toHaveURL(/\/party-kernel\/contact-points/, {
+    await page.goto("/contacts/contact-points");
+    await expect(page).toHaveURL(/\/contacts\/contact-points/, {
       timeout: 15_000,
     });
-    const cpTrigger = page.getByTestId("dx-trigger-party.contact-point").first();
+    const cpTrigger = page.getByTestId("dx-trigger-contacts.contact-point").first();
     await expect(cpTrigger).toBeVisible({ timeout: 25_000 });
-    await openDxDropdownAndClick(page, "party.contact-point", "dx-import-party.contact-point");
+    await openDxDropdownAndClick(page, "contacts.contact-point", "dx-import-contacts.contact-point");
 
     const cpDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(cpDialog).toBeVisible({ timeout: 15_000 });
 
     const cpCsv = [
-      "PartyId,Type,Value,IsPrimary",
+      "ContactId,Type,Value,IsPrimary",
       `"00000000-0000-0000-0000-000000000001","Email","contact.zeroconfig.${uniqueSuffix}@ahly-uat.local","true"`,
     ].join("\n");
     const cpInspectWait = page.waitForResponse(
@@ -1344,13 +1344,13 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     const cpMappingRow = cpDialog.locator("table tbody tr").first();
     await expect(cpMappingRow).toBeVisible({ timeout: 15_000 });
-    await expect(cpDialog.getByText(/party\.contact-point/i).first()).toBeVisible({
+    await expect(cpDialog.getByText(/contacts\.contact-point/i).first()).toBeVisible({
       timeout: 10_000,
     });
 
     await captureSteadyScreenshot(
       page,
-      "20-party-kernel-contact-points-data-exchange.png",
+      "20-contacts-contact-points-data-exchange.png",
       cpMappingRow,
     );
     await closeStudioWithConfirmIfNeeded(page, cpDialog);
@@ -1448,7 +1448,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const darkJobsRow = page.locator("table tbody tr").first();
     await expect(darkJobsRow).toBeVisible({ timeout: 25_000 });
 
-    await captureSteadyScreenshot(page, "23-dark-theme-admin-data-exchange-jobs.png", darkJobsRow);
+    await captureSteadyScreenshot(page, "23-dark-theme-user-data-exchange-jobs.png", darkJobsRow);
 
     // Restore Light Theme before RTL verification
     await page.emulateMedia({ colorScheme: "light" });
@@ -1509,10 +1509,10 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl", {
       timeout: 15_000,
     });
-    const rtlAdminRow = page.locator("table tbody tr").first();
-    await expect(rtlAdminRow).toBeVisible({ timeout: 25_000 });
+    const rtlUserRow = page.locator("table tbody tr").first();
+    await expect(rtlUserRow).toBeVisible({ timeout: 25_000 });
 
-    await captureSteadyScreenshot(page, "25-rtl-arabic-admin-data-exchange.png", rtlAdminRow);
+    await captureSteadyScreenshot(page, "25-rtl-arabic-user-data-exchange.png", rtlUserRow);
 
     await page.evaluate(() => {
       window.localStorage.setItem("scr_lang", "en");
@@ -1538,7 +1538,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     expect(server5xxErrors).toEqual([]);
   });
 
-  test("Enforces Hard Pre-Flight Quota Block on finite Pro tenant (/admins) without backend mutation (Screenshot 11)", async ({
+  test("Enforces Hard Pre-Flight Quota Block on finite Pro tenant (/users) without backend mutation (Screenshot 11)", async ({
     page,
   }) => {
     test.setTimeout(150_000);
@@ -1547,42 +1547,42 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await page.emulateMedia({ colorScheme: "light" });
 
     const uniqueSuffix = `${Date.now().toString(36).slice(-5)}`;
-    const adminState: { descriptorPayload: DescriptorPayload | null } = {
+    const userState: { descriptorPayload: DescriptorPayload | null } = {
       descriptorPayload: null,
     };
 
     page.on("response", async (res) => {
       if (
-        res.url().includes("/data-transfer/entities/identity.admin/descriptor") &&
+        res.url().includes("/data-transfer/entities/identity.user/descriptor") &&
         res.request().method() === "GET" &&
         res.status() === 200
       ) {
         try {
           const json = await res.json();
-          adminState.descriptorPayload = (json?.data ?? json?.value ?? json) as DescriptorPayload;
+          userState.descriptorPayload = (json?.data ?? json?.value ?? json) as DescriptorPayload;
         } catch {
           // Ignore non-JSON body
         }
       }
     });
 
-    await loginRealSession(page, "/admins", "city.admin@scripe-dev.local");
-    if (!page.url().includes("/admins")) {
-      await page.goto("/admins");
+    await loginRealSession(page, "/users", "city.admin@scripe-dev.local");
+    if (!page.url().includes("/users")) {
+      await page.goto("/users");
     }
 
-    await openDxDropdownAndClick(page, "identity.admin", "dx-import-identity.admin");
+    await openDxDropdownAndClick(page, "identity.user", "dx-import-identity.user");
 
     const studioDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(studioDialog).toBeVisible({ timeout: 15_000 });
 
-    const mappableCols = getMappableColumns(adminState.descriptorPayload);
+    const mappableCols = getMappableColumns(userState.descriptorPayload);
     const headers =
       mappableCols.length > 0
         ? mappableCols.map((c) => c.displayNameEn)
         : ["Email", "Username", "FirstName", "LastName"];
 
-    const buildAdminRow = (idx: number) => {
+    const buildUserRow = (idx: number) => {
       if (mappableCols.length === 0) {
         return `"quota.exceed.${idx}.${uniqueSuffix}@city-uat.local","quota_${idx}_${uniqueSuffix}","Quota${idx}","Candidate${idx}"`;
       }
@@ -1613,9 +1613,9 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     const quotaExceedCsv = [
       headers.join(","),
-      buildAdminRow(1),
-      buildAdminRow(2),
-      buildAdminRow(3),
+      buildUserRow(1),
+      buildUserRow(2),
+      buildUserRow(3),
     ].join("\n");
 
     const inspectWait = page.waitForResponse(
@@ -1626,7 +1626,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
-      name: `admins-quota-block-${uniqueSuffix}.csv`,
+      name: `users-quota-block-${uniqueSuffix}.csv`,
       mimeType: "text/csv",
       buffer: Buffer.from(quotaExceedCsv, "utf-8"),
     });
@@ -1671,7 +1671,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(page, "11-studio-hard-quota-block-enforcement.png", quotaAlert);
   });
 
-  test("Verifies Platform Super Admin No-Tenant Guard, Admin Pagination (0-0 of 0), Preset Default/Studio Flows, Crimson Destructive ConfirmationDialogs (Light & Dark), Auto Multi-Sheet Discovery & 4 Live Docs Portal Pages (Screenshots 35-44)", async ({
+  test("Verifies Platform Super User No-Tenant Guard, User Pagination (0-0 of 0), Preset Default/Studio Flows, Crimson Destructive ConfirmationDialogs (Light & Dark), Auto Multi-Sheet Discovery & 4 Live Docs Portal Pages (Screenshots 35-44)", async ({
     page,
   }) => {
     test.setTimeout(300_000);
@@ -1693,7 +1693,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const uniqueSuffix = `${Date.now().toString(36).slice(-5)}`;
 
     // -------------------------------------------------------------------------
-    // Flow 1: Platform Super Admin Mode (No Tenant Context)
+    // Flow 1: Platform Super User Mode (No Tenant Context)
     //         Sidebar hides Data Exchange; direct URLs show tenant-required guidance
     //         Screenshot 35
     // -------------------------------------------------------------------------
@@ -1713,8 +1713,8 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     );
     await expect(sidebarDxLinks).toHaveCount(0);
 
-    for (const adminRoute of ["/data-exchange", "/data-exchange/jobs", "/data-exchange/presets"]) {
-      await page.goto(adminRoute);
+    for (const userRoute of ["/data-exchange", "/data-exchange/jobs", "/data-exchange/presets"]) {
+      await page.goto(userRoute);
       const guidanceCard = page.getByTestId("tenant-required-guidance").first();
       await expect(guidanceCard).toBeVisible({ timeout: 25_000 });
       await expect(page.getByTestId("tenant-required-go-tenants").first()).toBeVisible({
@@ -1724,11 +1724,11 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "35-platform-superadmin-no-tenant-guard.png",
+      "35-platform-superuser-no-tenant-guard.png",
       page.getByTestId("tenant-required-guidance").first(),
     );
 
-    // Clear cookies & storage so we can log in cleanly as Al-Ahly SC Tenant Admin
+    // Clear cookies & storage so we can log in cleanly as Al-Ahly SC Tenant User
     await page.context().clearCookies();
     await page.evaluate(() => {
       window.localStorage.clear();
@@ -1736,7 +1736,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
 
     // -------------------------------------------------------------------------
-    // Flow 2: Tenant Mode (Al-Ahly SC) — Admin Data Exchange Pages, Pagination
+    // Flow 2: Tenant Mode (Al-Ahly SC) — User Data Exchange Pages, Pagination
     //         ("Showing 1-...", "Showing 0-0 of 0 results"), Launch Studio,
     //         Create Preset in Studio, Use Preset in Import Studio & Set as Default
     //         Screenshots 36 & 37
@@ -1775,7 +1775,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "36-admin-pagination-and-zero-search-guard.png",
+      "36-user-pagination-and-zero-search-guard.png",
       zeroResultsText,
     );
 
@@ -1913,7 +1913,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await captureSteadyScreenshot(
       page,
-      "37-admin-presets-use-in-studio-and-set-default.png",
+      "37-user-presets-use-in-studio-and-set-default.png",
       useInStudioItem,
     );
 
@@ -1947,7 +1947,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     );
     await captureSteadyScreenshot(
       page,
-      "19-admin-data-exchange-presets-dialog-detail.png",
+      "19-user-data-exchange-presets-dialog-detail.png",
       deleteDialogLight,
     );
 
@@ -2008,20 +2008,20 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     // -------------------------------------------------------------------------
     // Flow 4: Automatic Backend-Driven Multi-Sheet Migration Discovery
-    //         (/crm/leads 5-sheet, /party-kernel/parties 3-sheet, /data-exchange row action)
+    //         (/crm/leads 5-sheet, /contacts/directory 3-sheet, /data-exchange row action)
     //         Screenshots 40 & 41
     // -------------------------------------------------------------------------
-    await page.goto("/party-kernel/parties");
-    const partyDxTrigger = page.locator('[data-testid^="dx-trigger-"]').first();
-    await expect(partyDxTrigger).toBeVisible({ timeout: 25_000 });
-    await partyDxTrigger.click();
-    const partyMultiSheetItem = page.locator('[data-testid^="dx-multisheet-"]').first();
-    await expect(partyMultiSheetItem).toBeVisible({ timeout: 15_000 });
+    await page.goto("/contacts/directory");
+    const contactDxTrigger = page.locator('[data-testid^="dx-trigger-"]').first();
+    await expect(contactDxTrigger).toBeVisible({ timeout: 25_000 });
+    await contactDxTrigger.click();
+    const contactMultiSheetItem = page.locator('[data-testid^="dx-multisheet-"]').first();
+    await expect(contactMultiSheetItem).toBeVisible({ timeout: 15_000 });
 
     await captureSteadyScreenshot(
       page,
-      "40-party-kernel-auto-multisheet-dropdown.png",
-      partyMultiSheetItem,
+      "40-contacts-auto-multisheet-dropdown.png",
+      contactMultiSheetItem,
     );
     await page.keyboard.press("Escape");
 
@@ -2030,17 +2030,17 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(crmLeadEntityRow).toBeVisible({ timeout: 25_000 });
     const crmLeadMenuBtn = crmLeadEntityRow.locator('button[aria-haspopup="menu"]').first();
     await crmLeadMenuBtn.click();
-    const adminMultiSheetMenuItem = page
+    const userMultiSheetMenuItem = page
       .getByRole("menuitem", {
         name: /Multi-Sheet Migration|ترحيل متعدد الأوراق/i,
       })
       .first();
-    await expect(adminMultiSheetMenuItem).toBeVisible({ timeout: 10_000 });
+    await expect(userMultiSheetMenuItem).toBeVisible({ timeout: 10_000 });
 
     await captureSteadyScreenshot(
       page,
-      "41-admin-entities-row-actions-multisheet-migration.png",
-      adminMultiSheetMenuItem,
+      "41-user-entities-row-actions-multisheet-migration.png",
+      userMultiSheetMenuItem,
     );
     await page.keyboard.press("Escape");
 

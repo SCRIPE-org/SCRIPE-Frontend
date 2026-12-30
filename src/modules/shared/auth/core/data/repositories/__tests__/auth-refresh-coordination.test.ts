@@ -90,7 +90,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     );
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
   });
 
@@ -103,12 +104,12 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     }
   });
 
-  it("refreshes a customer session without adopting inline admin grants", async () => {
+  it("refreshes a customer session without adopting inline user grants", async () => {
     const serviceRefresh = vi.fn().mockResolvedValue(
       LoginResponseModel.fromJson({
         success: true,
         accessToken: VALID_ROTATED_JWT,
-        userProfile: { id: "u-1", username: "admin", permissions: ["roles.view"] } as never,
+        userProfile: { id: "u-1", username: "user", permissions: ["roles.view"] } as never,
       }),
     );
     const repo = new AuthRepository(makeAuthService(serviceRefresh));
@@ -126,7 +127,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     }
   });
 
-  it("keeps policy-less customer adoption blocked without querying the admin profile", async () => {
+  it("keeps policy-less customer adoption blocked without querying the user profile", async () => {
     const getCurrentPrincipal = vi.fn();
     const repo = new AuthRepository({
       refreshToken: vi.fn(),
@@ -144,7 +145,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
           type: "TOKEN_REFRESHED",
           accessToken: VALID_ROTATED_JWT,
-          scope: { tenantId: "t-1", principalUsername: "admin", principalType: "customer_account" },
+          scope: { tenantId: "t-1", principalUsername: "user", principalType: "customer_account" },
         });
       }, 10);
       const result = await refresh;
@@ -177,19 +178,19 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     });
 
     const instance = (api as unknown as { axiosInstance: AxiosInstance }).axiosInstance;
-    instance.defaults.adapter = make401Adapter(async (attempt) => {
-      if (attempt === 1) {
-        const cfg = { url: "/v1/leads", headers: new AxiosHeaders() };
-        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", cfg as never, undefined, {
+    let attempts = 0;
+    instance.defaults.adapter = async (config) => {
+      if (++attempts === 1) {
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config, undefined, {
           status: 401,
           statusText: "Unauthorized",
           headers: {},
-          config: cfg as never,
+          config,
           data: { message: "Expired access token" },
         });
       }
-      return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config: {} };
-    });
+      return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config };
+    };
 
     const pGuard = repo.refreshToken();
     const pApi = api.get<{ ok: boolean }>("/v1/leads");
@@ -319,7 +320,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
 
     // Simulate a sibling tab holding the lease while completing refresh and broadcasting sessionPolicy.
@@ -343,7 +345,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       const eventPayload = {
         type: "TOKEN_REFRESHED" as const,
         accessToken: VALID_ROTATED_JWT,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
         sessionPolicy: {
           requireMfaEnrollment: true,
           mustChangePassword: true,
@@ -483,6 +485,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
+      principalType: "user",
       user: { id: "u-2", tenantId: "t-1", username: "bob" } as never,
     });
     let policySeenInCallback = false;
@@ -492,7 +495,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
       type: "TOKEN_REFRESHED",
       accessToken: VALID_ROTATED_JWT,
-      scope: { tenantId: "t-1", principalUsername: "bob" },
+      scope: { tenantId: "t-1", principalUsername: "bob", principalType: "user" },
       sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
     });
     expect(policySeenInCallback).toBe(true);
@@ -572,7 +575,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       if (url === "/api/auth/session/establish") {
         const parsedBody = init?.body ? (JSON.parse(String(init.body)) as { mode?: string }) : {};
         callOrder.push(`establish:${parsedBody.mode ?? "unknown"}`);
-        if (parsedBody.mode === "admin-login-pending-2fa") {
+        if (parsedBody.mode === "user-login-pending-2fa") {
           return Promise.resolve(
             new Response(
               JSON.stringify({ requires2FA: true, twoFactorPendingToken: "mfa-pending" }),
@@ -648,7 +651,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     // Login establish serializes cleanly until pending logout settles (zero cookie clobbering, zero aborted revocation).
     let establishCompleted = false;
     const establishFlight = postCustomDomainSessionRelay("/api/auth/session/establish", {
-      mode: "admin-login",
+      mode: "user-login",
     }).then(() => {
       establishCompleted = true;
     });
@@ -664,7 +667,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       "logout:start",
       "establish:revoke-other-sessions",
       "logout:settled",
-      "establish:admin-login",
+      "establish:user-login",
     ]);
     fetchSpy.mockRestore();
 
@@ -672,7 +675,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     //    axiosPublic applies 15s refresh timeout when Axios defaults timeout=0, and getWithRetry honors Retry-After.
     resetSessionRefreshCoordinator();
     const { setActivePrincipalKey } = await import("@core/common/active-principal");
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const termApi = new ApiService("/api");
     const termLogoutSpy = vi.fn();
@@ -719,9 +722,9 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       }
       return { status: 200, statusText: "OK", headers: {}, config: cfg, data: {} } as never;
     };
-    await publicInst.post("/auth/admin/refresh", {}, { timeout: 0 });
+    await publicInst.post("/auth/user/refresh", {}, { timeout: 0 });
     await publicInst.post(
-      "/auth/admin/refresh",
+      "/auth/user/refresh",
       {},
       { timeout: 4_321, headers: { "X-Test": "override" } },
     );
@@ -730,7 +733,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
     // getWithRetry honors preserved retryAfterMs (e.g. 5000ms) after 401 -> 503 refresh error.
     resetSessionRefreshCoordinator();
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const retryAfterApi = new ApiService("/api");
     let refreshAttempt = 0;
@@ -785,7 +788,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
     // 7. AuthRepository.clearSessionOnLoginMount invalidates older in-flight API requests so null-principal does not admit stale 401 refresh.
     resetSessionRefreshCoordinator();
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const staleMountApi = new ApiService("/api");
     const staleMountRefresh = vi.fn(async () => VALID_ROTATED_JWT);
@@ -822,12 +825,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.set(
       STORAGE_KEYS.APP_STORE,
       JSON.stringify({
+        version: 2,
         state: { isAuthenticated: true, user: { id: "u-other", tenantId: "t-1" } },
       }),
     );
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const foreignLogoutBroadcast = vi.spyOn(authBroadcast, "broadcastLogout");
@@ -846,6 +851,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.set(
       STORAGE_KEYS.APP_STORE,
       JSON.stringify({
+        version: 2,
         state: { isAuthenticated: true, user: { id: "u-other", tenantId: "t-1" } },
       }),
     );
@@ -870,7 +876,10 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.set("scr_auth_session_instance", "2.new");
     storageMap.set(
       STORAGE_KEYS.APP_STORE,
-      JSON.stringify({ state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } } }),
+      JSON.stringify({
+        version: 2,
+        state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } },
+      }),
     );
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const supersededServiceLogout = vi.fn();
@@ -887,7 +896,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     // 10. Successor-session 401 while an older generation refresh is still pending gets its own refresh flight
     //     rather than queueing onto the old session's failedQueue and being dropped when the old flight finishes.
     resetSessionRefreshCoordinator();
-    setActivePrincipalKey("admin:t-1:u-1");
+    setActivePrincipalKey("v2:user:t-1:u-1");
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const queuedOverlapApi = new ApiService("/api");
     let resolveG1Refresh!: (token: string | null) => void;
@@ -929,7 +938,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
 
     // Replacement session G2 arrives and fires two concurrent G2 requests while G1 refresh is still pending.
     recordRefreshSuccess();
-    setActivePrincipalKey("admin:t-1:u-2");
+    setActivePrincipalKey("v2:user:t-1:u-2");
     secureTokenService.setAccessToken(freshToken);
     const g2RequestA = queuedOverlapApi.get<{ ok: string }>("/v1/g2-item");
     const g2RequestB = queuedOverlapApi.get<{ ok: string }>("/v1/g2-item");
@@ -1005,7 +1014,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: true,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     storageMap.set(
       "scr_auth_refresh_lease",
@@ -1013,7 +1023,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     );
     const getPrincipalMock = vi.fn().mockResolvedValue({
       id: "u-1",
-      username: "admin",
+      username: "user",
       isTwoFactorEnabled: true,
       mustChangePassword: true,
     });
@@ -1027,7 +1037,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: VALID_ROTATED_JWT,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
     }, 10);
     const legacyAdopted = await legacyRefreshPromise;
@@ -1048,7 +1058,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     secureTokenService.setAccessToken(VALID_INITIAL_JWT);
     const deadlockFreeApi = new ApiService("/api");
@@ -1100,7 +1111,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: VALID_ROTATED_JWT,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
     }, 10);
     await expect(deadlockFreeApi.get("/v1/crm/leads")).rejects.toThrow();
@@ -1118,7 +1129,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         isAuthenticated: true,
         requireMfaEnrollment: false,
         mustChangePassword: false,
-        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+        principalType: "user",
+        user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
       });
       secureTokenService.setAccessToken(VALID_INITIAL_JWT);
       let resolvePolicy!: (val: unknown) => void;
@@ -1144,7 +1156,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
           type: "TOKEN_REFRESHED",
           accessToken: VALID_ROTATED_JWT,
-          scope: { tenantId: "t-1", principalUsername: "admin" },
+          scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
         });
       }, 10);
       await vi.waitFor(() => expect(gatedPrincipalMock).toHaveBeenCalledTimes(1));
@@ -1153,7 +1165,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       if (mode === "resolve") {
         resolvePolicy({
           id: "u-1",
-          username: "admin",
+          username: "user",
           mustChangePassword: true,
           isTwoFactorEnabled: false,
         });
@@ -1178,14 +1190,15 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: true,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     const stringProfileRepo = new AuthRepository({
       refreshToken: vi.fn(),
       getCurrentPrincipal: vi.fn().mockResolvedValue(
         JSON.stringify({
           id: "u-1",
-          username: "admin",
+          username: "user",
           isTwoFactorEnabled: true,
           mustChangePassword: true,
         }),
@@ -1201,7 +1214,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: VALID_ROTATED_JWT,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
     }, 10);
     const stringPolicyRes = await stringPolicyPromise;
@@ -1223,7 +1236,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     let capturedPolicySignal: AbortSignal | undefined;
     const hungPrincipalMock = vi.fn((opts?: { signal?: AbortSignal }) => {
@@ -1246,7 +1260,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
           type: "TOKEN_REFRESHED",
           accessToken: VALID_ROTATED_JWT,
-          scope: { tenantId: "t-1", principalUsername: "admin" },
+          scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
         });
       }, 10);
       await vi.advanceTimersByTimeAsync(150);
@@ -1301,7 +1315,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     const unknownMfaServiceRefresh = vi.fn().mockResolvedValue(
       LoginResponseModel.fromJson({
@@ -1315,7 +1330,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       refreshToken: unknownMfaServiceRefresh,
       getCurrentPrincipal: vi.fn().mockResolvedValue({
         id: "u-1",
-        username: "admin",
+        username: "user",
         isTwoFactorEnabled: false,
         mustChangePassword: true,
       }),
@@ -1330,7 +1345,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: VALID_ROTATED_JWT,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
     }, 10);
     const unknownMfaRes = await unknownMfaPromise;
@@ -1358,13 +1373,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     const explicitMfaRepo = new AuthRepository({
       refreshToken: vi.fn(),
       getCurrentPrincipal: vi.fn().mockResolvedValue({
         id: "u-1",
-        username: "admin",
+        username: "user",
         isTwoFactorEnabled: false,
         mustChangePassword: true,
         requireMfaEnrollment: true,
@@ -1380,7 +1396,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: VALID_ROTATED_JWT,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
     }, 10);
     const explicitMfaRes = await explicitMfaPromise;
@@ -1401,7 +1417,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       isAuthenticated: true,
       requireMfaEnrollment: false,
       mustChangePassword: false,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     const networkPolicyRepo = new AuthRepository(
       makeAuthService(
@@ -1448,7 +1465,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: tokenA,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
     }, 10);
     await vi.waitFor(() => expect(resolvePrincipalA).toBeTypeOf("function"));
@@ -1457,7 +1474,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     markAdoptedTokenPendingPolicyVerification(tokenB);
     resolvePrincipalA({
       id: "u-1",
-      username: "admin",
+      username: "user",
       isTwoFactorEnabled: true,
       mustChangePassword: false,
     });
@@ -1498,6 +1515,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       // Set unauthenticated in-memory state FIRST, then seed sibling's persisted record in bound storage.
       useAppStore.setState({
         isAuthenticated: false,
+        principalType: null,
         user: null,
         mustChangePassword: false,
         requireMfaEnrollment: false,
@@ -1562,13 +1580,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       JSON.stringify({
         state: {
           isAuthenticated: true,
-          user: { id: "u-1", tenantId: "t-1", username: "admin" },
+          user: { id: "u-1", tenantId: "t-1", username: "user" },
         },
       }),
     );
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
       mustChangePassword: false,
       requireMfaEnrollment: false,
       subscriptionStatus: null,
@@ -1654,13 +1673,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         JSON.stringify({
           state: {
             isAuthenticated: true,
-            user: { id: "u-1", tenantId: "t-1", username: "admin" },
+            user: { id: "u-1", tenantId: "t-1", username: "user" },
           },
         }),
       );
       useAppStore.setState({
         isAuthenticated: true,
-        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+        principalType: "user",
+        user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
         mustChangePassword: false,
         requireMfaEnrollment: false,
       });
@@ -1687,7 +1707,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
           type: "TOKEN_REFRESHED",
           accessToken: tokenA,
-          scope: { tenantId: "t-1", principalUsername: "admin" },
+          scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
         });
       }, 10);
       await vi.waitFor(() => expect(resolvePrincipalRace).toBeTypeOf("function"));
@@ -1697,7 +1717,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         type: "TOKEN_REFRESHED",
         accessToken: tokenB,
         sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
       expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
       expect(useAppStore.getState().mustChangePassword).toBe(true);
@@ -1707,7 +1727,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       } else {
         resolvePrincipalRace({
           id: "u-1",
-          username: "admin",
+          username: "user",
           isTwoFactorEnabled: true,
           mustChangePassword: false,
           requireMfaEnrollment: false,
@@ -1732,7 +1752,8 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     storageMap.clear();
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
       mustChangePassword: false,
       requireMfaEnrollment: false,
     });
@@ -1767,7 +1788,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         type: "TOKEN_REFRESHED",
         accessToken: tokenB,
         sessionPolicy: { requireMfaEnrollment: true, mustChangePassword: true },
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
       expect(receivedPolicyArg).toBeUndefined();
       expect(receivedMetaArg).toEqual({ policyCommitFailed: true });
@@ -1787,13 +1808,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       JSON.stringify({
         state: {
           isAuthenticated: true,
-          user: { id: "u-1", tenantId: "t-1", username: "admin" },
+          user: { id: "u-1", tenantId: "t-1", username: "user" },
         },
       }),
     );
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
       mustChangePassword: false,
       requireMfaEnrollment: false,
     });
@@ -1896,13 +1918,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         JSON.stringify({
           state: {
             isAuthenticated: true,
-            user: { id: "u-1", tenantId: "t-1", username: "admin" },
+            user: { id: "u-1", tenantId: "t-1", username: "user" },
           },
         }),
       );
       useAppStore.setState({
         isAuthenticated: true,
-        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+        principalType: "user",
+        user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
         mustChangePassword: false,
         requireMfaEnrollment: false,
       });
@@ -1989,7 +2012,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         type: "TOKEN_REFRESHED",
         accessToken: tokenB,
         sessionPolicy: { requireMfaEnrollment: false, mustChangePassword: false },
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
       rejectInFlightRefresh(Object.assign(new Error("Upstream 503"), { status: 503 }));
 
@@ -2031,13 +2054,14 @@ describe("AuthRepository & ApiService refresh coordination", () => {
         JSON.stringify({
           state: {
             isAuthenticated: true,
-            user: { id: "u-1", tenantId: "t-1", username: "admin" },
+            user: { id: "u-1", tenantId: "t-1", username: "user" },
           },
         }),
       );
       useAppStore.setState({
         isAuthenticated: true,
-        user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+        principalType: "user",
+        user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
         mustChangePassword: false,
         requireMfaEnrollment: false,
       });
@@ -2099,7 +2123,7 @@ describe("AuthRepository & ApiService refresh coordination", () => {
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: tokenB,
-        scope: { tenantId: "t-1", principalUsername: "admin" },
+        scope: { tenantId: "t-1", principalUsername: "user", principalType: "user" },
       });
       expect(hasPendingAdoptedPolicyVerification(tokenB)).toBe(true);
       rejectPolicyLessFlight(Object.assign(new Error("Upstream 503"), { status: 503 }));
@@ -2124,14 +2148,15 @@ describe("AuthRepository & ApiService refresh coordination", () => {
     const siblingPersistedPayload = JSON.stringify({
       state: {
         isAuthenticated: true,
-        user: { id: "u-1", tenantId: "t-1", username: "admin" },
+        user: { id: "u-1", tenantId: "t-1", username: "user" },
       },
     });
     storageMap.set("scr_auth_session_instance", "inst-sibling-live");
     storageMap.set(STORAGE_KEYS.APP_STORE, siblingPersistedPayload);
     useAppStore.setState({
       isAuthenticated: true,
-      user: { id: "u-1", tenantId: "t-1", username: "admin" } as never,
+      principalType: "user",
+      user: { id: "u-1", tenantId: "t-1", username: "user" } as never,
     });
     authBroadcast.setSessionInstanceId(null);
 

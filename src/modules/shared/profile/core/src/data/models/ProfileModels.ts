@@ -8,18 +8,18 @@
 // ===== Response DTOs =====
 
 /**
- * Interface defining property specifications, keys types, and structural contract rules for admin profile dto.
+ * Interface defining property specifications, keys types, and structural contract rules for user profile dto.
  */
-export interface AdminProfileDto {
+export interface UserProfileDto {
   id?: string;
-  adminId?: string;
+  userId?: string;
   username: string;
   firstName: string;
   lastName: string;
   phoneNumber: string;
   email: string;
   isEmailVerified?: boolean;
-  adminTypeName?: string;
+  userTypeName?: string;
   profileImageUrl: string | null;
   roles?: Array<{ roleCode?: string; roleName?: string }>;
   permissions?: string[];

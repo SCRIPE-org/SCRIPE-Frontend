@@ -66,7 +66,7 @@ function GatewayIcon({ name, className }: { name: string; className?: string }) 
 }
 
 /**
- * TenantPaymentGatewaysView — Full-page view for tenant admins
+ * TenantPaymentGatewaysView — Full-page view for tenant users
  * to configure, verify, and manage their own payment gateway credentials.
  */
 export function TenantPaymentGatewaysView() {
@@ -260,7 +260,8 @@ function GatewayCard({
                 {gateway.isTestMode && (
                   <Badge
                     variant="outline"
-                    className="px-1.5 py-0 font-mono text-[10px] uppercase tracking-wider"
+                    dir="ltr"
+                    className="px-1.5 py-0 font-mono text-[10px] uppercase"
                   >
                     Test
                   </Badge>

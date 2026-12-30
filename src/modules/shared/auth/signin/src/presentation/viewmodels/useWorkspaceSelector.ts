@@ -19,7 +19,7 @@ interface UseWorkspaceSelectorOptions {
     password: string;
     tenantId?: string;
     tenantCode?: string;
-    isPlatformAdmin?: boolean;
+    isPlatformUser?: boolean;
   }) => Promise<unknown>;
   setIsRedirecting: (v: boolean) => void;
   setLoginStep: (step: LoginStep) => void;
@@ -73,8 +73,8 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
    * Select a workspace from the post-credential picker.
    *
    * For tenant workspaces   → hits CASE A (tenant-scoped login, issues JWT for that tenant)
-   * For platform admin      → hits CASE A' (isPlatformAdmin = true, issues platform JWT)
-   *                           WITHOUT isPlatformAdmin, backend re-runs CASE B → infinite loop!
+   * For platform user      → hits CASE A' (isPlatformUser = true, issues platform JWT)
+   *                           WITHOUT isPlatformUser, backend re-runs CASE B → infinite loop!
    */
   const selectWorkspace = useCallback(
     async (workspace: WorkspaceChoice) => {
@@ -82,8 +82,8 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
 
       setError("");
 
-      const chosenTenantId = workspace.isPlatformAdmin ? undefined : workspace.tenantId;
-      const tenantCode = workspace.isPlatformAdmin ? undefined : workspace.tenantCode;
+      const chosenTenantId = workspace.isPlatformUser ? undefined : workspace.tenantId;
+      const tenantCode = workspace.isPlatformUser ? undefined : workspace.tenantCode;
 
       try {
         await loginMutateAsync({
@@ -91,7 +91,7 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
           password: formPassword,
           tenantId: chosenTenantId,
           tenantCode,
-          isPlatformAdmin: workspace.isPlatformAdmin,
+          isPlatformUser: workspace.isPlatformUser,
         });
 
         setIsRedirecting(true);
@@ -148,8 +148,8 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
    */
   const unlockWorkspace = useCallback(
     async (workspace: WorkspaceChoice, password: string): Promise<void> => {
-      const chosenTenantId = workspace.isPlatformAdmin ? undefined : workspace.tenantId;
-      const tenantCode = workspace.isPlatformAdmin ? undefined : workspace.tenantCode;
+      const chosenTenantId = workspace.isPlatformUser ? undefined : workspace.tenantId;
+      const tenantCode = workspace.isPlatformUser ? undefined : workspace.tenantCode;
 
       try {
         await loginMutateAsync({
@@ -157,7 +157,7 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
           password,
           tenantId: chosenTenantId,
           tenantCode,
-          isPlatformAdmin: workspace.isPlatformAdmin,
+          isPlatformUser: workspace.isPlatformUser,
         });
 
         // Login succeeded — redirect

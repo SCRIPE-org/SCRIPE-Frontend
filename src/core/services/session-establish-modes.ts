@@ -12,8 +12,8 @@ const SAFE_TARGET_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
 /** Supported first-party custom-domain session establish relay modes. */
 export type SessionEstablishMode =
   | "sso-handoff"
-  | "admin-login"
-  | "admin-2fa"
+  | "user-login"
+  | "user-2fa"
   | "customer-account-2fa"
   | "magic-link-verify"
   | "phone-otp-verify"
@@ -21,6 +21,7 @@ export type SessionEstablishMode =
   | "workspace-selection"
   | "qr-status"
   | "force-change-password"
+  | "customer-account-force-change-password"
   | "change-password"
   | "impersonate"
   | "stop-impersonation"
@@ -36,15 +37,15 @@ interface StaticModeConfig {
 }
 
 const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
-  "admin-login": {
-    canonicalPath: "/api/v1/auth/admin/login",
+  "user-login": {
+    canonicalPath: "/api/v1/auth/user/login",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
-  "admin-2fa": {
-    canonicalPath: "/api/v1/auth/admin/2fa/verify",
+  "user-2fa": {
+    canonicalPath: "/api/v1/auth/user/2fa/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "customer-account-2fa": {
     canonicalPath: "/api/v1/auth/customer-account/2fa/verify",
@@ -54,41 +55,48 @@ const STATIC_MODES: Partial<Record<SessionEstablishMode, StaticModeConfig>> = {
   "magic-link-verify": {
     canonicalPath: "/api/v1/auth/magic-link/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "phone-otp-verify": {
     canonicalPath: "/api/v1/auth/phone-otp/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "passkey-verify": {
     canonicalPath: "/api/v1/auth/passkeys/authentication/verify",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
   },
   "workspace-selection": {
     canonicalPath: "/api/v1/auth/oidc/complete-workspace-selection",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
+  },
+  "customer-account-force-change-password": {
+    canonicalPath: "/api/v1/auth/customer-account/force-change-password",
+    method: "POST",
+    defaultPrincipalType: "customer_account",
+    requiresRefreshInjection: true,
+    forwardAuth: true,
   },
   "force-change-password": {
-    canonicalPath: "/api/v1/auth/admin/force-change-password",
+    canonicalPath: "/api/v1/auth/user/force-change-password",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
     requiresRefreshInjection: true,
     forwardAuth: true,
   },
   "stop-impersonation": {
-    canonicalPath: "/api/v1/auth/admin/stop-impersonation",
+    canonicalPath: "/api/v1/auth/user/stop-impersonation",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
     requiresRefreshInjection: true,
     forwardAuth: true,
   },
   "revoke-other-sessions": {
-    canonicalPath: "/api/v1/auth/admin/sessions/revoke-all",
+    canonicalPath: "/api/v1/auth/user/sessions/revoke-all",
     method: "POST",
-    defaultPrincipalType: "admin",
+    defaultPrincipalType: "user",
     requiresRefreshInjection: true,
     forwardAuth: true,
     forwardSudo: true,
@@ -195,7 +203,7 @@ export function resolveSessionEstablishPlan(
         canonicalPath: `/api/v1/auth/qr-login/session/${sessionId}/status`,
         method: "GET",
         bodyJson: "",
-        defaultPrincipalType: "admin",
+        defaultPrincipalType: "user",
         forwardAuth: false,
         forwardSudo: false,
         consumeSsoNonce: false,
@@ -204,26 +212,26 @@ export function resolveSessionEstablishPlan(
   }
 
   if (mode === "change-password") {
-    const adminId = readSafeTargetId(payload, ["adminId", "id"]);
-    if (!adminId) {
+    const userId = readSafeTargetId(payload, ["userId", "id"]);
+    if (!userId) {
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie || parsedCookie.principalType !== "admin") {
+    if (!parsedCookie || parsedCookie.principalType !== "user") {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };
     }
-    const cleanBody = stripEnvelopeKeys(payload, ["adminId", "id"]);
+    const cleanBody = stripEnvelopeKeys(payload, ["userId", "id"]);
     cleanBody.refreshToken = parsedCookie.refreshToken;
     return {
       ok: true,
       plan: {
         mode: "change-password",
-        canonicalPath: `/api/v1/admins/${adminId}/change-password`,
+        canonicalPath: `/api/v1/users/${userId}/change-password`,
         method: "POST",
         bodyJson: JSON.stringify(cleanBody),
-        defaultPrincipalType: "admin",
+        defaultPrincipalType: "user",
         forwardAuth: true,
         forwardSudo: true,
         consumeSsoNonce: false,
@@ -232,18 +240,18 @@ export function resolveSessionEstablishPlan(
   }
 
   if (mode === "impersonate") {
-    const adminId = readSafeTargetId(payload, ["adminId", "id"]);
-    if (!adminId) {
+    const userId = readSafeTargetId(payload, ["userId", "id"]);
+    if (!userId) {
       return { ok: false, response: noStoreJson({ error: "invalid_target_identifier" }, 400) };
     }
     return {
       ok: true,
       plan: {
         mode: "impersonate",
-        canonicalPath: `/api/v1/auth/admin/impersonate/${adminId}`,
+        canonicalPath: `/api/v1/auth/user/impersonate/${userId}`,
         method: "POST",
         bodyJson: JSON.stringify({}),
-        defaultPrincipalType: "admin",
+        defaultPrincipalType: "user",
         forwardAuth: true,
         forwardSudo: true,
         consumeSsoNonce: false,
@@ -260,12 +268,12 @@ export function resolveSessionEstablishPlan(
 
   const cleanBody = stripEnvelopeKeys(
     payload,
-    mode === "admin-2fa" || mode === "customer-account-2fa" ? ["principalType"] : [],
+    mode === "user-2fa" || mode === "customer-account-2fa" ? ["principalType"] : [],
   );
 
   if (staticSpec.requiresRefreshInjection) {
     const parsedCookie = readRelayCookie(request, ctx.isSecureTransport);
-    if (!parsedCookie || parsedCookie.principalType !== "admin") {
+    if (!parsedCookie || parsedCookie.principalType !== staticSpec.defaultPrincipalType) {
       const unauthorized = noStoreJson({ error: "missing_refresh_session" }, 401);
       clearRelayCookies(unauthorized, ctx.isSecureTransport);
       return { ok: false, response: unauthorized };

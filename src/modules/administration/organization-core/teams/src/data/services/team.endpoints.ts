@@ -1,0 +1,15 @@
+import { V1 } from "@/core/config/api-endpoints/_shared";
+
+export const TEAM_ENDPOINTS = {
+  LIST: `${V1}/Teams`,
+  BY_ID: (id: string) => `${V1}/Teams/${encodeURIComponent(id)}`,
+  CREATE: `${V1}/Teams`,
+  UPDATE: (id: string) => `${V1}/Teams/${encodeURIComponent(id)}`,
+  DELETE: (id: string) => `${V1}/Teams/${encodeURIComponent(id)}`,
+  MEMBERS: (id: string) => `${V1}/Teams/${encodeURIComponent(id)}/members`,
+  UPSERT_MEMBER: (id: string) => `${V1}/Teams/${encodeURIComponent(id)}/members`,
+  REVOKE_MEMBER: (id: string, userId: string) =>
+    `${V1}/Teams/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`,
+  CURRENT_TENANT_USERS: `${V1}/users/current-tenant`,
+  TENANT_USERS: (tenantId: string) => `${V1}/users/byTenantId/${encodeURIComponent(tenantId)}`,
+} as const;

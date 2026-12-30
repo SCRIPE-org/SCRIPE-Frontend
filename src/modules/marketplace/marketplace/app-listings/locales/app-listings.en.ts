@@ -106,7 +106,7 @@ export const en = {
     detailUnfeatureAction: "Unfeature",
     detailTitle: "App Detail",
     // ── Vendor self-service (My Earnings / My Profile / My Submissions) ──
-    // These three routes have no backing admin sub-module yet, so their
+    // These three routes have no backing user sub-module yet, so their
     // copy lives here alongside the other shared marketplace-wide keys.
     vendor: {
       earningsTitle: "My Earnings",

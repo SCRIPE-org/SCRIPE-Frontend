@@ -49,7 +49,7 @@ describe("VenueOverviewView", () => {
         reservationNumber: "RES-9871",
         resourceId: "court-1",
         resourceName: "Padel Court 1",
-        customerPartyId: "party-1",
+        customerContactId: "contact-1",
         customerDisplayName: "Hassan Ali",
         status: "Confirmed" as const,
         startUtc: "2026-09-12T12:00:00Z",

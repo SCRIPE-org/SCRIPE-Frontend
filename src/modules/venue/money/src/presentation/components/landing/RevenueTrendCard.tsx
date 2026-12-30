@@ -66,7 +66,7 @@ export function RevenueTrendCard({ trendBuckets, loading, error, onRetry }: Reve
             </Button>
           </div>
         ) : trendBuckets.length === 0 ? (
-          <div className="flex h-48 items-center justify-center text-xs italic text-nx-ink-3">
+          <div className="flex h-48 items-center justify-center text-xs text-nx-ink-3">
             {t("money.landing.chart.noData")}
           </div>
         ) : (

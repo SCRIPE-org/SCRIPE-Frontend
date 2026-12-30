@@ -260,7 +260,7 @@ export function CrmWorkflowStageExitGatesSection({
             {incomingOpen ? (
               <ChevronDown className="w-3.5 h-3.5 text-nx-ink-3" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-nx-ink-3" />
+              <ChevronRight className="w-3.5 h-3.5 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
             )}
             {t("crmWorkflows.pipelinesPage.incomingTransitionsHeader")} ({incoming.length})
           </Button>
@@ -322,7 +322,7 @@ export function CrmWorkflowStageExitGatesSection({
             {outgoingOpen ? (
               <ChevronDown className="w-3.5 h-3.5 text-nx-ink-3" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-nx-ink-3" />
+              <ChevronRight className="w-3.5 h-3.5 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
             )}
             {t("crmWorkflows.pipelinesPage.transitionsFromStatusHeader")} ({outgoing.length})
           </Button>

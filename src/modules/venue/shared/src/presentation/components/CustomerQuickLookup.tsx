@@ -76,7 +76,7 @@ export function CustomerQuickLookup({
                 type="button"
                 onClick={() => onSelectCustomer(c)}
                 className={cn(
-                  "h-auto flex w-full items-center justify-between rounded-none p-2.5 text-left text-sm transition-colors",
+                  "h-auto flex w-full items-center justify-between rounded-none p-2.5 text-start text-sm transition-colors",
                   selectedCustomer?.id === c.id
                     ? "bg-nx-accent-wash text-nx-accent-hi"
                     : "hover:bg-nx-raised text-nx-ink",

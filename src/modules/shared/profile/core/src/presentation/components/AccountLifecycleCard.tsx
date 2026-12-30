@@ -9,14 +9,14 @@ import { Badge } from "@core/ui/badge";
 import { Download, AlertTriangle, CheckCircle2, FileJson } from "lucide-react";
 import { AccountDeactivateDialog } from "./AccountDeactivateDialog";
 import { isSudoCancelledError } from "../utils/sudoElevation";
-import type { AdminProfile, AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserProfile, UserCustomFieldItem } from "../../domain/entities/UserProfile";
 
 /** Props for {@link AccountLifecycleCard}. */
 export interface AccountLifecycleCardProps {
-  /** Administrator profile data included in compliance JSON export. */
-  profile: AdminProfile;
+  /** Operator profile data included in compliance JSON export. */
+  profile: UserProfile;
   /** Enterprise custom fields included in exported archive. */
-  customFields?: AdminCustomFieldItem[];
+  customFields?: UserCustomFieldItem[];
   /** Whether the operator is the sole primary owner of their organization. */
   isSolePrimaryOwner?: boolean;
   /** Primary organization display name shown in sole-owner guardrail banner. */
@@ -61,7 +61,7 @@ export function AccountLifecycleCard({
           firstName: profile.firstName,
           lastName: profile.lastName,
           phoneNumber: profile.phoneNumber,
-          role: profile.adminTypeName,
+          role: profile.userTypeName,
           bio: profile.bio,
           clubAffiliation: profile.clubAffiliation,
           activeBranchName: profile.activeBranchName,
@@ -82,7 +82,7 @@ export function AccountLifecycleCard({
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      downloadBlobFile(blob, `scripe-account-dossier-${profile.username || "admin"}.json`);
+      downloadBlobFile(blob, `scripe-account-dossier-${profile.username || "user"}.json`);
       setExportStatus("done");
     } catch {
       setExportStatus("done");
@@ -141,7 +141,7 @@ export function AccountLifecycleCard({
           </div>
           <Badge
             variant="outline"
-            className="border-nx-line text-nx-ink-2 text-[10px] font-mono w-fit"
+            className="border-nx-line text-nx-ink-2 text-[11px] font-mono w-fit"
           >
             {t("profile.lifecycle.complianceBadge")}
           </Badge>
@@ -154,7 +154,7 @@ export function AccountLifecycleCard({
                 <span className="text-xs font-bold text-nx-ink">
                   {t("profile.lifecycle.exportTitle")}
                 </span>
-                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px]">
+                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[11px]">
                   JSON
                 </Badge>
               </div>
@@ -205,7 +205,7 @@ export function AccountLifecycleCard({
                 </span>
                 <Badge
                   variant="outline"
-                  className="border-destructive/40 text-destructive text-[10px]"
+                  className="border-destructive/40 text-destructive text-[11px]"
                 >
                   {t("profile.lifecycle.sudoProtectedBadge")}
                 </Badge>

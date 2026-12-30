@@ -3,7 +3,7 @@
 // Signup Domain Entities
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 // ─── Wizard navigation ───────────────────────────────────────────────────────
 
@@ -192,7 +192,7 @@ export interface PublicFeature {
   /**
    * Per-edition display label override (English).
    * When set, plan cards show this text instead of the feature name + raw value.
-   * E.g., "Up to 25 Admins" instead of "Max Admins: 25".
+   * E.g., "Up to 25 Users" instead of "Max Users: 25".
    */
   displayLabelEn?: string | null;
   /** Per-edition display label override (Arabic). */
@@ -308,7 +308,7 @@ export interface SignupResult {
   tenantCode: string | null;
   tenantName: string | null;
   redirectUrl: string | null;
-  user: User | null;
+  user: SessionPrincipal | null;
 
   // ── mode === "checkout" ──
   /** Stripe-hosted checkout URL — redirect with window.location.href */
@@ -350,7 +350,7 @@ export interface SignupCompleteResult {
   tenantCode: string;
   tenantName: string;
   redirectUrl: string;
-  user: User | null;
+  user: SessionPrincipal | null;
   requireMfaEnrollment?: boolean;
 }
 

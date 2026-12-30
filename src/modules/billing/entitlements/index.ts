@@ -5,7 +5,7 @@
  */
 
 import { registerComponent } from "@core/common/component-registry";
-import { registerUserSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
+import { registerCustomerAccountSubscriptionFetcher } from "@core/hooks/user-feature-bridge";
 import { entitlementsContainer } from "./di";
 
 // Register downloadReceipt helper at runtime to decouple cross-module static dependencies
@@ -13,6 +13,6 @@ registerComponent("downloadReceipt", (tenantId: string) =>
   entitlementsContainer.subscriptionRepository.downloadReceipt(tenantId),
 );
 
-registerUserSubscriptionFetcher(() =>
-  entitlementsContainer.userSubscriptionRepository.getCurrentSubscription(),
+registerCustomerAccountSubscriptionFetcher(() =>
+  entitlementsContainer.customerAccountSubscriptionRepository.getCurrentSubscription(),
 );

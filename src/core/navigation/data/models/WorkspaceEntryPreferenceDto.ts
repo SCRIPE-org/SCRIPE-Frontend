@@ -4,12 +4,12 @@
  * Raw API shapes for `PUT/DELETE /api/v1/account/preferences/workspace-entries/{workspaceKey}`.
  */
 
-export interface SetAdminWorkspaceEntryRequestDto {
+export interface SetUserWorkspaceEntryRequestDto {
   target: string;
   rowVersion?: string | null;
 }
 
-export interface AdminWorkspaceEntryPreferenceDto {
+export interface UserWorkspaceEntryPreferenceDto {
   workspaceKey: string;
   contextKey: string;
   target: string;

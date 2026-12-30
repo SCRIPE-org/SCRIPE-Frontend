@@ -38,7 +38,7 @@ export const en = {
       username: "Username",
       usernameHint: "Username cannot be changed",
       role: "Role",
-      roleDefault: "Admin",
+      roleDefault: "User",
     },
     general: {
       title: "General",
@@ -63,7 +63,7 @@ export const en = {
       newPassword: "New Password",
       confirmPassword: "Confirm New Password",
       forceChangeDescription:
-        "Your administrator requires you to change your password before proceeding.",
+        "Your operator requires you to change your password before proceeding.",
       firstLoginBadge: "First-Login Security Step",
       setNewPasswordCta: "Set New Password & Continue",
       submittingPassword: "Updating Password...",
@@ -83,6 +83,10 @@ export const en = {
       twoFactorCode: "Two-Factor Code",
       twoFactorCodeHint: "Enter an authenticator code or backup code",
       twoFactorCodePlaceholder: "Enter verification or backup code",
+      customerEnrollment: "Set up an authenticator app to continue to your account.",
+      customerSetupFailed: "Setup could not start. Try again or sign out.",
+      customerRefreshFailed:
+        "Your authenticator is set up. Retry the session refresh or sign in again.",
       mfaEnrollRequiredTitle: "Two-Factor Authentication Required",
       mfaEnrollRequiredDesc:
         "Your workspace security policy requires enabling 2FA or registering a passkey before accessing other pages.",
@@ -122,7 +126,7 @@ export const en = {
           backupTitle: "Save Your Backup Codes",
           backupDescription:
             "These are your one-time-use backup codes. Each code can only be used once.",
-          backupWarning: "⚠️ Store these codes in a safe place. They will not be shown again.",
+          backupWarning: "Store these codes in a safe place. They will not be shown again.",
           copyCodes: "Copy All Codes",
           download: "Download Codes",
           qrAlt: "Two-factor authentication QR code",
@@ -211,11 +215,11 @@ export const en = {
         modalDesc:
           "Follow these simple steps to link your mobile app and enable QR Code authentication.",
         step1:
-          "Download and install the **SCRIPE Mobile Administrator** application on your device.",
+          "Download and install the **SCRIPE Mobile Operator** application on your device.",
         step2:
           "Launch the application and authenticate with your user credentials once to initialize the pairing handoff.",
         step3:
-          "Your device will automatically pair with your admin session. You can now scan the QR code on the desktop login screen to bypass manual passwords instantly.",
+          "Your device will automatically pair with your user session. You can now scan the QR code on the desktop login screen to bypass manual passwords instantly.",
         modalCta: "Got it",
       },
       password: {
@@ -223,7 +227,7 @@ export const en = {
         desc: "Regularly updating your account security password lowers risks of compromise.",
         update: "Update Password",
         modalTitle: "Change Account Password",
-        modalDesc: "Update your administrator security password. Requires your current password.",
+        modalDesc: "Update your account security password. Requires your current password.",
       },
       connectedAccounts: {
         title: "Connected Accounts",
@@ -283,7 +287,7 @@ export const en = {
       ssoErrorEmailMismatch:
         "The email returned by the identity provider does not match your account policy.",
       ssoErrorAlreadyLinked:
-        "This external identity is already linked to another administrator account.",
+        "This external identity is already linked to another user account.",
       ssoErrorInvalidState:
         "The SSO linking session expired or failed CSRF state verification. Please try again.",
       ssoFeatureDisabledDesc: "Enterprise Single Sign-On is disabled for your organization tier.",
@@ -295,13 +299,13 @@ export const en = {
       currentIpAddedNotice: "Added {{cidr}} to the pending allowlist. Save changes to enforce.",
       cidrTitle: "Trusted Corporate & Campus CIDR Subnets",
       cidrSubtitle:
-        "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
+        "Restrict operational sessions and high-privilege operations to approved IP CIDR blocks.",
       addCidrBtn: "Add Subnet",
       trustedCidrsLabel: "Trusted Corporate & Campus CIDR Subnets",
       trustedCidrsDesc:
-        "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
+        "Restrict operational sessions and high-privilege operations to approved IP CIDR blocks.",
       cidrAllowlistDesc:
-        "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
+        "Restrict operational sessions and high-privilege operations to approved IP CIDR blocks.",
       cidrAllowlistNotice:
         "Requests originating outside configured CIDR blocks will require step-up WebAuthn verification.",
       cidrEmptyError: "Please enter a valid IP address or CIDR subnet block.",
@@ -312,7 +316,7 @@ export const en = {
       unsavedChangesBadge: "Unsaved Changes",
       noCidrsTitle: "No Trusted Subnets Configured",
       noCidrsDesc:
-        "Access is permitted from any network. Add approved IP CIDR subnets to restrict high-privilege administrative sessions.",
+        "Access is permitted from any network. Add approved IP CIDR subnets to restrict high-privilege operational sessions.",
       cidrAllowedStatus: "Allowed Perimeter",
       addCidrSubnetTitle: "Add Trusted CIDR Subnet",
       useCurrentIpBtn: "Use My Workstation IP",
@@ -334,7 +338,7 @@ export const en = {
       description:
         "Inspect concurrent logins across devices on the live OpenStreetMap geolocation radar and terminate unverified sessions.",
       sectionTitle: "Active Device Connections",
-      sectionDesc: "Monitor and manage active logins to your SCRIPE administrator account.",
+      sectionDesc: "Monitor and manage active logins to your SCRIPE user account.",
       currentSectionTitle: "Current Workstation",
       otherSectionTitle: "Other Active Workstations",
       current: "Current",
@@ -557,7 +561,7 @@ export const en = {
       sendVerificationEmailBtn: "Verify Email",
       customFieldsTitle: "Enterprise Custom Fields",
       customFieldsDesc:
-        "Dynamic organizational attributes managed by your platform or tenant administrator.",
+        "Dynamic organizational attributes managed by your platform or tenant operator.",
       noCustomFields: "No custom fields defined for your organization.",
       requiredBadge: "Required",
       clubAffiliationTitle: "Organization & Branch Memberships",
@@ -958,7 +962,7 @@ export const en = {
         athletesRead: "Athletes & Trials (Read)",
         tacticsRead: "Venue & Operations (Read)",
         pitchWrite: "CRM & Commercial (Write)",
-        adminAll: "Full Administrator Access (*)",
+        userAll: "Full Operator Access (*)",
       },
     },
     common: {
@@ -1058,8 +1062,8 @@ export const en = {
     lastNamePlaceholder: "Enter last name",
     phone: "Phone Number",
     phonePlaceholder: "+20 100 000 0000",
-    role: "Administrative Role",
-    roleDefault: "Admin",
+    role: "Operational Role",
+    roleDefault: "User",
     personalInfo: "Personal & Enterprise Profile Information",
     personalInfoDescription:
       "Core identity details and organization-mandated profile attributes. Click Edit Profile to update.",
@@ -1094,7 +1098,7 @@ export const en = {
       enterPasswordLabel: "Confirm Current Account Password",
       newEmailLabel: "New Enterprise Email Address",
       newUsernameLabel: "New Unique Username Handle",
-      newEmailPlaceholder: "admin@organization.com",
+      newEmailPlaceholder: "user@organization.com",
       newUsernamePlaceholder: "username.handle",
       otpDispatchTitle: "Transactional Verification Code (ScripeEmailTheme / SMS)",
       otpDispatchBody:
@@ -1127,15 +1131,15 @@ export const en = {
       deactivateTitle: "Deactivate / Delete My Account",
       sudoProtectedBadge: "STEP-UP + OWNER GUARDRAIL",
       deactivateDesc:
-        "Permanently deactivate your administrator account and revoke all active sessions and developer tokens.",
+        "Permanently deactivate your user account and revoke all active sessions and developer tokens.",
       soleOwnerGuardrailShort: "Protected by Sole Organization Owner Guardrail",
       deactivateBtn: "Deactivate Account…",
-      modalTitle: "Deactivate Administrator Account",
+      modalTitle: "Deactivate User Account",
       modalSubtitle:
         "This action revokes all active sessions, passkeys, and personal access tokens.",
       soleOwnerGuardrailTitle: "B2B Sole Organization Owner Guardrail Active",
       soleOwnerGuardrailBody:
-        "You are currently designated as the Primary Super Administrator for {{org}}. Organization ownership must be transferred to another verified Super Admin before this account can be deactivated.",
+        "You are currently designated as the Primary Super Operator for {{org}}. Organization ownership must be transferred to another verified Super User before this account can be deactivated.",
       confirmUsernameLabel: "Type your username ({{username}}) to confirm",
       sudoCodeLabel: "6-Digit Step-Up Sudo / TOTP Code",
       transferOwnershipRequiredBtn: "Transfer Organization Ownership First",
@@ -1164,7 +1168,7 @@ export const en = {
       summaryBranchesSub: "Scoped to assigned branches",
       summaryCapabilitiesLabel: "Granted Capabilities",
       summaryCapabilitiesSub: "Across 6 Business Modules",
-      role1Title: "Platform Super Administrator",
+      role1Title: "Platform Super Operator",
       role1Desc:
         "Full executive governance across organization settings, security policies, billing editions, and multi-branch operations.",
       primaryRoleBadge: "PRIMARY ROLE",
@@ -1246,7 +1250,7 @@ export const en = {
       },
       assignedRolesTitle: "Assigned RBAC Roles & Branch Scope",
       assignedRolesDesc:
-        "Roles and organizational branches currently assigned to your administrator identity.",
+        "Roles and organizational branches currently assigned to your user identity.",
       branchesScopeLabel: "Allowed Organizational Branches",
       whyDoIHaveAccess: "Permission Provenance Lineage",
       effectiveGrant: "Effective Grant",
@@ -1262,17 +1266,17 @@ export const en = {
       delegationSubtitle:
         "Delegate temporary operational authority to a verified colleague with automatic expiration.",
       delegationDesc:
-        "Grant time-bounded, auto-expiring operational authority to a deputy administrator.",
+        "Grant time-bounded, auto-expiring operational authority to a deputy operator.",
       noDelegations: "No active authority delegations.",
       revokeDelegationBtn: "Revoke Delegation",
-      delegateEmailPlaceholder: "Deputy admin email or title",
+      delegateEmailPlaceholder: "Deputy user email or title",
       delegateReasonPlaceholder: "Delegation reason (e.g. Annual Leave)",
       grantDelegationBtn: "Grant Delegation",
       breakGlassTitle: "Emergency Break-Glass Elevation",
       breakGlassSubtitle:
         "Request temporary 60-minute JIT elevation for critical incident response (logged to SOC2 audit trail).",
       breakGlassPolicyNote:
-        "All break-glass activations require a mandatory incident justification and notify all Super Admins immediately.",
+        "All break-glass activations require a mandatory incident justification and notify all Super Users immediately.",
       breakGlassReasonPlaceholder: "Enter incident ticket or audit justification…",
       breakGlassLoggedNotice: "Break-glass JIT request logged & dispatched",
       requestBreakGlassBtn: "Request JIT Elevation",
@@ -1300,7 +1304,7 @@ export const en = {
       customRangeInvalidError: "End timestamp must be later than start timestamp.",
       standingRootTitle: "Standing Root Authority",
       standingRootSubtitle:
-        "Platform Super Admins operate under unconditional root governance with immutable auditing.",
+        "Platform Super Users operate under unconditional root governance with immutable auditing.",
       standingRootActiveBadge: "Standing Control Plane Root Active",
       standingRootPolicyDesc:
         "Temporary emergency break-glass escalation tickets do not apply to standing root accounts. All actions are immutably audit-logged.",
@@ -1436,7 +1440,7 @@ export const en = {
       startupTargetPlaceholder: "Select startup destination...",
       startupResetButton: "Reset to automatic",
       startupImpersonationNotice:
-        "Startup preferences are read-only while impersonating another administrator.",
+        "Startup preferences are read-only while impersonating another operator.",
       startupEnforcedByRoleNotice: "Your startup destination is enforced by role policy: {{role}}.",
       startupFallbackNotice:
         "Your saved startup destination was unavailable ({{reason}}), so SCRIPE opened the safe fallback destination.",
@@ -1451,7 +1455,7 @@ export const en = {
       startupTargetNoResults: "No matching destination found.",
       startupUnknownFallbackReason: "target unavailable in current context",
       scopeBannerLabel: "Applies to:",
-      scopeBannerSuperAdminNote: "Super Admins ignore role landing locks.",
+      scopeBannerSuperUserNote: "Super Users ignore role landing locks.",
       workspaceEntriesTitle: "Workspace Start Pages",
       workspaceEntriesDesc:
         "Choose which authorized page opens first whenever you enter each workspace in this context.",
@@ -1496,7 +1500,7 @@ export const en = {
       trustedCidr: {
         title: "Trusted IP CIDR Perimeter",
         whatItDoes:
-          "Restricts administrative sessions and sensitive mutations to approved IPv4 or IPv6 CIDR network blocks.",
+          "Restricts operational sessions and sensitive mutations to approved IPv4 or IPv6 CIDR network blocks.",
         whenToUse:
           "Add corporate office egress blocks or verified VPN ranges (for example 203.0.113.0/24 or 198.51.100.10/32).",
         securityImpact:
@@ -1523,7 +1527,7 @@ export const en = {
       emergencyBreakGlass: {
         title: "Emergency Break-Glass Elevation",
         whatItDoes:
-          "Provides an auditable, time-boxed just-in-time escalation path for incident response, or confirms standing root authority for platform super admins.",
+          "Provides an auditable, time-boxed just-in-time escalation path for incident response, or confirms standing root authority for platform super users.",
         whenToUse:
           "Invoke only during active production incidents with a documented ticket or incident justification.",
         securityImpact:
@@ -1550,7 +1554,7 @@ export const en = {
       enterpriseSso: {
         title: "Connected Enterprise SSO Identity Providers",
         whatItDoes:
-          "Binds verified corporate OpenID Connect, OAuth 2.0, or SAML 2.0 identities configured by your platform or organization to your administrator account.",
+          "Binds verified corporate OpenID Connect, OAuth 2.0, or SAML 2.0 identities configured by your platform or organization to your user account.",
         whenToUse:
           "Link your official work IdP account to sign in via corporate Single Sign-On, or disconnect legacy external bindings.",
         securityImpact:

@@ -135,17 +135,17 @@ function cleanupSyntheticRecruitmentData(): void {
   runPsql(sql);
 }
 
-function getIdentityBaselineCounts(): { customerAccounts: number; admins: number } | null {
+function getIdentityBaselineCounts(): { customerAccounts: number; users: number } | null {
   if (!process.env.PGPASSWORD || process.env.E2E_DB_HARD_CLEANUP !== "1") {
     return null;
   }
   const customerAccounts = Number(
     runPsql(`SELECT count(*) FROM identity.customer_accounts WHERE tenant_id = '${TENANT_ID}';`),
   );
-  const admins = Number(
-    runPsql(`SELECT count(*) FROM identity.admins WHERE tenant_id = '${TENANT_ID}';`),
+  const users = Number(
+    runPsql(`SELECT count(*) FROM identity.users WHERE tenant_id = '${TENANT_ID}';`),
   );
-  return { customerAccounts, admins };
+  return { customerAccounts, users };
 }
 
 function getFutureDateIso(daysAhead: number): string {
@@ -201,7 +201,7 @@ async function loginAs(
 }
 
 async function apiLogin(page: Page, email: string, password: string) {
-  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
     headers: {
       "Content-Type": "application/json",
       "X-Request-Timestamp": Date.now().toString(),
@@ -214,7 +214,7 @@ async function apiLogin(page: Page, email: string, password: string) {
   const token: string = json.accessToken ?? json.token;
   expect(token).toBeTruthy();
 
-  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/Admins/me`, {
+  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(meRes.status()).toBe(200);
@@ -640,10 +640,10 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await expect(page.locator("body")).not.toContainText("Reference Letter Temporary");
 
     // ── 5. Rejection & Blocked Invalid Conversion on Candidate Beta ──────────
-    const adminAuth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
+    const userAuth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
 
     const alphaDetailRes = await page.request.get(`${BACKEND_URL}/api/v1/Candidates/${alphaId}`, {
-      headers: { Authorization: `Bearer ${adminAuth.token}` },
+      headers: { Authorization: `Bearer ${userAuth.token}` },
     });
     expect(alphaDetailRes.status()).toBe(200);
     const alphaDetail = await alphaDetailRes.json();
@@ -651,7 +651,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     expect(encryptedBranchId).toBeTruthy();
 
     const betaCreateRes = await page.request.post(`${BACKEND_URL}/api/v1/Candidates`, {
-      headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+      headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
       data: {
         fullName: BETA_NAME,
         email: BETA_EMAIL,
@@ -666,7 +666,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const betaRejectRes = await page.request.patch(
       `${BACKEND_URL}/api/v1/Candidates/${betaId}/status`,
       {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: {
           status: "Rejected",
           decisionReason: "Failed tactical methodology review",
@@ -679,7 +679,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const blockedConvertRes = await page.request.post(
       `${BACKEND_URL}/api/v1/Candidates/${betaId}/convert`,
       {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: { homeBranchId: encryptedBranchId, hireDate: getFutureDateIso(7) },
       },
     );
@@ -690,7 +690,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const invalidTransRes = await page.request.patch(
       `${BACKEND_URL}/api/v1/Candidates/${betaId}/status`,
       {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: { status: "Accepted", decisionReason: "Should not bypass screening" },
       },
     );
@@ -771,16 +771,16 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await page.getByRole("tab", { name: /Activity History|History/i }).click();
     await expect(page.locator("body")).toContainText(/Converted/i);
 
-    // Verify Identity account & admin counts unchanged (zero auto-provisioning!)
+    // Verify Identity account & user counts unchanged (zero auto-provisioning!)
     const identityAfter = getIdentityBaselineCounts();
     if (identityBaseline && identityAfter) {
       expect(identityAfter.customerAccounts).toBe(identityBaseline.customerAccounts);
-      expect(identityAfter.admins).toBe(identityBaseline.admins);
+      expect(identityAfter.users).toBe(identityBaseline.users);
     }
 
     // ── 7. Atomic Concurrent Duplicate Conversion Guard (409 Conflict) ────────
     const raceCreateRes = await page.request.post(`${BACKEND_URL}/api/v1/Candidates`, {
-      headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+      headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
       data: {
         fullName: RACE_NAME,
         email: RACE_EMAIL,
@@ -795,7 +795,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const raceScreenRes = await page.request.patch(
       `${BACKEND_URL}/api/v1/Candidates/${raceId}/status`,
       {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: { status: "Screening" },
       },
     );
@@ -804,7 +804,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const raceAcceptRes = await page.request.patch(
       `${BACKEND_URL}/api/v1/Candidates/${raceId}/status`,
       {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: { status: "Accepted", decisionReason: "Race condition guard test" },
       },
     );
@@ -812,11 +812,11 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
 
     const [convA, convB] = await Promise.all([
       page.request.post(`${BACKEND_URL}/api/v1/Candidates/${raceId}/convert`, {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: { homeBranchId: encryptedBranchId, hireDate: getFutureDateIso(5) },
       }),
       page.request.post(`${BACKEND_URL}/api/v1/Candidates/${raceId}/convert`, {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+        headers: authMutationHeaders(userAuth.token, userAuth.csrfToken),
         data: { homeBranchId: encryptedBranchId, hireDate: getFutureDateIso(5) },
       }),
     ]);

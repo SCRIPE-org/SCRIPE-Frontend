@@ -11,14 +11,14 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
   setupStepsTotal: 5,
   metaPills: [
     { label: "3 Branches", icon: "🏢" },
-    { label: "12 Admins", icon: "👥" },
+    { label: "12 Users", icon: "👥" },
     { label: "428 Athletes", icon: "⚽" },
     { label: "Active since Jan 2024", icon: "🗓" },
   ],
   readinessChecks: [
     { label: "Core configuration healthy", status: "success" },
     { label: "2 products active", status: "success" },
-    { label: "2 admin invitations pending", status: "warning" },
+    { label: "2 user invitations pending", status: "warning" },
   ],
   kpis: {
     setupCompletion: {
@@ -26,7 +26,7 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
       sub: "1 essential step remaining",
       trend: "↑ 8%",
     },
-    adminsAndUsers: {
+    operationalUsers: {
       value: 12,
       sub: "2 invitations pending",
       trend: "↑ 20%",
@@ -61,7 +61,7 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
     {
       id: 3,
       title: "Invite Your Team",
-      description: "12 admins, 2 pending invitations.",
+      description: "12 users, 2 pending invitations.",
       status: "done",
     },
     {
@@ -176,7 +176,7 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
       title: "2 staff invitations expired",
       description: "Resend invitations to activate accounts",
       severity: "critical",
-      href: "/admins",
+      href: "/users",
     },
     {
       id: "alt-3",
@@ -196,11 +196,11 @@ export const TENANT_MOCK_DATA: TenantOverviewData = {
   quickActions: [
     {
       id: "qa-1",
-      title: "Invite Admin",
+      title: "Invite User",
       description: "Add a team member",
       icon: "👤",
       color: "var(--success)",
-      href: "/admins",
+      href: "/users",
     },
     {
       id: "qa-2",

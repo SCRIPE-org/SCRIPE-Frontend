@@ -192,4 +192,21 @@ describe("applySettingsToDOM", () => {
       root.style.removeProperty("--font-size-base");
     }
   });
+
+  it("never writes retired data-card-style and actively strips stale copies from documentElement", async () => {
+    const root = document.documentElement;
+    root.setAttribute("data-card-style", "glass");
+
+    try {
+      applySettingsToDOM({
+        ...defaultSettings,
+        cardStyle: "elevated",
+      });
+      await flushRaf();
+
+      expect(root.hasAttribute("data-card-style")).toBe(false);
+    } finally {
+      root.removeAttribute("data-card-style");
+    }
+  });
 });

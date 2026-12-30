@@ -74,7 +74,7 @@ export function PermissionDomainAccordionList({
               </div>
 
               <div className="flex items-center gap-2">
-                <Badge className="bg-success/15 text-success border border-success/30 text-[10px]">
+                <Badge className="bg-success/15 text-success border border-success/30 text-[11px]">
                   {t("profile.governance.activeAccessBadge")}
                 </Badge>
                 {isExpanded ? (
@@ -113,23 +113,23 @@ export function PermissionDomainAccordionList({
                             variant="outline"
                             className={
                               cap.accessLevel === "full"
-                                ? "border-primary/40 text-nx-accent text-[10px]"
+                                ? "border-primary/40 text-nx-accent text-[11px]"
                                 : cap.accessLevel === "edit"
-                                  ? "border-info/40 text-info text-[10px]"
-                                  : "border-nx-line text-nx-ink-2 text-[10px]"
+                                  ? "border-info/40 text-info text-[11px]"
+                                  : "border-nx-line text-nx-ink-2 text-[11px]"
                             }
                           >
                             {t(`profile.governance.level.${cap.accessLevel}`)}
                           </Badge>
                           {cap.sourceDelegation && (
-                            <Badge className="bg-warning/15 text-warning border border-warning/30 text-[10px]">
+                            <Badge className="bg-warning/15 text-warning border border-warning/30 text-[11px]">
                               {cap.sourceDelegation}
                             </Badge>
                           )}
                           {cap.isFieldRestricted && (
                             <Badge
                               data-testid={`pbac-fls-badge-${cap.code}`}
-                              className="bg-warning/15 text-warning border border-warning/30 text-[10px] gap-1"
+                              className="bg-warning/15 text-warning border border-warning/30 text-[11px] gap-1"
                             >
                               <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                               <span>
@@ -147,7 +147,7 @@ export function PermissionDomainAccordionList({
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <Badge
                           variant="outline"
-                          className="border-nx-line bg-nx-ground text-nx-ink-2 text-[10px]"
+                          className="border-nx-line bg-nx-ground text-nx-ink-2 text-[11px]"
                         >
                           {t("profile.governance.grantedViaLabel")}: {cap.grantedViaRole}
                         </Badge>
@@ -199,26 +199,26 @@ export function PermissionProvenanceExplainerCard({
             {t("profile.governance.whyGrantedHeader")}: {inspectedCap.code}
           </span>
         </div>
-        <Badge variant="outline" className="font-mono text-[10px] border-nx-line text-nx-ink-3">
+        <Badge variant="outline" className="font-mono text-[11px] border-nx-line text-nx-ink-3">
           {inspectedCap.domainLabel}
         </Badge>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">
+          <span className="text-[11px] text-nx-ink-3 block">
             {t("profile.governance.nodeRole")}
           </span>
           <span className="font-semibold text-nx-ink">{inspectedCap.grantedViaRole}</span>
         </div>
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">
+          <span className="text-[11px] text-nx-ink-3 block">
             {t("profile.governance.nodeBranchScope")}
           </span>
           <span className="font-semibold text-nx-ink">{inspectedCap.branchScope}</span>
         </div>
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">
+          <span className="text-[11px] text-nx-ink-3 block">
             {t("profile.governance.nodeEditionEntitlement")}
           </span>
           <span className="font-semibold text-nx-accent">{inspectedCap.editionSource}</span>
@@ -240,7 +240,7 @@ export function PermissionProvenanceExplainerCard({
                 <Badge
                   key={field}
                   variant="outline"
-                  className="font-mono text-[10px] border-warning/40 bg-nx-surface text-nx-ink"
+                  className="font-mono text-[11px] border-warning/40 bg-nx-surface text-nx-ink"
                 >
                   <bdi dir="ltr">{field}</bdi>
                 </Badge>

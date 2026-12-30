@@ -40,11 +40,11 @@ export interface WorkspaceGroupData {
   colorChroma: number | null;
   /**
    * Backend-driven classification.
-   * "Admin"  = system / tenant control-plane (icon buttons in primary rail).
+   * "User"  = system / tenant control-plane (icon buttons in primary rail).
    * "Module" = enterprise module (colored pill below MODULES divider).
-   * Absent in legacy responses — treated as "Admin" for backward compat.
+   * Absent in legacy responses — treated as "User" for backward compat.
    */
-  workspaceType?: "Admin" | "Module";
+  workspaceType?: "User" | "Module";
   menuItems: MenuItemData[];
   /**
    * Backend-authoritative licensing state.
@@ -65,7 +65,7 @@ export interface WorkspaceGroupData {
    */
   platformHomeRoute: string | null;
   /**
-   * Whether this workspace is pinned by the current admin.
+   * Whether this workspace is pinned by the current user.
    * Backend-authoritative — set via POST /menus/navigation/workspaces/{key}/pin.
    */
   isPinned: boolean;
@@ -83,7 +83,7 @@ export interface WorkspaceGroupData {
    */
   contextScope?: "Both" | "PlatformOnly" | "TenantOnly";
   /**
-   * Number of menu items accessible to this admin in this workspace.
+   * Number of menu items accessible to this user in this workspace.
    * Used by the Workspace Hub to show item counts on workspace cards.
    */
   accessibleItemCount: number;
@@ -116,7 +116,7 @@ export class WorkspaceGroup {
   public readonly workspaceSortOrder: number;
   public readonly colorHue: number | null;
   public readonly colorChroma: number | null;
-  public readonly workspaceType: "Admin" | "Module";
+  public readonly workspaceType: "User" | "Module";
   public readonly menuItems: MenuItem[];
   /** Backend-authoritative: true = workspace is visible but not licensed for this tenant. */
   public readonly isLocked: boolean;
@@ -124,7 +124,7 @@ export class WorkspaceGroup {
   public readonly homeRoute: string | null;
   /** Workspace landing route for PLATFORM context (no tenant). Null = falls back to homeRoute. */
   public readonly platformHomeRoute: string | null;
-  /** Whether the current admin has pinned this workspace. */
+  /** Whether the current user has pinned this workspace. */
   public readonly isPinned: boolean;
   /** Sort order for pinned workspaces. Null when not pinned. */
   public readonly pinSortOrder: number | null;
@@ -158,7 +158,7 @@ export class WorkspaceGroup {
     this.workspaceSortOrder = data.workspaceSortOrder;
     this.colorHue = data.colorHue ?? null;
     this.colorChroma = data.colorChroma ?? null;
-    this.workspaceType = data.workspaceType ?? "Admin";
+    this.workspaceType = data.workspaceType ?? "User";
     this.menuItems = data.menuItems.map((item) => new MenuItem(item));
     this.isLocked = data.isLocked ?? false;
     this.homeRoute = data.homeRoute ?? null;
@@ -222,9 +222,9 @@ export class WorkspaceGroup {
     return this.workspaceType === "Module";
   }
 
-  /** True when this is an admin / control-plane workspace. */
-  get isAdminWorkspace(): boolean {
-    return this.workspaceType === "Admin";
+  /** True when this is a user / control-plane workspace. */
+  get isOperationalUserWorkspace(): boolean {
+    return this.workspaceType === "User";
   }
 
   /** True when this workspace should only appear in tenant context. */

@@ -21,7 +21,7 @@ export interface GenericSelectOption {
   /**
    * Unique key for deduplication when value may change between API calls.
    * If provided, selection comparison uses this instead of value.
-   * Example: permission code "admins.assign_roles" stays stable while ID rotates.
+   * Example: permission code "users.assign_roles" stays stable while ID rotates.
    */
   uniqueKey?: string;
 }

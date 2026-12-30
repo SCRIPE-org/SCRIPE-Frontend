@@ -24,7 +24,7 @@ export type DataExchangeColumnType =
 /** Directionality and mutability classification for an entity column. */
 export type DataExchangeFieldDirection = "Both" | "ImportOnly" | "ExportOnly" | "SystemGenerated";
 
-/** Identity onboarding modes available when bulk-importing Admins or Users. */
+/** Identity onboarding modes available when bulk-importing Users or Customer Accounts. */
 export type DataExchangeIdentityOnboardingMode =
   | "StagedPendingInvite"
   | "ThrottledActivationEmails"

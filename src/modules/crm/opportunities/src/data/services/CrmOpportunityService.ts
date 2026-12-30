@@ -108,7 +108,7 @@ export class CrmOpportunityService implements ICrmOpportunityService {
       targetCloseDate: input.targetCloseDate,
       ...(input.dealKind !== undefined ? { dealKind: input.dealKind } : {}),
       accountId: input.accountId,
-      partyId: input.partyId,
+      canonicalContactId: input.canonicalContactId,
       expectedRowVersion: input.expectedRowVersion ?? "",
     };
     const response = await this.api.put<ApiSuccessResponse<CrmOpportunity> | CrmOpportunity>(
@@ -144,7 +144,7 @@ export class CrmOpportunityService implements ICrmOpportunityService {
       transitionId: input.transitionId,
       reason: input.reason || input.reopenReason,
       expectedRowVersion: input.expectedRowVersion ?? "",
-      partyId: input.partyId,
+      canonicalContactId: input.canonicalContactId,
       accountId: input.accountId,
       contactId: input.contactId,
       ownerUserId: input.ownerUserId,
@@ -231,7 +231,7 @@ export class CrmOpportunityService implements ICrmOpportunityService {
     const response = await this.api.post<ApiSuccessResponse<DealContactRole> | DealContactRole>(
       CRM_OPPORTUNITY_ENDPOINTS.CONTACT_ROLES(input.opportunityId),
       {
-        contactPartyId: input.contactPartyId,
+        canonicalContactId: input.canonicalContactId,
         contactName: input.contactName,
         contactEmail: input.contactEmail,
         stakeholderRole: input.stakeholderRole,

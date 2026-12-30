@@ -4,7 +4,7 @@
  * SecurityAdvancedShieldSection
  *
  * Sovereign Enterprise Trusted IP CIDR Perimeter Allowlist Manager &
- * Emergency Nuclear Account Lockdown Shield for B2B Administrators.
+ * Emergency Nuclear Account Lockdown Shield for B2B Operators.
  */
 import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -193,7 +193,7 @@ export function SecurityAdvancedShieldSection({
               {subnets.length} {t("profile.security.cidrsConfiguredCount")}
             </Badge>
             {hasUnsavedChanges && (
-              <Badge className="bg-warning/15 text-warning border border-warning/30 text-[10px] font-semibold">
+              <Badge className="bg-warning/15 text-warning border border-warning/30 text-[11px] font-semibold">
                 {t("profile.security.unsavedChangesBadge")}
               </Badge>
             )}

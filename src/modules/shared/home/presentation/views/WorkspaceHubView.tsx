@@ -16,7 +16,7 @@ import {
 import { isCommandSearchShortcut } from "@core/common/keyboard-shortcuts";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { TenantContextSwitcherDialog } from "@core/components/tenant-context";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import type { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import {
   buildSearchIndex,
@@ -145,7 +145,7 @@ function isAccessDeniedError(error: string | null | undefined): boolean {
 export function WorkspaceHubView() {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const hasTenantContext = Boolean(activeTenantId);
   const { workspaceGroups, isLoading, togglePin, setActiveWorkspace, setActiveRootItemId } =
     useWorkspace();
@@ -211,9 +211,9 @@ export function WorkspaceHubView() {
   const orderedUnlockedWorkspaces = orderUnlockedWorkspaces(unlockedWorkspaces);
   const pinnedWorkspaces = orderedUnlockedWorkspaces.filter((ws) => ws.isPinned);
 
-  const hasAdminFacet = unlockedWorkspaces.some((ws) => ws.workspaceType === "Admin");
+  const hasUserFacet = unlockedWorkspaces.some((ws) => ws.workspaceType === "User");
   const hasModuleFacet = unlockedWorkspaces.some((ws) => ws.workspaceType === "Module");
-  const showCategoryFilter = hasAdminFacet && hasModuleFacet;
+  const showCategoryFilter = hasUserFacet && hasModuleFacet;
   const effectiveCategory: HubCategoryFilter = showCategoryFilter ? categoryFilter : "all";
   const effectiveOnlyFavorites = onlyFavorites && pinnedWorkspaces.length > 0;
 
@@ -229,7 +229,7 @@ export function WorkspaceHubView() {
     return matchesWorkspaceQuery(ws, searchQuery);
   });
   const filteredLocked =
-    effectiveOnlyFavorites || effectiveCategory === "Admin"
+    effectiveOnlyFavorites || effectiveCategory === "User"
       ? []
       : lockedWorkspaces.filter((ws) => matchesWorkspaceQuery(ws, searchQuery));
 
@@ -648,7 +648,7 @@ export function WorkspaceHubView() {
                 </div>
               )}
 
-              {/* Locked Workspaces Available to Unlock (Billing-Authorized Tenant Admins Only) */}
+              {/* Locked Workspaces Available to Unlock (Billing-Authorized Tenant Users Only) */}
               {canManageBilling && hasTenantContext && filteredLocked.length > 0 && (
                 <div className={styles.areaUnlock}>
                   <HubUnlockSection

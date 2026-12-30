@@ -22,7 +22,7 @@ const resource = {
   isPublished: true,
   isComposite: false,
 };
-const customer = { id: "party-1", type: "Person", displayName: "Mona Hassan" };
+const customer = { id: "contact-1", type: "Person", displayName: "Mona Hassan" };
 const availability = {
   resourceId: "resource-1",
   resourceName: "Court 1",
@@ -98,7 +98,7 @@ async function prepareSelection(result: {
 }) {
   await waitFor(() => expect(result.current.setupLoading).toBe(false));
   await act(async () => {
-    await result.current.selectCustomer("party-1");
+    await result.current.selectCustomer("contact-1");
   });
   act(() => result.current.setCriteria({ date: "2026-09-10" }));
   await act(async () => {
@@ -126,7 +126,7 @@ describe("useBookingWorkspaceViewModel", () => {
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
     const { result } = renderHook(() => useBookingWorkspaceViewModel());
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
-    await act(async () => result.current.selectCustomer("party-1"));
+    await act(async () => result.current.selectCustomer("contact-1"));
     act(() => result.current.setCriteria({ date: "2026-09-10" }));
     await act(async () => result.current.searchAvailability());
     const candidate = result.current.state.candidates[0];
@@ -163,7 +163,7 @@ describe("useBookingWorkspaceViewModel", () => {
     expect(result.current.priceQuote?.grandTotal).toBe(240);
   });
 
-  it("reuses the same Party create intent key after an ambiguous response", async () => {
+  it("reuses the same Contact create intent key after an ambiguous response", async () => {
     const container = makeContainer();
     container.customerRepository.create
       .mockRejectedValueOnce(new Error("Network response was lost"))
@@ -204,7 +204,7 @@ describe("useBookingWorkspaceViewModel", () => {
 
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
     await act(async () => {
-      await result.current.selectCustomer("party-1");
+      await result.current.selectCustomer("contact-1");
     });
     await act(async () => {
       await result.current.searchAvailability();
@@ -232,21 +232,21 @@ describe("useBookingWorkspaceViewModel", () => {
     expect(result.current.criteria.startTime).toBe("09:00");
   });
 
-  it("hydrates the selected Party and maps matching resources through existing Availability Search", async () => {
+  it("hydrates the selected Contact and maps matching resources through existing Availability Search", async () => {
     const container = makeContainer();
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
     const { result } = renderHook(() => useBookingWorkspaceViewModel());
 
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
     await act(async () => {
-      await result.current.selectCustomer("party-1");
+      await result.current.selectCustomer("contact-1");
     });
     act(() => result.current.setCriteria({ date: "2026-09-10" }));
     await act(async () => {
       await result.current.searchAvailability();
     });
 
-    expect(container.customerRepository.getById).toHaveBeenCalledWith("party-1");
+    expect(container.customerRepository.getById).toHaveBeenCalledWith("contact-1");
     expect(container.availabilityRepository.search).toHaveBeenCalledWith({
       resourceId: "resource-1",
       timeZoneId: "Africa/Cairo",
@@ -270,7 +270,7 @@ describe("useBookingWorkspaceViewModel", () => {
 
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
     await act(async () => {
-      await result.current.selectCustomer("party-1");
+      await result.current.selectCustomer("contact-1");
     });
     act(() => result.current.setCriteria({ date: "2026-09-10" }));
     await act(async () => {
@@ -291,7 +291,7 @@ describe("useBookingWorkspaceViewModel", () => {
 
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
     await act(async () => {
-      await result.current.selectCustomer("party-1");
+      await result.current.selectCustomer("contact-1");
     });
     act(() => result.current.setCriteria({ date: "2026-09-10" }));
     await act(async () => {

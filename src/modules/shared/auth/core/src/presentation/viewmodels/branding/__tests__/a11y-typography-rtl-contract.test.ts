@@ -29,6 +29,7 @@ describe("buildA11yTypographyCss Arabic RTL, validity, and 200% zoom contract", 
     container.innerHTML = [
       '<a class="text-lg"><span data-testid="cta-label">Continue</span></a>',
       '<h2><span data-testid="h2-child">Heading</span></h2>',
+      '<p class="vault-hero-headline" data-testid="vault-hero" style="font-size: 48px"><span data-testid="vault-hero-child"><span data-testid="vault-hero-accent">OS</span></span></p>',
       '<p class="text-2xl" data-testid="heading">Welcome</p>',
       '<input class="text-lg" data-testid="otp-input" />',
       '<p class="text-xs" data-testid="hint">Helper</p>',
@@ -41,6 +42,9 @@ describe("buildA11yTypographyCss Arabic RTL, validity, and 200% zoom contract", 
     try {
       const ctaSpan = container.querySelector('[data-testid="cta-label"]')!;
       const h2Child = container.querySelector('[data-testid="h2-child"]')!;
+      const vaultHero = container.querySelector('[data-testid="vault-hero"]')!;
+      const vaultHeroChild = container.querySelector('[data-testid="vault-hero-child"]')!;
+      const vaultHeroAccent = container.querySelector('[data-testid="vault-hero-accent"]')!;
       const heading = container.querySelector('[data-testid="heading"]')!;
       const otpInput = container.querySelector('[data-testid="otp-input"]')!;
       const hint = container.querySelector('[data-testid="hint"]')!;
@@ -52,6 +56,10 @@ describe("buildA11yTypographyCss Arabic RTL, validity, and 200% zoom contract", 
       expect(ctaSpan.matches(floorSelector)).toBe(false);
       expect(window.getComputedStyle(ctaSpan).fontSize).toBe("18px");
       expect(h2Child.matches(floorSelector)).toBe(false);
+      expect(vaultHero.matches(floorSelector)).toBe(false);
+      expect(vaultHeroChild.matches(floorSelector)).toBe(false);
+      expect(vaultHeroAccent.matches(floorSelector)).toBe(false);
+      expect(window.getComputedStyle(vaultHero).fontSize).toBe("48px");
       expect(heading.matches(floorSelector)).toBe(false);
       expect(window.getComputedStyle(heading).fontSize).toBe("24px");
       expect(otpInput.matches(floorSelector)).toBe(false);

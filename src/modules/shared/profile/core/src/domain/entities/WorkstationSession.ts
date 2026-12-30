@@ -11,7 +11,7 @@ export interface WorkstationSession {
   expiresAt: Date;
   isCurrent: boolean;
   isImpersonated?: boolean;
-  impersonatorAdminId?: string | null;
+  impersonatorUserId?: string | null;
   city?: string | null;
   country?: string | null;
   browser?: string;

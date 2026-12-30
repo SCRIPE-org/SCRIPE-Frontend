@@ -44,7 +44,7 @@ describe("WeeklySchedulePicker", () => {
       isValid: true,
     });
     expect(lastCall.descriptionEn).toContain("Sunday, Tuesday 17:00 - 18:30 (Africa/Cairo)");
-    expect(lastCall.descriptionAr).toContain("الأحد، الثلاثاء 17:00 - 18:30 (Africa/Cairo)");
+    expect(lastCall.descriptionAr).toContain("الأحد والثلاثاء 17:00 - 18:30 (Africa/Cairo)");
   });
 
   it("shows validation alerts when end time precedes start time or timezone is invalid", () => {

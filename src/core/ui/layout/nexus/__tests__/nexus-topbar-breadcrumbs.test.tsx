@@ -73,8 +73,8 @@ vi.mock("@core/providers/permission-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantName: "Al-Ahly Sporting Club",
     isPlatform: false,
   }),
@@ -215,7 +215,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     render(
       <TopbarBreadcrumbs
         isRTL={false}
-        workspaceName="Administration"
+        workspaceName="Operations"
         activeRootName="Management"
         intermediateSegments={["Tenants"]}
         displayPageName="SCRIPE"
@@ -442,7 +442,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
   it("localizes /roles/[id] entity detail breadcrumb via navigation.entitySingulars instead of mixed English 'تفاصيل Role'", () => {
     mockPathname = "/roles/8b326564-b61e-4b3b-bd7c-622f4b80196e";
     const rolesRoot = new MenuItem({
-      id: "root-admin",
+      id: "root-user",
       slug: "roles",
       name: "الأدوار",
       nameEn: "Roles",

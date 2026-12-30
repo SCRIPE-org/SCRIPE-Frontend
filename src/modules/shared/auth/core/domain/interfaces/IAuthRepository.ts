@@ -1,6 +1,6 @@
 import { LoginRequest, LoginResponse } from "../entities/Auth";
 import type { PasswordPolicyModel } from "@core/common/password-policy";
-import { User } from "../entities/User";
+import { SessionPrincipal } from "../entities/SessionPrincipal";
 import type { WorkspaceInfo } from "../entities/WorkspaceInfo";
 import { Result } from "@core/common/types/result";
 import type {
@@ -22,12 +22,12 @@ export interface PostMfaHandoffResult {
 export interface Verify2FAOptions {
   returnOrigin?: string | null;
   returnPath?: string | null;
-  principalType?: "admin" | "customer_account";
+  principalType?: "user" | "customer_account";
 }
 
-/** Result of a successful login, carrying subscription metadata alongside the User */
+/** Result of a successful login, carrying subscription metadata alongside the SessionPrincipal */
 export interface LoginResult {
-  user: User;
+  user: SessionPrincipal;
   mustChangePassword: boolean;
   requireMfaEnrollment?: boolean;
   subscriptionStatus: string | null;
@@ -52,9 +52,9 @@ export interface IAuthRepository {
   ): Promise<LoginResult>;
   logout(logoutScope?: "app" | "central"): Promise<void>;
   getCurrentPrincipal(
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
     accessToken?: string,
-  ): Promise<User>;
+  ): Promise<SessionPrincipal>;
   hasToken(): boolean;
   refreshToken(options?: {
     skipAdapterCleanupMarker?: boolean;
@@ -66,8 +66,8 @@ export interface IAuthRepository {
     hasPlatformAccess: boolean;
   }>;
   /** Start impersonation — sets httpOnly cookie, returns access token */
-  impersonate(adminId: string): Promise<void>;
-  /** Stop impersonation — restores original admin session */
+  impersonate(userId: string): Promise<void>;
+  /** Stop impersonation — restores original user session */
   stopImpersonation(): Promise<void>;
   /** Abstract the OIDC Consent form parameters generation out of the Presentation layer */
   buildOidcConsentForm(
@@ -93,7 +93,7 @@ export interface IAuthRepository {
     code: string,
     tenantId?: string | null,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean,
+    isPlatformUser?: boolean,
   ): Promise<LoginResponseModel>;
   /** Begin QR sign-in session */
   beginQrSignIn(tenantId?: string | null): Promise<{
@@ -122,6 +122,7 @@ export interface IAuthRepository {
   rejectQrSignIn(sessionToken: string): Promise<void>;
   /** Fetch effective tenant/system password policy for client validation and checklist UI. */
   getPasswordPolicy(params?: {
+    principalType?: "user" | "customer_account";
     tenantId?: string | null;
     tenantCode?: string | null;
     isPublic?: boolean;
@@ -133,9 +134,9 @@ export interface IAuthRepository {
     token: string,
     tenantId?: string,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean,
+    isPlatformUser?: boolean,
   ): Promise<{
-    user?: User;
+    user?: SessionPrincipal;
     requires2FA?: boolean;
     twoFactorPendingToken?: string | null;
     staySignedIn?: boolean;

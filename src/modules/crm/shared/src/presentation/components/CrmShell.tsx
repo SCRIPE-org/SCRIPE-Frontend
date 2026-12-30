@@ -64,16 +64,6 @@ export function CrmShell({ activeTab, onTabChange, children, className }: CrmShe
     syncScopeContext(scopeKey);
   }, [scopeKey, syncScopeContext]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.scrollTo(0, 0);
-      const nexusMain = document.getElementById("nexus-content");
-      if (nexusMain?.parentElement) {
-        nexusMain.parentElement.scrollTop = 0;
-      }
-    }
-  }, [activeTab]);
-
   const canReadPipelines = usePermission(CRM_PERMISSIONS.PIPELINES_READ);
   const canReadLeads = usePermission(CRM_PERMISSIONS.LEADS_READ);
   const canReadOpportunities = usePermission(CRM_PERMISSIONS.OPPORTUNITIES_READ);
@@ -103,7 +93,7 @@ export function CrmShell({ activeTab, onTabChange, children, className }: CrmShe
   return (
     <div
       data-testid="crm-shell"
-      className={cn("flex flex-col space-y-2.5 p-3 sm:px-6 sm:py-3 w-full max-w-none", className)}
+      className={cn("flex flex-col space-y-2.5 w-full max-w-none", className)}
       dir={isRtl ? "rtl" : "ltr"}
     >
       <div className="border-b border-nx-line pb-1.5 lg:hidden">
@@ -128,7 +118,7 @@ export function CrmShell({ activeTab, onTabChange, children, className }: CrmShe
                   }}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex shrink-0 select-none items-center gap-1 rounded-nx-md px-1.5 py-1 text-[11px] font-semibold transition-all duration-nx-micro h-auto",
+                    "relative inline-flex min-h-11 shrink-0 select-none items-center gap-1.5 rounded-nx-md px-2.5 py-2 text-[11px] font-semibold transition-colors duration-nx-micro h-auto",
                     isActive
                       ? "border-nx-line border bg-nx-surface font-bold text-nx-ink"
                       : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink",

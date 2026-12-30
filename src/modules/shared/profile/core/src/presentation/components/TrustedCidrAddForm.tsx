@@ -64,7 +64,7 @@ export function TrustedCidrAddForm({
           size="sm"
           data-testid="use-current-ip-btn"
           onClick={onUseCurrentIp}
-          className="h-7 text-[10px] font-semibold border-nx-line text-nx-ink-2 hover:text-nx-ink gap-1.5"
+          className="h-7 text-[11px] font-semibold border-nx-line text-nx-ink-2 hover:text-nx-ink gap-1.5"
         >
           <Laptop className="h-3 w-3 text-nx-accent" />
           <span>

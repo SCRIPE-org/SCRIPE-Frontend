@@ -9,19 +9,16 @@
 Unlike a standard Vite app where code is scattered by type (components, hooks, pages), we organize code by **Business Domain**:
 
 ```
-Standard Vite:                    SCRIPE Modular:
-├── components/                     ├── src/core/          (shared infra)
-│   ├── AdminTable.tsx              └── src/modules/
-│   ├── AuthForm.tsx                    ├── auth/          (authentication)
-│   └── TenantCard.tsx                  ├── admin/         (admin management)
-├── hooks/                              ├── tenant/        (tenant management)
-│   ├── useAdmins.ts                    └── hr/            (HR module)
-│   └── useAuth.ts                          ├── domain/    (entities)
-└── pages/                                  ├── data/      (repositories)
-    ├── admins.tsx                           └── presentation/
-    └── auth.tsx                                ├── viewmodels/
-                                                ├── views/
-                                                └── components/
+src/
+├── core/
+├── modules/
+│   ├── administration/identity/users/
+│   ├── compliance/
+│   └── hrms/
+└── routes/_modules/
+    ├── (administration)/users.tsx
+    ├── (compliance)/compliance/
+    └── (hrms)/
 ```
 
 ---
@@ -31,7 +28,7 @@ Standard Vite:                    SCRIPE Modular:
 ```mermaid
 graph TD
     APP[TanStack Router<br/>src/routes/] --> MOD_A[Module A<br/>Auth]
-    APP --> MOD_B[Module B<br/>Admin]
+    APP --> MOD_B[Module B<br/>User]
     MOD_A --> CORE[Core<br/>src/core/]
     MOD_B --> CORE
     MOD_A --x|❌ FORBIDDEN| MOD_B
@@ -71,26 +68,21 @@ Contains things that **never change** when business rules change:
 | `core/locales/`   | Translation dictionaries | en.ts, ar.ts                     |
 | `core/common/`    | Utilities                | Result pattern, formatters       |
 
-### `src/modules/{name}/` — The Business
+### `src/modules/{workspace}/{module}/` — The Business
 
 Each module is a self-contained clean architecture unit:
 
 ```
-modules/admin/
-├── di.ts                          # Dependency injection container
-├── index.ts                       # Public API (barrel exports)
-└── src/
-    ├── domain/                    # Pure TypeScript — NO imports from React
-    │   ├── entities/              # Zod schemas (Admin, CreateAdminInput)
-    │   └── interfaces/            # Repository contracts (IAdminRepository)
-    ├── data/                      # Implementation layer
-    │   ├── models/                # API DTOs (AdminDto, AdminListDto)
-    │   ├── mappers/               # DTO ↔ Entity mapping functions
-    │   └── repositories/          # API calls (AdminRepository)
-    └── presentation/              # React UI (SOLID pattern)
-        ├── viewmodels/            # All state & logic (useAdminViewModel)
-        ├── views/                 # Pure UI (~300 lines max, zero useState)
-        └── components/            # Section components (FiltersSection)
+src/modules/administration/identity/
+├── di.ts
+├── index.ts
+└── users/
+    ├── index.ts
+    ├── locales/
+    └── src/
+        ├── domain/
+        ├── data/
+        └── presentation/
 ```
 
 ---
@@ -101,7 +93,7 @@ When modules need to interact:
 
 | Pattern            | When                              | Example                                          |
 | ------------------ | --------------------------------- | ------------------------------------------------ |
-| **URL Navigation** | Link to another module's page     | `<Link href="/admin/123">View Admin</Link>`      |
+| **URL Navigation** | Link to another module's page     | `<Link href="/users">View Users</Link>`      |
 | **Shared IDs**     | Reference another module's entity | Store `tenantId: string` (not the Tenant object) |
 | **Domain Events**  | React to another module's action  | Event bus (future, for microservice mode)        |
 | **Core Services**  | Shared functionality              | Both modules use `@core/network/apiService`      |
@@ -110,7 +102,7 @@ When modules need to interact:
 
 ```typescript
 // Inside auth module — FORBIDDEN
-import { AdminRepository } from "@modules/admin/src/data/repositories/AdminRepository";
+import { UserRepository } from "@modules/identity/users/src/data/repositories/UserRepository";
 ```
 
 ### ✅ Instead
@@ -118,7 +110,7 @@ import { AdminRepository } from "@modules/admin/src/data/repositories/AdminRepos
 ```typescript
 // Inside auth module — navigate via URL
 import Link from "@core/routing/link";
-<Link href={`/admin/${adminId}`}>View Admin</Link>
+<Link href="/users">View Users</Link>
 ```
 
 ---

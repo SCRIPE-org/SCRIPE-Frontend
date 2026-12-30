@@ -435,11 +435,25 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         const configuration = await commercialPricingRepository.getResourceConfiguration(
           candidate.resourceId,
         );
+        if (
+          !configuration ||
+          configuration.configured === false ||
+          !configuration.offeringId ||
+          !configuration.currencyCode ||
+          !/^[A-Z]{3}$/.test(configuration.currencyCode.trim().toUpperCase())
+        ) {
+          if (generation === quoteGenerationRef.current) {
+            setPriceQuote(null);
+            setPriceQuoteError("Pricing is not configured for this resource.");
+          }
+          return;
+        }
+        const currencyCode = configuration.currencyCode.trim().toUpperCase();
         const quoteFingerprint = JSON.stringify([
           customer.id,
           candidate.resourceId,
           configuration.offeringId,
-          configuration.currencyCode,
+          currencyCode,
           candidate.requestedQuantity,
           candidate.startUtc,
           candidate.endUtc,
@@ -458,11 +472,11 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         const quote = await commercialPricingRepository.calculateQuote({
           offeringId: configuration.offeringId,
           resourceId: candidate.resourceId,
-          partyId: customer.id,
+          contactId: customer.id,
           quantity: candidate.requestedQuantity,
           requestedStartUtc: candidate.startUtc,
           requestedEndUtc: candidate.endUtc,
-          currencyCode: configuration.currencyCode,
+          currencyCode,
           expiresAtUtc: quoteIntent.expiresAtUtc,
           idempotencyKey: quoteIntent.key,
         });
@@ -551,7 +565,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       if (!reservationId) {
         const draft = await bookingRepository.createDraft({
           resourceId: state.selectedCandidate.resourceId,
-          customerPartyId: customer.id,
+          customerContactId: customer.id,
           requestedStartUtc: state.selectedCandidate.startUtc,
           requestedEndUtc: state.selectedCandidate.endUtc,
           quantity: state.selectedCandidate.requestedQuantity,

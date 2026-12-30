@@ -48,7 +48,7 @@ export function VenueOverviewView({ facilityId, localDate }: Props) {
 
   if (state.stage === "loading" && !state.facilityName) {
     return (
-      <LoadingRegion loading={true} className="p-4 sm:p-6">
+      <LoadingRegion loading={true}>
         <div className="space-y-6">
           <KpiRowSkeleton count={4} />
           <TableSkeleton rows={5} columns={4} />
@@ -59,7 +59,7 @@ export function VenueOverviewView({ facilityId, localDate }: Props) {
 
   if (state.stage === "failed" && state.error) {
     return (
-      <div className="mx-auto my-12 max-w-lg p-6" dir={dir}>
+      <div className="mx-auto my-12 max-w-lg" dir={dir}>
         <Alert variant="destructive">
           <AlertCircle className="size-4" aria-hidden="true" />
           <AlertTitle className="font-bold">{t("venueOverview.errors.loadFailed")}</AlertTitle>
@@ -84,7 +84,7 @@ export function VenueOverviewView({ facilityId, localDate }: Props) {
   if (state.stage === "empty") {
     return (
       <div
-        className="mx-auto max-w-[1600px] space-y-6 p-6"
+        className="mx-auto max-w-[1600px] space-y-6"
         dir={dir}
         data-testid="venue-overview-empty"
       >
@@ -100,7 +100,7 @@ export function VenueOverviewView({ facilityId, localDate }: Props) {
 
   if (state.stage === "limited") {
     return (
-      <div className="mx-auto my-12 max-w-lg p-6" dir={dir} data-testid="venue-overview-limited">
+      <div className="mx-auto my-12 max-w-lg" dir={dir} data-testid="venue-overview-limited">
         <Alert>
           <AlertCircle className="size-4" aria-hidden="true" />
           <AlertTitle className="font-bold">
@@ -141,7 +141,7 @@ export function VenueOverviewView({ facilityId, localDate }: Props) {
 
   return (
     <div
-      className="mx-auto max-w-[1600px] space-y-6 p-4 text-nx-ink sm:p-6"
+      className="mx-auto max-w-[1600px] space-y-6 text-nx-ink"
       dir={dir}
       data-testid="venue-overview-view"
     >

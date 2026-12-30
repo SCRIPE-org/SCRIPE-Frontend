@@ -1,42 +1,41 @@
 # System Module
 
-> Admin, roles, permissions, tenants, menus, messaging, dashboard, analytics, audit, and recycle bin.
+> User, roles, permissions, tenants, menus, messaging, dashboard, analytics, audit, and recycle bin.
 
 ---
 
 ## Overview
 
-The System module is a **parent module** that contains all system administration sub-modules. Each sub-module is fully self-contained following the SOLID View/ViewModel pattern. The parent module provides shared navigation and layout.
+Administration groups identity, analytics, communication and other operational tools. The protected shell provides navigation and layout. Compliance owns its own workspace.
 
 ---
 
 ## Sub-Module Inventory
 
 ```
-modules/system/
-├── admin/              # Admin management CRUD
-├── analytics/          # Analytics dashboard (charts, trends)
-├── audit/              # Audit log viewer
-├── customization/      # Login Customizer Studio (branding, tokens, accessibility)
-├── dashboard/          # Main dashboard (KPIs, charts)
-├── menus/              # Menu management (tree, drag-drop)
-├── messaging/          # Email composer, templates, notifications
-│   ├── email-composer/
-│   ├── message-templates/
-│   └── notification-sender/
-├── permissions/        # Permission viewer (read-only)
-├── recycle-bin/        # Recycle bin (restore deleted items)
-├── roles/              # Role management CRUD + permissions
-├── security/           # Security dashboard
-├── tenants/            # Tenant management CRUD
-└── tenant-settings/    # Tenant settings
+src/modules/administration/
+├── analytics/
+├── communication/
+├── custom-fields/
+├── customization/
+├── data-transfer/
+├── ecosystem/
+├── identity/
+│   ├── customer-accounts/
+│   ├── roles/
+│   ├── tenants/
+│   └── users/
+├── integrations/
+├── media/
+├── monitoring/
+└── organization-core/
 ```
 
 ---
 
 ## Sub-Module Details
 
-### Admin Management (`/admins`)
+### User Management (`/users`)
 
 | Feature    | Implementation                                       |
 | ---------- | ---------------------------------------------------- |
@@ -48,7 +47,7 @@ modules/system/
 
 **Key ViewModels**:
 
-- `useAdminManagementViewModel` — Orchestrator
+- `useUsersViewModel` — Orchestrator
 - `useStatisticsViewModel` — KPI cards
 - `useFilterViewModel` — Search + filters
 
@@ -58,7 +57,7 @@ modules/system/
 
 | Feature     | Implementation                                                |
 | ----------- | ------------------------------------------------------------- |
-| List        | `GenericCrudView` with admin count per role                   |
+| List        | `GenericCrudView` with user count per role                   |
 | Detail      | Role info + permission assignment by category                 |
 | Clone       | Anti-privilege-escalation clone                               |
 | Permissions | Grouped by category, field-level restrictions, scope selector |
@@ -87,7 +86,7 @@ modules/system/
 | List      | `GenericCrudView` with hierarchy indicators |
 | Hierarchy | Tree visualization of tenant structure      |
 | Detail    | Settings form + permission pool management  |
-| Stats     | Admin count, role count, child count        |
+| Stats     | User count, role count, child count        |
 
 **Key ViewModels**:
 
@@ -111,7 +110,7 @@ modules/system/
 
 | Feature         | Implementation                                         |
 | --------------- | ------------------------------------------------------ |
-| KPI Cards       | Admin count, sessions, today's logins, failed attempts |
+| KPI Cards       | User count, sessions, today's logins, failed attempts |
 | Login Chart     | Line chart of login activity over time                 |
 | Event Pie       | Distribution of event types                            |
 | Security Events | Recent security incidents table                        |
@@ -139,7 +138,7 @@ Extended analytics with more detailed charts and configurable date ranges.
 | --------- | --------------------------------------------- |
 | Log Table | Paginated, searchable audit events            |
 | Detail    | Side-by-side diff of entity changes           |
-| Filters   | By event type, entity type, admin, date range |
+| Filters   | By event type, entity type, user, date range |
 | Export    | CSV/Excel/PDF                                 |
 
 ---
@@ -161,7 +160,7 @@ See the dedicated [Messaging Module](messaging-module.md) documentation for full
 
 - **Email Composer** — Rich email composing with templates, attachments, scheduling
 - **Message Templates** — CRUD, live preview, placeholder schema builder, design variables
-- **Notification Sender** — In-app notification composing with admin/role targeting
+- **Notification Sender** — In-app notification composing with user/role targeting
 
 ---
 
@@ -236,8 +235,8 @@ View → ViewModel → Repository → API Service → Backend
 The pathless `_modules` layout hosts protected pages. The roles list uses `/roles` and a role record uses a path such as `/roles/42`. See the [component guide](../architecture/components.md) for the detail route.
 
 ```text
-src/routes/_modules/
-├── admins.tsx
+src/routes/_modules/(administration)/
+├── users.tsx
 ├── analytics/index.tsx
 ├── audit.tsx
 ├── dashboard.tsx
@@ -252,7 +251,7 @@ src/routes/_modules/
 ├── communication/
 │   ├── message-composer.tsx
 │   └── notifications.tsx
-├── customization/menus/index.tsx
+├── customization/branding.tsx
 └── settings/permissions.tsx
 ```
 
@@ -261,7 +260,7 @@ src/routes/_modules/
 ## Related Docs
 
 - [Messaging Module](messaging-module.md) — Frontend messaging sub-modules
-- [Backend — Admin Management](../../SCRIPE-Backend/docs/features/admin-management.md)
+- [Backend — User Management](../../SCRIPE-Backend/docs/features/user-management.md)
 - [Backend — Role Management](../../SCRIPE-Backend/docs/features/role-management.md)
 - [Backend — Permission System](../../SCRIPE-Backend/docs/features/permission-system.md)
 - [Backend — Tenant Management](../../SCRIPE-Backend/docs/features/tenant-management.md)

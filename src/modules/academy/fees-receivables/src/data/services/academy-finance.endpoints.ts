@@ -10,7 +10,7 @@ export const ACADEMY_FINANCE_ENDPOINTS = {
     if (filters?.branchId) params.append("branchId", filters.branchId);
     if (filters?.programId) params.append("programId", filters.programId);
     if (filters?.offeringId) params.append("offeringId", filters.offeringId);
-    if (filters?.payerPartyId) params.append("payerPartyId", filters.payerPartyId);
+    if (filters?.payerContactId) params.append("payerContactId", filters.payerContactId);
     if (filters?.billingStatus) params.append("billingStatus", filters.billingStatus);
     if (filters?.overdueOnly !== undefined)
       params.append("overdueOnly", String(filters.overdueOnly));
@@ -29,7 +29,7 @@ export const ACADEMY_FINANCE_ENDPOINTS = {
     if (filters?.branchId) params.append("branchId", filters.branchId);
     if (filters?.programId) params.append("programId", filters.programId);
     if (filters?.offeringId) params.append("offeringId", filters.offeringId);
-    if (filters?.payerPartyId) params.append("payerPartyId", filters.payerPartyId);
+    if (filters?.payerContactId) params.append("payerContactId", filters.payerContactId);
     if (filters?.billingStatus) params.append("billingStatus", filters.billingStatus);
     if (filters?.overdueOnly !== undefined)
       params.append("overdueOnly", String(filters.overdueOnly));

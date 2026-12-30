@@ -18,7 +18,7 @@ export interface OpportunityStageStepItem {
   order: number;
   color: CrmStageColorToken;
   customColorHex?: string;
-  requiresParty: boolean;
+  requiresContact: boolean;
   isBlocked?: boolean;
   blockedReason?: string;
   requiresApproval?: boolean;
@@ -121,7 +121,7 @@ export function OpportunityStageProgressionCard({
                   aria-label={st.blockedReason || t("crmOpportunities.kanban.blocked")}
                 />
               ) : (
-                st.requiresParty && <ShieldCheck className="size-3 shrink-0 opacity-80" />
+                st.requiresContact && <ShieldCheck className="size-3 shrink-0 opacity-80" />
               )}
             </Button>
           );

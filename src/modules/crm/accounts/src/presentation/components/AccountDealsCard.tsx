@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -38,7 +39,7 @@ export function AccountDealsCard({
           <h2 className="text-sm font-bold text-nx-ink">{t("crmAccounts.detail.dealsTitle")}</h2>
         </div>
         <Badge variant="outline" className="border-nx-line text-nx-ink-3 font-mono text-[11px]">
-          {Number(opportunities.length).toLocaleString(isAr ? "ar-SA" : "en-US")}
+          {Number(opportunities.length).toLocaleString(resolveIntlLocale(language))}
         </Badge>
       </div>
 
@@ -87,7 +88,7 @@ export function AccountDealsCard({
                 <span className="block shrink-0 text-end">
                   <span className="block font-mono text-xs font-bold text-nx-ink">
                     {opp.estimatedAmount != null
-                      ? `${opp.estimatedAmount.toLocaleString(isAr ? "ar-SA" : "en-US")} ${opp.currencyCode}`
+                      ? `${opp.estimatedAmount.toLocaleString(resolveIntlLocale(language))} ${opp.currencyCode}`
                       : "••••••"}
                   </span>
                   {autoConvertToBase &&
@@ -99,13 +100,13 @@ export function AccountDealsCard({
                           opp.estimatedAmount,
                           opp.currencyCode,
                           baseCurrency,
-                        ).toLocaleString(isAr ? "ar-SA" : "en-US")}
+                        ).toLocaleString(resolveIntlLocale(language))}
                       </span>
                     )}
                   {opp.targetCloseDate && new Date(opp.targetCloseDate).getFullYear() > 1900 && (
                     <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-nx-ink-3">
                       <Calendar className="size-2.5" aria-hidden="true" />
-                      {new Date(opp.targetCloseDate).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
+                      {new Date(opp.targetCloseDate).toLocaleDateString(resolveIntlLocale(language), {
                         month: "short",
                         day: "numeric",
                       })}

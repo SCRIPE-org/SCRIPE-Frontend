@@ -41,7 +41,7 @@ export function TenantStripeConnectView() {
 
   if (vm.isError) {
     return (
-      <div className="mx-auto max-w-4xl p-4 sm:p-6">
+      <div className="mx-auto max-w-4xl">
         <ErrorMessage
           fullHeight
           message={t("entitlements.tenantConnect.errorDesc")}
@@ -52,7 +52,7 @@ export function TenantStripeConnectView() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader
         icon={CreditCard}
         title={t("entitlements.tenantConnect.pageTitle")}
@@ -110,7 +110,7 @@ export function TenantStripeConnectView() {
 
 function LoadingSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <div className="space-y-2">
         <Skeleton shape="title" className="h-8 w-64" />
         <Skeleton shape="text" className="w-96" />

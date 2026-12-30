@@ -268,7 +268,7 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
                 edition.category ? (
                   <Badge variant="secondary">{edition.category}</Badge>
                 ) : (
-                  <span className="italic text-nx-ink-2">
+                  <span className="text-nx-ink-2">
                     {t("entitlements.editions.wizard.uncategorized")}
                   </span>
                 )
@@ -336,7 +336,7 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
                     ))}
                   </div>
                 ) : (
-                  <span className="italic text-nx-ink-2">
+                  <span className="text-nx-ink-2">
                     {t("entitlements.editions.wizard.noneFree")}
                   </span>
                 )

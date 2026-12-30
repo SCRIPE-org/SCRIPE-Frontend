@@ -35,11 +35,11 @@ export { NEXUS_SILEO_STYLES, setActiveToasterOptions, setActiveToasterFill };
  * `prefers-color-scheme`, ensuring Light app mode is never overridden by Dark OS.
  */
 export function getResolvedThemeFill(): string {
-  if (typeof document === "undefined") return "#15181c";
+  if (typeof document === "undefined") return "#0a0a0a";
   const root = document.documentElement;
   const body = document.body;
   if (root.classList.contains("dark") || body?.classList.contains("dark")) {
-    return "#15181c";
+    return "#0a0a0a";
   }
   if (root.classList.contains("light") || body?.classList.contains("light")) {
     return "#ffffff";
@@ -48,7 +48,7 @@ export function getResolvedThemeFill(): string {
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-color-scheme: dark)").matches;
-  return isOsDark ? "#15181c" : "#ffffff";
+  return isOsDark ? "#0a0a0a" : "#ffffff";
 }
 
 /**

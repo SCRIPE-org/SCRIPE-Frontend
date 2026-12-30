@@ -2,7 +2,7 @@
  * Permission Types - Dynamic RBAC System
  *
  * Permissions are loaded dynamically from the backend.
- * Format: "resource.action" (e.g., "admins.create", "roles.view")
+ * Format: "resource.action" (e.g., "users.create", "roles.view")
  *
  * ╔══════════════════════════════════════════════════════════════╗
  * ║  MODULAR ARCHITECTURE: Each parent module defines its own   ║
@@ -24,7 +24,7 @@ import { COMPLIANCE_PERMISSIONS } from "@modules/compliance/permission-constants
 import { PLUGINS_PERMISSIONS } from "@modules/plugins/permission-constants";
 import { MARKETPLACE_PERMISSIONS } from "@modules/marketplace/permission-constants";
 
-import { PARTY_KERNEL_PERMISSIONS } from "@modules/party-kernel/permission-constants";
+import { CONTACTS_PERMISSIONS } from "@modules/contacts/permission-constants";
 import { ORGANIZATION_CORE_PERMISSIONS } from "@modules/organization-core/permission-constants";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission-constants";
@@ -50,7 +50,7 @@ export {
   PLUGINS_PERMISSIONS,
   MARKETPLACE_PERMISSIONS,
   ORGANIZATION_CORE_PERMISSIONS,
-  PARTY_KERNEL_PERMISSIONS,
+  CONTACTS_PERMISSIONS,
   HRMS_PERMISSIONS,
   WORK_MANAGEMENT_PERMISSIONS,
   CUSTOM_FIELDS_PERMISSIONS,
@@ -66,7 +66,7 @@ export {
 
 /**
  * Permission code format: "resource.action"
- * Examples: "admins.view", "admins.create", "roles.manage_permissions"
+ * Examples: "users.view", "users.create", "roles.manage_permissions"
  */
 export type PermissionCode = string;
 
@@ -77,10 +77,10 @@ export interface Permission {
   id: string;
   resource: string;
   action: string;
-  code: string; // "admins.create"
+  code: string; // "users.create"
   defaultScope: string;
   description?: string;
-  category?: string; // "Admin Management"
+  category?: string; // "User Management"
   displayOrder: number;
 }
 
@@ -111,77 +111,53 @@ export interface RolePermission {
 }
 
 /**
- * Admin role assignment (for user's roles)
+ * User role assignment (for user's roles)
  */
-export interface AdminRole {
+export interface UserRole {
   roleId: string;
   roleName: string;
   roleCode: string;
   tenantId?: string;
   tenantName?: string;
   expiresAt?: string;
-  isTenantSuperAdmin?: boolean;
+  isTenantSuperUser?: boolean;
   priority?: number;
   inheritedPermissions: PermissionCode[];
 }
 
-/** Minimal user shape needed for super-admin privilege evaluation. */
-export interface SuperAdminPrincipalLike {
+/** Minimal user shape needed for super-user privilege evaluation. */
+export interface SuperUserPrincipalLike {
   tenantId?: string | null;
   isProtected?: boolean | null;
-  isSuperAdmin?: boolean | null;
-  isTenantSuperAdmin?: boolean | null;
-  adminTypeName?: string | null;
+  isSuperUser?: boolean | null;
+  isTenantSuperUser?: boolean | null;
+  userTypeName?: string | null;
 }
 
 /**
- * Evaluates whether the session principal is a platform-level super admin.
- * Strictly requires NO tenantId (tenant-scoped admins can never elevate to platform SA),
- * and never trusts username heuristics.
+ * The current principal already accounts for membership and token scope.
+ * Protection from deletion, role names and wildcard permissions do not identify a platform owner.
  */
-export function isPlatformSuperAdminUser(
-  user: SuperAdminPrincipalLike | null | undefined,
-  permissions: readonly PermissionCode[] = [],
-  roles: readonly AdminRole[] = [],
+export function hasPlatformSuperUserAccess(
+  user: SuperUserPrincipalLike | null | undefined,
+  _permissions: readonly PermissionCode[] = [],
+  _roles: readonly UserRole[] = [],
 ): boolean {
-  if (user?.tenantId) {
-    return false;
-  }
-
-  return (
-    permissions.includes("*") ||
-    roles.some((r) => r.roleCode === "SYSTEM_SUPER_ADMIN" || r.roleName === "System Super Admin") ||
-    user?.isProtected === true ||
-    user?.isSuperAdmin === true ||
-    user?.adminTypeName?.toLowerCase() === "system super admin"
-  );
+  return user?.tenantId === null && user.isSuperUser === true;
 }
 
-/**
- * Evaluates whether the session principal is a tenant-scoped super admin.
- * Uses authoritative backend flags (`isTenantSuperAdmin`) and exact super-admin role codes
- * rather than brittle `"super"` substring checks that falsely match `"Supervisor"` or `"Support"`.
- */
-export function isTenantSuperAdminUser(
-  user: SuperAdminPrincipalLike | null | undefined,
-  roles: readonly AdminRole[] = [],
+/** Membership responses explicitly clear the elevated role flag, even for a home owner. */
+export function hasTenantSuperUserAccess(
+  user: SuperUserPrincipalLike | null | undefined,
+  roles: readonly UserRole[] = [],
 ): boolean {
-  if (!user?.tenantId) {
-    return false;
-  }
-
-  if (user?.isTenantSuperAdmin === true) {
-    return true;
-  }
-
+  if (!user?.tenantId) return false;
+  if (user.isTenantSuperUser !== undefined) return user.isTenantSuperUser === true;
   return roles.some(
-    (r) =>
-      r.roleCode !== "SYSTEM_SUPER_ADMIN" &&
-      r.roleCode !== "PLATFORM_SUPER_ADMIN" &&
-      (r.isTenantSuperAdmin === true ||
-        r.roleCode === "TENANT_SUPER_ADMIN" ||
-        r.roleCode === "T_SCRIPE_SA" ||
-        Boolean(r.roleCode?.endsWith("_SUPER_ADMIN"))),
+    (role) =>
+      role.isTenantSuperUser === true &&
+      role.roleCode !== "SYSTEM_SUPER_USER" &&
+      role.roleCode !== "PLATFORM_SUPER_USER",
   );
 }
 
@@ -213,19 +189,19 @@ export function extractPermissionResource(code: string, explicitResource?: strin
 
 /**
  * Check if a permission code matches a pattern
- * Supports wildcards: "admins.*" matches "admins.view", "admins.create", etc.
+ * Supports wildcards: "users.*" matches "users.view", "users.create", etc.
  */
 export function matchesPermission(
   userPermission: PermissionCode,
   requiredPermission: PermissionCode,
 ): boolean {
-  // Superadmin wildcard
+  // Superuser wildcard
   if (userPermission === "*") return true;
 
   // Exact match
   if (userPermission === requiredPermission) return true;
 
-  // Wildcard pattern: "admins.*" matches "admins.view"
+  // Wildcard pattern: "users.*" matches "users.view"
   if (userPermission.endsWith(".*")) {
     const resource = userPermission.slice(0, -2);
     return requiredPermission.startsWith(resource + ".");
@@ -322,7 +298,7 @@ export const SYSTEM_PERMISSIONS = {
   ...COMPLIANCE_PERMISSIONS,
   ...PLUGINS_PERMISSIONS,
   ...MARKETPLACE_PERMISSIONS,
-  ...PARTY_KERNEL_PERMISSIONS,
+  ...CONTACTS_PERMISSIONS,
   ...HRMS_PERMISSIONS,
   ...WORK_MANAGEMENT_PERMISSIONS,
   ...CUSTOM_FIELDS_PERMISSIONS,
@@ -360,7 +336,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/account/integrations/[id]": [],
 
   // Identity & Access
-  "/admins": [SYSTEM_PERMISSIONS.ADMINS_VIEW],
+  "/users": [SYSTEM_PERMISSIONS.USERS_VIEW],
   "/roles": [SYSTEM_PERMISSIONS.ROLES_VIEW],
   "/roles/[id]": [SYSTEM_PERMISSIONS.ROLES_VIEW],
   "/settings/permissions": [SYSTEM_PERMISSIONS.PERMISSIONS_VIEW],
@@ -425,7 +401,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/entitlements/tenant-feature-definitions/[id]/edit": [
     SYSTEM_PERMISSIONS.TENANT_FEATURE_DEFINITIONS_UPDATE,
   ],
-  "/entitlements/user-subscriptions": [SYSTEM_PERMISSIONS.USER_SUBSCRIPTIONS_VIEW],
+  "/entitlements/customer-account-subscriptions": [SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNT_SUBSCRIPTIONS_VIEW],
   "/my-subscription": [], // User self-service — any authenticated user in tenant context
   "/my-plan": [], // User self-service — tenant plan & quota details
   "/my-stripe-account": [SYSTEM_PERMISSIONS.TENANT_STRIPE_CONNECT_VIEW],
@@ -494,30 +470,30 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/marketplace/my-submissions": [SYSTEM_PERMISSIONS.APP_SUBMISSIONS_VIEW],
   "/marketplace/my-earnings": [SYSTEM_PERMISSIONS.APP_PURCHASES_VIEW],
 
-  // PartyKernel Module
-  "/party-kernel": [SYSTEM_PERMISSIONS.PARTY_VIEW],
+  // Contacts Module (distinct from /crm/contacts)
+  "/contacts": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
 
-  // Party Feature
-  "/party-kernel/parties": [SYSTEM_PERMISSIONS.PARTY_VIEW],
-  "/party-kernel/parties/[id]": [SYSTEM_PERMISSIONS.PARTY_VIEW],
+  // Contacts Directory Feature
+  "/contacts/directory": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
+  "/contacts/directory/[id]": [SYSTEM_PERMISSIONS.CONTACT_VIEW],
 
-  // PartyPerson Feature
-  "/party-kernel/party-people": [SYSTEM_PERMISSIONS.PARTY_PERSON_VIEW],
+  // PersonProfile Feature
+  "/contacts/person-profiles": [SYSTEM_PERMISSIONS.PERSON_PROFILE_VIEW],
 
-  // PartyOrganization Feature
-  "/party-kernel/party-organizations": [SYSTEM_PERMISSIONS.PARTY_ORGANIZATION_VIEW],
+  // OrganizationProfile Feature
+  "/contacts/organization-profiles": [SYSTEM_PERMISSIONS.ORGANIZATION_PROFILE_VIEW],
 
-  // PartyRole Feature
-  "/party-kernel/party-roles": [SYSTEM_PERMISSIONS.PARTY_ROLE_VIEW],
+  // ContactRole Feature
+  "/contacts/contact-roles": [SYSTEM_PERMISSIONS.CONTACT_ROLE_VIEW],
 
-  // PartyRelationship Feature
-  "/party-kernel/party-relationships": [SYSTEM_PERMISSIONS.PARTY_RELATIONSHIP_VIEW],
+  // ContactRelationship Feature
+  "/contacts/contact-relationships": [SYSTEM_PERMISSIONS.CONTACT_RELATIONSHIP_VIEW],
 
   // ContactPoint Feature
-  "/party-kernel/contact-points": [SYSTEM_PERMISSIONS.CONTACT_POINT_VIEW],
+  "/contacts/contact-points": [SYSTEM_PERMISSIONS.CONTACT_POINT_VIEW],
 
   // MergeCandidate Feature
-  "/party-kernel/merge-candidates": [SYSTEM_PERMISSIONS.MERGE_CANDIDATE_VIEW],
+  "/contacts/merge-candidates": [SYSTEM_PERMISSIONS.MERGE_CANDIDATE_VIEW],
 
   // Hrms Module (accepts hrms-overview.view or any HRMS leaf view permission; WorkManagement is sovereign)
   "/hrms": [
@@ -623,7 +599,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Operations Calendar — action permissions are checked independently.
   "/venue/calendar": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],
-  "/venue/customers": [SYSTEM_PERMISSIONS.CUSTOMER_PARTY_VIEW],
+  "/venue/customers": [SYSTEM_PERMISSIONS.CUSTOMER_CONTACT_VIEW],
 
   // Canonical operational detail — enrichment and action permissions are checked independently.
   "/venue/bookings/[reservationId]": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],
@@ -665,20 +641,20 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   // reason value-types does. Gated on the PARENT's permission, not a new one:
   // its only data source is GET /custom-fields/entity-types, which the
   // backend's CustomFieldsController gates on `custom-fields.view` -- so an
-  // admin who can reach /custom-fields can already read exactly this list.
+  // user who can reach /custom-fields can already read exactly this list.
   "/custom-fields/entity-types": [SYSTEM_PERMISSIONS.CUSTOM_FIELD_VIEW],
-  // Field Groups admin screen (Wave 5 row 5.2). Needs its OWN entry for the
+  // Field Groups user screen (Wave 5 row 5.2). Needs its OWN entry for the
   // same reason value-types does — PAGE_PERMISSIONS matches by exact path, not
   // by prefix, so without this the page would fall through to "no entry = open
   // to any authenticated user". Gated on the field-group view permission
   // rather than the parent's: the backend's FieldGroupsController requires
-  // `custom-field-groups.view` on every read, so an admin holding only
+  // `custom-field-groups.view` on every read, so a user holding only
   // `custom-fields.view` would reach an empty screen and a 403.
   "/custom-fields/field-groups": [SYSTEM_PERMISSIONS.FIELD_GROUP_VIEW],
-  // Option Sets admin screen (P-4). Needs its OWN entry for the same exact-path
+  // Option Sets user screen (P-4). Needs its OWN entry for the same exact-path
   // reason value-types does. Gated on the option-set view permission rather than
   // the parent's: the backend's OptionSetsController requires
-  // `custom-field-option-sets.view` on every read, so an admin holding only
+  // `custom-field-option-sets.view` on every read, so a user holding only
   // `custom-fields.view` would reach an empty screen and a 403. Only `.view` is
   // listed -- the five write permissions gate CONTROLS inside the screen, not
   // arrival at it, and requiring them here would hide the read-only reference

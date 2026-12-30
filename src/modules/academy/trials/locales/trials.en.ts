@@ -45,7 +45,7 @@ export const en = {
     colWeighted: "Weighted",
     overallScoreLabel: "Overall Evaluation Score",
     legacyScore: "Legacy score",
-    recordDecision: "Admin Decision",
+    recordDecision: "User Decision",
     decisionConfirmTitle: "Record Admission Decision",
     decisionConfirmDesc: "Confirming final admission updates trial status for enrollment.",
     confirm: "Confirm",

@@ -11,7 +11,7 @@
 export const KNOWN_ENTITY_SINGULAR_SEGMENTS: ReadonlySet<string> = new Set([
   "roles",
   "users",
-  "admins",
+  "customer-accounts",
   "tenants",
   "editions",
   "user-groups",

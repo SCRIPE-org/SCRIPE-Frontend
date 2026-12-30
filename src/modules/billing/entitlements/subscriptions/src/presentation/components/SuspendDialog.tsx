@@ -1,7 +1,7 @@
 /**
  * Suspend Subscription Dialog
  *
- * Allows admins to temporarily suspend a tenant's subscription.
+ * Allows users to temporarily suspend a tenant's subscription.
  * Supports reason input, fallback downgrade, and refund options.
  */
 "use client";

@@ -62,7 +62,7 @@ export class CrmOverviewMapper {
         count: reportStage?.dealCount ?? stageDeals.length,
         value: stageVal,
         sortOrder: stage.sortOrder,
-        requiresVerifiedParty: Boolean(stage.requiresVerifiedParty),
+        requiresVerifiedContact: Boolean(stage.requiresVerifiedContact),
       };
     });
 
@@ -75,14 +75,14 @@ export class CrmOverviewMapper {
     const recentDeals: CrmRecentDeal[] = items.slice(0, 10).map((deal) => ({
       id: deal.id,
       title: deal.title,
-      partyId: deal.partyId,
-      partyName:
-        deal.partyDisplayName ||
+      canonicalContactId: deal.canonicalContactId,
+      contactName:
+        deal.canonicalContactDisplayName ||
         deal.accountDisplayName ||
         deal.primaryContactName ||
-        deal.partyName ||
+        deal.contactName ||
         "",
-      partyVerified: Boolean(deal.partyId),
+      contactVerified: Boolean(deal.canonicalContactId),
       stageKey: deal.stageKey as CrmStageKey,
       amount: deal.estimatedAmount ?? 0,
       currency: deal.currencyCode || currency,
@@ -138,7 +138,7 @@ export class CrmOverviewMapper {
                   count: 0,
                   value: 0,
                   sortOrder: 1,
-                  requiresVerifiedParty: false,
+                  requiresVerifiedContact: false,
                 },
                 {
                   key: "default.qualification",
@@ -146,7 +146,7 @@ export class CrmOverviewMapper {
                   count: currencyItems.length,
                   value: totalPipelineValue,
                   sortOrder: 2,
-                  requiresVerifiedParty: false,
+                  requiresVerifiedContact: false,
                 },
                 {
                   key: "default.solution_fit",
@@ -154,7 +154,7 @@ export class CrmOverviewMapper {
                   count: 0,
                   value: 0,
                   sortOrder: 3,
-                  requiresVerifiedParty: false,
+                  requiresVerifiedContact: false,
                 },
                 {
                   key: "default.proposal",
@@ -162,7 +162,7 @@ export class CrmOverviewMapper {
                   count: 0,
                   value: 0,
                   sortOrder: 4,
-                  requiresVerifiedParty: true,
+                  requiresVerifiedContact: true,
                 },
                 {
                   key: "default.negotiation",
@@ -170,7 +170,7 @@ export class CrmOverviewMapper {
                   count: 0,
                   value: 0,
                   sortOrder: 5,
-                  requiresVerifiedParty: true,
+                  requiresVerifiedContact: true,
                 },
               ],
         totalDeals,

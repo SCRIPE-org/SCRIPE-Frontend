@@ -14,8 +14,8 @@
  */
 
 import { LoginRequest, LoginResponse } from "../../domain/entities/Auth";
-import { User } from "../../domain/entities/User";
-import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import { SessionPrincipal } from "../../domain/entities/SessionPrincipal";
+import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import {
   type CustomerAccountProfileJson,
   type LoginRequestJson,
@@ -36,10 +36,27 @@ interface LoginResponseLike {
   lastWorkspaceKey?: string | null;
 }
 
+function matchesAccountType(profile: object, type: "user" | "customer_account"): boolean {
+  return (
+    (!("principalType" in profile) || profile.principalType === type) &&
+    (!("isOperationalUser" in profile) || profile.isOperationalUser === (type === "user"))
+  );
+}
+
 function isUserProfileJson(value: unknown): value is UserProfileJson {
   if (!value || typeof value !== "object") return false;
   const profile = value as Record<string, unknown>;
-  return typeof profile.id === "string" && typeof profile.username === "string";
+  return (
+    matchesAccountType(profile, "user") &&
+    typeof profile.id === "string" &&
+    profile.id.trim().length > 0 &&
+    typeof profile.username === "string" &&
+    profile.username.trim().length > 0 &&
+    typeof profile.isSuperUser === "boolean" &&
+    typeof profile.isProtected === "boolean" &&
+    Array.isArray(profile.permissions) &&
+    Array.isArray(profile.roles)
+  );
 }
 
 export class AuthMapper {
@@ -88,7 +105,7 @@ export class AuthMapper {
    */
   static loginResponseFromModel(
     model: LoginResponseLike,
-    principalType: "admin" | "customer_account" = "admin",
+    principalType: "user" | "customer_account" = "user",
   ): LoginResponse {
     return new LoginResponse({
       success: model.isSuccessful,
@@ -115,59 +132,78 @@ export class AuthMapper {
     };
   }
 
-  // ===== User Mapping (for getCurrentPrincipal response) =====
+  // ===== SessionPrincipal Mapping (for getCurrentPrincipal response) =====
 
   /**
-   * Convert JSON/API response to User domain model.
-   * Maps the AdminResponse from backend including permissions.
+   * Convert JSON/API response to SessionPrincipal domain model.
+   * Maps the UserResponse from backend including permissions.
    *
    * Defensive: handles both object (normal) and string (double-serialized
    * fallback) inputs so the app never crashes on a middleware regression.
    */
-  static userFromJson(json: UserProfileJson | string): User {
+  static userFromJson(json: UserProfileJson | string): SessionPrincipal {
     // Defensive guard: if middleware double-serializes, parse the string
     const data: UserProfileJson = typeof json === "string" ? JSON.parse(json) : json;
 
-    const mappedRoles: AdminRole[] = (data.roles || []).map((r: any) => ({
+    if (
+      !data ||
+      typeof data !== "object" ||
+      !matchesAccountType(data, "user") ||
+      typeof data.id !== "string" ||
+      !data.id.trim() ||
+      typeof data.username !== "string" ||
+      !data.username.trim() ||
+      data.isActive === false ||
+      !Array.isArray(data.permissions) ||
+      (data.roles != null && !Array.isArray(data.roles))
+    ) {
+      throw new Error("invalid_user_profile");
+    }
+
+    const mappedRoles: UserRole[] = (data.roles || []).map((r: any) => ({
       roleId: r.roleId || "",
       roleName: r.roleNameEn || r.roleName || r.roleCode || "",
       roleCode: r.roleCode || "",
       tenantId: r.tenantId ?? undefined,
       tenantName: r.tenantName ?? undefined,
       expiresAt: r.expiresAt ?? undefined,
-      isTenantSuperAdmin:
-        typeof r.isTenantSuperAdmin === "boolean" ? r.isTenantSuperAdmin : undefined,
+      isTenantSuperUser: typeof r.isTenantSuperUser === "boolean" ? r.isTenantSuperUser : undefined,
       priority: typeof r.priority === "number" ? r.priority : undefined,
       inheritedPermissions: (r.inheritedPermissions || []) as PermissionCode[],
     }));
 
-    return new User({
+    return new SessionPrincipal({
       id: data.id || "",
       username: data.username || "",
       firstName: data.firstName || "",
       lastName: data.lastName || "",
       phoneNumber: data.phoneNumber || "",
-      adminTypeName: (data as any).adminTypeName || "",
+      userTypeName: (data as any).userTypeName || "",
       email: data.email || "",
       profileImageUrl: data.profileImageUrl ?? null,
       role: data.roles?.[0]?.roleCode || data.roles?.[0]?.roleNameEn || undefined,
       roles: mappedRoles,
       permissions: data.permissions || [],
-      isProtected: data.isProtected ?? false,
-      isSuperAdmin: Boolean(data.isSuperAdmin),
-      isTenantSuperAdmin:
-        typeof (data as any).isTenantSuperAdmin === "boolean"
-          ? (data as any).isTenantSuperAdmin
+      isProtected: data.isProtected === true,
+      principalType: "user",
+      isSuperUser: data.isSuperUser === true,
+      isTenantSuperUser:
+        typeof (data as any).isTenantSuperUser === "boolean"
+          ? (data as any).isTenantSuperUser
           : undefined,
       tenantId: data.tenantId ?? null,
       restrictedFields: data.restrictedFields ?? undefined,
     });
   }
 
-  static customerAccountFromJson(raw: CustomerAccountProfileJson | string): User {
+  static customerAccountFromJson(raw: CustomerAccountProfileJson | string): SessionPrincipal {
     const profile: CustomerAccountProfileJson = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (
       !profile ||
+      typeof profile !== "object" ||
+      !matchesAccountType(profile, "customer_account") ||
+      "restrictedFields" in profile ||
+      "role" in profile ||
       typeof profile.id !== "string" ||
       !profile.id.trim() ||
       typeof profile.tenantId !== "string" ||
@@ -177,16 +213,17 @@ export class AuthMapper {
       profile.isActive !== true ||
       typeof profile.isEmailVerified !== "boolean" ||
       typeof profile.isPhoneVerified !== "boolean" ||
-      "adminTypeName" in profile ||
+      "userTypeName" in profile ||
       "roles" in profile ||
       "permissions" in profile ||
-      "isSuperAdmin" in profile ||
-      "isTenantSuperAdmin" in profile
+      "isSuperUser" in profile ||
+      "isTenantSuperUser" in profile
     ) {
       throw new Error("invalid_customer_account_profile");
     }
-    return new User({
+    return new SessionPrincipal({
       id: profile.id,
+      principalType: "customer_account",
       tenantId: profile.tenantId,
       username: profile.username,
       firstName: profile.firstName ?? "",
@@ -194,18 +231,24 @@ export class AuthMapper {
       phoneNumber: profile.phoneNumber ?? "",
       email: profile.email,
       profileImageUrl: profile.imageUrl,
-      adminTypeName: "",
+      userTypeName: "",
       roles: [],
       permissions: [],
-      isSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isSuperUser: false,
+      isTenantSuperUser: false,
     });
   }
 
-  static userFromUnknown(value: unknown): User | null {
-    if (value instanceof User) return value;
-    if (typeof value === "string") return AuthMapper.userFromJson(value);
-    if (isUserProfileJson(value)) return AuthMapper.userFromJson(value);
+  static userFromUnknown(value: unknown): SessionPrincipal | null {
+    if (value instanceof SessionPrincipal) return value.isOperationalUser ? value : null;
+    if (typeof value === "string") {
+      try {
+        value = JSON.parse(value);
+      } catch {
+        return null;
+      }
+    }
+    if (isUserProfileJson(value) && value.isActive !== false) return AuthMapper.userFromJson(value);
     return null;
   }
 }

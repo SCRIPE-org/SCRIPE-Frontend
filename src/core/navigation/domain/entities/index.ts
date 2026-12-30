@@ -24,5 +24,5 @@ export type {
   LandingTargetWorkspaceData,
 } from "./LandingTargetCatalog";
 
-export { AdminWorkspaceEntryPreference } from "./WorkspaceEntryPreference";
-export type { AdminWorkspaceEntryPreferenceData } from "./WorkspaceEntryPreference";
+export { UserWorkspaceEntryPreference } from "./WorkspaceEntryPreference";
+export type { UserWorkspaceEntryPreferenceData } from "./WorkspaceEntryPreference";

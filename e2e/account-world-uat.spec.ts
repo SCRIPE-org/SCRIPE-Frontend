@@ -8,7 +8,7 @@ import {
 import { randomUUID } from "crypto";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE Sovereign Account World, FIDO2 WebAuthn Passkeys, Sudo & UX Redemption
@@ -205,9 +205,9 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false,
+  isPlatformUser = false,
 ) {
-  const cacheKey = `${identifier}::${password}::${isPlatformAdmin ? "1" : "0"}`;
+  const cacheKey = `${identifier}::${password}::${isPlatformUser ? "1" : "0"}`;
   const cached = apiLoginCache.get(cacheKey);
   if (cached && !cached.mustChangePassword) {
     const probe = await request.get(`${API_URL}/api/v1/account/security`, {
@@ -220,8 +220,8 @@ async function loginViaApi(
   }
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
-      data: { identifier, password, isPlatformAdmin },
+    const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
+      data: { identifier, password, isPlatformUser },
     });
     if (res.status() === 429 && attempt < 2) {
       const retryAfterSec = Number(res.headers()["retry-after"] || "30");
@@ -242,7 +242,7 @@ async function loginViaApi(
   throw new Error(`API login exhausted retries for ${identifier}`);
 }
 
-async function createEphemeralTenantAdmin(
+async function createEphemeralTenantUser(
   request: APIRequestContext,
   ahlyToken: string,
   opts: { username: string; email: string; password: string; mustChangePassword: boolean },
@@ -271,7 +271,7 @@ async function createEphemeralTenantAdmin(
     }
   }
 
-  const createRes = await request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+  const createRes = await request.post(`${API_URL}/api/v1/users/current-tenant`, {
     headers: mutationHeaders(ahlyToken),
     data: {
       username: opts.username,
@@ -289,7 +289,7 @@ async function createEphemeralTenantAdmin(
   });
   expect(
     createRes.ok(),
-    `Failed creating ephemeral admin ${opts.username}: ${createRes.status()} ${await createRes.text()}`,
+    `Failed creating ephemeral user ${opts.username}: ${createRes.status()} ${await createRes.text()}`,
   ).toBeTruthy();
   const body = (await createRes.json()) as { id: string };
   expect(body.id).toBeTruthy();
@@ -300,11 +300,11 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
   test.describe.configure({ mode: "serial", timeout: 360_000 });
 
   const runTag = Date.now().toString().slice(-6);
-  const standardPassword = getDevAdminPassword();
-  const ahlyAdminEmail = "ahly.admin@scripe-dev.local";
-  const platformAdminEmail = "admin-seif@scripe.org";
+  const standardPassword = getDevUserPassword();
+  const ahlyUserEmail = "ahly.admin@scripe-dev.local";
+  const platformUserEmail = "admin-seif@scripe.org";
 
-  const createdAdminIds: string[] = [];
+  const createdUserIds: string[] = [];
   const apiErrors: Array<{ url: string; status: number }> = [];
 
   function trackServerErrors(page: Page) {
@@ -316,11 +316,11 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
   }
 
   test.afterAll(async ({ request }) => {
-    if (createdAdminIds.length === 0) return;
+    if (createdUserIds.length === 0) return;
     try {
-      const login = await loginViaApi(request, ahlyAdminEmail, standardPassword);
-      for (const id of createdAdminIds) {
-        await request.delete(`${API_URL}/api/v1/admins/${id}`, {
+      const login = await loginViaApi(request, ahlyUserEmail, standardPassword);
+      for (const id of createdUserIds) {
+        await request.delete(`${API_URL}/api/v1/users/${id}`, {
           headers: mutationHeaders(login.accessToken),
         });
       }
@@ -336,16 +336,16 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await page.setViewportSize({ width: 1440, height: 900 });
     trackServerErrors(page);
 
-    const ahlySession = await loginViaApi(request, ahlyAdminEmail, standardPassword);
+    const ahlySession = await loginViaApi(request, ahlyUserEmail, standardPassword);
     const mcpUsername = `uat_mcp_${runTag}`;
     const mcpEmail = `uat.mcp.${runTag}@scripe-dev.local`;
-    const mcpId = await createEphemeralTenantAdmin(request, ahlySession.accessToken, {
+    const mcpId = await createEphemeralTenantUser(request, ahlySession.accessToken, {
       username: mcpUsername,
       email: mcpEmail,
       password: standardPassword,
       mustChangePassword: true,
     });
-    createdAdminIds.push(mcpId);
+    createdUserIds.push(mcpId);
 
     // API gate check BEFORE password rotation
     const preChangeLogin = await loginViaApi(request, mcpEmail, standardPassword);
@@ -433,7 +433,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
 
     try {
       await clearBrowserSessionPreservingPage(page);
-      await loginViaUi(page, ahlyAdminEmail, standardPassword);
+      await loginViaUi(page, ahlyUserEmail, standardPassword);
       await page.goto("/account/security");
       await waitForAppSettled(page);
       await assertNoForbiddenMockText(page, "/account/security");
@@ -489,7 +489,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       }
 
       // Negative API security checks: forged X-Sudo-Token + invalid Sudo challenge replay
-      const apiSession = await loginViaApi(request, ahlyAdminEmail, standardPassword);
+      const apiSession = await loginViaApi(request, ahlyUserEmail, standardPassword);
       const forgedSudoDelete = await request.delete(
         `${API_URL}/api/v1/auth/passkeys/${passkeyId}`,
         {
@@ -521,7 +521,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       await page.goto("/login");
       await waitForAppSettled(page);
 
-      await page.locator("#identifier").fill(ahlyAdminEmail);
+      await page.locator("#identifier").fill(ahlyUserEmail);
       await page.getByTestId("login-passkey-chip").click();
       await expect(page.getByTestId("passkey-authenticate-btn")).toBeVisible({ timeout: 10_000 });
       await captureThemePair(page, "05_login_passkey_prompt", {
@@ -610,9 +610,9 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await page.setViewportSize({ width: 1440, height: 900 });
     trackServerErrors(page);
 
-    // 3A. Tenant Admin (ahly.admin) Dossier + Plan
+    // 3A. Tenant User (ahly.user) Dossier + Plan
     await clearBrowserSessionPreservingPage(page);
-    await loginViaUi(page, ahlyAdminEmail, standardPassword);
+    await loginViaUi(page, ahlyUserEmail, standardPassword);
 
     await page.goto("/account/dossier");
     await waitForAppSettled(page);
@@ -635,7 +635,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       label: "/account/plan",
     });
 
-    // 3B. Platform SuperAdmin (admin-seif@scripe.org) strictly separated from Tenant Club/Plan
+    // 3B. Keep platform user access separate from tenant club and plan settings.
     const platContext: BrowserContext = await browser.newContext({
       viewport: { width: 1440, height: 900 },
     });
@@ -643,7 +643,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     trackServerErrors(platPage);
 
     try {
-      await loginViaUi(platPage, platformAdminEmail, standardPassword);
+      await loginViaUi(platPage, platformUserEmail, standardPassword);
       await platPage.goto("/account/dossier");
       await waitForAppSettled(platPage);
       await assertNoForbiddenMockText(platPage, "Platform /account/dossier");
@@ -654,11 +654,11 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       await expect(platPage.getByTestId("dossier-club-memberships-card")).toHaveCount(0);
       await expect(platPage.locator('a[href="/account/plan"]')).toHaveCount(0);
 
-      await captureThemePair(platPage, "11_platform_superadmin_dossier", {
-        label: "Platform SuperAdmin /account/dossier",
+      await captureThemePair(platPage, "11_platform_superuser_dossier", {
+        label: "Platform SuperUser /account/dossier",
       });
 
-      // Platform admin visiting /account/plan must NOT render tenant billing UI
+      // Platform user visiting /account/plan must NOT render tenant billing UI
       await platPage.goto("/account/plan");
       await waitForAppSettled(platPage);
       await expect(platPage.getByTestId("account-plan-edition-banner")).toHaveCount(0);
@@ -675,7 +675,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     trackServerErrors(page);
 
     await clearBrowserSessionPreservingPage(page);
-    await loginViaUi(page, ahlyAdminEmail, standardPassword);
+    await loginViaUi(page, ahlyUserEmail, standardPassword);
     await page.goto("/account/governance");
     await waitForAppSettled(page);
     await assertNoForbiddenMockText(page, "/account/governance");
@@ -696,7 +696,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await expect(colleagueOptions.first()).toBeVisible({ timeout: 10_000 });
     const allColleagueText = await colleagueOptions.allInnerTexts();
     for (const txt of allColleagueText) {
-      expect(txt.toLowerCase()).not.toContain(ahlyAdminEmail);
+      expect(txt.toLowerCase()).not.toContain(ahlyUserEmail);
     }
 
     await captureThemePair(page, "13_grant_delegation_modal", {
@@ -772,7 +772,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       await expect(revokedRow).toContainText(/revoked|ملغى/i, { timeout: 10_000 });
     }
 
-    // Break-Glass Non-Escalation Check: tenant non-root admin CANNOT mint privileges via incident string (test past Sudo!)
+    // Break-Glass Non-Escalation Check: tenant non-root user CANNOT mint privileges via incident string (test past Sudo!)
     const bookingSession = await loginViaApi(
       request,
       "ahly.booking@scripe-dev.local",
@@ -819,7 +819,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     trackServerErrors(page);
 
     await clearBrowserSessionPreservingPage(page);
-    await loginViaUi(page, ahlyAdminEmail, standardPassword);
+    await loginViaUi(page, ahlyUserEmail, standardPassword);
     await page.goto("/account/integrations");
     await waitForAppSettled(page);
     await assertNoForbiddenMockText(page, "/account/integrations");
@@ -830,7 +830,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     });
 
     // Security check: direct API call (past Sudo) requesting forbidden escalated scope must return 403
-    const apiSession = await loginViaApi(request, ahlyAdminEmail, standardPassword);
+    const apiSession = await loginViaApi(request, ahlyUserEmail, standardPassword);
     const sudoRes = await request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
       headers: mutationHeaders(apiSession.accessToken),
       data: { method: "password", password: standardPassword },
@@ -1066,7 +1066,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     });
 
     await clearBrowserSessionPreservingPage(page);
-    await loginViaUi(page, ahlyAdminEmail, standardPassword);
+    await loginViaUi(page, ahlyUserEmail, standardPassword);
     await page.goto("/account/preferences");
     await waitForAppSettled(page);
     await assertNoForbiddenMockText(page, "/account/preferences");
@@ -1106,7 +1106,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     trackServerErrors(page);
 
     await clearBrowserSessionPreservingPage(page);
-    await loginViaUi(page, ahlyAdminEmail, standardPassword);
+    await loginViaUi(page, ahlyUserEmail, standardPassword);
 
     // 7A. Notifications
     await page.goto("/account/notifications");
@@ -1153,17 +1153,17 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       label: "/account/sessions",
     });
 
-    // 7D. Emergency Lockdown using dedicated ephemeral admin -> captures modal + confirms immediate 401 & /login redirect
-    const ahlySession = await loginViaApi(request, ahlyAdminEmail, standardPassword);
+    // 7D. Emergency Lockdown using dedicated ephemeral user -> captures modal + confirms immediate 401 & /login redirect
+    const ahlySession = await loginViaApi(request, ahlyUserEmail, standardPassword);
     const lockUsername = `uat_lock_${runTag}`;
     const lockEmail = `uat.lock.${runTag}@scripe-dev.local`;
-    const lockId = await createEphemeralTenantAdmin(request, ahlySession.accessToken, {
+    const lockId = await createEphemeralTenantUser(request, ahlySession.accessToken, {
       username: lockUsername,
       email: lockEmail,
       password: standardPassword,
       mustChangePassword: false,
     });
-    createdAdminIds.push(lockId);
+    createdUserIds.push(lockId);
 
     const preLockSession = await loginViaApi(request, lockEmail, standardPassword);
     const lockCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

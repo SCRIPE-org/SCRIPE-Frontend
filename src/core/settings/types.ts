@@ -159,15 +159,6 @@ export type LogoType = "sparkles" | "shield" | "image" | "custom";
 export type LogoAnimation = "none" | "spin" | "pulse" | "fancy";
 export type LogoSize = "xs" | "sm" | "md" | "lg" | "xl";
 
-export type TooltipStyle =
-  | "default"
-  | "rounded"
-  | "sharp"
-  | "bubble"
-  | "glass"
-  | "neon"
-  | "minimal"
-  | "elegant";
 export type ToastDesign = "minimal" | "modern" | "gradient" | "outlined" | "filled";
 
 // Twenty-six invented skins collapsed to one token surface — the select now
@@ -265,7 +256,6 @@ export interface Settings {
   showLogo: boolean;
 
   // Additional component styles
-  tooltipStyle: TooltipStyle;
   selectStyle: SelectStyle;
 
   // Toast

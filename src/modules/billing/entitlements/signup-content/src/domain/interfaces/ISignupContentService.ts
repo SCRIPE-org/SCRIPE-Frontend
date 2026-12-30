@@ -12,7 +12,7 @@ import type {
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
  */
 export interface ISignupContentService {
-  getAdminContent(): Promise<unknown>;
+  getUserContent(): Promise<unknown>;
   setMode(mode: ContentMode): Promise<void>;
   updateWelcome(data: UpdateWelcomeParams): Promise<void>;
   createTrustMark(data: CreateTrustMarkParams): Promise<string>;

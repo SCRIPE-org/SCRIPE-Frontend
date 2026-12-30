@@ -1,11 +1,11 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:3000";
-const PLATFORM_ADMIN_EMAIL = process.env.E2E_PLATFORM_ADMIN_EMAIL || "admin-seif@scripe.org";
+const PLATFORM_USER_EMAIL = process.env.E2E_PLATFORM_USER_EMAIL || "admin-seif@scripe.org";
 
 async function mockAuthenticatedSession(page: Page) {
-  await page.route("**/api/v1/auth/admin/me**", async (route: Route) => {
+  await page.route("**/api/v1/auth/user/me**", async (route: Route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -13,21 +13,21 @@ async function mockAuthenticatedSession(page: Page) {
         isSuccess: true,
         value: {
           id: "adm-platform-1",
-          email: PLATFORM_ADMIN_EMAIL,
-          username: "platform.admin",
+          email: PLATFORM_USER_EMAIL,
+          username: "platform.user",
           firstName: "Platform",
-          lastName: "Admin",
-          isSuperAdmin: true,
-          isSystemProtectedAdmin: true,
+          lastName: "User",
+          isSuperUser: true,
+          isSystemProtectedUser: true,
           permissions: [
-            "admins.view",
-            "admins.create",
-            "admins.update",
-            "admins.reset_password",
+            "users.view",
+            "users.create",
+            "users.update",
+            "users.reset_password",
             "tenants.view",
             "tenants.update",
           ],
-          roles: ["SUPER_ADMIN"],
+          roles: ["SUPER_USER"],
         },
       }),
     });
@@ -35,13 +35,13 @@ async function mockAuthenticatedSession(page: Page) {
 }
 
 test.describe("Identity Security Remediation E2E Coverage", () => {
-  test("Create Admin enforces email-invitation-only flow without manual setup or password assignment", async ({
+  test("Create User enforces email-invitation-only flow without manual setup or password assignment", async ({
     page,
   }) => {
     await mockAuthenticatedSession(page);
 
     let capturedCreateBody: Record<string, unknown> | null = null;
-    await page.route("**/api/v1/admins**", async (route: Route) => {
+    await page.route("**/api/v1/users**", async (route: Route) => {
       if (route.request().method() === "POST") {
         capturedCreateBody = route.request().postDataJSON() as Record<string, unknown>;
         await route.fulfill({
@@ -62,19 +62,19 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
       });
     });
 
-    await page.goto(`${BASE_URL}/admins`);
+    await page.goto(`${BASE_URL}/users`);
     await expect(page.getByText(/Manual Setup/i)).toHaveCount(0);
     await expect(page.locator('input[name="initialPassword"]')).toHaveCount(0);
     await expect(page.locator('input[name="sendSetupEmail"]')).toHaveCount(0);
     expect(capturedCreateBody).toBeNull();
   });
 
-  test("Reset Admin Password sends recovery link without admin-chosen password fields", async ({
+  test("Reset User Password sends recovery link without user-chosen password fields", async ({
     page,
   }) => {
     await mockAuthenticatedSession(page);
 
-    await page.route("**/api/v1/admins**", async (route: Route) => {
+    await page.route("**/api/v1/users**", async (route: Route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -84,10 +84,10 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
             items: [
               {
                 id: "adm-target-1",
-                email: "target.admin@scripe-dev.local",
-                username: "target.admin",
+                email: "target.user@example.test",
+                username: "target.user",
                 firstName: "Target",
-                lastName: "Admin",
+                lastName: "User",
                 isActive: true,
                 isAccountActivated: true,
                 isProtected: false,
@@ -102,7 +102,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
       });
     });
 
-    await page.goto(`${BASE_URL}/admins`);
+    await page.goto(`${BASE_URL}/users`);
     await expect(page.locator('input[name="newPassword"]')).toHaveCount(0);
   });
 
@@ -121,8 +121,8 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
         body: JSON.stringify({
           isSuccess: true,
           value: {
-            email: "invited.admin@scripe-dev.local",
-            username: "invited.admin",
+            email: "invited.user@example.test",
+            username: "invited.user",
             requiresPassword: true,
             isExpired: false,
           },
@@ -143,7 +143,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
   test("SsoOnly workspace emphasizes SSO and requires explicit Break-Glass opt-in for local login", async ({
     page,
   }) => {
-    const devPass = process.env.E2E_BREAKGLASS_PASSWORD || getDevAdminPassword();
+    const devPass = process.env.E2E_BREAKGLASS_PASSWORD || getDevUserPassword();
 
     await page.route("**/api/v1/auth/tenant-branding**", async (route: Route) => {
       await route.fulfill({
@@ -172,9 +172,9 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
     expect(typeof devPass).toBe("string");
   });
 
-  test("Admin MFA reset route uses explicit POST /reset-mfa contract", async ({ page }) => {
+  test("User MFA reset route uses explicit POST /reset-mfa contract", async ({ page }) => {
     await mockAuthenticatedSession(page);
-    await page.route("**/api/v1/admins/*/reset-mfa", async (route: Route) => {
+    await page.route("**/api/v1/users/*/reset-mfa", async (route: Route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",

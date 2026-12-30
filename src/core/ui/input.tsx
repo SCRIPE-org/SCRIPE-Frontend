@@ -52,9 +52,9 @@ const fieldVariants = cva(
       // unless a caller opts into another skin through the `inputStyle` prop.
       inputStyle: {
         default:
-          "rounded-nx-control border border-nx-line-hi bg-nx-ground hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-nx-control border border-nx-line-hi bg-nx-ground dark:bg-nx-header hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
         rounded:
-          "rounded-full border border-nx-line-hi bg-nx-ground px-4 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-full border border-nx-line-hi bg-nx-ground dark:bg-nx-header px-4 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
         // one edge carries everything: focus doubles the underline to 2px with
         // an inset line rather than growing the border (which would shift text)
         underlined:

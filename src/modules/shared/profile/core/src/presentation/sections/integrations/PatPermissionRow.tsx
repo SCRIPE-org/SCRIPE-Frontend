@@ -65,13 +65,13 @@ export function PatPermissionRow({
           <span className="text-[13px] font-semibold text-nx-ink leading-snug">
             {localizedName}
           </span>
-          <Badge variant="outline" className={`text-[10px] py-0 px-1.5 ${tierBadgeClass}`}>
+          <Badge variant="outline" className={`text-[11px] py-0 px-1.5 ${tierBadgeClass}`}>
             {tierLabel}
           </Badge>
           {scope.isPlatformOnly && (
             <Badge
               variant="outline"
-              className="text-[10px] py-0 px-1.5 border-primary/35 text-nx-accent"
+              className="text-[11px] py-0 px-1.5 border-primary/35 text-nx-accent"
             >
               {t("profile.integrations.platformScopeBadge")}
             </Badge>

@@ -4,9 +4,10 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "@core/routing/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { buildPostAuthEntryUrl, getSafeRedirectPath } from "@core/common/redirect-safety";
+import { getSignInGeneration } from "@core/auth/session-refresh-coordinator";
+import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { commitSignupSession } from "./commitSignupSession";
 import { authContainer } from "@modules/auth/di";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 
@@ -45,13 +46,6 @@ export function useFinalizeViewModel() {
   const queryClient = useQueryClient();
   const { signupRepository } = authContainer;
 
-  const setAuth = useAppStore((s) => s.setAuth);
-  const setSubscriptionInfo = useAppStore((s) => s.setSubscriptionInfo);
-  const setMustChangePassword = useAppStore((s) => s.setMustChangePassword);
-  const setRequireMfaEnrollment = useAppStore((s) => s.setRequireMfaEnrollment);
-  const setDefaultRedirectPath = useAppStore((s) => s.setDefaultRedirectPath);
-  const setTenantCode = useAppStore((s) => s.setTenantCode);
-
   const [phase, setPhase] = useState<FinalizePhase>("processing");
   const [error, setError] = useState("");
   const [supportReference, setSupportReference] = useState("");
@@ -61,11 +55,10 @@ export function useFinalizeViewModel() {
   const startedAtRef = useRef<number>(0);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(null);
   const isCompletingRef = useRef(false);
-  const stoppedRef = useRef(false);
 
   // ── Consume the ref → JWTs → dashboard (mirrors the free-flow auth hydration) ──
   const completeSession = useCallback(
-    async (signupRef: string) => {
+    async (signupRef: string, generation: number, signal: AbortSignal) => {
       if (isCompletingRef.current) return;
       isCompletingRef.current = true;
       setPhase("completing");
@@ -73,18 +66,19 @@ export function useFinalizeViewModel() {
       try {
         const result = await signupRepository.completeSession(signupRef);
 
-        secureTokenService.setAccessToken(result.accessToken);
-
-        const user =
-          result.user ??
-          new User({
-            id: "",
-            username: "user",
-            firstName: "",
-            lastName: "",
-            phoneNumber: "",
-            adminTypeName: "",
-          });
+        const outcome = await commitSignupSession(
+          result,
+          authContainer.authRepository,
+          generation,
+          () => signal.aborted,
+        );
+        if (outcome !== "committed") {
+          if (!signal.aborted) {
+            setPhase("consumed");
+            if (outcome === "sign_in") router.replace("/login");
+          }
+          return;
+        }
 
         const requireMfa = Boolean(result.requireMfaEnrollment);
         const safeRedirectPath = buildPostAuthEntryUrl({
@@ -92,12 +86,6 @@ export function useFinalizeViewModel() {
           requireMfaEnrollment: requireMfa,
           redirect: result.redirectUrl,
         });
-        setAuth(user, user.permissions ?? [], [], true);
-        if (result.tenantCode) setTenantCode(result.tenantCode);
-        setSubscriptionInfo(null, null, null);
-        setMustChangePassword(false);
-        setRequireMfaEnrollment?.(requireMfa);
-        setDefaultRedirectPath(getSafeRedirectPath(result.redirectUrl, "/"));
         if (!requireMfa) queryClient.invalidateQueries();
 
         try {
@@ -109,10 +97,13 @@ export function useFinalizeViewModel() {
         }
 
         setPhase("success");
-        setTimeout(() => {
-          router.replace(safeRedirectPath);
+        const installed = getSignInGeneration();
+        timerRef.current = setTimeout(() => {
+          if (!signal.aborted && installed === getSignInGeneration())
+            router.replace(safeRedirectPath);
         }, 1800);
       } catch (err: unknown) {
+        if (signal.aborted) return;
         // 409 already_consumed → the user finished in another tab; send them to login
         const message = err instanceof Error ? err.message : "";
         if (message.toLowerCase().includes("already")) {
@@ -124,33 +115,30 @@ export function useFinalizeViewModel() {
         }
       }
     },
-    [
-      signupRepository,
-      router,
-      queryClient,
-      setAuth,
-      setTenantCode,
-      setSubscriptionInfo,
-      setMustChangePassword,
-      setRequireMfaEnrollment,
-      setDefaultRedirectPath,
-    ],
+    [signupRepository, router, queryClient],
   );
 
   // ── Polling loop: 3s → 10s after 60s; degrade copy after 2 min (G7/U13) ──
   const pollOnce = useCallback(
-    async function poll() {
+    async function poll(generation: number, signal: AbortSignal) {
+      function obsolete() {
+        if (signal.aborted) return true;
+        if (generation === getSignInGeneration()) return false;
+        setPhase("consumed");
+        return true;
+      }
       const signupRef = refRef.current;
       const sessionId = sessionIdRef.current;
-      if (stoppedRef.current) return;
+      if (obsolete()) return;
 
       if (signupRef) {
         try {
           const result = await signupRepository.getStatus(signupRef);
+          if (obsolete()) return;
 
           switch (result.status) {
             case "active":
-              await completeSession(signupRef);
+              await completeSession(signupRef, generation, signal);
               return; // terminal — no more polling
             case "consumed":
               setPhase("consumed");
@@ -172,6 +160,7 @@ export function useFinalizeViewModel() {
       } else if (sessionId) {
         try {
           const result = await signupRepository.getCheckoutStatus(sessionId);
+          if (obsolete()) return;
           setSupportReference(result.supportReference || "");
 
           switch (result.status) {
@@ -202,6 +191,7 @@ export function useFinalizeViewModel() {
         return;
       }
 
+      if (obsolete()) return;
       const elapsed = Date.now() - startedAtRef.current;
 
       if (elapsed >= ABORT_AFTER_MS) {
@@ -218,7 +208,7 @@ export function useFinalizeViewModel() {
         setPhase((p) => (p === "processing" || p === "slow" ? "slow" : p));
       }
       const interval = elapsed >= SLOW_AFTER_MS ? SLOW_POLL_MS : FAST_POLL_MS;
-      timerRef.current = setTimeout(poll, interval);
+      timerRef.current = setTimeout(() => void poll(generation, signal), interval);
     },
     [signupRepository, completeSession],
   );
@@ -254,11 +244,11 @@ export function useFinalizeViewModel() {
     }
 
     startedAtRef.current = Date.now();
-    stoppedRef.current = false;
-    void pollOnce();
+    const attempt = new AbortController();
+    void pollOnce(getSignInGeneration(), attempt.signal);
 
     return () => {
-      stoppedRef.current = true;
+      attempt.abort();
       if (timerRef.current) clearTimeout(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

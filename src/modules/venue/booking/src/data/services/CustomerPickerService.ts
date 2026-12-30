@@ -8,14 +8,14 @@ import type {
 } from "../../domain/interfaces/ICustomerPickerService";
 import { BOOKING_ENDPOINTS } from "./booking.endpoints";
 
-interface PartyPage {
+interface ContactPage {
   items: CustomerSummary[];
 }
 
 export class PartialCustomerSaveError extends Error {
   constructor(
     message: string,
-    public readonly partyId: string,
+    public readonly contactId: string,
     public readonly cause?: unknown,
   ) {
     super(message);
@@ -31,8 +31,8 @@ export class CustomerPickerService implements ICustomerPickerService {
 
   async search(query: string): Promise<CustomerSummary[]> {
     try {
-      const result = await this.api.get<PartyPage>(
-        buildUrl(BOOKING_ENDPOINTS.PARTIES, {
+      const result = await this.api.get<ContactPage>(
+        buildUrl(BOOKING_ENDPOINTS.CONTACTS, {
           page: 1,
           pageSize: 20,
           search: query.trim() || undefined,
@@ -64,7 +64,7 @@ export class CustomerPickerService implements ICustomerPickerService {
   ): Promise<PagedCustomerResult> {
     try {
       const result = await this.api.get<any>(
-        buildUrl(BOOKING_ENDPOINTS.PARTIES, {
+        buildUrl(BOOKING_ENDPOINTS.CONTACTS, {
           page: Math.max(1, page),
           pageSize: Math.max(1, Math.min(pageSize, 100)),
           search: query?.trim() || undefined,
@@ -122,7 +122,7 @@ export class CustomerPickerService implements ICustomerPickerService {
   }
 
   getById(id: string): Promise<CustomerSummary> {
-    return this.api.get(BOOKING_ENDPOINTS.PARTY_BY_ID(id));
+    return this.api.get(BOOKING_ENDPOINTS.CONTACT_BY_ID(id));
   }
 
   async create(
@@ -140,7 +140,7 @@ export class CustomerPickerService implements ICustomerPickerService {
       options?.idempotencyKey ||
       (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : undefined);
 
-    let partyId: string;
+    let contactId: string;
 
     if (type === "Person") {
       const headers: Record<string, string> = {};
@@ -160,7 +160,7 @@ export class CustomerPickerService implements ICustomerPickerService {
         undefined,
         Object.keys(headers).length > 0 ? { headers } : undefined,
       );
-      partyId = res.id;
+      contactId = res.id;
     } else {
       const headers: Record<string, string> = {};
       if (idempotencyKey) {
@@ -176,7 +176,7 @@ export class CustomerPickerService implements ICustomerPickerService {
         undefined,
         Object.keys(headers).length > 0 ? { headers } : undefined,
       );
-      partyId = res.id;
+      contactId = res.id;
     }
 
     if (phone && phone.trim()) {
@@ -188,7 +188,7 @@ export class CustomerPickerService implements ICustomerPickerService {
         await this.api.post(
           BOOKING_ENDPOINTS.CONTACT_POINTS,
           {
-            partyId,
+            contactId: contactId,
             type: "Phone",
             value: phone.trim(),
             isPrimary: true,
@@ -198,11 +198,11 @@ export class CustomerPickerService implements ICustomerPickerService {
         );
       } catch (err) {
         if (options?.onContactPointFailure) {
-          options.onContactPointFailure(err, partyId);
+          options.onContactPointFailure(err, contactId);
         } else {
           throw new PartialCustomerSaveError(
-            `Customer was created with ID ${partyId}, but saving the phone number failed.`,
-            partyId,
+            `Customer was created with ID ${contactId}, but saving the phone number failed.`,
+            contactId,
             err,
           );
         }
@@ -218,7 +218,7 @@ export class CustomerPickerService implements ICustomerPickerService {
         await this.api.post(
           BOOKING_ENDPOINTS.CONTACT_POINTS,
           {
-            partyId,
+            contactId: contactId,
             type: "Email",
             value: options.email.trim(),
             isPrimary: true,
@@ -228,17 +228,17 @@ export class CustomerPickerService implements ICustomerPickerService {
         );
       } catch (err) {
         if (options?.onContactPointFailure) {
-          options.onContactPointFailure(err, partyId);
+          options.onContactPointFailure(err, contactId);
         } else {
           throw new PartialCustomerSaveError(
-            `Customer was created with ID ${partyId}, but saving the email address failed.`,
-            partyId,
+            `Customer was created with ID ${contactId}, but saving the email address failed.`,
+            contactId,
             err,
           );
         }
       }
     }
 
-    return this.getById(partyId);
+    return this.getById(contactId);
   }
 }

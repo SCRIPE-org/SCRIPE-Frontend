@@ -11,8 +11,8 @@ import {
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (k: string) => k, direction: "ltr", locale: "en" }),
 }));
-vi.mock("@core/providers/useAdminSettingsSync", () => ({
-  useAdminSettingsSync: () => ({ isSettingsReady: true, isTransitioning: false }),
+vi.mock("@core/providers/useUserSettingsSync", () => ({
+  useUserSettingsSync: () => ({ isSettingsReady: true, isTransitioning: false }),
 }));
 vi.mock("@core/providers/tenant-branding-provider", () => ({
   TenantBrandingProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -30,7 +30,7 @@ vi.mock("@core/data-exchange/presentation/components/DataExchangeFloatingDock", 
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector({
-      user: { id: "u-1", username: "admin", firstName: "Admin", avatarUrl: null },
+      user: { id: "u-1", username: "user", firstName: "User", avatarUrl: null },
       subscriptionStatus: null,
       gracePhase: null,
       editionName: null,

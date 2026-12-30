@@ -48,7 +48,7 @@ export function buildOpportunityColumns(
       maxWidth: 280,
       render: (_val, opp: CrmOpportunity) => {
         const accountName =
-          opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
+          opp.accountDisplayName || opp.canonicalContactDisplayName || opp.primaryContactName;
         const kindLabel = t(`crmOpportunities.dealKind.${opp.dealKind}`, {
           defaultValue: opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind,
         });
@@ -191,25 +191,25 @@ export function buildOpportunityColumns(
       ),
     },
     {
-      key: "partyId",
-      label: t("crmOpportunities.table.party"),
+      key: "canonicalContactId",
+      label: t("crmOpportunities.table.contact"),
       priority: "secondary",
       defaultHidden: true,
       minWidth: 145,
       render: (_val, opp: CrmOpportunity) => {
         const customerLabel =
-          opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
-        const hasParty = Boolean(opp.partyId || opp.accountId);
+          opp.accountDisplayName || opp.canonicalContactDisplayName || opp.primaryContactName;
+        const hasContact = Boolean(opp.canonicalContactId || opp.accountId);
         return (
           <CellStatusDot
             variant="inline"
-            tone={hasParty ? "success" : "warning"}
+            tone={hasContact ? "success" : "warning"}
             label={
               customerLabel ||
               t(
-                hasParty
-                  ? "crmOpportunities.kanban.partyVerified"
-                  : "crmOpportunities.kanban.partyUnlinked",
+                hasContact
+                  ? "crmOpportunities.kanban.contactVerified"
+                  : "crmOpportunities.kanban.contactUnlinked",
               )
             }
           />

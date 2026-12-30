@@ -2,8 +2,8 @@
  * Features View
  *
  * Context-aware:
- * - System admin (no tenant): Global feature catalog (read-only CRUD table)
- * - Tenant admin / drill-down: Tenant's effective features (edition + overrides)
+ * - System user (no tenant): Global feature catalog (read-only CRUD table)
+ * - Tenant user / drill-down: Tenant's effective features (edition + overrides)
  */
 "use client";
 

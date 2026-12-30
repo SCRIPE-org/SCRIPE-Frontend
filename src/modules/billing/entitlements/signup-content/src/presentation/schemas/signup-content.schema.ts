@@ -49,9 +49,9 @@ export const CustomerLogoDtoSchema = z.object({
 });
 
 /**
- * Exported constant defining parameters and fields for admin signup content dto schema configurations.
+ * Exported constant defining parameters and fields for user signup content dto schema configurations.
  */
-export const AdminSignupContentDtoSchema = z.object({
+export const UserSignupContentDtoSchema = z.object({
   contentMode: z.enum(CONTENT_MODES).default("Seeded"),
   welcomeContent: WelcomeContentDtoSchema.nullable().optional(),
   trustMarks: z.array(TrustMarkDtoSchema).optional().default([]),
@@ -62,7 +62,7 @@ export const AdminSignupContentDtoSchema = z.object({
 //
 // These are built at render time from the active translator rather than
 // exported as static objects, so the validation copy a screen reader
-// announces (and the text FormMessage renders) ships in the admin's own
+// announces (and the text FormMessage renders) ships in the user's own
 // language instead of a hardcoded English literal baked into this module.
 // The field shapes themselves are unchanged — only the message strings
 // route through t().

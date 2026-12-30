@@ -68,14 +68,14 @@ export const en = {
     customer: {
       title: "Customer",
       unavailable: "Customer details are temporarily unavailable. The booking remains accessible.",
-      restricted: "Customer details require Party access.",
+      restricted: "Customer details require Contact access.",
       unspecified: "Unspecified customer",
       viewCustomer: "View customer",
       typePerson: "Individual",
       typeOrganization: "Organization",
       noPhone: "No phone recorded",
       noEmail: "No email recorded",
-      partyKernelId: "Party Kernel ID",
+      contactsId: "Contact ID",
     },
     hold: {
       title: "Hold and confirmation",

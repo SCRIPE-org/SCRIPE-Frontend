@@ -1,12 +1,12 @@
 /**
- * AdminWorkspaceEntryPreference — Navigation Domain Entity
+ * UserWorkspaceEntryPreference — Navigation Domain Entity
  *
  * Represents a personal per-workspace start page preference returned after
  * `PUT /api/v1/account/preferences/workspace-entries/{workspaceKey}`.
  * Pure domain object — zero HTTP or DTO concerns.
  */
 
-export interface AdminWorkspaceEntryPreferenceData {
+export interface UserWorkspaceEntryPreferenceData {
   workspaceKey: string;
   contextKey: string;
   target: string;
@@ -17,7 +17,7 @@ export interface AdminWorkspaceEntryPreferenceData {
   updatedAt: string;
 }
 
-export class AdminWorkspaceEntryPreference {
+export class UserWorkspaceEntryPreference {
   public readonly workspaceKey: string;
   public readonly contextKey: string;
   public readonly target: string;
@@ -27,7 +27,7 @@ export class AdminWorkspaceEntryPreference {
   public readonly route: string;
   public readonly updatedAt: string;
 
-  constructor(data: AdminWorkspaceEntryPreferenceData) {
+  constructor(data: UserWorkspaceEntryPreferenceData) {
     this.workspaceKey = data.workspaceKey;
     this.contextKey = data.contextKey;
     this.target = data.target;
@@ -45,11 +45,11 @@ export class AdminWorkspaceEntryPreference {
       : this.menuItemNameEn || this.menuItemNameAr || this.menuItemSlug;
   }
 
-  copyWith(updates: Partial<AdminWorkspaceEntryPreferenceData>): AdminWorkspaceEntryPreference {
-    return new AdminWorkspaceEntryPreference({ ...this.toData(), ...updates });
+  copyWith(updates: Partial<UserWorkspaceEntryPreferenceData>): UserWorkspaceEntryPreference {
+    return new UserWorkspaceEntryPreference({ ...this.toData(), ...updates });
   }
 
-  toData(): AdminWorkspaceEntryPreferenceData {
+  toData(): UserWorkspaceEntryPreferenceData {
     return {
       workspaceKey: this.workspaceKey,
       contextKey: this.contextKey,

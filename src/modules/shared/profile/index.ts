@@ -5,7 +5,7 @@
  */
 
 // Domain entities (type-only)
-export type { AdminProfile } from "./core/src/domain/entities/AdminProfile";
+export type { UserProfile } from "./core/src/domain/entities/UserProfile";
 export type { ActiveSession } from "./core/src/domain/entities/ActiveSession";
 export type { SecurityLogEntry } from "./core/src/domain/entities/SecurityLogEntry";
 export type { PasskeyCredential } from "./core/src/domain/entities/PasskeyCredential";

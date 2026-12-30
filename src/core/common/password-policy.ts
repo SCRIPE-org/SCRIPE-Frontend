@@ -2,7 +2,7 @@
  * Password Policy Domain Contract, Mapping & Evaluation
  *
  * Single source of truth for interpreting backend `PasswordPolicyDto` payloads across
- * all SCRIPE auth, onboarding, profile security, and admin management surfaces.
+ * all SCRIPE auth, onboarding, profile security, and user management surfaces.
  *
  * Never falls back to weak hardcoded password lengths (6/8) when a backend policy
  * fails to load — callers must render explicit loading/error/retry states.

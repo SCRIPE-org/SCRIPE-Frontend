@@ -150,7 +150,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
               <span className="text-xs text-nx-ink-3">
                 {t("hrms.overview.headcount")}
               </span>
-              <ChevronRight className="h-3.5 w-3.5 text-nx-ink-3 group-hover:text-warning transition-colors ms-auto rtl:rotate-180" />
+              <ChevronRight className="h-3.5 w-3.5 text-nx-ink-3 group-hover:text-warning transition-colors ms-auto rtl:rotate-180" aria-hidden="true" />
             </div>
             <p className="text-[10px] text-nx-ink-3 mt-1">
               {t("hrms.overview.compRequiresRateSub")}

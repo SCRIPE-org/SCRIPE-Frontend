@@ -11,7 +11,7 @@ export const en = {
     },
     title: "Resources & Spaces",
     subtitle: "Manage your resources, spaces, working hours, booking slots, and pricing.",
-    addCourt: "+ Add Resource / Space",
+    addCourt: "Add Resource / Space",
     firstTimeSetup: "First-Time Setup",
     advancedSetup: "Settings",
     search: "Search resources & spaces...",
@@ -211,7 +211,7 @@ export const en = {
     closures: {
       title: "Closures",
       description: "Maintenance windows and unavailable periods.",
-      blockTimeBtn: "+ Block Time",
+      blockTimeBtn: "Block Time",
       empty: "No closures scheduled. Space is operating according to working hours.",
       loadError: "Failed to load closures. Please try again.",
       table: {
@@ -243,7 +243,7 @@ export const en = {
       spaceCount: "Spaces: {{count}}",
       rateValue: "{{price}} {{currency}} / {{minutes}} min",
       partialStatus: "Court setup progress",
-      created: "Created ✓",
+      created: "Created",
       failedAt: "Failed at {{stage}}",
       stages: {
         create: "creation",
@@ -278,7 +278,7 @@ export const en = {
       courtsLabel: "Courts & Spaces to Add",
       courtsHelp: "Add the names of the courts or spaces you operate.",
       courtPlaceholder: "Name (e.g. Padel Court 1)",
-      addMoreCourts: "+ Add Another Court / Space",
+      addMoreCourts: "Add Another Court / Space",
       sportTypeLabel: "Type",
       priceLabel: "Price per Slot",
       currencyLabel: "Currency",

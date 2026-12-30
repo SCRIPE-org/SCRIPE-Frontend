@@ -71,8 +71,8 @@ export function buildNewWorkflowDef(
             sortOrder: 2,
             category: "in_progress",
             winProbabilityPercent: 80,
-            requiredExitFields: ["partyId"],
-            requiresVerifiedParty: true,
+            requiredExitFields: ["canonicalContactId"],
+            requiresVerifiedContact: true,
           },
         ];
 
@@ -92,7 +92,7 @@ export function buildNewWorkflowDef(
           `${DEFAULT_NEW_WORKFLOW_META.advanceToPrefixAr} ${defaultStages[1].labelAr}`,
           {
             triggerDealConversion: Boolean(defaultStages[1].triggerDealConversion),
-            requireVerifiedParty: Boolean(defaultStages[1].requiresVerifiedParty),
+            requireVerifiedContact: Boolean(defaultStages[1].requiresVerifiedContact),
           },
         ),
         makeWorkflowTransition(
@@ -155,7 +155,7 @@ export function buildNewStageForWorkflow(
     labelEn: string;
     labelAr?: string;
     winProbabilityPercent?: number;
-    requiresVerifiedParty?: boolean;
+    requiresVerifiedContact?: boolean;
     triggerDealConversion?: boolean;
     triggersDealConversion?: boolean;
     requiredExitFields?: string[];
@@ -176,8 +176,8 @@ export function buildNewStageForWorkflow(
     category: "in_progress",
     winProbabilityPercent: input.winProbabilityPercent ?? 50,
     requiredExitFields:
-      input.requiredExitFields ?? (input.requiresVerifiedParty ? ["partyId"] : []),
-    requiresVerifiedParty: Boolean(input.requiresVerifiedParty),
+      input.requiredExitFields ?? (input.requiresVerifiedContact ? ["canonicalContactId"] : []),
+    requiresVerifiedContact: Boolean(input.requiresVerifiedContact),
     triggerDealConversion: Boolean(input.triggerDealConversion || input.triggersDealConversion),
     triggersDealConversion: Boolean(input.triggerDealConversion || input.triggersDealConversion),
   };

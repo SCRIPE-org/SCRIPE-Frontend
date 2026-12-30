@@ -57,7 +57,7 @@ export function PlatformCommandHeader({
       <div>
         <div className="mb-1 flex items-center gap-2">
           <span className="block text-xs font-bold uppercase tracking-wider text-nx-accent">
-            {t("platformCommandCenter.administration") || "Administration"}
+            {t("platformCommandCenter.operations") || "Operations"}
           </span>
           {isPresentationMode && (
             <span className="rounded-full border border-warning/30 bg-warning/20 px-2 py-0.5 text-[10px] font-bold text-warning">

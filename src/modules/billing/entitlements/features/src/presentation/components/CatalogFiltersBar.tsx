@@ -22,7 +22,7 @@ export const CANONICAL_MODULES = [
   "Integrations",
   "Media",
   "OrganizationCore",
-  "PartyKernel",
+  "Contacts",
   "Hrms",
   "CustomFields",
   "WorkManagement",

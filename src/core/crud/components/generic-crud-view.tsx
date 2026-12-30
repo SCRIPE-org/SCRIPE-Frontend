@@ -207,6 +207,12 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     viewModel.items,
   );
 
+  // Screens can supply extra field-policy aliases. Apply the same predicate to
+  // dialog discovery and submission, including stale values from a saved draft.
+  const dialogFieldRestricted = config?.customTableProps?.restrictedFields?.length
+    ? effectiveIsFieldRestricted
+    : isFieldRestricted;
+
   // Wrap actions to use the generic individual action handler
   const rawActions = config?.getActions
     ? config.getActions(viewModel, t, handleDelete)
@@ -239,10 +245,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     model: viewModel,
     hostRecord: recordExperienceConfig ? activeDetailDrawerItem : null,
     intent: recordHostIntent,
-    isFieldRestricted,
+    isFieldRestricted: dialogFieldRestricted,
     effectiveIsFieldRestricted,
   });
-  const { customFieldsForEdit } = dialogFields;
+  const { customFieldsForEdit, writableEntityTypeKey } = dialogFields;
 
   const { pagination, search } = resolveCrudQuery(props, viewModel);
 
@@ -812,7 +818,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   fields={hostFields}
                   submitDisabled={Boolean(
                     intent === "edit" &&
-                    config?.entityTypeKey &&
+                    writableEntityTypeKey &&
                     (!customFieldsForEdit.isReady || customFieldsForEdit.error),
                   )}
                   initialValues={
@@ -825,7 +831,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     const recordId = crudRecordId(record);
                     if (!recordId || typeof viewModel?.updateItem !== "function") return;
                     if (
-                      config?.entityTypeKey &&
+                      writableEntityTypeKey &&
                       (!customFieldsForEdit.isReady || customFieldsForEdit.error)
                     ) {
                       return;
@@ -834,7 +840,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                       recordId,
                       data,
                       discovery: customFieldsForEdit,
-                      entityTypeKey: config?.entityTypeKey,
+                      typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
+                      entityTypeKey: writableEntityTypeKey,
                       isRestricted: (key) =>
                         effectiveIsFieldRestricted(key) || isFieldRestricted(key),
                       closeHost: closeDetailDrawerImmediate,
@@ -892,7 +899,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         entity={entity}
         title={title}
         {...dialogFields}
-        isFieldRestricted={isFieldRestricted}
+        isFieldRestricted={dialogFieldRestricted}
       />
 
       {!recordExperienceConfig && (

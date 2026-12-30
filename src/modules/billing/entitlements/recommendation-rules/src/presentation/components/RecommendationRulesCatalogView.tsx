@@ -1,5 +1,5 @@
 /**
- * RecommendationRulesCatalogView — Admin CRUD table for recommendation rules.
+ * RecommendationRulesCatalogView — User CRUD table for recommendation rules.
  *
  * Wraps GenericCrudView with rule-specific column/field configuration.
  * Receives vm, t, language from RecommendationRulesView — never accesses DI directly.

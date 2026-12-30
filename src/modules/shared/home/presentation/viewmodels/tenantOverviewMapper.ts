@@ -7,8 +7,8 @@ import type {
   DashboardSummary,
   RecentChange,
 } from "@modules/monitoring/dashboard/src/domain/entities/DashboardEntities";
-import type { TenantStats } from "@modules/admin/identity/tenants/src/domain/interfaces/ITenantRepository";
-import type { Tenant } from "@modules/admin/identity/tenants/src/domain/entities/Tenant";
+import type { TenantStats } from "@modules/identity/tenants/src/domain/interfaces/ITenantRepository";
+import type { Tenant } from "@modules/identity/tenants/src/domain/entities/Tenant";
 import type {
   TenantOverviewData,
   TenantActivityItem,
@@ -38,8 +38,8 @@ export function buildTenantOverviewLiveData({
   const location = details?.countryCode || "";
   const planName = stats?.editionName || "";
 
-  const hasAdminCount = summary?.totalAdmins != null || stats?.adminsCount != null;
-  const totalAdmins = summary?.totalAdmins ?? stats?.adminsCount ?? 0;
+  const hasUserCount = summary?.totalUsers != null || stats?.usersCount != null;
+  const totalUsers = summary?.totalUsers ?? stats?.usersCount ?? 0;
   // Subtenants represent independent child tenant organizations, NOT branches or physical sites.
   // Physical locations (OrganizationCore.Site) are managed at /venue/facilities?tab=sites.
   // Authoritative hierarchy: OrganizationCore.Branch -> OrganizationCore.Site -> VenueProfile -> Facility.
@@ -50,7 +50,7 @@ export function buildTenantOverviewLiveData({
   const sitesCapacity: number | null = null;
   const sitePercent: number | null = null;
 
-  const completedCount = [true, details != null, hasAdminCount && totalAdmins > 1].filter(
+  const completedCount = [true, details != null, hasUserCount && totalUsers > 1].filter(
     Boolean,
   ).length;
   const readinessPercent = Math.min(100, Math.round((completedCount / 3) * 100));
@@ -59,8 +59,8 @@ export function buildTenantOverviewLiveData({
     recentActivity && recentActivity.length > 0
       ? recentActivity.slice(0, 5).map((log) => ({
           id: log.id,
-          author: log.username || "Admin",
-          avatarText: (log.username || "AD").slice(0, 2).toUpperCase(),
+          author: log.username || "User",
+          avatarText: (log.username || "US").slice(0, 2).toUpperCase(),
           action: log.entityType ? `${log.eventType}: ${log.entityType}` : log.eventType,
           timeAgo: t("tenantCommandCenter.activity.recent"),
         }))
@@ -78,13 +78,13 @@ export function buildTenantOverviewLiveData({
       href: "/audit",
     });
   }
-  if (hasAdminCount && totalAdmins <= 1) {
+  if (hasUserCount && totalUsers <= 1) {
     alerts.push({
       id: "alt-invite-team",
       title: t("tenantCommandCenter.attention.inviteTeamTitle"),
       description: t("tenantCommandCenter.attention.inviteTeamDesc"),
       severity: "warning",
-      href: "/admins",
+      href: "/users",
     });
   }
 
@@ -107,9 +107,9 @@ export function buildTenantOverviewLiveData({
       id: 3,
       title: t("tenantCommandCenter.getStarted.steps.team.title"),
       description: t("tenantCommandCenter.getStarted.steps.team.desc"),
-      status: hasAdminCount && totalAdmins > 1 ? "done" : "current",
+      status: hasUserCount && totalUsers > 1 ? "done" : "current",
       actionLabel: t("tenantCommandCenter.getStarted.start"),
-      href: "/admins",
+      href: "/users",
     },
   ];
 
@@ -118,7 +118,7 @@ export function buildTenantOverviewLiveData({
     {
       id: "staff",
       label: t("tenantCommandCenter.usage.staff"),
-      current: hasAdminCount ? String(totalAdmins) : "—",
+      current: hasUserCount ? String(totalUsers) : "—",
       total: "—",
       percent: staffPct,
       subLeft: "—",
@@ -165,11 +165,11 @@ export function buildTenantOverviewLiveData({
     setupStepsCompleted: completedCount,
     setupStepsTotal: 3,
     metaPills: [
-      ...(hasAdminCount
+      ...(hasUserCount
         ? [
             {
-              label: t("tenantCommandCenter.hero.meta.admins", { count: totalAdmins }),
-              icon: "admins",
+              label: t("tenantCommandCenter.hero.meta.users", { count: totalUsers }),
+              icon: "users",
             },
           ]
         : []),
@@ -180,10 +180,10 @@ export function buildTenantOverviewLiveData({
       { label: t("tenantCommandCenter.hero.checks.coreHealthy"), status: "success" },
       {
         label:
-          hasAdminCount && totalAdmins <= 1
+          hasUserCount && totalUsers <= 1
             ? t("tenantCommandCenter.hero.checks.invitationsPending", { count: 1 })
             : t("tenantCommandCenter.hero.checks.coreHealthy"),
-        status: hasAdminCount && totalAdmins <= 1 ? "warning" : "success",
+        status: hasUserCount && totalUsers <= 1 ? "warning" : "success",
       },
     ],
     kpis: {
@@ -192,11 +192,11 @@ export function buildTenantOverviewLiveData({
         sub: t("tenantCommandCenter.kpis.setupRemaining", { count: 3 - completedCount }),
         trend: "—",
       },
-      adminsAndUsers: {
-        value: totalAdmins,
-        sub: t("tenantCommandCenter.kpis.activeAdminsSub", {
-          active: summary?.activeAdmins ?? totalAdmins,
-          total: totalAdmins,
+      operationalUsers: {
+        value: totalUsers,
+        sub: t("tenantCommandCenter.kpis.activeUsersSub", {
+          active: summary?.activeUsers ?? totalUsers,
+          total: totalUsers,
         }),
         trend: "—",
       },

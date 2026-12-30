@@ -17,8 +17,8 @@ export interface DesktopSetupSidebarProps {
   hasCustomFields: boolean;
   tenantName?: string;
   tenantCode?: string;
-  adminUsername?: string;
-  adminEmail?: string;
+  username?: string;
+  userEmail?: string;
   onStepClick?: (step: SetupStep) => void;
 }
 
@@ -30,8 +30,8 @@ export function DesktopSetupSidebar({
   hasCustomFields,
   tenantName,
   tenantCode,
-  adminUsername,
-  adminEmail,
+  username,
+  userEmail,
   onStepClick,
 }: DesktopSetupSidebarProps) {
   const { t } = useI18n();
@@ -45,7 +45,7 @@ export function DesktopSetupSidebar({
     },
     {
       id: 2 as SetupStep,
-      title: t("auth.accountSetup.step2Profile") || "Administrator Profile",
+      title: t("auth.accountSetup.step2Profile") || "Operator Profile",
       desc: "Personalize your operator identity and contact",
       icon: User,
     },
@@ -99,24 +99,24 @@ export function DesktopSetupSidebar({
           <div className="pt-2">
             <h2 className="text-xl font-bold tracking-tight text-nx-ink">Account Activation</h2>
             <p className="mt-1 text-xs leading-relaxed text-nx-ink-2">
-              Complete your administrative onboarding to take command of venue scheduling, academy
+              Complete your operational onboarding to take command of venue scheduling, academy
               rosters, and coach intelligence.
             </p>
           </div>
         </div>
 
-        {/* Administrator Context Pill */}
-        {(adminEmail || adminUsername) && (
+        {/* Operator Context Pill */}
+        {(userEmail || username) && (
           <div className="min-w-0 space-y-1.5 rounded-2xl border border-nx-line bg-nx-raised p-3.5">
             <div className="flex items-center justify-between text-[11px] text-nx-ink-2">
               <span>Setup Operator</span>
               <Badge variant="secondary" className="px-1.5 py-0 text-[9px] font-medium">
-                Admin
+                User
               </Badge>
             </div>
-            <div className="truncate text-xs font-semibold text-nx-ink">{adminEmail}</div>
-            {adminUsername && (
-              <div className="truncate font-mono text-[11px] text-nx-ink-3">@{adminUsername}</div>
+            <div className="truncate text-xs font-semibold text-nx-ink">{userEmail}</div>
+            {username && (
+              <div className="truncate font-mono text-[11px] text-nx-ink-3">@{username}</div>
             )}
           </div>
         )}

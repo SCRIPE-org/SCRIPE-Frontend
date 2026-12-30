@@ -1,9 +1,20 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { CoreAuthUser } from "@core/common/types/auth-user.types";
-import { PermissionCode, AdminRole } from "@core/common/types/permissions";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { isPrincipalType, type PrincipalType } from "@core/common/principal-type";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
+import { PermissionCode, UserRole } from "@core/common/types/permissions";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { clearActivePrincipalKey, syncActivePrincipalKey } from "@core/common/active-principal";
+import {
+  APP_STORAGE_VERSION,
+  getActivePrincipalKey,
+  matchingPendingPrincipalKey,
+  ownsStoredLogin,
+  type StoredLoginOwner,
+  clearActivePrincipalKey,
+  persistedPrincipalKey,
+  readPersistedAppPrincipalKey,
+  syncActivePrincipalKey,
+} from "@core/common/active-principal";
 import {
   purgeDynamicBrowserCaches,
   runSessionCleanupCallbacks,
@@ -13,6 +24,17 @@ import {
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
+
+type FreshLoginPolicy = Pick<
+  AppState,
+  | "requireMfaEnrollment"
+  | "mustChangePassword"
+  | "tenantCode"
+  | "defaultRedirectPath"
+  | "subscriptionStatus"
+  | "gracePhase"
+  | "editionName"
+>;
 
 interface AppState {
   // Sidebar State
@@ -24,22 +46,26 @@ interface AppState {
   density: "compact" | "default" | "comfortable" | "spacious";
   setDensity: (density: "compact" | "default" | "comfortable" | "spacious") => void;
 
+  // A new verification supersedes a rejected record even for the same principal.
+  verificationId?: string;
   // Auth State
-  user: CoreAuthUser | null;
-  principalType: "admin" | "customer_account" | null;
+  user: SessionProfile | null;
+  principalType: PrincipalType | null;
   isAuthenticated: boolean;
   isAuthTransitioning: boolean;
   permissions: PermissionCode[];
-  roles: AdminRole[];
+  roles: UserRole[];
   restrictedFields: Record<string, string[]>;
-  setUser: (user: CoreAuthUser | null) => void;
+  setUser: (user: SessionProfile | null) => void;
   setAuth: (
-    user: CoreAuthUser,
+    user: SessionProfile,
     permissions: PermissionCode[],
-    roles: AdminRole[],
+    roles: UserRole[],
     isFreshLogin?: boolean,
-    principalType?: "admin" | "customer_account",
+    principalType?: PrincipalType,
+    freshLoginPolicy?: FreshLoginPolicy,
   ) => void;
+  invalidateWorkspacePrincipal: () => void;
   beginSessionTransition: () => void;
   logout: () => void;
 
@@ -74,6 +100,95 @@ interface AppState {
   setHasHydrated: (state: boolean) => void;
 }
 
+function storedPreferences(state: unknown): Pick<AppState, "sidebarOpen" | "density"> {
+  const { sidebarOpen, density } = (state ?? {}) as Partial<AppState>;
+  return {
+    sidebarOpen: typeof sidebarOpen === "boolean" ? sidebarOpen : true,
+    density:
+      density === "compact" || density === "default" || density === "spacious"
+        ? density
+        : "comfortable",
+  };
+}
+
+let rejectedInMemory: string | null = null;
+// Zustand writes synchronously. Preserve the pre-change identity until the
+// guarded write finishes, even if resetting the store clears the tab key.
+let writeOwner: (StoredLoginOwner & { rejecting?: boolean }) | undefined;
+
+function recordMarker(key: string, verificationId?: string) {
+  return verificationId ? JSON.stringify([key, verificationId]) : key;
+}
+
+function disregardRejectedPrincipal(
+  key: string | null,
+  verificationId: string | undefined,
+  pending?: AppState,
+) {
+  if (!key || typeof window === "undefined") return;
+  // Never remove a different login that replaced the rejected principal.
+  const storedKey = readPersistedAppPrincipalKey();
+  // A later failed logout for a different in-memory user must preserve the
+  // block on the record that is actually on disk.
+  if (storedKey && !ownsStoredLogin({ key, verificationId })) return;
+  if (storedKey === key) {
+    if (pending) {
+      try {
+        // A smaller hint can still fit under quota without publishing a sibling logout.
+        const state = {
+          user: null,
+          verificationId,
+          principalType: pending.principalType,
+          isAuthenticated: true,
+          pendingWorkspaceKey: getActivePrincipalKey(),
+          permissions: [],
+          roles: [],
+          restrictedFields: {},
+          mustChangePassword: pending.mustChangePassword,
+          requireMfaEnrollment: pending.requireMfaEnrollment,
+        };
+        window.localStorage.setItem(
+          STORAGE_KEYS.APP_STORE,
+          JSON.stringify({ version: APP_STORAGE_VERSION, state }),
+        );
+        return;
+      } catch {
+        // If the hint cannot be replaced, discard the rejected login.
+      }
+    }
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+      return;
+    } catch {
+      // Shared storage may be readable but read-only.
+    }
+  }
+  rememberRejectedRecord(key, verificationId);
+}
+
+function rememberRejectedRecord(key: string, verificationId?: string) {
+  rejectedInMemory = recordMarker(key, verificationId);
+  try {
+    window.sessionStorage.setItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY, rejectedInMemory);
+  } catch {
+    // Keep the in-memory block even when the browser denies both writes.
+  }
+}
+
+function restorePolicy(key: string | null, verificationId?: string) {
+  if (!key || typeof window === "undefined") return "reject";
+  try {
+    const marker = recordMarker(key, verificationId);
+    const stored = window.sessionStorage.getItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY);
+    if (marker === rejectedInMemory || marker === stored) return "reject";
+    // A replacement may start a fresh check, but cannot supply cached grants.
+    if (rejectedInMemory || stored || key !== getActivePrincipalKey()) return "verify";
+    return "restore";
+  } catch {
+    return "reject";
+  }
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -93,14 +208,17 @@ export const useAppStore = create<AppState>()(
       roles: [],
       restrictedFields: {},
       setUser: (user) => set({ user, isAuthenticated: !!user, isAuthTransitioning: false }),
-      // ... existing code in setAuth ...
-      setAuth: (
-        user,
-        permissions,
-        roles,
-        isFreshLogin = false,
-        principalType = isFreshLogin ? "admin" : (get().principalType ?? "admin"),
-      ) => {
+      setAuth: (user, permissions, roles, isFreshLogin = false, expectedType, policy) => {
+        const principalType = user?.principalType ?? expectedType;
+        if (
+          !isPrincipalType(principalType) ||
+          (expectedType !== undefined && expectedType !== principalType) ||
+          (!isFreshLogin && get().principalType != null && get().principalType !== principalType) ||
+          !persistedPrincipalKey({ isAuthenticated: true, user, principalType }) ||
+          (principalType === "customer_account" && (permissions?.length || roles?.length))
+        ) {
+          throw new Error("invalid_session_principal");
+        }
         writeAuthStateHintCookie(true);
         // Mark this as a fresh login session — DashboardLayout uses this to
         // show the welcome loader instead of a plain shimmer. sessionStorage
@@ -111,13 +229,9 @@ export const useAppStore = create<AppState>()(
           } catch {
             /* ignore */
           }
-          if (user?.id) {
-            syncActivePrincipalKey({
-              principalType,
-              tenantId: user.tenantId ?? null,
-              principalId: String(user.id),
-            });
-          }
+        }
+        if (isFreshLogin || !getActivePrincipalKey()) {
+          syncActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
         }
         set(() => {
           const resolvedRoles =
@@ -133,6 +247,7 @@ export const useAppStore = create<AppState>()(
               : {};
 
           return {
+            verificationId: globalThis.crypto?.randomUUID?.(),
             user,
             principalType,
             isAuthenticated: true,
@@ -140,8 +255,45 @@ export const useAppStore = create<AppState>()(
             permissions: resolvedPermissions,
             roles: resolvedRoles,
             restrictedFields: resolvedRestrictedFields,
+            // Never publish fresh grants before their policy or spread arbitrary caller state.
+            ...(isFreshLogin && policy
+              ? {
+                  requireMfaEnrollment: policy.requireMfaEnrollment,
+                  mustChangePassword: policy.mustChangePassword,
+                  tenantCode: policy.tenantCode,
+                  defaultRedirectPath: policy.defaultRedirectPath,
+                  subscriptionStatus: policy.subscriptionStatus,
+                  gracePhase: policy.gracePhase,
+                  editionName: policy.editionName,
+                }
+              : {}),
           };
         });
+        rejectedInMemory = null;
+        // Clear only after committing the verified user and persisting the new record.
+        try {
+          window.sessionStorage.removeItem(STORAGE_KEYS.REJECTED_WORKSPACE_KEY);
+        } catch {
+          // An inaccessible marker cannot grant access.
+        }
+      },
+      invalidateWorkspacePrincipal: () => {
+        const rejectedKey = persistedPrincipalKey(get());
+        const verificationId = get().verificationId;
+        // RouteGuard restores the home principal using the existing session family.
+        // Keep MFA and password requirements in force during verification.
+        writeOwner = { key: rejectedKey, verificationId, rejecting: true };
+        try {
+          set({ user: null, roles: [], permissions: [], restrictedFields: {} });
+        } catch (error) {
+          // Persistence can fail after the in-memory store has already been scrubbed.
+          if (get().user !== null) throw error;
+          disregardRejectedPrincipal(rejectedKey, verificationId, get());
+        } finally {
+          writeOwner = undefined;
+        }
+        useSudoStore.getState().reset();
+        usePatOneTimeSecretStore.getState().clearPendingReceipt();
       },
       beginSessionTransition: () => {
         writeAuthStateHintCookie(true);
@@ -167,28 +319,39 @@ export const useAppStore = create<AppState>()(
         });
       },
       logout: () => {
+        const signedOutKey = persistedPrincipalKey(get()) ?? getActivePrincipalKey();
+        const verificationId = get().verificationId;
         writeAuthStateHintCookie(false);
         clearActivePrincipalKey();
         // Also clear tokens, sudo elevation, and ephemeral PAT secrets when logging out from store
         secureTokenService.clearTokens();
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
-        set({
-          user: null,
-          principalType: null,
-          isAuthenticated: false,
-          isAuthTransitioning: false,
-          permissions: [],
-          roles: [],
-          restrictedFields: {},
-          tenantCode: null,
-          subscriptionStatus: null,
-          gracePhase: null,
-          editionName: null,
-          mustChangePassword: false,
-          requireMfaEnrollment: false,
-          defaultRedirectPath: "/",
-        });
+        writeOwner = { key: signedOutKey, verificationId };
+        try {
+          set({
+            verificationId: undefined,
+            user: null,
+            principalType: null,
+            isAuthenticated: false,
+            isAuthTransitioning: false,
+            permissions: [],
+            roles: [],
+            restrictedFields: {},
+            tenantCode: null,
+            subscriptionStatus: null,
+            gracePhase: null,
+            editionName: null,
+            mustChangePassword: false,
+            requireMfaEnrollment: false,
+            defaultRedirectPath: "/",
+          });
+        } catch (error) {
+          if (get().isAuthenticated || get().user !== null) throw error;
+          disregardRejectedPrincipal(signedOutKey, verificationId);
+        } finally {
+          writeOwner = undefined;
+        }
         runSessionCleanupCallbacks();
         sweepScopedSessionStorageOnLogout();
         purgeDynamicBrowserCaches();
@@ -222,12 +385,47 @@ export const useAppStore = create<AppState>()(
       setHasHydrated: (state) => set({ _hasHydrated: state }),
     }),
     {
-      name: "app-storage",
+      name: STORAGE_KEYS.APP_STORE,
+      version: APP_STORAGE_VERSION,
+      storage: createJSONStorage<Partial<AppState>>(
+        () => {
+          const storage = window.localStorage;
+          return {
+            getItem: (name) => storage.getItem(name),
+            removeItem: (name) => storage.removeItem(name),
+            setItem: (name, value) => {
+              if (!writeOwner || ownsStoredLogin(writeOwner)) {
+                storage.setItem(name, value);
+              } else if (writeOwner.rejecting && writeOwner.key) {
+                // A skipped write leaves the old record intact, including when
+                // reads were temporarily unavailable. Never trust it on reload.
+                rememberRejectedRecord(writeOwner.key, writeOwner.verificationId);
+              }
+            },
+          };
+        },
+        {
+          // Zustand skips migrate for missing and nonnumeric versions. Treat both as legacy.
+          reviver: (key, value) => {
+            if (key !== "" || !value || typeof value !== "object" || !("state" in value))
+              return value;
+            return "version" in value && typeof value.version === "number"
+              ? value
+              : { version: 0, state: value.state };
+          },
+        },
+      ),
+      // Unknown future schemas are no more trustworthy than pre-split logins.
+      migrate: storedPreferences,
       partialize: (state) => ({
         // Persist these fields (never persist defaultRedirectPath so stale routes never leak)
         sidebarOpen: state.sidebarOpen,
         density: state.density,
+        verificationId: state.verificationId,
         user: state.user,
+        ...(state.isAuthenticated && !state.user && !state.isAuthTransitioning
+          ? { pendingWorkspaceKey: getActivePrincipalKey() }
+          : {}),
         principalType: state.principalType,
         isAuthenticated: state.isAuthenticated,
         permissions: state.permissions,
@@ -241,23 +439,36 @@ export const useAppStore = create<AppState>()(
         requireMfaEnrollment: state.requireMfaEnrollment,
       }),
       merge: (persistedState, currentState) => {
-        const persisted = { ...((persistedState as Partial<AppState> | null) ?? {}) };
-        if (
-          persisted.isAuthenticated &&
-          persisted.principalType !== "admin" &&
-          persisted.principalType !== "customer_account"
-        ) {
-          return {
-            ...currentState,
-            sidebarOpen: persisted.sidebarOpen ?? currentState.sidebarOpen,
-            density: persisted.density ?? currentState.density,
-          };
-        }
-        delete persisted.defaultRedirectPath;
-        delete persisted.isAuthTransitioning;
+        const persisted = (persistedState ?? {}) as Partial<AppState>;
+        const key = persistedPrincipalKey(persisted);
+        const verificationId =
+          typeof persisted.verificationId === "string" ? persisted.verificationId : undefined;
+        const policy = restorePolicy(key, verificationId);
+        // A fresh tab has no proof this record survived workspace verification.
+        // Keep the session family and mandatory locks for the cookie refresh only.
+        const valid = policy === "restore";
+        const knownSession = policy !== "reject" || matchingPendingPrincipalKey(persisted) !== null;
+        const operational = valid && persisted.principalType === "user";
+        const signedOut = !persisted.isAuthenticated && !persisted.user && !persisted.principalType;
         return {
           ...currentState,
-          ...persisted,
+          ...storedPreferences(persisted),
+          // Hydration is a read. A new tab must not publish a logout to siblings.
+          _hasHydrated: true,
+          verificationId: knownSession ? verificationId : undefined,
+          user: valid ? (persisted.user ?? null) : null,
+          principalType: knownSession ? (persisted.principalType ?? null) : null,
+          isAuthenticated: knownSession,
+          permissions:
+            operational && Array.isArray(persisted.permissions) ? persisted.permissions : [],
+          roles: operational && Array.isArray(persisted.roles) ? persisted.roles : [],
+          restrictedFields: operational ? (persisted.restrictedFields ?? {}) : {},
+          tenantCode: valid || signedOut ? (persisted.tenantCode ?? null) : null,
+          subscriptionStatus: valid ? (persisted.subscriptionStatus ?? null) : null,
+          gracePhase: valid ? (persisted.gracePhase ?? null) : null,
+          editionName: valid ? (persisted.editionName ?? null) : null,
+          mustChangePassword: knownSession && persisted.mustChangePassword === true,
+          requireMfaEnrollment: knownSession && persisted.requireMfaEnrollment === true,
           defaultRedirectPath: "/",
           isAuthTransitioning: false,
         };
@@ -268,7 +479,7 @@ export const useAppStore = create<AppState>()(
         // call /auth/refresh to validate the httpOnly cookie and get a new token.
         // Do NOT call logout() here — that would clear the Zustand auth state
         // before the route-guard has a chance to silently refresh.
-        state?.setHasHydrated(true);
+        if (state && !state._hasHydrated) state.setHasHydrated(true);
 
         // Sidebar pref fallback: if no persisted sidebar state, check tenant pref
         if (typeof window !== "undefined") {

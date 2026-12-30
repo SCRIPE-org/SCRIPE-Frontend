@@ -80,8 +80,8 @@ export interface EditionDetailViewModelResult {
   overflowPolicyChanged: boolean;
 
   // ── Context info ──
-  isSystemAdmin: boolean;
-  /** For tenant admins: maps featureName → tenant's effective value (cap) */
+  isSystemUser: boolean;
+  /** For tenant users: maps featureName → tenant's effective value (cap) */
   tenantEffectiveCaps: Record<string, string>;
 }
 
@@ -96,9 +96,9 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
   const syncSessionAuthorization = useSessionAuthorizationSync();
   const { editionRepository, featureRepository } = entitlementsContainer;
 
-  // ── System admin detection (tenantId == null) ──
+  // ── System user detection (tenantId == null) ──
   const userTenantId = useAppStore((s) => s.user?.tenantId);
-  const isSystemAdmin = !userTenantId;
+  const isSystemUser = !userTenantId;
 
   // ── Edition Query ──
   const {
@@ -111,7 +111,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
     enabled: !!editionId,
   });
 
-  // ── System admin: grouped features from backend (Module → Category → Feature[]) ──
+  // ── System user: grouped features from backend (Module → Category → Feature[]) ──
   // Backend sends the tree — ZERO client-side groupBy.
   const {
     data: catalogModuleGroups = [],
@@ -120,10 +120,10 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
   } = useQuery({
     queryKey: ["entitlements", "features", "grouped"],
     queryFn: () => featureRepository.getGrouped(),
-    enabled: isSystemAdmin,
+    enabled: isSystemUser,
   });
 
-  // ── Tenant admin: fetch only their effective features ──
+  // ── Tenant user: fetch only their effective features ──
   const {
     data: effectiveFeatures,
     isLoading: isEffectiveLoading,
@@ -131,14 +131,14 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
   } = useQuery({
     queryKey: ["entitlements", "effective-features", "for-edition"],
     queryFn: () => featureRepository.getEffective(),
-    enabled: !isSystemAdmin,
+    enabled: !isSystemUser,
   });
 
-  // ── Map effective features → FeatureModuleGroup[] for tenant admins ──
+  // ── Map effective features → FeatureModuleGroup[] for tenant users ──
   // This mapping is needed because tenant gets TenantEffectiveFeature (not Feature).
   // We reconstruct a Module → Category tree from the flat effective list.
   const { tenantModuleGroups, tenantEffectiveCaps } = useMemo(() => {
-    if (isSystemAdmin || !effectiveFeatures) {
+    if (isSystemUser || !effectiveFeatures) {
       return {
         tenantModuleGroups: [] as FeatureModuleGroup[],
         tenantEffectiveCaps: {} as Record<string, string>,
@@ -187,12 +187,12 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
       }));
 
     return { tenantModuleGroups: groups, tenantEffectiveCaps: caps };
-  }, [isSystemAdmin, effectiveFeatures]);
+  }, [isSystemUser, effectiveFeatures]);
 
   // ── Resolved module groups ──
-  const moduleGroups = isSystemAdmin ? catalogModuleGroups : tenantModuleGroups;
-  const isFeaturesLoading = isSystemAdmin ? isCatalogLoading : isEffectiveLoading;
-  const featuresError = isSystemAdmin ? catalogError : effectiveError;
+  const moduleGroups = isSystemUser ? catalogModuleGroups : tenantModuleGroups;
+  const isFeaturesLoading = isSystemUser ? isCatalogLoading : isEffectiveLoading;
+  const featuresError = isSystemUser ? catalogError : effectiveError;
 
   // ── Server map: featureName → value (from edition features) ──
   const serverValueMap = useMemo(() => {
@@ -687,7 +687,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
     setOverflowPolicy: setLocalOverflowPolicy,
     overflowPolicyChanged,
 
-    isSystemAdmin,
+    isSystemUser,
     tenantEffectiveCaps,
   };
 }

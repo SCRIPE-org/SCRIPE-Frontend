@@ -38,7 +38,7 @@ const AVAILABLE_SCOPES = [
   { id: "athletes:read", labelKey: "profile.pat.scopes.athletesRead" },
   { id: "tactics:read", labelKey: "profile.pat.scopes.tacticsRead" },
   { id: "pitch:write", labelKey: "profile.pat.scopes.pitchWrite" },
-  { id: "admin:all", labelKey: "profile.pat.scopes.adminAll" },
+  { id: "user:all", labelKey: "profile.pat.scopes.userAll" },
 ];
 
 /** Wizard modal for generating scoped personal access tokens and viewing one-time secrets. */

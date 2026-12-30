@@ -213,7 +213,7 @@ export interface TanStackCrudTableProps<TItem = any> {
   data: TItem[];
   /** Column definitions supporting sorting, widths, pinning, resizing, alignment, and mobile hiding */
   columns: DataGridColumn<TItem>[];
-  /** Optional PBAC/FLS resource key (e.g. `"crm.leads"`, `"admins"`) enforcing defense-in-depth FLS stripping */
+  /** Optional PBAC/FLS resource key (e.g. `"crm.leads"`, `"users"`) enforcing defense-in-depth FLS stripping */
   resource?: string;
   /** Optional explicit restricted field names merged with `useIsFieldRestricted(resource)` */
   restrictedFields?: ReadonlyArray<string>;

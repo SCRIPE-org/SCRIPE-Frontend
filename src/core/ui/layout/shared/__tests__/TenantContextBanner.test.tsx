@@ -5,7 +5,7 @@ import { TenantContextBanner } from "../tenant-context-banner";
 const mockExitTenantWorld = vi.fn();
 const mockBridgeStopImpersonation = vi.fn();
 let mockBridgeIsImpersonating = false;
-let mockAdminIsTenantOverride = false;
+let mockUserIsTenantOverride = false;
 let mockActiveTenantName: string | null = null;
 let mockCurrentTenant: { name: string } | null = null;
 
@@ -24,11 +24,11 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   }),
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
-    activeTenantId: mockAdminIsTenantOverride ? "tenant-1" : null,
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
+    activeTenantId: mockUserIsTenantOverride ? "tenant-1" : null,
     activeTenantName: mockActiveTenantName,
-    isImpersonating: mockAdminIsTenantOverride,
+    isImpersonating: mockUserIsTenantOverride,
   }),
 }));
 
@@ -43,7 +43,7 @@ describe("TenantContextBanner", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockBridgeIsImpersonating = false;
-    mockAdminIsTenantOverride = false;
+    mockUserIsTenantOverride = false;
     mockActiveTenantName = null;
     mockCurrentTenant = null;
   });
@@ -78,7 +78,7 @@ describe("TenantContextBanner", () => {
   });
 
   it("renders tenant override banner and exits tenant world cleanly", () => {
-    mockAdminIsTenantOverride = true;
+    mockUserIsTenantOverride = true;
     mockActiveTenantName = "Al-Ahly SC";
     mockCurrentTenant = { name: "Al-Ahly SC" };
     render(<TenantContextBanner />);

@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { CheckCircle2, Circle, ShieldCheck } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type {
   SovereignAccountContext,
   SovereignSecuritySlice,
@@ -43,7 +43,7 @@ export function formatSudoRemainingTime(totalSeconds: number): string {
 /** Builds localized posture checklist rows from account context or profile state. */
 export function buildPostureChecklistItems(
   accountContext: SovereignAccountContext | null | undefined,
-  profile: AdminProfile | null | undefined,
+  profile: UserProfile | null | undefined,
   t: (key: string, params?: Record<string, string | number>) => string,
   security?: Partial<
     Pick<SovereignSecuritySlice, "postureChecklist" | "isTwoFactorEnabled" | "isPasswordExpired">
@@ -139,7 +139,7 @@ export function ProfilePostureChecklistDialog({
                 {item.weight && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-mono border-nx-line text-nx-ink-2"
+                    className="text-[11px] font-mono border-nx-line text-nx-ink-2"
                   >
                     {item.weight}
                   </Badge>

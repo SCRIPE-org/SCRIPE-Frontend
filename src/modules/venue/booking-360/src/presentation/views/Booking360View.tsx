@@ -76,7 +76,7 @@ export const Booking360View = React.memo(function Booking360View({
   const canCancel = usePermission(VENUE_PERMISSIONS.RESERVATION_CANCEL);
   const canReschedule = usePermission(VENUE_PERMISSIONS.RESERVATION_RESCHEDULE);
   const canChangeResource = usePermission(VENUE_PERMISSIONS.RESERVATION_CHANGE_RESOURCE);
-  const canViewCustomer = usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
+  const canViewCustomer = usePermission(VENUE_PERMISSIONS.CUSTOMER_CONTACT_VIEW);
   const canViewResource = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);
   const canViewProfile = usePermission(VENUE_PERMISSIONS.FACILITY_RESOURCE_PROFILE_VIEW);
   const canViewFacility = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
@@ -774,9 +774,9 @@ export const Booking360View = React.memo(function Booking360View({
                 <UserRound className="size-5 text-nx-accent" aria-hidden="true" />
                 {t("booking360.customer.title")}
               </CardTitle>
-              {canViewCustomer && reservation.customerPartyId && (
+              {canViewCustomer && reservation.customerContactId && (
                 <Link
-                  href={`/venue/customers?partyId=${encodeURIComponent(reservation.customerPartyId)}`}
+                  href={`/venue/customers?contactId=${encodeURIComponent(reservation.customerContactId)}`}
                   className="text-xs font-medium text-nx-accent hover:underline"
                 >
                   {t("booking360.customer.viewCustomer")}
@@ -819,7 +819,7 @@ export const Booking360View = React.memo(function Booking360View({
                           {vm.state.customer.phone}
                         </a>
                       ) : (
-                        <span className="italic text-nx-ink-3">
+                        <span className="text-nx-ink-3">
                           {t("booking360.customer.noPhone", { defaultValue: "No phone recorded" })}
                         </span>
                       )}
@@ -835,24 +835,24 @@ export const Booking360View = React.memo(function Booking360View({
                           {vm.state.customer.email}
                         </a>
                       ) : (
-                        <span className="italic text-nx-ink-3">
+                        <span className="text-nx-ink-3">
                           {t("booking360.customer.noEmail", { defaultValue: "No email recorded" })}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Party Kernel authoritative identity */}
+                  {/* Contacts authoritative identity */}
                   <div className="flex items-center justify-between rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs">
                     <span className="font-medium text-nx-ink-3">
-                      {t("booking360.customer.partyKernelId", { defaultValue: "Party Kernel ID" })}:
+                      {t("booking360.customer.contactsId", { defaultValue: "Contact ID" })}:
                     </span>
                     <span
-                      data-testid="customer-party-id"
+                      data-testid="customer-contact-id"
                       className="select-all font-mono text-[11px] font-semibold text-nx-ink"
                       dir="ltr"
                     >
-                      {reservation.customerPartyId}
+                      {reservation.customerContactId}
                     </span>
                   </div>
                 </div>

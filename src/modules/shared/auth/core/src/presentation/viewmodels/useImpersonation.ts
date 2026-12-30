@@ -11,18 +11,18 @@
  * so the header banner survives page reloads within the same tab.
  *
  * Flow:
- * 1. startImpersonation(adminId) → repo.impersonate(adminId)
- *    → AuthService.impersonate() → POST /v1/auth/admin/impersonate/{id}
+ * 1. startImpersonation(userId) → repo.impersonate(userId)
+ *    → AuthService.impersonate() → POST /v1/auth/user/impersonate/{id}
  *    → CookieAuthMiddleware sets httpOnly cookie for refresh token
  *    → AuthRepository stores access token + sets sessionStorage flag
  *    → Page reload → refresh works via httpOnly cookie → banner shows
  *
  * 2. stopImpersonation() → repo.stopImpersonation()
- *    → AuthService.stopImpersonation() → POST /v1/auth/admin/stop-impersonation
- *    → Backend reads ImpersonatorAdminId from current refresh token
- *    → Generates new tokens for original admin
+ *    → AuthService.stopImpersonation() → POST /v1/auth/user/stop-impersonation
+ *    → Backend reads ImpersonatorUserId from current refresh token
+ *    → Generates new tokens for original user
  *    → CookieAuthMiddleware replaces httpOnly cookie
- *    → AuthRepository restores original admin session + clears sessionStorage flag
+ *    → AuthRepository restores original user session + clears sessionStorage flag
  */
 
 import { useState, useCallback, useEffect } from "react";
@@ -78,22 +78,22 @@ export function useImpersonation() {
   }, [queryClient]);
 
   /**
-   * Start impersonating another admin.
+   * Start impersonating another user.
    * Uses AuthRepository → AuthService (clean architecture).
    */
   const startImpersonation = useCallback(
-    async (adminId: string) => {
+    async (userId: string) => {
       setIsImpersonationLoading(true);
       try {
         const repo = getAuthContainer().authRepository;
-        await repo.impersonate(adminId);
+        await repo.impersonate(userId);
 
         setIsImpersonating(true);
         success({
           title: "Impersonation started",
-          description: "You are now viewing as another admin.",
+          description: "You are now viewing as another user.",
         });
-        appLogger.auth(`Impersonation started for admin: ${adminId}`);
+        appLogger.auth(`Impersonation started for user: ${userId}`);
 
         // Purge all workspace navigation + query caches so the new identity loads fresh data
         repo.clearNavigationCaches();
@@ -118,7 +118,7 @@ export function useImpersonation() {
   );
 
   /**
-   * Stop impersonation and restore original admin session.
+   * Stop impersonation and restore original user session.
    * Uses AuthRepository → AuthService (clean architecture).
    */
   const stopImpersonation = useCallback(async () => {
@@ -132,9 +132,9 @@ export function useImpersonation() {
         title: "Impersonation ended",
         description: "Your original session has been restored.",
       });
-      appLogger.auth("Impersonation stopped, original admin restored");
+      appLogger.auth("Impersonation stopped, original user restored");
 
-      // Purge all workspace navigation + query caches so the original admin loads fresh data
+      // Purge all workspace navigation + query caches so the original user loads fresh data
       repo.clearNavigationCaches();
       performUnifiedContextPurge(queryClient, "impersonation", {
         clearStoresAndPreferences: true,

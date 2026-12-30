@@ -1,5 +1,5 @@
 import type { PasswordPolicyDto } from "@core/common/password-policy";
-import type { AdminProfile } from "../entities/AdminProfile";
+import type { UserProfile } from "../entities/UserProfile";
 import type { ActiveSession } from "../entities/ActiveSession";
 import type { SecurityLogEntry } from "../entities/SecurityLogEntry";
 import type { ExternalLogin } from "../entities/ExternalLogin";
@@ -17,8 +17,8 @@ import type {
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
  */
 export interface IProfileService {
-  getProfile(): Promise<AdminProfile>;
-  updateProfile(data: UpdateProfileRequest): Promise<AdminProfile>;
+  getProfile(): Promise<UserProfile>;
+  updateProfile(data: UpdateProfileRequest): Promise<UserProfile>;
   removeAvatar(): Promise<void>;
   getPasswordPolicy(): Promise<PasswordPolicyDto>;
   changePassword(
@@ -28,6 +28,8 @@ export interface IProfileService {
   getSessions(): Promise<ActiveSession[]>;
   revokeSession(tokenId: string, sudoToken?: string): Promise<void>;
   revokeAllSessions(sudoToken?: string): Promise<{ revokedCount: number }>;
+  enableCustomerAccount2FA(): Promise<Enable2FAResult>;
+  confirmCustomerAccount2FA(code: string): Promise<void>;
   enable2FA(): Promise<Enable2FAResult>;
   confirm2FA(code: string): Promise<void>;
   disable2FA(password: string, twoFactorCode: string): Promise<void>;

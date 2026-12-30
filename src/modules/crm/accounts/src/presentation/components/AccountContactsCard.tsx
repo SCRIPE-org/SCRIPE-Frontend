@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -20,7 +21,7 @@ export interface AccountContactsCardProps {
 export function AccountContactsCard({
   contacts = [],
   language,
-  isRtl,
+  isRtl: _isRtl,
   t,
   onSelectContact,
   onViewAllContacts,
@@ -33,7 +34,7 @@ export function AccountContactsCard({
           <h2 className="text-sm font-bold text-nx-ink">{t("crmAccounts.detail.contactsTitle")}</h2>
         </div>
         <Badge variant="outline" className="border-nx-line text-nx-ink-3 font-mono text-[11px]">
-          {Number(contacts.length).toLocaleString(isRtl ? "ar-SA" : "en-US")}
+          {Number(contacts.length).toLocaleString(resolveIntlLocale(language))}
         </Badge>
       </div>
 

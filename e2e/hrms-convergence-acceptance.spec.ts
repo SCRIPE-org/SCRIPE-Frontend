@@ -26,26 +26,26 @@ const SCREENSHOT_DIR =
 
 function getSeedPassword(): string {
   const pw =
-    process.env.E2E_ADMIN_PASSWORD ??
-    process.env.E2E_AHLY_ADMIN_PASSWORD ??
-    process.env.ADMIN_PASSWORD ??
+    process.env.E2E_USER_PASSWORD ??
+    process.env.E2E_AHLY_USER_PASSWORD ??
+    process.env.USER_PASSWORD ??
     "";
   if (!pw.trim()) {
     throw new Error(
-      "Missing E2E_ADMIN_PASSWORD / ADMIN_PASSWORD in test environment (fail-closed).",
+      "Missing E2E_USER_PASSWORD / USER_PASSWORD in test environment (fail-closed).",
     );
   }
   return pw.trim();
 }
 
 const PERSONAS = {
-  P1_ADMIN: "ahly.admin@scripe-dev.local",
+  P1_USER: "ahly.admin@scripe-dev.local",
   P2_HR_MGR: "ahly.hr_mgr@scripe-dev.local",
   P3_PAYROLL: "ahly.payroll_officer@scripe-dev.local",
   P4_BRANCH_MGR: "ahly.branch_mgr@scripe-dev.local",
   P5_HR_AUDITOR: "ahly.hr_auditor@scripe-dev.local",
   P6_COMMUNITY: "community.admin@scripe-dev.local",
-  FALCON_ADMIN: "falcon.admin@scripe-dev.local",
+  FALCON_USER: "falcon.admin@scripe-dev.local",
 } as const;
 
 interface PageTelemetry {
@@ -79,24 +79,24 @@ async function apiLogin(_page: Page, email: string, password: string) {
   // Isolated APIRequestContext ensures API probes NEVER mutate BrowserContext cookies/refresh tokens
   const apiCtx = await pwRequest.newContext();
   try {
-    let res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+    let res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
       headers: {
         "Content-Type": "application/json",
         "X-Request-Timestamp": Date.now().toString(),
         "X-Request-Nonce": crypto.randomUUID(),
       },
-      data: { identifier: email, password, isPlatformAdmin: false },
+      data: { identifier: email, password, isPlatformUser: false },
     });
     if (res.status() === 409) {
-      // Transient Admin.RowVersion optimistic concurrency with overlapping UpdateCurrentAdminSettingsCommand
+      // Transient User.RowVersion optimistic concurrency with overlapping UpdateCurrentUserSettingsCommand
       await new Promise((r) => setTimeout(r, 350));
-      res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+      res = await apiCtx.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
         headers: {
           "Content-Type": "application/json",
           "X-Request-Timestamp": Date.now().toString(),
           "X-Request-Nonce": crypto.randomUUID(),
         },
-        data: { identifier: email, password, isPlatformAdmin: false },
+        data: { identifier: email, password, isPlatformUser: false },
       });
     }
     expect(res.status(), `API login failed for ${email}`).toBe(200);
@@ -265,17 +265,17 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     getSeedPassword();
   });
 
-  test("01. All 21 HRMS & OrgCore Routes Health, Unified Workbench, Columns Persistence, Server Sort & Drawers (P1 Admin)", async ({
+  test("01. All 21 HRMS & OrgCore Routes Health, Unified Workbench, Columns Persistence, Server Sort & Drawers (P1 User)", async ({
     page,
   }) => {
     const password = getSeedPassword();
     const telemetry = attachTelemetry(page);
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await loginUi(page, PERSONAS.P1_ADMIN, password, "en", "light");
+    await loginUi(page, PERSONAS.P1_USER, password, "en", "light");
 
     // Dynamically obtain valid encrypted staffMemberId and candidateId from live API
-    const auth = await apiLogin(page, PERSONAS.P1_ADMIN, password);
+    const auth = await apiLogin(page, PERSONAS.P1_USER, password);
     const staffRes = await page.request.get(
       `${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`,
       {
@@ -487,11 +487,11 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     const password = getSeedPassword();
     const telemetry = attachTelemetry(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await loginUi(page, PERSONAS.P1_ADMIN, password, "en", "light");
+    await loginUi(page, PERSONAS.P1_USER, password, "en", "light");
 
     const apiCtx = await pwRequest.newContext();
     try {
-      const auth = await apiLogin(page, PERSONAS.P1_ADMIN, password);
+      const auth = await apiLogin(page, PERSONAS.P1_USER, password);
       const branchesRes = await apiCtx.get(`${BACKEND_URL}/api/v1/Branches?page=1&pageSize=20`, {
         headers: authHeaders(auth.token),
       });
@@ -541,7 +541,7 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
   test("03. 5 Responsive Breakpoints x Dark/Light x EN/AR RTL Parity", async ({ page }) => {
     const password = getSeedPassword();
     const telemetry = attachTelemetry(page);
-    await loginUi(page, PERSONAS.P1_ADMIN, password, "ar", "dark");
+    await loginUi(page, PERSONAS.P1_USER, password, "ar", "dark");
 
     // Arabic Dark Desktop (1920x1080)
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -674,7 +674,7 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
         await assertRouteClean(page, "P4 /hrms/employees");
         expect(telemetry.server5xx).toEqual([]);
 
-        const falconAuth = await apiLogin(page, PERSONAS.FALCON_ADMIN, password);
+        const falconAuth = await apiLogin(page, PERSONAS.FALCON_USER, password);
         const p4Auth = await apiLogin(page, PERSONAS.P4_BRANCH_MGR, password);
         const crossProbe = await apiCtx.get(
           `${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`,

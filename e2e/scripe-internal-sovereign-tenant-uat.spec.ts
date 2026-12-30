@@ -2,7 +2,7 @@ import { test, expect, type Page, type APIRequestContext, type Response } from "
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE Internal Sovereign Tenant — Live Unmocked End-to-End Verification Suite
@@ -18,10 +18,10 @@ const MIRROR_SCREENSHOT_DIR =
   "C:/Users/seifmoustafa/.gemini/antigravity/brain/11e0d0eb-78c8-4bb4-becd-b13bc9673dbc/screenshots";
 const BACKEND_LOGS_DIR = "d:/01_PROJECTS/SCRIPE/SCRIPE-Backend/src/Host/API/Logs";
 
-const PLATFORM_SUPERADMIN_EMAIL = "admin-seif@scripe.org";
-const SCRIPE_ADMIN_EMAIL = "admin-seif@scripe.org";
-const SCRIPE_ADMIN_USERNAME = "scripeadmin";
-const AHLY_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
+const PLATFORM_SUPERUSER_EMAIL = "admin-seif@scripe.org";
+const SCRIPE_USER_EMAIL = "admin-seif@scripe.org";
+const SCRIPE_USER_USERNAME = "scripeuser";
+const AHLY_USER_EMAIL = "ahly.admin@scripe-dev.local";
 const SCRIPE_TENANT_CODE = "SCRIPE";
 const SCRIPE_EDITION_NAME = "scripe-internal";
 
@@ -188,13 +188,13 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; tenantId?: string; skipCache?: boolean } = {},
+  options: { isPlatformUser?: boolean; tenantId?: string; skipCache?: boolean } = {},
 ): Promise<ApiLoginResult> {
-  const isPlatformAdmin = options.isPlatformAdmin ?? false;
-  const cacheKey = `${identifier}::${isPlatformAdmin ? "1" : "0"}::${options.tenantId ?? ""}`;
+  const isPlatformUser = options.isPlatformUser ?? false;
+  const cacheKey = `${identifier}::${isPlatformUser ? "1" : "0"}::${options.tenantId ?? ""}`;
   const cached = !options.skipCache ? apiLoginCache.get(cacheKey) : undefined;
   if (cached && !cached.mustChangePassword) {
-    const probe = await request.get(`${API_URL}/api/v1/auth/admin/principal`, {
+    const probe = await request.get(`${API_URL}/api/v1/auth/user/principal`, {
       headers: { Authorization: `Bearer ${cached.accessToken}` },
     });
     if (probe.ok()) {
@@ -204,11 +204,11 @@ async function loginViaApi(
   }
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    const res = await request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: {
         identifier,
         password,
-        isPlatformAdmin,
+        isPlatformUser,
         ...(options.tenantId ? { tenantId: options.tenantId } : {}),
       },
     });
@@ -246,7 +246,7 @@ async function loginViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 25_000 },
     );
@@ -282,8 +282,8 @@ async function assertNoHorizontalOverflow(page: Page, contextLabel: string) {
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
-async function resolveScripeTenantAndEdition(request: APIRequestContext, superadminToken: string) {
-  const headers = { Authorization: `Bearer ${superadminToken}` };
+async function resolveScripeTenantAndEdition(request: APIRequestContext, superuserToken: string) {
+  const headers = { Authorization: `Bearer ${superuserToken}` };
   const tenantsRes = await request.get(`${API_URL}/api/v1/tenants?page=1&pageSize=100`, {
     headers,
   });
@@ -384,32 +384,32 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
   test.describe.configure({ mode: "default", timeout: 420_000 });
 
   let password = "";
-  let superadminToken = "";
+  let superuserToken = "";
   let scripeEncryptedId = "";
   let scripeEditionId = "";
   let originalScripeDescription = "";
   const runTag = Date.now().toString().slice(-6);
-  const createdAhlyAdminIds: string[] = [];
+  const createdAhlyUserIds: string[] = [];
 
   test.beforeAll(async ({ request }, testInfo) => {
     testInfo.setTimeout(180_000);
-    password = getDevAdminPassword();
-    const sa = await loginViaApi(request, PLATFORM_SUPERADMIN_EMAIL, password, {
-      isPlatformAdmin: true,
+    password = getDevUserPassword();
+    const sa = await loginViaApi(request, PLATFORM_SUPERUSER_EMAIL, password, {
+      isPlatformUser: true,
     });
-    superadminToken = sa.accessToken;
-    const resolved = await resolveScripeTenantAndEdition(request, superadminToken);
+    superuserToken = sa.accessToken;
+    const resolved = await resolveScripeTenantAndEdition(request, superuserToken);
     scripeEncryptedId = resolved.scripeTenant.id;
     scripeEditionId = resolved.scripeEdition.id;
     originalScripeDescription = resolved.scripeTenant.description ?? "";
   });
 
   test.afterAll(async ({ request }) => {
-    if (createdAhlyAdminIds.length > 0) {
+    if (createdAhlyUserIds.length > 0) {
       try {
-        const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
-        for (const id of createdAhlyAdminIds) {
-          await request.delete(`${API_URL}/api/v1/admins/${id}`, {
+        const ahlySession = await loginViaApi(request, AHLY_USER_EMAIL, password);
+        for (const id of createdAhlyUserIds) {
+          await request.delete(`${API_URL}/api/v1/users/${id}`, {
             headers: mutationHeaders(ahlySession.accessToken),
           });
         }
@@ -431,7 +431,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     const monitor = attachZeroErrorMonitor(page);
 
     try {
-      await loginViaUi(page, PLATFORM_SUPERADMIN_EMAIL, password, "http://localhost:3000/login");
+      await loginViaUi(page, PLATFORM_SUPERUSER_EMAIL, password, "http://localhost:3000/login");
       await resetLanguageCookie(page, "en");
       await setTheme(page, "dark");
 
@@ -610,17 +610,17 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await safeScreenshot(page, "03-platform-tenant-scripe-detail-ar-rtl.png", true);
       await setLanguageAndReload(page, "en");
 
-      // Negative API security checks (superadmin token)
+      // Negative API security checks (superuser token)
       const deleteRes = await sendSkippingRateLimit(() =>
         request.delete(`${API_URL}/api/v1/tenants/${scripeEncryptedId}`, {
-          headers: mutationHeaders(superadminToken),
+          headers: mutationHeaders(superuserToken),
         }),
       );
       expect(deleteRes.status(), "DELETE on internal SCRIPE tenant must return 403").toBe(403);
 
       const putCountryRes = await sendSkippingRateLimit(() =>
         request.put(`${API_URL}/api/v1/tenants/${scripeEncryptedId}`, {
-          headers: mutationHeaders(superadminToken),
+          headers: mutationHeaders(superuserToken),
           data: {
             name: "SCRIPE",
             description: originalScripeDescription || "SCRIPE Internal Company",
@@ -635,7 +635,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
       const putTzRes = await sendSkippingRateLimit(() =>
         request.put(`${API_URL}/api/v1/tenants/${scripeEncryptedId}`, {
-          headers: mutationHeaders(superadminToken),
+          headers: mutationHeaders(superuserToken),
           data: {
             name: "SCRIPE",
             description: originalScripeDescription || "SCRIPE Internal Company",
@@ -650,7 +650,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
       // Verify random unknown GUID route rejection on API (does not leak internal tenant)
       const rawGuidGet = await request.get(`${API_URL}/api/v1/tenants/${crypto.randomUUID()}`, {
-        headers: { Authorization: `Bearer ${superadminToken}` },
+        headers: { Authorization: `Bearer ${superuserToken}` },
       });
       expect([400, 403, 404]).toContain(rawGuidGet.status());
 
@@ -672,7 +672,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     const monitor = attachZeroErrorMonitor(page);
 
     try {
-      await loginViaUi(page, PLATFORM_SUPERADMIN_EMAIL, password, "http://localhost:3000/login");
+      await loginViaUi(page, PLATFORM_SUPERUSER_EMAIL, password, "http://localhost:3000/login");
       await resetLanguageCookie(page, "en");
       await setTheme(page, "dark");
 
@@ -837,16 +837,16 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await expect(subPage.locator("body")).toContainText(/SCRIPE/i, { timeout: 15_000 });
       await safeScreenshot(subPage, "08-scripe-subdomain-login-en.png", true);
 
-      // Sign in as scripeadmin on subdomain origin and verify landing + /tenants block
+      // Sign in as scripeuser on subdomain origin and verify landing + /tenants block
       await loginViaUi(
         subPage,
-        SCRIPE_ADMIN_USERNAME,
+        SCRIPE_USER_USERNAME,
         password,
         "http://scripe.localhost:3000/login",
       );
       expect(subPage.url()).not.toContain("/login");
 
-      // Platform /tenants must be blocked for scripeadmin
+      // Platform /tenants must be blocked for scripeuser
       await subPage.goto("http://scripe.localhost:3000/tenants");
       await waitForAppSettled(subPage);
       expect(subPage.url()).not.toMatch(/\/tenants$/);
@@ -871,7 +871,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         .catch(() => null);
       await loginViaUi(
         page,
-        SCRIPE_ADMIN_EMAIL,
+        SCRIPE_USER_EMAIL,
         password,
         "http://localhost:3000/login?_tenant=SCRIPE",
       );
@@ -1000,7 +1000,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
   // =========================================================================
   // QA-04: Force-Change-Password 12-Char UI + Logout Cookie Revocation
   // =========================================================================
-  test("QA-04 — Disposable commercial admin MustChangePassword 12-char checklist, EN+AR screenshots, and logout cookie/refresh revocation", async ({
+  test("QA-04 — Disposable commercial user MustChangePassword 12-char checklist, EN+AR screenshots, and logout cookie/refresh revocation", async ({
     browser,
     request,
   }) => {
@@ -1010,7 +1010,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
     let createdId: string | null = null;
     try {
-      const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
+      const ahlySession = await loginViaApi(request, AHLY_USER_EMAIL, password);
       const rolesRes = await request.get(`${API_URL}/api/v1/roles/current-tenant`, {
         headers: { Authorization: `Bearer ${ahlySession.accessToken}` },
       });
@@ -1026,7 +1026,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
       const mcpUsername = `qa_mcp_${runTag}`;
       const mcpEmail = `qa.mcp.${runTag}@scripe-dev.local`;
-      const createRes = await request.post(`${API_URL}/api/v1/admins/current-tenant`, {
+      const createRes = await request.post(`${API_URL}/api/v1/users/current-tenant`, {
         headers: mutationHeaders(ahlySession.accessToken),
         data: {
           username: mcpUsername,
@@ -1035,7 +1035,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           lastName: "MustChange",
           phoneNumber: "+201055501777",
           email: mcpEmail,
-          notes: "Disposable admin for force-change-password and logout verification",
+          notes: "Disposable user for force-change-password and logout verification",
           roleIds,
           userGroupIds: [],
           sendSetupEmail: false,
@@ -1044,11 +1044,11 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       });
       expect(
         createRes.ok(),
-        `Failed creating disposable admin: ${createRes.status()}`,
+        `Failed creating disposable user: ${createRes.status()}`,
       ).toBeTruthy();
       const createdBody = (await createRes.json()) as { id: string };
       createdId = createdBody.id;
-      createdAhlyAdminIds.push(createdId);
+      createdAhlyUserIds.push(createdId);
 
       // Sign in via UI -> verify redirect to /change-password
       await clearBrowserSession(page);
@@ -1144,14 +1144,14 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       expect(refreshCookie, "Refresh token cookie must be cleared on logout").toBeUndefined();
 
       // Verify browser refresh call using cleared context fails (400/401 — no cookie sent)
-      const emptyRefreshRes = await context.request.post(`${API_URL}/api/v1/auth/admin/refresh`, {
+      const emptyRefreshRes = await context.request.post(`${API_URL}/api/v1/auth/user/refresh`, {
         data: {},
       });
       expect([400, 401]).toContain(emptyRefreshRes.status());
 
       // Verify replaying the old refresh token directly fails with 401 (server-side revocation)
       if (preLogoutRefreshCookie?.value) {
-        const replayRefreshRes = await request.post(`${API_URL}/api/v1/auth/admin/refresh`, {
+        const replayRefreshRes = await request.post(`${API_URL}/api/v1/auth/user/refresh`, {
           data: { refreshToken: preLogoutRefreshCookie.value },
         });
         expect(
@@ -1172,8 +1172,8 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await context.close();
       if (createdId) {
         try {
-          const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
-          await request.delete(`${API_URL}/api/v1/admins/${createdId}`, {
+          const ahlySession = await loginViaApi(request, AHLY_USER_EMAIL, password);
+          await request.delete(`${API_URL}/api/v1/users/${createdId}`, {
             headers: mutationHeaders(ahlySession.accessToken),
           });
         } catch {
@@ -1228,9 +1228,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     const regExistingRes = await sendSkippingRateLimit(() =>
       request.post(`${API_URL}/api/v1/auth/customer-account/register`, {
         data: {
-          username: SCRIPE_ADMIN_USERNAME,
+          username: SCRIPE_USER_USERNAME,
           password: `${password}Aa1!99`,
-          email: SCRIPE_ADMIN_EMAIL,
+          email: SCRIPE_USER_EMAIL,
           phoneNumber: "+201055501234",
           tenantCode: SCRIPE_TENANT_CODE,
         },
@@ -1313,7 +1313,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await signupContext.close();
     }
 
-    // 3. Superadmin /entitlements/billing-hub & /entitlements/analytics KPI exclusion
+    // 3. Superuser /entitlements/billing-hub & /entitlements/analytics KPI exclusion
     const platformContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const platformPage = await platformContext.newPage();
     const platformMonitor = attachZeroErrorMonitor(platformPage);
@@ -1321,7 +1321,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     try {
       await loginViaUi(
         platformPage,
-        PLATFORM_SUPERADMIN_EMAIL,
+        PLATFORM_SUPERUSER_EMAIL,
         password,
         "http://localhost:3000/login",
       );
@@ -1329,7 +1329,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await setTheme(platformPage, "dark");
 
       // API payload checks for commercial exclusion
-      const authHeaders = { Authorization: `Bearer ${superadminToken}` };
+      const authHeaders = { Authorization: `Bearer ${superuserToken}` };
       const [dashboardRes, subsRes, connectRes, eligibleRes, analyticsRes, healthRes] =
         await Promise.all([
           request.get(`${API_URL}/api/v1/billing/dashboard`, { headers: authHeaders }),
@@ -1415,7 +1415,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     try {
       await loginViaUi(
         mobilePage,
-        SCRIPE_ADMIN_EMAIL,
+        SCRIPE_USER_EMAIL,
         password,
         "http://localhost:3000/login?_tenant=SCRIPE",
       );
@@ -1590,7 +1590,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     try {
       await loginViaUi(
         subPage,
-        SCRIPE_ADMIN_USERNAME,
+        SCRIPE_USER_USERNAME,
         password,
         "http://scripe.localhost:3000/login",
       );

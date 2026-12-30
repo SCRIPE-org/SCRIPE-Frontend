@@ -4,14 +4,14 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Send, Mail, AtSign } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 
 /**
  * Props for {@link ProfileIdentityIdentifiersBar}.
  */
 export interface ProfileIdentityIdentifiersBarProps {
-  /** Current administrator profile containing email, username, and verification status. */
-  profile: AdminProfile;
+  /** Current operator profile containing email, username, and verification status. */
+  profile: UserProfile;
   /** Optional handler to resend email verification link. */
   onSendEmailVerification?: () => Promise<unknown>;
   /** Indicates whether an email verification request is in flight. */
@@ -48,14 +48,14 @@ export function ProfileIdentityIdentifiersBar({
             {profile.isEmailVerified ? (
               <Badge
                 variant="outline"
-                className="border-success/30 text-success text-[10px] py-0 px-1.5"
+                className="border-success/30 text-success text-[11px] py-0 px-1.5"
               >
                 {t("profile.verified")}
               </Badge>
             ) : (
               <Badge
                 variant="outline"
-                className="border-warning/30 text-warning text-[10px] py-0 px-1.5"
+                className="border-warning/30 text-warning text-[11px] py-0 px-1.5"
               >
                 {t("profile.unverified")}
               </Badge>
@@ -106,7 +106,7 @@ export function ProfileIdentityIdentifiersBar({
             <span className="text-xs font-medium text-nx-ink-2">{t("profile.username")}</span>
             <Badge
               variant="outline"
-              className="border-nx-line text-nx-ink-3 text-[10px] py-0 px-1.5"
+              className="border-nx-line text-nx-ink-3 text-[11px] py-0 px-1.5"
             >
               {t("profile.stepUpProtectedBadge")}
             </Badge>

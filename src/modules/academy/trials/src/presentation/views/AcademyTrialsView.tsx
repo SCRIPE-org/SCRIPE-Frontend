@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
-import Link from "@core/routing/link";
 import {
-  ArrowLeft,
   Calendar,
   CheckCircle2,
   ClipboardCheck,
@@ -17,6 +15,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { PageHeader } from "@core/ui/page-header";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
 import { AcademyWorkspaceGate } from "@modules/academy/shared";
@@ -144,7 +143,7 @@ function TrialWorkspace() {
   );
   return (
     <AcademyWorkspaceGate>
-      <div className="min-h-screen bg-nx-ground text-nx-ink p-5 sm:p-7 space-y-5" dir={direction}>
+      <div className="space-y-5 text-nx-ink" dir={direction}>
         {!vm.canView ? (
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
@@ -153,51 +152,33 @@ function TrialWorkspace() {
           </Alert>
         ) : (
           <>
-            <div className="flex items-center gap-2 text-xs font-medium text-nx-ink-2">
-              <Link
-                href="/academy"
-                className="hover:text-nx-ink transition-colors flex items-center gap-1"
-              >
-                <ArrowLeft className="h-3 w-3 rtl:rotate-180" aria-hidden="true" />
-                <span>{t("academyTrials.breadcrumbOverview")}</span>
-              </Link>
-              <span>/</span>
-              <span className="text-nx-ink font-semibold">{t("academyTrials.pageTitle")}</span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-nx-accent bg-nx-raised text-nx-accent shrink-0">
-                  <ClipboardCheck className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-semibold tracking-tight text-nx-ink leading-tight">
-                    {t("academyTrials.pageTitle")}
-                  </h1>
-                  <p className="text-xs text-nx-ink-2 mt-0.5">{t("academyTrials.pageSubtitle")}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => vm.exportCsv(filteredTrials)}
-                  className="gap-1.5"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t("academyTrials.exportCsv")}</span>
-                </Button>
-
-                {vm.canCreate && (
-                  <Button type="button" size="sm" onClick={openSchedule} className="gap-1.5">
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("academyTrials.scheduleTrial")}</span>
+            <PageHeader
+              title={t("academyTrials.pageTitle")}
+              description={t("academyTrials.pageSubtitle")}
+              icon={ClipboardCheck}
+              className="mb-0"
+              actions={
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => vm.exportCsv(filteredTrials)}
+                    className="gap-1.5"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t("academyTrials.exportCsv")}</span>
                   </Button>
-                )}
-              </div>
-            </div>
+
+                  {vm.canCreate && (
+                    <Button type="button" size="sm" onClick={openSchedule} className="gap-1.5">
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t("academyTrials.scheduleTrial")}</span>
+                    </Button>
+                  )}
+                </>
+              }
+            />
 
             <StatGrid items={kpiItems} columns={4} />
 

@@ -405,14 +405,14 @@ describe("Sileo Toast System — Core Controller", () => {
       document.documentElement.classList.add("light");
       expect(getResolvedThemeFill()).toBe("#ffffff");
 
-      // Explicit app dark returns #15181c
+      // Explicit app dark returns #0a0a0a
       document.documentElement.classList.remove("light");
       document.documentElement.classList.add("dark");
-      expect(getResolvedThemeFill()).toBe("#15181c");
+      expect(getResolvedThemeFill()).toBe("#0a0a0a");
 
       // Fallback when neither class exists consults OS matchMedia
       document.documentElement.classList.remove("dark");
-      expect(getResolvedThemeFill()).toBe("#15181c");
+      expect(getResolvedThemeFill()).toBe("#0a0a0a");
     } finally {
       Object.defineProperty(window, "matchMedia", {
         writable: true,

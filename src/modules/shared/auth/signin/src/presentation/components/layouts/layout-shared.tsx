@@ -62,11 +62,15 @@ export function MobileLogo({
   logoSrc,
   logoAlt,
   companyName,
+  asBrandText = false,
 }: {
   logoSrc: string;
   logoAlt: string;
   companyName: string;
+  /** Render the mobile wordmark as `<p>` when the layout already mounts a desktop `<h1>`. */
+  asBrandText?: boolean;
 }) {
+  const HeadingTag = asBrandText ? "p" : "h1";
   return (
     <div
       className="flex flex-col items-center gap-4 lg:hidden"
@@ -82,12 +86,12 @@ export function MobileLogo({
       >
         <LogoImg logoSrc={logoSrc} logoAlt={logoAlt} />
       </div>
-      <h1
+      <HeadingTag
         className="login-heading text-center tracking-tight text-[var(--login-text,var(--nx-ink))]"
         style={{ fontSize: "var(--login-size-headline, 24px)" }}
       >
         {formatBidiCompanyName(companyName)}
-      </h1>
+      </HeadingTag>
     </div>
   );
 }

@@ -1,10 +1,10 @@
-import { STORAGE_KEYS } from "../src/core/config/storage-keys.ts";
+import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from "../src/core/config/storage-keys.ts";
 import type { FontSize } from "../src/core/settings/types.ts";
 
 // Pre-paint hydration script: executes synchronously in <head> before <body>
 // paints or the theme provider mounts, aligning the 3-tier theme chain
-// (localStorage.theme > scr_pref_theme > "system"), locking data-shell="adaptive",
-// and stripping legacy cosmetic attributes without SSR/CSR flash.
+// (scr_theme [migrating legacy "theme"] > scr_pref_theme > "system"), locking
+// data-shell="adaptive", and stripping legacy cosmetic attributes without SSR/CSR flash.
 const PRE_PAINT_FONT_SIZES: Record<FontSize, string> = {
   xs: "13px",
   small: "14px",
@@ -20,19 +20,29 @@ export const PRE_PAINT_INIT_SCRIPT = `(function() {
     var ls = window.localStorage;
     var hasOwn = Object.prototype.hasOwnProperty;
     try {
-      ls.removeItem("scr_admin_prefs_version");
+      ls.removeItem("scr_user_prefs_version");
       ls.removeItem("scr_shell_mode");
     } catch (e) {}
 
     var isValidTheme = function(v) {
       return v === "light" || v === "dark" || v === "system";
     };
-    var rawTheme = ls.getItem("theme");
+    var rawTheme = ls.getItem(${JSON.stringify(STORAGE_KEYS.THEME)});
     var theme = isValidTheme(rawTheme) ? rawTheme : null;
+    if (!theme) {
+      var legacyTheme = ls.getItem(${JSON.stringify(LEGACY_STORAGE_KEYS.THEME)});
+      if (isValidTheme(legacyTheme)) {
+        theme = legacyTheme;
+        try {
+          ls.setItem(${JSON.stringify(STORAGE_KEYS.THEME)}, legacyTheme);
+          ls.removeItem(${JSON.stringify(LEGACY_STORAGE_KEYS.THEME)});
+        } catch (e) {}
+      }
+    }
     if (!theme) {
       var prefTheme = ls.getItem(${JSON.stringify(STORAGE_KEYS.PREF_THEME)});
       if (isValidTheme(prefTheme)) {
-        // Do NOT promote scr_pref_theme into localStorage.theme; doing so
+        // Do NOT promote scr_pref_theme into scr_theme; doing so
         // falsely locks out server/tenant governedThemeMode updates.
         theme = prefTheme;
       }

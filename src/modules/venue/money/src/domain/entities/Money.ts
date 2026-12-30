@@ -5,7 +5,7 @@ export interface MoneyInvoice {
   id: string;
   invoiceNumber: string;
   status: string;
-  payerPartyId: string;
+  payerContactId: string;
   payerDisplayName?: string | null;
   reservationId: string | null;
   schedulableResourceId: string | null;
@@ -32,7 +32,7 @@ export interface MoneyPayment {
   amount: number;
   allocatedAmount: number;
   unallocatedAmount: number;
-  payerPartyId: string;
+  payerContactId: string;
   payerDisplayName?: string | null;
   reservationId: string | null;
   schedulableResourceId: string | null;
@@ -57,7 +57,7 @@ export interface MoneyPage<T> {
  */
 export interface MoneyListFilter {
   reservationId?: string;
-  payerPartyId?: string;
+  payerContactId?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
 }
@@ -66,7 +66,7 @@ export interface MoneyListFilter {
  * Documentation for module export
  */
 export interface RecordManualPaymentInput {
-  payerPartyId: string;
+  payerContactId: string;
   reservationId: string | null;
   schedulableResourceId: string | null;
   facilityResourceProfileId: string | null;

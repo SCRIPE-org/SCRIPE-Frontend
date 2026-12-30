@@ -18,7 +18,7 @@ import {
   type EvaluatedWorkflowTransition,
 } from "@modules/crm/types";
 import { QualifyLeadDialog } from "../components/QualifyLeadDialog";
-import { LinkPartyDialog } from "../components/LinkPartyDialog";
+import { LinkContactDialog } from "../components/LinkContactDialog";
 import { ConvertLeadDialog } from "../components/ConvertLeadDialog";
 import { AssignLeadOwnerDialog } from "../components/AssignLeadOwnerDialog";
 import { LeadDetailProfileCards } from "../components/LeadDetailProfileCards";
@@ -59,8 +59,8 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
     setIsQualifyOpen,
     qualifyDefaultDecision,
     setQualifyDefaultDecision,
-    isLinkPartyOpen,
-    setIsLinkPartyOpen,
+    isLinkContactOpen,
+    setIsLinkContactOpen,
     isConvertOpen,
     setIsConvertOpen,
     isAssignOwnerOpen,
@@ -71,10 +71,10 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
     handleUpdateLead,
     handleTransitionSubmit,
     handleQualifyLead,
-    handleLinkParty,
+    handleLinkContact,
     handleConvertLead,
     handleAssignLeadOwner,
-    linkPartyBeforeConvert,
+    linkContactBeforeConvert,
   } = useLeadDetailViewModel(leadId);
 
   const activeLeadWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("lead"));
@@ -224,9 +224,9 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
             setSubmitError(null);
             setIsAssignOwnerOpen(true);
           }}
-          onOpenLinkParty={() => {
+          onOpenLinkContact={() => {
             setSubmitError(null);
-            setIsLinkPartyOpen(true);
+            setIsLinkContactOpen(true);
           }}
           onOpenQualify={(decision) => {
             setQualifyDefaultDecision(decision);
@@ -242,7 +242,7 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
         {submitError &&
           !isEditOpen &&
           !isQualifyOpen &&
-          !isLinkPartyOpen &&
+          !isLinkContactOpen &&
           !isConvertOpen &&
           !isAssignOwnerOpen && (
             <Alert
@@ -377,11 +377,11 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
           isSubmitting={isSubmitting}
           submitError={submitError}
         />
-        <LinkPartyDialog
-          open={isLinkPartyOpen}
-          onOpenChange={setIsLinkPartyOpen}
+        <LinkContactDialog
+          open={isLinkContactOpen}
+          onOpenChange={setIsLinkContactOpen}
           lead={lead}
-          onSubmit={handleLinkParty}
+          onSubmit={handleLinkContact}
           isSubmitting={isSubmitting}
           submitError={submitError}
         />
@@ -389,7 +389,7 @@ export function LeadDetailView({ leadId }: LeadDetailViewProps) {
           open={isConvertOpen}
           onOpenChange={setIsConvertOpen}
           lead={lead}
-          onLinkPartyBeforeConvert={linkPartyBeforeConvert}
+          onLinkContactBeforeConvert={linkContactBeforeConvert}
           onSubmit={handleConvertLead}
           isSubmitting={isSubmitting}
           submitError={submitError}

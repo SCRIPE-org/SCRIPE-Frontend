@@ -1,0 +1,399 @@
+"use client";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@core/ui/dialog";
+import { Button } from "@core/ui/button";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { Checkbox } from "@core/ui/checkbox";
+import {
+  User,
+  Phone,
+  Mail,
+  Calendar,
+  ShieldCheck,
+  Loader2,
+  ChevronDown,
+  ChevronUp,
+  AlertTriangle,
+  RefreshCw,
+} from "lucide-react";
+import type { CreatePersonParams } from "../../../domain/interfaces/IContactRepository";
+import { useCreatePersonDialogViewModel } from "../../viewmodels/useCreatePersonDialogViewModel";
+
+interface CreatePersonDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (params: CreatePersonParams) => Promise<string>;
+  onSuccessNavigate?: (contactId: string) => void;
+  existingContactNames?: string[];
+}
+
+/**
+ * Modal dialog for creating a new Person contact with primary contact details.
+ */
+export function CreatePersonDialog({
+  open,
+  onOpenChange,
+  onSubmit,
+  onSuccessNavigate,
+  existingContactNames = [],
+}: CreatePersonDialogProps) {
+  const {
+    t,
+    fullName,
+    setFullName,
+    displayName,
+    setDisplayName,
+    givenName,
+    setGivenName,
+    middleNames,
+    setMiddleNames,
+    familyName,
+    setFamilyName,
+    showAdditionalNames,
+    setShowAdditionalNames,
+    dateOfBirth,
+    setDateOfBirth,
+    isMinor,
+    setIsMinor,
+    phone,
+    setPhone,
+    email,
+    setEmail,
+    error,
+    setError,
+    isSubmitting,
+    partialSaveState,
+    isRetrying,
+    retryError,
+    isPossibleDuplicate,
+    handleClose,
+    handleRetryAttach,
+    handleSubmit,
+  } = useCreatePersonDialogViewModel({
+    onOpenChange,
+    onSubmit,
+    onSuccessNavigate,
+    existingContactNames,
+  });
+
+  if (partialSaveState) {
+    return (
+      <Dialog open={open} onOpenChange={handleClose}>
+        <DialogContent className="sm:max-w-[540px]">
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-warning/10 text-nx-warning-strong">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <DialogTitle>
+                  {t("contact.dialog.partialSaveTitle") || "Contact Identity Created"}
+                </DialogTitle>
+                <DialogDescription>
+                  {t("contact.dialog.partialSaveDesc") ||
+                    "The contact record was created with canonical ID, but secondary contact points failed to attach."}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            <div className="border-nx-line bg-nx-raised space-y-2.5 rounded-lg border p-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-nx-ink-3">Canonical Contact ID</span>
+                <span className="font-mono font-semibold text-nx-ink">
+                  {partialSaveState.contactId}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-nx-ink-3">Full Name</span>
+                <span className="font-medium text-nx-ink">{partialSaveState.fullName}</span>
+              </div>
+              {partialSaveState.failedPhone && (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-nx-ink-3">Pending Phone</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedPhone}
+                  </span>
+                </div>
+              )}
+              {partialSaveState.failedEmail && (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-nx-ink-3">Pending Email</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedEmail}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {retryError && (
+              <div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
+                {retryError}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                const contactId = partialSaveState.contactId;
+                handleClose();
+                if (onSuccessNavigate && contactId) {
+                  onSuccessNavigate(contactId);
+                }
+              }}
+              disabled={isRetrying}
+            >
+              {t("contact.dialog.continueToProfile") || "Continue to Profile"}
+            </Button>
+            <Button type="button" onClick={handleRetryAttach} disabled={isRetrying}>
+              {isRetrying ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t("contact.dialog.retryAttachContact") || "Retrying..."}
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="me-2 h-4 w-4" />
+                  {t("contact.dialog.retryAttachContact") || "Retry Attach Contact Details"}
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[540px]">
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              <div className="bg-nx-accent-wash flex h-9 w-9 items-center justify-center rounded-lg text-nx-accent">
+                <User className="h-5 w-5" />
+              </div>
+              <div>
+                <DialogTitle>{t("contact.dialog.createPersonTitle")}</DialogTitle>
+                <DialogDescription>{t("contact.dialog.createPersonDesc")}</DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                {error}
+              </div>
+            )}
+
+            {/* Full Name */}
+            <div className="grid gap-2">
+              <Label htmlFor="person-full-name" className="font-medium text-nx-ink">
+                {t("contact.dialog.fullName")} <span className="text-destructive">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="person-full-name"
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder={t("contact.dialog.fullNamePlaceholder")}
+                  disabled={isSubmitting}
+                  required
+                />
+              </div>
+              <p className="text-xs text-nx-ink-3">{t("contact.dialog.fullNameHelp")}</p>
+
+              {/* Duplicate Detection Warning */}
+              {isPossibleDuplicate && (
+                <div className="flex items-center gap-2 rounded-md border border-warning/20 bg-warning/10 p-2.5 text-xs text-nx-warning-strong">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <span>{t("contact.dialog.duplicateWarning")}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Optional Additional Names Accordion */}
+            <div className="border-nx-line bg-nx-raised rounded-lg border p-3">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setShowAdditionalNames(!showAdditionalNames)}
+                className="flex h-auto w-full items-center justify-between p-0 text-xs font-medium text-nx-ink transition-colors hover:bg-transparent hover:text-nx-accent"
+              >
+                <span>{t("contact.dialog.additionalNames")}</span>
+                {showAdditionalNames ? (
+                  <ChevronUp className="h-3.5 w-3.5 text-nx-ink-3" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 text-nx-ink-3" />
+                )}
+              </Button>
+
+              {showAdditionalNames && (
+                <div className="border-nx-line mt-2 grid gap-3 border-t pt-3">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="person-display-name" className="text-xs text-nx-ink-2">
+                      {t("contact.dialog.displayName")}
+                    </Label>
+                    <Input
+                      id="person-display-name"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder={t("contact.dialog.displayNamePlaceholder")}
+                      disabled={isSubmitting}
+                      className="h-8 text-xs"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="person-given-name" className="text-xs text-nx-ink-2">
+                        {t("contact.dialog.givenName")}
+                      </Label>
+                      <Input
+                        id="person-given-name"
+                        value={givenName}
+                        onChange={(e) => setGivenName(e.target.value)}
+                        placeholder="John"
+                        disabled={isSubmitting}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="person-middle-names" className="text-xs text-nx-ink-2">
+                        {t("contact.dialog.middleNames")}
+                      </Label>
+                      <Input
+                        id="person-middle-names"
+                        value={middleNames}
+                        onChange={(e) => setMiddleNames(e.target.value)}
+                        placeholder="M."
+                        disabled={isSubmitting}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="person-family-name" className="text-xs text-nx-ink-2">
+                        {t("contact.dialog.familyName")}
+                      </Label>
+                      <Input
+                        id="person-family-name"
+                        value={familyName}
+                        onChange={(e) => setFamilyName(e.target.value)}
+                        placeholder="Doe"
+                        disabled={isSubmitting}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Date of Birth & Minor Flag */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="person-dob" className="flex items-center gap-1.5 text-nx-ink">
+                  <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
+                  {t("contact.dialog.dob")}
+                </Label>
+                <Input
+                  id="person-dob"
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-6">
+                <Checkbox
+                  id="person-is-minor"
+                  checked={isMinor}
+                  onCheckedChange={(checked) => setIsMinor(checked === true)}
+                  disabled={isSubmitting}
+                />
+                <Label
+                  htmlFor="person-is-minor"
+                  className="flex cursor-pointer items-center gap-1 text-xs text-nx-ink"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-nx-accent" />
+                  {t("contact.dialog.isMinorLabel")}
+                </Label>
+              </div>
+            </div>
+
+            {/* Contact Methods */}
+            <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="person-phone" className="flex items-center gap-1.5 text-nx-ink">
+                  <Phone className="h-3.5 w-3.5 text-nx-ink-3" />
+                  {t("contact.dialog.phone")}
+                </Label>
+                <Input
+                  id="person-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={t("contact.dialog.phonePlaceholder")}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="person-email" className="flex items-center gap-1.5 text-nx-ink">
+                  <Mail className="h-3.5 w-3.5 text-nx-ink-3" />
+                  {t("contact.dialog.email")}
+                </Label>
+                <Input
+                  id="person-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("contact.dialog.emailPlaceholder")}
+                  disabled={isSubmitting}
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
+              {t("contact.dialog.cancel")}
+            </Button>
+            <Button type="submit" disabled={isSubmitting || !fullName.trim()}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t("contact.dialog.create")}...
+                </>
+              ) : (
+                t("contact.dialog.create") || "Create Person"
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

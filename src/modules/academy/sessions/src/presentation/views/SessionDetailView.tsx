@@ -35,7 +35,7 @@ export function SessionDetailView({ id }: { id: string }) {
       <section
         dir={direction}
         aria-labelledby="session-title"
-        className="mx-auto w-full max-w-5xl min-w-0 space-y-5 p-4 text-nx-ink sm:p-6"
+        className="mx-auto w-full max-w-5xl min-w-0 space-y-5 text-nx-ink"
       >
         <Button asChild variant="ghost" className="min-h-11 gap-2">
           <Link href="/academy/sessions">

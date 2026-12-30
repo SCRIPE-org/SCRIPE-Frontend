@@ -1,7 +1,7 @@
 /**
  * Change Subscription Dialog
  *
- * Allows admins to switch a tenant to a different edition/plan.
+ * Allows users to switch a tenant to a different edition/plan.
  * Supports edition selection, billing cycle, promotions, and currency.
  */
 "use client";

@@ -21,6 +21,26 @@ function parseGovernedThemeMode(value: unknown): GovernedThemeMode {
   return "system";
 }
 
+function parseOptionalThemeMode(value: unknown): GovernedThemeMode | null {
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "light" || normalized === "dark" || normalized === "system") {
+      return normalized;
+    }
+  }
+  return null;
+}
+
+function parseOptionalLanguage(value: unknown): "en" | "ar" | null {
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "en" || normalized === "ar") {
+      return normalized;
+    }
+  }
+  return null;
+}
+
 function normalizeOptionalString(value: string | null | undefined): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
@@ -52,6 +72,10 @@ export class TenantBrandingMapper {
       statusReason: model.statusReason ?? null,
       loginBrandingJson: model.loginBrandingJson ?? null,
       loginTextOverridesJson: model.loginTextOverridesJson ?? null,
+      defaultThemeMode: parseOptionalThemeMode(model.defaultThemeMode),
+      defaultLanguage: parseOptionalLanguage(model.defaultLanguage),
+      defaultSidebarCollapsed:
+        typeof model.defaultSidebarCollapsed === "boolean" ? model.defaultSidebarCollapsed : null,
       dashboardThemeJson: model.dashboardThemeJson ?? null,
       termsOfServiceUrl: normalizeOptionalString(model.termsOfServiceUrl),
       privacyPolicyUrl: normalizeOptionalString(model.privacyPolicyUrl),

@@ -11,7 +11,7 @@ import { usePathname } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { cn } from "@core/common/utils";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type {
   AccountPrincipalContext,
   SovereignAccountFeatureFlags,
@@ -20,7 +20,7 @@ import { ProfileRailSidebarSkeleton } from "./AccountSkeletons";
 import { ProfileRailIdentityCard, buildProfileRailCategories } from "./ProfileRailSidebarCard";
 
 interface ProfileRailLayoutProps {
-  profile?: AdminProfile | null;
+  profile?: UserProfile | null;
   principalContext?: AccountPrincipalContext | null;
   featureFlags?: SovereignAccountFeatureFlags | null;
   selectedAcademyId?: string;
@@ -44,10 +44,10 @@ export function ProfileRailLayout({
   const authUser = useAppStore((s) => s.user);
   const tenantCode = useAppStore((s) => s.tenantCode);
   const resolvedPrincipal = principalContext ?? profile?.principalContext ?? null;
-  const isPlatformAdmin = resolvedPrincipal
-    ? resolvedPrincipal.principalKind === "PlatformAdmin"
+  const isPlatformUser = resolvedPrincipal
+    ? resolvedPrincipal.principalKind === "PlatformUser"
     : Boolean(authUser && !authUser.tenantId && !tenantCode);
-  const categories = buildProfileRailCategories(t, isPlatformAdmin, featureFlags);
+  const categories = buildProfileRailCategories(t, isPlatformUser, featureFlags);
 
   const isItemActive = (itemHref: string) =>
     pathname === itemHref || pathname.startsWith(`${itemHref}/`);
@@ -74,7 +74,7 @@ export function ProfileRailLayout({
             <ProfileRailIdentityCard
               profile={profile}
               principalContext={principalContext}
-              isPlatformAdmin={isPlatformAdmin}
+              isPlatformUser={isPlatformUser}
               branchOptions={branchOptions}
               activeAcademy={activeAcademy}
               onSwitchAcademy={onSwitchAcademy}
@@ -86,7 +86,7 @@ export function ProfileRailLayout({
             >
               {categories.map((cat) => (
                 <div key={cat.id} className="space-y-1">
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-nx-ink-3">
+                  <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
                     {cat.title}
                   </div>
                   {cat.items.map((item) => {
@@ -116,7 +116,7 @@ export function ProfileRailLayout({
                           <div className="truncate">{item.label}</div>
                           <div
                             className={cn(
-                              "text-[10px] truncate leading-tight",
+                              "text-[11px] truncate leading-tight",
                               active ? "text-nx-accent" : "text-nx-ink-3",
                             )}
                           >

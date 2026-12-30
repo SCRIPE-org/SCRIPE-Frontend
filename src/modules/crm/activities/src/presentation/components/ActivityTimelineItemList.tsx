@@ -139,7 +139,7 @@ export function ActivityTimelineItemList({
               </div>
 
               {isMasked ? (
-                <div className="flex items-center gap-1.5 p-2 rounded bg-nx-raised border border-nx-line text-[11px] text-nx-ink-3 italic">
+                <div className="flex items-center gap-1.5 p-2 rounded bg-nx-raised border border-nx-line text-[11px] text-nx-ink-3">
                   <ShieldAlert className="size-3 text-nx-warning-strong shrink-0" />
                   <span>{t("crmActivities.timeline.piiMasked")}</span>
                 </div>

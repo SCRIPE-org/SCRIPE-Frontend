@@ -8,14 +8,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "@core/routing/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Switch } from "@core/ui/switch";
 import { Building2, ShieldCheck } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type {
   SovereignAccountContext,
   SovereignSecuritySlice,
@@ -29,8 +29,8 @@ import { TelemetryHudBadges } from "./TelemetryHudBadges";
 
 /** Props for {@link ProfileTelemetryHud}. */
 export interface ProfileTelemetryHudProps {
-  /** Legacy admin profile fallback used when sovereign context is not yet loaded. */
-  profile?: AdminProfile | null;
+  /** Legacy user profile fallback used when sovereign context is not yet loaded. */
+  profile?: UserProfile | null;
   /** Sovereign account context containing tenant, staff code, posture score, and session counts. */
   accountContext?: SovereignAccountContext | null;
   /** Sovereign security slice fallback (accessible during mandatory MFA enrollment). */
@@ -67,7 +67,7 @@ export function ProfileTelemetryHud({
   const router = useRouter();
   const [checklistOpen, setChecklistOpen] = useState(false);
   const authUser = useAppStore((s) => s.user);
-  const { isPlatform, isTenant, activeTenantName } = useAdminContext();
+  const { isPlatform, isTenant, activeTenantName } = useUserContext();
 
   const storeSudoActive = useSudoStore((s) => s.isActive);
   const sudoExpiresAtUtc = useSudoStore((s) => s.expiresAtUtc);
@@ -104,8 +104,8 @@ export function ProfileTelemetryHud({
 
   const checklistItems = buildPostureChecklistItems(accountContext, profile, t, security);
   const principalContext = accountContext?.principalContext;
-  const isPlatformAdmin = principalContext
-    ? principalContext.principalKind === "PlatformAdmin"
+  const isPlatformUser = principalContext
+    ? principalContext.principalKind === "PlatformUser"
     : isPlatform && Boolean(authUser);
 
   const isAvailable =
@@ -123,7 +123,7 @@ export function ProfileTelemetryHud({
         ? 1
         : 1;
 
-  const primaryOrgTitle = isPlatformAdmin
+  const primaryOrgTitle = isPlatformUser
     ? principalContext?.controlPlaneLabel || t("profile.hud.globalControlPlane")
     : principalContext?.activeTenantName ||
       accountContext?.clubAffiliation ||
@@ -133,11 +133,11 @@ export function ProfileTelemetryHud({
         ? t("chrome.section.organization", { defaultValue: "Organization" })
         : t("profile.hud.noOrganizationScoped"));
 
-  const secondaryBadgeText = isPlatformAdmin
+  const secondaryBadgeText = isPlatformUser
     ? t("profile.hud.soleRootGuard")
     : accountContext?.editionName || profile?.editionName || "";
 
-  const branchLabel = isPlatformAdmin
+  const branchLabel = isPlatformUser
     ? t("profile.hud.globalControlPlane")
     : accountContext?.activeBranchName ||
       principalContext?.activeBranchName ||
@@ -161,7 +161,7 @@ export function ProfileTelemetryHud({
                 {secondaryBadgeText && (
                   <Badge
                     variant="outline"
-                    className="border-primary/30 text-nx-accent text-[10px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
+                    className="border-primary/30 text-nx-accent text-[11px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
                   >
                     <ShieldCheck
                       className="h-3 w-3 shrink-0"
@@ -192,7 +192,7 @@ export function ProfileTelemetryHud({
                 <span className="text-[11px] font-semibold text-nx-ink leading-tight">
                   {isAvailable ? t("profile.hud.activeStatus") : t("profile.hud.standbyStatus")}
                 </span>
-                <span className="text-[10px] text-nx-ink-3">
+                <span className="text-[11px] text-nx-ink-3">
                   {isAvailable ? t("profile.hud.inSession") : t("profile.hud.offDuty")}
                 </span>
               </div>

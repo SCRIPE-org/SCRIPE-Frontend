@@ -4,7 +4,7 @@
  * Typed domain models for the B2B Account Console (/account/*) and
  * the consolidated Telemetry HUD & Security Posture Ring context.
  */
-import type { AdminCustomFieldItem } from "./AdminProfile";
+import type { UserCustomFieldItem } from "./UserProfile";
 
 export * from "./SovereignAccountWorkstationEntities";
 
@@ -29,11 +29,11 @@ export interface AccountBranchOption {
 }
 
 /**
- * Principal scope metadata distinguishing platform administrators from tenant users.
+ * Principal scope metadata distinguishing platform operators from tenant users.
  */
 export interface AccountPrincipalContext {
-  principalKind: "PlatformAdmin" | "TenantUser";
-  isSuperAdmin: boolean;
+  principalKind: "PlatformUser" | "TenantUser";
+  isSuperUser: boolean;
   controlPlaneLabel: string;
   activeTenantId?: string | null;
   activeTenantName?: string | null;
@@ -71,7 +71,7 @@ export interface SovereignAccountFeatureFlags {
  * Shared console telemetry context consumed by the account rail, HUD, and pages.
  */
 export interface SovereignAccountContext {
-  adminId: string;
+  userId: string;
   tenantId?: string | null;
   username: string;
   fullName: string;
@@ -123,7 +123,7 @@ export interface SovereignDossierSlice {
   isAvailableForOperations: boolean;
   securityScore: number;
   clubMemberships: ClubMembershipSummary[];
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   principalContext?: AccountPrincipalContext;
   rowVersion?: string;
 }
@@ -214,12 +214,12 @@ export interface PermissionProvenanceNode {
 }
 
 /**
- * Time-bounded authority delegation record between administrators.
+ * Time-bounded authority delegation record between operational users.
  */
-export interface AdminDelegationItem {
+export interface UserDelegationItem {
   id: string;
-  principalAdminId: string;
-  delegateAdminId: string;
+  principalUserId: string;
+  delegateUserId: string;
   delegateDisplayName: string;
   delegationType: string;
   grantedScopes: string[];
@@ -244,7 +244,7 @@ export interface GovernancePersonaOption {
  * Governance authority slice covering roles, provenance, delegations, and succession.
  */
 export interface SovereignGovernanceSlice {
-  isSuperAdmin?: boolean;
+  isSuperUser?: boolean;
   isProtected?: boolean;
   isDelegationFeatureEnabled: boolean;
   activeTenantName?: string | null;
@@ -258,8 +258,8 @@ export interface SovereignGovernanceSlice {
   }>;
   effectivePermissions: string[];
   provenanceGraph: PermissionProvenanceNode[];
-  delegations: AdminDelegationItem[];
-  successionCustodianAdminId?: string | null;
+  delegations: UserDelegationItem[];
+  successionCustodianUserId?: string | null;
   successionCustodianName?: string | null;
   simulatorPersonas: GovernancePersonaOption[];
 }

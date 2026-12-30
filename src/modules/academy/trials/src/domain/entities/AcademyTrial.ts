@@ -27,7 +27,7 @@ export interface AcademyTrial {
   technicalScore?: number | null;
   technicalNotes?: string | null;
   evaluatedAt?: string | null;
-  adminDecisionNotes?: string | null;
+  userDecisionNotes?: string | null;
   decidedBy?: string | null;
   decidedAt?: string | null;
   athleteDateOfBirth?: string | null;
@@ -94,5 +94,5 @@ export interface TrialRubric {
 export interface DecideTrialPayload {
   approved: boolean;
   waitlisted: boolean;
-  adminDecisionNotes?: string | null;
+  userDecisionNotes?: string | null;
 }

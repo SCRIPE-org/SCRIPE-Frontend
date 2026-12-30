@@ -57,7 +57,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
                 className="h-7 text-xs text-nx-ink-3 hover:text-nx-ink p-1"
                 title={t("hrms.overview.openAttendanceModule")}
               >
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </Button>
             </Link>
           </div>
@@ -189,7 +189,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
           className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium"
         >
           <span>{t("hrms.overview.viewFullAttendance")}</span>
-          <ArrowRight className="h-3 w-3 rtl:rotate-180" />
+          <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden="true" />
         </Link>
       </div>
     </Card>

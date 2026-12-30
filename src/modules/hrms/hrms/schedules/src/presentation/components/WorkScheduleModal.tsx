@@ -365,7 +365,7 @@ export function WorkScheduleModal({
                         </span>
                       </div>
                     ) : (
-                      <span className="text-xs text-nx-ink-3 italic">
+                      <span className="text-xs text-nx-ink-3">
                         {t("workSchedules.restDay")}
                       </span>
                     )}

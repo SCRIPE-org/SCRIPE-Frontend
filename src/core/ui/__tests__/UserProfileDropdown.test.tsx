@@ -73,17 +73,18 @@ describe("UserProfileDropdown (FE-039 decoupled logout bridge & PBAC cleanup)", 
     mockCoreLogout.mockResolvedValue(undefined);
     useAppStore.setState({
       user: {
-        id: "admin-1",
-        username: "seif.admin",
+        id: "user-1",
+        username: "seif.user",
         firstName: "Seif",
         lastName: "Moustafa",
         phoneNumber: "+201000000000",
-        adminTypeName: "SuperAdmin",
+        userTypeName: "SuperUser",
         email: "seif@scripe.test",
         fullName: "Seif Moustafa",
         displayName: "Seif Moustafa",
         tenantId: "tenant-1",
-        isAdmin: true,
+        principalType: "user",
+        isOperationalUser: true,
       },
       permissions: [],
       roles: [],
@@ -91,7 +92,7 @@ describe("UserProfileDropdown (FE-039 decoupled logout bridge & PBAC cleanup)", 
     });
   });
 
-  it("renders CoreAuthUser profile identity, personal self-service rows without PermissionProvider, hides System/Tenant Settings, and delegates sign-out", () => {
+  it("renders SessionProfile profile identity, personal self-service rows without PermissionProvider, hides System/Tenant Settings, and delegates sign-out", () => {
     render(<UserProfileDropdown showName={true} />);
 
     expect(screen.getAllByText("Seif Moustafa").length).toBeGreaterThan(0);

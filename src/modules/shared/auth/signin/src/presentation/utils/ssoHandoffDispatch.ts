@@ -10,10 +10,15 @@ import {
 } from "@core/common/origin-routing";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { secureTokenService } from "@core/common/secure-token-service";
-import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import {
+  createSessionSupersededError,
+  getSignInGeneration,
+  recordRefreshSuccess,
+} from "@core/auth/session-refresh-coordinator";
+import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import { useAppStore } from "@core/store/useAppStore";
 import type { SsoCallbackResult } from "@modules/auth/core/domain/entities/SsoProvider";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import type { WorkspaceChoice } from "@modules/auth/core/domain/errors/AuthErrors";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
 import type { ISsoRepository } from "@modules/auth/core/domain/interfaces/ISsoRepository";
@@ -27,7 +32,7 @@ export interface SsoTwoFactorPendingData {
   email?: string;
   returnOrigin?: string | null;
   returnPath?: string | null;
-  principalType?: "admin" | "customer_account";
+  principalType?: "user" | "customer_account";
 }
 
 /** Injected dependencies for SSO callback handlers. */
@@ -35,11 +40,11 @@ export interface SsoCallbackDeps {
   authRepository: IAuthRepository;
   ssoRepository: ISsoRepository;
   setAuth: (
-    user: User,
+    user: SessionPrincipal,
     permissions: PermissionCode[],
-    roles: AdminRole[],
+    roles: UserRole[],
     isFreshLogin?: boolean,
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
   ) => void;
   setSubscriptionInfo: (
     status: string | null,
@@ -96,8 +101,8 @@ function resolveCurrentTenantCode(): string | null {
 
 /** Syncs the per-tab principal identity key and emits a scoped LOGIN_SUCCESS broadcast. */
 export function emitSsoLoginBroadcast(
-  user: User,
-  principalType: "admin" | "customer_account" = "admin",
+  user: SessionPrincipal,
+  principalType: "user" | "customer_account" = "user",
 ): void {
   const principalId = user?.id ? String(user.id) : null;
   const tenantId = user?.tenantId ?? null;
@@ -149,7 +154,7 @@ function resolvePostSsoRedirect(returnPath?: string | null): string | null {
   return null;
 }
 
-/** Returns true when an API error indicates the external identity is not linked to any admin account. */
+/** Returns true when an API error indicates the external identity is not linked to any user account. */
 export function isNoLinkedAccountError(error: unknown): boolean {
   const details = (error as { details?: { error?: string; code?: string } })?.details;
   return (
@@ -170,28 +175,27 @@ interface SsoSessionMeta {
 }
 
 async function completeAuthenticatedSession(
-  principalType: "admin" | "customer_account",
+  principalType: "user" | "customer_account",
   accessToken: string,
   meta: SsoSessionMeta,
   deps: SsoCallbackDeps,
   setters: SsoCallbackSetters,
 ): Promise<void> {
-  // The new family owns this callback even if the previous tab session was an admin.
-  const customer =
-    principalType === "customer_account"
-      ? await deps.authRepository.getCurrentPrincipal(principalType, accessToken)
-      : null;
-  secureTokenService.setAccessToken(accessToken);
-  const user = customer ?? (await deps.authRepository.getCurrentPrincipal("admin"));
+  const generation = getSignInGeneration();
+  const user = await deps.authRepository.getCurrentPrincipal(principalType, accessToken);
+  if (generation !== getSignInGeneration()) throw createSessionSupersededError();
+  if (!secureTokenService.setAccessToken(accessToken)) throw new Error("invalid_principal_token");
+  recordRefreshSuccess();
+  const installedGeneration = getSignInGeneration();
   deps.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],
-    (user.roles || []) as AdminRole[],
+    (user.roles || []) as UserRole[],
     true,
     principalType,
   );
   emitSsoLoginBroadcast(user, principalType);
-  if (principalType === "admin") {
+  if (principalType === "user") {
     deps.setSubscriptionInfo(
       meta.status ?? null,
       meta.gracePhase ?? null,
@@ -206,7 +210,7 @@ async function completeAuthenticatedSession(
   if (
     !mustChange &&
     !requireMfa &&
-    (principalType !== "admin" || meta.status !== "PendingPayment")
+    (principalType !== "user" || meta.status !== "PendingPayment")
   ) {
     deps.invalidateQueries();
   }
@@ -221,12 +225,14 @@ async function completeAuthenticatedSession(
     meta.returnOrigin,
   );
   setters.setState("success");
-  setTimeout(() => setters.redirectTo(targetPath), 300);
+  setTimeout(() => {
+    if (installedGeneration === getSignInGeneration()) setters.redirectTo(targetPath);
+  }, 300);
 }
 
-/** Completes an authenticated admin or portal user session after SSO/handoff redemption. */
+/** Completes an authenticated operational user or customer account session after SSO/handoff redemption. */
 export async function completePrincipalLogin(
-  principalType: "admin" | "customer_account",
+  principalType: "user" | "customer_account",
   accessToken: string,
   meta: SsoSessionMeta,
   deps: SsoCallbackDeps,
@@ -235,14 +241,14 @@ export async function completePrincipalLogin(
   return completeAuthenticatedSession(principalType, accessToken, meta, deps, setters);
 }
 
-/** Completes an authenticated admin session after OIDC or SAML callback redemption. */
-export async function completeAdminLogin(
+/** Completes an authenticated operational user session after OIDC or SAML callback redemption. */
+export async function completeUserLogin(
   accessToken: string,
   subscription: SsoSessionMeta,
   deps: SsoCallbackDeps,
   setters: SsoCallbackSetters,
 ): Promise<void> {
-  return completeAuthenticatedSession("admin", accessToken, subscription, deps, setters);
+  return completeAuthenticatedSession("user", accessToken, subscription, deps, setters);
 }
 
 /** Routes a redeemed SSO handoff/callback result into link completion, continuation, or session start. */
@@ -265,7 +271,7 @@ export async function dispatchCallbackResult(
   // Hybrid-2FA MUST resolve centrally on auth.scripe.org BEFORE forwarding any cross-origin
   // handoff ticket back to a verified custom domain or tenant workspace (#227/#228).
   if (result.requires2FA && result.twoFactorPendingToken && setters.setTwoFactorPending) {
-    if (result.type !== "admin" && result.type !== "customer_account")
+    if (result.type !== "user" && result.type !== "customer_account")
       throw new Error("invalid_principal_type");
     setters.setTwoFactorPending({
       token: result.twoFactorPendingToken,
@@ -309,7 +315,7 @@ export async function dispatchCallbackResult(
     return;
   }
 
-  if ((result.type === "admin" || result.type === "customer_account") && result.accessToken) {
+  if ((result.type === "user" || result.type === "customer_account") && result.accessToken) {
     await completeAuthenticatedSession(
       result.type,
       result.accessToken,

@@ -20,7 +20,7 @@ export const HUB_EVENTS = {
 
 // ─── Hub Methods (Client → Server) ───────────────────────────────────
 export const HUB_METHODS = {
-  /** Join the global group (super admin — all events) */
+  /** Join the global group (super user — all events) */
   JOIN_GLOBAL_GROUP: "JoinGlobalGroup",
   /** Leave the global group */
   LEAVE_GLOBAL_GROUP: "LeaveGlobalGroup",

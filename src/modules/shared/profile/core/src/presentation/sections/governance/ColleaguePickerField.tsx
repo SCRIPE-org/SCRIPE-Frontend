@@ -108,7 +108,7 @@ export function ColleaguePickerField({
                     </span>
                   </div>
                   {col.roleSummary && (
-                    <Badge variant="outline" className="text-[10px] border-nx-line shrink-0">
+                    <Badge variant="outline" className="text-[11px] border-nx-line shrink-0">
                       {col.roleSummary}
                     </Badge>
                   )}

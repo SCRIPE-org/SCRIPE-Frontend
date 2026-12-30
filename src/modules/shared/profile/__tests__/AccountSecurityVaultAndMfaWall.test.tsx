@@ -2,9 +2,10 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { authBroadcast } from "@core/common/broadcast-auth";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import { mapSecuritySlice } from "@modules/profile/core/src/data/mappers/SovereignAccountIdentityMapper";
 import type { SovereignSecuritySlice } from "@modules/profile/core/src/domain/entities/SovereignAccountEntities";
 import { useSecurityVaultViewModel } from "@modules/profile/core/src/presentation/viewmodels/useSecurityVaultViewModel";
@@ -21,6 +22,7 @@ import { useSovereignPreferencesSlice } from "@modules/profile/core/src/presenta
 import { useExternalLoginsViewModel } from "@modules/profile/core/src/presentation/viewmodels/useExternalLoginsViewModel";
 import { useIntegrationsFederationViewModel } from "@modules/profile/core/src/presentation/viewmodels/useIntegrationsFederationViewModel";
 import { sovereignAccountKeys } from "@modules/profile/core/src/presentation/utils/sovereignAccountKeys";
+import { AccountSecurityPage } from "@modules/profile/core/src/presentation/views/AccountSecurityPage";
 import { AccountSecurityView } from "@modules/profile/core/src/presentation/views/AccountSecurityView";
 import { ProfileRailLayout } from "@modules/profile/core/src/presentation/components/ProfileRailLayout";
 import { ProfileTelemetryHud } from "@modules/profile/core/src/presentation/components/ProfileTelemetryHud";
@@ -38,7 +40,7 @@ import { EnrollPasskeyNameStep } from "@modules/profile/core/src/presentation/co
 import { EnterpriseSsoProviderTile } from "@modules/profile/core/src/presentation/components/EnterpriseSsoProviderTile";
 import { ProfileInfoEditForm } from "@modules/profile/core/src/presentation/components/ProfileInfoEditForm";
 import { Dialog, DialogContent } from "@core/ui/dialog";
-import type { AdminProfile } from "@modules/profile/core/src/domain/entities/AdminProfile";
+import type { UserProfile } from "@modules/profile/core/src/domain/entities/UserProfile";
 import type { PasskeyCredential } from "@modules/profile/core/src/domain/entities/PasskeyCredential";
 import type { PasswordPolicyModel } from "@core/common/password-policy";
 
@@ -59,6 +61,8 @@ const mocks = vi.hoisted(() => ({
   listPasskeys: vi.fn(),
   removePasskey: vi.fn(),
   renamePasskey: vi.fn(),
+  enableCustomerAccount2FA: vi.fn(),
+  confirmCustomerAccount2FA: vi.fn(),
   enable2FA: vi.fn(),
   confirm2FA: vi.fn(),
   refreshToken: vi.fn(),
@@ -80,9 +84,14 @@ vi.mock("@core/routing/link", () => ({
 }));
 
 vi.mock("@core/routing/image", () => ({
-  default: ({ alt = "", ...props }: { alt?: string; [key: string]: unknown }) => (
-    <img alt={alt} {...props} />
-  ),
+  default: ({
+    alt = "",
+    unoptimized: _unoptimized,
+    ...props
+  }: {
+    alt?: string;
+    [key: string]: unknown;
+  }) => <img alt={alt} {...props} />,
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
@@ -147,6 +156,8 @@ vi.mock("@modules/profile/di", () => ({
       getSessions: () => mocks.getSessions(),
       revokeSession: (id: string) => mocks.revokeSession(id),
       revokeAllOtherSessions: () => mocks.revokeAllOtherSessions(),
+      enableCustomerAccount2FA: () => mocks.enableCustomerAccount2FA(),
+      confirmCustomerAccount2FA: (code: string) => mocks.confirmCustomerAccount2FA(code),
       enable2FA: () => mocks.enable2FA(),
       confirm2FA: (code: string) => mocks.confirm2FA(code),
       removePasskey: (id: string, sudoToken?: string) => mocks.removePasskey(id, sudoToken),
@@ -260,6 +271,8 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
 
   afterEach(() => {
     useAppStore.setState({
+      isAuthenticated: false,
+      principalType: null,
       user: null,
       tenantCode: null,
       requireMfaEnrollment: false,
@@ -311,6 +324,96 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     });
 
     expect(mocks.getProfile).not.toHaveBeenCalled();
+  });
+
+  it("discards customer TOTP setup after a replacement login with identical account and tenant IDs", async () => {
+    const customer = {
+      id: "customer-id",
+      username: "customer",
+      tenantId: "tenant",
+      isOperationalUser: false,
+    } as SessionPrincipal;
+    useAppStore.setState({
+      user: customer,
+      principalType: "customer_account",
+      isAuthenticated: true,
+      requireMfaEnrollment: true,
+    });
+    const setup = { qrCodeDataUri: "data:image/png;base64,eA==", backupCodes: [] };
+    mocks.enableCustomerAccount2FA
+      .mockResolvedValueOnce({ ...setup, manualEntryKey: "PREVIOUS-SETUP" })
+      .mockResolvedValueOnce({ ...setup, manualEntryKey: "NEW-SETUP" });
+    render(<AccountSecurityPage />, { wrapper: createWrapper() });
+    fireEvent.click(await screen.findByRole("button", { name: "common.enable" }));
+    expect(await screen.findByText("PREVIOUS-SETUP")).toBeInTheDocument();
+
+    act(() => {
+      expect(
+        authBroadcast.reconcileSessionInstanceId("2.customer", { invalidateActiveFlights: true }),
+      ).toBe(true);
+    });
+
+    expect(screen.queryByText("PREVIOUS-SETUP")).not.toBeInTheDocument();
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
+    fireEvent.click(await screen.findByRole("button", { name: "common.enable" }));
+    expect(await screen.findByText("NEW-SETUP")).toBeInTheDocument();
+    expect(mocks.enableCustomerAccount2FA).toHaveBeenCalledTimes(2);
+    expect(mocks.confirmCustomerAccount2FA).not.toHaveBeenCalled();
+    expect(mocks.refreshToken).not.toHaveBeenCalled();
+  });
+
+  it("enrolls customer accounts without operational calls and retries only policy refresh", async () => {
+    useAppStore.setState({
+      user: {
+        id: "customer-id",
+        username: "customer",
+        tenantId: "tenant",
+        isOperationalUser: false,
+      } as SessionPrincipal,
+      principalType: "customer_account",
+      isAuthenticated: true,
+      requireMfaEnrollment: true,
+    });
+    mocks.enableCustomerAccount2FA.mockResolvedValueOnce({
+      qrCodeDataUri: "data:image/png;base64,eA==",
+      manualEntryKey: "MOCK-SETUP",
+      backupCodes: ["CUSTOMER-CODE-01"],
+    });
+    mocks.confirmCustomerAccount2FA.mockResolvedValueOnce(undefined);
+    mocks.refreshToken
+      .mockResolvedValueOnce({ kind: "err", error: new Error("offline") })
+      .mockResolvedValueOnce({ kind: "ok", value: { requireMfaEnrollment: false } });
+    render(<AccountSecurityPage />, { wrapper: createWrapper() });
+    fireEvent.click(await screen.findByRole("button", { name: "common.enable" }));
+    fireEvent.click(await screen.findByRole("button", { name: "profile.common.continue" }));
+    fireEvent.change(await screen.findByPlaceholderText("000000"), { target: { value: "123456" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.security.twoFactor.setup.verifyButton" }),
+    );
+    expect(await screen.findByText("CUSTOMER-CODE-01")).toBeInTheDocument();
+    expect(mocks.confirmCustomerAccount2FA).toHaveBeenCalledWith("123456");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(mocks.refreshToken).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "profile.common.done" }));
+    const retry = await screen.findByRole("button", { name: "common.retry" });
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(true);
+    expect(mocks.replace).not.toHaveBeenCalled();
+    fireEvent.click(retry);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/"));
+    expect(useAppStore.getState().requireMfaEnrollment).toBe(false);
+    expect(mocks.refreshToken).toHaveBeenCalledTimes(2);
+    expect(mocks.enableCustomerAccount2FA).toHaveBeenCalledTimes(1);
+    expect(mocks.confirmCustomerAccount2FA).toHaveBeenCalledTimes(1);
+    for (const call of [
+      mocks.getContext,
+      mocks.getSecurity,
+      mocks.getPasswordPolicy,
+      mocks.listPasskeys,
+      mocks.enable2FA,
+      mocks.confirm2FA,
+    ]) {
+      expect(call).not.toHaveBeenCalled();
+    }
   });
 
   it("keeps TwoFactorWizardModal open on the backup recovery codes step after confirm and finalizes MFA enrollment only on Done", async () => {
@@ -416,16 +519,17 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
   });
 
   it("gates blocked account queries, renders identity fallbacks cleanly, and hides non-enrollment controls behind mfa_enroll wall", async () => {
-    const tenantUser = new User({
-      id: "admin-1",
-      username: "karim.admin",
+    const tenantUser = new SessionPrincipal({
+      principalType: "user",
+      id: "user-1",
+      username: "karim.user",
       firstName: "Karim",
       lastName: "Hassan",
       phoneNumber: "+201000000000",
-      adminTypeName: "TenantAdmin",
+      userTypeName: "TenantUser",
       email: "karim@ahly.test",
       tenantId: "tenant-ahly",
-      isSuperAdmin: false,
+      isSuperUser: false,
     });
 
     useAppStore.setState({
@@ -485,7 +589,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         isTwoFactorEnabled: false,
         email: "karim@ahly.test",
         phoneNumber: "+201000000000",
-      } as AdminProfile,
+      } as UserProfile,
       (key) => key,
       { isTwoFactorEnabled: true, postureChecklist: [], isPasswordExpired: false },
     );
@@ -493,7 +597,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
 
     // Rail renders authentic fallback identity without stuck skeletons
     expect(screen.getByText("Karim Hassan")).toBeInTheDocument();
-    expect(screen.getByText("@karim.admin")).toBeInTheDocument();
+    expect(screen.getByText("@karim.user")).toBeInTheDocument();
 
     // HUD displays real /account/security posture score and resolved tenant context
     expect(screen.getByText("65%")).toBeInTheDocument();
@@ -649,7 +753,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
           firstName="Tariq"
           lastName="Nabil"
           phoneNumber=""
-          adminTypeName=""
+          userTypeName=""
           bio=""
           isSubmitting={false}
           customFields={[]}
@@ -677,7 +781,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
       "flex-col",
     );
     expect(screen.getByText("profile.roleDefault")).toBeInTheDocument();
-    expect(screen.queryByText("SuperAdmin")).not.toBeInTheDocument();
+    expect(screen.queryByText("SuperUser")).not.toBeInTheDocument();
 
     // 4. EnterpriseSsoProviderTile safe async unlink without unhandled rejection + BiDi email
     const failingUnlink = vi.fn().mockRejectedValue(new Error("Sudo verification was cancelled."));

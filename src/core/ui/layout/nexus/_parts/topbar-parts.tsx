@@ -3,7 +3,7 @@
 import React from "react";
 import { Search, Home, ChevronDown, Lock } from "lucide-react";
 import { startRoutingProgress } from "@core/ui/routing-progress-bar";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { Button } from "@core/ui/button";
 import {
   PanelMenuIcon,
@@ -299,7 +299,7 @@ export function TopbarBreadcrumbs({
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const normalizedPath = pathname.toLowerCase().replace(/\/+$/, "") || "/";
-  const { isPlatform: isPlatformContext } = useAdminContext();
+  const { isPlatform: isPlatformContext } = useUserContext();
   const workspaceRouteMap = useNavigationStore((s) => s?.workspaceRouteMap);
   const routesLoaded = useNavigationStore((s) => s?.routesLoaded);
   const hasRouteAccess = useNavigationStore((s) => s?.hasRouteAccess);

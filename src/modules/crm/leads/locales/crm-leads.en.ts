@@ -14,7 +14,7 @@ export const en = {
       viewDetails: "View Details",
       qualify: "Qualify",
       disqualify: "Disqualify",
-      linkParty: "Link Organization / Contact",
+      linkContact: "Link Organization / Contact",
       assignOwner: "Assign Owner",
       claimLead: "Claim Lead",
       claimSuccessToast: "Lead claimed and assigned to you.",
@@ -125,17 +125,17 @@ export const en = {
       save: "Save Decision",
       saving: "Saving...",
     },
-    partyLink: {
+    contactLink: {
       dialogTitle: "Link Organization & Contact",
       dialogDescription:
         "Connect this lead to an existing Organization or Contact, or automatically create new records from the lead details.",
-      organizationPartyIdLabel: "Organization",
-      organizationPartyIdPlaceholder: "Select an organization...",
-      organizationPartyIdHint:
+      organizationContactIdLabel: "Organization",
+      organizationContactIdPlaceholder: "Select an organization...",
+      organizationContactIdHint:
         "Choose an existing organization or leave set to Auto-Create from the company name.",
-      personPartyIdLabel: "Contact Person",
-      personPartyIdPlaceholder: "Select a contact person...",
-      personPartyIdHint:
+      personContactIdLabel: "Contact Person",
+      personContactIdPlaceholder: "Select a contact person...",
+      personContactIdHint:
         "Choose an existing person or leave set to Auto-Create from the contact name.",
       autoCreateOption: "Auto-create new record from lead details",
       autoCreateMissing: "Automatically create missing Organization / Contact records",
@@ -145,7 +145,7 @@ export const en = {
       filterContacts: "Filter contacts...",
       save: "Link Organization & Contact",
       saving: "Linking...",
-      partyLinked: "Contact Linked",
+      contactLinked: "Contact Linked",
       autoCreateMatchLabel: 'Auto-create or match "{{name}}"',
     },
     assign: {
@@ -190,11 +190,11 @@ export const en = {
       amountLabel: "Estimated Commercial Value",
       amountPlaceholder: "10000",
       amountRequired: "Commercial value must be greater than zero",
-      partyRequiredForStage:
+      contactRequiredForStage:
         "A verified Account or Contact (or company/contact name on the lead) is required before converting directly into this stage.",
       closeDateLabel: "Target Close Date",
       initialStageLabel: "Initial Pipeline Stage",
-      partyRequiredSuffix: "Account/Contact Required",
+      contactRequiredSuffix: "Account/Contact Required",
       initialStageSuffix: "Initial Stage",
       baseCurrencyLabel: "Base",
       defaultStages: {
@@ -236,7 +236,7 @@ export const en = {
       bantTimeline: "Readiness",
       readyTag: "Contactable",
       missingContactTag: "Needs Contact Info",
-      linkPartyBtn: "Link Organization & Contact",
+      linkContactBtn: "Link Organization & Contact",
       qualifyLeadBtn: "Qualify Lead",
       disqualifyBtn: "Disqualify",
       convertBtn: "Convert to Deal",

@@ -2,7 +2,7 @@ import { test, expect, type Page, type APIRequestContext, type Response } from "
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 /**
  * SCRIPE Identity & Multi-Tenant SSO Remediation V2 — All-Tenants Live Unmocked Verification Suite
@@ -27,8 +27,8 @@ for (const dir of [PRIMARY_SCREENSHOT_DIR, MIRROR_SCREENSHOT_DIR]) {
   }
 }
 
-const AHLY_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
-const PLATFORM_ADMIN_ID = "superadmin";
+const AHLY_USER_EMAIL = "ahly.admin@scripe-dev.local";
+const PLATFORM_USER_ID = "superadmin";
 
 interface ZeroErrorMonitor {
   pageErrors: string[];
@@ -372,7 +372,7 @@ async function loginViaUi(
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
 
     const loginResPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
+      (res) => res.url().includes("/api/v1/auth/user/login") && res.request().method() === "POST",
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -447,15 +447,15 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
   let platformAccessToken = "";
   let ahlyAccessToken = "";
 
-  const superadminStoragePath = path.resolve(
+  const superuserStoragePath = path.resolve(
     process.cwd(),
     "test-results",
-    ".v2-superadmin-state.json",
+    ".v2-superuser-state.json",
   );
   const ahlyStoragePath = path.resolve(process.cwd(), "test-results", ".v2-ahly-state.json");
 
   test.beforeAll(() => {
-    password = getDevAdminPassword();
+    password = getDevUserPassword();
     fs.mkdirSync(path.resolve(process.cwd(), "test-results"), { recursive: true });
   });
 
@@ -681,9 +681,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
   });
 
   // =========================================================================
-  // GROUP C1: Platform Admin (superadmin) — /account/security, /settings/identity-providers, /tenants/[id]
+  // GROUP C1: Platform User (superuser) — /account/security, /settings/identity-providers, /tenants/[id]
   // =========================================================================
-  test("Group C1 — Platform Admin Account Security, IdP Settings & Tenant Governance (Screenshots 13..15)", async ({
+  test("Group C1 — Platform User Account Security, IdP Settings & Tenant Governance (Screenshots 13..15)", async ({
     browser,
     request,
   }) => {
@@ -693,10 +693,10 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
 
     try {
       await clearBrowserSession(page);
-      platformAccessToken = await loginViaUi(page, PLATFORM_ADMIN_ID, password);
+      platformAccessToken = await loginViaUi(page, PLATFORM_USER_ID, password);
       expect(platformAccessToken).toBeTruthy();
 
-      // 13. Platform Admin /account/security (real DB IdPs, 0 hardcoded catalog entries)
+      // 13. Platform User /account/security (real DB IdPs, 0 hardcoded catalog entries)
       await page.goto("/account/security");
       await waitForAppSettled(page);
       await setTheme(page, "dark");
@@ -716,9 +716,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
 
       await ssoCard.scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
-      await safeScreenshot(page, "13-platform-admin-account-security.png", true);
+      await safeScreenshot(page, "13-platform-user-account-security.png", true);
 
-      // 14. Platform Admin /settings/identity-providers (search, filter chips, empty state reset, <PasswordInput> toggle)
+      // 14. Platform User /settings/identity-providers (search, filter chips, empty state reset, <PasswordInput> toggle)
       await page.goto("/settings/identity-providers");
       await waitForAppSettled(page);
       await setTheme(page, "dark");
@@ -728,7 +728,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await expect(googleCard).toBeVisible({ timeout: 20_000 });
       await expect(microsoftCard).toBeVisible({ timeout: 20_000 });
 
-      await safeScreenshot(page, "14-platform-admin-idp-settings.png", true);
+      await safeScreenshot(page, "14-platform-user-idp-settings.png", true);
 
       // Search input test
       const searchInput = page.getByPlaceholder(/Search identity providers/i);
@@ -768,7 +768,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await waitForAppSettled(page);
       await verifyPasswordInputToggle(page, "idp-clientSecret");
 
-      // 15. Platform Admin /tenants/[id] Governance / Identity Providers tab
+      // 15. Platform User /tenants/[id] Governance / Identity Providers tab
       const tenantsRes = await sendSkippingRateLimit(() =>
         request.get(`${API_URL}/api/v1/tenants?pageSize=50`, {
           headers: { Authorization: `Bearer ${platformAccessToken}` },
@@ -798,7 +798,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await expect(page.locator("body")).toContainText("Al Ahly SC Enterprise SSO", {
         timeout: 15_000,
       });
-      await safeScreenshot(page, "15-platform-admin-tenant-governance-tab.png", true);
+      await safeScreenshot(page, "15-platform-user-tenant-governance-tab.png", true);
 
       // Open Create Identity Provider dialog on Governance tab and verify <PasswordInput> toggle
       const addProviderBtn = page.getByRole("button", { name: /Add (Identity )?Provider/i });
@@ -824,8 +824,8 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await expect(page.locator("#dialog-idp-mode")).toBeVisible({ timeout: 10_000 });
       await page.keyboard.press("Escape");
 
-      await context.storageState({ path: superadminStoragePath });
-      monitor.assertClean("Group C1 (Platform Admin Flows)");
+      await context.storageState({ path: superuserStoragePath });
+      monitor.assertClean("Group C1 (Platform User Flows)");
     } finally {
       monitor.detach();
       await context.close();
@@ -833,9 +833,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
   });
 
   // =========================================================================
-  // GROUP C2: Tenant Admin (ahly.admin) Account Security (Dark/Light/AR) & IdP Settings
+  // GROUP C2: Tenant User (ahly.user) Account Security (Dark/Light/AR) & IdP Settings
   // =========================================================================
-  test("Group C2 — Tenant Admin Account Security (Dark/Light/AR) & IdP Settings (Screenshots 16..19)", async ({
+  test("Group C2 — Tenant User Account Security (Dark/Light/AR) & IdP Settings (Screenshots 16..19)", async ({
     browser,
   }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -844,10 +844,10 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
 
     try {
       await clearBrowserSession(page);
-      ahlyAccessToken = await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
+      ahlyAccessToken = await loginViaUi(page, AHLY_USER_EMAIL, password);
       expect(ahlyAccessToken).toBeTruthy();
 
-      // 16. ahly.admin /account/security Dark mode
+      // 16. ahly.user /account/security Dark mode
       await page.goto("/account/security");
       await waitForAppSettled(page);
       await setTheme(page, "dark");
@@ -871,14 +871,14 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
 
       await ssoCard.scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
-      await safeScreenshot(page, "16-ahly-admin-account-security-dark.png", true);
+      await safeScreenshot(page, "16-ahly-user-account-security-dark.png", true);
 
-      // 17. ahly.admin /account/security Light mode
+      // 17. ahly.user /account/security Light mode
       await setTheme(page, "light");
       await expect(page.locator("html")).toHaveClass(/light/);
-      await safeScreenshot(page, "17-ahly-admin-account-security-light.png", true);
+      await safeScreenshot(page, "17-ahly-user-account-security-light.png", true);
 
-      // 18. ahly.admin /account/security Arabic RTL mode
+      // 18. ahly.user /account/security Arabic RTL mode
       await setTheme(page, "dark");
       await setLanguageAndReload(page, "ar");
       await setTheme(page, "dark");
@@ -889,13 +889,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await expect(page.getByTestId("connected-enterprise-sso-card")).toContainText(
         /[\u0600-\u06FF]/,
       );
-      await safeScreenshot(page, "18-ahly-admin-account-security-ar-rtl.png", true);
+      await safeScreenshot(page, "18-ahly-user-account-security-ar-rtl.png", true);
 
       // Restore EN before visiting IdP Settings
       await setLanguageAndReload(page, "en");
       await setTheme(page, "dark");
 
-      // 19. Tenant Admin /settings/identity-providers (search filter + live provider cards)
+      // 19. Tenant User /settings/identity-providers (search filter + live provider cards)
       await page.goto("/settings/identity-providers");
       await waitForAppSettled(page);
       await setTheme(page, "dark");
@@ -903,7 +903,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       const ahlyCard = page.getByTestId("identity-provider-card-ahly-okta");
       await expect(ahlyCard).toBeVisible({ timeout: 20_000 });
       await expect(ahlyCard).toContainText("Al Ahly SC Enterprise SSO");
-      await safeScreenshot(page, "19-ahly-admin-idp-settings.png", true);
+      await safeScreenshot(page, "19-ahly-user-idp-settings.png", true);
 
       const searchInput = page.getByPlaceholder(/Search identity providers/i);
       await searchInput.fill("Al Ahly");
@@ -915,7 +915,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await expect(ahlyCard).toBeVisible({ timeout: 15_000 });
 
       await context.storageState({ path: ahlyStoragePath });
-      monitor.assertClean("Group C2 (Tenant Admin Security + IdP Settings)");
+      monitor.assertClean("Group C2 (Tenant User Security + IdP Settings)");
     } finally {
       monitor.detach();
       await context.close();
@@ -1009,7 +1009,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await page.goto("/account/security");
       await waitForAppSettled(page);
       if (page.url().includes("/login")) {
-        ahlyAccessToken = await loginViaUi(page, AHLY_ADMIN_EMAIL, password);
+        ahlyAccessToken = await loginViaUi(page, AHLY_USER_EMAIL, password);
         await page.goto("/account/security");
         await waitForAppSettled(page);
       }
@@ -1067,7 +1067,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
         `Real backend POST .../logout failed: ${logoutRes.status()}`,
       ).toBeTruthy();
 
-      // Step 4.4: Verify POST /api/v1/auth/admin/logout expires/clears scripe_sudo_token cookie
+      // Step 4.4: Verify POST /api/v1/auth/user/logout expires/clears scripe_sudo_token cookie
       const logoutAllHeaders = await logoutRes.headersArray();
       const sudoSetCookieHeaders = logoutAllHeaders
         .filter(
@@ -1115,7 +1115,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await waitForAppSettled(page);
 
       // 21. Authenticate back in via the enrolled WebAuthn Passkey
-      await page.locator("#identifier").fill(AHLY_ADMIN_EMAIL);
+      await page.locator("#identifier").fill(AHLY_USER_EMAIL);
       await page.getByTestId("login-passkey-chip").click();
       await expect(page.getByTestId("passkey-authenticate-btn")).toBeVisible({ timeout: 10_000 });
       await page.getByTestId("passkey-authenticate-btn").click();
@@ -1139,7 +1139,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       const onSudoCheckResponse = async (res: Response) => {
         if (res.status() === 403 && res.url().includes("/passkeys")) {
           const txt = await res.text().catch(() => "");
-          if (txt.includes("SudoSessionMismatch") || txt.includes("different administrator")) {
+          if (txt.includes("SudoSessionMismatch") || txt.includes("different operator")) {
             sudoMismatch403s.push(`${res.status()} ${res.url()} -> ${txt}`);
           }
         }
@@ -1179,14 +1179,14 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
   // =========================================================================
   // GROUP C4: Live PBAC 403/404 Cross-Tenant & Platform Global IdP Enforcement
   // =========================================================================
-  test("Group C4 — PBAC 403/404 Enforcement for Tenant Admin Against Foreign & Platform Global IdPs", async ({
+  test("Group C4 — PBAC 403/404 Enforcement for Tenant User Against Foreign & Platform Global IdPs", async ({
     request,
   }) => {
     // Obtain fresh tokens if not already cached (e.g. if test run solo)
-    async function ensureApiToken(identifier: string, isPlatformAdmin: boolean): Promise<string> {
+    async function ensureApiToken(identifier: string, isPlatformUser: boolean): Promise<string> {
       const res = await sendSkippingRateLimit(() =>
-        request.post(`${API_URL}/api/v1/auth/admin/login`, {
-          data: { identifier, password, isPlatformAdmin },
+        request.post(`${API_URL}/api/v1/auth/user/login`, {
+          data: { identifier, password, isPlatformUser },
         }),
       );
       expect(res.ok(), `API login failed for ${identifier}: ${res.status()}`).toBeTruthy();
@@ -1194,9 +1194,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       return body.accessToken ?? body.data?.accessToken ?? "";
     }
 
-    const platTok = platformAccessToken || (await ensureApiToken(PLATFORM_ADMIN_ID, true));
-    // Re-login ahly.admin because Group C3 performed a real backend logout that revoked the earlier session!
-    const tenantTok = await ensureApiToken(AHLY_ADMIN_EMAIL, false);
+    const platTok = platformAccessToken || (await ensureApiToken(PLATFORM_USER_ID, true));
+    // Re-login ahly.user because Group C3 performed a real backend logout that revoked the earlier session!
+    const tenantTok = await ensureApiToken(AHLY_USER_EMAIL, false);
     expect(platTok).toBeTruthy();
     expect(tenantTok).toBeTruthy();
 
@@ -1236,14 +1236,14 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
     const googleGlobalIdp = globalIdps.find((p) => p.slug === "google");
     expect(googleGlobalIdp?.id, "Platform Global Google IdP must exist").toBeTruthy();
 
-    // 2) Assert Tenant Admin CANNOT query foreign tenant IdPs on governance surface (403/404)
+    // 2) Assert Tenant User CANNOT query foreign tenant IdPs on governance surface (403/404)
     const foreignGovGet = await request.get(
       `${API_URL}/api/v1/tenants/${falconTenant!.id}/identity-providers`,
       { headers: { Authorization: `Bearer ${tenantTok}` } },
     );
     expect([403, 404]).toContain(foreignGovGet.status());
 
-    // 3) Assert Tenant Admin CANNOT create an IdP under a foreign tenant (403/404)
+    // 3) Assert Tenant User CANNOT create an IdP under a foreign tenant (403/404)
     const foreignGovPost = await request.post(
       `${API_URL}/api/v1/tenants/${falconTenant!.id}/identity-providers`,
       {
@@ -1259,7 +1259,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
     );
     expect([403, 404]).toContain(foreignGovPost.status());
 
-    // 4) Assert Tenant Admin CANNOT read/mutate/delete a foreign tenant's IdP via /api/v1/identity-providers/{id}
+    // 4) Assert Tenant User CANNOT read/mutate/delete a foreign tenant's IdP via /api/v1/identity-providers/{id}
     const foreignIdpGet = await request.get(
       `${API_URL}/api/v1/identity-providers/${falconIdp!.id}`,
       {
@@ -1283,7 +1283,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
     );
     expect([403, 404]).toContain(foreignIdpDel.status());
 
-    // 5) Assert Tenant Admin CANNOT mutate or delete a Platform Global IdP (google)
+    // 5) Assert Tenant User CANNOT mutate or delete a Platform Global IdP (google)
     const globalIdpPut = await request.put(
       `${API_URL}/api/v1/identity-providers/${googleGlobalIdp!.id}`,
       {

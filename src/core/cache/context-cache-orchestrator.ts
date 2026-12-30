@@ -73,6 +73,7 @@ interface StableHomeTenantIdentity {
 interface TrackedStoreSnapshot {
   isAuthenticated: boolean;
   actorKey: string | null;
+  principalType: ReturnType<typeof useAppStore.getState>["principalType"];
   homeTenant: StableHomeTenantIdentity | null;
   permDigest: string;
   permissions: ReadonlySet<string>;
@@ -83,7 +84,7 @@ interface TrackedStoreSnapshot {
 }
 
 /**
- * Resolves a tenant identity guaranteed not to rotate across `/auth/admin/principal` responses.
+ * Resolves a tenant identity guaranteed not to rotate across `/auth/user/principal` responses.
  * Uses the immutable raw GUID claim from the active in-memory JWT when available, falling back
  * to `tenantCode` rather than the randomized AES-GCM `user.tenantId` ciphertext.
  */
@@ -171,6 +172,7 @@ function captureSnapshot(
   return {
     isAuthenticated: Boolean(safe.isAuthenticated),
     actorKey: resolveActorKey(safe.user ?? null),
+    principalType: safe.principalType ?? null,
     homeTenant: resolveStableHomeTenant(safe),
     permDigest: computePermissionFingerprint(perms, roles, safe.restrictedFields),
     permissions: new Set(perms),
@@ -285,7 +287,12 @@ export function ensureContextCacheIsolation(queryClient: QueryClient): () => voi
             return;
           }
 
-          if (prev.actorKey && nextSnapshot.actorKey && prev.actorKey !== nextSnapshot.actorKey) {
+          if (
+            prev.actorKey &&
+            nextSnapshot.actorKey &&
+            (prev.actorKey !== nextSnapshot.actorKey ||
+              prev.principalType !== nextSnapshot.principalType)
+          ) {
             performUnifiedContextPurge(queryClient, "actor-switch", {
               clearStoresAndPreferences: true,
               preservePublicQueries: true,

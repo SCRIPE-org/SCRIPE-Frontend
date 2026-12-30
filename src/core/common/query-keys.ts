@@ -12,15 +12,15 @@
  *
  * // In a viewmodel:
  * const { data } = useQuery({
- *   queryKey: qk.admins.list({ tenantId, page: 1 }),
- *   queryFn: () => adminRepo.getAll({ tenantId, page: 1 }),
+ *   queryKey: qk.users.list({ tenantId, page: 1 }),
+ *   queryFn: () => userRepo.getAll({ tenantId, page: 1 }),
  * });
  *
- * // Invalidation (all admin queries):
- * queryClient.invalidateQueries({ queryKey: qk.admins.all });
+ * // Invalidation (all user queries):
+ * queryClient.invalidateQueries({ queryKey: qk.users.all });
  *
- * // Invalidation (specific admin):
- * queryClient.invalidateQueries({ queryKey: qk.admins.detail(id) });
+ * // Invalidation (specific user):
+ * queryClient.invalidateQueries({ queryKey: qk.users.detail(id) });
  */
 
 // ─── Factory Helper ───────────────────────────────────────────────────────────
@@ -52,11 +52,11 @@ const auth = {
   branding: (domain?: string) => ["auth", "branding", domain ?? ""] as const,
 };
 
-/** Identity — Admins */
-const admins = {
-  ...domain("admins"),
-  roles: (adminId: string) => ["admins", "roles", adminId] as const,
-  active: (tenantId: string) => ["admins", "active", tenantId] as const,
+/** Identity — Operational users */
+const users = {
+  ...domain("operational-users"),
+  roles: (userId: string) => ["operational-users", "roles", userId] as const,
+  active: (tenantId: string) => ["operational-users", "active", tenantId] as const,
 };
 
 /** Identity — Roles */
@@ -160,10 +160,10 @@ const tenantPlans = {
   comparison: (ids: string[]) => ["tenant-plans", "comparison", ids] as const,
 };
 
-/** Entitlements — User Subscriptions */
-const userSubscriptions = {
-  ...domain("user-subscriptions"),
-  my: () => ["user-subscriptions", "my"] as const,
+/** Entitlements — Customer Account Subscriptions */
+const customerAccountSubscriptions = {
+  ...domain("customer-account-subscriptions"),
+  my: () => ["customer-account-subscriptions", "my"] as const,
 };
 
 /** Entitlements — Billing */
@@ -403,7 +403,7 @@ const dataTransfer = {
  *
  * @example
  * import { qk } from '@core/common/query-keys';
- * queryKey: qk.admins.list({ tenantId })
+ * queryKey: qk.users.list({ tenantId })
  */
 export type CrmPipelineQueryVariant = "all" | "lead" | "deal" | "settings" | "studio";
 export type CrmAccountLookupVariant = "contacts" | "contact-detail" | "activities-desk";
@@ -413,7 +413,7 @@ export const qk = {
   auth,
 
   // Identity
-  admins,
+  users,
   roles,
   tenants,
   customerAccounts,
@@ -430,7 +430,7 @@ export const qk = {
   paymentGateways,
   tenantGateways,
   tenantPlans,
-  userSubscriptions,
+  customerAccountSubscriptions,
   billing,
   commissions,
   entitlementsAnalytics,
@@ -545,6 +545,61 @@ export const qk = {
     governanceCatalog: (tenantScope: string) => ["crm", "governance-catalog", tenantScope] as const,
     assignees: (tenantScope: string, query?: string) =>
       ["crm", "assignees", tenantScope, query ?? ""] as const,
+  },
+
+  /**
+   * Foundation Contacts module query keys (distinct from `qk.crm.contacts`).
+   * Rooted under `"contacts-module"` so it never collides with `qk.crm.contacts`
+   * or CRM's bare `["contacts"]` cache invalidations.
+   */
+  contacts: {
+    all: ["contacts-module"] as const,
+    overviewStats: (tenantScope: string, canViewMergeCandidates?: boolean) =>
+      canViewMergeCandidates !== undefined
+        ? (["contacts-module", "overview-stats", tenantScope, canViewMergeCandidates] as const)
+        : (["contacts-module", "overview-stats", tenantScope] as const),
+    directoryRoot: ["contacts-module", "directory"] as const,
+    directory: (
+      tenantScope: string,
+      selectedType?: string,
+      searchTerm?: string,
+      page?: number,
+      pageSize?: number,
+    ) =>
+      selectedType !== undefined
+        ? ([
+            "contacts-module",
+            "directory",
+            tenantScope,
+            selectedType,
+            searchTerm ?? "",
+            page ?? 1,
+            pageSize ?? 20,
+          ] as const)
+        : (["contacts-module", "directory", tenantScope] as const),
+    statsSummaryRoot: ["contacts-module", "stats-summary"] as const,
+    statsSummary: (tenantScope: string) =>
+      ["contacts-module", "stats-summary", tenantScope] as const,
+    profileRoot: ["contacts-module", "profile"] as const,
+    profile: (tenantScope: string, contactId?: string, reads?: unknown) =>
+      contactId === undefined
+        ? (["contacts-module", "profile", tenantScope] as const)
+        : reads !== undefined
+          ? (["contacts-module", "profile", tenantScope, contactId, reads] as const)
+          : (["contacts-module", "profile", tenantScope, contactId] as const),
+    pickerLookupRoot: ["contacts-module", "picker-lookup"] as const,
+    pickerLookup: (tenantScope: string, search?: string, typeFilter?: string) =>
+      ["contacts-module", "picker-lookup", tenantScope, search ?? "", typeFilter ?? ""] as const,
+    crud: (
+      entity:
+        | "contact"
+        | "person-profile"
+        | "organization-profile"
+        | "contact-role"
+        | "contact-relationship"
+        | "contact-point"
+        | "merge-candidate",
+    ) => ["contacts-module", entity] as const,
   },
 };
 

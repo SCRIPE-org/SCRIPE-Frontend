@@ -76,7 +76,7 @@ export interface CrmWorkflowTransition {
   promptFields?: string[];
   allowRollback?: boolean;
   blockIfLinkedDealProgressed?: boolean;
-  requireVerifiedParty?: boolean;
+  requireVerifiedContact?: boolean;
   requireEstimatedAmountPositive?: boolean;
   triggerDealConversion?: boolean;
   autoCreateWorkTask?: boolean;

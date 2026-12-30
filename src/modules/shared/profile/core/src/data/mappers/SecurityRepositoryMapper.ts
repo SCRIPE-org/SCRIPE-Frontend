@@ -40,7 +40,7 @@ export interface ActiveSessionRawDto {
   expiresAt: string;
   isCurrent: boolean;
   isImpersonated?: boolean;
-  impersonatorAdminId?: string | null;
+  impersonatorUserId?: string | null;
   city?: string | null;
   country?: string | null;
 }
@@ -172,7 +172,7 @@ export function mapWorkstationSessions(dtos?: ActiveSessionRawDto[]): Workstatio
       expiresAt: new Date(d.expiresAt),
       isCurrent: !!d.isCurrent,
       isImpersonated: !!d.isImpersonated,
-      impersonatorAdminId: d.impersonatorAdminId,
+      impersonatorUserId: d.impersonatorUserId,
       city: d.city,
       country: d.country,
       browser: detectWorkstationBrowser(dev),

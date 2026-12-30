@@ -37,12 +37,12 @@ export function SetupStep1Security({ vm }: SetupStep1SecurityProps) {
         <InfoRow
           icon={<User className="h-4 w-4 shrink-0 text-nx-ink-2" />}
           label={t("auth.accountSetup.username")}
-          value={vm.tokenData?.adminUsername}
+          value={vm.tokenData?.username}
         />
         <InfoRow
           icon={<Mail className="h-4 w-4 shrink-0 text-nx-ink-2" />}
           label={t("auth.accountSetup.emailAddress")}
-          value={vm.tokenData?.adminEmail}
+          value={vm.tokenData?.userEmail}
         />
       </div>
 

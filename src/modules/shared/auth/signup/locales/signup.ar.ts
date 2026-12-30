@@ -117,7 +117,7 @@ export const ar = {
       approximateNote: "تقريباً",
       legacyFeatures: {
         basic: "المزايا الأساسية",
-        singleAdmin: "مستخدم مسؤول واحد",
+        singleUser: "مستخدم واحد",
         communitySupport: "دعم المجتمع",
       },
     },
@@ -241,15 +241,13 @@ export const ar = {
       orgNamePlaceholder: "شركة أكمي",
       workspaceUrl: "رابط مساحة العمل",
       subdomainPlaceholder: "acme",
-      domainSuffix: ".admin.scripe.org",
       createWorkspace: "إنشاء مساحة العمل",
       subdomainTaken: "هذا النطاق الفرعي مأخوذ بالفعل.",
       subdomainReserved: "هذا النطاق الفرعي محجوز.",
       subdomainInvalid: "صيغة غير صالحة. استخدم أحرفاً صغيرة وأرقاماً وشرطات.",
-      subdomainAvailable: "{{subdomain}}.admin.scripe.org متاح!",
       trySuggestion: 'جرّب "{{suggestion}}"؟',
-      adminUsername: "اسم مستخدم المسؤول",
-      adminUsernamePlaceholder: "admin",
+      operationalUsername: "اسم مستخدم المسؤول",
+      operationalUsernamePlaceholder: "user",
       usernameHint: "اسم مستخدم تسجيل الدخول النهائي سيكون: ",
       back: "رجوع",
       // إعادة تصميم Elevate (F7)
@@ -270,7 +268,7 @@ export const ar = {
 
     // الخطوة 7 — الإكمال
     complete: {
-      welcomeTitle: "مرحباً بك في سكرايب! 🎉",
+      welcomeTitle: "مرحباً بك في سكرايب",
       workspaceReady: "مساحة العمل {{name}} جاهزة. يتم تحويلك إلى لوحة التحكم…",
       inviteTeam: "ادعُ أعضاء فريقك",
       customizeBranding: "خصّص هوية العلامة التجارية",

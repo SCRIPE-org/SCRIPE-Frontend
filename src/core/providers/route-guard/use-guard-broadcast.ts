@@ -5,7 +5,11 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { detectPrincipalDivergence, setActivePrincipalKey } from "@core/common/active-principal";
+import {
+  detectPrincipalDivergence,
+  getActivePrincipalKey,
+  clearActivePrincipalKey,
+} from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
 import { authBroadcast, type AuthBroadcastScope } from "@core/common/broadcast-auth";
 import {
@@ -28,6 +32,7 @@ export function useGuardBroadcast(
 ) {
   const {
     hasRedirectedRef,
+    clearedBySiblingRef,
     isRefreshingRef,
     supersededRetryRef,
     activeTransientFailureRef,
@@ -48,7 +53,10 @@ export function useGuardBroadcast(
 
       if (persistedKey) {
         recordRefreshSuccess();
-        setActivePrincipalKey(persistedKey);
+        // A shared record can signal a switch, but only a verified profile can
+        // bind a new identity. Keep cached grants unavailable during refresh.
+        const marker = getActivePrincipalKey();
+        if (marker && marker !== persistedKey) clearActivePrincipalKey();
         authBroadcast.setSessionInstanceId?.(
           incomingScope?.sessionInstanceId ?? authBroadcast.readOriginSessionInstanceId?.() ?? null,
         );
@@ -60,21 +68,32 @@ export function useGuardBroadcast(
       } else {
         authBroadcast.setSessionInstanceId?.(null);
         forceLogout();
+        clearedBySiblingRef.current = true;
       }
       setCheckTrigger((prev) => prev + 1);
     },
-    [setPendingPrincipalVerification, setTransientSessionFailure, setCheckTrigger, latestDepsRef],
+    [
+      setPendingPrincipalVerification,
+      setTransientSessionFailure,
+      setCheckTrigger,
+      latestDepsRef,
+      clearedBySiblingRef,
+    ],
   );
 
   // Cross-tab token refresh, login isolation, and in-memory token store coordination
   useEffect(() => {
     authBroadcast.syncInstanceIdFromOriginIfCompatible?.();
 
-    const handlePrincipalDivergence = (incomingScope?: AuthBroadcastScope) => {
+    const handlePrincipalDivergence = (
+      incomingScope?: AuthBroadcastScope,
+      storageChanged = false,
+    ) => {
       const { diverged, persistedKey } = detectPrincipalDivergence({
         storeUser: useAppStore.getState().user,
         storePrincipalType: useAppStore.getState().principalType,
         incoming: incomingScope,
+        storageChanged,
       });
       if (!diverged) {
         const latestInstanceId =
@@ -170,8 +189,8 @@ export function useGuardBroadcast(
       handlePrincipalDivergence();
     };
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEYS.APP_STORE) {
-        handlePrincipalDivergence();
+      if (event.key === STORAGE_KEYS.APP_STORE || event.key === null) {
+        handlePrincipalDivergence(undefined, true);
       }
     };
 

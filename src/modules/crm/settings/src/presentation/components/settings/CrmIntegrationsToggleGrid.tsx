@@ -74,12 +74,12 @@ export function CrmIntegrationsToggleGrid({ t, settings }: CrmIntegrationsToggle
       onChange: (c) => settings.updateSettings({ autoCreateWorkItemsOnStageMove: c }),
     },
     {
-      id: "crm-int-party",
+      id: "crm-int-contact",
       visible: true,
-      checked: settings.autoSyncPartyKernelOnConvert,
-      titleKey: "crm.settings.integrations.partyKernelTitle",
-      descKey: "crm.settings.integrations.partyKernelDesc",
-      onChange: (c) => settings.updateSettings({ autoSyncPartyKernelOnConvert: c }),
+      checked: settings.autoSyncContactsOnConvert,
+      titleKey: "crm.settings.integrations.contactsTitle",
+      descKey: "crm.settings.integrations.contactsDesc",
+      onChange: (c) => settings.updateSettings({ autoSyncContactsOnConvert: c }),
     },
   ];
 

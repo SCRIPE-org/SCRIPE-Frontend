@@ -48,7 +48,7 @@ export function SessionRadarTelemetryCards({
                       {node.deviceTitle}
                     </span>
                     {node.isCurrent && (
-                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px] py-0 px-1.5">
+                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[11px] py-0 px-1.5">
                         {t("profile.sessions.currentBadge")}
                       </Badge>
                     )}
@@ -86,7 +86,7 @@ export function SessionRadarTelemetryCards({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-nx-ink">{activeNode.deviceTitle}</span>
-                <Badge className="bg-success/15 text-success border border-success/30 text-[10px] font-mono">
+                <Badge className="bg-success/15 text-success border border-success/30 text-[11px] font-mono">
                   {activeNode.tls}
                 </Badge>
               </div>

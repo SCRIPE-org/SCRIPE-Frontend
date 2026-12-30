@@ -8,16 +8,16 @@ interface LeadVerificationStatusBannerProps {
   lead: CrmLead | null;
   isConvertible: boolean;
   isQualified: boolean;
-  hasVerifiedOrAutoParty: boolean;
+  hasVerifiedOrAutoContact: boolean;
   t: (key: string) => string;
 }
 
-/** Displays lead qualification eligibility and PartyKernel verification status inside ConvertLeadDialog. */
+/** Displays lead qualification eligibility and Contacts verification status inside ConvertLeadDialog. */
 export function LeadVerificationStatusBanner({
   lead,
   isConvertible,
   isQualified,
-  hasVerifiedOrAutoParty,
+  hasVerifiedOrAutoContact,
   t,
 }: LeadVerificationStatusBannerProps) {
   return (
@@ -44,12 +44,12 @@ export function LeadVerificationStatusBanner({
           <span className="text-nx-ink-3 font-medium">
             {t("crmLeads.conversion.accountVerificationLabel")}
           </span>
-          {lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId ? (
+          {lead.verifiedContactId || lead.organizationContactId || lead.personContactId ? (
             <span className="inline-flex items-center gap-1 font-semibold text-success">
               <ShieldCheck className="size-3.5" />
               <span>{t("crmLeads.conversion.verifiedAccountLinked")}</span>
             </span>
-          ) : hasVerifiedOrAutoParty ? (
+          ) : hasVerifiedOrAutoContact ? (
             <span className="inline-flex items-center gap-1 font-medium text-nx-accent">
               <ShieldCheck className="size-3.5" />
               <span>{t("crmLeads.conversion.autoProvisionIntake")}</span>

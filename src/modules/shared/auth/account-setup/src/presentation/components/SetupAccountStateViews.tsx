@@ -9,12 +9,12 @@ import { useRouter } from "@core/routing/navigation";
 
 interface StateViewProps {
   errorMessage?: string;
-  tokenData?: { adminUsername?: string } | null;
+  tokenData?: { username?: string } | null;
   onRetry?: () => void;
 }
 
 /**
- * SetupAccountStateViews compiles a collection of localized state cards representing the status of admin registration.
+ * SetupAccountStateViews compiles a collection of localized state cards representing the status of user registration.
  * Includes loading, validation error, successfully activated, and retry card views.
  * Extracted from SetupAccountView to preserve file size limits.
  */
@@ -61,10 +61,10 @@ export function SetupInvalidView({ errorMessage }: StateViewProps) {
 }
 
 /**
- * SetupSuccessView renders a card view indicating that the administrator account has been successfully set up.
+ * SetupSuccessView renders a card view indicating that the operator account has been successfully set up.
  * Displays the verified username and provides an action button to navigate the user to the login screen.
  *
- * @param props.tokenData The validated token payload containing workspace/administrator information.
+ * @param props.tokenData The validated token payload containing workspace/operator information.
  */
 export function SetupSuccessView({ tokenData }: StateViewProps) {
   const { t } = useI18n();
@@ -80,7 +80,7 @@ export function SetupSuccessView({ tokenData }: StateViewProps) {
           {t("auth.accountSetup.successDescription")}
         </p>
         <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised px-4 py-2 text-sm text-nx-ink-2">
-          <span className="font-medium text-nx-ink">{tokenData?.adminUsername}</span>
+          <span className="font-medium text-nx-ink">{tokenData?.username}</span>
         </div>
         <Button className="mt-4 w-full max-w-[200px]" onClick={() => router.push("/login")}>
           {t("auth.loginButton")}

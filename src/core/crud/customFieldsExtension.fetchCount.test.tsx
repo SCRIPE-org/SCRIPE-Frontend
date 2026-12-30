@@ -17,7 +17,7 @@ import {
 } from "./customFieldsExtension";
 
 function HookProbe({ ownerId }: { ownerId?: string }) {
-  useCustomFieldsFormFields("party.person", ownerId);
+  useCustomFieldsFormFields("contacts.person", ownerId);
   return null;
 }
 
@@ -49,8 +49,8 @@ describe("useCustomFieldsFormFields call count (characterization)", () => {
 
     await waitFor(() => expect(getFormFields).toHaveBeenCalledTimes(3));
 
-    expect(getFormFields).toHaveBeenNthCalledWith(1, "party.person", undefined);
-    expect(getFormFields).toHaveBeenNthCalledWith(2, "party.person", "owner-1");
-    expect(getFormFields).toHaveBeenNthCalledWith(3, "party.person", "owner-2");
+    expect(getFormFields).toHaveBeenNthCalledWith(1, "contacts.person", undefined);
+    expect(getFormFields).toHaveBeenNthCalledWith(2, "contacts.person", "owner-1");
+    expect(getFormFields).toHaveBeenNthCalledWith(3, "contacts.person", "owner-2");
   });
 });

@@ -26,7 +26,7 @@ export const LOCKED_LIGHT_SILEO_STYLES: Partial<SileoStyles> = {
 
 /**
  * Contrast fallback classes when `<SileoToaster theme="dark" />` explicitly locks
- * a dark surface fill (`#15181c`), keeping description and button crisp even if the
+ * a dark surface fill (`#0a0a0a`), keeping description and button crisp even if the
  * surrounding page is rendered in Light mode.
  */
 export const LOCKED_DARK_SILEO_STYLES: Partial<SileoStyles> = {

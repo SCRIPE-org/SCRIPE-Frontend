@@ -18,7 +18,7 @@ const {
   mockApiGetPublic: vi.fn(),
   mockAppState: {
     isAuthenticated: true,
-    user: { username: "admin@club.org" } as { username: string; tenantCode?: string | null } | null,
+    user: { username: "user@club.org" } as { username: string; tenantCode?: string | null } | null,
     requireMfaEnrollment: false,
     mustChangePassword: false,
     tenantCode: null as string | null,
@@ -100,7 +100,11 @@ function BrandingProbe() {
       <span data-testid="theme-mode">{ctx.governedThemeMode}</span>
       <span data-testid="is-tenant">{String(ctx.isTenantContext)}</span>
       <span data-testid="is-loading">{String(ctx.isLoading)}</span>
-      <span data-testid="dashboard-theme">{ctx.dashboardThemeJson ?? "none"}</span>
+      <span data-testid="default-theme">{ctx.defaultThemeMode ?? "none"}</span>
+      <span data-testid="default-lang">{ctx.defaultLanguage ?? "none"}</span>
+      <span data-testid="default-sidebar">
+        {ctx.defaultSidebarCollapsed === null ? "none" : String(ctx.defaultSidebarCollapsed)}
+      </span>
     </div>
   );
 }
@@ -116,7 +120,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     contextCleanupListeners.clear();
     tokenState.hasToken = true;
     mockAppState.isAuthenticated = true;
-    mockAppState.user = { username: "admin@club.org" };
+    mockAppState.user = { username: "user@club.org" };
     mockAppState.requireMfaEnrollment = false;
     mockAppState.mustChangePassword = false;
     mockAppState.tenantCode = null;
@@ -155,8 +159,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         termsOfServiceUrl: null,
         privacyPolicyUrl: null,
         isSafeMode: false,
-        allowAdminThemeOverride: true,
-        allowedAdminSettingsJson: null,
+        allowUserThemeOverride: true,
+        allowedUserSettingsJson: null,
         settingsVersion: 1,
       })
       .mockResolvedValueOnce({
@@ -173,8 +177,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         termsOfServiceUrl: null,
         privacyPolicyUrl: null,
         isSafeMode: false,
-        allowAdminThemeOverride: false,
-        allowedAdminSettingsJson: JSON.stringify(["colorTheme"]),
+        allowUserThemeOverride: false,
+        allowedUserSettingsJson: JSON.stringify(["colorTheme"]),
         settingsVersion: 2,
       })
       .mockResolvedValueOnce({
@@ -191,8 +195,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
         termsOfServiceUrl: null,
         privacyPolicyUrl: null,
         isSafeMode: false,
-        allowAdminThemeOverride: true,
-        allowedAdminSettingsJson: null,
+        allowUserThemeOverride: true,
+        allowedUserSettingsJson: null,
         settingsVersion: 3,
       });
 
@@ -213,8 +217,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     });
     await waitFor(() => {
       const updated = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
-      expect(updated._allowAdminOverride).toBe(false);
-      expect(updated._allowedAdminPaths).toEqual(["colorTheme"]);
+      expect(updated._allowUserOverride).toBe(false);
+      expect(updated._allowedUserPaths).toEqual(["colorTheme"]);
       expect(updated._settingsVersion).toBe(2);
     });
 
@@ -227,7 +231,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       expect(cleared._settingsVersion).toBe(3);
       expect(cleared.colorTheme).toBeUndefined();
       expect(cleared.layoutTemplate).toBeUndefined();
-      expect(cleared._allowAdminOverride).toBe(true);
+      expect(cleared._allowUserOverride).toBe(true);
     });
   });
 
@@ -251,8 +255,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       // Non-public / policy / draft / dashboard-theme fields MUST be stripped pre-MFA:
       draftBrandingJson: '{"secret":"unpublished-draft"}',
       dashboardThemeJson: '{"theme":"dark","layoutTemplate":"sidebar"}',
-      allowAdminThemeOverride: false,
-      allowedAdminSettingsJson: '["colorTheme"]',
+      allowUserThemeOverride: false,
+      allowedUserSettingsJson: '["colorTheme"]',
       passwordPolicy: { minLength: 16 },
       authenticationMode: "SsoOnly",
       status: "suspended",
@@ -283,8 +287,10 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     expect(screen.getByTestId("primary-color").textContent).toBe("#C8102E");
     expect(screen.getByTestId("theme-mode").textContent).toBe("dark");
     expect(screen.getByTestId("is-tenant").textContent).toBe("true");
-    // Dashboard theme JSON and localStorage preference sync MUST remain stripped pre-MFA
-    expect(screen.getByTestId("dashboard-theme").textContent).toBe("none");
+    // Typed defaults and override policy fields MUST remain stripped pre-MFA
+    expect(screen.getByTestId("default-theme").textContent).toBe("none");
+    expect(screen.getByTestId("default-lang").textContent).toBe("none");
+    expect(screen.getByTestId("default-sidebar").textContent).toBe("none");
     expect(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS)).toBeUndefined();
     expect(loadedSpy).toHaveBeenCalled();
 
@@ -348,8 +354,8 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       termsOfServiceUrl: null,
       privacyPolicyUrl: null,
       isSafeMode: false,
-      allowAdminThemeOverride: true,
-      allowedAdminSettingsJson: null,
+      allowUserThemeOverride: true,
+      allowedUserSettingsJson: null,
       settingsVersion: 4,
     });
 
@@ -435,7 +441,7 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
 
     // Switch tenant/user realm and re-authenticate under MFA wall -> must NOT leak AHLY branding
     tokenState.hasToken = true;
-    mockAppState.user = { username: "admin@city.org" };
+    mockAppState.user = { username: "user@city.org" };
     mockAppState.tenantCode = "CITY";
     await act(async () => {
       for (const cb of contextCleanupListeners) cb();
@@ -523,10 +529,15 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
       secondaryColor: "#22C55E",
       termsOfServiceUrl: unsafeScriptTerms,
       privacyPolicyUrl: "https://acme.example/privacy",
+      defaultThemeMode: "dark",
+      defaultLanguage: "ar",
+      defaultSidebarCollapsed: true,
+      allowUserPreferenceOverride: false,
+      allowedUserPreferencePathsJson: '["themeMode"]',
       dashboardThemeJson: '{"theme":"dark"}',
       draftBrandingJson: '{"unpublished":true}',
-      allowAdminThemeOverride: false,
-      allowedAdminSettingsJson: '["theme"]',
+      allowUserThemeOverride: false,
+      allowedUserSettingsJson: '["theme"]',
       governedThemeMode: "invalid-mode",
       isSafeMode: false,
     });
@@ -539,10 +550,208 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     expect(projected?.secondaryColor).toBe("#22C55E");
     expect(projected?.termsOfServiceUrl).toBeNull();
     expect(projected?.privacyPolicyUrl).toBe("https://acme.example/privacy");
+    expect(projected?.defaultThemeMode).toBeNull();
+    expect(projected?.defaultLanguage).toBeNull();
+    expect(projected?.defaultSidebarCollapsed).toBeNull();
+    expect(projected?.allowUserPreferenceOverride).toBe(true);
+    expect(projected?.allowedUserPreferencePathsJson).toBeNull();
     expect(projected?.dashboardThemeJson).toBeNull();
-    expect(projected?.allowedAdminSettingsJson).toBeNull();
-    expect(projected?.allowAdminThemeOverride).toBe(true);
+    expect(projected?.allowedUserSettingsJson).toBeNull();
+    expect(projected?.allowUserThemeOverride).toBe(true);
     expect(projected?.governedThemeMode).toBe("system");
     expect(projected?.settingsVersion).toBe(0);
+  });
+
+  it("prefers typed tenant defaults and override policies over legacy fallbacks and fails closed on malformed allowedUserPreferencePathsJson", async () => {
+    mockApiGet.mockResolvedValueOnce({
+      tenantId: "t-typed",
+      name: "Typed Club",
+      companyName: "Typed Club",
+      logoUrl: null,
+      faviconUrl: null,
+      primaryColor: null,
+      secondaryColor: null,
+      loginBrandingJson: null,
+      loginTextOverridesJson: null,
+      defaultThemeMode: "dark",
+      defaultLanguage: "ar",
+      defaultSidebarCollapsed: true,
+      allowUserPreferenceOverride: false,
+      allowedUserPreferencePathsJson: "{not-valid-json",
+      dashboardThemeJson: JSON.stringify({
+        theme: "light",
+        language: "en",
+        sidebarCollapsed: false,
+      }),
+      allowUserThemeOverride: true,
+      allowedUserSettingsJson: JSON.stringify(["theme"]),
+      termsOfServiceUrl: null,
+      privacyPolicyUrl: null,
+      isSafeMode: false,
+      settingsVersion: 5,
+    });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("default-theme").textContent).toBe("dark");
+      expect(screen.getByTestId("default-lang").textContent).toBe("ar");
+      expect(screen.getByTestId("default-sidebar").textContent).toBe("true");
+    });
+
+    const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
+    expect(mirrored.theme).toBe("dark");
+    expect(mirrored.language).toBe("ar");
+    expect(mirrored.sidebarCollapsed).toBe(true);
+    expect(mirrored._allowUserOverride).toBe(false);
+    expect(mirrored._allowedUserPaths).toBeNull();
+    expect(mirrored._settingsVersion).toBe(5);
+  });
+
+  it("fails closed when allowUserPreferenceOverride is true but allowedUserPreferencePathsJson is malformed, while preserving absent allowlists", async () => {
+    mockApiGet
+      .mockResolvedValueOnce({
+        tenantId: "t-malformed",
+        name: "Malformed Policy Club",
+        companyName: "Malformed Policy Club",
+        allowUserPreferenceOverride: true,
+        allowedUserPreferencePathsJson: "{broken-json",
+        isSafeMode: false,
+        settingsVersion: 2,
+      })
+      .mockResolvedValueOnce({
+        tenantId: "t-malformed",
+        name: "Malformed Policy Club",
+        companyName: "Malformed Policy Club",
+        allowUserPreferenceOverride: true,
+        allowedUserPreferencePathsJson: null,
+        allowedUserSettingsJson: null,
+        isSafeMode: false,
+        settingsVersion: 3,
+      });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
+      expect(mirrored._settingsVersion).toBe(2);
+      expect(mirrored._allowUserOverride).toBe(false);
+      expect(mirrored._allowedUserPaths).toBeNull();
+    });
+
+    await act(async () => {
+      window.dispatchEvent(new Event("tenant-branding-refresh"));
+    });
+
+    await waitFor(() => {
+      const mirrored = JSON.parse(storageBacking.get(STORAGE_KEYS.PREF_DASHBOARD_SETTINGS) || "{}");
+      expect(mirrored._settingsVersion).toBe(3);
+      expect(mirrored._allowUserOverride).toBe(true);
+      expect(mirrored._allowedUserPaths).toBeNull();
+    });
+  });
+
+  it("clears each missing scr_pref_* tenant default independently while preserving valid sibling values including false", async () => {
+    storageBacking.set(STORAGE_KEYS.PREF_THEME, "light");
+    storageBacking.set(STORAGE_KEYS.PREF_LANG, "ar");
+    storageBacking.set(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED, "true");
+
+    mockApiGet.mockResolvedValueOnce({
+      tenantId: "t-partial-defaults",
+      name: "Partial Defaults Club",
+      companyName: "Partial Defaults Club",
+      defaultThemeMode: "dark",
+      defaultLanguage: null,
+      defaultSidebarCollapsed: false,
+      dashboardThemeJson: null,
+      allowUserPreferenceOverride: true,
+      isSafeMode: false,
+      settingsVersion: 4,
+    });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("default-theme").textContent).toBe("dark");
+      expect(screen.getByTestId("default-lang").textContent).toBe("none");
+      expect(screen.getByTestId("default-sidebar").textContent).toBe("false");
+    });
+
+    expect(storageBacking.get(STORAGE_KEYS.PREF_THEME)).toBe("dark");
+    expect(storageBacking.get(STORAGE_KEYS.PREF_LANG)).toBeUndefined();
+    expect(storageBacking.get(STORAGE_KEYS.PREF_SIDEBAR_COLLAPSED)).toBe("false");
+  });
+
+  it("discards stale in-flight branding responses on context transition and refetches in place while keeping logout fetch-free", async () => {
+    let resolveStale!: (value: Record<string, unknown>) => void;
+    const stalePromise = new Promise<Record<string, unknown>>((resolve) => {
+      resolveStale = resolve;
+    });
+
+    mockApiGet.mockReturnValueOnce(stalePromise).mockResolvedValueOnce({
+      tenantId: "enc-fresh",
+      name: "Fresh Club",
+      companyName: "Fresh Club",
+      displayName: "Fresh Club",
+      primaryColor: "#0EA5E9",
+      isSafeMode: false,
+      allowUserThemeOverride: true,
+      settingsVersion: 2,
+    });
+
+    render(
+      <TenantBrandingProvider>
+        <BrandingProbe />
+      </TenantBrandingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledTimes(1);
+    });
+
+    // Fire an in-place context transition while username/tenantCode/hasToken stay identical
+    await act(async () => {
+      for (const cb of contextCleanupListeners) cb();
+    });
+
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("app-name").textContent).toBe("Fresh Club");
+    });
+
+    // Late resolution of pre-transition request MUST NOT overwrite Fresh Club
+    await act(async () => {
+      resolveStale({
+        tenantId: "enc-stale",
+        name: "Stale Club",
+        companyName: "Stale Club",
+        displayName: "Stale Club",
+        primaryColor: "#EF4444",
+        isSafeMode: false,
+      });
+      await Promise.resolve();
+    });
+
+    expect(screen.getByTestId("app-name").textContent).toBe("Fresh Club");
+
+    // Session logout cleanup clears branding WITHOUT triggering any refetch
+    const callsBeforeLogout = mockApiGet.mock.calls.length;
+    await act(async () => {
+      for (const cb of sessionCleanupListeners) cb();
+    });
+    expect(screen.getByTestId("app-name").textContent).toBe(BRAND.name);
+    expect(mockApiGet).toHaveBeenCalledTimes(callsBeforeLogout);
   });
 });

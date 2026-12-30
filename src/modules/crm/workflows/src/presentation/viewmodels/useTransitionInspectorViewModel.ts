@@ -13,7 +13,7 @@ import type {
 
 /** Standard CRM record field keys configurable as required inputs on transitions. */
 export const CORE_EXIT_FIELD_KEYS = [
-  "partyId",
+  "canonicalContactId",
   "estimatedAmount",
   "targetCloseDate",
   "primaryContactRole",

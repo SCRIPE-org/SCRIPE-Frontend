@@ -46,15 +46,15 @@ describe("customer account self profile", () => {
       profileImageUrl: customer.imageUrl,
       roles: [],
       permissions: [],
-      isAdmin: false,
-      isSuperAdmin: false,
-      isTenantSuperAdmin: false,
+      isOperationalUser: false,
+      isSuperUser: false,
+      isTenantSuperUser: false,
     });
     expect(api.get).toHaveBeenCalledWith("/v1/customer-accounts/current");
   });
 
-  it("checks the incoming customer token before replacing an admin session", async () => {
-    useAppStore.setState({ principalType: "admin" });
+  it("checks the incoming customer token before replacing a user session", async () => {
+    useAppStore.setState({ principalType: "user" });
     const { api, repo } = fixture();
     await repo.getCurrentPrincipal("customer_account", "incoming");
     expect(api.getPublic).toHaveBeenCalledWith(
@@ -66,11 +66,31 @@ describe("customer account self profile", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
-  it("preserves the operational principal route on a fresh admin entry", async () => {
+  it("checks an incoming signup token against the operational profile without refreshing the old session", async () => {
+    const { api, repo } = fixture({
+      id: "owner",
+      username: "owner",
+      tenantId: "org",
+      permissions: [],
+    });
+    const profile = await repo.getCurrentPrincipal("user", "new-owner-token");
+    expect(profile.principalType).toBe("user");
+    expect(api.getPublic).toHaveBeenCalledWith(
+      "/v1/auth/user/principal",
+      undefined,
+      expect.anything(),
+      { headers: { Authorization: "Bearer new-owner-token" } },
+    );
+    expect(api.get).not.toHaveBeenCalled();
+    await expect(repo.getCurrentPrincipal("user", "")).rejects.toThrow("invalid_principal_token");
+    expect(api.getPublic).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves the operational principal route on a fresh user entry", async () => {
     useAppStore.setState({ principalType: "customer_account" });
-    const { api, repo } = fixture({ id: "admin", username: "admin", permissions: ["roles.view"] });
-    expect((await repo.getCurrentPrincipal("admin")).permissions).toEqual(["roles.view"]);
-    expect(api.get).toHaveBeenCalledWith("/v1/auth/admin/principal");
+    const { api, repo } = fixture({ id: "user", username: "user", permissions: ["roles.view"] });
+    expect((await repo.getCurrentPrincipal("user")).permissions).toEqual(["roles.view"]);
+    expect(api.get).toHaveBeenCalledWith("/v1/auth/user/principal");
   });
 
   it.each([
@@ -78,10 +98,10 @@ describe("customer account self profile", () => {
     { tenantId: null },
     { id: "" },
     { isActive: false },
-    { roles: ["admin"] },
+    { roles: ["user"] },
     { permissions: ["roles.view"] },
-    { isSuperAdmin: true },
-    { adminTypeName: "Admin" },
+    { isSuperUser: true },
+    { userTypeName: "User" },
   ])("rejects an invalid or privileged customer self response %j", async (override) => {
     const { repo, api } = fixture({ ...customer, ...override });
     await expect(repo.getCurrentPrincipal("customer_account")).rejects.toThrow(
@@ -99,11 +119,39 @@ describe("customer account self profile", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
-  it("never routes an unknown family to admin", async () => {
+  it("never routes an unknown or legacy family to user", async () => {
     const { repo, api } = fixture();
-    await expect(repo.getCurrentPrincipal("user" as never)).rejects.toThrow(
+    await expect(repo.getCurrentPrincipal("retired" as never)).rejects.toThrow(
       "invalid_principal_type",
     );
+    expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it("discards a profile returned after store-only revocation", async () => {
+    const { repo, service, api } = fixture();
+    vi.spyOn(service, "verify2FA").mockResolvedValue({
+      accessToken: "late",
+      expiresAt: "",
+    } as Awaited<ReturnType<AuthService["verify2FA"]>>);
+    api.getPublic.mockImplementationOnce(async () => {
+      useAppStore.getState().logout();
+      return { id: "former", username: "former", permissions: ["roles.view"] };
+    });
+    await expect(repo.verify2FA("former", null, "123456", undefined, "pending")).rejects.toThrow();
+    expect(api.getPublic).toHaveBeenCalledOnce();
+    expect(secureTokenService.getAccessToken()).toBeFalsy();
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it("does not publish an incoming operational token when verification fails", async () => {
+    const { repo, service, api } = fixture({ id: "", permissions: [] });
+    secureTokenService.setAccessToken("previous");
+    vi.spyOn(service, "verify2FA").mockResolvedValue({
+      accessToken: "fresh",
+      expiresAt: "",
+    } as Awaited<ReturnType<AuthService["verify2FA"]>>);
+    await expect(repo.verify2FA("owner", null, "123456", undefined, "pending")).rejects.toThrow();
+    expect(secureTokenService.getAccessToken()).toBe("previous");
     expect(api.get).not.toHaveBeenCalled();
   });
 

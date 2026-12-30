@@ -330,10 +330,10 @@ export function evaluateWorkflowTransition(
 
   const forecastRule = catalogRules.find((r) => r.ruleTypeKey === "validate.financial_forecast");
   const forecastMinAmount = Number(forecastRule?.config?.minAmount ?? 0);
-  const requiresParty = Boolean(
-    matched.rules.requireVerifiedParty ||
-    toStage?.requiresVerifiedParty ||
-    catalogRules.some((r) => r.ruleTypeKey === "validate.verified_party"),
+  const requiresContact = Boolean(
+    matched.rules.requireVerifiedContact ||
+    toStage?.requiresVerifiedContact ||
+    catalogRules.some((r) => r.ruleTypeKey === "validate.verified_contact"),
   );
   const hasFinancialAmountRule = Boolean(
     matched.rules.requireEstimatedAmountPositive ||
@@ -349,7 +349,7 @@ export function evaluateWorkflowTransition(
     new Set([
       ...candidateExitFields,
       ...matched.rules.requiredFieldKeys,
-      ...(requiresParty ? ["partyId"] : []),
+      ...(requiresContact ? ["canonicalContactId"] : []),
       ...(hasFinancialAmountRule ? ["estimatedAmount"] : []),
       ...(hasTargetCloseDateRule ? ["targetCloseDate"] : []),
     ]),
@@ -444,7 +444,7 @@ export function evaluateWorkflowTransition(
     promptFields: Array.from(new Set([...matched.rules.promptFields, ...dynamicPromptedFields])),
     promptForComment: hasPromptCommentRule,
     isBackward,
-    requiresVerifiedParty: requiresParty && !isFieldSatisfiedOnRecord("partyId", recordContext),
+    requiresVerifiedContact: requiresContact && !isFieldSatisfiedOnRecord("canonicalContactId", recordContext),
     requiresLossReason: missingLossReason,
     requiresCloseNotes: requiresCloseNotesFlag,
     requiresReopenReason: isReopen && hasPromptCommentRule,

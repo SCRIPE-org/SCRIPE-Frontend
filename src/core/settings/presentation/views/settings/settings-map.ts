@@ -300,14 +300,6 @@ export const SETTING_ROWS: SettingRowMeta[] = [
     terms: ["tableStyle", "grid"],
   },
   {
-    id: "tooltip-style",
-    group: "components",
-    titleKey: "settings.tooltipStyle.title",
-    descKey: "settings.tooltipStyle.description",
-    subject: "tooltip",
-    terms: ["tooltipStyle"],
-  },
-  {
     id: "toast-style",
     group: "components",
     // The platform `toast.*` block carries the real strings; the module's

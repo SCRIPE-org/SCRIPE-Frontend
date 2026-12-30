@@ -140,7 +140,7 @@ function cleanupReleaseReadinessData(): void {
 }
 
 async function apiLogin(page: Page, email: string, password: string) {
-  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/user/login`, {
     headers: {
       "Content-Type": "application/json",
       "X-Request-Timestamp": Date.now().toString(),
@@ -151,7 +151,7 @@ async function apiLogin(page: Page, email: string, password: string) {
   expect(loginRes.status(), `Login failed for ${email}`).toBe(200);
   const json = await loginRes.json();
   const token: string = json.accessToken ?? json.token;
-  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/Admins/me`, {
+  const meRes = await page.request.get(`${BACKEND_URL}/api/v1/users/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(meRes.status()).toBe(200);
@@ -240,7 +240,7 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     expect(location).toContain("/login");
     expect(location).toContain("redirect=%2Fprofile");
 
-    // 2. Verify React Query & Tenant Session Isolation when switching admin accounts (Desert Falcons -> Al-Ahly)
+    // 2. Verify React Query & Tenant Session Isolation when switching user accounts (Desert Falcons -> Al-Ahly)
     await loginUi(page, "falcon.admin@scripe-dev.local", "P@ssw0rd", "en", "light");
     await page.goto(`${FRONTEND_URL}/hrms/employees`);
     await page.waitForLoadState("networkidle");

@@ -183,7 +183,7 @@ const sampleQuote = {
   quoteNumber: "Q-123",
   offeringId: "off-1",
   schedulableResourceId: "res-padel-1",
-  partyId: "cust-1",
+  contactId: "cust-1",
   quantity: 1,
   requestedStartUtc: "2026-10-09T10:00:00.000Z",
   requestedEndUtc: "2026-10-09T11:00:00.000Z",

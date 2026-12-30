@@ -231,7 +231,7 @@ export function ImportDataModal({
                           {t("venueReports.import.customers")}
                         </div>
                         <div className="text-xs text-nx-ink-2">
-                          {t("venueReports.import.parties")}
+                          {t("venueReports.import.contacts")}
                         </div>
                       </div>
                     </div>

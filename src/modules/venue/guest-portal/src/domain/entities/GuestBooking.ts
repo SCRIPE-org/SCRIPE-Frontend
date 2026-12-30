@@ -3,15 +3,15 @@
  * Guest Booking Domain Entities & Types
  *
  * Sanitized, customer-permitted operational and presentation data.
- * Zero internal IDs, party IDs, staff notes, pricing rules, or raw bearer credentials.
+ * Zero internal IDs, contact IDs, staff notes, pricing rules, or raw bearer credentials.
  */
 
 export interface GuestFinancialSummary {
   invoiceNumber?: string | null;
-  currencyCode: string;
-  totalAmount: number;
-  paidAmount: number;
-  outstandingAmount: number;
+  currencyCode: string | null;
+  totalAmount: number | null;
+  paidAmount: number | null;
+  outstandingAmount: number | null;
   status: string;
 }
 

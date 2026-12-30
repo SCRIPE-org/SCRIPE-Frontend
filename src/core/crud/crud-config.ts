@@ -265,7 +265,7 @@ export interface CrudConfig<TItem = any> {
    *
    * @example
    * // Dynamic permissions (checks user's effective permissions)
-   * permissions: { canCreate: "admins.create", canDelete: "admins.delete" }
+   * permissions: { canCreate: "users.create", canDelete: "users.delete" }
    */
   permissions?: CrudPermissions;
 
@@ -277,7 +277,7 @@ export interface CrudConfig<TItem = any> {
    * - canDelete: `{resource}.delete`
    *
    * @example
-   * resource: "admins" // Auto-checks admins.create, admins.update, admins.delete
+   * resource: "users" // Auto-checks users.create, users.update, users.delete
    */
   resource?: string;
 
@@ -294,6 +294,10 @@ export interface CrudConfig<TItem = any> {
    * error rather than silently dropping the values the user just typed.
    */
   entityTypeKey?: string;
+  /** Keep custom columns and record views, but skip custom-field editors and value writes. */
+  customFieldsReadOnly?: boolean;
+  /** Opt in only when the host's API recognizes cf:key as a dynamic-only mask. */
+  typedCustomFieldRestrictions?: boolean;
 }
 
 export type GenericCrudConfig<TItem = any> = CrudConfig<TItem>;

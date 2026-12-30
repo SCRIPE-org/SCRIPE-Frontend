@@ -30,7 +30,7 @@ describe("CRM SportsCore capability gating", () => {
       enableCatalogPricingQuoteHandoff: true,
       enableVenueAcademyCommercialHandoff: true,
       autoCreateWorkItemsOnStageMove: true,
-      autoSyncPartyKernelOnConvert: true,
+      autoSyncContactsOnConvert: true,
       isSportsCoreAvailable: false,
       updateSettings: vi.fn(),
     } as unknown as CrmSettingsCardModel;
@@ -44,6 +44,6 @@ describe("CRM SportsCore capability gating", () => {
     expect(
       screen.getByLabelText("crm.settings.integrations.workManagementTitle"),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("crm.settings.integrations.partyKernelTitle")).toBeInTheDocument();
+    expect(screen.getByLabelText("crm.settings.integrations.contactsTitle")).toBeInTheDocument();
   });
 });

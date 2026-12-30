@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
@@ -71,13 +71,13 @@ async function scrollAllToTop(page: Page) {
 test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
   test.setTimeout(300_000);
 
-  test("End-to-end verification of Overview, Dedicated Pipelines Page, Accounts Single Modal + Inline Party, Contacts Searchable Select, Leads Bidirectional Kanban + Conversion Modal, and Opportunities 5-Col Kanban + Stage Gates", async ({
+  test("End-to-end verification of Overview, Dedicated Pipelines Page, Accounts Single Modal + Inline Contact, Contacts Searchable Select, Leads Bidirectional Kanban + Conversion Modal, and Opportunities 5-Col Kanban + Stage Gates", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // ═══════════════════════════════════════════════════════════════════════
-    // 0. Login as Tenant Admin
+    // 0. Login as Tenant User
     // ═══════════════════════════════════════════════════════════════════════
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
@@ -86,7 +86,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     const passwordInput = page.locator("#password");
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     for (let loginAttempt = 0; loginAttempt < 5; loginAttempt++) {
       const submitBtn = page.locator("form button[type='submit']").first();
@@ -415,9 +415,9 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.locator("tbody tr").first()).toBeVisible({ timeout: 20_000 });
 
-    // Verify zero "PartyKernel" developer jargon on Leads view
+    // Verify zero "Contacts" developer jargon on Leads view
     const leadsBodyText = await page.locator("main").first().innerText();
-    expect(leadsBodyText).not.toContain("PartyKernel");
+    expect(leadsBodyText).not.toContain("Contacts");
 
     const createLeadBtn = page
       .locator("main")
@@ -469,7 +469,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     await saveLeadCfPut;
     await expect(leadDialog).not.toBeVisible({ timeout: 10_000 });
 
-    // Switch to CardGrid to test Link Contact modal (searchable Select dropdowns, zero PartyKernel jargon)
+    // Switch to CardGrid to test Link Contact modal (searchable Select dropdowns, zero Contacts jargon)
     const cardGridBtn = page.getByTestId("toggle-cardgrid-view").first();
     await cardGridBtn.click();
     await page.waitForTimeout(500);
@@ -488,19 +488,19 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     const linkDialog = page.getByRole("dialog").first();
     await expect(linkDialog).toBeVisible({ timeout: 5_000 });
     const linkDialogText = await linkDialog.innerText();
-    expect(linkDialogText).not.toContain("PartyKernel");
+    expect(linkDialogText).not.toContain("Contacts");
 
     await setThemeAndCapture(page, "05b_crm_link_contact_modal");
 
-    const linkPartyPost = page.waitForResponse(
+    const linkContactPost = page.waitForResponse(
       (res) =>
-        res.url().includes("/link-party") &&
+        res.url().includes("/link-contact") &&
         res.request().method() === "POST" &&
         res.status() === 200,
       { timeout: 20_000 },
     );
     await linkDialog.locator("button[type='submit']").click();
-    await linkPartyPost;
+    await linkContactPost;
     await expect(linkDialog).not.toBeVisible({ timeout: 10_000 });
 
     // Switch to Leads Kanban view and test forward AND backward transitions + Qualify & Convert modals
@@ -573,7 +573,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
 
     await expect(page.getByTestId("lead-detail-view")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("lead-progression-bar")).toBeVisible();
-    await expect(page.getByTestId("lead-party-link-card")).toBeVisible();
+    await expect(page.getByTestId("lead-contact-link-card")).toBeVisible();
 
     // Verify stored Lead Custom Field value (QIDDIYA-VIP-...) is loaded and visible on Lead 360
     const lead360CfInput = page
@@ -640,7 +640,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     await oppsKanbanToggle.click();
     await page.waitForTimeout(700);
 
-    // Verify zero "Party Required (PD-1)" jargon on Kanban board
+    // Verify zero "Contact Required (PD-1)" jargon on Kanban board
     const kanbanText = await page.locator("main").first().innerText();
     expect(kanbanText).not.toContain("PD-1");
 

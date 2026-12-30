@@ -129,7 +129,7 @@ describe("useTenantContextSwitcher", () => {
       roles: [],
       user: {
         id: "user-1",
-        username: "hybrid.admin",
+        username: "hybrid.user",
         isProtected: false,
         tenantId: null,
       } as never,
@@ -174,7 +174,7 @@ describe("useTenantContextSwitcher", () => {
           {
             memberTenantId: "enc-t-1",
             memberTenantName: "Al Ahly SC Duplicate",
-            effectiveRoleCode: "CLUB_ADMIN",
+            effectiveRoleCode: "CLUB_USER",
           },
           {
             memberTenantId: "enc-t-2",
@@ -317,8 +317,8 @@ describe("useTenantContextSwitcher", () => {
       permissions: ["tenants.drill_down"],
       roles: [],
       user: {
-        id: "admin-1",
-        username: "platform.admin",
+        id: "user-1",
+        username: "platform.user",
         isProtected: false,
         tenantId: null,
       } as never,
@@ -379,11 +379,13 @@ describe("useTenantContextSwitcher", () => {
     sessionStorage.setItem(STORAGE_KEYS.lastAuthRefresh, "1700000000000");
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       _hasHydrated: true,
       permissions: ["identity_context.switch", "crm.leads.view"],
       roles: [],
       user: {
         id: "user-3",
+        principalType: "user",
         username: "multi.org.user",
         isProtected: false,
         tenantId: "home-t",
@@ -400,6 +402,7 @@ describe("useTenantContextSwitcher", () => {
     ]);
     mockApiService.post.mockResolvedValue(undefined);
     mockGetCurrentPrincipal.mockResolvedValue({
+      principalType: "user",
       id: "user-3",
       username: "multi.org.user",
       isProtected: false,
@@ -435,6 +438,11 @@ describe("useTenantContextSwitcher", () => {
     expect(sessionStorage.getItem(STORAGE_KEYS.lastAuthRefresh)).toBeNull();
     await waitFor(() => {
       expect(mockGetCurrentPrincipal).toHaveBeenCalledTimes(1);
+      expect(useAppStore.getState().user).toMatchObject({
+        id: "user-3",
+        principalType: "user",
+        tenantId: "enc-m-9",
+      });
     });
     expect(useAppStore.getState().permissions).toEqual([
       "venue.courts.view",

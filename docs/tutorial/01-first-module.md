@@ -6,11 +6,11 @@ This tutorial will guide you through creating a new feature module using the **V
 
 ## Step 1: Clone the Template
 
-Copy the `src/modules/_template` folder to `src/modules/category`.
+Create a `category` sub-module alongside `core` in the Catalog and Pricing workspace. Register its public alias in `tsconfig.json` following the existing module mappings.
 
 ```bash
 # Structure should look like this:
-src/modules/category/
+src/modules/catalog-pricing/category/
 ├── di.ts
 ├── index.ts
 └── src/
@@ -129,7 +129,7 @@ export function CategoryView() {
 ## Final Step: Export and Route
 
 1. Export the view in `index.ts`.
-2. Create `src/routes/_modules/categories.tsx` and import the view through the module export.
+2. Create `src/routes/_modules/(catalog-pricing)/categories.tsx` and import the view through the module export.
 
 ```tsx
 import { createFileRoute } from "@tanstack/react-router";
@@ -139,7 +139,7 @@ const CategoryView = dynamic(() =>
   import("@modules/category").then((m) => ({ default: m.CategoryView })),
 );
 
-export const Route = createFileRoute("/_modules/categories")({
+export const Route = createFileRoute("/_modules/(catalog-pricing)/categories")({
   component: CategoryView,
 });
 ```

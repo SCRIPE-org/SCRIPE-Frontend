@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import { ProfileRailLayout } from "../components/ProfileRailLayout";
 import { SovereignCommandBar } from "../components/SovereignCommandBar";
 import { IntegrationsTelemetryStrip } from "../sections/integrations/IntegrationsTelemetryStrip";
@@ -80,7 +80,7 @@ const baseProfile = {
   username: "tariq",
   staffCode: "STF-10",
   availableAcademies: [],
-} as unknown as AdminProfile;
+} as unknown as UserProfile;
 
 describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", () => {
   beforeEach(() => {
@@ -88,7 +88,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     mockContextVm.mockReturnValue({
       principalContext: {
         principalKind: "TenantUser",
-        isSuperAdmin: false,
+        isSuperUser: false,
         controlPlaneLabel: "City FC",
         activeTenantName: "City FC",
         isSolePrimaryOwner: false,
@@ -310,7 +310,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     expect(screen.queryByTestId("open-create-pat-modal-btn")).not.toBeInTheDocument();
   });
 
-  it("gates 2FA, SSO cards, and full page on /account/security by Edition flags while rendering SSO for PlatformAdmin with 0 logins", () => {
+  it("gates 2FA, SSO cards, and full page on /account/security by Edition flags while rendering SSO for PlatformUser with 0 logins", () => {
     const { rerender } = render(<AccountSecurityView />);
     expect(screen.getByTestId("connected-enterprise-sso-card")).toBeInTheDocument();
     expect(screen.getByText("profile.security.twoFactor.sectionTitle")).toBeInTheDocument();
@@ -332,8 +332,8 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
 
     mockContextVm.mockReturnValue({
       principalContext: {
-        principalKind: "PlatformAdmin",
-        isSuperAdmin: true,
+        principalKind: "PlatformUser",
+        isSuperUser: true,
         controlPlaneLabel: "Global Control Plane",
         isSolePrimaryOwner: false,
         hasStandingRootAuthority: true,
@@ -402,7 +402,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
         profile={baseProfile}
         principalContext={{
           principalKind: "TenantUser",
-          isSuperAdmin: false,
+          isSuperUser: false,
           controlPlaneLabel: "City",
           isSolePrimaryOwner: false,
           hasStandingRootAuthority: false,
@@ -425,16 +425,16 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     expect(screen.getByRole("link", { name: /profile\.rail\.plan/i })).toBeInTheDocument();
   });
 
-  it("gates /account/plan and /account/integrations in SovereignCommandBar by PlatformAdmin and featureFlags", () => {
+  it("gates /account/plan and /account/integrations in SovereignCommandBar by PlatformUser and featureFlags", () => {
     const { rerender } = render(<SovereignCommandBar open={true} onOpenChange={vi.fn()} />);
     expect(screen.getByTestId("command-bar-item-plan")).toBeInTheDocument();
     expect(screen.getByTestId("command-bar-item-integrations")).toBeInTheDocument();
 
-    // PlatformAdmin hides /account/plan
+    // PlatformUser hides /account/plan
     mockContextVm.mockReturnValue({
       principalContext: {
-        principalKind: "PlatformAdmin",
-        isSuperAdmin: true,
+        principalKind: "PlatformUser",
+        isSuperUser: true,
         controlPlaneLabel: "Global Control Plane",
         isSolePrimaryOwner: true,
         hasStandingRootAuthority: true,

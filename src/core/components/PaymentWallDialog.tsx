@@ -19,8 +19,8 @@ import { useRouter } from "@core/routing/navigation";
 /**
  * PaymentWallDialog — Blocks access when subscription is PendingPayment.
  *
- * Shows an unclosable dialog prompting the tenant admin to contact
- * their system admin for payment. The admin can only log out.
+ * Shows an unclosable dialog prompting the tenant user to contact
+ * their system user for payment. The user can only log out.
  */
 export function PaymentWallDialog() {
   const { t } = useI18n();
@@ -32,7 +32,7 @@ export function PaymentWallDialog() {
   const { authRepository } = useServices();
   const queryClient = useQueryClient();
 
-  // System admins (tenantId=null) don't have subscriptions — never block
+  // System users (tenantId=null) don't have subscriptions — never block
   if (!user?.tenantId) return null;
 
   // Only show for PendingPayment status
@@ -85,7 +85,7 @@ export function PaymentWallDialog() {
               className="mt-0.5 h-4 w-4 shrink-0 text-nx-warning-strong"
               aria-hidden="true"
             />
-            <span>{t("subscription.paymentWall.contactAdmin")}</span>
+            <span>{t("subscription.paymentWall.contactUser")}</span>
           </div>
         </div>
 

@@ -78,18 +78,18 @@ export function useCoreImpersonation() {
   }, [queryClient]);
 
   const startImpersonation = useCallback(
-    async (adminId: string) => {
+    async (userId: string) => {
       setIsImpersonationLoading(true);
       try {
         const repo = await resolveRepo();
-        await repo.impersonate(adminId);
+        await repo.impersonate(userId);
 
         setIsImpersonating(true);
         success({
           title: "Impersonation started",
-          description: "You are now viewing as another admin.",
+          description: "You are now viewing as another user.",
         });
-        appLogger.auth(`Impersonation started for admin: ${adminId}`);
+        appLogger.auth(`Impersonation started for user: ${userId}`);
 
         clearNavigationCaches();
         window.location.href = "/";
@@ -115,7 +115,7 @@ export function useCoreImpersonation() {
       setIsImpersonating(false);
       success({
         title: "Impersonation ended",
-        description: "Returned to your admin account.",
+        description: "Returned to your user account.",
       });
       appLogger.auth("Impersonation stopped");
 

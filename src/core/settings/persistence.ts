@@ -24,10 +24,10 @@ export function readTenantDefaults(): Record<string, unknown> | null {
 }
 
 /**
- * Read admin overrides from localStorage (cached from server).
+ * Read user overrides from localStorage (cached from server).
  * Returns null if not present or invalid.
  */
-export function readAdminOverrides(): Record<string, unknown> | null {
+export function readUserOverrides(): Record<string, unknown> | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
     if (!raw) return null;
@@ -38,10 +38,10 @@ export function readAdminOverrides(): Record<string, unknown> | null {
 }
 
 /**
- * Write admin overrides to localStorage with version stamp.
+ * Write user overrides to localStorage with version stamp.
  * Gap #10: Stamps _basedOnVersion from current tenant version.
  */
-export function writeAdminOverrides(settings: Settings): void {
+export function writeUserOverrides(settings: Settings): void {
   try {
     let basedOnVersion = 0;
     try {
@@ -59,12 +59,43 @@ export function writeAdminOverrides(settings: Settings): void {
 }
 
 /**
- * Remove stale admin overrides from localStorage (called when version mismatch detected).
+ * Reconciles freshly hydrated server preferences that arrived before tenant branding
+ * (`_awaitingInitialTenantVersion: true`) once tenant defaults exist, promoting
+ * `_basedOnVersion` to the current tenant `_settingsVersion` without weakening
+ * genuine stale-cache invalidation for previously stamped caches.
  */
-export function clearStaleAdminOverrides(): void {
+export function reconcileHydratedUserOverridesVersion(
+  tenantRaw: Record<string, unknown> | null,
+  userRaw: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!userRaw || userRaw._awaitingInitialTenantVersion !== true || !tenantRaw) {
+    return userRaw;
+  }
+
+  const tenantVersion =
+    typeof tenantRaw._settingsVersion === "number" ? tenantRaw._settingsVersion : 0;
+  const promoted: Record<string, unknown> = {
+    ...userRaw,
+    _basedOnVersion: tenantVersion,
+  };
+  delete promoted._awaitingInitialTenantVersion;
+
+  try {
+    localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify(promoted));
+  } catch {
+    /* keep promoted copy in memory if storage write fails */
+  }
+
+  return promoted;
+}
+
+/**
+ * Remove stale user overrides from localStorage (called when version mismatch detected).
+ */
+export function clearStaleUserOverrides(): void {
   try {
     localStorage.removeItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
-    appLogger.info("[SettingsPersistence] Cleared stale admin overrides");
+    appLogger.info("[SettingsPersistence] Cleared stale user overrides");
   } catch {
     /* ignore */
   }

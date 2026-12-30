@@ -64,7 +64,7 @@ function RegisterBody({
     <AcademyWorkspaceGate>
       <div
         dir={direction}
-        className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6"
+        className="relative w-full text-nx-ink space-y-6"
       >
         <div className="flex items-center justify-between">
           <Link

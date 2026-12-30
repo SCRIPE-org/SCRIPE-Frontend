@@ -18,12 +18,12 @@ export const en = {
       saveConfiguration: "Save CRM Configuration",
       saving: "Saving...",
       dismiss: "Dismiss",
-      unauthorizedTitle: "Restricted Administration Access",
+      unauthorizedTitle: "Restricted Operations Access",
       unauthorizedMessage:
         "You do not have permission (crm.settings.manage) to view or modify tenant CRM governance settings.",
       saveFailedTitle: "Failed to Persist Settings",
       saveConflictMessage:
-        "Settings were modified by another administrator. Please refresh and retry.",
+        "Settings were modified by another operator. Please refresh and retry.",
       loadFailedTitle: "Failed to Load CRM Settings",
       loadFailedRetry: "Retry Loading",
       loadFailedMessage:
@@ -157,7 +157,7 @@ export const en = {
         sourceReferral: "Referral",
         sourceDirectOutreach: "Direct Outreach",
         sourceEvent: "Event / Conference",
-        requirePartyProposal: "Enforce Verified Account / Contact on Proposal & Negotiation",
+        requireContactProposal: "Enforce Verified Account / Contact on Proposal & Negotiation",
         requireCloseNotes: "Require Executive Close Notes on Closed Won Deals",
         userWorkspaceTitle: "User Workspace Personalization (Per-User Override Tier)",
         userWorkspaceSubtitle:
@@ -185,8 +185,8 @@ export const en = {
           "Enable corporate facility bookings and B2B academy roster handoffs on Won deals.",
         workManagementTitle: "WorkManagement Auto-Tasks & SLA Escalation",
         workManagementDesc: "Automatically spawn follow-up tasks on stage entry or SLA breach.",
-        partyKernelTitle: "Customer Directory (Accounts & Contacts) Auto-Sync",
-        partyKernelDesc:
+        contactsTitle: "Customer Directory (Accounts & Contacts) Auto-Sync",
+        contactsDesc:
           "Synchronize verified Company (Account) and Person (Contact) records upon Lead Conversion.",
         sportsDisabledNotice:
           "SportsCore capabilities (Venue block-bookings and Academy sponsorships) are not enabled for this tenant. Generic CRM commercial workflows remain active.",

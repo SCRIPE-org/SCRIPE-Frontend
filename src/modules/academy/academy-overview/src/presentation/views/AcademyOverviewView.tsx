@@ -58,7 +58,7 @@ export function AcademyOverviewView() {
   if (!canView) {
     return (
       <AcademyWorkspaceGate routePattern="/academy">
-        <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+        <div className="mx-auto my-12 max-w-xl" dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="size-4" aria-hidden="true" />
             <AlertTitle className="font-semibold text-nx-ink">
@@ -76,7 +76,7 @@ export function AcademyOverviewView() {
   if (state.stage === "loading") {
     return (
       <AcademyWorkspaceGate routePattern="/academy">
-        <LoadingRegion loading={true} className="p-4 sm:p-6">
+        <LoadingRegion loading={true}>
           <div className="space-y-6">
             <KpiRowSkeleton count={4} />
             <TableSkeleton rows={5} columns={4} />
@@ -89,7 +89,7 @@ export function AcademyOverviewView() {
   if (state.stage === "failed" && state.error) {
     return (
       <AcademyWorkspaceGate routePattern="/academy">
-        <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+        <div className="mx-auto my-12 max-w-xl" dir={direction}>
           <Alert variant="destructive">
             <AlertTriangle className="size-4" aria-hidden="true" />
             <AlertTitle className="font-semibold text-nx-ink">
@@ -129,12 +129,16 @@ export function AcademyOverviewView() {
   const overdueItemsCount = metrics?.financialReceivables.totalOverdueCount ?? 0;
   const pendingReceivablesCount = metrics?.financialReceivables.totalPendingCount ?? 0;
   const primarySummary = metrics?.financialReceivables.summariesByCurrency[0];
-  const receivablesCurrency = primarySummary?.currencyCode || "SAR";
+  const rawReceivablesCurrency = primarySummary?.currencyCode?.trim().toUpperCase() ?? "";
+  const receivablesCurrency =
+    rawReceivablesCurrency && /^[A-Z]{3}$/.test(rawReceivablesCurrency)
+      ? rawReceivablesCurrency
+      : "";
   const receivablesAmountFormatted = primarySummary
     ? new Intl.NumberFormat(language === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
         maximumFractionDigits: 0,
       }).format(primarySummary.totalOutstanding)
-    : "0";
+    : "—";
 
   const attentionItems = [
     {
@@ -266,7 +270,7 @@ export function AcademyOverviewView() {
 
   return (
     <AcademyWorkspaceGate routePattern="/academy">
-      <div className="w-full space-y-6 p-6 text-nx-ink" dir={direction}>
+      <div className="w-full space-y-6 text-nx-ink" dir={direction}>
         <PageHeader
           title={t("academyOverview.title")}
           description={t("academyOverview.description")}

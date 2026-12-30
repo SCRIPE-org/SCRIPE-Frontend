@@ -45,7 +45,7 @@ export function PlanQuotasSection({ t, quotas }: PlanQuotasSectionProps) {
                   {q.isUnlimited ? (
                     <Badge
                       variant="outline"
-                      className="font-mono text-[10px] border-primary/40 text-nx-accent bg-nx-accent-wash"
+                      className="font-mono text-[11px] border-primary/40 text-nx-accent bg-nx-accent-wash"
                     >
                       &infin; {t("profile.plan.unlimited")}
                     </Badge>
@@ -68,7 +68,7 @@ export function PlanQuotasSection({ t, quotas }: PlanQuotasSectionProps) {
                     }}
                   />
                 </div>
-                <span className="text-[10px] font-mono text-nx-ink-3 block">{q.quotaCode}</span>
+                <span className="text-[11px] font-mono text-nx-ink-3 block">{q.quotaCode}</span>
               </div>
             ))}
           </div>

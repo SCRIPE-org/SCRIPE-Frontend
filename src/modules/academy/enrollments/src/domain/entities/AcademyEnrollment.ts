@@ -38,7 +38,7 @@ export interface AcademyEnrollment {
   enrollmentDate: string;
   status: EnrollmentStatus;
   catalogPriceId?: string | null;
-  payerPartyId?: string | null;
+  payerContactId?: string | null;
   trialId?: string | null;
   priceAmount: number;
   priceCurrency: string;
@@ -69,7 +69,7 @@ export interface CreateEnrollmentPayload {
 }
 
 export interface FinanceHandoffPayload {
-  payerPartyId?: string | null;
+  payerContactId?: string | null;
   notes?: string | null;
 }
 

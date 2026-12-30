@@ -92,6 +92,24 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     restoreDescriptor(window, "localStorage", originalStorageDescriptor);
   });
 
+  it("releases session generation listeners on unmount and ignores repeated login events", async () => {
+    installSharedBroadcastChannelBus();
+    const coord = await import("@core/auth/session-refresh-coordinator");
+    const { authBroadcast } = await import("@core/common/broadcast-auth");
+    const notify = vi.fn();
+    const unsubscribe = coord.subscribeSessionAuthGeneration(notify);
+
+    authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true });
+    authBroadcast.reconcileSessionInstanceId("2.user", { invalidateActiveFlights: true });
+    expect(notify).toHaveBeenCalledTimes(1);
+    coord.resetSessionRefreshCoordinator();
+    expect(notify).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    coord.recordRefreshSuccess();
+    expect(notify).toHaveBeenCalledTimes(2);
+  });
+
   it("deduplicates concurrent in-tab triggers onto a single network refresh", async () => {
     installSharedLockManager();
     installSharedBroadcastChannelBus();
@@ -235,6 +253,78 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     tabBCoord.resetSessionRefreshCoordinator();
   });
 
+  it.each([
+    ["user", "customer_account"],
+    ["customer_account", "user"],
+    ["user", null],
+  ] as const)(
+    "ignores a stale %s tab key when the store family is %s",
+    async (keyType, principalType) => {
+      installSharedBroadcastChannelBus();
+      const { authBroadcast: sender } = await import("@core/common/broadcast-auth");
+      vi.resetModules();
+      const { authBroadcast: receiver } = await import("@core/common/broadcast-auth");
+      const { useAppStore } = await import("@core/store/useAppStore");
+      const { secureTokenService } = await import("@core/common/secure-token-service");
+      const { setActivePrincipalKey } = await import("@core/common/active-principal");
+      useAppStore.setState({
+        isAuthenticated: true,
+        principalType,
+        mustChangePassword: false,
+        user: { id: "one", tenantId: "org", username: "same" } as never,
+      });
+      setActivePrincipalKey(`v2:${keyType}:org:one`);
+      secureTokenService.setAccessToken("current");
+      const received = vi.fn();
+      const unsubscribe = receiver.onTokenRefreshed(received);
+      try {
+        sender.broadcastTokenRefreshed(
+          "stale",
+          undefined,
+          {
+            tenantId: "org",
+            principalId: "one",
+            principalUsername: "same",
+            principalType: keyType,
+          },
+          { mustChangePassword: true },
+        );
+        expect(secureTokenService.getAccessToken()).toBe("current");
+        expect(useAppStore.getState().mustChangePassword).toBe(false);
+        expect(received).not.toHaveBeenCalled();
+      } finally {
+        unsubscribe();
+        setActivePrincipalKey(null);
+        secureTokenService.clearTokens();
+      }
+    },
+  );
+
+  it("rejects missing and conflicting families before starting or joining a scoped refresh", async () => {
+    installSharedLockManager();
+    const { coordinateSessionRefresh, resetSessionRefreshCoordinator } =
+      await import("@core/auth/session-refresh-coordinator");
+    resetSessionRefreshCoordinator();
+    const identity = { principalId: "one", tenantId: "org" };
+    const executeRefresh = vi.fn(async () => ({ accessToken: "one-token", value: "ok" }));
+    const request = (principalType?: string) =>
+      coordinateSessionRefresh({ scope: { ...identity, principalType }, executeRefresh });
+    await expect(request()).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(executeRefresh).not.toHaveBeenCalled();
+    const first = request("user");
+    const same = request("user");
+    const other = request("customer_account");
+    const untyped = request();
+    await Promise.all([
+      expect(other).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" }),
+      expect(untyped).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" }),
+      expect(first).resolves.toMatchObject({ accessToken: "one-token" }),
+      expect(same).resolves.toMatchObject({ accessToken: "one-token" }),
+    ]);
+    expect(executeRefresh).toHaveBeenCalledTimes(1);
+    resetSessionRefreshCoordinator();
+  });
+
   it("matches compatible tenant & principalUsername even when AEAD user.id ciphertexts differ", async () => {
     installSharedBroadcastChannelBus();
     const { authBroadcast: sender } = await import("@core/common/broadcast-auth");
@@ -242,20 +332,31 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const { authBroadcast: receiver } = await import("@core/common/broadcast-auth");
     const { useAppStore } = await import("@core/store/useAppStore");
     useAppStore.setState({
-      user: { id: "aead-id-tab-b", tenantId: "tenant-1", username: "admin@scripe" } as never,
+      principalType: "user",
+      user: { id: "aead-id-tab-b", tenantId: "tenant-1", username: "user@scripe" } as never,
     });
 
     const received: string[] = [];
     const unsub = receiver.onTokenRefreshed((token) => received.push(token));
     sender.broadcastTokenRefreshed("tok-compatible", undefined, {
+      principalType: "user",
       tenantId: "tenant-1",
       principalId: "aead-id-tab-a",
-      principalUsername: "admin@scripe",
+      principalUsername: "user@scripe",
     });
     sender.broadcastTokenRefreshed("tok-wrong-tenant", undefined, {
+      principalType: "user",
       tenantId: "tenant-2",
-      principalUsername: "admin@scripe",
+      principalUsername: "user@scripe",
     });
+    for (const principalType of ["customer_account", undefined, "unknown"]) {
+      sender.broadcastTokenRefreshed("tok-wrong-family", undefined, {
+        tenantId: "tenant-1",
+        principalId: "aead-id-tab-a",
+        principalUsername: "user@scripe",
+        principalType,
+      });
+    }
     expect(received).toEqual(["tok-compatible"]);
     unsub();
   });
@@ -581,6 +682,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     //    and separate monotonic rotateSessionInstanceId logins accept newer same-account LOGOUT.
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       requireMfaEnrollment: false,
       user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
     });
@@ -594,6 +696,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         origin: window.location.origin,
         tenantId: "t-1",
         principalId: "u-1",
+        principalType: "user",
         principalUsername: "alice",
         sessionInstanceId: "sess-beta",
       },
@@ -608,6 +711,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         origin: window.location.origin,
         tenantId: "t-1",
         principalId: "u-1",
+        principalType: "user",
         sessionInstanceId: "sess-beta",
       },
     });
@@ -621,6 +725,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         origin: window.location.origin,
         tenantId: "t-1",
         principalId: "u-1",
+        principalType: "user",
         sessionInstanceId: "sess-alpha",
       },
     });
@@ -638,6 +743,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         origin: window.location.origin,
         tenantId: "t-1",
         principalId: "u-1",
+        principalType: "user",
         sessionInstanceId: inst2,
         logoutScope: "app",
       },
@@ -656,7 +762,12 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     // whereas same-instance TOKEN_REFRESHED preserves active refreshes.
     let resolveInFlightOld!: (v: { accessToken: string; value: string }) => void;
     const oldInFlight = coord.coordinateSessionRefresh({
-      scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "5.beta" },
+      scope: {
+        tenantId: "t-1",
+        principalType: "user",
+        principalId: "u-1",
+        sessionInstanceId: "5.beta",
+      },
       executeRefresh: () =>
         new Promise<{ accessToken: string; value: string }>((r) => (resolveInFlightOld = r)),
     });
@@ -670,6 +781,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         origin: window.location.origin,
         tenantId: "t-1",
         principalId: "u-1",
+        principalType: "user",
         sessionInstanceId: "5.beta",
       },
     });
@@ -680,6 +792,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
         origin: window.location.origin,
         tenantId: "t-1",
         principalId: "u-1",
+        principalType: "user",
         principalUsername: "alice",
         sessionInstanceId: "6.gamma",
       },
@@ -692,14 +805,32 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     authBroadcast.setSessionInstanceId(null);
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
     });
     window.localStorage.setItem("scr_auth_session_instance", "5.b");
     window.localStorage.setItem(
       "app-storage",
-      JSON.stringify({ state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } } }),
+      JSON.stringify({
+        version: 2,
+        state: { isAuthenticated: true, user: { id: "u-1", tenantId: "t-1" } },
+      }),
     );
     const loginGenBeforeHydration = coord.getSessionLoginGeneration();
+    // A v2 hint without an explicit account family cannot bind the tab to a session.
+    authBroadcast.syncInstanceIdFromOriginIfCompatible();
+    expect(authBroadcast.getSessionInstanceId()).toBeNull();
+    window.localStorage.setItem(
+      "app-storage",
+      JSON.stringify({
+        version: 2,
+        state: {
+          isAuthenticated: true,
+          principalType: "user",
+          user: { id: "u-1", tenantId: "t-1" },
+        },
+      }),
+    );
     authBroadcast.syncInstanceIdFromOriginIfCompatible();
     expect(authBroadcast.getSessionInstanceId()).toBe("5.b");
     expect(coord.getSessionLoginGeneration()).toBe(loginGenBeforeHydration);
@@ -724,7 +855,12 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const preDispatchSpy = vi.fn(async () => ({ accessToken: "tok-must-not-run", value: "ok" }));
     await expect(
       coord.coordinateSessionRefresh({
-        scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "1.old" },
+        scope: {
+          tenantId: "t-1",
+          principalType: "user",
+          principalId: "u-1",
+          sessionInstanceId: "1.old",
+        },
         executeRefresh: preDispatchSpy,
       }),
     ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
@@ -739,7 +875,12 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     const broadcastMismatchSpy = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
     await expect(
       coord.coordinateSessionRefresh({
-        scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "2.new" },
+        scope: {
+          tenantId: "t-1",
+          principalType: "user",
+          principalId: "u-1",
+          sessionInstanceId: "2.new",
+        },
         executeRefresh: async () => ({
           accessToken: tokOther,
           value: "ok",
@@ -751,12 +892,17 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     broadcastMismatchSpy.mockRestore();
 
     // Bootstrap (tokenBeforeWait === null) still detects same-space scope sub mismatch,
-    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted AdminResponse scope ids.
+    // while allowing raw-UUID JWT claims alongside AES-GCM encrypted UserResponse scope ids.
     secureTokenService.clearTokens();
     const bootstrapMismatchBroadcast = vi.spyOn(authBroadcast, "broadcastTokenRefreshed");
     await expect(
       coord.coordinateSessionRefresh({
-        scope: { tenantId: "t-1", principalId: "u-1", sessionInstanceId: "2.new" },
+        scope: {
+          tenantId: "t-1",
+          principalType: "user",
+          principalId: "u-1",
+          sessionInstanceId: "2.new",
+        },
         executeRefresh: async () => ({
           accessToken: tokOther,
           value: "ok",
@@ -772,14 +918,27 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     window.localStorage.setItem(
       "app-storage",
       JSON.stringify({
+        version: 2,
         state: {
           isAuthenticated: true,
-          user: { id: "enc_admin_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
+          principalType: "user",
+          user: { id: "enc_user_ciphertext_01", tenantId: "enc_tenant_ciphertext_01" },
         },
       }),
     );
-    setActivePrincipalKey("admin:enc_tenant_ciphertext_01:enc_admin_ciphertext_01");
-    const encryptedAdminScopeToken = [
+    setActivePrincipalKey("v2:user:enc_tenant_ciphertext_01:enc_user_ciphertext_01");
+    const untypedRefresh = vi.fn(async () => ({ accessToken: "unexpected", value: "ok" }));
+    await expect(
+      coord.coordinateSessionRefresh({
+        scope: {
+          tenantId: "enc_tenant_ciphertext_01",
+          principalId: "enc_user_ciphertext_01",
+        },
+        executeRefresh: untypedRefresh,
+      }),
+    ).rejects.toMatchObject({ code: "SESSION_SUPERSEDED" });
+    expect(untypedRefresh).not.toHaveBeenCalled();
+    const encryptedUserScopeToken = [
       toB64Url({ alg: "HS256" }),
       toB64Url({
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier":
@@ -793,17 +952,18 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       await expect(
         coord.coordinateSessionRefresh({
           scope: {
+            principalType: "user",
             tenantId: "enc_tenant_ciphertext_01",
-            principalId: "enc_admin_ciphertext_01",
+            principalId: "enc_user_ciphertext_01",
             sessionInstanceId: "2.new",
           },
           executeRefresh: async () => ({
-            accessToken: encryptedAdminScopeToken,
+            accessToken: encryptedUserScopeToken,
             value: "ok",
           }),
         }),
-      ).resolves.toMatchObject({ source: "network", accessToken: encryptedAdminScopeToken });
-      expect(secureTokenService.getAccessToken()).toBe(encryptedAdminScopeToken);
+      ).resolves.toMatchObject({ source: "network", accessToken: encryptedUserScopeToken });
+      expect(secureTokenService.getAccessToken()).toBe(encryptedUserScopeToken);
       secureTokenService.clearTokens();
       // Clearing local tokens immediately in the same millisecond must never re-adopt the wiped self-token.
       const postClearRefresh = vi.fn(async () => ({
@@ -812,8 +972,9 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       }));
       const postClearRes = await coord.coordinateSessionRefresh({
         scope: {
+          principalType: "user",
           tenantId: "enc_tenant_ciphertext_01",
-          principalId: "enc_admin_ciphertext_01",
+          principalId: "enc_user_ciphertext_01",
           sessionInstanceId: "2.new",
         },
         executeRefresh: postClearRefresh,
@@ -904,6 +1065,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     coord.resetSessionRefreshCoordinator();
     useAppStore.setState({
       isAuthenticated: true,
+      principalType: "user",
       user: { id: "u-1", tenantId: "t-1", username: "alice" } as never,
     });
     window.localStorage.setItem(
@@ -912,7 +1074,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
     );
     const raceResetFlight = coord.coordinateSessionRefresh({
       broadcastGraceMs: 2_000,
-      scope: { tenantId: "t-1" },
+      scope: { tenantId: "t-1", principalType: "user" },
       executeRefresh: async () => ({ accessToken: "tok-unused", value: "unused" }),
     });
     await new Promise((r) => setTimeout(r, 10));
@@ -923,7 +1085,7 @@ describe("SessionRefreshCoordinator & cross-tab BroadcastChannel isolation", () 
       (authBroadcast as unknown as { handleMessage: (e: unknown) => void }).handleMessage({
         type: "TOKEN_REFRESHED",
         accessToken: "tok-reset-race",
-        scope: { origin: window.location.origin, tenantId: "t-1" },
+        scope: { origin: window.location.origin, tenantId: "t-1", principalType: "user" },
       });
       await expect(raceResetFlight).rejects.toMatchObject({
         code: "SESSION_SUPERSEDED",

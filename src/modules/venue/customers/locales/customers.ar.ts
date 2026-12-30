@@ -2,9 +2,9 @@ export const ar = {
   venueCustomers: {
     title: "العملاء",
     description: "عرض وإدارة عملاء المنشأة وبيانات الاتصال وسجل الحجوزات.",
-    newCustomer: "+ عميل جديد",
+    newCustomer: "عميل جديد",
     bookForCustomer: "حجز جديد للعميل",
-    bookForCustomerCTA: "+ حجز جديد للعميل",
+    bookForCustomerCTA: "حجز جديد للعميل",
     dismiss: "إلغاء التحديد",
     types: {
       organization: "مؤسسة / شركة",
@@ -32,9 +32,9 @@ export const ar = {
       email: "البريد الإلكتروني",
       noPhone: "لا يوجد رقم هاتف",
       noEmail: "لا يوجد بريد إلكتروني",
-      partyId: "معرّف الهوية المركزي",
-      copyPartyId: "نسخ المعرّف",
-      copiedPartyId: "تم النسخ!",
+      contactId: "معرّف جهة الاتصال",
+      copyContactId: "نسخ المعرّف",
+      copiedContactId: "تم النسخ!",
     },
     bookingHistory: {
       title: "سجل الحجوزات",

@@ -22,7 +22,7 @@ export interface HubAppSquircleProps {
   colorChroma: number | null;
   /** Whether the workspace is locked behind billing or context requirements. */
   isLocked: boolean;
-  /** Whether the workspace is pinned by the current administrator. */
+  /** Whether the workspace is pinned by the current operator. */
   isPinned: boolean;
   /** True while a pin mutation for this workspace is in flight. */
   isPinLoading?: boolean;
@@ -178,7 +178,7 @@ export function HubAppSquircle({
         <Badge
           id={descId}
           variant="warning"
-          className="pointer-events-none relative z-10 mt-1 px-2 py-0 text-[10px]"
+          className="pointer-events-none relative z-10 mt-1 px-2 py-0 text-[11px]"
         >
           {upgradeBadgeText}
         </Badge>

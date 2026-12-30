@@ -4,7 +4,7 @@
  * Contract for all profile-related data operations.
  * Implemented by ProfileRepository in the data layer.
  */
-import type { AdminProfile } from "../entities/AdminProfile";
+import type { UserProfile } from "../entities/UserProfile";
 import type { ActiveSession } from "../entities/ActiveSession";
 import type { SecurityLogEntry } from "../entities/SecurityLogEntry";
 import type { ExternalLogin } from "../entities/ExternalLogin";
@@ -83,8 +83,8 @@ export interface LinkExternalLoginRequest {
  */
 export interface IProfileRepository {
   // Profile
-  getProfile(): Promise<AdminProfile>;
-  updateProfile(data: UpdateProfileRequest): Promise<AdminProfile>;
+  getProfile(): Promise<UserProfile>;
+  updateProfile(data: UpdateProfileRequest): Promise<UserProfile>;
 
   // Avatar
   uploadAvatar(file: File): Promise<{ profileImageUrl: string }>;
@@ -117,7 +117,10 @@ export interface IProfileRepository {
     sudoToken?: string,
   ): Promise<InitiateExternalLoginLinkResponse>;
   unlinkExternalLogin(externalLoginId: string, sudoToken?: string): Promise<void>;
-  forceChangePassword(data: ForceChangePasswordRequest): Promise<ForceChangePasswordResult>;
+  forceChangePassword(
+    data: ForceChangePasswordRequest,
+    principalType: "user" | "customer_account",
+  ): Promise<ForceChangePasswordResult>;
 }
 
 /** Request payload for mandatory first-login password rotation. */

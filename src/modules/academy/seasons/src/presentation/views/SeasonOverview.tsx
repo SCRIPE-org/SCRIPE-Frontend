@@ -138,7 +138,7 @@ export function SeasonOverview({ vm, target, seasonMetrics, handleTabChange }: S
           >
             <div className="flex w-full items-center justify-between">
               <Layers className="size-4 text-nx-accent" aria-hidden="true" />
-              <ArrowRight className="size-3.5 text-nx-ink-2" aria-hidden="true" />
+              <ArrowRight className="size-3.5 text-nx-ink-2 rtl:rotate-180" aria-hidden="true" />
             </div>
             <div>
               <span className="block text-xs font-bold text-nx-ink">
@@ -159,7 +159,7 @@ export function SeasonOverview({ vm, target, seasonMetrics, handleTabChange }: S
           >
             <div className="flex w-full items-center justify-between">
               <Users className="size-4 text-nx-warning-strong" aria-hidden="true" />
-              <ArrowRight className="size-3.5 text-nx-ink-2" aria-hidden="true" />
+              <ArrowRight className="size-3.5 text-nx-ink-2 rtl:rotate-180" aria-hidden="true" />
             </div>
             <div>
               <span className="block text-xs font-bold text-nx-ink">
@@ -180,7 +180,7 @@ export function SeasonOverview({ vm, target, seasonMetrics, handleTabChange }: S
           >
             <div className="flex w-full items-center justify-between">
               <CheckCircle2 className="size-4 text-info" aria-hidden="true" />
-              <ArrowRight className="size-3.5 text-nx-ink-2" aria-hidden="true" />
+              <ArrowRight className="size-3.5 text-nx-ink-2 rtl:rotate-180" aria-hidden="true" />
             </div>
             <div>
               <span className="block text-xs font-bold text-nx-ink">

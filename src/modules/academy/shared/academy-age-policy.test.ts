@@ -38,6 +38,17 @@ describe("DEF-003: AcademyAgePolicy Tests", () => {
       expect(formatExactAge("")).toBe("—");
       expect(formatExactAge("2010-06-15", new Date("2026-06-15T00:00:00Z"))).toBe("16 years");
       expect(formatExactAge("2010-06-15", new Date("2026-06-15T00:00:00Z"), "ar")).toBe("16 سنة");
+      // CLDR English & Arabic plural grammar (zero, singular, dual, few 3-10, many 11+)
+      const ref = new Date("2026-06-15T00:00:00Z");
+      expect(formatExactAge("2026-01-01", ref, "en")).toBe("0 years");
+      expect(formatExactAge("2026-01-01", ref, "ar")).toBe("أقل من سنة");
+      expect(formatExactAge("2025-06-15", ref, "en")).toBe("1 year");
+      expect(formatExactAge("2025-06-15", ref, "ar")).toBe("سنة واحدة");
+      expect(formatExactAge("2024-06-15", ref, "en")).toBe("2 years");
+      expect(formatExactAge("2024-06-15", ref, "ar")).toBe("سنتان");
+      expect(formatExactAge("2023-06-15", ref, "ar")).toBe("3 سنوات");
+      expect(formatExactAge("2016-06-15", ref, "ar")).toBe("10 سنوات");
+      expect(formatExactAge("2015-06-15", ref, "ar")).toBe("11 سنة");
     });
   });
 

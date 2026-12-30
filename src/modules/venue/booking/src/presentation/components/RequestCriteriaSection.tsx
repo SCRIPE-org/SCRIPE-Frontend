@@ -73,7 +73,7 @@ export function RequestCriteriaSection({
                     onClick={() => setQuickCreateFacilityOpen(true)}
                     disabled={disabled}
                   >
-                    <Plus className="mr-1 size-3" />
+                    <Plus className="me-1 size-3" />
                     {t("facility.addNew") || "New Facility"}
                   </Button>
                 )}

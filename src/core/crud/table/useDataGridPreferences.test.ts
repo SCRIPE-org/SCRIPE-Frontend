@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
+import { getActivePrincipalKey, setActivePrincipalKey } from "@core/common/active-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import {
+  type UseDataGridPreferencesOptions,
   buildDataGridPreferencesKey,
   reconcileDataGridPreferences,
   useDataGridPreferences,
@@ -244,5 +246,259 @@ describe("useDataGridPreferences", () => {
       disabledHook.current.setDensity("compact");
     });
     expect(freshStore.size).toBe(0);
+  });
+  describe("API key activity layout ownership", () => {
+    const tableId = "user.apikeys.activity";
+    const owner = { tenantId: "tenant-a", id: "operator-a" };
+    const scope = "scripe:datagrid:v1:tenant-a:operator-a:";
+    const historicalKey = scope + "admin.apikeys.activity";
+    const currentKey = scope + tableId;
+    const historical = JSON.stringify({
+      density: "compact",
+      columnOrder: ["obsolete", "stage", "name"],
+      columnVisibility: { name: false, stage: false, obsolete: true },
+    });
+    const initial = useAppStore.getState();
+    const initialPrincipal = getActivePrincipalKey();
+
+    function mount(options: Partial<UseDataGridPreferencesOptions<SampleItem>> = {}) {
+      return renderHook(() =>
+        useDataGridPreferences({ columns: BASE_COLUMNS, tableId, ...options }),
+      );
+    }
+
+    beforeEach(() => {
+      useAppStore.setState({
+        user: owner as never,
+        isAuthenticated: true,
+        principalType: "user",
+        isAuthTransitioning: false,
+      });
+      setActivePrincipalKey("v2:user:tenant-a:operator-a");
+      memoryStore.set(historicalKey, historical);
+    });
+
+    afterEach(() => {
+      setActivePrincipalKey(initialPrincipal);
+      useAppStore.setState(initial);
+    });
+
+    it("recovers only authorized columns without writing until an explicit edit", () => {
+      const mounted = mount();
+      expect(mounted.result.current.storageKey).toBe(currentKey);
+      expect(mounted.result.current.preferences).toMatchObject({
+        density: "compact",
+        columnOrder: ["stage", "name", "owner", "notes"],
+        columnVisibility: { name: true, stage: false },
+      });
+      expect(mounted.result.current.preferences.columnVisibility).not.toHaveProperty("obsolete");
+      expect(memoryStore.has(currentKey)).toBe(false);
+      act(() => mounted.result.current.setDensity("default"));
+      mounted.unmount();
+      expect(mount().result.current.preferences.density).toBe("default");
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+    });
+
+    it.each(['{"density":"default"}', "{bad", "", "null"])(
+      "prefers an existing current value %s even when unreadable",
+      (raw) => {
+        memoryStore.set(currentKey, raw);
+        expect(mount().result.current.preferences.density).toBe(
+          raw.includes("default") ? "default" : "comfortable",
+        );
+        expect(window.localStorage.getItem).not.toHaveBeenCalledWith(historicalKey);
+        expect(memoryStore.get(currentKey)).toBe(raw);
+      },
+    );
+
+    it("keeps reset effective on remount without erasing the historical layout", () => {
+      const mounted = mount();
+      act(() => mounted.result.current.resetPreferences());
+      mounted.unmount();
+      const reset = mount();
+      expect(reset.result.current.preferences.density).toBe("comfortable");
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+      act(() => reset.result.current.setDensity("default"));
+      expect(mount().result.current.preferences.density).toBe("default");
+    });
+
+    it("protects the current layout from a customer account with the same tenant and ID", () => {
+      const mounted = mount();
+      act(() => mounted.result.current.setDensity("default"));
+      const saved = memoryStore.get(currentKey);
+      expect(saved).toBeDefined();
+      vi.mocked(window.localStorage.getItem).mockClear();
+      act(() => {
+        setActivePrincipalKey("v2:customer_account:tenant-a:operator-a");
+        useAppStore.setState({ principalType: "customer_account" });
+      });
+      expect(mounted.result.current.preferences.density).toBe("comfortable");
+      expect(mounted.result.current.storageKey).toBeNull();
+      act(() => mounted.result.current.setDensity("compact"));
+      act(() => mounted.result.current.resetPreferences());
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(currentKey);
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(historicalKey);
+      expect(memoryStore.get(currentKey)).toBe(saved);
+      act(() => {
+        setActivePrincipalKey("v2:user:tenant-a:operator-a");
+        useAppStore.setState({ principalType: "user" });
+      });
+      expect(mounted.result.current.preferences.density).toBe("default");
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+    });
+
+    it("drops a recovered layout on family change and restores only for its original owner", () => {
+      const mounted = mount();
+      expect(mounted.result.current.preferences.density).toBe("compact");
+      act(() => useAppStore.setState({ principalType: "customer_account" }));
+      expect(mounted.result.current.preferences.density).toBe("comfortable");
+      act(() => useAppStore.setState({ principalType: "user" }));
+      expect(mounted.result.current.preferences.density).toBe("compact");
+      act(() => useAppStore.setState({ isAuthenticated: false }));
+      expect(mounted.result.current.preferences.density).toBe("comfortable");
+    });
+
+    it.each([
+      { isAuthenticated: false },
+      { isAuthTransitioning: true },
+      { principalType: "customer_account" as const },
+      { principalType: null },
+      { user: null },
+      { user: { ...owner, id: "operator-b" } as never },
+      { user: { ...owner, tenantId: "tenant-b" } as never },
+      { user: { tenantId: owner.tenantId, username: owner.id } as never },
+    ])("rejects an unverified store owner %j even with explicit overrides", (state) => {
+      useAppStore.setState(state);
+      expect(
+        mount({ tenantId: owner.tenantId, userId: owner.id }).result.current.preferences.density,
+      ).toBe("comfortable");
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(historicalKey);
+    });
+
+    it.each([null, "v2:user:tenant-b:operator-a", "v2:user:tenant-a:operator-b"])(
+      "rejects a missing or different active tab principal %s",
+      (key) => {
+        setActivePrincipalKey(key);
+        expect(mount().result.current.preferences.density).toBe("comfortable");
+        expect(window.localStorage.getItem).not.toHaveBeenCalledWith(historicalKey);
+      },
+    );
+
+    it.each(["null", "{bad"])(
+      "ignores an unreadable historical layout %s without repair writes",
+      (raw) => {
+        memoryStore.set(historicalKey, raw);
+        expect(mount().result.current.preferences.density).toBe("comfortable");
+        expect(memoryStore.has(currentKey)).toBe(false);
+        expect(memoryStore.get(historicalKey)).toBe(raw);
+      },
+    );
+
+    it.each([
+      ["default", owner.id],
+      ["platform", owner.id],
+      [owner.tenantId, "anon"],
+      ["tenant:a", owner.id],
+      [owner.tenantId, "operator:a"],
+    ])("rejects a placeholder or ambiguous scope %s/%s", (tenantId, id) => {
+      setActivePrincipalKey(`v2:user:${tenantId}:${id}`);
+      useAppStore.setState({ user: { tenantId, id } as never });
+      const key = `scripe:datagrid:v1:${tenantId}:${id}:admin.apikeys.activity`;
+      memoryStore.set(key, historical);
+      expect(mount().result.current.preferences.density).toBe("comfortable");
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(key);
+    });
+
+    it("never carries a recovered layout or pending write to another authenticated actor", () => {
+      const mounted = mount();
+      expect(mounted.result.current.preferences.density).toBe("compact");
+      act(() => {
+        mounted.result.current.setDensity("default");
+        setActivePrincipalKey("v2:user:tenant-a:operator-b");
+        useAppStore.setState({ user: { ...owner, id: "operator-b" } as never });
+      });
+      expect(mounted.result.current.preferences.density).toBe("comfortable");
+      expect(memoryStore.has(currentKey.replace("operator-a", "operator-b"))).toBe(false);
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+    });
+
+    it("cannot overwrite the retained key through a direct table request", () => {
+      const retained = mount({ tableId: "admin.apikeys.activity" });
+      act(() => retained.result.current.setDensity("default"));
+      act(() => retained.result.current.resetPreferences());
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+    });
+
+    it("keeps the current platform layout while excluding the default tenant from recovery", () => {
+      const platformKey = currentKey.replace("tenant-a", "default");
+      const retained = historicalKey.replace("tenant-a", "default");
+      memoryStore.set(platformKey, JSON.stringify({ density: "default" }));
+      memoryStore.set(retained, historical);
+      setActivePrincipalKey("v2:user:platform:operator-a");
+      useAppStore.setState({ user: { ...owner, tenantId: null, isSuperUser: true } as never });
+      const mounted = mount();
+      expect(mounted.result.current.preferences.density).toBe("default");
+      act(() => mounted.result.current.setDensity("compact"));
+      expect(JSON.parse(memoryStore.get(platformKey)!)).toMatchObject({ density: "compact" });
+      act(() => mounted.result.current.resetPreferences());
+      mounted.unmount();
+      expect(mount().result.current.preferences.density).toBe("comfortable");
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(retained);
+    });
+
+    it.each(["queued reset", "late reset", "late edit"])(
+      "does not apply an old actor's %s to a new layout",
+      (operation) => {
+        const nextKey = currentKey.replace("operator-a", "operator-b");
+        const nextLayout = JSON.stringify({ density: "default" });
+        memoryStore.set(nextKey, nextLayout);
+        const mounted = mount();
+        const previous = mounted.result.current;
+        act(() => {
+          if (operation === "queued reset") previous.resetPreferences();
+          setActivePrincipalKey("v2:user:tenant-a:operator-b");
+          useAppStore.setState({ user: { ...owner, id: "operator-b" } as never });
+        });
+        if (operation === "late reset") act(() => previous.resetPreferences());
+        if (operation === "late edit") act(() => previous.setDensity("compact"));
+        expect(mounted.result.current.preferences.density).toBe("default");
+        expect(memoryStore.get(nextKey)).toBe(nextLayout);
+        expect(memoryStore.get(currentKey)).toBe(operation === "queued reset" ? "null" : undefined);
+        expect(memoryStore.get(historicalKey)).toBe(historical);
+      },
+    );
+
+    it("expires captured mutations after leaving and returning to the same layout", () => {
+      const mounted = mount();
+      const previous = mounted.result.current;
+      act(() => {
+        setActivePrincipalKey("v2:user:tenant-a:operator-b");
+        useAppStore.setState({ user: { ...owner, id: "operator-b" } as never });
+      });
+      act(() => {
+        setActivePrincipalKey("v2:user:tenant-a:operator-a");
+        useAppStore.setState({ user: owner as never });
+      });
+      act(() => previous.resetPreferences());
+      act(() => previous.setDensity("default"));
+      expect(mounted.result.current.preferences.density).toBe("compact");
+      expect(memoryStore.has(currentKey)).toBe(false);
+      act(() => mounted.result.current.setDensity("default"));
+      expect(mounted.result.current.preferences.density).toBe("default");
+    });
+
+    it("does not generalize the fallback or access layouts when persistence is disabled", () => {
+      memoryStore.set(scope + "admin.apikeys.other", historical);
+      expect(mount({ tableId: "user.apikeys.other" }).result.current.preferences.density).toBe(
+        "comfortable",
+      );
+      const disabled = mount({ persistPreferences: false });
+      expect(disabled.result.current.preferences.density).toBe("comfortable");
+      act(() => disabled.result.current.setDensity("default"));
+      act(() => disabled.result.current.resetPreferences());
+      expect(window.localStorage.getItem).not.toHaveBeenCalledWith(historicalKey);
+      expect(memoryStore.has(currentKey)).toBe(false);
+      expect(memoryStore.get(historicalKey)).toBe(historical);
+    });
   });
 });

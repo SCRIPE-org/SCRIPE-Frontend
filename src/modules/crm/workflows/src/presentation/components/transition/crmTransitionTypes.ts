@@ -21,7 +21,7 @@ export interface CrmWorkflowTransitionCustomFieldSpec {
   valueType: CrmTransitionCustomFieldValueType;
   isRequired: boolean;
   options?: string[];
-  referenceEntityKind?: "party" | "account" | "contact";
+  referenceEntityKind?: "canonicalContact" | "account" | "contact";
 }
 
 /** Normalized Lead or Opportunity record context passed into `CrmWorkflowTransitionDialog`. */
@@ -35,8 +35,8 @@ export interface TransitionRecordContext {
   email?: string | null;
   phone?: string | null;
   jobTitle?: string | null;
-  partyId?: string | null;
-  partyDisplayName?: string | null;
+  canonicalContactId?: string | null;
+  canonicalContactDisplayName?: string | null;
   accountId?: string | null;
   accountDisplayName?: string | null;
   contactId?: string | null;
@@ -44,8 +44,8 @@ export interface TransitionRecordContext {
   primaryContactName?: string | null;
   ownerUserId?: string | null;
   ownerDisplayName?: string | null;
-  organizationPartyId?: string | null;
-  personPartyId?: string | null;
+  organizationContactId?: string | null;
+  personContactId?: string | null;
   estimatedAmount?: number | null;
   estimatedValue?: number | null;
   currency?: string;
@@ -66,7 +66,7 @@ export interface TransitionRecordContext {
 /** Form values captured by CrmWorkflowTransitionDialog. */
 export interface CrmWorkflowTransitionFormData {
   transitionId?: string;
-  partyId?: string;
+  canonicalContactId?: string;
   contactId?: string;
   accountId?: string;
   ownerUserId?: string;
@@ -99,7 +99,7 @@ export interface CrmWorkflowTransitionSubmitPayload {
   transitionId?: string;
   reason?: string;
   auditNote?: string;
-  partyId?: string;
+  canonicalContactId?: string;
   accountId?: string;
   contactId?: string;
   ownerUserId?: string;
@@ -126,8 +126,8 @@ export interface CrmWorkflowTransitionSubmitPayload {
   expectedRowVersion?: string;
 }
 
-/** Lightweight PartyKernel option displayed in the transition modal party selector. */
-export interface PartyOption {
+/** Lightweight Contacts option displayed in the transition modal contact selector. */
+export interface ContactOption {
   id: string;
   name: string;
 }
@@ -142,7 +142,7 @@ export interface CrmWorkflowTransitionDialogProps {
   toStageKey: string;
   fromStageLabel?: string;
   toStageLabel?: string;
-  partyOptions?: PartyOption[];
+  contactOptions?: ContactOption[];
   customFieldsCatalog?: CrmWorkflowTransitionCustomFieldSpec[];
   evalResult?: EvaluatedWorkflowTransition | null;
   onSubmit: (data: CrmWorkflowTransitionSubmitPayload) => Promise<boolean | void>;
@@ -156,7 +156,7 @@ export interface TransitionDialogFlags {
   requiresReopenReason: boolean;
   requiresCloseNotes: boolean;
   requiresLossReason: boolean;
-  requiresParty: boolean;
+  requiresContact: boolean;
   requiresFinance: boolean;
   isLeadConvert: boolean;
   needsContactId: boolean;
@@ -199,12 +199,12 @@ export {
 /** Derives Quick-Create default field values from an active Lead or Deal record. */
 export function buildTransitionQuickCreateDefaults(
   record: TransitionRecordContext | null,
-  kind: "party" | "account" | "contact",
+  kind: "canonicalContact" | "account" | "contact",
 ) {
   const accountNameEn = (
     record?.companyName ||
     record?.accountDisplayName ||
-    record?.partyDisplayName ||
+    record?.canonicalContactDisplayName ||
     record?.title ||
     ""
   ).trim();

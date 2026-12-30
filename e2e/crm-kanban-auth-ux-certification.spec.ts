@@ -1,9 +1,9 @@
 import { test, expect, BrowserContext, Locator, Page, Request, Response } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local";
+const USER_EMAIL = process.env.E2E_USER_EMAIL || "ahly.admin@scripe-dev.local";
 const STORAGE_STATE_PATH = path.resolve(__dirname, "./helpers/.auth-storage-state.json");
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
@@ -169,8 +169,8 @@ async function ensureAuthenticatedSession(page: Page) {
   const identifierInput = page.locator("#identifier");
   const passwordInput = page.locator("#password");
   await expect(identifierInput).toBeVisible({ timeout: 15_000 });
-  await identifierInput.fill(ADMIN_EMAIL);
-  await passwordInput.fill(getDevAdminPassword());
+  await identifierInput.fill(USER_EMAIL);
+  await passwordInput.fill(getDevUserPassword());
 
   for (let attempt = 0; attempt < 5; attempt++) {
     if (!page.url().includes("/login")) break;
@@ -506,7 +506,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     }
   });
 
-  test("Part A — Sovereign API Endpoints (/auth/admin/principal, /menus/navigation*) & Session Permanence", async () => {
+  test("Part A — Sovereign API Endpoints (/auth/user/principal, /menus/navigation*) & Session Permanence", async () => {
     const page = sharedPage;
     const observer = attachNetworkObserver(page);
     await ensureAuthenticatedSession(page);
@@ -565,10 +565,10 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       await expect(page.getByTestId("crm-shell")).toBeVisible({ timeout: 15_000 });
     }
 
-    // Trigger visibilitychange refresh explicitly and verify GET /api/v1/auth/admin/principal returns 200 OK
+    // Trigger visibilitychange refresh explicitly and verify GET /api/v1/auth/user/principal returns 200 OK
     const principalPromise = page.waitForResponse(
       (res) =>
-        res.request().method() === "GET" && /\/api\/v1\/auth\/admin\/principal/.test(res.url()),
+        res.request().method() === "GET" && /\/api\/v1\/auth\/user\/principal/.test(res.url()),
       { timeout: 15_000 },
     );
     await page.evaluate(() => {
@@ -602,7 +602,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
 
     // Assert zero legacy endpoints were ever called
     const legacyHits = observer.requests.filter((r) =>
-      /\/auth\/admin\/me|\/menus\/my|\/permissions\/my|\/my-tenant/i.test(r.url),
+      /\/auth\/user\/me|\/menus\/my|\/permissions\/my|\/my-tenant/i.test(r.url),
     );
     const sovereign200s = Array.from(
       new Set(
@@ -610,7 +610,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
           .filter(
             (r) =>
               r.status === 200 &&
-              /\/api\/v1\/(?:auth\/admin\/principal|menus\/navigation(?:\/routes)?)/.test(r.url),
+              /\/api\/v1\/(?:auth\/user\/principal|menus\/navigation(?:\/routes)?)/.test(r.url),
           )
           .map(
             (r) => `${r.method} ${new URL(r.url).pathname}${new URL(r.url).search} -> ${r.status}`,

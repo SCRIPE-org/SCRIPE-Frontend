@@ -253,7 +253,7 @@ export class Edition {
 
   /**
    * Get the display label for a feature in the current language.
-   * Prefers per-edition display label override (e.g. "Up to 25 Admins")
+   * Prefers per-edition display label override (e.g. "Up to 25 Users")
    * over the generic feature name + value.
    */
   getFeatureDisplayLabel(feature: EditionFeatureDto, lang: string): string {

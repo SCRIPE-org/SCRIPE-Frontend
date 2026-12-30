@@ -164,7 +164,7 @@ export function PatDetailReadonlyPanel({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <Badge
                           variant="outline"
-                          className={`text-[10px] shrink-0 ${tierBadgeClass}`}
+                          className={`text-[11px] shrink-0 ${tierBadgeClass}`}
                         >
                           {tierLabel}
                         </Badge>

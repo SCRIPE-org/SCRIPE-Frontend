@@ -5,11 +5,11 @@
  */
 
 export interface ValidateTokenResponse {
-  adminUsername: string;
+  username: string;
   tenantName: string;
   tenantCode?: string;
   email: string;
-  adminEmail?: string;
+  userEmail?: string;
   isValid: boolean;
   errorMessage?: string;
   passwordMinLength?: number;
@@ -18,7 +18,7 @@ export interface ValidateTokenResponse {
   passwordRequireNumber?: boolean;
   passwordRequireSpecial?: boolean;
   passwordPolicy?: import("@core/common/password-policy").PasswordPolicyDto | null;
-  adminId?: string;
+  userId?: string;
   firstName?: string;
   lastName?: string;
   phoneNumber?: string;
@@ -64,7 +64,9 @@ export interface ActivateAccountRequest {
  */
 export interface ActivateAccountResponse {
   success: boolean;
-  adminUsername?: string;
+  username?: string;
+  /** Backend `ActivateAccountResult.cs` still returns `operationalUsername` in Bucket 1B. */
+  operationalUsername?: string;
   tenantName?: string;
   errorMessage?: string;
 }

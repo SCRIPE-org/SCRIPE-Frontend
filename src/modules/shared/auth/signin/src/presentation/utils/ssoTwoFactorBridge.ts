@@ -1,7 +1,7 @@
 import { resolvePostAuthTargetForOrigin } from "@core/common/origin-routing";
-import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import type { IAuthRepository } from "@modules/auth/core/domain/interfaces/IAuthRepository";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import { buildPostAuthEntryUrl } from "./redirect-safety";
 import {
   buildVerifiedCrossOriginCallbackUrl,
@@ -17,11 +17,11 @@ export interface SsoTwoFactorExecutionParams {
   handoffContext: { returnOrigin?: string | null; returnPath?: string | null };
   queryRedirect?: string | null;
   setAuth: (
-    user: User,
+    user: SessionPrincipal,
     permissions: PermissionCode[],
-    roles: AdminRole[],
+    roles: UserRole[],
     isFreshLogin?: boolean,
-    principalType?: "admin" | "customer_account",
+    principalType?: "user" | "customer_account",
   ) => void;
   setSubscriptionInfo: (
     status: string | null,
@@ -66,7 +66,7 @@ export async function executeSsoTwoFactorVerification(
       ? {
           returnOrigin: isCrossOriginReturn ? resolvedOrigin : null,
           returnPath: isCrossOriginReturn ? resolvedPath : null,
-          principalType: twoFactorPending.principalType ?? "admin",
+          principalType: twoFactorPending.principalType ?? "user",
         }
       : undefined;
 
@@ -110,11 +110,11 @@ export async function executeSsoTwoFactorVerification(
   params.setAuth(
     user,
     (user.permissions || []) as PermissionCode[],
-    (user.roles || []) as AdminRole[],
+    (user.roles || []) as UserRole[],
     true,
     twoFactorPending.principalType,
   );
-  emitSsoLoginBroadcast(user, twoFactorPending.principalType ?? "admin");
+  emitSsoLoginBroadcast(user, twoFactorPending.principalType ?? "user");
   params.setSubscriptionInfo(result.subscriptionStatus, result.gracePhase, result.editionName);
   const mustChange = Boolean(result.mustChangePassword);
   const requireMfa = Boolean(result.requireMfaEnrollment);

@@ -198,7 +198,7 @@ export class SignupService implements ISignupService {
     // Signup wizard mode: with no category, request the COMPLETE active graph
     // (every vertical's questions + options + conditions) in ONE payload so the
     // wizard evaluates all branching client-side with zero refetch.
-    // A specific category overrides full-graph (admin/preview scoping).
+    // A specific category overrides full-graph (user/preview scoping).
     const query: Record<string, string | boolean> = {
       lang: params.lang ?? "en",
       full: true,

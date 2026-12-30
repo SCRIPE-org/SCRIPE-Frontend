@@ -21,7 +21,7 @@ const mockColumns: CrudColumn<TestRow>[] = [
 ];
 
 const mockData: TestRow[] = [
-  { id: "1", name: "Alice", role: "Admin", status: "Active" },
+  { id: "1", name: "Alice", role: "User", status: "Active" },
   { id: "2", name: "Bob", role: "Coach", status: "Pending" },
   { id: "3", name: "Charlie", role: "Athlete", status: "Active" },
 ];
@@ -42,7 +42,7 @@ describe("TanStackCrudTable", () => {
     // Mobile sleek 3-line cards omit `hideOnMobile` ("Status") while displaying primary & subtitle lines
     const mobileList = screen.getByTestId("datagrid-mobile-list");
     expect(within(mobileList).getByText("Alice")).toBeInTheDocument();
-    expect(within(mobileList).getByText("Admin")).toBeInTheDocument();
+    expect(within(mobileList).getByText("User")).toBeInTheDocument();
     expect(within(mobileList).getByText("Bob")).toBeInTheDocument();
     expect(within(mobileList).getByText("Coach")).toBeInTheDocument();
     expect(within(mobileList).queryByText("Active")).not.toBeInTheDocument();

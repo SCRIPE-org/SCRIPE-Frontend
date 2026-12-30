@@ -33,7 +33,7 @@ const MOST_POPULAR_BADGE = "mostPopular" as const;
 const BEST_VALUE_BADGE = "bestValue" as const;
 type BadgeKind = typeof RECOMMENDED_BADGE | typeof MOST_POPULAR_BADGE | typeof BEST_VALUE_BADGE;
 
-/** Normalize an admin-set edition badge string to one of our known kinds. */
+/** Normalize a user-set edition badge string to one of our known kinds. */
 function classifyEditionBadge(badge: string | null): BadgeKind | null {
   if (!badge) return null;
   const b = badge.toLowerCase();

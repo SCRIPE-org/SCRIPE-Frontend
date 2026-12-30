@@ -4,7 +4,7 @@ import { CrmAccountMapper } from "../mappers/CrmAccountMapper";
 import type {
   CrmAccount,
   CrmAccount360,
-  CrmCandidatePartyLookup,
+  CrmCandidateContactLookup,
   CreateAccountInput,
   UpdateAccountInput,
   AccountsFilterParams,
@@ -34,9 +34,9 @@ export class CrmAccountRepository implements ICrmAccountRepository {
     };
   }
 
-  /** Looks up candidate PartyKernel records eligible for CRM Account linking. */
-  lookupCandidateParties(search?: string, partyKind?: string): Promise<CrmCandidatePartyLookup[]> {
-    return this.service.lookupCandidateParties(search, partyKind);
+  /** Looks up candidate Contacts records eligible for CRM Account linking. */
+  lookupCandidateContacts(search?: string, canonicalContactKind?: string): Promise<CrmCandidateContactLookup[]> {
+    return this.service.lookupCandidateContacts(search, canonicalContactKind);
   }
 
   /** Creates a new CRM Account and normalizes the returned domain record. */

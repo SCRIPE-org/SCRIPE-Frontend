@@ -5,7 +5,7 @@ import type {
   SovereignSecuritySlice,
   SovereignSessionsSlice,
   SovereignGovernanceSlice,
-  AdminDelegationItem,
+  UserDelegationItem,
   SovereignActivityQuery,
   SovereignActivitySlice,
   SovereignPreferencesSlice,
@@ -64,16 +64,16 @@ export interface ISovereignAccountRepository {
   ): Promise<{ sessionId: string; rttMilliseconds: number; status: string }>;
   getGovernance(): Promise<SovereignGovernanceSlice>;
   createDelegation(data: {
-    delegateAdminId: string;
+    delegateUserId: string;
     delegateDisplayName: string;
     delegationType: string;
     grantedScopes: string[];
     justification: string;
     startsAtUtc: string;
     expiresAtUtc: string;
-    successionCustodianAdminId?: string | null;
-  }): Promise<AdminDelegationItem>;
-  requestBreakGlass(data: RequestBreakGlassPayload): Promise<AdminDelegationItem>;
+    successionCustodianUserId?: string | null;
+  }): Promise<UserDelegationItem>;
+  requestBreakGlass(data: RequestBreakGlassPayload): Promise<UserDelegationItem>;
   revokeDelegation(id: string): Promise<void>;
   getActivity(countOrQuery?: number | SovereignActivityQuery): Promise<SovereignActivitySlice>;
   getPreferences(): Promise<SovereignPreferencesSlice>;

@@ -412,7 +412,7 @@ export function AcademyFeesReceivablesView() {
   if (!vm.canView) {
     return (
       <AcademyWorkspaceGate>
-        <div dir={direction} className="p-6">
+        <div dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>{t("academy.feesReceivables.unauthorizedTitle")}</AlertTitle>
@@ -427,7 +427,7 @@ export function AcademyFeesReceivablesView() {
 
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="p-4 md:p-6">
+      <div dir={direction}>
         <GenericCrudView<ReceivableCrudRow>
           config={crudConfig}
           viewModel={crudViewModel}

@@ -23,6 +23,8 @@ export const STORAGE_KEYS = {
   // ── Auth State ─────────────────────────────────────────────────────────────
   /** Zustand persist key for primary app/auth store */
   APP_STORE: "app-storage",
+  /** Tab-local fallback when a rejected workspace cannot be cleared from shared storage. */
+  REJECTED_WORKSPACE_KEY: "scr_rejected_workspace_key",
   /** Tenant context (tenantId + tenantName for drilldown) */
   tenant_context: "scr_tenant_ctx",
   /** Auth state cookie — derived from BRAND config */
@@ -46,7 +48,12 @@ export const STORAGE_KEYS = {
   NAV_STORE: "scr_nav_v2",
 
   // ── Preferences ────────────────────────────────────────────────────────────
+  /** Personal theme mode (`"light" | "dark" | "system"`), survives tenant switches. */
+  THEME: "scr_theme",
+  /** Personal language code (`"en" | "ar"`), survives tenant switches. */
   LANGUAGE: "scr_lang",
+  /** Adaptive desktop navigation mode (`"expanded" | "rail"`). */
+  ADAPTIVE_NAV_MODE: "scr_nav_mode",
   DASHBOARD_SETTINGS: "scr_dash_settings",
   PREF_THEME: "scr_pref_theme",
   PREF_LANG: "scr_pref_lang",
@@ -66,13 +73,13 @@ export const STORAGE_KEYS = {
 
   // ── Impersonation (sessionStorage — survives reload, not new tabs) ──────────
   IMPERSONATING: BRAND.impersonatingKey,
-  admin_backup_token: "scr_admin_bkp_token",
+  user_backup_token: "scr_user_bkp_token",
 
   // ── Deferred Flush ─────────────────────────────────────────────────────────
   /**
-   * Persists pending admin settings across logout/login.
+   * Persists pending user settings across logout/login.
    * ⚠️ Intentionally NOT in AUTH_STORAGE_KEYS_TO_CLEAR — must survive logout.
-   * Cleared ONLY after successful flush in loadAdminSettings().
+   * Cleared ONLY after successful flush in loadUserSettings().
    */
   PENDING_SETTINGS_FLUSH: "scr_pending_settings",
 
@@ -96,6 +103,15 @@ export const STORAGE_KEYS = {
    * Public-safe reference only; server webhook state remains payment source of truth.
    */
   SIGNUP_CHECKOUT_SESSION: "scr_signup_checkout_session",
+} as const;
+
+/**
+ * Legacy unscoped storage keys retained strictly for one-way read migration and cleanup.
+ * New writes must always target canonical keys in `STORAGE_KEYS`.
+ */
+export const LEGACY_STORAGE_KEYS = {
+  THEME: "theme",
+  ADAPTIVE_NAV_MODE: "scripe_adaptive_nav_mode",
 } as const;
 
 /**
@@ -125,7 +141,7 @@ export const CONTEXT_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
 /**
  * All auth, context, and preference keys cleared on logout (v2).
  * Note: `PENDING_SETTINGS_FLUSH` (`scr_pending_settings`) is intentionally excluded
- * because `admin-settings-deferred-flush` binds it to principal+tenant envelopes.
+ * because `user-settings-deferred-flush` binds it to principal+tenant envelopes.
  * Pre-auth Stripe signup keys (`SIGNUP_WIZARD`, `SIGNUP_REF`, `SIGNUP_CHECKOUT_SESSION`)
  * are intentionally preserved across unauthenticated redirects.
  */

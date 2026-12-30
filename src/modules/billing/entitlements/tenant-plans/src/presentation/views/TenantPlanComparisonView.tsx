@@ -351,7 +351,7 @@ export function TenantPlanComparisonView() {
                 allHighlightsLabel={t("entitlements.tenantPlans.comparison.allPreviousPlus")}
                 freeLabel={t("common.free")}
                 customLabel={t("entitlements.tenantPlans.comparison.customPricing")}
-                previewLabel={t("entitlements.tenantPlans.comparison.adminPreview")}
+                previewLabel={t("entitlements.tenantPlans.comparison.userPreview")}
               />
             );
           })}

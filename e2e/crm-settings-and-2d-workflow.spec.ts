@@ -1,7 +1,7 @@
 import { test, expect, Page, Route } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
@@ -103,7 +103,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // 1. Login as Tenant Admin
+    // 1. Login as Tenant User
     await page.goto("/login");
     await page.waitForLoadState("domcontentloaded");
 
@@ -111,7 +111,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     const passwordInput = page.locator("#password");
     await expect(identifierInput).toBeVisible({ timeout: 15_000 });
     await identifierInput.fill("ahly.admin@scripe-dev.local");
-    await passwordInput.fill(getDevAdminPassword());
+    await passwordInput.fill(getDevUserPassword());
 
     for (let loginAttempt = 0; loginAttempt < 5; loginAttempt++) {
       if (!page.url().includes("/login")) break;
@@ -663,8 +663,8 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     }
 
     // Verify Buying Committee contact SelectTrigger displays visible placeholder
-    const committeePartyText = await page.getByTestId("committee-party-select").innerText();
-    expect(committeePartyText.trim()).toContain("Select Contact / Stakeholder");
+    const committeeContactText = await page.getByTestId("committee-contact-select").innerText();
+    expect(committeeContactText.trim()).toContain("Select Contact / Stakeholder");
 
     // Verify Deal Commercial Package stays Deal-scoped without mutating tenant governance settings
     let tenantSettingsMutated = false;

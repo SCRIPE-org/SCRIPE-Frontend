@@ -21,6 +21,7 @@ import { appLogger } from "@core/common/logger";
 import { STORAGE_KEYS } from "../config/storage-keys";
 import {
   applyRefreshedPrincipal,
+  beginPrincipalRefresh,
   invalidateAuthorizationCaches,
   isAuthRevocationError,
 } from "./use-authorization-sync";
@@ -58,13 +59,16 @@ export function useAuthRefresh(options: UseAuthRefreshOptions = {}) {
    * Refresh user data from the backend
    */
   const refreshUserData = useCallback(async () => {
-    if (!isAuthenticated || isRefreshing.current) return;
+    if (!isAuthenticated || !useAppStore.getState().user || isRefreshing.current) return;
 
+    const isCurrent = beginPrincipalRefresh();
+    if (!isCurrent()) return;
     isRefreshing.current = true;
 
     try {
       appLogger.debug("[AuthRefresh] Refreshing user data...");
       const user = await authRepository.getCurrentPrincipal();
+      if (!isCurrent()) return;
 
       if (user && user.id) {
         const changed = applyRefreshedPrincipal(user);
@@ -74,6 +78,7 @@ export function useAuthRefresh(options: UseAuthRefreshOptions = {}) {
         appLogger.debug("[AuthRefresh] User data refreshed successfully");
       }
     } catch (error) {
+      if (!isCurrent()) return;
       if (isAuthRevocationError(error)) {
         useAppStore.getState().logout();
         useNavigationStore.getState().reset();

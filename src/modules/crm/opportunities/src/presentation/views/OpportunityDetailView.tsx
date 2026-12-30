@@ -153,7 +153,7 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
             onClick={() => router.push("/crm/opportunities")}
             className="gap-2"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
             {t("crmOpportunities.detail.backToList")}
           </Button>
           <Alert variant="destructive">
@@ -207,7 +207,7 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
             onClick={() => router.push("/crm/opportunities")}
             className="gap-2 text-xs"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
             {t("crmOpportunities.detail.backToList")}
           </Button>
           <OpportunityDetailHeaderActions

@@ -6,7 +6,7 @@
 
 export interface AccountActivationResultData {
   success: boolean;
-  adminUsername?: string;
+  username?: string;
   tenantName?: string;
   errorMessage?: string;
 }
@@ -25,8 +25,8 @@ export class AccountActivationResult {
     return this.isSuccess;
   }
 
-  get adminUsername(): string {
-    return this.data.adminUsername ?? "";
+  get username(): string {
+    return this.data.username ?? "";
   }
 
   get tenantName(): string {

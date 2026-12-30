@@ -1,7 +1,7 @@
 export const en = {
   employmentRecord: {
     title: "Employment Records",
-    description: "Manage staff administrative employment type periods and records",
+    description: "Manage staff operational employment type periods and records",
     addNew: "Add",
     editTitle: "Edit",
     deleteTitle: "Delete",

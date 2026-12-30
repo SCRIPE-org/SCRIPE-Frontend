@@ -2,22 +2,22 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type APIRequestContext, type Page, type Response } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const API_URL = (process.env.PLAYWRIGHT_API_URL || "http://localhost:5035").replace(/\/$/, "");
 const SCREENSHOT_DIR =
   "C:/Users/seifmoustafa/.gemini/antigravity/brain/d98cfa0d-f912-4103-8985-da2d1fc72ab9/screenshots-workspace-routing";
 
-const PLATFORM_SUPER_ADMIN_EMAIL = "admin-seif@scripe.org";
-const AHLY_SUPER_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
+const PLATFORM_SUPER_USER_EMAIL = "admin-seif@scripe.org";
+const AHLY_SUPER_USER_EMAIL = "ahly.admin@scripe-dev.local";
 const AHLY_CRM_SALES_REP_EMAIL = "ahly.crm_sales_rep@scripe-dev.local";
 
-// Distinct unused AHLY seeded roles — never collide with admin-routing-hub-uat.spec.ts
+// Distinct unused AHLY seeded roles — never collide with user-routing-hub-uat.spec.ts
 const ROLE_CODE_RESTRICTED_CRM = "T_AHLY_CALL_CENTER";
 const ROLE_CODE_RESTRICTED_HRMS = "T_AHLY_REHAB_SPEC";
 const ROLE_CODE_PERSONAL_PREF = "T_AHLY_VIP_RELATIONS";
 const ROLE_CODE_ENFORCED_POLICY = "T_AHLY_HEAD_LIFEGUARD";
-const ROLE_CODE_SUPER_ADMIN = "T_AHLY_SA";
+const ROLE_CODE_SUPER_USER = "T_AHLY_SA";
 
 interface ApiLoginResult {
   accessToken: string;
@@ -123,14 +123,14 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; tenantId?: string } = {},
+  options: { isPlatformUser?: boolean; tenantId?: string } = {},
 ): Promise<ApiLoginResult> {
   const res = await sendWithRateLimitRetry(() =>
-    request.post(`${API_URL}/api/v1/auth/admin/login`, {
+    request.post(`${API_URL}/api/v1/auth/user/login`, {
       data: {
         identifier,
         password,
-        isPlatformAdmin: options.isPlatformAdmin ?? false,
+        isPlatformUser: options.isPlatformUser ?? false,
         ...(options.tenantId ? { tenantId: options.tenantId } : {}),
       },
     }),
@@ -195,7 +195,7 @@ async function loginViaUi(
 
     const loginResPromise = page.waitForResponse(
       (res) =>
-        res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+        res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
         res.request().method() === "POST",
       { timeout: 25_000 },
     );
@@ -458,14 +458,14 @@ async function configureBorrowedRole(
   ).toBeTruthy();
 }
 
-async function createEphemeralAdmin(
+async function createEphemeralUser(
   request: APIRequestContext,
   token: string,
   ahlyTenantId: string,
   password: string,
   tag: string,
   roleIds: string[],
-  cleanupAdminIds: string[],
+  cleanupUserIds: string[],
   extraHeaders: Record<string, string> = {},
 ): Promise<{ id: string; username: string; email: string }> {
   const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -473,7 +473,7 @@ async function createEphemeralAdmin(
   const email = `${username}@scripe-dev.local`;
 
   const res = await sendWithRateLimitRetry(() =>
-    request.post(`${API_URL}/api/v1/admins`, {
+    request.post(`${API_URL}/api/v1/users`, {
       headers: mutationHeaders(token, extraHeaders),
       data: {
         username,
@@ -490,19 +490,19 @@ async function createEphemeralAdmin(
   );
   expect(
     res.ok(),
-    `Failed creating admin ${username}: ${res.status()} ${await res.text()}`,
+    `Failed creating user ${username}: ${res.status()} ${await res.text()}`,
   ).toBeTruthy();
-  const created = unwrapApiData<string | { id?: string; adminId?: string }>(await res.json());
-  const id = typeof created === "string" ? created : (created?.id ?? created?.adminId ?? "");
+  const created = unwrapApiData<string | { id?: string; userId?: string }>(await res.json());
+  const id = typeof created === "string" ? created : (created?.id ?? created?.userId ?? "");
   expect(id).toBeTruthy();
-  cleanupAdminIds.push(id);
+  cleanupUserIds.push(id);
   return { id, username, email };
 }
 
 test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Impersonation Guards", () => {
   test.setTimeout(180_000);
 
-  let adminPwd = "";
+  let userPwd = "";
   let platformToken = "";
   let ahlyToken = "";
   let ahlyTenantId = "";
@@ -510,20 +510,20 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
   let permMap = new Map<string, string>();
   const rolesByCode = new Map<string, RoleSummaryDto>();
   const roleSnapshots = new Map<string, RoleSnapshot>();
-  const createdAdminIds: string[] = [];
+  const createdUserIds: string[] = [];
   const createdChildTenantIds: string[] = [];
 
   test.beforeAll(async ({ request }) => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    adminPwd = getDevAdminPassword();
+    userPwd = getDevUserPassword();
 
-    const platformAuth = await loginViaApi(request, PLATFORM_SUPER_ADMIN_EMAIL, adminPwd, {
-      isPlatformAdmin: true,
+    const platformAuth = await loginViaApi(request, PLATFORM_SUPER_USER_EMAIL, userPwd, {
+      isPlatformUser: true,
     });
     platformToken = platformAuth.accessToken;
 
-    const ahlyAuth = await loginViaApi(request, AHLY_SUPER_ADMIN_EMAIL, adminPwd, {
-      isPlatformAdmin: false,
+    const ahlyAuth = await loginViaApi(request, AHLY_SUPER_USER_EMAIL, userPwd, {
+      isPlatformUser: false,
     });
     ahlyToken = ahlyAuth.accessToken;
 
@@ -549,7 +549,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
     permMap = await fetchAhlyPermissions(request, ahlyToken);
     for (const code of [
-      "parties.view",
+      "contacts.view",
       "crm.overview.read",
       "crm.leads.read",
       "crm.accounts.read",
@@ -580,9 +580,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     for (const snap of roleSnapshots.values()) {
       await restoreRole(request, ahlyToken, snap).catch(() => undefined);
     }
-    for (const adminId of createdAdminIds.splice(0)) {
+    for (const userId of createdUserIds.splice(0)) {
       await sendWithRateLimitRetry(() =>
-        request.delete(`${API_URL}/api/v1/admins/${adminId}`, {
+        request.delete(`${API_URL}/api/v1/users/${userId}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       ).catch(() => undefined);
@@ -620,9 +620,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       }
     });
 
-    await loginViaUi(page, AHLY_CRM_SALES_REP_EMAIL, adminPwd);
+    await loginViaUi(page, AHLY_CRM_SALES_REP_EMAIL, userPwd);
 
-    // Scenario 1: Single-workspace admin (CRM only) skips /hub on login and lands directly on first authorized page
+    // Scenario 1: Single-workspace user (CRM only) skips /hub on login and lands directly on first authorized page
     await page.waitForURL((url) => url.pathname === "/crm" || url.pathname.startsWith("/crm/"), {
       timeout: 20_000,
     });
@@ -643,7 +643,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     await page.waitForURL((url) => url.pathname === "/hub", { timeout: 15_000 });
     await expect(page.getByRole("region", { name: /Authorized workspaces/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /^CRM/i })).toBeVisible();
-    // Single-workspace admin /account/preferences hides Workspace Start Pages card
+    // Single-workspace user /account/preferences hides Workspace Start Pages card
     await page.goto("/account/preferences", { waitUntil: "domcontentloaded" });
     await waitForAppSettled(page);
     await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({
@@ -663,7 +663,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     monitor.assertClean("Scenario 1");
   });
 
-  test("Scenario 2: Restricted CRM admin (crm.leads.read, NO crm.overview.read) enters CRM immediately on /crm/leads without 3s delay or /not-authorized", async ({
+  test("Scenario 2: Restricted CRM user (crm.leads.read, NO crm.overview.read) enters CRM immediately on /crm/leads without 3s delay or /not-authorized", async ({
     page,
     request,
   }) => {
@@ -675,27 +675,27 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
       [],
     );
-    const admin = await createEphemeralAdmin(
+    const user = await createEphemeralUser(
       request,
       ahlyToken,
       ahlyTenantId,
-      adminPwd,
+      userPwd,
       "sc2_crm",
       [snap.id],
-      createdAdminIds,
+      createdUserIds,
     );
 
     try {
       await resetBrowserSession(page);
-      await loginViaUi(page, admin.email, adminPwd);
+      await loginViaUi(page, user.email, userPwd);
 
-      // Multi-workspace (party-kernel + crm) -> lands on /hub
+      // Multi-workspace (contacts + crm) -> lands on /hub
       await page.waitForURL((url) => url.pathname === "/hub", { timeout: 20_000 });
       const crmTile = page.getByRole("button", { name: /^CRM/i }).first();
       await expect(crmTile).toBeVisible({ timeout: 15_000 });
@@ -737,7 +737,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     }
   });
 
-  test("Scenario 3: Restricted HRMS admin (employment-records.view, NO staff-members.view) enters /hrms/employment-records cleanly from /hub AND direct /hrms", async ({
+  test("Scenario 3: Restricted HRMS user (employment-records.view, NO staff-members.view) enters /hrms/employment-records cleanly from /hub AND direct /hrms", async ({
     page,
     request,
   }) => {
@@ -748,22 +748,22 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       request,
       ahlyToken,
       snap,
-      [permMap.get("parties.view")!, permMap.get("employment-records.view")!],
+      [permMap.get("contacts.view")!, permMap.get("employment-records.view")!],
       [],
     );
-    const admin = await createEphemeralAdmin(
+    const user = await createEphemeralUser(
       request,
       ahlyToken,
       ahlyTenantId,
-      adminPwd,
+      userPwd,
       "sc3_hrms",
       [snap.id],
-      createdAdminIds,
+      createdUserIds,
     );
 
     try {
       await resetBrowserSession(page);
-      await loginViaUi(page, admin.email, adminPwd);
+      await loginViaUi(page, user.email, userPwd);
 
       await page.waitForURL((url) => url.pathname === "/hub", { timeout: 20_000 });
       const hrmsTile = page.getByRole("button", { name: /^Staff Management/i }).first();
@@ -808,27 +808,27 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
       [],
     );
-    const admin = await createEphemeralAdmin(
+    const user = await createEphemeralUser(
       request,
       ahlyToken,
       ahlyTenantId,
-      adminPwd,
+      userPwd,
       "sc4_pers",
       [snap.id],
-      createdAdminIds,
+      createdUserIds,
     );
 
     try {
       await resetBrowserSession(page);
       await setTheme(page, "dark");
-      await loginViaUi(page, admin.email, adminPwd);
+      await loginViaUi(page, user.email, userPwd);
 
       // Hub -> CRM defaults to Overview (/crm)
       await page.waitForURL((url) => url.pathname === "/hub", { timeout: 20_000 });
@@ -957,52 +957,52 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     }
   });
 
-  test("Scenario 5: Role sparse policy editor (/roles/[id]), live mismatch warning, enforcement locks (403), Super Admin + child-tenant immunity & ?redirect=/crm precedence", async ({
+  test("Scenario 5: Role sparse policy editor (/roles/[id]), live mismatch warning, enforcement locks (403), Super User + child-tenant immunity & ?redirect=/crm precedence", async ({
     browser,
     page,
     request,
   }) => {
     const monitor = attachRuntimeMonitor(page);
     const snap = roleSnapshots.get(ROLE_CODE_ENFORCED_POLICY)!;
-    const saRole = rolesByCode.get(ROLE_CODE_SUPER_ADMIN)!;
+    const saRole = rolesByCode.get(ROLE_CODE_SUPER_USER)!;
 
     await configureBorrowedRole(
       request,
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
       [],
     );
-    const nonSaAdmin = await createEphemeralAdmin(
+    const nonSaUser = await createEphemeralUser(
       request,
       ahlyToken,
       ahlyTenantId,
-      adminPwd,
+      userPwd,
       "sc5_user",
       [snap.id],
-      createdAdminIds,
+      createdUserIds,
     );
-    const immuneSaAdmin = await createEphemeralAdmin(
+    const immuneSaUser = await createEphemeralUser(
       request,
       platformToken,
       ahlyTenantId,
-      adminPwd,
+      userPwd,
       "sc5_sa",
       [saRole.id, snap.id],
-      createdAdminIds,
+      createdUserIds,
       { "X-Tenant-Context": ahlyTenantId },
     );
 
     try {
-      // 1. Login as AHLY Super Admin and open /roles/[id]
+      // 1. Login as AHLY Super User and open /roles/[id]
       await resetBrowserSession(page);
       await setTheme(page, "dark");
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
 
       await page.goto(`/roles/${snap.id}`, { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
@@ -1089,14 +1089,14 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       expect((await saveRoleResPromise).ok()).toBeTruthy();
       expect((await savePolicyResPromise).ok()).toBeTruthy();
 
-      // 2. Non-SuperAdmin enforced lock + API 403 + ?redirect=/crm override
+      // 2. Non-SuperUser enforced lock + API 403 + ?redirect=/crm override
       const userCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       try {
         const userPage = await userCtx.newPage();
         await resetBrowserSession(userPage);
 
         // Authorized deep link ?redirect=/crm takes Tier 1 precedence over enforced /crm/leads
-        await loginViaUi(userPage, nonSaAdmin.email, adminPwd, "/login?redirect=%2Fcrm");
+        await loginViaUi(userPage, nonSaUser.email, userPwd, "/login?redirect=%2Fcrm");
         await userPage.waitForURL((url) => url.pathname === "/crm", { timeout: 20_000 });
 
         // Normal CRM launch from /hub opens enforced /crm/leads with RailHeader locked
@@ -1158,8 +1158,8 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         });
 
         // Direct API personal mutation returns HTTP 403
-        const userApiAuth = await loginViaApi(request, nonSaAdmin.email, adminPwd, {
-          isPlatformAdmin: false,
+        const userApiAuth = await loginViaApi(request, nonSaUser.email, userPwd, {
+          isPlatformUser: false,
         });
         const lockedPut = await request.put(
           `${API_URL}/api/v1/account/preferences/workspace-entries/crm`,
@@ -1173,16 +1173,16 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         await userCtx.close();
       }
 
-      // 3. Super Admin immunity (Tenant SA also assigned enforced role overrides policy freely)
+      // 3. Super User immunity (Tenant SA also assigned enforced role overrides policy freely)
       const saCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       try {
         const saPage = await saCtx.newPage();
         await resetBrowserSession(saPage);
-        await loginViaUi(saPage, immuneSaAdmin.email, adminPwd);
+        await loginViaUi(saPage, immuneSaUser.email, userPwd);
         await saPage.goto("/crm/accounts", { waitUntil: "domcontentloaded" });
         await waitForAppSettled(saPage);
 
-        // Not locked for SuperAdmin despite holding T_AHLY_HEAD_LIFEGUARD
+        // Not locked for SuperUser despite holding T_AHLY_HEAD_LIFEGUARD
         const saOptionsTrigger = saPage.getByTestId("rail-workspace-options-trigger").first();
         await expect(saOptionsTrigger).toBeVisible({ timeout: 10_000 });
         await saOptionsTrigger.click();
@@ -1202,7 +1202,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         await saCtx.close();
       }
 
-      // 4. Child-tenant drill-down Super Admin immunity (create ephemeral child under AHLY & switch into it)
+      // 4. Child-tenant drill-down Super User immunity (create ephemeral child under AHLY & switch into it)
       const childSuffix = Date.now().toString(36).slice(-5);
       const childCode = `UATCH${childSuffix}`.toUpperCase();
       const createChildRes = await sendWithRateLimitRetry(() =>
@@ -1212,7 +1212,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
             name: `UAT Child Club ${childSuffix}`,
             code: childCode,
             parentTenantId: ahlyTenantId,
-            adminEmail: `uat.child.${childSuffix}@scripe-dev.local`,
+            userEmail: `uat.child.${childSuffix}@scripe-dev.local`,
             editionId: sportsEnterpriseEditionId,
             subscriptionType: "Monthly",
             currency: "USD",
@@ -1227,9 +1227,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       const childData = unwrapApiData<{ tenantId: string }>(await createChildRes.json());
       createdChildTenantIds.push(childData.tenantId);
 
-      // Re-login ahly.admin cleanly and drill down into child tenant via Topbar switcher
+      // Re-login ahly.user cleanly and drill down into child tenant via Topbar switcher
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
       const switcherTrigger = page.getByTestId("topbar-tenant-switcher-trigger");
       await expect(switcherTrigger).toBeVisible({ timeout: 15_000 });
       await switcherTrigger.click();
@@ -1247,7 +1247,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await expect(page.getByTestId("account-scope-banner-context")).toContainText(
         new RegExp(`UAT Child Club ${childSuffix}`, "i"),
       );
-      await expect(page.getByTestId("scope-banner-superadmin-note")).toBeVisible();
+      await expect(page.getByTestId("scope-banner-superuser-note")).toBeVisible();
 
       monitor.assertClean("Scenario 5");
     } finally {
@@ -1282,7 +1282,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       });
 
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
 
       // Navigate straight to /account/preferences without opening CRM or Venue first
       await page.goto("/account/preferences", { waitUntil: "domcontentloaded" });
@@ -1291,7 +1291,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({
         timeout: 15_000,
       });
-      await expect(page.getByTestId("scope-banner-superadmin-note")).toBeVisible();
+      await expect(page.getByTestId("scope-banner-superuser-note")).toBeVisible();
 
       // Verify <bdi> inside Scope Banner & Workspace Start Pages
       const bannerBdiCount = await page
@@ -1324,11 +1324,11 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         fullPage: false,
       });
 
-      // Verify Administration resolves its real Overview page (no "Unavailable page" fallback)
-      const adminRow = page.getByTestId("workspace-start-row-admin");
-      await expect(adminRow).toBeVisible();
-      await expect(adminRow).not.toContainText(/Unavailable page/i);
-      await expect(page.getByTestId("workspace-start-picker-admin")).not.toContainText(
+      // Verify Operations resolves its real Overview page (no "Unavailable page" fallback)
+      const userRow = page.getByTestId("workspace-start-row-user");
+      await expect(userRow).toBeVisible();
+      await expect(userRow).not.toContainText(/Unavailable page/i);
+      await expect(page.getByTestId("workspace-start-picker-user")).not.toContainText(
         /Unavailable page/i,
       );
 
@@ -1393,29 +1393,29 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
       [],
     );
-    const multiWsTarget = await createEphemeralAdmin(
+    const multiWsTarget = await createEphemeralUser(
       request,
       ahlyToken,
       ahlyTenantId,
-      adminPwd,
+      userPwd,
       "sc7_imp",
       [snap.id],
-      createdAdminIds,
+      createdUserIds,
     );
 
     try {
       await resetBrowserSession(page);
       await setTheme(page, "dark");
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
 
-      await page.goto("/admins", { waitUntil: "domcontentloaded" });
+      await page.goto("/users", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
 
       const searchBox = page.locator("input[type='search'], input[placeholder*='Search']").first();
@@ -1429,8 +1429,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       const impResPromise = page.waitForResponse(
         (res) =>
-          res.url().includes("/api/v1/auth/admin/impersonate/") &&
-          res.request().method() === "POST",
+          res.url().includes("/api/v1/auth/user/impersonate/") && res.request().method() === "POST",
         { timeout: 15_000 },
       );
       await row
@@ -1506,7 +1505,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       // Obtain impersonated token directly via API context to test 403 server-side guards cleanly
       const directImpRes = await sendWithRateLimitRetry(() =>
-        request.post(`${API_URL}/api/v1/auth/admin/impersonate/${multiWsTarget.id}`, {
+        request.post(`${API_URL}/api/v1/auth/user/impersonate/${multiWsTarget.id}`, {
           headers: mutationHeaders(ahlyToken),
         }),
       );
@@ -1554,7 +1553,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [
-        permMap.get("parties.view")!,
+        permMap.get("contacts.view")!,
         permMap.get("crm.overview.read")!,
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
@@ -1564,7 +1563,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
     try {
       await resetBrowserSession(page);
-      await loginViaUi(page, AHLY_SUPER_ADMIN_EMAIL, adminPwd);
+      await loginViaUi(page, AHLY_SUPER_USER_EMAIL, userPwd);
 
       // Desktop 1440px AR RTL on /crm/leads -> verify 240px sidebar width without Arabic clipping
       await page.setViewportSize({ width: 1440, height: 900 });

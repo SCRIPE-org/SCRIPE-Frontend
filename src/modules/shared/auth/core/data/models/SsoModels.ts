@@ -34,7 +34,7 @@ export interface SsoCallbackResultDto {
   protocol?: string | null;
   returnOrigin?: string | null;
   returnPath?: string | null;
-  type?: "admin" | "customer_account" | "unknown";
+  type?: "user" | "customer_account" | "unknown";
   linked?: boolean;
   handoffCode?: string | null;
   handoffState?: string | null;
@@ -57,7 +57,7 @@ export interface SsoCallbackResultDto {
     tenantCode: string;
     tenantName: string;
     logoUrl?: string | null;
-    isPlatformAdmin: boolean;
+    isPlatformUser: boolean;
     isActivated: boolean;
     isDisabled: boolean;
     isPasswordVerified: boolean;

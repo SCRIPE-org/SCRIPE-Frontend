@@ -38,7 +38,7 @@ export const ar = {
       username: "اسم المستخدم",
       usernameHint: "لا يمكن تغيير اسم المستخدم",
       role: "الدور",
-      roleDefault: "مسؤول",
+      roleDefault: "مستخدم",
     },
     general: {
       title: "عام",
@@ -80,6 +80,10 @@ export const ar = {
       twoFactorCode: "رمز التحقق الثنائي",
       twoFactorCodeHint: "أدخل رمز تطبيق المصادقة أو رمزاً احتياطياً",
       twoFactorCodePlaceholder: "أدخل رمز التحقق أو الرمز الاحتياطي",
+      customerEnrollment: "أعدّ تطبيق المصادقة للمتابعة إلى حسابك.",
+      customerSetupFailed: "تعذر بدء الإعداد. حاول مرة أخرى أو سجّل الخروج.",
+      customerRefreshFailed:
+        "اكتمل إعداد تطبيق المصادقة. أعد محاولة تحديث الجلسة أو سجّل الدخول من جديد.",
       mfaEnrollRequiredTitle: "المصادقة الثنائية مطلوبة",
       mfaEnrollRequiredDesc:
         "تتطلب سياسة أمان مساحة العمل تفعيل المصادقة الثنائية أو تسجيل مفتاح مرور قبل الوصول إلى الصفحات الأخرى.",
@@ -118,7 +122,7 @@ export const ar = {
           backupTitle: "احفظ رموز النسخ الاحتياطي",
           backupDescription:
             "هذه رموز النسخ الاحتياطي للاستخدام مرة واحدة. يمكن استخدام كل رمز مرة واحدة فقط.",
-          backupWarning: "⚠️ احفظ هذه الرموز في مكان آمن. لن يتم عرضها مرة أخرى.",
+          backupWarning: "احفظ هذه الرموز في مكان آمن. لن يتم عرضها مرة أخرى.",
           copyCodes: "نسخ جميع الرموز",
           download: "تنزيل الرموز",
           qrAlt: "رمز QR للمصادقة الثنائية",
@@ -200,7 +204,7 @@ export const ar = {
         pairedMobileDesc: "لا توجد جلسات نشطة لتطبيق الهاتف. سجل الدخول في تطبيق الهاتف لربط جهازك.",
         modalTitle: "ربط تطبيق الهاتف",
         modalDesc: "اتبع هذه الخطوات البسيطة لربط تطبيق هاتفك وتفعيل المصادقة برمز QR.",
-        step1: "قم بتنزيل وتثبيت تطبيق **SCRIPE Mobile Administrator** على جهازك.",
+        step1: "قم بتنزيل وتثبيت تطبيق **SCRIPE Mobile Operator** على جهازك.",
         step2: "افتح التطبيق وسجل الدخول ببياناتك مرة واحدة لتهيئة عملية الاقتران.",
         step3:
           "سيقترن جهازك تلقائياً بجلسة الإدارة. يمكنك الآن مسح رمز QR على شاشة تسجيل الدخول لتخطي كلمات المرور يدوياً.",
@@ -211,7 +215,7 @@ export const ar = {
         desc: "تحديث كلمة مرور أمان حسابك بانتظام يقلل من مخاطر الاختراق.",
         update: "تحديث كلمة المرور",
         modalTitle: "تغيير كلمة مرور الحساب",
-        modalDesc: "تحديث كلمة مرور أمان المسؤول. يتطلب إدخال كلمة المرور الحالية.",
+        modalDesc: "تحديث كلمة مرور أمان حسابك. يتطلب إدخال كلمة المرور الحالية.",
       },
       connectedAccounts: {
         title: "الحسابات المرتبطة",
@@ -267,7 +271,7 @@ export const ar = {
       ssoRedirectingProgress: "جارٍ التوجيه إلى مزود الهوية…",
       ssoErrorAccessDenied: "تم إلغاء التفويض أو رفضه من قِبل مزود الهوية.",
       ssoErrorEmailMismatch: "البريد الإلكتروني العائد من مزود الهوية لا يطابق سياسة حسابك.",
-      ssoErrorAlreadyLinked: "هذه الهوية الخارجية مرتبطة بالفعل بحساب مسؤول آخر.",
+      ssoErrorAlreadyLinked: "هذه الهوية الخارجية مرتبطة بالفعل بحساب مستخدم آخر.",
       ssoErrorInvalidState:
         "انتهت صلاحية جلسة ربط SSO أو فشل التحقق من رمز الأمان. يرجى المحاولة مرة أخرى.",
       ssoFeatureDisabledDesc: "تسجيل الدخول الموحد المؤسسي معطّل لخطة مؤسستك الحالية.",
@@ -317,7 +321,7 @@ export const ar = {
       description:
         "فحص الجلسات المتزامنة عبر الأجهزة على خريطة الموقع الجغرافي التفاعلية وإنهاء الجلسات غير الموثوقة.",
       sectionTitle: "اتصالات الأجهزة النشطة",
-      sectionDesc: "مراقبة وإدارة تسجيلات الدخول النشطة لحساب مسؤول SCRIPE الخاص بك.",
+      sectionDesc: "مراقبة وإدارة تسجيلات الدخول النشطة لحساب مستخدم SCRIPE الخاص بك.",
       currentSectionTitle: "محطة العمل الحالية",
       otherSectionTitle: "محطات العمل النشطة الأخرى",
       current: "الحالية",
@@ -908,7 +912,7 @@ export const ar = {
         athletesRead: "اللاعبون والاختبارات (قراءة)",
         tacticsRead: "المرافق والعمليات (قراءة)",
         pitchWrite: "إدارة علاقات العملاء والمبيعات (كتابة)",
-        adminAll: "صلاحيات المشرف الكاملة (*)",
+        userAll: "صلاحيات المشرف الكاملة (*)",
       },
     },
     common: {
@@ -1009,7 +1013,7 @@ export const ar = {
     phone: "رقم الهاتف",
     phonePlaceholder: "+20 100 000 0000",
     role: "الدور الإداري",
-    roleDefault: "مسؤول",
+    roleDefault: "مستخدم",
     personalInfo: "المعلومات الشخصية وخصائص المؤسسة",
     personalInfoDescription:
       "بيانات الهوية الأساسية والخصائص المعتمدة من المؤسسة. انقر على تعديل الملف الشخصي للتحديث.",
@@ -1041,7 +1045,7 @@ export const ar = {
       enterPasswordLabel: "تأكيد كلمة مرور الحساب الحالية",
       newEmailLabel: "عنوان البريد الإلكتروني المؤسسي الجديد",
       newUsernameLabel: "معرف اسم المستخدم الفريد الجديد",
-      newEmailPlaceholder: "admin@organization.com",
+      newEmailPlaceholder: "user@organization.com",
       newUsernamePlaceholder: "username.handle",
       otpDispatchTitle: "رمز التحقق الفوري (ScripeEmailTheme / SMS)",
       otpDispatchBody:
@@ -1072,10 +1076,10 @@ export const ar = {
       exportBtn: "تصدير JSON للحساب",
       deactivateTitle: "تعطيل / حذف حسابي",
       sudoProtectedBadge: "مصادقة مرفوعة + حماية المالك",
-      deactivateDesc: "تعطيل حساب المسؤول نهائياً وإلغاء جميع الجلسات النشطة ورموز المطورين.",
+      deactivateDesc: "تعطيل حساب المستخدم نهائياً وإلغاء جميع الجلسات النشطة ورموز المطورين.",
       soleOwnerGuardrailShort: "محمي بضمان المالك الوحيد للمؤسسة",
       deactivateBtn: "تعطيل الحساب…",
-      modalTitle: "تعطيل حساب المسؤول",
+      modalTitle: "تعطيل حساب المستخدم",
       modalSubtitle:
         "يؤدي هذا الإجراء إلى إلغاء جميع الجلسات النشطة ومفاتيح المرور ورموز الوصول الشخصي.",
       soleOwnerGuardrailTitle: "ضمان حماية المالك الوحيد للمؤسسة نشط",
@@ -1179,7 +1183,7 @@ export const ar = {
           "إرسال التعاميم التشغيلية ذات الأولوية عبر البريد الإلكتروني والرسائل النصية وداخل التطبيق.",
       },
       assignedRolesTitle: "أدوار RBAC المسندة ونطاق الفروع",
-      assignedRolesDesc: "الأدوار والفروع التنظيمية المسندة حالياً لهوية المسؤول الخاصة بك.",
+      assignedRolesDesc: "الأدوار والفروع التنظيمية المسندة حالياً لهوية المستخدم الخاصة بك.",
       branchesScopeLabel: "الفروع التنظيمية المسموح بها",
       whyDoIHaveAccess: "سلسلة مصدر الصلاحية",
       effectiveGrant: "المنح الفعلي",
@@ -1373,7 +1377,7 @@ export const ar = {
       startupTargetNoResults: "لم يتم العثور على وجهة مطابقة.",
       startupUnknownFallbackReason: "الوجهة غير متاحة في السياق الحالي",
       scopeBannerLabel: "ينطبق على:",
-      scopeBannerSuperAdminNote: "يتجاوز المشرفون الأعلون قيود فرض صفحات البدء للأدوار.",
+      scopeBannerSuperUserNote: "يتجاوز المشرفون الأعلون قيود فرض صفحات البدء للأدوار.",
       workspaceEntriesTitle: "صفحات بدء مساحات العمل",
       workspaceEntriesDesc:
         "اختر الصفحة المصرح بها التي تفتح أولاً عند دخول كل مساحة عمل في هذا السياق.",
@@ -1471,7 +1475,7 @@ export const ar = {
       enterpriseSso: {
         title: "مزودو الهوية الموحدة للمؤسسة (Enterprise SSO)",
         whatItDoes:
-          "يربط هويات OpenID Connect أو OAuth 2.0 أو SAML 2.0 المؤسسية المهيأة من المنصة أو مؤسستك بحساب المسؤول الخاص بك.",
+          "يربط هويات OpenID Connect أو OAuth 2.0 أو SAML 2.0 المؤسسية المهيأة من المنصة أو مؤسستك بحساب المستخدم الخاص بك.",
         whenToUse:
           "اربط حساب عملك الرسمي لتسجيل الدخول عبر الدخول الموحد للمؤسسة، أو افصل الارتباطات الخارجية القديمة.",
         securityImpact:

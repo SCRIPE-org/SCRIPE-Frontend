@@ -4,7 +4,7 @@
 import type {
   IWorkItemRepository,
   WorkItemListParams,
-  AssignableAdmin,
+  AssignableUser,
 } from "../../domain/interfaces/IWorkItemRepository";
 import type { IWorkItemService } from "../../domain/interfaces/IWorkItemService";
 import type { WorkItem } from "../../domain/entities/WorkItem";
@@ -47,8 +47,8 @@ export class WorkItemRepository implements IWorkItemRepository {
     await this.service.delete(id);
   }
 
-  async searchAssignableAdmins(search: string): Promise<AssignableAdmin[]> {
-    const model = await this.service.searchAssignableAdmins(search);
-    return model.items.map(WorkItemMapper.toAssignableAdmin);
+  async searchAssignableUsers(search: string): Promise<AssignableUser[]> {
+    const model = await this.service.searchAssignableUsers(search);
+    return model.items.map(WorkItemMapper.toAssignableUser);
   }
 }

@@ -7,7 +7,7 @@ import type {
   CreateLeadInput,
   CrmLead,
   LeadStatus,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
 } from "../../domain/models/crm-lead.types";
 import { mapLeadTransitionPayload, saveLeadCustomFieldsIfPresent } from "./leadTransitionHelpers";
 
@@ -92,10 +92,10 @@ export async function executeClaimLeadMutation(
   return repo.claimLead(lead.id, lead.rowVersion);
 }
 
-/** Links an organization or person party to an existing lead. */
-export async function executeLinkLeadPartyMutation(
+/** Links an organization or person contact to an existing lead. */
+export async function executeLinkLeadContactMutation(
   repo: ICrmLeadRepository,
-  input: LinkPartyToLeadInput,
+  input: LinkContactToLeadInput,
 ): Promise<CrmLead> {
-  return repo.linkParty(input);
+  return repo.linkContact(input);
 }

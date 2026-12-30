@@ -214,7 +214,7 @@ export class ConnectAccountListItem {
 export interface CommissionData {
   id: string;
   tenantId: string;
-  userSubscriptionId: string;
+  customerAccountSubscriptionId: string;
   stripePaymentIntentId: string;
   grossAmount: number;
   commissionAmount: number;
@@ -241,8 +241,8 @@ export class Commission {
   get tenantId(): string {
     return this.data.tenantId;
   }
-  get userSubscriptionId(): string {
-    return this.data.userSubscriptionId;
+  get customerAccountSubscriptionId(): string {
+    return this.data.customerAccountSubscriptionId;
   }
   get stripePaymentIntentId(): string {
     return this.data.stripePaymentIntentId;

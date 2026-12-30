@@ -12,7 +12,7 @@ function makeInvoice(overrides: Partial<MoneyInvoice> = {}): MoneyInvoice {
     invoiceNumber: "INV-2026-001",
     status: "Issued",
     currencyCode: "EGP",
-    payerPartyId: "enc_cipher_ahly_01",
+    payerContactId: "enc_cipher_ahly_01",
     payerDisplayName: "Al Ahly SC",
     reservationId: "res-101",
     schedulableResourceId: null,
@@ -124,7 +124,7 @@ describe("useReceivablesViewModel", () => {
       makeInvoice({
         id: "inv-open",
         invoiceNumber: "INV-OPEN-1",
-        payerPartyId: "enc_cipher_alpha",
+        payerContactId: "enc_cipher_alpha",
         payerDisplayName: "Club Alpha",
         status: "Issued",
         paidAmount: 0,
@@ -133,7 +133,7 @@ describe("useReceivablesViewModel", () => {
       makeInvoice({
         id: "inv-part",
         invoiceNumber: "INV-PART-2",
-        payerPartyId: "enc_cipher_beta",
+        payerContactId: "enc_cipher_beta",
         payerDisplayName: "Club Beta",
         status: "PartiallyPaid",
         paidAmount: 300,
@@ -142,7 +142,7 @@ describe("useReceivablesViewModel", () => {
       makeInvoice({
         id: "inv-paid",
         invoiceNumber: "INV-PAID-3",
-        payerPartyId: "enc_cipher_gamma",
+        payerContactId: "enc_cipher_gamma",
         payerDisplayName: "Club Gamma",
         status: "Paid",
         paidAmount: 500,
@@ -174,7 +174,7 @@ describe("useReceivablesViewModel", () => {
     expect(result.current.items.map((i) => i.id)).toEqual(["inv-part"]);
     expect(result.current.isPartial).toBe(true);
 
-    // Encrypted payerPartyId must never be matched by search
+    // Encrypted payerContactId must never be matched by search
     act(() => result.current.setSearchQuery("enc_cipher_beta"));
     expect(result.current.items).toEqual([]);
 

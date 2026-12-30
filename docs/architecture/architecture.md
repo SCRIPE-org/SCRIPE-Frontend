@@ -286,9 +286,9 @@ flowchart LR
 | ------------------------------ | ------- | ---------------------------------------------------- |
 | `auth`                         | Core    | Login, 2FA, token management, route guards           |
 | `home`                         | Feature | Landing / home page                                  |
-| `profile`                      | Feature | Admin profile, security settings, sessions, activity |
-| `system`                       | Parent  | Admin panel with sub-modules below                   |
-| `system/admin-management`      | Child   | Admin CRUD, role assignment, impersonation           |
+| `profile`                      | Feature | User profile, security settings, sessions, activity |
+| `system`                       | Parent  | User panel with sub-modules below                   |
+| `system/user-management`      | Child   | User CRUD, role assignment, impersonation           |
 | `system/user-management`       | Child   | User CRUD, verification, password reset              |
 | `system/role-management`       | Child   | Role CRUD, permission assignment                     |
 | `system/permission-management` | Child   | Permission viewer                                    |

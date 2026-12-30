@@ -173,17 +173,17 @@ export class BookingRepository implements IBookingRepository {
   }
 
   /**
-   * Retrieves paginated reservations associated with a specific customer party kernel ID.
-   * @param customerPartyId Customer Party Kernel identifier.
+   * Retrieves paginated reservations associated with a specific customer contact ID.
+   * @param customerContactId Customer Contact identifier.
    * @param page Target page number (1-based).
    * @param pageSize Number of records per page.
    * @returns Paged customer reservations summary.
    */
   getCustomerReservations(
-    customerPartyId: string,
+    customerContactId: string,
     page?: number,
     pageSize?: number,
   ): Promise<PagedCustomerReservations> {
-    return this.service.getCustomerReservations(customerPartyId, page, pageSize);
+    return this.service.getCustomerReservations(customerContactId, page, pageSize);
   }
 }

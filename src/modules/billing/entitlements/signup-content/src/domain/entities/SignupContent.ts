@@ -180,10 +180,10 @@ export class CustomerLogo {
 }
 
 /**
- * Domain model representing a Admin Signup Content Data structure.
+ * Domain model representing a User Signup Content Data structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export interface AdminSignupContentData {
+export interface UserSignupContentData {
   contentMode: ContentMode;
   welcomeContent: WelcomeContent | null;
   trustMarks: TrustMark[];
@@ -191,11 +191,11 @@ export interface AdminSignupContentData {
 }
 
 /**
- * Domain model representing a Admin Signup Content structure.
+ * Domain model representing a User Signup Content structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export class AdminSignupContent {
-  constructor(private readonly data: AdminSignupContentData) {}
+export class UserSignupContent {
+  constructor(private readonly data: UserSignupContentData) {}
 
   get contentMode() {
     return this.data.contentMode;
@@ -210,7 +210,7 @@ export class AdminSignupContent {
     return this.data.customerLogos;
   }
 
-  copyWith(updates: Partial<AdminSignupContentData>): AdminSignupContent {
-    return new AdminSignupContent({ ...this.data, ...updates });
+  copyWith(updates: Partial<UserSignupContentData>): UserSignupContent {
+    return new UserSignupContent({ ...this.data, ...updates });
   }
 }

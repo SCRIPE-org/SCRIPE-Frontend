@@ -114,7 +114,7 @@ export function VenueOverviewUpNext({ items, t }: Props) {
                 const SportIcon = resolveSportIcon(item.resourceName);
                 const customerLabel =
                   item.customerDisplayName ||
-                  (item.customerPartyId
+                  (item.customerContactId
                     ? t("venueOverview.upNext.customerUnavailable", {
                         defaultValue: "Customer unavailable",
                       })

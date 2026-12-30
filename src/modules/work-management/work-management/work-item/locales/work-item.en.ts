@@ -21,10 +21,10 @@ export const en = {
 
     // Form placeholders
     placeholders: {
-      ownerEntityTypeKey: "e.g. party.person",
+      ownerEntityTypeKey: "e.g. contacts.person",
       ownerEntityId: "ID of the record this task is about (optional)",
       assignedToId: "Select an assignee (optional)",
-      assignedToSearch: "Search admins by name, username or email...",
+      assignedToSearch: "Search users by name, username or email...",
     },
 
     // Short captions shown under the Owner and Assigned To fields so the two
@@ -33,13 +33,13 @@ export const en = {
     help: {
       owner:
         "What this task is about — an existing record such as a person or booking. Leave blank for a standalone task.",
-      assignedTo: "Who is responsible for doing this task. Search by name to find a tenant admin.",
+      assignedTo: "Who is responsible for doing this task. Search by name to find a tenant user.",
     },
 
     // Assigned To search-select states
     search: {
-      noAdminsFound: "No matching admins found",
-      searchingAdmins: "Searching admins...",
+      noUsersFound: "No matching users found",
+      searchingUsers: "Searching users...",
     },
 
     // WorkItemStatus enum (0..4)

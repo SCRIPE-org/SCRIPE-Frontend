@@ -6,7 +6,7 @@
  */
 import type {
   AccountColleagueOption,
-  AdminDelegationItem,
+  UserDelegationItem,
   SovereignActivityQuery,
   SovereignActivitySlice,
   SovereignGovernanceSlice,
@@ -34,7 +34,7 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
         domain: p.module ?? p.domainCategory ?? p.domain ?? "Core",
         editionSource: raw.activeTenantName ?? p.sourceEdition ?? "Enterprise",
         branchScope: p.scopeBadge ?? raw.activeBranchName ?? "Organization-Wide",
-        grantingRole: p.grantedByRole ?? p.sourceRole ?? "Administrator",
+        grantingRole: p.grantedByRole ?? p.sourceRole ?? "Operator",
         delegationSource: p.delegationSource ?? null,
         isFieldRestricted: Boolean(p.isFieldRestricted) || restrictedFields.length > 0,
         restrictedFields,
@@ -51,14 +51,14 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
         editionSource: p.sourceEdition ?? p.editionSource ?? "",
         branchScope: p.sourceBranch ?? p.branchScope ?? "",
         grantingRole: p.sourceRole ?? p.grantingRole ?? "",
-        delegationSource: p.delegatedFromAdmin ?? p.delegationSource ?? null,
+        delegationSource: p.delegatedFromUser ?? p.delegationSource ?? null,
         isFieldRestricted: Boolean(p.isFieldRestricted) || restrictedFields.length > 0,
         restrictedFields,
       };
     }) ?? provenanceFromPermissions;
 
   return {
-    isSuperAdmin: Boolean(raw.isSuperAdmin),
+    isSuperUser: Boolean(raw.isSuperUser),
     isProtected: Boolean(raw.isProtected),
     isDelegationFeatureEnabled: Boolean(
       raw.isVacationDelegationEnabled ?? raw.isDelegationFeatureEnabled ?? false,
@@ -76,8 +76,8 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
     provenanceGraph,
     delegations: (raw.delegations ?? []).map((d: any) => ({
       id: String(d.id),
-      principalAdminId: String(d.grantorAdminId ?? d.principalAdminId ?? ""),
-      delegateAdminId: String(d.delegateAdminId ?? ""),
+      principalUserId: String(d.grantorUserId ?? d.principalUserId ?? ""),
+      delegateUserId: String(d.delegateUserId ?? ""),
       delegateDisplayName: d.delegateName ?? d.delegateDisplayName ?? "",
       delegationType: d.delegationType ?? "ACTING_AS",
       grantedScopes: d.delegatedPermissions ?? d.grantedScopes ?? [],
@@ -87,8 +87,8 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
       revokedAtUtc: d.revokedAtUtc ?? null,
       status: d.status ?? "Active",
     })),
-    successionCustodianAdminId: raw.successionCustodianAdminId
-      ? String(raw.successionCustodianAdminId)
+    successionCustodianUserId: raw.successionCustodianUserId
+      ? String(raw.successionCustodianUserId)
       : null,
     successionCustodianName: raw.successionCustodianName ?? null,
     simulatorPersonas: (
@@ -107,16 +107,16 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
 }
 
 /**
- * Maps a delegation creation response into `AdminDelegationItem`.
+ * Maps a delegation creation response into `UserDelegationItem`.
  */
 export function mapCreatedDelegation(
   res: any,
   input: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
-): AdminDelegationItem {
+): UserDelegationItem {
   return {
     id: String(res?.id ?? ""),
-    principalAdminId: String(res?.grantorAdminId ?? ""),
-    delegateAdminId: String(res?.delegateAdminId ?? input.delegateAdminId),
+    principalUserId: String(res?.grantorUserId ?? ""),
+    delegateUserId: String(res?.delegateUserId ?? input.delegateUserId),
     delegateDisplayName: res?.delegateName ?? input.delegateDisplayName,
     delegationType: input.delegationType,
     grantedScopes: res?.delegatedPermissions ?? input.grantedScopes,
@@ -185,7 +185,7 @@ export function mapActivitySlice(
 export function mapColleagueOptions(raw: any): AccountColleagueOption[] {
   const list = Array.isArray(raw) ? raw : (raw?.items ?? []);
   return list.map((c: any) => ({
-    id: String(c.id ?? ""),
+    id: String(c.userId ?? c.id ?? ""),
     displayName: c.displayName ?? c.username ?? "",
     email: c.email ?? "",
     username: c.username ?? "",

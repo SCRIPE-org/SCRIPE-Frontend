@@ -41,7 +41,7 @@ export function RecentNotificationFeedSection({
           <CardTitle className="text-sm font-bold text-nx-ink">
             {t("profile.notifications.recentFeedTitle")}
           </CardTitle>
-          <Badge variant="outline" className="text-[10px] font-mono border-nx-line text-nx-ink-3">
+          <Badge variant="outline" className="text-[11px] font-mono border-nx-line text-nx-ink-3">
             {unreadCount} {t("profile.notifications.unreadLabel")}
           </Badge>
         </div>
@@ -75,7 +75,7 @@ export function RecentNotificationFeedSection({
                     <span className="text-xs font-bold text-nx-ink">{alert.title}</span>
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-mono border-nx-line text-nx-ink-3"
+                      className="text-[11px] font-mono border-nx-line text-nx-ink-3"
                     >
                       {categoryLabel}
                     </Badge>
@@ -83,7 +83,7 @@ export function RecentNotificationFeedSection({
                   <p className="text-xs text-nx-ink-2">{alert.message}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] font-mono text-nx-ink-3">
+                  <span className="text-[11px] font-mono text-nx-ink-3">
                     {new Date(alert.createdAt).toLocaleString()}
                   </span>
                   {!alert.isRead && (
@@ -93,7 +93,7 @@ export function RecentNotificationFeedSection({
                       size="sm"
                       onClick={() => onMarkRead(alert.id)}
                       data-testid={`mark-notification-read-${alert.id}`}
-                      className="h-7 px-2 text-[10px] font-semibold text-nx-accent hover:text-nx-ink"
+                      className="h-7 px-2 text-[11px] font-semibold text-nx-accent hover:text-nx-ink"
                     >
                       {t("profile.notifications.markReadBtn")}
                     </Button>

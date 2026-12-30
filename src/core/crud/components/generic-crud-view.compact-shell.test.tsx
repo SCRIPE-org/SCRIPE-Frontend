@@ -57,7 +57,7 @@ vi.mock("@core/providers/permission-provider", () => ({
     hasAllPermissions: (perms: string[]) => perms.every((p) => !deniedPermissions.has(p)),
     canAccessPage: () => true,
     roleNames: [],
-    isSuperAdmin: true,
+    isSuperUser: true,
   }),
   PermissionGate: ({ children }: { children: unknown }) => children,
 }));

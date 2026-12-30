@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import { getCrmClientScopeKey } from "../stores/useCrmClientPrefsStore";
 import { useCrmTenantScope } from "./useSafeQueryClient";
 
@@ -22,13 +22,14 @@ describe("CRM persisted user-ID namespace preservation & 5-plane cacheScope", ()
   beforeEach(() => {
     window.sessionStorage.clear();
     useAppStore.setState({
-      user: new User({
+      user: new SessionPrincipal({
+        principalType: "user",
         id: "user-immutable-42",
         username: "alice",
         firstName: "Alice",
-        lastName: "Admin",
+        lastName: "User",
         phoneNumber: "+1000000000",
-        adminTypeName: "Admin",
+        userTypeName: "User",
         email: "alice@scripe.test",
         tenantId: "tenant-alpha",
       }),

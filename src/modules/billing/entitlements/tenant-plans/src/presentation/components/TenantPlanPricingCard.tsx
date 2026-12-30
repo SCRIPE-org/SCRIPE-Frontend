@@ -15,7 +15,7 @@
  * - Plan display name (localized)
  * - Price (free / amount / contact-sales)
  * - Progressive feature highlights ("All {prev} features, plus:")
- * - Admin-preview-only label
+ * - User-preview-only label
  */
 "use client";
 
@@ -182,14 +182,14 @@ export function TenantPlanPricingCard({
             </div>
           ))}
           {highlights.length === 0 && !previousPlanName && (
-            <p className="text-xs italic text-nx-ink-3">
+            <p className="text-xs text-nx-ink-3">
               {t("entitlements.tenantPlans.comparison.corePlanLabel")}
             </p>
           )}
         </div>
       </div>
 
-      {/* Admin Preview Label */}
+      {/* User Preview Label */}
       <div className="mt-auto border-t border-nx-line bg-nx-raised px-6 py-3">
         <p className="text-center text-xs font-medium uppercase tracking-wider text-nx-ink-3">
           {previewLabel}

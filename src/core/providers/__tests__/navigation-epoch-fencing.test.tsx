@@ -13,7 +13,7 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { NavigationData } from "@core/navigation/domain/entities/NavigationData";
 import { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup";
 import { useAppStore } from "@core/store/useAppStore";
-import { User } from "@modules/auth/core/domain/entities/User";
+import { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 
 const mockFetchBootstrap = vi.fn();
 const mockFetchWorkspaceMenu = vi.fn();
@@ -40,8 +40,8 @@ vi.mock("@core/common/broadcast-auth", () => ({
   authBroadcast: { onImpersonation: () => () => {} },
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: navTestState.tenantId,
     isPlatform: navTestState.tenantId === null,
   }),
@@ -98,7 +98,7 @@ function buildBootstrapFixture() {
       targetKind: "workspace" as const,
       route: "/crm",
       workspaceKey: "crm",
-      sourceReason: "AdminPreference" as const,
+      sourceReason: "UserPreference" as const,
       isEnforced: false,
       enforcingRoleName: null,
       wasFallbackApplied: false,
@@ -109,13 +109,14 @@ function buildBootstrapFixture() {
 
 function seedSession(permissions = ["CRM.Leads.Read"]) {
   useAppStore.setState({
-    user: new User({
+    user: new SessionPrincipal({
+      principalType: "user",
       id: "u-1",
       username: "alice",
       firstName: "Alice",
       lastName: "User",
       phoneNumber: "+1000000000",
-      adminTypeName: "Admin",
+      userTypeName: "User",
       tenantId: "tenant-alpha",
     }),
     isAuthenticated: true,

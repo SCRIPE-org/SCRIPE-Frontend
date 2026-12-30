@@ -6,6 +6,7 @@
  * principals in another tab never silently corrupt the active tab's state.
  */
 
+import { isPrincipalType } from "./principal-type";
 import { secureTokenService } from "./secure-token-service";
 import {
   runSessionCleanupCallbacks,
@@ -18,7 +19,9 @@ import { useAppStore } from "@core/store/useAppStore";
 import {
   formatActivePrincipalKey,
   getActivePrincipalKey,
+  parseActivePrincipalKey,
   readPersistedAppPrincipalKey,
+  removeSignedOutAppRecord,
 } from "./active-principal";
 import { commitSessionPolicyToRestoredStore } from "@core/auth/auth-failure-classifier";
 
@@ -49,7 +52,7 @@ export interface AuthBroadcastScope {
   tenantCode?: string | null;
   principalId?: string | null;
   principalUsername?: string | null;
-  principalType?: "admin" | "customer_account" | string | null;
+  principalType?: string | null;
   sessionInstanceId?: string | null;
   logoutScope?: "app" | "central";
 }
@@ -119,7 +122,7 @@ class AuthBroadcastService {
     if (typeof window !== "undefined") {
       try {
         sweepScopedSessionStorageOnLogout();
-        localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+        removeSignedOutAppRecord();
         sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
         sessionStorage.removeItem(TENANT_BREADCRUMBS_KEY);
       } catch {
@@ -159,19 +162,25 @@ class AuthBroadcastService {
   private isCompatibleTenantAndPrincipal(
     scope: AuthBroadcastScope | undefined,
     allowCentralOverride = false,
-    options?: { ignoreSessionInstance?: boolean },
+    options?: { ignoreSessionInstance?: boolean; token?: boolean },
   ): boolean {
     if (!this.isMatchingOrigin(scope)) return false;
     if (allowCentralOverride && scope?.logoutScope === "central") return true;
-    if (!scope) return true;
-
     const appState = useAppStore.getState();
     const effectiveKey = this.getCurrentPrincipalKeyFromState();
-    const [currentType, currentTenantIdRaw, currentPrincipalId] = effectiveKey
-      ? effectiveKey.split(":")
-      : [null, null, null];
+    const parsedKey = parseActivePrincipalKey(effectiveKey);
+    const currentType = parsedKey?.principalType ?? appState.principalType;
+    if (options?.token) {
+      // Only an unbound bootstrap can accept an unbound refresh.
+      if (appState.user?.id && !isPrincipalType(appState.principalType)) return false;
+      if (parsedKey && appState.principalType !== parsedKey.principalType) return false;
+      if (scope?.principalId && !isPrincipalType(scope.principalType)) return false;
+      if ((scope?.principalType ?? null) !== (currentType ?? null)) return false;
+    }
+    if (!scope) return true;
+    const currentTenantId = parsedKey?.tenantId ?? null;
+    const currentPrincipalId = parsedKey?.principalId ?? null;
     if (scope.principalType && currentType && scope.principalType !== currentType) return false;
-    const currentTenantId = currentTenantIdRaw === "platform" ? null : currentTenantIdRaw;
     const currentTenantCode = appState.tenantCode?.toUpperCase() ?? null;
 
     if (scope.tenantId && currentTenantId && scope.tenantId !== currentTenantId) {
@@ -248,7 +257,7 @@ class AuthBroadcastService {
         useAppStore.getState().logout();
         if (typeof window !== "undefined") {
           try {
-            localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+            removeSignedOutAppRecord();
             sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
             sessionStorage.removeItem(TENANT_BREADCRUMBS_KEY);
           } catch {
@@ -280,7 +289,7 @@ class AuthBroadcastService {
         break;
 
       case "TOKEN_REFRESHED":
-        if (!this.isCompatibleTenantAndPrincipal(event.scope, false)) {
+        if (!this.isCompatibleTenantAndPrincipal(event.scope, false, { token: true })) {
           appLogger.debug("[AuthBroadcast] Ignored foreign-origin/foreign-tenant TOKEN_REFRESHED");
           return;
         }
@@ -341,7 +350,7 @@ class AuthBroadcastService {
         this.clearSiblingSessionForImpersonation();
         if (typeof window !== "undefined") {
           sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
-          sessionStorage.removeItem(STORAGE_KEYS.admin_backup_token);
+          sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
         }
         for (const cb of this.onImpersonationCallbacks) {
           cb("stop");

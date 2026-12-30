@@ -23,38 +23,51 @@ html[data-shell="adaptive"] [data-shell-host="adaptive"] {
   color: var(--nx-ink);
 }
 
-html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible {
+html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible,
+html[data-shell="adaptive"] [data-adaptive-overlay="true"] :focus-visible {
   outline: none;
   box-shadow: var(--shadow-nx-focus, var(--nx-focus));
 }
 
-/* Always-dark nav chrome & portaled flyouts (no :not([data-high-contrast="true"])
-   so HC Light keeps high-contrast #c6ff00 focus and visible borders on #11141b).
-   Rebinds full surface/ink/accent token island so portaled Radix DropdownMenus
-   stay dark in Light, Dark, and High-Contrast modes (SCRIPE-816 P1 / SC 1.4.3, 1.4.11). */
+/* Navigation rail chrome token island (Light Forest Green #203824 / Dark True Black #000000).
+   No :not([data-high-contrast="true"]) so HC keeps crisp #ffffff focus and visible borders.
+   Body-mounted portaled menus/popovers no longer carry this attribute so Light overlays stay #ffffff
+   and Dark overlays stay #0a0a0a (SCRIPE-1130). */
 html[data-shell="adaptive"] [data-nav-chrome="dark"] {
-  --nx-popover: #11141b;
-  --nx-surface: #11141b;
-  --nx-raised: #20252c;
-  --nx-raised-2: #2a303a;
-  --nx-hover: #20252c;
-  --nx-ink: #f6f7f8;
-  --nx-ink-2: #c4c8ce;
-  --nx-ink-3: #909691;
+  --nx-popover: #ffffff;
+  --nx-surface: #203824;
+  --nx-raised: #2b452f;
+  --nx-raised-2: #36523a;
+  --nx-hover: #2b452f;
+  --nx-active: #36523a;
+  --nx-ink: #ffffff;
+  --nx-ink-2: #dce8de;
+  --nx-ink-3: #b9cdbd;
   --nx-accent: #c6ff00;
   --nx-accent-wash: color-mix(in oklch, #c6ff00 14%, transparent);
   --nx-selected: var(--nx-accent-wash);
-  --nx-line: #343941;
-  --nx-line-hi: #6e7681;
-  --nx-focus: 0 0 0 2px #11141b, 0 0 0 4px #c6ff00;
+  --nx-line: #2f4b34;
+  --nx-line-hi: #91ab95;
+  --nx-focus: 0 0 0 2px #203824, 0 0 0 4px #ffffff;
   --shadow-nx-focus: var(--nx-focus);
 }
 
 html[data-shell="adaptive"].dark [data-nav-chrome="dark"] {
-  --nx-popover: #0d0f12;
-  --nx-surface: #0d0f12;
-  --nx-raised-2: #1f242c;
-  --nx-focus: 0 0 0 2px #0d0f12, 0 0 0 4px #c6ff00;
+  --nx-popover: #16181d;
+  --nx-surface: #0a0b0d;
+  --nx-raised: #131519;
+  --nx-raised-2: #1c1f25;
+  --nx-hover: #14161b;
+  --nx-active: #1c1f25;
+  --nx-ink: #f1f3f5;
+  --nx-ink-2: #9499a5;
+  --nx-ink-3: #848a96;
+  --nx-accent: #a8d122;
+  --nx-accent-wash: rgba(182, 230, 29, 0.08);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-line: rgba(255, 255, 255, 0.07);
+  --nx-line-hi: rgba(255, 255, 255, 0.12);
+  --nx-focus: 0 0 0 2px #0a0b0d, 0 0 0 4px #b6e61d;
   --shadow-nx-focus: var(--nx-focus);
 }
 
@@ -96,4 +109,45 @@ html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adapti
 html[data-shell="adaptive"][data-reduced-motion="true"] [data-shell-host="adaptive"] * {
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
+}
+
+/* Windows High Contrast / Forced Colors parity for Adaptive Shell chrome (SCRIPE-1121) */
+@media (forced-colors: active) {
+  html[data-shell="adaptive"] [data-shell-host="adaptive"],
+  html[data-shell="adaptive"] [data-adaptive-overlay="true"],
+  html[data-shell="adaptive"] [data-nav-chrome="dark"],
+  html[data-shell="adaptive"][data-high-contrast="true"] [data-nav-chrome="dark"] {
+    forced-color-adjust: auto;
+    --nx-ground: Canvas;
+    --nx-surface: Canvas;
+    --nx-popover: Canvas;
+    --nx-raised: Canvas;
+    --nx-raised-2: Canvas;
+    --nx-ink: CanvasText;
+    --nx-ink-2: CanvasText;
+    --nx-ink-3: CanvasText;
+    --nx-line: ButtonBorder;
+    --nx-line-hi: CanvasText;
+    --nx-accent: Highlight;
+    --adaptive-nav-ink: CanvasText;
+    --adaptive-nav-ink-muted: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  html[data-shell="adaptive"] [data-shell-host="adaptive"] :focus-visible,
+  html[data-shell="adaptive"] [data-adaptive-overlay="true"] :focus-visible,
+  html[data-shell="adaptive"] [data-nav-chrome="dark"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+  }
+
+  html[data-shell="adaptive"] [data-nav-chrome="dark"] [aria-current="page"],
+  html[data-shell="adaptive"] [data-nav-chrome="dark"] [data-active="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border: 1px solid Highlight;
+  }
 }

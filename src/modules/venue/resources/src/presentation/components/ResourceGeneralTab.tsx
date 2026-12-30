@@ -77,7 +77,7 @@ export function ResourceGeneralTab({ vm }: Props) {
           <div className="bg-gradient-to-t from-nx-ground via-transparent to-transparent absolute inset-0" />
 
           <div className="relative z-10 flex items-center justify-between">
-            <span className="backdrop-blur-sm rounded-md border border-nx-line bg-nx-surface px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest text-nx-ink">
+            <span className="rounded-md border border-nx-line bg-nx-surface px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest text-nx-ink">
               Primary Photo
             </span>
           </div>

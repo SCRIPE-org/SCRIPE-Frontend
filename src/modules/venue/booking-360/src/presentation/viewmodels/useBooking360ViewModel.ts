@@ -140,7 +140,7 @@ export function useBooking360ViewModel(
 
       const [customerResult, resourceResult] = await Promise.allSettled([
         canViewCustomer
-          ? customerRepository.getById(reservation.customerPartyId)
+          ? customerRepository.getById(reservation.customerContactId)
           : Promise.resolve(null),
         canViewResource
           ? schedulableResourceRepository.getById(reservation.resourceId)
@@ -237,12 +237,22 @@ export function useBooking360ViewModel(
     ): Promise<string> => {
       // Quote calculation persists a row; keep both the key and expiry stable through retries.
       const configuration = await commercialPricingRepository.getResourceConfiguration(resourceId);
+      if (
+        !configuration ||
+        configuration.configured === false ||
+        !configuration.offeringId ||
+        !configuration.currencyCode ||
+        !/^[A-Z]{3}$/.test(configuration.currencyCode.trim().toUpperCase())
+      ) {
+        throw new Error("Rental pricing is not configured for this resource.");
+      }
+      const currencyCode = configuration.currencyCode.trim().toUpperCase();
       const fingerprint = JSON.stringify([
         reservation.id,
-        reservation.payerPartyId,
+        reservation.payerContactId,
         resourceId,
         configuration.offeringId,
-        configuration.currencyCode,
+        currencyCode,
         reservation.quantity,
         requestedStartUtc,
         requestedEndUtc,
@@ -259,11 +269,11 @@ export function useBooking360ViewModel(
       const quote = await commercialPricingRepository.calculateQuote({
         offeringId: configuration.offeringId,
         resourceId,
-        partyId: reservation.payerPartyId,
+        contactId: reservation.payerContactId,
         quantity: reservation.quantity,
         requestedStartUtc,
         requestedEndUtc,
-        currencyCode: configuration.currencyCode,
+        currencyCode,
         expiresAtUtc: intent.expiresAtUtc,
         idempotencyKey: intent.key,
       });

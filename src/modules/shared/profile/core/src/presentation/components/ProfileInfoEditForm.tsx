@@ -8,7 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Textarea } from "@core/ui/textarea";
 import { AlertCircle } from "lucide-react";
-import type { AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserCustomFieldItem } from "../../domain/entities/UserProfile";
 
 /** Props for {@link ProfileInfoEditForm}. */
 export interface ProfileInfoEditFormProps {
@@ -18,8 +18,8 @@ export interface ProfileInfoEditFormProps {
   lastName: string;
   /** Controlled phone number field. */
   phoneNumber: string;
-  /** Read-only administrator role display name. */
-  adminTypeName?: string | null;
+  /** Read-only operator role display name. */
+  userTypeName?: string | null;
   /** Controlled bio textarea value. */
   bio: string;
   /** Validation/server error message to display, if any. */
@@ -27,7 +27,7 @@ export interface ProfileInfoEditFormProps {
   /** True while save mutation is in flight. */
   isSubmitting: boolean;
   /** Enterprise custom dossier field definitions. */
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   /** Controlled values for enterprise custom fields keyed by field key. */
   customFieldValues: Record<string, string>;
   /** Updates first name input. */
@@ -54,7 +54,7 @@ export function ProfileInfoEditForm({
   firstName,
   lastName,
   phoneNumber,
-  adminTypeName,
+  userTypeName,
   bio,
   error,
   isSubmitting,
@@ -119,7 +119,7 @@ export function ProfileInfoEditForm({
           <Label>{t("profile.role")}</Label>
           <div className="flex h-10 items-center">
             <Badge variant="secondary" className="text-xs font-semibold">
-              {adminTypeName || t("profile.roleDefault")}
+              {userTypeName || t("profile.roleDefault")}
             </Badge>
           </div>
         </div>

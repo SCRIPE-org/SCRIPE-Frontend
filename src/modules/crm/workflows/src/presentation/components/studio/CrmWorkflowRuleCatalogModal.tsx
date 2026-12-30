@@ -119,7 +119,7 @@ export function CrmWorkflowRuleCatalogModal({
                   onClick={() => setSelectedTpl(null)}
                   data-testid="change-catalog-rule-btn"
                 >
-                  <ArrowLeft className="w-3 h-3 me-1" />
+                  <ArrowLeft className="w-3 h-3 me-1 rtl:rotate-180" aria-hidden="true" />
                   {t("crmWorkflows.ruleConfig.changeRuleBtn")}
                 </Button>
               </div>

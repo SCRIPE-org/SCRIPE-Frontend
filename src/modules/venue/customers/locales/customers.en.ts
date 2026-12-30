@@ -2,9 +2,9 @@ export const en = {
   venueCustomers: {
     title: "Customers",
     description: "View and manage venue customers, contact details, and bookings.",
-    newCustomer: "+ New Customer",
+    newCustomer: "New Customer",
     bookForCustomer: "Book for Customer",
-    bookForCustomerCTA: "+ Book for Customer",
+    bookForCustomerCTA: "Book for Customer",
     dismiss: "Dismiss",
     types: {
       organization: "Organization",
@@ -32,9 +32,9 @@ export const en = {
       email: "Email",
       noPhone: "No phone provided",
       noEmail: "No email provided",
-      partyId: "Party Kernel ID",
-      copyPartyId: "Copy ID",
-      copiedPartyId: "Copied!",
+      contactId: "Contact ID",
+      copyContactId: "Copy ID",
+      copiedContactId: "Copied!",
     },
     bookingHistory: {
       title: "Booking History",

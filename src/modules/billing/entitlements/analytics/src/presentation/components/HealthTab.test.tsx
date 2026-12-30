@@ -39,7 +39,7 @@ describe("HealthTab row rendering and grouping", () => {
               activeSubscriptions: 3,
               activeUserCount: 45,
               totalUserCount: 50,
-              adminLoginCount: 12,
+              userLoginCount: 12,
               lastSnapshotMonth: "2026-11",
             }),
           ],

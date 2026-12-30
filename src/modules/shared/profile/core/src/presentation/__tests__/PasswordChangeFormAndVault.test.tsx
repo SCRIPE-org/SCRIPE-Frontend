@@ -114,7 +114,7 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
       passwordLastChangedUtc: null,
     });
     mocks.enable2FA.mockResolvedValue({
-      qrCodeUri: "otpauth://totp/SCRIPE:admin?secret=TESTSECRET",
+      qrCodeUri: "otpauth://totp/SCRIPE:user?secret=TESTSECRET",
       manualEntryKey: "TESTSECRET",
       backupCodes: ["ABCD-1111", "EFGH-2222"],
     });
@@ -124,7 +124,7 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
     });
   });
 
-  it("stores rotated accessToken from /admins/{id}/change-password without logging out the active session", async () => {
+  it("stores rotated accessToken from /users/{id}/change-password without logging out the active session", async () => {
     const wrapper = createWrapper();
     const { result } = renderHook(() => useSecurityVaultViewModel(), { wrapper });
 

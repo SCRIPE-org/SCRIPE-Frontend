@@ -45,7 +45,7 @@ interface AppDetailViewProps {
  *   - Screenshot carousel with prev/next navigation
  *   - Pricing / billing interval card
  *   - App metadata (category, tags, version, developer)
- *   - Admin actions (publish/unpublish, featured toggle)
+ *   - User actions (publish/unpublish, featured toggle)
  *   - Reviews tab with moderation (delete) capability
  *
  * Pure presentational — all state and business logic in useAppDetailViewModel.
@@ -150,7 +150,7 @@ export function AppDetailView({ id }: AppDetailViewProps) {
           </div>
         </div>
 
-        {/* Admin action bar */}
+        {/* User action bar */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {listing.isPublished ? (
             <Button

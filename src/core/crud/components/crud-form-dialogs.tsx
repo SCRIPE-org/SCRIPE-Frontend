@@ -39,6 +39,7 @@ interface DialogProps<T> {
   editFieldsWithCustom: FieldConfig[];
   viewFieldsWithCustom: FieldConfig[];
   editFormKey: string;
+  writableEntityTypeKey?: string;
   customFieldsForCreate: FieldDiscovery;
   customFieldsForEdit: FieldDiscovery;
   customFieldsForView: FieldDiscovery;
@@ -55,6 +56,7 @@ export function CrudFormDialogs<T>({
   editFieldsWithCustom,
   viewFieldsWithCustom,
   editFormKey,
+  writableEntityTypeKey,
   customFieldsForCreate,
   customFieldsForEdit,
   customFieldsForView,
@@ -95,7 +97,7 @@ export function CrudFormDialogs<T>({
         )}
         <CrudWriteForm
           discovery={customFieldsForCreate}
-          enabled={Boolean(config?.entityTypeKey)}
+          enabled={Boolean(writableEntityTypeKey)}
           open={viewModel.isCreateModalOpen}
           fields={createFieldsWithCustom}
           initialValues={() => config?.createInitialValues || {}}
@@ -104,14 +106,15 @@ export function CrudFormDialogs<T>({
               data,
               isRestricted: isFieldRestricted,
               discovery: customFieldsForCreate,
-              entityTypeKey: config?.entityTypeKey,
+              typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
+              entityTypeKey: writableEntityTypeKey,
             })
           }
           onCancel={() => viewModel.setIsCreateModalOpen(false)}
         />
-        {config?.entityTypeKey && (
+        {writableEntityTypeKey && (
           <CustomFieldsExtensionTrigger
-            entityTypeKey={config.entityTypeKey}
+            entityTypeKey={writableEntityTypeKey}
             entityDisplayName={title}
             // InlineAddTrigger's onCreated is `() => void`, so handing it
             // `refetch` directly floated the returned promise. refetch never
@@ -153,7 +156,7 @@ export function CrudFormDialogs<T>({
         <CrudWriteForm
           discovery={customFieldsForEdit}
           enabled={Boolean(
-            config?.entityTypeKey && viewModel.isEditModalOpen && viewModel.editingItem?.id,
+            writableEntityTypeKey && viewModel.isEditModalOpen && viewModel.editingItem?.id,
           )}
           open={viewModel.isEditModalOpen}
           fields={editFieldsWithCustom}
@@ -165,14 +168,15 @@ export function CrudFormDialogs<T>({
               data,
               isRestricted: isFieldRestricted,
               discovery: customFieldsForEdit,
-              entityTypeKey: config?.entityTypeKey,
+              typedCustomFieldRestrictions: config?.typedCustomFieldRestrictions,
+              entityTypeKey: writableEntityTypeKey,
             });
           }}
           onCancel={() => viewModel.closeEditModal()}
         />
-        {config?.entityTypeKey && (
+        {writableEntityTypeKey && (
           <CustomFieldsExtensionTrigger
-            entityTypeKey={config.entityTypeKey}
+            entityTypeKey={writableEntityTypeKey}
             entityDisplayName={title}
             // Same fire-and-forget contract as the create modal's trigger.
             onCreated={() => {

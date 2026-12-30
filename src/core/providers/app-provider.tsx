@@ -16,6 +16,7 @@ import { RouteGuard } from "@core/providers/route-guard";
 import { PermissionProvider } from "@core/providers/permission-provider";
 import { TenantContextProvider } from "@core/providers/tenant-context-provider";
 import { AuthRefreshProvider } from "@core/providers/auth-refresh-provider";
+import { UserSettingsSyncProvider } from "@core/providers/useUserSettingsSync";
 import { EnhancedToaster } from "@core/ui/enhanced-toaster";
 import { QueryAwareErrorBoundary } from "@core/ui/error-boundary";
 import { TooltipProvider } from "@core/ui/tooltip";
@@ -128,7 +129,7 @@ export function AppProvider({
     <>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider nonce={nonce}>
-          <TooltipProvider>
+          <TooltipProvider delayDuration={400} skipDelayDuration={300}>
             <RoutingProgressBar />
             <ServiceProvider>
               <SettingsProvider>
@@ -141,9 +142,11 @@ export function AppProvider({
                             <NotificationSignalRProvider>
                               <NavigationProvider>
                                 <WorkspaceProvider>
-                                  <AuthRefreshProvider intervalMs={1000 * 60 * 5}>
-                                    <RouteGuard>{children}</RouteGuard>
-                                  </AuthRefreshProvider>
+                                  <UserSettingsSyncProvider>
+                                    <AuthRefreshProvider intervalMs={1000 * 60 * 5}>
+                                      <RouteGuard>{children}</RouteGuard>
+                                    </AuthRefreshProvider>
+                                  </UserSettingsSyncProvider>
                                 </WorkspaceProvider>
                               </NavigationProvider>
                             </NotificationSignalRProvider>

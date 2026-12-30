@@ -64,7 +64,6 @@ export const defaultSettings: Settings = {
   showFooter: true,
   autoSave: true,
   showLogo: true,
-  tooltipStyle: "default",
   // The only member SelectStyle still has: the 26 invented skins collapsed to
   // one token surface. Stored copies of the retired names normalise here via
   // the merge-engine migration.

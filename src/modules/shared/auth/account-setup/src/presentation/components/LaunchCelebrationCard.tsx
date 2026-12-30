@@ -19,9 +19,9 @@ import { useI18n } from "@core/providers/i18n-provider";
 export interface LaunchCelebrationCardProps {
   tenantName?: string;
   tenantCode?: string;
-  adminUsername?: string;
-  adminName: string;
-  adminEmail?: string;
+  username?: string;
+  userName: string;
+  userEmail?: string;
   profileImageUrl?: string;
 }
 
@@ -31,9 +31,9 @@ export interface LaunchCelebrationCardProps {
 export function LaunchCelebrationCard({
   tenantName,
   tenantCode,
-  adminUsername,
-  adminName,
-  adminEmail,
+  username,
+  userName,
+  userEmail,
   profileImageUrl,
 }: LaunchCelebrationCardProps) {
   const { t } = useI18n();
@@ -74,7 +74,7 @@ export function LaunchCelebrationCard({
   }, [reducedMotion]);
 
   const initials =
-    adminName
+    userName
       .trim()
       .split(/\s+/)
       .slice(0, 2)
@@ -96,12 +96,12 @@ export function LaunchCelebrationCard({
       </CardHeader>
 
       <CardContent className="space-y-6 px-6 pb-8 pt-2 sm:px-8">
-        {/* Administrator Credentials Summary Box */}
+        {/* Operator Credentials Summary Box */}
         <div className="min-w-0 space-y-3 rounded-xl border border-nx-line bg-nx-raised p-4">
           <div className="flex min-w-0 items-center gap-3.5">
             <Avatar className="h-12 w-12 shrink-0 border border-nx-line">
               {profileImageUrl ? (
-                <AvatarImage src={profileImageUrl} alt={adminName} className="object-cover" />
+                <AvatarImage src={profileImageUrl} alt={userName} className="object-cover" />
               ) : null}
               <AvatarFallback className="bg-nx-accent-wash text-sm font-bold text-nx-accent">
                 {initials}
@@ -110,18 +110,18 @@ export function LaunchCelebrationCard({
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-sm font-semibold text-nx-ink">
-                  {adminName || t("auth.accountSetup.administrator")}
+                  {userName || t("auth.accountSetup.operator")}
                 </span>
-                {adminUsername && (
+                {username && (
                   <Badge
                     variant="secondary"
                     className="max-w-[140px] shrink-0 truncate px-1.5 py-0 font-mono text-[10px]"
                   >
-                    @{adminUsername}
+                    @{username}
                   </Badge>
                 )}
               </div>
-              <p className="truncate text-xs text-nx-ink-2">{adminEmail}</p>
+              <p className="truncate text-xs text-nx-ink-2">{userEmail}</p>
             </div>
           </div>
 
@@ -134,7 +134,7 @@ export function LaunchCelebrationCard({
               <span className="text-nx-ink-2">{t("auth.accountSetup.assignedRole")}</span>
               <p className="flex items-center gap-1 truncate font-medium text-nx-ink">
                 <Shield className="h-3 w-3 shrink-0 text-nx-accent" />
-                <span className="truncate">{t("auth.accountSetup.superAdminRole")}</span>
+                <span className="truncate">{t("auth.accountSetup.superUserRole")}</span>
               </p>
             </div>
           </div>
@@ -149,7 +149,7 @@ export function LaunchCelebrationCard({
           className="w-full gap-2 font-semibold"
           onClick={() => {
             const params = new URLSearchParams();
-            if (adminEmail) params.set("email", adminEmail);
+            if (userEmail) params.set("email", userEmail);
             if (tenantCode) params.set("_tenant", tenantCode);
             const qs = params.toString();
             router.push(qs ? `/login?${qs}` : "/login");

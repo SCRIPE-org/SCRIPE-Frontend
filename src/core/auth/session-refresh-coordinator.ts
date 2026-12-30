@@ -16,6 +16,7 @@ import {
   type AuthBroadcastScope,
   type AuthSessionPolicySnapshot,
 } from "@core/common/broadcast-auth";
+import { isPrincipalType } from "@core/common/principal-type";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
@@ -77,7 +78,7 @@ function claimsDiffer(
   if (!trimmedBaseline) return false;
   const claimIsUuid = UUID_CLAIM_RE.test(jwtClaim);
   const baselineIsUuid = UUID_CLAIM_RE.test(trimmedBaseline);
-  // Backend AdminResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
+  // Backend UserResponse ids are AES-GCM ciphertext while JWT claims carry raw GUIDs; skip cross-format comparison.
   if (requireSameIdentifierSpace && claimIsUuid !== baselineIsUuid) return false;
   return claimIsUuid && baselineIsUuid
     ? jwtClaim.toLowerCase() !== trimmedBaseline.toLowerCase()
@@ -127,10 +128,15 @@ interface RecordedBroadcastToken {
   sessionPolicy?: AuthSessionPolicySnapshot;
 }
 
+const sessionGenerationListeners = new Set<() => void>();
 let sessionGeneration = 0;
+let signInGeneration = 0;
 let sessionLoginGeneration = 0;
-let inFlightPromise: Promise<CoordinatedRefreshResult<unknown>> | null = null;
-let inFlightGeneration: number | null = null;
+let inFlight: {
+  promise: Promise<CoordinatedRefreshResult<unknown>>;
+  generation: number;
+  scope?: AuthBroadcastScope;
+} | null = null;
 let lastOutcome: SessionRefreshOutcomeSnapshot | null = null;
 let lastBroadcastToken: RecordedBroadcastToken | null = null;
 let lastCoordinatedRefreshToken: string | null = null;
@@ -151,6 +157,7 @@ function notifyPendingWakeups(): void {
 }
 
 function areScopesCompatible(a?: AuthBroadcastScope, b?: AuthBroadcastScope): boolean {
+  if ((a?.principalType ?? null) !== (b?.principalType ?? null)) return false;
   if (!a || !b) return true;
   if (a.origin && b.origin && a.origin !== b.origin) return false;
   if (a.tenantId && b.tenantId && a.tenantId !== b.tenantId) return false;
@@ -211,7 +218,7 @@ function ensureBroadcastListeners(): void {
   }
   if (typeof authBroadcast?.onLogout === "function") {
     unsubLogoutListener = authBroadcast.onLogout(() => {
-      sessionGeneration += 1;
+      advanceSessionGeneration();
       broadcastLogoutSeq += 1;
       pendingPolicyVerificationToken = null;
       recordedTokenSessionPolicy = null;
@@ -258,9 +265,28 @@ export function isSupersededAuthFlightError(error: unknown): boolean {
   );
 }
 
+/** A same-account sign-in in another tab can replace the session without updating app state. */
+export function subscribeSessionAuthGeneration(listener: () => void): () => void {
+  sessionGenerationListeners.add(listener);
+  return () => {
+    sessionGenerationListeners.delete(listener);
+  };
+}
+
+function advanceSessionGeneration(): void {
+  sessionGeneration += 1;
+  signInGeneration += 1;
+  for (const listener of sessionGenerationListeners) listener();
+}
+
 /** Returns the monotonically increasing generation counter for the active tab auth session. */
 export function getSessionAuthGeneration(): number {
   return sessionGeneration;
+}
+
+/** Pending sign-ins also expire on store-only revocation, without interrupting a coordinated 401 retry. */
+export function getSignInGeneration(): number {
+  return signInGeneration;
 }
 
 /** Returns the most recent access token obtained specifically via refresh coordination. */
@@ -379,9 +405,17 @@ export async function coordinateSessionRefresh<TResult>(
   deps: CoordinateRefreshDeps<TResult>,
 ): Promise<CoordinatedRefreshResult<TResult>> {
   ensureBroadcastListeners();
-  if (inFlightPromise && inFlightGeneration === sessionGeneration) {
+  const scope = deps.scope;
+  if (
+    (scope?.principalId || scope?.principalType != null) &&
+    !isPrincipalType(scope.principalType)
+  ) {
+    throw createSessionSupersededError();
+  }
+  if (inFlight?.generation === sessionGeneration) {
+    if (!areScopesCompatible(inFlight.scope, scope)) throw createSessionSupersededError();
     appLogger.auth("[SessionRefreshCoordinator] Joining existing in-tab refresh flight");
-    return inFlightPromise as Promise<CoordinatedRefreshResult<TResult>>;
+    return inFlight.promise as Promise<CoordinatedRefreshResult<TResult>>;
   }
 
   const capturedGeneration = sessionGeneration;
@@ -408,14 +442,14 @@ export async function coordinateSessionRefresh<TResult>(
       const tabPrincipalNow = getActivePrincipalKey();
       const expectedScopeKey = deps.scope?.principalId
         ? formatActivePrincipalKey({
-            principalType: deps.scope.principalType ?? "admin",
+            principalType: deps.scope.principalType,
             tenantId: deps.scope.tenantId ?? null,
             principalId: deps.scope.principalId,
           })
         : null;
       if (
         (tabPrincipalNow && persistedPrincipalNow !== tabPrincipalNow) ||
-        (expectedScopeKey && persistedPrincipalNow !== expectedScopeKey)
+        (deps.scope?.principalId && persistedPrincipalNow !== expectedScopeKey)
       ) {
         throw createSessionSupersededError();
       }
@@ -525,18 +559,14 @@ export async function coordinateSessionRefresh<TResult>(
     },
   );
 
-  inFlightPromise = flight as Promise<CoordinatedRefreshResult<unknown>>;
-  inFlightGeneration = capturedGeneration;
+  inFlight = { promise: flight, generation: capturedGeneration, scope };
   try {
     return await flight;
   } catch (error) {
     assertActiveGeneration();
     throw error;
   } finally {
-    if (inFlightPromise === flight) {
-      inFlightPromise = null;
-      inFlightGeneration = null;
-    }
+    if (inFlight?.promise === flight) inFlight = null;
   }
 }
 
@@ -633,10 +663,9 @@ export function isLoginMountPreservingSiblingSession(): boolean {
 
 /** Marks a new authenticated session/login and supersedes any older in-flight refresh work. */
 export function recordRefreshSuccess(): void {
-  sessionGeneration += 1;
+  advanceSessionGeneration();
   sessionLoginGeneration += 1;
-  inFlightPromise = null;
-  inFlightGeneration = null;
+  inFlight = null;
   pendingPolicyVerificationToken = null;
   recordedTokenSessionPolicy = null;
   preserveSiblingOnNextLoginMount = false;
@@ -678,9 +707,8 @@ export function isLastRefreshFailureTransient(): boolean {
 
 /** Resets coordinator state and tab-owned storage markers while superseding active flights. */
 export function resetSessionRefreshCoordinator(): void {
-  sessionGeneration += 1;
-  inFlightPromise = null;
-  inFlightGeneration = null;
+  advanceSessionGeneration();
+  inFlight = null;
   lastOutcome = null;
   pendingPolicyVerificationToken = null;
   recordedTokenSessionPolicy = null;
@@ -707,6 +735,7 @@ if (typeof authBroadcast?.onSessionInstanceReconciled === "function") {
 if (typeof registerSessionCleanupCallback === "function") {
   // Clear cached adoption tokens on store/storage cleanup without bumping sessionGeneration mid-401 or unsubscribing logout listeners.
   registerSessionCleanupCallback(() => {
+    signInGeneration += 1;
     pendingPolicyVerificationToken = null;
     recordedTokenSessionPolicy = null;
     lastBroadcastToken = null;

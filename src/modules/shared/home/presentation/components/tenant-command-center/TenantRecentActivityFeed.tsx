@@ -33,7 +33,7 @@ export function TenantRecentActivityFeed({ activityFeed }: TenantRecentActivityF
               {t("tenantCommandCenter.activity.title") || "Activity Feed"}
             </h3>
             <p className="truncate text-xs text-nx-ink-3">
-              {t("tenantCommandCenter.activity.subtitle") || "Recent administrative changes."}
+              {t("tenantCommandCenter.activity.subtitle") || "Recent operational changes."}
             </p>
           </div>
         </div>
@@ -53,7 +53,7 @@ export function TenantRecentActivityFeed({ activityFeed }: TenantRecentActivityF
           <History className="mx-auto mb-2 h-6 w-6 text-nx-ink-3 opacity-60" />
           <p className="text-xs text-nx-ink-3">
             {t("tenantCommandCenter.activity.noActivity") ||
-              "No recent administrative activity recorded."}
+              "No recent operational activity recorded."}
           </p>
         </div>
       ) : (

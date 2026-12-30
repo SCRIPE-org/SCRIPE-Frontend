@@ -107,7 +107,7 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
     >
       {/* External Jira Cloud * ALL Global Transition Satellite Stub */}
       {hasGlobalIncoming && (
-        <div className="absolute -top-8 left-2 z-20 flex items-center pointer-events-auto">
+        <div className="absolute -top-8 start-2 z-20 flex items-center pointer-events-auto">
           <Button
             type="button"
             variant="outline"

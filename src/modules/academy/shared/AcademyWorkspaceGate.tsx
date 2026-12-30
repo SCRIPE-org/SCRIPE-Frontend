@@ -2,7 +2,7 @@
 
 import React from "react";
 import { FeatureUnavailableGate, TenantContextRequiredGate } from "@core/components/tenant-context";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useAppStore } from "@core/store/useAppStore";
@@ -26,7 +26,7 @@ export function AcademyWorkspaceGate({
 }: AcademyWorkspaceGateProps) {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const currentTenantId = useCurrentTenantId();
-  const { activeTenantId } = useAdminContext();
+  const { activeTenantId } = useUserContext();
   const descriptor = useNavigationStore((s) => s.routeDescriptors?.get(routePattern));
 
   const resolvedTenantId = currentTenantId ?? activeTenantId;

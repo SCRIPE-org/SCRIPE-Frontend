@@ -2,7 +2,7 @@
  * Authorization & Session Sync Utilities
  *
  * Centralizes TanStack Query cache invalidation and session principal + navigation
- * synchronization across RBAC mutations (roles, role permissions, admin roles,
+ * synchronization across RBAC mutations (roles, role permissions, user roles,
  * user group restrictions/roles/members), entitlement mutations (features,
  * overrides, editions, subscriptions), and periodic/context refreshes.
  */
@@ -10,10 +10,12 @@
 
 import type { QueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
+import { getContextCacheEpoch, isContextEpochStale } from "@core/cache/context-epoch-fence";
+import { getSessionLoginGeneration } from "@core/auth/session-refresh-coordinator";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { getRegisteredAuthServices } from "@core/services/auth-container-registry";
 import { appLogger } from "@core/common/logger";
-import type { CoreAuthUser as User } from "@core/common/types/auth-user.types";
+import type { SessionProfile } from "@core/common/types/session-profile.types";
 
 export interface AuthorizationInvalidationOptions {
   /** Target tenant affected by the mutation, if tenant-scoped. */
@@ -24,7 +26,7 @@ export interface AuthorizationInvalidationOptions {
 
 /**
  * Clears/invalidates all client caches that encode navigation, tenant feature entitlements,
- * user subscription features, permission catalogs, or account security context.
+ * customer account subscription features, permission catalogs, or account security context.
  */
 export function invalidateAuthorizationCaches(
   queryClient: QueryClient | null | undefined,
@@ -39,7 +41,7 @@ export function invalidateAuthorizationCaches(
     ["navigation"],
     ["entitlements"],
     ["tenant-entitlements"],
-    ["user-subscription", "me"],
+    ["customer-account-subscription", "me"],
     ["permissions"],
     ["tenant-permissions-grouped"],
     ["roleAvailablePermissionsGrouped"],
@@ -66,7 +68,7 @@ export function invalidateAuthorizationCaches(
 
 /** Minimal auth repository contract required for live principal refresh. */
 export interface PrincipalRefreshRepository {
-  getCurrentPrincipal: () => Promise<User>;
+  getCurrentPrincipal: () => Promise<SessionProfile>;
 }
 
 /**
@@ -75,7 +77,7 @@ export interface PrincipalRefreshRepository {
  *
  * @returns `true` if effective permissions, roles, tenant, or restricted fields changed.
  */
-export function applyRefreshedPrincipal(user: User): boolean {
+export function applyRefreshedPrincipal(user: SessionProfile): boolean {
   if (!user || !user.id) {
     return false;
   }
@@ -120,6 +122,32 @@ async function resolveDefaultAuthRepository(): Promise<PrincipalRefreshRepositor
   }
 }
 
+// Principal writes target one tab-wide store. Overlapping refreshes can share a
+// cache epoch, including a return to the original workspace before either settles.
+let latestPrincipalRequest = 0;
+
+/** Check ownership after each await, including rejected and out-of-order refreshes. */
+export function beginPrincipalRefresh(): () => boolean {
+  const state = useAppStore.getState();
+  const request = ++latestPrincipalRequest;
+  const epoch = getContextCacheEpoch();
+  const login = getSessionLoginGeneration();
+
+  return () => {
+    const current = useAppStore.getState();
+    return (
+      request === latestPrincipalRequest &&
+      !isContextEpochStale(epoch) &&
+      getSessionLoginGeneration() === login &&
+      current.isAuthenticated &&
+      !current.isAuthTransitioning &&
+      current.principalType === state.principalType &&
+      current.user?.id === state.user?.id &&
+      current.user?.tenantId === state.user?.tenantId
+    );
+  };
+}
+
 /**
  * Refreshes the current user's principal, authorization caches, and workspace navigation
  * immediately after a permission, role, group, feature, or subscription mutation.
@@ -152,14 +180,18 @@ export async function syncCurrentSessionAuthorization(params: {
     targetTenantId === activeTenantId;
 
   if (!skipPrincipalFetch && affectsActiveTenant && state.isAuthenticated) {
+    const isCurrent = beginPrincipalRefresh();
     const resolvedAuthRepo = authRepository ?? (await resolveDefaultAuthRepository());
+    if (!isCurrent()) return;
     if (resolvedAuthRepo) {
       try {
         const freshPrincipal = await resolvedAuthRepo.getCurrentPrincipal();
+        if (!isCurrent()) return;
         if (freshPrincipal && freshPrincipal.id) {
           applyRefreshedPrincipal(freshPrincipal);
         }
       } catch (error) {
+        if (!isCurrent()) return;
         if (isAuthRevocationError(error)) {
           useAppStore.getState().logout();
           useNavigationStore.getState().reset();

@@ -2,7 +2,7 @@
 
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
-import type { AdminCustomFieldItem } from "../../domain/entities/AdminProfile";
+import type { UserCustomFieldItem } from "../../domain/entities/UserProfile";
 
 /**
  * Props for {@link ProfileInfoReadonlyGrid}.
@@ -14,12 +14,12 @@ export interface ProfileInfoReadonlyGridProps {
   lastName: string;
   /** Phone number string to display. */
   phoneNumber: string;
-  /** Administrator type / role display name. */
-  adminTypeName?: string | null;
+  /** Operator type / role display name. */
+  userTypeName?: string | null;
   /** Biography text to display. */
   bio: string;
   /** Enterprise custom dossier field definitions. */
-  customFields: AdminCustomFieldItem[];
+  customFields: UserCustomFieldItem[];
   /** Current custom dossier field values keyed by field key. */
   customFieldValues: Record<string, string>;
 }
@@ -32,7 +32,7 @@ export function ProfileInfoReadonlyGrid({
   firstName,
   lastName,
   phoneNumber,
-  adminTypeName,
+  userTypeName,
   bio,
   customFields,
   customFieldValues,
@@ -64,7 +64,7 @@ export function ProfileInfoReadonlyGrid({
     },
     {
       label: t("profile.role"),
-      value: adminTypeName || "SuperAdmin",
+      value: userTypeName || "SuperUser",
       badge: true,
       required: false,
       mono: false,
@@ -99,7 +99,7 @@ export function ProfileInfoReadonlyGrid({
               {item.required && <span className="text-destructive ms-1">*</span>}
             </span>
             {item.required && (
-              <span className="text-[10px] font-medium text-nx-ink-3">
+              <span className="text-[11px] font-medium text-nx-ink-3">
                 {t("profile.requiredFieldIndicator")}
               </span>
             )}

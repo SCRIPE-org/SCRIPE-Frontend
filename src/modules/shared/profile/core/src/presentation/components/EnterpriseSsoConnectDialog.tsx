@@ -38,7 +38,7 @@ export interface EnterpriseSsoConnectDialogProps {
 
 /**
  * Sudo-gated federated identity handshake dialog for connecting a live DB-configured
- * Enterprise SSO provider via `POST /api/v1/auth/admin/external-logins/initiate-link`.
+ * Enterprise SSO provider via `POST /api/v1/auth/user/external-logins/initiate-link`.
  */
 export function EnterpriseSsoConnectDialog({
   provider,
@@ -81,17 +81,17 @@ export function EnterpriseSsoConnectDialog({
           <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
-              className="border-nx-line bg-nx-raised text-nx-ink-2 text-[10px] font-mono"
+              className="border-nx-line bg-nx-raised text-nx-ink-2 text-[11px] font-mono"
             >
               {protocolLabel}
             </Badge>
             <Badge
               variant="outline"
-              className="border-nx-line bg-nx-raised text-nx-ink-2 text-[10px]"
+              className="border-nx-line bg-nx-raised text-nx-ink-2 text-[11px]"
             >
               {scopeLabel}
             </Badge>
-            <Badge className="bg-info/15 text-info border border-info/30 text-[10px] font-semibold">
+            <Badge className="bg-info/15 text-info border border-info/30 text-[11px] font-semibold">
               {t("profile.security.ssoLiveSsoBadge")}
             </Badge>
           </div>

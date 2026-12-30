@@ -7,7 +7,7 @@ import type {
   UpdateLeadInput,
   AssignLeadOwnerInput,
   QualifyLeadInput,
-  LinkPartyToLeadInput,
+  LinkContactToLeadInput,
   ConvertLeadInput,
   ConvertLeadResult,
   MoveLeadStageInput,
@@ -70,9 +70,9 @@ export class CrmLeadRepository implements ICrmLeadRepository {
     return CrmLeadMapper.toEntity(item).toDto();
   }
 
-  /** Links or provisions PartyKernel and Account records for a CRM Lead. */
-  async linkParty(input: LinkPartyToLeadInput): Promise<CrmLead> {
-    const item = await this.service.linkParty(input);
+  /** Links or provisions Contacts and Account records for a CRM Lead. */
+  async linkContact(input: LinkContactToLeadInput): Promise<CrmLead> {
+    const item = await this.service.linkContact(input);
     return CrmLeadMapper.toEntity(item).toDto();
   }
 

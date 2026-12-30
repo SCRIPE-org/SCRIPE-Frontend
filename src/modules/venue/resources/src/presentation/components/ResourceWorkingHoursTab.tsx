@@ -247,7 +247,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
                             </Button>
                           </div>
                         ) : (
-                          <span className="me-16 text-xs italic text-nx-ink-3">
+                          <span className="me-16 text-xs text-nx-ink-3">
                             {t("resources.workingHours.closed", { defaultValue: "Closed" })}
                           </span>
                         )}

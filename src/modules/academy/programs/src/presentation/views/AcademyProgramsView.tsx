@@ -82,7 +82,7 @@ function ProgramsWorkspace() {
     <>
       {" "}
       {!vm.canView ? (
-        <div className="mx-auto max-w-xl p-8" dir={direction}>
+        <div className="mx-auto max-w-xl" dir={direction}>
           <Alert variant="destructive">
             <ShieldAlert className="size-5" aria-hidden="true" />
             <AlertTitle>{t("academyPrograms.accessRestrictedTitle")}</AlertTitle>
@@ -92,7 +92,7 @@ function ProgramsWorkspace() {
           </Alert>
         </div>
       ) : (
-        <div className="min-h-screen space-y-4 p-5 text-nx-ink sm:p-7" dir={direction}>
+        <div className="space-y-4 text-nx-ink" dir={direction}>
           <div className="flex items-center gap-2 text-xs font-medium text-nx-ink-2">
             <Link
               href="/academy"

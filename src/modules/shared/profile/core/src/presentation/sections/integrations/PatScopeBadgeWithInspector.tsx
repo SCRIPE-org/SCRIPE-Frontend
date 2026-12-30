@@ -228,7 +228,7 @@ export function PatScopeInfoInspector({
               {scope.moduleKey} • {scope.category}
             </p>
           </div>
-          <Badge variant="outline" className={`text-[10px] shrink-0 ${tierBadgeClass}`}>
+          <Badge variant="outline" className={`text-[11px] shrink-0 ${tierBadgeClass}`}>
             {tierLabel}
           </Badge>
         </div>
@@ -312,7 +312,7 @@ export function PatScopeBadgeWithInspector({
       {showCodeInline && (
         <code
           dir="ltr"
-          className="text-[10px] font-mono opacity-75 border-s border-current/20 ps-1.5"
+          className="text-[11px] font-mono opacity-75 border-s border-current/20 ps-1.5"
         >
           {scope.code}
         </code>

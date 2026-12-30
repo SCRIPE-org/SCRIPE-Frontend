@@ -100,13 +100,13 @@ export function EnterpriseSsoProviderTile({
             <span className="text-xs font-bold text-nx-ink truncate">{provider.name}</span>
             <Badge
               variant="outline"
-              className="border-nx-line text-nx-ink-2 text-[10px] font-mono py-0"
+              className="border-nx-line text-nx-ink-2 text-[11px] font-mono py-0"
             >
               {protocolLabel}
             </Badge>
             <Badge
               variant="outline"
-              className="border-nx-line text-nx-ink-2 text-[10px] py-0 gap-1"
+              className="border-nx-line text-nx-ink-2 text-[11px] py-0 gap-1"
             >
               {isGlobal ? (
                 <Globe className="h-2.5 w-2.5 text-nx-accent" />
@@ -116,12 +116,12 @@ export function EnterpriseSsoProviderTile({
               <span>{scopeLabel}</span>
             </Badge>
             {provider.isLinked ? (
-              <Badge className="bg-success/15 text-success border border-success/30 text-[10px] font-semibold gap-1 py-0">
+              <Badge className="bg-success/15 text-success border border-success/30 text-[11px] font-semibold gap-1 py-0">
                 <CheckCircle2 className="h-2.5 w-2.5" />
                 <span>{t("profile.security.ssoConnectedBadge")}</span>
               </Badge>
             ) : (
-              <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px] py-0">
+              <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[11px] py-0">
                 {t("profile.security.ssoAvailableBadge")}
               </Badge>
             )}
@@ -140,7 +140,7 @@ export function EnterpriseSsoProviderTile({
           </p>
 
           {provider.isLinked && linkedTimestamp && (
-            <p className="text-[10px] text-nx-ink-3">
+            <p className="text-[11px] text-nx-ink-3">
               {t("profile.security.ssoLinkedAtLabel", { date: linkedTimestamp })}
             </p>
           )}
@@ -151,7 +151,7 @@ export function EnterpriseSsoProviderTile({
         {provider.isLinked && provider.externalLoginId ? (
           confirmUnlink ? (
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-destructive font-medium">
+              <span className="text-[11px] text-destructive font-medium">
                 {t("profile.security.ssoConfirmDisconnectPrompt")}
               </span>
               <Button
@@ -168,7 +168,7 @@ export function EnterpriseSsoProviderTile({
                     // Errors & Sudo cancellations handled safely by ViewModel mutation callbacks
                   }
                 }}
-                className="h-7 text-[10px] px-2 font-semibold"
+                className="h-7 text-[11px] px-2 font-semibold"
               >
                 {isUnlinking ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -182,7 +182,7 @@ export function EnterpriseSsoProviderTile({
                 size="sm"
                 disabled={isUnlinking}
                 onClick={() => setConfirmUnlink(false)}
-                className="h-7 text-[10px] px-2 border-nx-line text-nx-ink-2"
+                className="h-7 text-[11px] px-2 border-nx-line text-nx-ink-2"
               >
                 {t("profile.common.cancel")}
               </Button>

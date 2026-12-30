@@ -30,20 +30,20 @@ export function PlanEditionBannerSection({ t, plan }: PlanEditionBannerSectionPr
             {plan?.isPlatformSovereign && (
               <Badge
                 variant="outline"
-                className="border-primary/40 text-nx-accent bg-nx-accent-wash text-[10px] font-mono"
+                className="border-primary/40 text-nx-accent bg-nx-accent-wash text-[11px] font-mono"
               >
                 {t("profile.plan.platformSovereignBadge")}
               </Badge>
             )}
             {plan?.subscriptionStatus && (
-              <Badge className="bg-nx-accent-fill text-nx-on-fill text-[10px] font-bold">
+              <Badge className="bg-nx-accent-fill text-nx-on-fill text-[11px] font-bold">
                 {plan.subscriptionStatus}
               </Badge>
             )}
             {plan?.editionCode && (
               <Badge
                 variant="outline"
-                className="text-[10px] font-mono border-nx-line text-nx-ink-3"
+                className="text-[11px] font-mono border-nx-line text-nx-ink-3"
               >
                 {plan.editionCode}
               </Badge>
@@ -61,7 +61,7 @@ export function PlanEditionBannerSection({ t, plan }: PlanEditionBannerSectionPr
           <div className="p-2.5 rounded-xl border border-nx-line bg-nx-raised flex items-center gap-2">
             <Calendar className="h-4 w-4 text-nx-accent" />
             <div>
-              <span className="text-[10px] text-nx-ink-3 block">
+              <span className="text-[11px] text-nx-ink-3 block">
                 {t("profile.plan.contractRemaining")}
               </span>
               <span className="text-xs font-bold font-mono text-nx-ink">
@@ -75,7 +75,7 @@ export function PlanEditionBannerSection({ t, plan }: PlanEditionBannerSectionPr
           <div className="p-2.5 rounded-xl border border-nx-line bg-nx-raised flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-nx-accent" />
             <div>
-              <span className="text-[10px] text-nx-ink-3 block">
+              <span className="text-[11px] text-nx-ink-3 block">
                 {t("profile.plan.supportPinLabel")}
               </span>
               <span className="text-xs font-bold font-mono text-nx-accent">

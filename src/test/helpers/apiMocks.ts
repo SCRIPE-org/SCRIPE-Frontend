@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { createMockTokenResponse, createMockAdmin } from "./mockFactories";
+import { createMockTokenResponse, createMockUser } from "./mockFactories";
 
 /**
  * MSW server for intercepting API requests in tests.
@@ -21,29 +21,29 @@ import { createMockTokenResponse, createMockAdmin } from "./mockFactories";
 
 export const handlers = [
   // Auth - Login
-  http.post("*/api/v1/auth/admin/login", () => {
+  http.post("*/api/v1/auth/user/login", () => {
     return HttpResponse.json(createMockTokenResponse());
   }),
 
   // Auth - Refresh Token
-  http.post("*/api/v1/auth/admin/refresh-token", () => {
+  http.post("*/api/v1/auth/user/refresh", () => {
     return HttpResponse.json(createMockTokenResponse());
   }),
 
   // Auth - Logout
-  http.post("*/api/v1/auth/admin/logout", () => {
+  http.post("*/api/v1/auth/user/logout", () => {
     return new HttpResponse(null, { status: 200 });
   }),
 
   // Auth - Me
-  http.get("*/api/v1/admins/me", () => {
-    return HttpResponse.json(createMockAdmin());
+  http.get("*/api/v1/users/me", () => {
+    return HttpResponse.json(createMockUser());
   }),
 
-  // Admins - List
-  http.get("*/api/v1/admins", () => {
+  // Users - List
+  http.get("*/api/v1/users", () => {
     return HttpResponse.json({
-      items: [createMockAdmin(), createMockAdmin({ id: "2", username: "admin2" })],
+      items: [createMockUser(), createMockUser({ id: "2", username: "user2" })],
       totalCount: 2,
       page: 1,
       pageSize: 10,
@@ -64,13 +64,13 @@ export const server = setupServer(...handlers);
 export const overrides = {
   /** Make login return an error */
   loginError: (status = 401, message = "Invalid credentials") =>
-    http.post("*/api/v1/auth/admin/login", () => {
+    http.post("*/api/v1/auth/user/login", () => {
       return HttpResponse.json({ error: { code: "INVALID_CREDENTIALS", message } }, { status });
     }),
 
   /** Make login require 2FA */
   login2FA: () =>
-    http.post("*/api/v1/auth/admin/login", () => {
+    http.post("*/api/v1/auth/user/login", () => {
       return HttpResponse.json(
         createMockTokenResponse({ requires2FA: true, accessToken: "", refreshToken: "" }),
       );

@@ -45,7 +45,7 @@ export class AuthService implements IAuthService {
     const payload = request.toJson();
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
-          mode: "admin-login",
+          mode: "user-login",
           ...payload,
         })
       : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.LOGIN, payload);
@@ -53,7 +53,7 @@ export class AuthService implements IAuthService {
   }
 
   async verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel> {
-    if (request.principalType !== "admin" && request.principalType !== "customer_account")
+    if (request.principalType !== "user" && request.principalType !== "customer_account")
       throw new Error("invalid_principal_type");
     const isCustomerAccount = request.principalType === "customer_account";
     const endpoint = isCustomerAccount
@@ -62,7 +62,7 @@ export class AuthService implements IAuthService {
     const payload = request.toJson();
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<Verify2FAResponseJson>("/api/auth/session/establish", {
-          mode: isCustomerAccount ? "customer-account-2fa" : "admin-2fa",
+          mode: isCustomerAccount ? "customer-account-2fa" : "user-2fa",
           ...payload,
         })
       : await this.api.postPublic<Verify2FAResponseJson>(endpoint, payload);
@@ -75,10 +75,13 @@ export class AuthService implements IAuthService {
    */
   async logout(
     logoutScope: "app" | "central" = "app",
-    principalType: "admin" | "customer_account" = "admin",
+    principalType: "user" | "customer_account" = "user",
   ): Promise<void> {
     if (isExternalCustomDomain()) {
-      await postCustomDomainSessionRelay("/api/auth/session/logout", { logoutScope });
+      await postCustomDomainSessionRelay("/api/auth/session/logout", {
+        logoutScope,
+        principalType,
+      });
       return;
     }
     await this.api.post(
@@ -91,11 +94,11 @@ export class AuthService implements IAuthService {
 
   /**
    * Refresh — reads same-site httpOnly cookie directly, or relays via first-party
-   * `__Host-scripe_refresh_token` on verified external custom domains.
+   * `__Host-scripe_refresh_v2` on verified external custom domains.
    */
   async refreshToken(
     signal?: AbortSignal,
-    principalType: "admin" | "customer_account" = "admin",
+    principalType: "user" | "customer_account" = "user",
   ): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>(
@@ -114,13 +117,13 @@ export class AuthService implements IAuthService {
   }
 
   async getCurrentPrincipal<T>(options?: {
-    principalType?: "admin" | "customer_account";
+    principalType?: "user" | "customer_account";
     skipAuthRefresh?: boolean;
     accessToken?: string;
     signal?: AbortSignal;
   }): Promise<T> {
-    const family = options?.principalType ?? "admin";
-    if (family !== "customer_account" && family !== "admin")
+    const family = options?.principalType ?? "user";
+    if (family !== "customer_account" && family !== "user")
       throw new Error("invalid_principal_type");
     const endpoint =
       family === "customer_account"
@@ -132,6 +135,12 @@ export class AuthService implements IAuthService {
       (!options.accessToken || typeof this.api.getPublic !== "function")
     ) {
       throw new Error("missing_customer_account_token");
+    }
+    if (
+      options?.accessToken !== undefined &&
+      (!options.accessToken.trim() || typeof this.api.getPublic !== "function")
+    ) {
+      throw new Error("invalid_principal_token");
     }
     if (options?.skipAuthRefresh && typeof this.api.getPublic === "function") {
       const token = options.accessToken ?? secureTokenService.getAccessToken();
@@ -175,14 +184,14 @@ export class AuthService implements IAuthService {
     );
   }
 
-  async impersonate(adminId: string): Promise<LoginResponseModel> {
+  async impersonate(userId: string): Promise<LoginResponseModel> {
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
           mode: "impersonate",
-          adminId,
-          id: adminId,
+          userId,
+          id: userId,
         })
-      : await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.IMPERSONATE(adminId), {});
+      : await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.IMPERSONATE(userId), {});
     return LoginResponseModel.fromJson(json);
   }
 
@@ -232,14 +241,14 @@ export class AuthService implements IAuthService {
     tenantId?: string,
     deviceInfo?: string,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false,
+    isPlatformUser: boolean = false,
   ): Promise<LoginResponseModel> {
     const payload = {
       token,
       tenantId: tenantId ?? null,
       deviceInfo: deviceInfo ?? null,
       staySignedIn,
-      isPlatformAdmin,
+      isPlatformUser,
     };
     const json = isExternalCustomDomain()
       ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
@@ -296,7 +305,7 @@ export class AuthService implements IAuthService {
     code: string,
     tenantId?: string | null,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false,
+    isPlatformUser: boolean = false,
   ): Promise<PhoneOtpVerifyResponseDto> {
     const payload = {
       identifier: identifier.trim(),
@@ -304,7 +313,7 @@ export class AuthService implements IAuthService {
       tenantId: tenantId ?? null,
       deviceInfo: typeof window !== "undefined" ? window.navigator.userAgent : null,
       staySignedIn,
-      isPlatformAdmin,
+      isPlatformUser,
     };
     if (isExternalCustomDomain()) {
       return postCustomDomainSessionRelay<PhoneOtpVerifyResponseDto>(
@@ -360,6 +369,7 @@ export class AuthService implements IAuthService {
   }
 
   async getPasswordPolicy(params?: {
+    principalType?: "user" | "customer_account";
     tenantId?: string | null;
     tenantCode?: string | null;
     isPublic?: boolean;
@@ -368,10 +378,14 @@ export class AuthService implements IAuthService {
     if (params?.tenantId) query.tenantId = params.tenantId;
     if (params?.tenantCode) query.tenantCode = params.tenantCode;
 
+    const policyEndpoint =
+      params?.principalType === "customer_account"
+        ? AUTH_CORE_ENDPOINTS.CUSTOMER_ACCOUNT_PASSWORD_POLICY
+        : AUTH_CORE_ENDPOINTS.PASSWORD_POLICY;
     if (!params?.isPublic && secureTokenService.hasToken()) {
-      return this.api.get<PasswordPolicyDto>(AUTH_CORE_ENDPOINTS.PASSWORD_POLICY, query);
+      return this.api.get<PasswordPolicyDto>(policyEndpoint, query);
     }
-    return this.api.getPublic<PasswordPolicyDto>(AUTH_CORE_ENDPOINTS.PASSWORD_POLICY, query);
+    return this.api.getPublic<PasswordPolicyDto>(policyEndpoint, query);
   }
 
   async approveQrSignIn(sessionToken: string, deviceInfo?: string): Promise<void> {

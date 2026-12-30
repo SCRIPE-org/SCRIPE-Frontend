@@ -108,7 +108,7 @@ export function CrmWorkflowTransitionCustomFields({
                       entityKind={
                         cf.valueType === "UserReference"
                           ? "user"
-                          : (cf.referenceEntityKind ?? "party")
+                          : (cf.referenceEntityKind ?? "canonicalContact")
                       }
                       value={field.value ? String(field.value) : ""}
                       onChange={(val: string) => field.onChange(val)}

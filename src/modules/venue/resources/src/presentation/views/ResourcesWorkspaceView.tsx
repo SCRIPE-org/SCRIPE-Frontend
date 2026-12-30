@@ -6,6 +6,7 @@ import Link from "@core/routing/link";
 import { useSearchParams } from "@core/routing/navigation";
 import { GitFork, Plus, Sliders, Search, Sparkles } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { Card } from "@core/ui/card";
 import { Input } from "@core/ui/input";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { LoadingRegion } from "@core/ui/loading-region";
@@ -99,14 +100,14 @@ function ScopedResourcesWorkspace() {
             </Link>
           </Button>
 
-          {/* Primary CTA: + Add Resource / Space */}
+          {/* Primary CTA: Add Resource / Space */}
           <Button
             size="sm"
             onClick={() => setSetupWizardOpen(true)}
-            className="gap-1.5 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
+            className="gap-1.5 rounded-xl text-xs font-bold"
           >
             <Plus className="size-4" aria-hidden="true" />
-            <span>{t("resources.addCourt", { defaultValue: "+ Add Resource / Space" })}</span>
+            <span>{t("resources.addCourt", { defaultValue: "Add Resource / Space" })}</span>
           </Button>
         </div>
       </div>
@@ -120,13 +121,13 @@ function ScopedResourcesWorkspace() {
       {/* Operational Metrics Strip derived from source-backed data */}
       {vm.metrics && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="border-nx-line rounded-2xl border bg-nx-surface p-3.5">
+          <Card className="border-nx-line rounded-2xl border bg-nx-surface p-4 shadow-none">
             <p className="text-[11px] font-semibold text-nx-ink-3">
               {t("resources.metrics.total", { defaultValue: "Total Courts & Spaces" })}
             </p>
             <p className="mt-0.5 text-xl font-bold text-nx-ink">{vm.metrics.totalSpaces}</p>
-          </div>
-          <div className="border-nx-line rounded-2xl border bg-nx-surface p-3.5">
+          </Card>
+          <Card className="border-nx-line rounded-2xl border bg-nx-surface p-4 shadow-none">
             <p className="text-[11px] font-semibold text-nx-ink-3">
               {t("resources.metrics.active", { defaultValue: "Active & Bookable" })}
             </p>
@@ -136,8 +137,8 @@ function ScopedResourcesWorkspace() {
                 {t("resources.metrics.ready", { defaultValue: "Ready" })}
               </span>
             </div>
-          </div>
-          <div className="border-nx-line rounded-2xl border bg-nx-surface p-3.5">
+          </Card>
+          <Card className="border-nx-line rounded-2xl border bg-nx-surface p-4 shadow-none">
             <p className="text-[11px] font-semibold text-nx-ink-3">
               {t("resources.metrics.setupRequired", { defaultValue: "Setup Required" })}
             </p>
@@ -149,20 +150,20 @@ function ScopedResourcesWorkspace() {
                 </span>
               )}
             </div>
-          </div>
-          <div className="border-nx-line rounded-2xl border bg-nx-surface p-3.5">
+          </Card>
+          <Card className="border-nx-line rounded-2xl border bg-nx-surface p-4 shadow-none">
             <p className="text-[11px] font-semibold text-nx-ink-3">
               {t("resources.metrics.authorizedFacilities", {
                 defaultValue: "Authorized Facilities",
               })}
             </p>
             <p className="mt-0.5 text-xl font-bold text-nx-ink">{vm.metrics.branchCount}</p>
-          </div>
+          </Card>
         </div>
       )}
 
       {/* Unified Filter Toolbar — Clean stacked responsive layout with zero horizontal overflow */}
-      <div className="rounded-xl border border-nx-line bg-nx-surface p-3.5 space-y-3">
+      <Card className="rounded-xl border border-nx-line bg-nx-surface p-4 shadow-none space-y-3">
         {/* Row 1: Primary Controls — Search, Facility, Space / Category Select, Status Select */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
           {/* Search Input */}
@@ -342,7 +343,7 @@ function ScopedResourcesWorkspace() {
             </Button>
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Loading state */}
       {vm.loading ? (
@@ -359,10 +360,7 @@ function ScopedResourcesWorkspace() {
               "Set up your branch and courts in under two minutes with the simplified operator journey.",
           })}
           action={
-            <Button
-              onClick={() => setSetupWizardOpen(true)}
-              className="gap-2 bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
-            >
+            <Button onClick={() => setSetupWizardOpen(true)} className="gap-2 font-bold">
               <Sparkles className="size-4" aria-hidden="true" />
               <span>{t("resources.empty.action", { defaultValue: "Start Setup Journey" })}</span>
             </Button>
@@ -389,13 +387,13 @@ function ScopedResourcesWorkspace() {
             type="button"
             onClick={() => setSetupWizardOpen(true)}
             variant="outline"
-            className="border-nx-line bg-nx-raised group flex h-auto min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center whitespace-normal transition-all hover:border-primary/60 hover:bg-nx-accent-wash"
+            className="border-nx-line bg-nx-raised group flex h-auto min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center whitespace-normal transition-colors hover:border-primary/60 hover:bg-nx-accent-wash"
           >
-            <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent-wash text-nx-ink transition-transform group-hover:scale-110 dark:text-nx-accent">
-              <Plus className="size-5" />
+            <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent-wash text-nx-ink transition-colors dark:text-nx-accent">
+              <Plus className="size-5" aria-hidden="true" />
             </div>
             <span className="text-xs font-bold text-nx-ink transition-colors group-hover:text-primary">
-              {t("resources.addCourt", { defaultValue: "+ Add New Court / Space" })}
+              {t("resources.addCourt", { defaultValue: "Add New Court / Space" })}
             </span>
             <span className="mt-1 max-w-[200px] text-[11px] text-nx-ink-3">
               {t("resources.addCourtDescription", {

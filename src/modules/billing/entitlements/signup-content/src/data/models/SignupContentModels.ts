@@ -46,9 +46,9 @@ export interface CustomerLogoModel {
 }
 
 /**
- * Interface defining property specifications, keys types, and structural contract rules for admin signup content model.
+ * Interface defining property specifications, keys types, and structural contract rules for user signup content model.
  */
-export interface AdminSignupContentModel {
+export interface UserSignupContentModel {
   contentMode: ContentMode;
   welcomeContent: WelcomeContentModel | null;
   trustMarks: TrustMarkModel[];

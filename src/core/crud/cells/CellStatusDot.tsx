@@ -23,28 +23,28 @@ const PILL_TONE_CLASSES: Record<CellStatusDotTone, string> = {
   neutral: "border-nx-line bg-nx-raised text-nx-ink-2",
   accent:
     "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash text-nx-accent",
-  success: "border-success/30 bg-success/15 text-success",
-  warning: "border-warning-strong/30 bg-warning/15 text-nx-warning-strong",
-  danger: "border-destructive/30 bg-destructive/15 text-destructive",
-  info: "border-info/30 bg-info/15 text-info",
+  success: "border-nx-success-border bg-nx-success-bg text-nx-success",
+  warning: "border-nx-warning-border bg-nx-warning-bg text-nx-warning-strong",
+  danger: "border-nx-danger-border bg-nx-danger-bg text-nx-danger",
+  info: "border-nx-info-border bg-nx-info-bg text-nx-info",
 };
 
 const INLINE_TONE_CLASSES: Record<CellStatusDotTone, string> = {
   neutral: "text-nx-ink-2",
   accent: "text-nx-accent",
-  success: "text-success",
+  success: "text-nx-success",
   warning: "text-nx-warning-strong",
-  danger: "text-destructive",
-  info: "text-info",
+  danger: "text-nx-danger",
+  info: "text-nx-info",
 };
 
 const DOT_TONE_CLASSES: Record<CellStatusDotTone, string> = {
   neutral: "bg-nx-ink-3",
   accent: "bg-nx-accent",
-  success: "bg-success",
+  success: "bg-nx-success",
   warning: "bg-nx-warning-strong",
-  danger: "bg-destructive",
-  info: "bg-info",
+  danger: "bg-nx-danger",
+  info: "bg-nx-info",
 };
 
 /**

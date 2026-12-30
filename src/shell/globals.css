@@ -52,18 +52,23 @@
 
   --color-nx-ground: var(--nx-ground, hsl(var(--background)));
   --color-nx-surface: var(--nx-surface, hsl(var(--card)));
-  --color-nx-surface-subtle: var(--nx-raised, hsl(var(--muted)));
+  --color-nx-header: var(--nx-header, var(--nx-surface));
+  --color-nx-surface-subtle: var(--scripe-surface-subtle, var(--nx-raised));
   --color-nx-raised: var(--nx-raised, hsl(var(--muted)));
   --color-nx-raised-2: var(--nx-raised-2, hsl(var(--accent)));
+  --color-nx-active: var(--nx-active, var(--nx-raised-2));
   --color-nx-line: var(--nx-line, hsl(var(--border)));
   --color-nx-line-hi: var(--nx-line-hi, hsl(var(--border)));
   --color-nx-ink: var(--nx-ink, hsl(var(--foreground)));
   --color-nx-ink-2: var(--nx-ink-2, hsl(var(--muted-foreground)));
   --color-nx-ink-3: var(--nx-ink-3, hsl(var(--muted-foreground)));
+  --color-nx-muted: var(--text-muted, var(--nx-ink-3));
+  --color-nx-link: var(--nx-link, var(--nx-accent));
   --color-nx-accent: var(--nx-accent, hsl(var(--primary)));
   --color-nx-accent-fill: var(--nx-accent-fill, hsl(var(--primary)));
   --color-nx-accent-fill-border: var(--nx-accent-fill-border, var(--nx-accent-fill));
   --color-nx-accent-fill-hover: var(--nx-accent-fill-hover, var(--nx-accent-fill));
+  --color-nx-accent-fill-active: var(--nx-accent-fill-active, var(--nx-accent-fill));
   --color-nx-accent-wash: var(--nx-accent-wash, hsl(var(--primary) / 0.14));
   --color-nx-selected: var(--nx-selected, var(--nx-accent-wash));
   --color-nx-on-fill: var(--nx-on-fill, hsl(var(--primary-foreground)));
@@ -617,30 +622,57 @@ html[data-reduced-motion="true"] {
 }
 
 .dark {
-  --scripe-bg: #0b0d10;
-  --scripe-surface: #15181c;
-  --scripe-surface-raised: #1f242b;
-  --scripe-surface-raised-2: #272d36;
-  --scripe-surface-subtle: #272d36;
-  --scripe-border: #30363d;
-  --scripe-border-strong: #6e7681;
-  --scripe-text: #f7f8f5;
-  --scripe-text-muted: #b9bdb8;
-  --scripe-text-faint: #909691;
+  /* Layered Neutral Charcoal Elevation Tokens (Linear/Vercel/Supabase aesthetic) */
+  --background-shell: #0a0b0d;
+  --background-canvas: #101216;
+  --background-surface: #16181d;
+  --background-surface-hover: #1c1f25;
+  --background-header: #131519;
 
-  --scripe-accent: #c6ff00;
-  --scripe-accent-fg: #0b0d10;
-  --scripe-accent-text: #c6ff00;
-  --scripe-focus: #c6ff00;
+  --border-muted: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-focus: #b6e61d;
 
-  --scripe-success: #61d49a;
-  --scripe-warning: #f2c94c;
+  --text-primary: #f1f3f5;
+  --text-secondary: #9499a5;
+  --text-muted: #5c616d;
+  --text-link: #9ec294;
+
+  --brand-lime: #b6e61d;
+  --brand-lime-hover: #c6f02e;
+  --brand-lime-active: #a4d116;
+  --brand-lime-muted: rgba(182, 230, 29, 0.08);
+  --brand-lime-text: #a8d122;
+
+  --badge-active-bg: rgba(22, 101, 52, 0.25);
+  --badge-active-border: rgba(34, 197, 94, 0.2);
+  --badge-active-text: #4ade80;
+
+  /* SCRIPE Semantic Token Mapping */
+  --scripe-bg: #101216;
+  --scripe-surface: #16181d;
+  --scripe-surface-raised: #1c1f25;
+  --scripe-surface-raised-2: #23272f;
+  --scripe-surface-subtle: #131519;
+  --scripe-border: rgba(255, 255, 255, 0.07);
+  --scripe-border-strong: rgba(255, 255, 255, 0.12);
+  --scripe-text: #f1f3f5;
+  --scripe-text-muted: #9499a5;
+  --scripe-text-faint: #848a96;
+
+  --scripe-accent: #b6e61d;
+  --scripe-accent-fg: #0a0b0d;
+  --scripe-accent-text: #a8d122;
+  --scripe-focus: #b6e61d;
+
+  --scripe-success: #4ade80;
+  --scripe-warning: #fbbf24;
   --scripe-warning-strong: #f59e0b;
-  --scripe-info: #7dd3fc;
-  --scripe-destructive: #ff6b6b;
+  --scripe-info: #38bdf8;
+  --scripe-destructive: #f87171;
 
-  --scripe-shadow-raised: 0 14px 38px rgba(0, 0, 0, 0.34), 0 2px 0 rgba(255, 255, 255, 0.025) inset;
-  --scripe-shadow-hard: 0 7px 0 #0b0d10;
+  --scripe-shadow-raised: 0 14px 38px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --scripe-shadow-hard: 0 7px 0 #0a0b0d;
 }
 
 /* Auth cinematic brand stage — Obsidian/Carbon ground with restrained Lime
@@ -1441,36 +1473,37 @@ html {
    DARK THEME BASE COLORS
    ======================================== */
 .dark {
-  --background: 216 19% 5%;
-  --foreground: 80 18% 97%;
-  --card: 214 14% 10%;
-  --card-foreground: 80 18% 97%;
-  --popover: 215 16% 15%;
-  --popover-foreground: 80 18% 97%;
-  /* RELAY vNEXT: Signal Lime (#C6FF00) on Obsidian Ink (#0B0D10 — 16.40:1). */
-  --primary: 73 100% 50%;
-  --primary-foreground: 216 19% 5%;
-  --secondary: 215 16% 15%;
-  --secondary-foreground: 80 18% 97%;
-  --muted: 216 16% 18%;
-  --muted-foreground: 130 3% 58%;
-  --accent: 215 16% 15%;
-  --accent-foreground: 80 18% 97%;
-  /* Unified with --scripe-destructive (#ff6b6b — 6.42:1 on #15181c, 7.01:1 w/ #0b0d10 fg). */
-  --destructive: 0 100% 71%;
-  --destructive-foreground: 216 19% 5%;
-  --border: 212 12% 21%;
-  --input: 215 8% 47%;
-  --ring: 73 100% 50%;
+  --background: 220 16% 7%;
+  --foreground: 210 17% 95%;
+  --card: 223 14% 10%;
+  --card-foreground: 210 17% 95%;
+  --popover: 223 14% 10%;
+  --popover-foreground: 210 17% 95%;
+  /* Brand Lime (#B6E61D) on Shell Charcoal (#0A0B0D). */
+  --primary: 74 80% 51%;
+  --primary-foreground: 220 13% 4%;
+  --secondary: 220 14% 13%;
+  --secondary-foreground: 210 17% 95%;
+  --muted: 220 14% 13%;
+  --muted-foreground: 222 10% 61%;
+  --accent: 220 14% 13%;
+  --accent-foreground: 210 17% 95%;
+  --success: 142 69% 58%;
+  /* Unified with --scripe-destructive (#f87171). */
+  --destructive: 0 91% 71%;
+  --destructive-foreground: 220 13% 4%;
+  --border: 223 14% 16%;
+  --input: 220 10% 24%;
+  --ring: 74 80% 51%;
 
-  --sidebar: 214 14% 10%;
-  --sidebar-foreground: 80 18% 97%;
-  --sidebar-primary: 73 100% 50%;
-  --sidebar-primary-foreground: 216 19% 5%;
-  --sidebar-accent: 215 16% 15%;
-  --sidebar-accent-foreground: 80 18% 97%;
-  --sidebar-border: 212 12% 21%;
-  --sidebar-ring: 73 100% 50%;
+  --sidebar: 220 13% 4%;
+  --sidebar-foreground: 210 17% 95%;
+  --sidebar-primary: 74 80% 51%;
+  --sidebar-primary-foreground: 220 13% 4%;
+  --sidebar-accent: 220 14% 13%;
+  --sidebar-accent-foreground: 210 17% 95%;
+  --sidebar-border: 223 14% 16%;
+  --sidebar-ring: 74 80% 51%;
 
   /* Chart colors (dark — the SAME eight hues re-stepped for the dark
      surface, not an automatic flip; slot order matches the light block).
@@ -2219,42 +2252,6 @@ html {
 }
 
 /* ========================================
-   CARD STYLES
-   ======================================== */
-:root[data-card-style="glass"] .card,
-:root[data-card-style="glass"] .glass-effect {
-  backdrop-filter: blur(20px);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: var(--shadow-lg);
-}
-
-.dark[data-card-style="glass"] .card,
-.dark[data-card-style="glass"] .glass-effect {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: var(--shadow-lg);
-}
-
-:root[data-card-style="solid"] .card {
-  background: hsl(var(--primary) / 0.1);
-  border: 1px solid hsl(var(--primary) / 0.2);
-  box-shadow: var(--shadow-md);
-}
-
-:root[data-card-style="bordered"] .card {
-  background: transparent;
-  border: 2px solid hsl(var(--border));
-  box-shadow: var(--shadow-sm);
-}
-
-:root[data-card-style="elevated"] .card {
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
-  box-shadow: var(--shadow-xl);
-}
-
-/* ========================================
    FLOATING WRAPPERS — Instant Positioning Lock
    Radix Popper positions floating containers via inline transform/coords;
    never animate or transition wrapper coordinates across the viewport.
@@ -2471,6 +2468,11 @@ html[lang="ar"],
     .font-mono *
   ) {
   letter-spacing: 0 !important;
+}
+
+/* Arabic has no true italic; avoid synthetic oblique slanting of joined glyphs. */
+:is(html[lang="ar"], [lang="ar"], :lang(ar)) .italic {
+  font-style: normal;
 }
 
 /* ========================================
@@ -3154,9 +3156,9 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
 .vault-stage input:-webkit-autofill,
 .vault-stage input:-webkit-autofill:hover,
 .vault-stage input:-webkit-autofill:focus {
-  -webkit-box-shadow: inset 0 0 0 1000px #15181c;
-  -webkit-text-fill-color: var(--sx-text, #f7f8f5);
-  caret-color: var(--sx-accent, #c6ff00);
+  -webkit-box-shadow: inset 0 0 0 1000px #131519;
+  -webkit-text-fill-color: var(--sx-text, #f1f3f5);
+  caret-color: var(--sx-accent, #b6e61d);
   transition: background-color 9999s ease-out;
 }
 :root:not(.dark) .vault-stage input:-webkit-autofill,
@@ -3420,6 +3422,7 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
     padding: 1.25rem;
     border-radius: 14px;
   }
+  .vault-stage .sx-screen h1,
   .vault-stage .sx-screen h2 {
     font-size: 18px;
   }
@@ -3611,7 +3614,7 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
 
 /* ── Headlines — fluid clamp sizing ──────────────── */
 .vault-stage h1 {
-  font-size: clamp(28px, 4vw, 40px);
+  font-size: clamp(20px, 3vw, 28px);
 }
 .vault-stage h2 {
   font-size: clamp(20px, 3vw, 28px);
@@ -3632,6 +3635,7 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
     padding: 1rem;
     border-radius: 12px;
   }
+  .vault-stage .sx-screen h1,
   .vault-stage .sx-screen h2 {
     font-size: 16px;
   }
@@ -3906,7 +3910,8 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
 
   /* Headings & copy scaling */
   .login-page h1,
-  .login-page .login-heading {
+  .login-page .login-heading,
+  .login-page .vault-hero-headline {
     font-size: 1.375rem !important;
     line-height: 1.2 !important;
   }
@@ -4165,34 +4170,31 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
    Reduced motion strips position/scale movement and keeps crossfades.
    ============================================================================ */
 :root {
-  /* evolved dark ladder — cures #050506 black crush while preserving obsidian depth */
-  --nx-ground: var(--scripe-bg, #0b0d10);
-  --nx-surface: var(--scripe-surface, #15181c);
-  --nx-raised: var(
-    --scripe-surface-raised,
-    #1f242b
-  ); /* stepped clearly above #15181c for nested cards/headers */
-  --nx-raised-2: var(
-    --scripe-surface-raised-2,
-    #272d36
-  ); /* subtle container/popover elevation tier */
+  /* layered neutral charcoal dark ladder */
+  --nx-ground: var(--scripe-bg, #101216);
+  --nx-surface: var(--scripe-surface, #16181d);
+  --nx-header: var(--scripe-surface-subtle, #131519);
+  --nx-raised: var(--scripe-surface-raised, #1c1f25);
+  --nx-raised-2: var(--scripe-surface-raised-2, #23272f);
 
-  /* ink — dark text/muted/faint (>= 4.59:1 even on --nx-raised-2) */
-  --nx-ink: var(--scripe-text, #f7f8f5);
-  --nx-ink-2: var(--scripe-text-muted, #b9bdb8);
-  --nx-ink-3: var(--scripe-text-faint, #909691);
+  /* ink — anti-glare charcoal typography */
+  --nx-ink: var(--scripe-text, #f1f3f5);
+  --nx-ink-2: var(--scripe-text-muted, #9499a5);
+  --nx-ink-3: var(--scripe-text-faint, #848a96);
+  --nx-link: var(--text-link, #9ec294);
 
-  /* hairlines — subtle structural border + >= 3.0:1 interactive border across all 4 surfaces */
-  --nx-line: var(--scripe-border, #30363d);
-  --nx-line-hi: var(--scripe-border-strong, #6e7681);
+  /* translucent hairlines — crisp modern separation */
+  --nx-line: var(--scripe-border, rgba(255, 255, 255, 0.07));
+  --nx-line-hi: var(--scripe-border-strong, rgba(255, 255, 255, 0.12));
 
-  /* accent — Signal Lime invariant across themes */
-  --nx-accent: var(--scripe-accent-text, #c6ff00);
-  --nx-accent-fill: var(--scripe-signal, #c6ff00);
-  --nx-accent-fill-border: var(--scripe-signal, #c6ff00);
-  --nx-accent-fill-hover: #b5e700;
-  --nx-on-fill: var(--scripe-accent-fg, #0b0d10);
-  --nx-accent-wash: color-mix(in oklch, var(--nx-accent-fill) 14%, transparent);
+  /* accent — restrained Brand Lime (#B6E61D) */
+  --nx-accent: var(--scripe-accent-text, #a8d122);
+  --nx-accent-fill: var(--brand-lime, #b6e61d);
+  --nx-accent-fill-border: var(--brand-lime, #b6e61d);
+  --nx-accent-fill-hover: #c6f02e;
+  --nx-accent-fill-active: #a4d116;
+  --nx-on-fill: var(--scripe-accent-fg, #0a0b0d);
+  --nx-accent-wash: rgba(182, 230, 29, 0.08);
   --nx-selected: var(--nx-accent-wash);
 
   /* secondary — alias of the measured --info token */
@@ -4214,8 +4216,8 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   --nx-radius-md: 10px; /* popovers, dropdown panels */
   --nx-radius-lg: 14px; /* cards, dialogs */
 
-  /* overlay surface + depth ladder — popover sits above surface & raised cards */
-  --nx-popover: var(--nx-raised-2);
+  /* overlay surface + depth ladder — neutral elevated popover (#16181d) */
+  --nx-popover: #16181d;
   --nx-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --nx-shadow-popover: 0 8px 24px -8px rgb(0 0 0 / 0.6), 0 2px 8px -2px rgb(0 0 0 / 0.4);
   --nx-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.7), 0 8px 24px -8px rgb(0 0 0 / 0.5);
@@ -4224,38 +4226,41 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   /* the modal scrim — alias of the global --scrim; ONE scrim system */
   --nx-scrim: var(--scrim);
 
-  /* hover tint — clearly perceptible lift over #15181c / #1f242b */
-  --nx-hover: color-mix(in srgb, var(--nx-ink) 7%, transparent);
+  /* hover & active states — layered neutral charcoal ladder */
+  --nx-hover: #1c1f25;
+  --nx-active: #23272f;
 
-  /* focus — accessible high-contrast 2px ring separated by a 2px ground gap (>= 3.0:1 everywhere) */
-  --nx-focus: 0 0 0 2px var(--nx-ground), 0 0 0 4px var(--scripe-focus, #c6ff00);
+  /* focus — brand lime ring separated by a 2px canvas gap */
+  --nx-focus: 0 0 0 2px #101216, 0 0 0 4px #b6e61d;
 
-  /* status — aliases of the global measured status tokens + AA washes/borders */
+  /* status — aliases of the global measured status tokens + translucent washes/borders */
   --nx-danger: hsl(var(--destructive));
-  --nx-danger-bg: #2a1418;
-  --nx-danger-border: #5e262d;
+  --nx-danger-bg: rgba(153, 27, 27, 0.24);
+  --nx-danger-border: rgba(248, 113, 113, 0.22);
   --nx-warning: hsl(var(--warning));
   --nx-warning-strong: hsl(var(--warning-strong));
-  --nx-warning-bg: #2b2110;
-  --nx-warning-border: #5c4518;
+  --nx-warning-bg: rgba(146, 64, 14, 0.24);
+  --nx-warning-border: rgba(251, 191, 36, 0.22);
   --nx-info: hsl(var(--info));
-  --nx-info-bg: #102230;
-  --nx-info-border: #1e4968;
+  --nx-info-bg: rgba(7, 89, 133, 0.25);
+  --nx-info-border: rgba(56, 189, 248, 0.22);
   --nx-success: hsl(var(--success));
-  --nx-success-bg: #11211c;
-  --nx-success-border: #1f4d39;
+  --nx-success-bg: rgba(22, 101, 52, 0.25);
+  --nx-success-border: rgba(34, 197, 94, 0.2);
 }
 
 :root:not(.dark) {
   /* mineral paper light ladder — AA verified across all 4 light surfaces */
   --nx-ground: var(--scripe-bg, #f7f8f5);
   --nx-surface: var(--scripe-surface, #ffffff);
+  --nx-header: var(--nx-surface);
   --nx-raised: var(--scripe-surface-subtle, #eef0eb);
   --nx-raised-2: var(--scripe-surface-raised-2, #e6e8e3);
 
   --nx-ink: var(--scripe-text, #0d0d0e);
   --nx-ink-2: var(--scripe-text-muted, #4b504c);
   --nx-ink-3: var(--scripe-text-faint, #5e635e);
+  --nx-link: var(--scripe-accent-text, #4c6200);
 
   --nx-line: var(--scripe-border, #cfd4cd);
   --nx-line-hi: var(--scripe-border-strong, #767c75);
@@ -4263,7 +4268,8 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
   --nx-accent: var(--scripe-accent-text, #4c6200);
   /* Light CTA perimeter clears SC 1.4.11 (>= 3.0:1) on white (~6.07:1, #586921). */
   --nx-accent-fill-border: color-mix(in srgb, #4c6200 72%, #767c75);
-  --nx-accent-fill-hover: #b5e700;
+  --nx-accent-fill-hover: #d7ff49;
+  --nx-accent-fill-active: #b4e600;
   /* Light accent wash uses a warm olive-lime tint (~1.20:1 surface step on white)
      rather than 10% #C6FF00 (which measured 1.03:1 invisible on white). */
   --nx-accent-wash: color-mix(in srgb, #6b8c00 16%, transparent);
@@ -4282,6 +4288,7 @@ html[data-tenant-banner] aside.navigation-main-sidebar {
 
   --nx-popover: var(--nx-surface);
   --nx-hover: color-mix(in srgb, var(--nx-ink) 5.5%, transparent);
+  --nx-active: color-mix(in srgb, var(--nx-ink) 9%, transparent);
   --nx-focus: 0 0 0 2px var(--nx-surface), 0 0 0 4px var(--scripe-focus, #4c6200);
   --nx-shadow-sm: 0 1px 2px rgb(13 13 14 / 0.08);
   --nx-shadow-popover: 0 8px 24px -8px rgb(13 13 14 / 0.16), 0 2px 8px -2px rgb(13 13 14 / 0.08);
@@ -4307,18 +4314,21 @@ html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"]) {
   --scripe-focus: #4c6200;
   --nx-ground: var(--scripe-bg);
   --nx-surface: var(--scripe-surface);
+  --nx-header: var(--scripe-surface);
   --nx-raised: var(--scripe-surface-subtle);
   --nx-raised-2: var(--scripe-surface-raised-2);
   --nx-ink: var(--scripe-text);
   --nx-ink-2: var(--scripe-text-muted);
   --nx-ink-3: var(--scripe-text-faint);
+  --nx-link: var(--scripe-accent-text);
   --nx-line: var(--scripe-border);
   --nx-line-hi: var(--scripe-border-strong);
   --nx-accent: var(--scripe-accent-text);
   --nx-accent-fill: #c6ff00;
   --nx-accent-fill-border: color-mix(in srgb, #4c6200 72%, #767c75);
-  --nx-accent-fill-hover: #b5e700;
-  --nx-on-fill: #0b0d10;
+  --nx-accent-fill-hover: #d7ff49;
+  --nx-accent-fill-active: #b4e600;
+  --nx-on-fill: #101010;
   --nx-glow: none;
   --hover-glow: none;
   --background: 80 18% 97%;
@@ -4350,60 +4360,69 @@ html[data-shell="adaptive"]:not(.dark):not([data-high-contrast="true"]) {
 }
 
 html.dark[data-shell="adaptive"]:not([data-high-contrast="true"]) {
-  --scripe-bg: #0b0d10;
-  --scripe-surface: #15181c;
-  --scripe-surface-raised: #1f242b;
-  --scripe-surface-raised-2: #272d36;
-  --scripe-surface-subtle: #272d36;
-  --scripe-border: #30363d;
-  --scripe-border-strong: #6e7681;
-  --scripe-text: #f7f8f5;
-  --scripe-text-muted: #b9bdb8;
-  --scripe-text-faint: #909691;
-  --scripe-accent-text: #c6ff00;
-  --scripe-focus: #c6ff00;
+  --scripe-bg: #101216;
+  --scripe-surface: #16181d;
+  --scripe-surface-raised: #1c1f25;
+  --scripe-surface-raised-2: #23272f;
+  --scripe-surface-subtle: #131519;
+  --scripe-border: rgba(255, 255, 255, 0.07);
+  --scripe-border-strong: rgba(255, 255, 255, 0.12);
+  --scripe-text: #f1f3f5;
+  --scripe-text-muted: #9499a5;
+  --scripe-text-faint: #848a96;
+  --scripe-accent-text: #a8d122;
+  --scripe-focus: #b6e61d;
   --nx-ground: var(--scripe-bg);
   --nx-surface: var(--scripe-surface);
+  --nx-header: #131519;
   --nx-raised: var(--scripe-surface-raised);
   --nx-raised-2: var(--scripe-surface-raised-2);
+  --nx-popover: #16181d;
+  --nx-hover: #1c1f25;
+  --nx-active: #23272f;
   --nx-ink: var(--scripe-text);
   --nx-ink-2: var(--scripe-text-muted);
   --nx-ink-3: var(--scripe-text-faint);
+  --nx-link: #9ec294;
   --nx-line: var(--scripe-border);
   --nx-line-hi: var(--scripe-border-strong);
   --nx-accent: var(--scripe-accent-text);
-  --nx-accent-fill: #c6ff00;
-  --nx-accent-fill-border: #c6ff00;
-  --nx-accent-fill-hover: #b5e700;
-  --nx-on-fill: #0b0d10;
+  --nx-accent-fill: #b6e61d;
+  --nx-accent-fill-border: #b6e61d;
+  --nx-accent-fill-hover: #c6f02e;
+  --nx-accent-fill-active: #a4d116;
+  --nx-accent-wash: rgba(182, 230, 29, 0.08);
+  --nx-selected: var(--nx-accent-wash);
+  --nx-on-fill: #0a0b0d;
+  --nx-focus: 0 0 0 2px #101216, 0 0 0 4px #b6e61d;
   --nx-glow: none;
   --hover-glow: none;
-  --background: 216 19% 5%;
-  --foreground: 80 18% 97%;
-  --card: 214 14% 10%;
-  --card-foreground: 80 18% 97%;
-  --popover: 215 16% 15%;
-  --popover-foreground: 80 18% 97%;
-  --primary: 73 100% 50%;
-  --primary-foreground: 216 19% 5%;
-  --secondary: 215 16% 15%;
-  --secondary-foreground: 80 18% 97%;
-  --muted: 216 16% 18%;
-  --muted-foreground: 130 3% 58%;
-  --accent: 215 16% 15%;
-  --accent-foreground: 80 18% 97%;
-  --border: 212 12% 21%;
-  --input: 215 8% 47%;
-  --ring: 73 100% 50%;
-  --sidebar: 214 14% 10%;
-  --sidebar-foreground: 80 18% 97%;
-  --sidebar-primary: 73 100% 50%;
-  --sidebar-primary-foreground: 216 19% 5%;
-  --sidebar-accent: 215 16% 15%;
-  --sidebar-accent-foreground: 80 18% 97%;
-  --sidebar-border: 212 12% 21%;
-  --sidebar-ring: 73 100% 50%;
-  --shadow-primary: 240 4% 5%;
+  --background: 220 16% 7%;
+  --foreground: 210 17% 95%;
+  --card: 223 14% 10%;
+  --card-foreground: 210 17% 95%;
+  --popover: 223 14% 10%;
+  --popover-foreground: 210 17% 95%;
+  --primary: 74 80% 51%;
+  --primary-foreground: 220 13% 4%;
+  --secondary: 220 14% 13%;
+  --secondary-foreground: 210 17% 95%;
+  --muted: 220 14% 13%;
+  --muted-foreground: 222 10% 61%;
+  --accent: 220 14% 13%;
+  --accent-foreground: 210 17% 95%;
+  --border: 223 14% 16%;
+  --input: 220 10% 24%;
+  --ring: 74 80% 51%;
+  --sidebar: 220 13% 4%;
+  --sidebar-foreground: 210 17% 95%;
+  --sidebar-primary: 74 80% 51%;
+  --sidebar-primary-foreground: 220 13% 4%;
+  --sidebar-accent: 220 14% 13%;
+  --sidebar-accent-foreground: 210 17% 95%;
+  --sidebar-border: 223 14% 16%;
+  --sidebar-ring: 74 80% 51%;
+  --shadow-primary: 220 13% 4%;
 }
 
 /* Strip ambient lime glow under Adaptive Shell even in High Contrast. */
@@ -4680,7 +4699,7 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 
 /* Canonical 3-step density ladder in rem (scales proportionally with --font-size-base;
    36 / 44 / 52px rows at the 16px root). Default remains "comfortable" (3.25rem row)
-   matching BE AdminPreference and DataGrid defaults. */
+   matching BE UserPreference and DataGrid defaults. */
 :root,
 html[data-density="comfortable"] {
   --nx-density-row-h: 3.25rem;
@@ -4934,5 +4953,13 @@ html[data-density="compact"] {
   [data-print-page-break] {
     break-before: page;
     page-break-before: always;
+  }
+}
+
+/* Global forced-colors keyboard focus ring parity (SCRIPE-1121) */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
   }
 }

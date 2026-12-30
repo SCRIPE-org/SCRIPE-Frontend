@@ -21,7 +21,7 @@ describe("AcademyTrialsView — Dynamic Athlete Age Calculation (DEF-001)", () =
       linaTrial.athleteCalculatedAge ?? exactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026);
     expect(ageLina).toBe(10);
     expect(formatExactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026, "en")).toBe("10 years");
-    expect(formatExactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026, "ar")).toBe("10 سنة");
+    expect(formatExactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026, "ar")).toBe("10 سنوات");
 
     // Case 2: Athlete born 2014-06-15 -> age 12 in Nov 2026 (was incorrectly hardcoded to 14)
     const omarTrial: AcademyTrial = {

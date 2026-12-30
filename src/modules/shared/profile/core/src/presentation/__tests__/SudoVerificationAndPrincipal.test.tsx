@@ -20,7 +20,7 @@ import {
 } from "../viewmodels/useSovereignAccountSlicesViewModel";
 import { useIntegrationsFederationViewModel } from "../viewmodels/useIntegrationsFederationViewModel";
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
 
 const mockBeginSudoPasskey = vi.fn();
@@ -272,7 +272,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     expect(submitBtn).toBeDisabled();
 
     fireEvent.change(screen.getByTestId("sudo-password-input"), {
-      target: { value: "AdminPass!123" },
+      target: { value: "UserPass!123" },
     });
     expect(submitBtn).toBeEnabled();
 
@@ -281,7 +281,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     await expect(elevationPromise).resolves.toBe("sudo-jwt-password");
     expect(mockVerifySudoStepUp).toHaveBeenCalledWith({
       method: "password",
-      password: "AdminPass!123",
+      password: "UserPass!123",
     });
   });
 
@@ -321,14 +321,14 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     expect(useSudoStore.getState().getValidSudoToken()).toBe("sudo-jwt-reverified");
   });
 
-  it("keeps tenant SuperAdmins as TenantUser in SovereignAccountRepository & ProfileRailLayout, while isolating PlatformAdmin", async () => {
+  it("keeps tenant SuperUsers as TenantUser in SovereignAccountRepository & ProfileRailLayout, while isolating PlatformUser", async () => {
     const api = {
       get: vi.fn().mockResolvedValue({
-        adminId: "t-super-1",
+        userId: "t-super-1",
         username: "club.owner",
         principalContext: {
           principalKind: "TenantUser",
-          isSuperAdmin: true,
+          isSuperUser: true,
           controlPlaneLabel: "",
           activeTenantId: "tenant-1",
           activeTenantName: "Club Alpha",
@@ -344,9 +344,9 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     } as unknown as IApiService;
 
     const repo = new SovereignAccountRepository(api);
-    const tenantSuperAdminCtx = await repo.getContext();
-    expect(tenantSuperAdminCtx.principalContext?.principalKind).toBe("TenantUser");
-    expect(tenantSuperAdminCtx.principalContext?.isSuperAdmin).toBe(true);
+    const tenantSuperUserCtx = await repo.getContext();
+    expect(tenantSuperUserCtx.principalContext?.principalKind).toBe("TenantUser");
+    expect(tenantSuperUserCtx.principalContext?.isSuperUser).toBe(true);
 
     const profile = {
       firstName: "Tariq",
@@ -354,12 +354,12 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
       username: "club.owner",
       staffCode: "STF-10",
       availableAcademies: [{ id: "branch-1", name: "North Facility", isCurrent: true }],
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     const { rerender } = render(
       <ProfileRailLayout
         profile={profile}
-        principalContext={tenantSuperAdminCtx.principalContext}
+        principalContext={tenantSuperUserCtx.principalContext}
         selectedAcademyId="branch-1"
         onSwitchAcademy={vi.fn()}
       >
@@ -367,13 +367,13 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
       </ProfileRailLayout>,
     );
 
-    // Tenant SuperAdmin keeps Subscription Plan nav & Branch Switcher
+    // Tenant SuperUser keeps Subscription Plan nav & Branch Switcher
     expect(screen.getByText("profile.rail.plan")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "profile.rail.activeCampus" })).toBeInTheDocument();
 
     const platformPrincipal: AccountPrincipalContext = {
-      principalKind: "PlatformAdmin",
-      isSuperAdmin: true,
+      principalKind: "PlatformUser",
+      isSuperUser: true,
       controlPlaneLabel: "Global Control Plane",
       activeTenantId: null,
       activeTenantName: null,
@@ -390,7 +390,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
       </ProfileRailLayout>,
     );
 
-    // PlatformAdmin hides Subscription Plan nav & Branch Switcher and displays Control Plane badge
+    // PlatformUser hides Subscription Plan nav & Branch Switcher and displays Control Plane badge
     expect(screen.queryByText("profile.rail.plan")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("combobox", { name: "profile.rail.activeCampus" }),
@@ -435,9 +435,9 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
 
   it("exposes context featureFlags, security 2FA/SSO feature gates, and integrations patQuota through ViewModels", async () => {
     mockGetAccountContext.mockResolvedValue({
-      adminId: "adm-city",
-      username: "city.admin",
-      fullName: "City Admin",
+      userId: "adm-city",
+      username: "city.user",
+      fullName: "City User",
       staffCode: "STF-2",
       clubAffiliation: "City Club",
       activeBranchName: "Main",
@@ -617,12 +617,12 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
 
     const profile = {
       id: "adm-1",
-      username: "exec.admin",
+      username: "exec.user",
       email: "exec@scripe.org",
       firstName: "Exec",
-      lastName: "Admin",
+      lastName: "User",
       isEmailVerified: true,
-    } as unknown as AdminProfile;
+    } as unknown as UserProfile;
 
     render(
       <AccountLifecycleCard
@@ -637,7 +637,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     expect(screen.queryByTestId("deactivate-sudo-code-input")).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByTestId("deactivate-confirm-username-input"), {
-      target: { value: "exec.admin" },
+      target: { value: "exec.user" },
     });
 
     // Cancellation closes step-up cleanly without surfacing spurious error alert

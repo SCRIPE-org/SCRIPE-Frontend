@@ -188,14 +188,14 @@ export function PatConsoleListSection({
                       </Link>
                       <Badge
                         variant="outline"
-                        className="font-mono text-[10px] border-nx-line bg-nx-surface text-nx-ink-2"
+                        className="font-mono text-[11px] border-nx-line bg-nx-surface text-nx-ink-2"
                       >
                         <bdi dir="ltr">{pat.prefix}...</bdi>
                       </Badge>
                       {pat.rateLimitPerMinute != null && (
                         <Badge
                           variant="outline"
-                          className="font-mono text-[10px] border-nx-line text-nx-ink-3"
+                          className="font-mono text-[11px] border-nx-line text-nx-ink-3"
                         >
                           {pat.rateLimitPerMinute} rpm
                         </Badge>
@@ -240,7 +240,7 @@ export function PatConsoleListSection({
                       {pat.allowedCidrs.map((cidr) => (
                         <Badge
                           key={cidr}
-                          className="bg-info/15 text-info border border-info/30 text-[10px] font-mono gap-1"
+                          className="bg-info/15 text-info border border-info/30 text-[11px] font-mono gap-1"
                         >
                           <Network className="h-2.5 w-2.5" aria-hidden="true" />
                           <bdi dir="ltr">{cidr}</bdi>

@@ -1,7 +1,7 @@
 /**
  * PayoutsView — Thin orchestrator (architecture-compliant)
  *
- * Pattern matches: AdminsView, TenantsView, EditionsView.
+ * Pattern matches: UsersView, TenantsView, EditionsView.
  * Each sub-component calls useI18n() internally — t is never passed as a prop.
  * useModuleLocales() is called once here at the top.
  */
@@ -27,7 +27,7 @@ export function PayoutsView() {
   if (vm.isAccountLoading) return <PayoutsLoadingSkeleton />;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <PayoutsHeader account={vm.account} />
 
       {vm.isNotOnboarded && <PayoutsEmptyState />}

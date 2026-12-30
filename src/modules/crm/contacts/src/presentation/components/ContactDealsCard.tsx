@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -42,7 +43,7 @@ export function ContactDealsCard({
           <h2 className="text-sm font-bold text-nx-ink">{t("crmContacts.detail.dealsTitle")}</h2>
         </div>
         <Badge variant="outline" className="border-nx-line text-nx-ink-3 font-mono text-[11px]">
-          {Number(opportunities.length).toLocaleString(isAr ? "ar-SA" : "en-US")}
+          {Number(opportunities.length).toLocaleString(resolveIntlLocale(language))}
         </Badge>
       </div>
 
@@ -58,7 +59,7 @@ export function ContactDealsCard({
         </div>
         <div className="font-mono text-xs font-bold text-nx-ink">
           {t("crmContacts.detail.influencedPipelineValueLabel")}:{" "}
-          {influencedTotal.toLocaleString(isAr ? "ar-SA" : "en-US")} {currency}
+          {influencedTotal.toLocaleString(resolveIntlLocale(language))} {currency}
         </div>
       </div>
 
@@ -105,13 +106,13 @@ export function ContactDealsCard({
               <div className="text-end">
                 <span className="text-xs font-bold text-nx-ink font-mono block">
                   {opp.estimatedAmount != null
-                    ? `${opp.estimatedAmount.toLocaleString(isAr ? "ar-SA" : "en-US")} ${opp.currencyCode}`
+                    ? `${opp.estimatedAmount.toLocaleString(resolveIntlLocale(language))} ${opp.currencyCode}`
                     : "••••••"}
                 </span>
                 {opp.targetCloseDate && new Date(opp.targetCloseDate).getFullYear() > 1900 && (
                   <span className="text-[10px] text-nx-ink-3 flex items-center gap-1 justify-end mt-0.5">
                     <Calendar className="size-2.5" />
-                    {new Date(opp.targetCloseDate).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
+                    {new Date(opp.targetCloseDate).toLocaleDateString(resolveIntlLocale(language), {
                       month: "short",
                       day: "numeric",
                     })}

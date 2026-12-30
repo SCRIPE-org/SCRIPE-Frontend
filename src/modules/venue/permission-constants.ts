@@ -92,11 +92,11 @@ export const VENUE_PERMISSIONS = {
   BOOKING_REQUEST_VIEW: "booking-requests.view",
   BOOKING_REQUEST_CREATE: "booking-requests.create",
 
-  // Cross-module read consumed by the Venue composition layer. Party Kernel
+  // Cross-module read consumed by the Venue composition layer. Contacts
   // remains the owner of the permission and customer data.
-  CUSTOMER_PARTY_VIEW: "parties.view",
+  CUSTOMER_CONTACT_VIEW: "contacts.view",
 
   // Cross-module read consumed by the Venue composition layer for Team management
   // Prefixed to avoid colliding with ORGANIZATION_CORE_PERMISSIONS.TEAM_VIEW ("teams.view")
-  VENUE_TEAM_VIEW: "admins.view",
+  VENUE_TEAM_VIEW: "users.view",
 } as const;

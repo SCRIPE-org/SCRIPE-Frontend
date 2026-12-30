@@ -11,7 +11,7 @@ import {
   type Page,
   type Response,
 } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const PSQL_EXE = process.env.PSQL_PATH || "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe";
 const API_BASE_URL = (process.env.E2E_API_URL || "http://localhost:5035").replace(/\/+$/, "");
@@ -24,11 +24,11 @@ const BACKEND_LOCAL_SETTINGS = path.resolve(
   "../../SCRIPE-Backend/src/Host/API/appsettings.local.json",
 );
 
-// Designated active seeded accounts verified in identity.admins (SCRIPE_UAT)
-const PLATFORM_ADMIN_EMAIL = "admin-seif@scripe.org";
-const PRO_ADMIN_EMAIL = "city.admin@scripe-dev.local";
-const MANDATORY_MFA_ADMIN_EMAIL = "ahly.admin@scripe-dev.local";
-const TARGET_PROTECTION_ADMIN_EMAIL = "opsadmin@scripe-dev.local";
+// Designated active seeded accounts verified in identity.users (SCRIPE_UAT)
+const PLATFORM_USER_EMAIL = "admin-seif@scripe.org";
+const PRO_USER_EMAIL = "city.admin@scripe-dev.local";
+const MANDATORY_MFA_USER_EMAIL = "ahly.admin@scripe-dev.local";
+const TARGET_PROTECTION_USER_EMAIL = "opsadmin@scripe-dev.local";
 const TARGET_IDP_SLUG = "microsoft";
 
 interface RuntimeBackendConfig {
@@ -43,7 +43,7 @@ interface RuntimeBackendConfig {
   };
 }
 
-interface AdminSecuritySnapshot {
+interface UserSecuritySnapshot {
   id: string;
   email: string;
   is_two_factor_enabled: boolean;
@@ -60,7 +60,7 @@ interface AdminSecuritySnapshot {
 
 interface PasskeyDbRow {
   id: string;
-  admin_id: string;
+  user_id: string;
   credential_id: string;
   device_name: string;
   rp_id: string | null;
@@ -318,7 +318,7 @@ async function loginViaUi(
 
   const loginResPromise = page.waitForResponse(
     (res) =>
-      res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
+      res.url().toLowerCase().includes("/api/v1/auth/user/login") &&
       res.request().method() === "POST",
     { timeout: 25_000 },
   );
@@ -347,7 +347,7 @@ async function logoutViaUi(page: Page): Promise<{ requestBody: string | null; st
 
   const logoutPromise = page.waitForResponse(
     (res) =>
-      res.url().toLowerCase().includes("/api/v1/auth/admin/logout") &&
+      res.url().toLowerCase().includes("/api/v1/auth/user/logout") &&
       res.request().method() === "POST",
     { timeout: 20_000 },
   );
@@ -562,43 +562,43 @@ test.describe
   .serial("Central Identity Federation, Passkeys, Sudo Step-Up & Account Security Certification", () => {
   let cfg: RuntimeBackendConfig;
   let devPassword: string;
-  let adminSnapshots: Record<string, AdminSecuritySnapshot> = {};
+  let userSnapshots: Record<string, UserSecuritySnapshot> = {};
   let baselinePasskeyIds: string[] = [];
   let providerSnapshots: Record<string, IdentityProviderSnapshot> = {};
 
   function restoreCleanDatabaseState(): void {
     if (!cfg) return;
     const touchedEmails = [
-      PLATFORM_ADMIN_EMAIL,
-      PRO_ADMIN_EMAIL,
-      MANDATORY_MFA_ADMIN_EMAIL,
-      TARGET_PROTECTION_ADMIN_EMAIL,
+      PLATFORM_USER_EMAIL,
+      PRO_USER_EMAIL,
+      MANDATORY_MFA_USER_EMAIL,
+      TARGET_PROTECTION_USER_EMAIL,
     ];
-    const touchedIds = Object.values(adminSnapshots).map((s) => `${sqlLiteral(s.id)}::uuid`);
+    const touchedIds = Object.values(userSnapshots).map((s) => `${sqlLiteral(s.id)}::uuid`);
 
     if (touchedIds.length > 0) {
       if (baselinePasskeyIds.length > 0) {
         const keepClause = baselinePasskeyIds.map((id) => `${sqlLiteral(id)}::uuid`).join(", ");
         execPg(
           cfg,
-          `DELETE FROM identity.admin_passkeys WHERE admin_id IN (${touchedIds.join(", ")}) AND id NOT IN (${keepClause});`,
+          `DELETE FROM identity.user_passkeys WHERE user_id IN (${touchedIds.join(", ")}) AND id NOT IN (${keepClause});`,
         );
       } else {
         execPg(
           cfg,
-          `DELETE FROM identity.admin_passkeys WHERE admin_id IN (${touchedIds.join(", ")});`,
+          `DELETE FROM identity.user_passkeys WHERE user_id IN (${touchedIds.join(", ")});`,
         );
       }
 
       execPg(
         cfg,
-        `DELETE FROM identity.web_authn_challenges WHERE admin_id IN (${touchedIds.join(", ")});
-           DELETE FROM identity.refresh_tokens WHERE admin_id IN (${touchedIds.join(", ")});`,
+        `DELETE FROM identity.web_authn_challenges WHERE user_id IN (${touchedIds.join(", ")});
+           DELETE FROM identity.refresh_tokens WHERE user_id IN (${touchedIds.join(", ")});`,
       );
     }
 
     for (const email of touchedEmails) {
-      const snap = adminSnapshots[email.toLowerCase()];
+      const snap = userSnapshots[email.toLowerCase()];
       if (!snap) continue;
       const twoFaSecretClause = snap.two_factor_secret
         ? sqlLiteral(snap.two_factor_secret)
@@ -618,7 +618,7 @@ test.describe
 
       execPg(
         cfg,
-        `UPDATE identity.admins
+        `UPDATE identity.users
            SET is_two_factor_enabled = ${snap.is_two_factor_enabled ? "true" : "false"},
                two_factor_secret = ${twoFaSecretClause},
                backup_codes_json = ${backupCodesClause},
@@ -646,15 +646,15 @@ test.describe
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
     cfg = loadRuntimeBackendConfig();
-    devPassword = getDevAdminPassword();
+    devPassword = getDevUserPassword();
 
     const targetEmails = [
-      PLATFORM_ADMIN_EMAIL,
-      PRO_ADMIN_EMAIL,
-      MANDATORY_MFA_ADMIN_EMAIL,
-      TARGET_PROTECTION_ADMIN_EMAIL,
+      PLATFORM_USER_EMAIL,
+      PRO_USER_EMAIL,
+      MANDATORY_MFA_USER_EMAIL,
+      TARGET_PROTECTION_USER_EMAIL,
     ];
-    const rows = queryPgJson<AdminSecuritySnapshot>(
+    const rows = queryPgJson<UserSecuritySnapshot>(
       cfg,
       `SELECT id::text,
                 lower(email) AS email,
@@ -668,23 +668,23 @@ test.describe
                 is_active,
                 password_hash,
                 password_last_changed::text
-         FROM identity.admins
+         FROM identity.users
          WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")}) AND is_deleted = false`,
     );
     for (const row of rows) {
-      adminSnapshots[row.email] = row;
+      userSnapshots[row.email] = row;
     }
     for (const email of targetEmails) {
       expect(
-        adminSnapshots[email.toLowerCase()],
-        `Seeded admin missing in SCRIPE_UAT: ${email}`,
+        userSnapshots[email.toLowerCase()],
+        `Seeded user missing in SCRIPE_UAT: ${email}`,
       ).toBeTruthy();
     }
 
-    const ids = Object.values(adminSnapshots).map((s) => `${sqlLiteral(s.id)}::uuid`);
+    const ids = Object.values(userSnapshots).map((s) => `${sqlLiteral(s.id)}::uuid`);
     const existingPasskeys = queryPgJson<{ id: string }>(
       cfg,
-      `SELECT id::text FROM identity.admin_passkeys WHERE admin_id IN (${ids.join(", ")})`,
+      `SELECT id::text FROM identity.user_passkeys WHERE user_id IN (${ids.join(", ")})`,
     );
     baselinePasskeyIds = existingPasskeys.map((row) => row.id);
 
@@ -720,7 +720,7 @@ test.describe
     try {
       await page.setViewportSize({ width: 1440, height: 900 });
       await resetBrowserSession(page, "en");
-      await loginViaUi(page, PRO_ADMIN_EMAIL, devPassword);
+      await loginViaUi(page, PRO_USER_EMAIL, devPassword);
 
       await page.goto("/account/security", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
@@ -771,12 +771,12 @@ test.describe
       await expect(page.getByTestId("passkey-done-btn")).toBeVisible({ timeout: 15_000 });
       await page.getByTestId("passkey-done-btn").click();
 
-      const proAdminId = adminSnapshots[PRO_ADMIN_EMAIL.toLowerCase()].id;
+      const proUserId = userSnapshots[PRO_USER_EMAIL.toLowerCase()].id;
       const activeRows = queryPgJson<PasskeyDbRow>(
         cfg,
-        `SELECT id::text, admin_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
-           FROM identity.admin_passkeys
-           WHERE admin_id = ${sqlLiteral(proAdminId)}::uuid AND is_deleted = false`,
+        `SELECT id::text, user_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
+           FROM identity.user_passkeys
+           WHERE user_id = ${sqlLiteral(proUserId)}::uuid AND is_deleted = false`,
       );
       expect(activeRows.length).toBe(1);
       expect(activeRows[0].device_name).toBe("E2E Workstation Passkey");
@@ -868,9 +868,9 @@ test.describe
 
       const deletedRows = queryPgJson<PasskeyDbRow>(
         cfg,
-        `SELECT id::text, admin_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
-           FROM identity.admin_passkeys
-           WHERE admin_id = ${sqlLiteral(proAdminId)}::uuid AND is_deleted = true`,
+        `SELECT id::text, user_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
+           FROM identity.user_passkeys
+           WHERE user_id = ${sqlLiteral(proUserId)}::uuid AND is_deleted = true`,
       );
       expect(deletedRows.length).toBeGreaterThanOrEqual(1);
 
@@ -906,9 +906,9 @@ test.describe
 
       const postReEnrollRows = queryPgJson<PasskeyDbRow>(
         cfg,
-        `SELECT id::text, admin_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
-           FROM identity.admin_passkeys
-           WHERE admin_id = ${sqlLiteral(proAdminId)}::uuid`,
+        `SELECT id::text, user_id::text, credential_id, device_name, rp_id, registration_origin, is_deleted
+           FROM identity.user_passkeys
+           WHERE user_id = ${sqlLiteral(proUserId)}::uuid`,
       );
       expect(postReEnrollRows.filter((r) => !r.is_deleted).length).toBe(1);
       expect(postReEnrollRows.filter((r) => r.is_deleted).length).toBeGreaterThanOrEqual(1);
@@ -930,13 +930,13 @@ test.describe
     try {
       await page.setViewportSize({ width: 1440, height: 900 });
       await resetBrowserSession(page, "en");
-      await loginViaUi(page, PRO_ADMIN_EMAIL, devPassword);
+      await loginViaUi(page, PRO_USER_EMAIL, devPassword);
 
       // Create a real second active session in an isolated browser context so Revoke All Others has a live peer session
       const secondaryLoginRes = await secondaryContext.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/login`,
+        `${API_BASE_URL}/api/v1/auth/user/login`,
         {
-          data: { identifier: PRO_ADMIN_EMAIL, password: devPassword },
+          data: { identifier: PRO_USER_EMAIL, password: devPassword },
         },
       );
       expect(secondaryLoginRes.status()).toBe(200);
@@ -957,7 +957,7 @@ test.describe
 
       const revokeAllPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/sessions/revoke-all") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/sessions/revoke-all") &&
           res.request().method() === "POST" &&
           res.status() !== 403,
         { timeout: 25_000 },
@@ -978,7 +978,7 @@ test.describe
 
       // Cookie-bearing /refresh without Origin header must fail closed with 403 (#256 #5 CSRF guard)
       const originlessRefreshAttempt = await secondaryContext.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/refresh`,
+        `${API_BASE_URL}/api/v1/auth/user/refresh`,
         {
           data: { refreshToken: secondaryRefreshCookie!.value },
         },
@@ -987,7 +987,7 @@ test.describe
 
       // With valid Origin header, the revoked secondary refresh token must return 401 Unauthorized
       const secondaryRefreshAttempt = await secondaryContext.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/refresh`,
+        `${API_BASE_URL}/api/v1/auth/user/refresh`,
         {
           headers: {
             Origin: "http://localhost:3000",
@@ -1006,7 +1006,7 @@ test.describe
 
       const enable2FaPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/2fa/enable") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/2fa/enable") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -1037,7 +1037,7 @@ test.describe
 
       const confirm2FaPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/auth/admin/2fa/confirm") &&
+          res.url().toLowerCase().includes("/api/v1/auth/user/2fa/confirm") &&
           res.request().method() === "POST",
         { timeout: 20_000 },
       );
@@ -1062,10 +1062,10 @@ test.describe
       await waitForAppSettled(page);
       await expect(page.getByText(/10 \/ 10/)).toBeVisible({ timeout: 15_000 });
 
-      // Step C: Mandatory MFA wall (ahly.admin@scripe-dev.local) zero-403 UI & AR RTL mobile 390x844
+      // Step C. Verify the required MFA screen without 403 responses in Arabic RTL at 390x844.
       await resetBrowserSession(page, "en");
       monitor.clearForbiddenResponses();
-      await loginViaUi(page, MANDATORY_MFA_ADMIN_EMAIL, devPassword, {
+      await loginViaUi(page, MANDATORY_MFA_USER_EMAIL, devPassword, {
         expectPath: /\/account\/security.*mfa_enroll=true/,
       });
 
@@ -1094,7 +1094,7 @@ test.describe
     }
   });
 
-  test("3. Global SudoVerificationModal (SUDO-02) across /admins, /settings/identity-providers, and /account/security with toast-free cancellation", async ({
+  test("3. Global SudoVerificationModal (SUDO-02) across /users, /settings/identity-providers, and /account/security with toast-free cancellation", async ({
     page,
   }) => {
     const monitor = attachRuntimeErrorMonitor(page);
@@ -1102,10 +1102,10 @@ test.describe
     try {
       await page.setViewportSize({ width: 1440, height: 900 });
       await resetBrowserSession(page, "en");
-      await loginViaUi(page, PLATFORM_ADMIN_EMAIL, devPassword);
+      await loginViaUi(page, PLATFORM_USER_EMAIL, devPassword);
 
-      // Route 1: /admins ((modules)/layout) — Transfer Protection triggers Sudo, cancel yields zero toast spam
-      await page.goto("/admins", { waitUntil: "domcontentloaded" });
+      // Route 1: /users ((modules)/layout) — Transfer Protection triggers Sudo, cancel yields zero toast spam
+      await page.goto("/users", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
 
       const searchInput = page
@@ -1114,15 +1114,15 @@ test.describe
       await expect(searchInput).toBeVisible({ timeout: 20_000 });
       const searchPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/admins") &&
+          res.url().toLowerCase().includes("/api/v1/users") &&
           res.request().method() === "GET" &&
-          res.url().toLowerCase().includes("opsadmin"),
+          res.url().toLowerCase().includes("opsuser"),
         { timeout: 20_000 },
       );
-      await searchInput.fill("opsadmin");
+      await searchInput.fill("opsuser");
       expect((await searchPromise).status()).toBe(200);
 
-      const targetRow = page.locator("tr", { hasText: TARGET_PROTECTION_ADMIN_EMAIL }).first();
+      const targetRow = page.locator("tr", { hasText: TARGET_PROTECTION_USER_EMAIL }).first();
       await expect(targetRow).toBeVisible({ timeout: 15_000 });
       await targetRow
         .locator('button[aria-label="Actions"], button[aria-label="الإجراءات"], button')
@@ -1143,9 +1143,9 @@ test.describe
       await expect(page.getByTestId("sudo-verification-modal")).toContainText(
         /Confirm Identity \(Step-Up Sudo\)/i,
       );
-      await capturePng(page, "track2-06-global-sudo-admins-cancel-en-desktop.png");
+      await capturePng(page, "track2-06-global-sudo-users-cancel-en-desktop.png");
       await cancelSudoModal(page);
-      await assertNoSpuriousErrorToasts(page, "/admins Transfer Protection Sudo cancel");
+      await assertNoSpuriousErrorToasts(page, "/users Transfer Protection Sudo cancel");
 
       // Route 2: /settings/identity-providers ((modules)/layout) — Toggle active switch triggers Sudo, cancel rolls back without error toast, then verify completes cleanly
       await page.goto("/settings/identity-providers", { waitUntil: "domcontentloaded" });
@@ -1277,10 +1277,10 @@ test.describe
 
       // #227/#228 guardrail: POST /2fa/verify with cross-origin returnOrigin without pending ticket must fail closed (400/422/403)
       const unboundHandoff2FaRes = await page.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/2fa/verify`,
+        `${API_BASE_URL}/api/v1/auth/user/2fa/verify`,
         {
           data: {
-            identifier: PRO_ADMIN_EMAIL,
+            identifier: PRO_USER_EMAIL,
             password: devPassword,
             twoFactorCode: "000000",
             returnOrigin: "https://portal.cluba.com",
@@ -1294,7 +1294,7 @@ test.describe
       ).toContain(unboundHandoff2FaRes.status());
 
       // Part C & D: Cross-tab localStorage/BroadcastChannel isolation + Cookie/CSRF checks + Split Logout (GAP-05)
-      await loginViaUi(page, PRO_ADMIN_EMAIL, devPassword);
+      await loginViaUi(page, PRO_USER_EMAIL, devPassword);
       await page.goto("/account/security", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
 
@@ -1306,7 +1306,7 @@ test.describe
       expect(activeRefreshCookie?.path).toBe("/");
 
       const evilOriginCsrfRes = await page.request.post(
-        `${API_BASE_URL}/api/v1/auth/admin/refresh`,
+        `${API_BASE_URL}/api/v1/auth/user/refresh`,
         {
           headers: {
             Origin: "https://evil.example.com",
@@ -1323,7 +1323,7 @@ test.describe
       const tabAPrincipalKey = await page.evaluate(() =>
         window.sessionStorage.getItem("scr_active_principal_key"),
       );
-      expect(tabAPrincipalKey).toMatch(/^admin:/);
+      expect(tabAPrincipalKey).toMatch(/^user:/);
 
       // Seed central IdP session cookie alongside active app refresh cookie to verify split logout preservation
       await page.context().addCookies([
@@ -1382,7 +1382,7 @@ test.describe
       await tabB.close();
 
       // Explicit central logoutScope clears BOTH scr_refresh_token and scr.oidc.session
-      const centralLogoutRes = await page.request.post(`${API_BASE_URL}/api/v1/auth/admin/logout`, {
+      const centralLogoutRes = await page.request.post(`${API_BASE_URL}/api/v1/auth/user/logout`, {
         headers: {
           Origin: "http://localhost:3000",
           Cookie: `${cfg.oidcSessionCookieName}=e2e-central-oidc-session`,
@@ -1403,7 +1403,7 @@ test.describe
         const rlRes = await page.request.post(
           `${API_BASE_URL}/api/v1/auth/passkeys/authentication/begin`,
           {
-            data: { identifier: PRO_ADMIN_EMAIL },
+            data: { identifier: PRO_USER_EMAIL },
           },
         );
         if (rlRes.status() === 429) {

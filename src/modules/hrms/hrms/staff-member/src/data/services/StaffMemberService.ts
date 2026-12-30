@@ -22,12 +22,12 @@ import type {
 import type {
   IStaffMemberService,
   StaffMemberListResult,
-  IdentityUserSearchResult,
+  IdentityAccountSearchResult,
   OptionItem,
 } from "../../domain/interfaces/IStaffMemberService";
 import { STAFF_MEMBER_ENDPOINTS } from "./staff-member.endpoints";
 
-/** Shape shared by the Admins and Users list DTOs — enough to build a display label. */
+/** Shape shared by the Users and Customer Accounts list DTOs — enough to build a display label. */
 interface IdentityDirectoryEntryJson {
   id: string;
   username: string;
@@ -206,7 +206,7 @@ export class StaffMemberService implements IStaffMemberService {
     }
   }
 
-  async searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]> {
+  async searchIdentityAccounts(query: string): Promise<IdentityAccountSearchResult[]> {
     if (!query || query.trim().length < 2) return [];
 
     const toDisplayName = (entry: IdentityDirectoryEntryJson): string => {
@@ -214,9 +214,9 @@ export class StaffMemberService implements IStaffMemberService {
       return name || entry.username;
     };
 
-    const [adminsResult, usersResult] = await Promise.allSettled([
+    const [usersResult, customerAccountsResult] = await Promise.allSettled([
       this.api.get<{ items: IdentityDirectoryEntryJson[] }>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.ADMINS_SEARCH, { search: query, page: 1, pageSize: 10 }),
+        buildUrl(STAFF_MEMBER_ENDPOINTS.USERS_SEARCH, { search: query, page: 1, pageSize: 10 }),
       ),
       this.api.get<{ items: IdentityDirectoryEntryJson[] }>(
         buildUrl(STAFF_MEMBER_ENDPOINTS.CUSTOMER_ACCOUNTS_SEARCH, {
@@ -227,27 +227,27 @@ export class StaffMemberService implements IStaffMemberService {
       ),
     ]);
 
-    const admins: IdentityUserSearchResult[] =
-      adminsResult.status === "fulfilled"
-        ? (adminsResult.value.items ?? []).map((a) => ({
+    const users: IdentityAccountSearchResult[] =
+      usersResult.status === "fulfilled"
+        ? (usersResult.value.items ?? []).map((a) => ({
             id: a.id,
             name: toDisplayName(a),
             email: a.email ?? "",
-            kind: "admin" as const,
-          }))
-        : [];
-
-    const users: IdentityUserSearchResult[] =
-      usersResult.status === "fulfilled"
-        ? (usersResult.value.items ?? []).map((u) => ({
-            id: u.id,
-            name: toDisplayName(u),
-            email: u.email ?? "",
             kind: "user" as const,
           }))
         : [];
 
-    return [...admins, ...users];
+    const customerAccounts: IdentityAccountSearchResult[] =
+      customerAccountsResult.status === "fulfilled"
+        ? (customerAccountsResult.value.items ?? []).map((u) => ({
+            id: u.id,
+            name: toDisplayName(u),
+            email: u.email ?? "",
+            kind: "customer_account" as const,
+          }))
+        : [];
+
+    return [...users, ...customerAccounts];
   }
 
   async transfer(id: string, data: TransferEmployeeRequestJson): Promise<void> {

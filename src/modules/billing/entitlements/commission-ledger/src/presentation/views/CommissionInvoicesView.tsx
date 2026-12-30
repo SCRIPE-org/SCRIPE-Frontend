@@ -25,7 +25,7 @@ export function CommissionInvoicesView() {
 
           // No online payment-initiation flow exists yet for tenant-facing
           // commission invoices (the repository only exposes retry-charge and
-          // waive, both admin actions) — the CTA is disabled with an
+          // waive, both user actions) — the CTA is disabled with an
           // explanation rather than left enabled and silently inert.
           return (
             <Tooltip>

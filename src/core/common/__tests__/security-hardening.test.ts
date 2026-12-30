@@ -89,12 +89,12 @@ describe("authBroadcast Set listeners & cross-tab impersonation invalidation", (
     useAppStore
       .getState()
       .setAuth(
-        { id: "admin-1", username: "admin1", permissions: ["admin"] } as never,
-        ["admin"],
+        { principalType: "user", id: "user-1", username: "user1", permissions: ["user"] } as never,
+        ["user"],
         [],
         false,
       );
-    localStorage.setItem(STORAGE_KEYS.APP_STORE, '{"state":{"user":"admin1"}}');
+    localStorage.setItem(STORAGE_KEYS.APP_STORE, '{"state":{"user":"user1"}}');
     sessionStorage.setItem(STORAGE_KEYS.tenant_context, "tenant-a");
     sessionStorage.setItem("scr_tenant_breadcrumbs", '["Home"]');
     secureTokenService.setAccessToken("old-tab-token");

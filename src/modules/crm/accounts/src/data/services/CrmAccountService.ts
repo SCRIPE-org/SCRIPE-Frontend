@@ -5,7 +5,7 @@ import type { ICrmAccountService } from "../../domain/interfaces/ICrmAccountServ
 import type {
   CrmAccount,
   CrmAccount360,
-  CrmCandidatePartyLookup,
+  CrmCandidateContactLookup,
   CreateAccountInput,
   UpdateAccountInput,
   AccountsFilterParams,
@@ -60,20 +60,20 @@ export class CrmAccountService implements ICrmAccountService {
     return response as CrmAccount360;
   }
 
-  /** Searches candidate PartyKernel organizations or persons available for account creation. */
-  async lookupCandidateParties(
+  /** Searches candidate Contacts organizations or persons available for account creation. */
+  async lookupCandidateContacts(
     search?: string,
-    partyKind?: string,
-  ): Promise<CrmCandidatePartyLookup[]> {
+    canonicalContactKind?: string,
+  ): Promise<CrmCandidateContactLookup[]> {
     const cleanSearch = stripHtmlTags(search ?? "").trim();
-    const cleanKind = stripHtmlTags(partyKind ?? "").trim();
-    const url = buildUrl(CRM_ACCOUNT_ENDPOINTS.PARTIES, {
+    const cleanKind = stripHtmlTags(canonicalContactKind ?? "").trim();
+    const url = buildUrl(CRM_ACCOUNT_ENDPOINTS.CONTACTS, {
       search: cleanSearch || undefined,
-      partyKind: cleanKind || undefined,
+      canonicalContactKind: cleanKind || undefined,
     });
 
     const response = await this.api.get<
-      ApiSuccessResponse<CrmCandidatePartyLookup[]> | CrmCandidatePartyLookup[]
+      ApiSuccessResponse<CrmCandidateContactLookup[]> | CrmCandidateContactLookup[]
     >(url);
 
     if (Array.isArray(response)) {

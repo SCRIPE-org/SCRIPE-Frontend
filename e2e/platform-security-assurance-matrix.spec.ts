@@ -1,9 +1,9 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { getDevAdminPassword } from "./helpers/auth-credentials";
+import { getDevUserPassword } from "./helpers/auth-credentials";
 
 const API_BASE = (process.env.E2E_API_URL || "http://localhost:5035").replace(/\/+$/, "");
-const PLATFORM_ADMIN = "admin-seif@scripe.org";
-const CITY_ADMIN = "city.admin@scripe-dev.local";
+const PLATFORM_USER = "admin-seif@scripe.org";
+const CITY_USER = "city.admin@scripe-dev.local";
 const AHLY_AUDITOR = "ahly.auditor@scripe-dev.local";
 const AHLY_SUSPENDED = "ahly.suspended@scripe-dev.local";
 const AHLY_TENANT_ID = "10000000-0000-0000-0000-000000000001";
@@ -47,10 +47,10 @@ async function apiLogin(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false,
+  isPlatformUser = false,
 ) {
-  const res = await request.post(`${API_BASE}/api/v1/auth/admin/login`, {
-    data: { identifier, password, isPlatformAdmin },
+  const res = await request.post(`${API_BASE}/api/v1/auth/user/login`, {
+    data: { identifier, password, isPlatformUser },
   });
   const body = await res.json().catch(() => ({}));
   const data = (body?.data ?? body) as { accessToken?: string; user?: { tenantId?: string } };
@@ -202,7 +202,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
 
     let settingsPutCount = 0;
     page.on("request", (req) => {
-      if (req.url().includes("/api/v1/admin/settings") && req.method() === "PUT")
+      if (req.url().includes("/api/v1/user/settings") && req.method() === "PUT")
         settingsPutCount++;
     });
     await page.evaluate(() => {
@@ -217,10 +217,10 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
       );
     });
 
-    await page.locator("#identifier").fill(CITY_ADMIN);
-    await page.locator("#password").fill(getDevAdminPassword());
+    await page.locator("#identifier").fill(CITY_USER);
+    await page.locator("#password").fill(getDevUserPassword());
     const loginResPromise = page.waitForResponse(
-      (r) => r.url().includes("/api/v1/auth/admin/login") && r.request().method() === "POST",
+      (r) => r.url().includes("/api/v1/auth/user/login") && r.request().method() === "POST",
     );
     await page.locator("form button[type='submit']").first().click();
     const loginRes = await loginResPromise;
@@ -245,7 +245,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     await expect(userMenu).toBeVisible({ timeout: 15_000 });
     await userMenu.click();
     const logoutPromise = page.waitForResponse(
-      (r) => r.url().includes("/api/v1/auth/admin/logout") && r.request().method() === "POST",
+      (r) => r.url().includes("/api/v1/auth/user/logout") && r.request().method() === "POST",
     );
     await page
       .getByRole("menuitem", { name: /sign out|logout|تسجيل الخروج/i })
@@ -271,7 +271,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
   test("[S3-E2E-04] enforces 4-tier domain x identity isolation, SQLi rejection, pagination bounds, and 429 rate limits", async ({
     request,
   }) => {
-    const pwd = getDevAdminPassword();
+    const pwd = getDevUserPassword();
     expect((await request.get(`${API_BASE}/api/v1/customization/resolve`)).status()).toBe(400);
     for (const d of [
       "scripe.admin.scripe.org",
@@ -303,7 +303,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
         `${API_BASE}/api/v1/customization/resolve?domain=${encodeURIComponent(sqli)}`,
       );
       const r2 = await request.get(
-        `${API_BASE}/api/v1/auth/oidc/providers/admin?tenantId=${encodeURIComponent(sqli)}`,
+        `${API_BASE}/api/v1/auth/oidc/providers/user?tenantId=${encodeURIComponent(sqli)}`,
       );
       expect([400, 404]).toContain(r1.status());
       expect([400, 404]).toContain(r2.status());
@@ -322,11 +322,11 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
       ).status(),
     ).toBe(403);
 
-    const cityLogin = await apiLogin(request, CITY_ADMIN, pwd);
+    const cityLogin = await apiLogin(request, CITY_USER, pwd);
     expect(cityLogin.status).toBe(200);
     expect(
       (
-        await request.get(`${API_BASE}/api/v1/admins`, {
+        await request.get(`${API_BASE}/api/v1/users`, {
           headers: {
             Authorization: `Bearer ${cityLogin.token}`,
             "X-Tenant-Context": AHLY_TENANT_ID,
@@ -336,13 +336,13 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     ).toBe(403);
     expect(
       (
-        await request.get(`${API_BASE}/api/v1/admins?page=-5&pageSize=-10`, {
+        await request.get(`${API_BASE}/api/v1/users?page=-5&pageSize=-10`, {
           headers: { Authorization: `Bearer ${cityLogin.token}` },
         })
       ).status(),
     ).toBe(200);
 
-    const superLogin = await apiLogin(request, PLATFORM_ADMIN, pwd, true);
+    const superLogin = await apiLogin(request, PLATFORM_USER, pwd, true);
     expect(superLogin.status).toBe(200);
     expect(
       (

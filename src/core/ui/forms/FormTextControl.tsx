@@ -70,7 +70,7 @@ export function FormTextControl({
     return (
       <React.Suspense
         fallback={
-          <Skeleton shape="control" className="w-full" style={{ minHeight: editorMinHeight }} />
+          <Skeleton shape="block" className="w-full" style={{ minHeight: editorMinHeight }} />
         }
       >
         <LazyRichTextEditor
@@ -142,7 +142,7 @@ export function FormTextControl({
           data-dashlane-ignore="true"
           aria-describedby={describedBy}
           aria-invalid={invalid || undefined}
-          showStrengthIndicator={true} // Enable for admin forms
+          showStrengthIndicator={true} // Enable for user forms
         />
       </div>
     );

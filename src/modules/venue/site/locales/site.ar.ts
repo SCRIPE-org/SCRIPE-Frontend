@@ -28,7 +28,7 @@ export const ar = {
       enterDivision: "أدخل {{label}}...",
       searchOrTypeCity: "ابحث أو اكتب اسم {{label}}...",
       noCityMatch: "لا توجد نتائج مطابقة، يمكنك استخدام ما كتبته أعلاه",
-      useTypedCity: '+ استخدام "{{query}}"',
+      useTypedCity: 'استخدام "{{query}}"',
       districtPlaceholder: "مثال: المعادي الجديدة، حي النرجس، العليا",
     },
     createdSuccess: "تم إنشاء الموقع بنجاح",

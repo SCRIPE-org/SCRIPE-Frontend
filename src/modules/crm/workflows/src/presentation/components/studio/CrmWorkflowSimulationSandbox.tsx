@@ -42,7 +42,7 @@ export function CrmWorkflowSimulationSandbox({
   const [amount, setAmount] = useState("320000");
   const [discountPct, setDiscountPct] = useState("18");
   const [activeRoleKey, setActiveRoleKey] = useState("pipe_role:deal_desk");
-  const [verifiedParty, setVerifiedParty] = useState(true);
+  const [verifiedContact, setVerifiedContact] = useState(true);
   const [playbookDone, setPlaybookDone] = useState(true);
 
   const candidateTransitions = transitions.filter(
@@ -72,8 +72,8 @@ export function CrmWorkflowSimulationSandbox({
   const evaluateSimulatedTransition = (tr: CrmWorkflowTransition) => {
     const targetStage = stages.find((s) => s.stageKey === tr.toStageKey);
     const reasons: string[] = [];
-    if ((tr.requireVerifiedParty || tr.requiredFields.includes("partyId")) && !verifiedParty) {
-      reasons.push(t("crmWorkflows.workflowSandbox.reasonMissingParty"));
+    if ((tr.requireVerifiedContact || tr.requiredFields.includes("canonicalContactId")) && !verifiedContact) {
+      reasons.push(t("crmWorkflows.workflowSandbox.reasonMissingContact"));
     }
     if (!playbookDone) {
       reasons.push(t("crmWorkflows.workflowSandbox.reasonPlaybookIncomplete"));
@@ -148,8 +148,8 @@ export function CrmWorkflowSimulationSandbox({
           );
       } else if (rk === "validate.stage_playbook_completed" && !playbookDone) {
         reasons.push(t("crmWorkflows.workflowSandbox.reasonPlaybookIncomplete"));
-      } else if (rk === "validate.verified_party" && !verifiedParty) {
-        reasons.push(t("crmWorkflows.workflowSandbox.reasonMissingParty"));
+      } else if (rk === "validate.verified_contact" && !verifiedContact) {
+        reasons.push(t("crmWorkflows.workflowSandbox.reasonMissingContact"));
       } else if (rk === "validate.financial_forecast" && numAmount <= 0) {
         reasons.push(t("crmWorkflows.workflowSandbox.reasonAmountPositive"));
       }
@@ -163,7 +163,7 @@ export function CrmWorkflowSimulationSandbox({
 
   return (
     <div
-      className="px-4 py-2.5 border-b border-nx-line bg-nx-raised backdrop-blur-sm space-y-2 z-20"
+      className="px-4 py-2.5 border-b border-nx-line bg-nx-raised space-y-2 z-20"
       data-testid="workflow-simulation-sandbox"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -256,12 +256,12 @@ export function CrmWorkflowSimulationSandbox({
         </div>
         <Label className="flex items-center gap-1.5 h-7 px-2 rounded border border-nx-line bg-nx-surface text-xs cursor-pointer">
           <Checkbox
-            checked={verifiedParty}
-            onCheckedChange={(v) => setVerifiedParty(Boolean(v))}
-            data-testid="sim-verified-party-checkbox"
+            checked={verifiedContact}
+            onCheckedChange={(v) => setVerifiedContact(Boolean(v))}
+            data-testid="sim-verified-contact-checkbox"
           />
           <span className="truncate text-nx-ink">
-            {t("crmWorkflows.workflowSandbox.verifiedPartyLabel")}
+            {t("crmWorkflows.workflowSandbox.verifiedContactLabel")}
           </span>
         </Label>
         <Label className="flex items-center gap-1.5 h-7 px-2 rounded border border-nx-line bg-nx-surface text-xs cursor-pointer">

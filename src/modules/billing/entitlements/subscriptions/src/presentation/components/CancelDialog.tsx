@@ -1,7 +1,7 @@
 /**
  * Cancel Subscription Dialog
  *
- * Allows admins to permanently cancel a tenant's subscription.
+ * Allows users to permanently cancel a tenant's subscription.
  * Supports reason input, fallback downgrade, and refund options.
  */
 "use client";

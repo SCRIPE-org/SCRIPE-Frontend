@@ -24,9 +24,9 @@ export interface AthleteSportTaxonomyItem {
 
 export interface AcademyAthlete {
   id: string;
-  partyId: string;
+  contactId: string;
   athleteProfileId: string;
-  guardianPartyId?: string | null;
+  guardianContactId?: string | null;
   primaryBranchId?: string | null;
   membershipNumber: string;
   phoneNumber?: string | null;
@@ -83,7 +83,7 @@ export interface AthleteQr {
 }
 
 export interface GuardianSummary {
-  guardianPartyId: string;
+  guardianContactId: string;
   guardianName: string;
   guardianPhone: string;
   guardianRelationship: string;
@@ -132,7 +132,7 @@ export interface RegisterAdultAthletePayload {
 }
 
 export interface LinkSiblingAthletePayload {
-  guardianPartyId: string;
+  guardianContactId: string;
   primaryBranchId?: string | null;
   firstNameEn: string;
   lastNameEn: string;

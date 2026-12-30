@@ -1,5 +1,6 @@
 export const ar = {
   staffMember: {
+    accountFamily: { user: "مستخدم تشغيلي", customerAccount: "حساب عميل" },
     pickers: {
       loadEmployeesError: "تعذر تحميل قائمة الموظفين",
       selectEmployee: "اختر موظفًا...",
@@ -55,7 +56,7 @@ export const ar = {
     noItems: "لا توجد سجلات",
     searchPlaceholder: "بحث...",
     fields: {
-      identityUserId: "حساب المستخدم المرتبط",
+      identityUserId: "الحساب المرتبط",
       firstName: "الاسم الأول",
       lastName: "اسم العائلة",
       email: "البريد الإلكتروني",
@@ -83,7 +84,7 @@ export const ar = {
     },
     descriptions: {
       isActive: "هل ملف هذا الموظف نشط حاليًا أم لا.",
-      identityUserId: "ابحث عن حساب المسؤول أو المستخدم الذي يجب ربط ملف الموظف به.",
+      identityUserId: "ابحث عن حساب المستخدم أو حساب العميل الذي يجب ربط ملف الموظف به.",
     },
     status: {
       linked: "مرتبط",

@@ -19,6 +19,7 @@
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { appLogger } from "@core/common/logger";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useAppStore } from "@core/store/useAppStore";
 
 import type { Settings } from "./types";
@@ -27,9 +28,10 @@ import type { OverrideControl } from "./merge-engine";
 import { mergeSettings, DEFAULT_OVERRIDE_CONTROL } from "./merge-engine";
 import {
   readTenantDefaults,
-  readAdminOverrides,
-  writeAdminOverrides,
-  clearStaleAdminOverrides,
+  readUserOverrides,
+  writeUserOverrides,
+  reconcileHydratedUserOverridesVersion,
+  clearStaleUserOverrides,
 } from "./persistence";
 import { applySettingsToDOM } from "./dom-applicator";
 import type { SettingsContextType } from "./context";
@@ -39,10 +41,10 @@ import { SettingsContext, createCompatSetters } from "./context";
  * Settings Provider Component
  *
  * Provides centralized settings management with:
- * - 4-layer merge (defaults → tenant → admin)
+ * - 4-layer merge (defaults → tenant → user)
  * - localStorage persistence with version stamps
  * - DOM attribute application
- * - Override control (admin lock system)
+ * - Override control (user lock system)
  */
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   // Compute initial settings SYNCHRONOUSLY to avoid a hydration flash.
@@ -52,11 +54,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => {
     if (typeof window === "undefined") return defaultSettings;
     try {
-      const result = mergeSettings({
-        tenantRaw: readTenantDefaults(),
-        adminRaw: readAdminOverrides(),
-      });
-      if (result.isStale) clearStaleAdminOverrides();
+      const tenantRaw = readTenantDefaults();
+      const userRaw = reconcileHydratedUserOverridesVersion(tenantRaw, readUserOverrides());
+      const result = mergeSettings({ tenantRaw, userRaw });
+      if (result.isStale) clearStaleUserOverrides();
       return result.settings;
     } catch {
       return defaultSettings;
@@ -71,10 +72,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [overrideControl, setOverrideControl] = useState<OverrideControl>(() => {
     if (typeof window === "undefined") return DEFAULT_OVERRIDE_CONTROL;
     try {
-      const result = mergeSettings({
-        tenantRaw: readTenantDefaults(),
-        adminRaw: readAdminOverrides(),
-      });
+      const tenantRaw = readTenantDefaults();
+      const userRaw = reconcileHydratedUserOverridesVersion(tenantRaw, readUserOverrides());
+      const result = mergeSettings({ tenantRaw, userRaw });
       return result.overrideControl;
     } catch {
       return DEFAULT_OVERRIDE_CONTROL;
@@ -104,14 +104,13 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const mergeAndApplySettings = useCallback(() => {
     try {
-      const result = mergeSettings({
-        tenantRaw: readTenantDefaults(),
-        adminRaw: readAdminOverrides(),
-      });
+      const tenantRaw = readTenantDefaults();
+      const userRaw = reconcileHydratedUserOverridesVersion(tenantRaw, readUserOverrides());
+      const result = mergeSettings({ tenantRaw, userRaw });
 
-      // If admin cache was stale, clear it
+      // If user cache was stale, clear it
       if (result.isStale) {
-        clearStaleAdminOverrides();
+        clearStaleUserOverrides();
       }
 
       // Update override control state
@@ -136,10 +135,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const handler = () => mergeAndApplySettings();
-    window.addEventListener("admin-settings-loaded", handler);
+    window.addEventListener("user-settings-loaded", handler);
     window.addEventListener("tenant-branding-loaded", handler);
     return () => {
-      window.removeEventListener("admin-settings-loaded", handler);
+      window.removeEventListener("user-settings-loaded", handler);
       window.removeEventListener("tenant-branding-loaded", handler);
     };
   }, [mergeAndApplySettings]);
@@ -172,8 +171,56 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const changedFields = Array.from(new Set(pendingEntries.flatMap((e) => e.fields)));
     const changedField = pendingEntries[pendingEntries.length - 1]?.field ?? null;
 
-    writeAdminOverrides(settings);
-    // M11: Include which specific field(s) changed — used by useAdminSettingsSync for 409 merge
+    writeUserOverrides(settings);
+    // Keep pre-paint ergonomics mirrors aligned with explicit user mutations from
+    // /settings so dom-applicator.ts and pre-paint.ts never stay pinned to stale values.
+    try {
+      if (changedFields.includes("highContrast")) {
+        localStorage.setItem(
+          STORAGE_KEYS.PREF_HIGH_CONTRAST,
+          settings.highContrast ? "true" : "false",
+        );
+      }
+      if (changedFields.includes("reducedMotion")) {
+        if (settings.reducedMotion) {
+          localStorage.setItem(STORAGE_KEYS.PREF_REDUCED_MOTION, "true");
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.PREF_REDUCED_MOTION);
+        }
+      }
+      if (changedFields.includes("fontSize")) {
+        const normalizedScale = String(settings.fontSize).trim().toLowerCase();
+        if (
+          normalizedScale === "xs" ||
+          normalizedScale === "small" ||
+          normalizedScale === "medium" ||
+          normalizedScale === "default" ||
+          normalizedScale === "large" ||
+          normalizedScale === "xl"
+        ) {
+          localStorage.setItem(STORAGE_KEYS.PREF_FONT_SIZE, normalizedScale);
+        }
+      }
+      if (changedFields.includes("spacingSize")) {
+        const rawDensity = String(settings.spacingSize).trim().toLowerCase();
+        const normalizedDensity =
+          rawDensity === "compact" || rawDensity === "default" || rawDensity === "comfortable"
+            ? rawDensity
+            : rawDensity === "spacious"
+              ? "comfortable"
+              : null;
+        if (normalizedDensity) {
+          localStorage.setItem(STORAGE_KEYS.PREF_DENSITY, normalizedDensity);
+          if (typeof document !== "undefined") {
+            document.documentElement.setAttribute("data-density", normalizedDensity);
+          }
+          useAppStore.getState().setDensity(normalizedDensity);
+        }
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
+    // M11: Include which specific field(s) changed — used by useUserSettingsSync for 409 merge
     window.dispatchEvent(
       new CustomEvent("settings-changed", {
         detail: {
@@ -204,12 +251,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     return () => observer.disconnect();
   }, [settings, isHydrated]);
 
-  // ── Generic update function (Gap #9/#14: enforce admin override locks) ──
+  // ── Generic update function (Gap #9/#14: enforce user override locks) ──
 
   const updateSetting = useCallback(
     <K extends keyof Settings>(key: K, value: Settings[K]) => {
-      const { allowAdminOverride, allowedPaths } = overrideControl;
-      if (!allowAdminOverride) return;
+      const { allowUserOverride, allowedPaths } = overrideControl;
+      if (!allowUserOverride) return;
       const fieldKey = String(key);
       if (!isAllowedSettingPath(fieldKey, allowedPaths)) {
         return;
@@ -229,8 +276,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   // ── Utilities (Gap #9: respect locks) ───────────────────
 
   const resetSettings = useCallback(() => {
-    const { allowAdminOverride, allowedPaths } = overrideControl;
-    if (!allowAdminOverride) return;
+    const { allowUserOverride, allowedPaths } = overrideControl;
+    if (!allowUserOverride) return;
     const resetKeys = Object.keys(defaultSettings).filter((key) =>
       isAllowedSettingPath(key, allowedPaths),
     );
@@ -266,8 +313,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       try {
         const parsed = JSON.parse(settingsString);
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
-        const { allowAdminOverride, allowedPaths } = overrideControl;
-        if (!allowAdminOverride) return false;
+        const { allowUserOverride, allowedPaths } = overrideControl;
+        if (!allowUserOverride) return false;
         const permittedDefaultEntries = Object.entries(defaultSettings).filter(([k]) =>
           isAllowedSettingPath(k, allowedPaths),
         );

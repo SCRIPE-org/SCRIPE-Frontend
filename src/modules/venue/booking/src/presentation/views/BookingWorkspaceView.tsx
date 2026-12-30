@@ -54,7 +54,7 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
   const { t, language, direction } = useI18n();
   const vm = useBookingWorkspaceViewModel(prefill);
 
-  const canViewCustomers = usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
+  const canViewCustomers = usePermission(VENUE_PERMISSIONS.CUSTOMER_CONTACT_VIEW);
   const canViewFacilities = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
   const canViewProfiles = usePermission(VENUE_PERMISSIONS.FACILITY_RESOURCE_PROFILE_VIEW);
   const canViewResources = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);

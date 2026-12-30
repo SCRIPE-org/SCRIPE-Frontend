@@ -118,17 +118,18 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
       },
     });
     useAppStore.setState({
-      principalType: "admin",
+      principalType: "user",
       user: {
         id: "user-1",
-        username: "admin",
+        username: "user",
         firstName: "Seif",
-        lastName: "Admin",
+        lastName: "User",
         phoneNumber: "+201000000000",
-        adminTypeName: "SuperAdmin",
-        fullName: "Seif Admin",
-        displayName: "Seif Admin",
-        isAdmin: true,
+        userTypeName: "SuperUser",
+        fullName: "Seif User",
+        displayName: "Seif User",
+        principalType: "user",
+        isOperationalUser: true,
       },
       isAuthenticated: true,
       tenantCode: "ahly",
@@ -147,10 +148,10 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
     const { result } = renderHook(() => useCoreImpersonation(), { wrapper: createWrapper() });
 
     await act(async () => {
-      await result.current.startImpersonation("admin-target-2");
+      await result.current.startImpersonation("user-target-2");
     });
 
-    expect(mockImpersonate).toHaveBeenCalledWith("admin-target-2");
+    expect(mockImpersonate).toHaveBeenCalledWith("user-target-2");
     expect(mockClearNavigationCaches).toHaveBeenCalledTimes(1);
     expect(mockToastSuccess).toHaveBeenCalled();
 
@@ -188,11 +189,11 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
       const { result, unmount } = renderHook(() => useCoreImpersonation(), { wrapper });
 
       await act(async () => {
-        await result.current.startImpersonation("admin-fallback");
+        await result.current.startImpersonation("user-fallback");
       });
 
       expect(mockBridgeRepo).toHaveBeenCalledTimes(1);
-      expect(mockImpersonate).toHaveBeenCalledWith("admin-fallback");
+      expect(mockImpersonate).toHaveBeenCalledWith("user-fallback");
       expect(result.current.isImpersonating).toBe(true);
       expect(mockClearNavigationCaches).toHaveBeenCalledTimes(1);
       expect(capturedBroadcastCallback).toBeTypeOf("function");
@@ -256,20 +257,21 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
     optionalAuthRepository = null;
     mockBridgeRepo.mockResolvedValue(null);
     secureTokenService.setAccessToken("active-jwt-token");
-    setActivePrincipalKey("admin:tenant-1:user-1");
+    setActivePrincipalKey("v2:user:tenant-1:user-1");
     useAppStore.setState({
-      principalType: "admin",
+      principalType: "user",
       user: {
         id: "user-1",
         tenantId: "tenant-1",
-        username: "admin",
+        username: "user",
         firstName: "Seif",
-        lastName: "Admin",
+        lastName: "User",
         phoneNumber: "+201000000000",
-        adminTypeName: "SuperAdmin",
-        fullName: "Seif Admin",
-        displayName: "Seif Admin",
-        isAdmin: true,
+        userTypeName: "SuperUser",
+        fullName: "Seif User",
+        displayName: "Seif User",
+        principalType: "user",
+        isOperationalUser: true,
       },
       isAuthenticated: true,
       tenantCode: "ahly",
@@ -293,7 +295,7 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
         tenantId: "tenant-1",
         tenantCode: "ahly",
         principalId: "user-1",
-        principalType: "admin",
+        principalType: "user",
         logoutScope: "app",
       });
       expect(useAppStore.getState().user).toBeNull();

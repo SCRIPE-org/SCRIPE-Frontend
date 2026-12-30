@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createInterface } from "node:readline";
+import { stripVTControlCharacters } from "node:util";
 import { chromium } from "@playwright/test";
 import {
   APP_ROUTE_MANIFEST,
@@ -144,13 +146,18 @@ let browser;
 try {
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("Server startup timed out")), 90000);
-    server.once("error", reject);
+    server.once("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
     server.once("exit", () => {
       clearTimeout(timer);
       reject(new Error("Server exited"));
     });
-    server.stdout.on("data", (chunk) => {
-      if (chunk.toString().includes(host ? "SCRIPE listening on 127.0.0.1:3187" : "Local:")) {
+    const marker = host ? "SCRIPE listening on 127.0.0.1:3187" : "Local:";
+    const output = createInterface({ input: server.stdout });
+    output.on("line", (line) => {
+      if (stripVTControlCharacters(line).includes(marker)) {
         clearTimeout(timer);
         resolve();
       }
@@ -232,7 +239,7 @@ try {
     assert.equal((await forgot.innerText()).trim(), label);
     Object.assign(results[language], { label, firstPaintLocale: true, nonceRotation: true });
     // Exercise DI in the compiled bundle. Intercept before any credentials reach a server.
-    const login = /\/api\/v1\/auth\/admin\/login(?:\?|$)/;
+    const login = /\/api\/v1\/auth\/user\/login(?:\?|$)/;
     await page.route(login, (route) => route.fulfill({ status: 401, json: {} }));
     await page
       .locator('input[type="text"]:visible, input[type="email"]:visible')
@@ -264,15 +271,20 @@ try {
   results.failures.push(String(error));
   throw error;
 } finally {
-  console.log(Object.keys(results.requests).length, results.journeys, results.failures);
-  writeFileSync(
-    "test-results/migration/" + prefix + "browser.json",
-    JSON.stringify(results, null, 2) + "\n",
-  );
-  await browser?.close();
-  if (server.exitCode === null) {
-    const stopped = once(server, "exit");
-    server.kill();
-    await stopped;
+  try {
+    console.log(Object.keys(results.requests).length, results.journeys, results.failures);
+    writeFileSync(
+      "test-results/migration/" + prefix + "browser.json",
+      JSON.stringify(results, null, 2) + "\n",
+    );
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      if (server.pid && server.exitCode === null && server.signalCode === null) {
+        const stopped = once(server, "exit");
+        if (server.kill()) await stopped;
+      }
+    }
   }
 }

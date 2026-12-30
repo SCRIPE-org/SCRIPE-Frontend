@@ -4,7 +4,7 @@ import { CrmOverviewMapper } from "../mappers/CrmOverviewMapper";
 import { CrmOverviewService } from "./CrmOverviewService";
 
 describe("CrmOverviewService & CrmOverviewMapper", () => {
-  it("maps real partyDisplayName/ownerDisplayName and zero fake placeholders", async () => {
+  it("maps real canonicalContactDisplayName/ownerDisplayName and zero fake placeholders", async () => {
     const fakeApi = {
       get: vi.fn(async (url: string) => {
         if (url.startsWith("/v1/crm/pipelines/default")) {
@@ -16,8 +16,8 @@ describe("CrmOverviewService & CrmOverviewMapper", () => {
               {
                 id: "opp-1",
                 title: "Sponsorship Deal",
-                partyId: "enc_party_1",
-                partyDisplayName: "Al-Hilal Club",
+                canonicalContactId: "enc_contact_1",
+                canonicalContactDisplayName: "Al-Hilal Club",
                 ownerDisplayName: "Layla Al-Qahtani",
                 stageKey: "default.qualification",
                 estimatedAmount: 50000,
@@ -42,11 +42,11 @@ describe("CrmOverviewService & CrmOverviewMapper", () => {
     const entity = CrmOverviewMapper.toEntity(dto);
 
     expect(entity.recentDeals[0]).toMatchObject({
-      partyName: "Al-Hilal Club",
+      contactName: "Al-Hilal Club",
       ownerName: "Layla Al-Qahtani",
     });
     expect(entity.recentDeals[1]).toMatchObject({
-      partyName: "",
+      contactName: "",
       ownerName: "",
     });
     expect(entity.totalDeals).toBe(2);

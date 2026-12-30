@@ -41,10 +41,10 @@ export interface AdaptiveWorkspaceSwitcherProps {
   onSelectLockedWorkspace?: (workspace: WorkspaceGroup) => void;
   /** Optional pin toggle handler matching NexusAppLauncher (`togglePin`). */
   onTogglePin?: (workspaceKey: string) => Promise<unknown> | void;
-  /** True when inside a non-primary module workspace with an accessible Admin workspace. */
-  canGoBackToAdmin?: boolean;
-  /** Navigates back to the user's primary Admin workspace. */
-  onGoBackToAdmin?: () => void;
+  /** True when inside a non-primary module workspace with an accessible User workspace. */
+  canGoBackToUser?: boolean;
+  /** Navigates back to the user's primary User workspace. */
+  onGoBackToUser?: () => void;
   /** When true, renders only the workspace selector button (for tablet/mobile drawer header). */
   compact?: boolean;
   /** True while navigation and workspace catalogs are loading. */
@@ -58,8 +58,8 @@ export function AdaptiveWorkspaceSwitcher({
   onSwitchWorkspace,
   onSelectLockedWorkspace,
   onTogglePin,
-  canGoBackToAdmin = false,
-  onGoBackToAdmin,
+  canGoBackToUser = false,
+  onGoBackToUser,
   compact = false,
   isLoading = false,
   onNavigate,
@@ -229,14 +229,14 @@ export function AdaptiveWorkspaceSwitcher({
       <PopoverContent
         align="start"
         sideOffset={8}
-        data-nav-chrome="dark"
+        data-adaptive-overlay="true"
         data-testid="adaptive-workspace-menu"
         onKeyDown={handleMenuKeyDown}
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           triggerRef.current?.focus();
         }}
-        className={cn(styles.flyoutPanel, styles.darkChrome, "w-72 p-2")}
+        className={cn(styles.flyoutPanel, "w-72 p-2")}
       >
         <div className={styles.flyoutTitle}>{t("chrome.allWorkspaces")}</div>
 
@@ -318,19 +318,19 @@ export function AdaptiveWorkspaceSwitcher({
         </div>
 
         <div className={styles.wsHubDivider}>
-          {canGoBackToAdmin && onGoBackToAdmin && (
+          {canGoBackToUser && onGoBackToUser && (
             <button
               type="button"
-              data-testid="adaptive-back-to-admin"
+              data-testid="adaptive-back-to-user"
               onClick={() => {
                 setOpen(false);
-                onGoBackToAdmin();
+                onGoBackToUser();
                 onNavigate?.();
               }}
               className={styles.flyoutOption}
             >
               <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-              <span>{t("chrome.backToAdmin")}</span>
+              <span>{t("chrome.backToUser")}</span>
             </button>
           )}
           <Link

@@ -25,7 +25,7 @@ import {
   Sliders,
   User,
 } from "lucide-react";
-import type { AdminProfile } from "../../domain/entities/AdminProfile";
+import type { UserProfile } from "../../domain/entities/UserProfile";
 import type { AccountPrincipalContext } from "../../domain/entities/SovereignAccountEntities";
 
 /** Branch selector option displayed in the account rail. */
@@ -44,7 +44,7 @@ export interface ProfileRailFeatureVisibility {
 /** Builds categorized Sovereign Account navigation sections gated by principal type and features. */
 export function buildProfileRailCategories(
   t: (key: string) => string,
-  isPlatformAdmin: boolean,
+  isPlatformUser: boolean,
   featureFlags?: ProfileRailFeatureVisibility | null,
 ) {
   return [
@@ -114,7 +114,7 @@ export function buildProfileRailCategories(
         },
       ],
     },
-    ...(!isPlatformAdmin && featureFlags?.planAndQuotasEnabled !== false
+    ...(!isPlatformUser && featureFlags?.planAndQuotasEnabled !== false
       ? [
           {
             id: "commercial",
@@ -150,9 +150,9 @@ export function buildProfileRailCategories(
 }
 
 interface ProfileRailIdentityCardProps {
-  profile?: AdminProfile | null;
+  profile?: UserProfile | null;
   principalContext?: AccountPrincipalContext | null;
-  isPlatformAdmin: boolean;
+  isPlatformUser: boolean;
   branchOptions: RailBranchOption[];
   activeAcademy?: RailBranchOption;
   onSwitchAcademy?: (id: string) => void;
@@ -162,7 +162,7 @@ interface ProfileRailIdentityCardProps {
 export function ProfileRailIdentityCard({
   profile,
   principalContext,
-  isPlatformAdmin,
+  isPlatformUser,
   branchOptions,
   activeAcademy,
   onSwitchAcademy,
@@ -214,7 +214,7 @@ export function ProfileRailIdentityCard({
               aria-hidden="true"
               className="h-1.5 w-1.5 rounded-full bg-success animate-pulse motion-reduce:animate-none"
             />
-            <span className="text-[10px] font-medium text-success">
+            <span className="text-[11px] font-medium text-success">
               {t("profile.hud.inSession")}
             </span>
           </div>
@@ -233,7 +233,7 @@ export function ProfileRailIdentityCard({
         </div>
       )}
 
-      {isPlatformAdmin ? (
+      {isPlatformUser ? (
         <div className="mt-3.5 pt-3 border-t border-nx-line flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-nx-ink-2">
             <ShieldCheck className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function ProfileRailIdentityCard({
           </div>
           <Badge
             variant="outline"
-            className="border-primary/30 text-nx-accent text-[10px] py-0 px-1.5 shrink-0"
+            className="border-primary/30 text-nx-accent text-[11px] py-0 px-1.5 shrink-0"
           >
             {t("profile.hud.soleRootGuard")}
           </Badge>

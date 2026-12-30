@@ -1,6 +1,6 @@
 // FILE-EXCEPTION: file length
 /**
- * EditionComparisonView — the admin preview of the public pricing page.
+ * EditionComparisonView — the user preview of the public pricing page.
  *
  * Layout:
  * 1. Global billing cycle toggle (Monthly / Yearly / Lifetime) at the top

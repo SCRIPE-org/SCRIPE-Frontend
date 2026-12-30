@@ -52,8 +52,8 @@ vi.mock("@core/common/broadcast-auth", () => ({
   },
 }));
 
-vi.mock("@core/hooks/useAdminContext", () => ({
-  useAdminContext: () => ({
+vi.mock("@core/hooks/useUserContext", () => ({
+  useUserContext: () => ({
     activeTenantId: mockActiveTenantId,
     isPlatform: mockActiveTenantId === null,
   }),
@@ -99,8 +99,8 @@ vi.mock("@core/providers/i18n-provider", () => ({
   }),
 }));
 
-vi.mock("@core/providers/useAdminSettingsSync", () => ({
-  useAdminSettingsSync: () => ({
+vi.mock("@core/providers/useUserSettingsSync", () => ({
+  useUserSettingsSync: () => ({
     isSettingsReady: false,
     isTransitioning: false,
   }),
@@ -215,7 +215,7 @@ function buildBootstrapFixture(overrides?: {
       {
         route: "/tenants",
         accessState: "platform_context_required" as const,
-        workspaceKey: "admin",
+        workspaceKey: "user",
         requiredFeature: null,
         requiresTenantContext: false,
       },
@@ -224,7 +224,7 @@ function buildBootstrapFixture(overrides?: {
       targetKind: "workspace",
       route: overrides?.landingRoute ?? "/venue",
       workspaceKey: overrides?.landingWsKey !== undefined ? overrides.landingWsKey : "venue",
-      sourceReason: overrides?.isEnforced ? "RoleEnforced" : "AdminPreference",
+      sourceReason: overrides?.isEnforced ? "RoleEnforced" : "UserPreference",
       isEnforced: Boolean(overrides?.isEnforced),
       enforcingRoleName: overrides?.isEnforced ? "Venue Staff" : null,
       wasFallbackApplied: false,
@@ -247,7 +247,7 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
 
     useNavigationStore.getState().reset();
     useAppStore.setState({
-      user: { id: "u-1", username: "admin" } as never,
+      user: { id: "u-1", username: "user" } as never,
       isAuthenticated: true,
       isAuthTransitioning: false,
       mustChangePassword: false,
@@ -445,20 +445,20 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
     expect(screen.getByTestId("recovery-child")).toBeInTheDocument();
   });
 
-  it("auto-fetches persisted 'admin' workspace on /overview reload when bootstrap pre-hydrated 'crm'", async () => {
+  it("auto-fetches persisted 'user' workspace on /overview reload when bootstrap pre-hydrated 'crm'", async () => {
     window.history.replaceState({}, "", "/overview");
-    useNavigationStore.setState({ activeWorkspaceKey: "admin" });
+    useNavigationStore.setState({ activeWorkspaceKey: "user" });
 
-    const adminStub = new WorkspaceGroup({
-      workspaceId: "ws-admin",
-      workspaceKey: "admin",
-      workspaceNameEn: "Admin",
+    const userStub = new WorkspaceGroup({
+      workspaceId: "ws-user",
+      workspaceKey: "user",
+      workspaceNameEn: "User",
       workspaceNameAr: "الإدارة",
       workspaceIcon: "Shield",
       workspaceSortOrder: 1,
       colorHue: null,
       colorChroma: null,
-      workspaceType: "Admin",
+      workspaceType: "User",
       menuItems: [],
       isLocked: false,
       homeRoute: "/overview",
@@ -508,10 +508,10 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
       navigationData: new NavigationData({
         menuItems: crmPrehydrated.menuItems.map((m) => m.toData()),
         routes: ["/crm", "/crm/leads", "/overview"],
-        workspaceGroups: [adminStub.toData(), crmPrehydrated.toData()],
+        workspaceGroups: [userStub.toData(), crmPrehydrated.toData()],
       }),
       routes: ["/crm", "/crm/leads", "/overview", "/hub"],
-      workspaceRouteMap: { admin: ["/overview"], crm: ["/crm", "/crm/leads"] },
+      workspaceRouteMap: { user: ["/overview"], crm: ["/crm", "/crm/leads"] },
       routeDescriptors: [],
       landingResolution: {
         targetKind: "workspace",
@@ -528,7 +528,7 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
       new NavigationData({
         menuItems: [],
         routes: ["/overview"],
-        workspaceGroups: [adminStub.toData(), crmPrehydrated.toData()],
+        workspaceGroups: [userStub.toData(), crmPrehydrated.toData()],
       }),
     );
 
@@ -541,7 +541,7 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
     );
 
     await waitFor(() => {
-      expect(mockFetchWorkspaceMenu).toHaveBeenCalledWith("admin");
+      expect(mockFetchWorkspaceMenu).toHaveBeenCalledWith("user");
     });
   });
 
@@ -567,7 +567,7 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
 
     expect(mockFetchNavigationBootstrap).not.toHaveBeenCalled();
 
-    // Admin signs in while browser is still at /login?redirect=%2Fcrm%2Fleads
+    // User signs in while browser is still at /login?redirect=%2Fcrm%2Fleads
     await act(async () => {
       useAppStore.setState({ isAuthenticated: true });
     });
@@ -592,17 +592,42 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
     expect(mockFetchNavigationBootstrap).toHaveBeenCalledTimes(1);
   });
 
+  it("waits for a verified principal before fetching navigation with an existing session", async () => {
+    const home = useAppStore.getState().user;
+    expect(home).toBeTruthy();
+    useAppStore.setState({ isAuthenticated: true, _hasHydrated: true, user: null });
+    const client = new QueryClient();
+    const mounted = render(
+      <QueryClientProvider client={client}>
+        <NavigationProvider>
+          <div />
+        </NavigationProvider>
+      </QueryClientProvider>,
+    );
+    try {
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockFetchNavigationBootstrap).not.toHaveBeenCalled();
+      act(() => useAppStore.setState({ user: home }));
+      await waitFor(() => expect(mockFetchNavigationBootstrap).toHaveBeenCalled());
+    } finally {
+      mounted.unmount();
+      client.clear();
+    }
+  });
+
   it("never fires 401 boot workspace fetch when access token is missing or cleared by a child effect during session transition", () => {
-    const adminStub = new WorkspaceGroup({
-      workspaceId: "ws-admin",
-      workspaceKey: "admin",
-      workspaceNameEn: "Admin",
+    const userStub = new WorkspaceGroup({
+      workspaceId: "ws-user",
+      workspaceKey: "user",
+      workspaceNameEn: "User",
       workspaceNameAr: "الإدارة",
       workspaceIcon: "Shield",
       workspaceSortOrder: 1,
       colorHue: null,
       colorChroma: null,
-      workspaceType: "Admin",
+      workspaceType: "User",
       menuItems: [],
       isLocked: false,
       homeRoute: "/overview",
@@ -617,9 +642,9 @@ describe("NavigationProvider single-pass bootstrap, shell/modules/HomePage.tsx &
     mockHasToken = false;
     mockAccessToken = null;
     useNavigationStore.setState({
-      workspaceGroups: [adminStub],
+      workspaceGroups: [userStub],
       workspaces: new Map(),
-      activeWorkspaceKey: "admin",
+      activeWorkspaceKey: "user",
       isInitialLoading: false,
     });
 

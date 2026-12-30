@@ -6,7 +6,7 @@ import { ArrowLeft, MoreHorizontal, Search } from "lucide-react";
 import { BRAND } from "@core/config/branding";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { cn } from "@core/common/utils";
-import { useAdminContext } from "@core/hooks/useAdminContext";
+import { useUserContext } from "@core/hooks/useUserContext";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/providers/permission-provider";
 import { useSettings } from "@core/providers/settings-provider";
@@ -38,7 +38,7 @@ export interface HubTopbarProps {
   onOpenContextSwitcher: () => void;
   /** Optional AI Copilot trigger slot rendered when demo mode is enabled. */
   copilotTrigger?: React.ReactNode;
-  /** Whether the active session is an admin impersonation session. */
+  /** Whether the active session is a user impersonation session. */
   isImpersonating: boolean;
   /** Notifications feed from `useHubPersonalFeeds`. */
   notifications?: HubNotificationsFeed;
@@ -99,7 +99,7 @@ export function HubTopbar({
   const { t, direction } = useI18n();
   const { cardStyle } = useSettings();
   const { logoUrl, vectorLogoUrl, hasCustomLogo, appName, isTenantContext } = useTenantBranding();
-  const { activeTenantName, isPlatform } = useAdminContext();
+  const { activeTenantName, isPlatform } = useUserContext();
   const { hasPermission } = usePermissions();
   const user = useAppStore((s) => s.user);
 
@@ -238,7 +238,7 @@ export function HubTopbar({
             <span className="hidden truncate sm:inline">
               {t("workspaceHub.launchpad.returnToWorkspace", { name: previousWorkspaceName })}
             </span>
-            <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-nx-ink-3 md:inline-block">
+            <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[11px] font-semibold text-nx-ink-3 md:inline-block">
               <bdi dir="ltr">Esc</bdi>
             </kbd>
           </Button>
@@ -258,7 +258,7 @@ export function HubTopbar({
         >
           <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden lg:inline">{t("workspaceHub.launchpad.searchShort")}</span>
-          <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-nx-ink-3 sm:inline-block">
+          <kbd className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[11px] font-semibold text-nx-ink-3 sm:inline-block">
             <bdi dir="ltr">⌘K</bdi>
           </kbd>
         </Button>

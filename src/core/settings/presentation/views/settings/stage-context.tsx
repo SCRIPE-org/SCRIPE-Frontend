@@ -10,11 +10,11 @@
  *
  * `patch` is an UNCOMMITTED slice of Settings. The Stage renders it by wrapping
  * its subtree in a nested SettingsContext whose value is
- * `{ ...committedSettings, ...patch }`. Every primitive in the system already
- * reads that context (Button reads buttonStyle, GenericTable reads tableStyle,
- * GenericForm reads formStyle, Logo reads logoType…), so a peek needs no
- * per-component wiring at all — and it can never write to storage, because the
- * patch lives in this component's state and nowhere else.
+ * `{ ...committedSettings, ...patch }`. Settings-aware surfaces (such as
+ * `Logo`, `Toast`, and table density containers) read that context directly,
+ * while decoupled primitives read root CSS tokens — and a peek can never write
+ * to storage, because the patch lives in this component's state and nowhere
+ * else.
  *
  * Releasing (pointer leaves, focus moves out) drops straight back to the
  * group's default subject with no patch, so the Stage always shows something.

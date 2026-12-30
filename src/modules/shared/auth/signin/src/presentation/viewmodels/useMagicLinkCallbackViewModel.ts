@@ -14,9 +14,9 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useServices } from "@core/providers/service-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { extractAndScrubMagicLinkToken } from "../utils/magicLinkUrl";
-import type { User } from "@modules/auth/core/domain/entities/User";
+import type { SessionPrincipal } from "@modules/auth/core/domain/entities/SessionPrincipal";
 import type { WorkspaceChoice } from "@modules/auth/core/domain/errors/AuthErrors";
-import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import type { UserRole, PermissionCode } from "@core/common/types/permissions";
 import { buildPostAuthEntryUrl } from "../utils/redirect-safety";
 
 /** States of the magic-link callback verification screen. */
@@ -46,7 +46,7 @@ export interface UseMagicLinkCallbackViewModelReturn {
 }
 
 interface SessionPayload {
-  user: User;
+  user: SessionPrincipal;
   mustChangePassword?: boolean;
   requireMfaEnrollment?: boolean;
   subscriptionStatus?: string | null;
@@ -121,7 +121,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
         setAuth(
           payload.user,
           (payload.user.permissions ?? []) as PermissionCode[],
-          (payload.user.roles ?? []) as AdminRole[],
+          (payload.user.roles ?? []) as UserRole[],
           true,
         );
         setSubscriptionInfo(
@@ -223,12 +223,12 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
       setIsSelectingWorkspace(true);
 
       try {
-        const targetTenantId = workspace.isPlatformAdmin ? undefined : workspace.tenantId;
+        const targetTenantId = workspace.isPlatformUser ? undefined : workspace.tenantId;
         const response = await authRepositoryRef.current.verifyMagicLink(
           activeToken,
           targetTenantId,
           false,
-          workspace.isPlatformAdmin,
+          workspace.isPlatformUser,
         );
 
         if (response.requires2FA && response.twoFactorPendingToken) {

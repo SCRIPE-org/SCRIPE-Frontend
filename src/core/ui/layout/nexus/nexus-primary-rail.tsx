@@ -9,7 +9,7 @@
  *  ┌──────────┬
  *  │   LOGO   │  ← Click = navigate home
  *  ├──────────┤
- *  │ Admin    │  ← Current workspace root menu items (icon buttons)
+ *  │ User    │  ← Current workspace root menu items (icon buttons)
  *  │ items... │
  *  ├──────────┤
  *  │ ════════ │  ← Divider (only if pinned workspaces exist)
@@ -25,7 +25,7 @@
  *  │  [👤]   │  ← User Profile
  *  └──────────┘
  *
- * Clicking an Admin root item → secondary rail shows its children.
+ * Clicking a User root item → secondary rail shows its children.
  * Clicking a pinned workspace icon → full workspace transition.
  *
  * Colour: everything reads --nx-* tokens (globals.css) — light/dark resolves
@@ -110,7 +110,7 @@ export function NexusPrimaryRail({
 
   const isRTL = direction === "rtl";
 
-  // ── Handle admin root item click ─────────────────────────────────────────
+  // ── Handle user root item click ─────────────────────────────────────────
   const handleRootItemClick = useCallback(
     (item: MenuItem) => {
       setActiveRootItemId(item.id);
@@ -163,7 +163,7 @@ export function NexusPrimaryRail({
   const activeWorkspaceKey = activeWorkspace?.workspaceKey;
 
   // Filter out "modules-group" from root items (it's legacy; workspaces are in the rail now).
-  const adminRootItems = useMemo(
+  const userRootItems = useMemo(
     () => rootMenuItems.filter((item) => item.slug !== "modules-group"),
     [rootMenuItems],
   );
@@ -172,8 +172,8 @@ export function NexusPrimaryRail({
   // Rules:
   //   1. The ACTIVE workspace is always excluded (you're already there — no point showing it).
   //   2. The FIRST workspace in sort order is ALWAYS included, even without a DB pin row.
-  //      This ensures the admin always has a quick-jump to their primary workspace.
-  //      "First-accessible is always pinned" replaces the old "Admin is always pinned" UX.
+  //      This ensures the user always has a quick-jump to their primary workspace.
+  //      "First-accessible is always pinned" replaces the old "User is always pinned" UX.
   const pinnedWorkspaces = useMemo(() => {
     const activeKey = activeWorkspaceKey;
 
@@ -201,27 +201,27 @@ export function NexusPrimaryRail({
     });
   }, [workspaceGroups, activeWorkspaceKey]);
 
-  // Primary admin workspace: the admin-type workspace with the lowest sort order.
-  // The back button shows ONLY when the admin actually has an admin workspace in their
+  // Primary user workspace: the user-type workspace with the lowest sort order.
+  // The back button shows ONLY when the user actually has a user workspace in their
   // accessible list. CRM-only operators never see a back button.
-  const primaryAdminKey = useMemo(
+  const primaryUserKey = useMemo(
     () =>
       workspaceGroups
-        .filter((ws) => ws.isAdminWorkspace && !ws.isLocked)
+        .filter((ws) => ws.isOperationalUserWorkspace && !ws.isLocked)
         .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder)[0]?.workspaceKey ?? null,
     [workspaceGroups],
   );
-  const isOnPrimaryAdmin = activeWorkspaceKey === primaryAdminKey;
+  const isOnPrimaryUser = activeWorkspaceKey === primaryUserKey;
   // Only show back button when:
-  //   1. Admin has an admin workspace in their access list
+  //   1. User has a user workspace in their access list
   //   2. A workspace IS selected (not on the Hub page where activeWorkspace is null)
-  //   3. Not already on the primary admin workspace
-  const showBackButton = primaryAdminKey !== null && activeWorkspace !== null && !isOnPrimaryAdmin;
+  //   3. Not already on the primary user workspace
+  const showBackButton = primaryUserKey !== null && activeWorkspace !== null && !isOnPrimaryUser;
 
   const hasPinnedWorkspaces = pinnedWorkspaces.length > 0;
 
-  // Calculate index for the magic indicator (admin items only)
-  const activeIndex = adminRootItems.findIndex((i) => i.id === activeRootItem?.id);
+  // Calculate index for the magic indicator (user items only)
+  const activeIndex = userRootItems.findIndex((i) => i.id === activeRootItem?.id);
 
   let indicatorTop = -100; // Hidden offscreen by default
   // The verified workspace accent — --nx-accent tracks --workspace-hue in CSS
@@ -267,7 +267,7 @@ export function NexusPrimaryRail({
           language={language}
           onClick={() => {
             // Clear workspace key so Hub page shows clean state
-            // (secondary rail collapses, back button hides, admin items clear)
+            // (secondary rail collapses, back button hides, user items clear)
             useNavigationStore.getState().setActiveWorkspace(null);
             const normalizedPath = pathname.toLowerCase().replace(/\/+$/, "") || "/";
             if (normalizedPath !== "/hub") {
@@ -277,16 +277,16 @@ export function NexusPrimaryRail({
           }}
         />
 
-        {/* ── Back button — visible only when admin has an admin workspace AND is not on it ── */}
-        {/* CRM-only operators never see this — they have no admin workspace in their access list. */}
+        {/* ── Back button — visible only when user has a user workspace AND is not on it ── */}
+        {/* CRM-only operators never see this — they have no user workspace in their access list. */}
         {showBackButton && (
           <>
-            <BackButton isRTL={isRTL} label={t("chrome.backToAdmin")} onClick={goBackWorkspace} />
+            <BackButton isRTL={isRTL} label={t("chrome.backToUser")} onClick={goBackWorkspace} />
             <Divider />
           </>
         )}
 
-        {/* ── Scrollable area: Admin items + Pinned workspace icons ── */}
+        {/* ── Scrollable area: User items + Pinned workspace icons ── */}
         <div
           className="nexus-rail-scroll relative flex w-full flex-1 flex-col items-center"
           style={{
@@ -298,7 +298,7 @@ export function NexusPrimaryRail({
           onMouseEnter={(e) => e.currentTarget.classList.add("is-hovered")}
           onMouseLeave={(e) => e.currentTarget.classList.remove("is-hovered")}
         >
-          {/* Magic Sliding Indicator (admin root items only) — carries the ONE
+          {/* Magic Sliding Indicator (user root items only) — carries the ONE
               --nx-glow on this screen */}
           <ActiveIndicator
             indicatorTop={indicatorTop}
@@ -307,8 +307,8 @@ export function NexusPrimaryRail({
             isRTL={isRTL}
           />
 
-          {/* Admin root items as icon buttons */}
-          {adminRootItems.map((item) => (
+          {/* User root items as icon buttons */}
+          {userRootItems.map((item) => (
             <RootItemButton
               key={item.id}
               item={item}
@@ -398,7 +398,7 @@ export function NexusPrimaryRail({
               The bell still honours the showNotifications setting — the
               regression that hid it for everyone was the setting's DEFAULT
               (false in settings/defaults.ts while nothing read the flag), not
-              this wiring. Default is true now; an admin who switches it off
+              this wiring. Default is true now; a user who switches it off
               collapses the cluster to the avatar alone and the rhythm holds. */}
           <div className="flex w-full flex-col items-center gap-2">
             {showNotifications && (
