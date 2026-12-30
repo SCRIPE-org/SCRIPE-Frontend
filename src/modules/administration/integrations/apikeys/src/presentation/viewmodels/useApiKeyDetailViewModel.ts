@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useLayoutEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useApiKeyExpiryRefresh } from "./useApiKeyExpiryRefresh";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
@@ -83,6 +84,9 @@ export function useApiKeyDetailViewModel(keyId: string) {
 
   const restricted = useIsApiKeyFieldRestricted();
   const hideLifecycle = isApiKeyLifecycleRestricted(restricted);
+  useApiKeyExpiryRefresh(
+    isScopeReady && !hideLifecycle && detailQuery.data ? [detailQuery.data] : [],
+  );
   const lifecycleStatus = hideLifecycle ? null : detailQuery.data?.status;
   const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_UPDATE) && !hideLifecycle;
   const rotation = useApiKeyIssuance(

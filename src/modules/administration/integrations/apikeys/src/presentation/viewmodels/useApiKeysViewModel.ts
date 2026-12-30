@@ -22,6 +22,7 @@ import { integrationsContainer } from "@modules/integrations/di";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
+import { useApiKeyExpiryRefresh } from "./useApiKeyExpiryRefresh";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { usePermissionCatalog } from "@core/hooks/use-permission-catalog";
 import { resolveBilingualLabel } from "@core/common/utils";
@@ -124,6 +125,10 @@ export function useApiKeysViewModel() {
     (item) =>
       (!term || item.name.toLowerCase().includes(term)) &&
       (selectedScope === null || item.scopesList.includes(selectedScope)),
+  );
+  // The expired-only filter must also pick up newly expired keys.
+  useApiKeyExpiryRefresh(
+    isScopeReady && !hideStatus && !vm.isPlaceholderData && !vm.error ? pageItems : [],
   );
   const items = selectedStatus
     ? pageItems.filter((item) => item.status === selectedStatus)
