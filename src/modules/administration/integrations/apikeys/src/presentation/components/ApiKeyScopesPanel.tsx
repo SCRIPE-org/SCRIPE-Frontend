@@ -13,7 +13,7 @@ import { Alert, AlertDescription } from "@core/ui/alert";
 import { ApiKeyScopePicker } from "./ApiKeyScopePicker";
 import { Input } from "@core/ui/input";
 import { Skeleton } from "@core/ui/skeleton";
-import { resolveBilingualLabel } from "@core/common/utils";
+import { resolveBilingualLabel, resolveIntlLocale } from "@core/common/utils";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 
 type Permission = PermissionCatalogItem & {
@@ -54,7 +54,7 @@ export function ApiKeyScopesPanel({
   onRetryCatalog,
 }: ApiKeyScopesPanelProps) {
   const { t, language } = useI18n();
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const restricted = useIsApiKeyFieldRestricted();
   const changes = draft?.changes;
   const [query, setQuery] = useState("");
@@ -306,7 +306,10 @@ export function ApiKeyScopesPanel({
                     codes.length > 0 && (
                       <div key={kind} className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="me-1 text-xs font-medium text-nx-ink-2">
-                          {t("apikeys.scopesPanel." + kind)} ({numbers.format(codes.length)})
+                          {kind === "pendingAdded"
+                            ? t("apikeys.scopesPanel.pendingAdded")
+                            : t("apikeys.scopesPanel.pendingRemoved")}{" "}
+                          ({numbers.format(codes.length)})
                         </span>
                         {codes.map((code) => (
                           <bdi

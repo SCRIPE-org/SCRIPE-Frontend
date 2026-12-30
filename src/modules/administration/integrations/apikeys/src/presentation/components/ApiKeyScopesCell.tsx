@@ -1,3 +1,4 @@
+import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -46,8 +47,9 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] }) {
               size="sm"
               className="min-h-8 shrink-0 gap-1 rounded-nx-md px-2 py-1 text-xs font-semibold text-nx-accent"
             >
-              <bdi dir="ltr">+{new Intl.NumberFormat(language).format(extra)}</bdi>{" "}
-              {t("apikeys.more")}
+              {t("apikeys.more", {
+                value: new Intl.NumberFormat(resolveIntlLocale(language)).format(extra),
+              })}
               <span className="sr-only"> {t("apikeys.allScopes")}</span>
             </Button>
           </PopoverTrigger>

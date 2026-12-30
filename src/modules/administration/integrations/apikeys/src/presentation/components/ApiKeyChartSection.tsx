@@ -8,7 +8,7 @@ import { SectionState } from "@core/ui/section-state";
 import { ScripeAreaChart, ScripeBarChart, chartColor } from "@core/ui/chart";
 import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatTimeUtc, formatDateUtc } from "@core/common/utils";
+import { formatTimeUtc, formatDateUtc, resolveIntlLocale } from "@core/common/utils";
 
 interface ApiKeyChartSectionProps {
   data: ApiKeyChartDataPoint[];
@@ -45,8 +45,8 @@ export function ApiKeyChartSection({
     metric: t(`apikeys.chart.view.${view}`),
     range: t(`apikeys.chart.range.${range}`),
   });
-  const number = new Intl.NumberFormat(language);
-  const percent = new Intl.NumberFormat(language, {
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
+  const percent = new Intl.NumberFormat(resolveIntlLocale(language), {
     style: "percent",
     maximumSignificantDigits: 4,
   });

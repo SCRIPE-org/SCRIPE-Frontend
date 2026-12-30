@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { Activity, CircleCheck, Gauge, Timer, type LucideIcon } from "lucide-react";
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
@@ -103,16 +104,16 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
     );
   }
 
-  const number = new Intl.NumberFormat(language);
-  const decimal = new Intl.NumberFormat(language, {
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
+  const decimal = new Intl.NumberFormat(resolveIntlLocale(language), {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const successPercent = new Intl.NumberFormat(language, {
+  const successPercent = new Intl.NumberFormat(resolveIntlLocale(language), {
     style: "percent",
     maximumFractionDigits: 3,
   });
-  const quotaPercent = new Intl.NumberFormat(language, {
+  const quotaPercent = new Intl.NumberFormat(resolveIntlLocale(language), {
     style: "percent",
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,

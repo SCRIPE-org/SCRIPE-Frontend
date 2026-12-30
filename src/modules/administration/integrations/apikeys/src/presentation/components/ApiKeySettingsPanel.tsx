@@ -1,10 +1,12 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "../viewmodels/apiKeyAddresses";
 import { Bell, CalendarDays, Gauge, Layers, Network, Pencil, ShieldCheck, Zap } from "lucide-react";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { useI18n } from "@core/providers/i18n-provider";
+import { apiKeyGuide } from "../apiKeyGuide";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
@@ -81,7 +83,7 @@ export function ApiKeySettingsPanel({
   const draft = edits?.values;
   const editable = canUpdate && detail.status === "active";
   const visibleLimits = limits.filter(({ field }) => !restricted(field));
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const rows = [
     ...visibleLimits.flatMap(({ field, label, icon }) => {
       const row = { field, label, icon, value: detail[field] };
@@ -98,7 +100,7 @@ export function ApiKeySettingsPanel({
           field: "burstAllowancePercent",
           label: "apikeys.settings.burst",
           icon: Zap,
-          value: new Intl.NumberFormat(language, { style: "percent" }).format(
+          value: new Intl.NumberFormat(resolveIntlLocale(language), { style: "percent" }).format(
             detail.burstAllowancePercent / 100,
           ),
         },
@@ -235,7 +237,7 @@ export function ApiKeySettingsPanel({
   if (patch.ipWhitelist != null) {
     const issue = validateApiKeyAddresses(patch.ipWhitelist);
     const normalized = normalizeApiKeyAddresses(patch.ipWhitelist);
-    if (issue) errors.ipWhitelist = t("apikeys.guide." + issue);
+    if (issue) errors.ipWhitelist = apiKeyGuide(t)(issue);
     else if (normalized === (detail.ipWhitelist ?? "")) delete patch.ipWhitelist;
     else if (!normalized) errors.ipWhitelist = t("apikeys.settings.whitelistRequired");
     else patch.ipWhitelist = normalized;

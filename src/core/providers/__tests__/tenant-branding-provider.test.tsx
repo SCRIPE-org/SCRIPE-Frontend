@@ -142,6 +142,76 @@ describe("TenantBrandingProvider refresh metadata, null mirror clearing, and pre
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ["Keys | SCRIPE", "Keys | Club", "Dashboard | Club"],
+    ["Keys | Club", "Keys | Club", "Dashboard | Club"],
+    ["Keys | SCRIPE Club", "Keys | SCRIPE Club", "Dashboard | Club"],
+    ["Keys | SCRIPE", "Keys | Club", null],
+  ] as const)(
+    "only restores a title it still owns (%s → %s → %s)",
+    async (initial, branded, next) => {
+      const previous = document.title;
+      try {
+        document.title = initial;
+        mockApiGet.mockResolvedValueOnce({ tenantId: "t1", name: "Club", displayName: "Club" });
+        const view = render(
+          <TenantBrandingProvider>
+            <BrandingProbe />
+          </TenantBrandingProvider>,
+        );
+        await waitFor(() => expect(screen.getByTestId("app-name").textContent).toBe("Club"));
+        expect(document.title).toBe(branded);
+        if (next) document.title = next;
+        view.unmount();
+        expect(document.title).toBe(next ?? initial);
+      } finally {
+        document.title = previous;
+      }
+    },
+  );
+
+  it.each(["Club", "Club | SCRIPE"])(
+    "leaves a replacement title with the same text intact for %s",
+    async (name) => {
+      const previous = document.title;
+      try {
+        document.title = "Keys | SCRIPE";
+        mockApiGet.mockResolvedValueOnce({ tenantId: "t1", name, displayName: name });
+        const view = render(
+          <TenantBrandingProvider>
+            <BrandingProbe />
+          </TenantBrandingProvider>,
+        );
+        await waitFor(() => expect(document.title).toBe(`Keys | ${name}`));
+        const replacement = document.createElement("title");
+        replacement.textContent = document.title;
+        document.head.querySelector("title")!.replaceWith(replacement);
+        view.unmount();
+        expect(document.title).toBe(`Keys | ${name}`);
+      } finally {
+        document.title = previous;
+      }
+    },
+  );
+
+  it("does not append an already applied tenant name ending in the platform name", async () => {
+    const previous = document.title;
+    try {
+      const name = "Club | SCRIPE";
+      document.title = `Keys | ${name}`;
+      mockApiGet.mockResolvedValueOnce({ tenantId: "t1", name, displayName: name });
+      render(
+        <TenantBrandingProvider>
+          <BrandingProbe />
+        </TenantBrandingProvider>,
+      );
+      await waitFor(() => expect(screen.getByTestId("app-name").textContent).toBe(name));
+      expect(document.title).toBe(`Keys | ${name}`);
+    } finally {
+      document.title = previous;
+    }
+  });
+
   it("refreshes PREF_DASHBOARD_SETTINGS override metadata even when dashboardThemeJson stays identical, and clears stale defaults when refreshed dashboardThemeJson is null", async () => {
     const sharedThemeJson = JSON.stringify({ colorTheme: "lime", layoutTemplate: "minimal" });
     mockApiGet

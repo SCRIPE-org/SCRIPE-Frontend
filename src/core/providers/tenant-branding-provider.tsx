@@ -411,10 +411,19 @@ export function TenantBrandingProvider({ children }: TenantBrandingProviderProps
   // ── Gap 2b: Update document title with tenant name ──
   useEffect(() => {
     if (typeof document === "undefined" || !isTenantContext) return;
-    const originalTitle = document.title;
-    document.title = document.title.replace(BRAND.name, appName);
+    const title = document.head.querySelector("title");
+    if (!title) return;
+    const original = title.textContent;
+    if (original === appName || original.endsWith(` | ${appName}`)) return;
+    if (original !== BRAND.name && !original.endsWith(` | ${BRAND.name}`)) return;
+    const branded = original.slice(0, -BRAND.name.length) + appName;
+    if (branded === original) return;
+    title.textContent = branded;
     return () => {
-      document.title = originalTitle;
+      // Navigation or the route's localized title may have taken ownership.
+      if (document.head.querySelector("title") === title && title.textContent === branded) {
+        title.textContent = original;
+      }
     };
   }, [appName, isTenantContext]);
 

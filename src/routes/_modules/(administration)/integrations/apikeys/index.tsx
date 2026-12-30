@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { routeHead } from "@/shell/route-head";
+import { apiKeyHead } from "./-head";
+import { useApiKeyHead } from "./-useApiKeyHead";
 import Loading from "@/shell/modules/pending/DirectoryPending";
 import PageError from "@/shell/modules/Error";
 import NotFound from "@/shell/modules/NotFound";
@@ -8,17 +9,14 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 export const Route = createFileRoute("/_modules/(administration)/integrations/apikeys/")({
   component: ApiKeysPage,
-  head: () =>
-    routeHead({
-      title: "API Keys",
-      description: "Generate and manage API Keys for programmatic integration access",
-    }),
+  head: () => apiKeyHead("list"),
   pendingComponent: Loading,
   errorComponent: PageError,
   notFoundComponent: NotFound,
 });
 
 function ApiKeysPage() {
+  useApiKeyHead("list");
   return (
     <ModuleErrorBoundary moduleName="apikeys.title">
       <ApiKeysView />

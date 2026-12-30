@@ -79,7 +79,10 @@ export function resolveBilingualLabel(en: string, ar: string, language: string):
   return language === "ar" ? ar : en;
 }
 
-export function formatDate(date: string | Date | null | undefined, locale: string = "ar-EG-u-nu-latn") {
+export function formatDate(
+  date: string | Date | null | undefined,
+  locale: string = "ar-EG-u-nu-latn",
+) {
   try {
     // Handle null/undefined cases
     if (date === null || date === undefined || date === "") {
@@ -102,7 +105,10 @@ export function formatDate(date: string | Date | null | undefined, locale: strin
   }
 }
 
-export function formatDateTime(date: string | Date | null | undefined, locale: string = "ar-EG-u-nu-latn") {
+export function formatDateTime(
+  date: string | Date | null | undefined,
+  locale: string = "ar-EG-u-nu-latn",
+) {
   try {
     // Handle null/undefined cases
     if (date === null || date === undefined || date === "") {
@@ -358,7 +364,7 @@ export function formatDateUtc(date: string | Date | null | undefined, locale = "
 
   if (locale && locale !== "en") {
     try {
-      const normalizedLocale = locale.startsWith("ar") ? "ar-EG" : locale;
+      const normalizedLocale = locale.startsWith("ar") ? resolveIntlLocale("ar") : locale;
       return new Intl.DateTimeFormat(normalizedLocale, {
         month: "short",
         day: "numeric",

@@ -3,7 +3,7 @@
 import { History } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { parseUtcDate } from "@core/common/utils";
+import { parseUtcDate, resolveIntlLocale } from "@core/common/utils";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { ApiKeyTimestamp, useApiKeyTimeFormat } from "./ApiKeyTimestamp";
@@ -23,7 +23,7 @@ function grants(text: string) {
 export function ApiKeyScopeHistory({ detail }: { detail: ApiKeyDetail }) {
   const restricted = useIsApiKeyFieldRestricted();
   const { t, language } = useI18n();
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const timeFormat = useApiKeyTimeFormat();
   if (
     restricted("scopes") ||

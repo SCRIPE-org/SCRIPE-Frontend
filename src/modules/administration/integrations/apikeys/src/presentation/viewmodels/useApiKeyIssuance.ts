@@ -40,6 +40,11 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   const client = useQueryClient();
   const { t } = useI18n();
   const { error } = useEnhancedToast();
+  // A language switch must update feedback without changing the owner of a pending credential.
+  const translator = useRef(t);
+  useLayoutEffect(() => {
+    translator.current = t;
+  }, [t]);
   const enabled = allowed && isScopeReady;
   const [owner, setOwner] = useState({ tenantScope, epoch, keyId, enabled, expiresAt });
   const [reveal, setReveal] = useState<{ secret: string } | null>(null);
@@ -111,11 +116,13 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
   }
 
   function failure(description: string) {
+    const t = translator.current;
     error({ title: t("common.error"), description });
     return { message: description };
   }
 
   function uncertaintyMessage() {
+    const t = translator.current;
     return keyId ? t("apikeys.rotate.unconfirmed") : t("apikeys.issuanceUnconfirmed");
   }
 
@@ -171,6 +178,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       return { id: result.id };
     } catch (cause) {
       if (!current()) return;
+      const t = translator.current;
       if (keyId && isRotationConflict(cause)) return failure(t("apikeys.rotate.changed"));
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));

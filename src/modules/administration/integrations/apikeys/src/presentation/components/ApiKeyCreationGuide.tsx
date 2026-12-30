@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntlLocale } from "@core/common/utils";
 import { useRef } from "react";
 import {
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { CustomFieldsExtensionTrigger } from "@core/crud/components/crud-write-form";
 import { useI18n } from "@core/providers/i18n-provider";
+import { apiKeyGuide } from "../apiKeyGuide";
 import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -87,13 +89,13 @@ const titles = {
   permissions: "permissionTitle",
   security: "securityTitle",
   review: "reviewTitle",
-};
+} as const;
 const hints = {
   basics: "purposeHint",
   permissions: "permissionHint",
   security: "securityHint",
   review: "reviewHint",
-};
+} as const;
 
 export function ApiKeyCreationGuide(props: CreationProps) {
   const { t, direction, language } = useI18n();
@@ -101,7 +103,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const layout = resolveFormLayout({ spacingSize });
   const guide = useApiKeyCreationGuide(props);
   const { step, index, visible, values, selected, reviewing, busy, locked, issued } = guide;
-  const label = (key: string) => t("apikeys.guide." + key);
+  const label = apiKeyGuide(t);
   const StepIcon = icons[step];
   const showCatalog =
     !issued &&
@@ -122,11 +124,11 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const days = String(values.expiryDays ?? "");
   const selectedDuration = guide.customExpiry ? "custom" : days;
   const durationControl = useRef<HTMLButtonElement>(null);
-  const numbers = new Intl.NumberFormat(language);
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const duration = !guide.expirySelected
     ? undefined
     : guide.customExpiry
-      ? t("apikeys.guide.days", {
+      ? label("days", {
           count: Number(days),
           days: numbers.format(Number(days)),
         })
@@ -142,7 +144,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const networkSummary = guide.addressIssue
     ? label("checkAddresses")
     : openNetwork
-      ? label({ v4: "allV4", v6: "allV6", both: "allNetworks" }[openNetwork])
+      ? label(({ v4: "allV4", v6: "allV6", both: "allNetworks" } as const)[openNetwork])
       : count
         ? numbers.format(count)
         : label(guide.restrictNetwork ? "unset" : "noIpLimit");
@@ -708,7 +710,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   {label("practices")}
                 </h3>
                 <ul className="space-y-3 border-t border-nx-line pt-3 text-sm leading-relaxed text-nx-ink">
-                  {["purposeTip", "accessTip", "expiryTip"].map((key) => (
+                  {(["purposeTip", "accessTip", "expiryTip"] as const).map((key) => (
                     <li key={key} className="flex items-start gap-2">
                       <Check
                         aria-hidden="true"
