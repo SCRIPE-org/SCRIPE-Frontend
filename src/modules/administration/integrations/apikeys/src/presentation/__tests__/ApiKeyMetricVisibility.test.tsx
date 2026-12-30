@@ -116,6 +116,29 @@ describe("API key metric visibility", () => {
     },
   );
 
+  it("links to the configured guide without sending the record or a referring URL", () => {
+    vi.stubEnv("VITE_DOCS_URL", "https://docs.example.test/old?test=1#old");
+    try {
+      const view = render(<ApiKeyDetailView />);
+      fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
+      const link = view.getByRole("link", { name: "apikeys.quickstart.docs" });
+      expect(link).toHaveAttribute(
+        "href",
+        "https://docs.example.test/technical/modules/integrations-overview#api-key-usage",
+      );
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(view.getByText("apikeys.quickstart.url")).toBeVisible();
+      expect(view.getByText("apikeys.quickstart.secret")).toBeVisible();
+      expect(view.getByText("apikeys.quickstart.run")).toBeVisible();
+      expect(view.getByRole("tabpanel")).toHaveTextContent("Read-Host");
+      fireEvent.mouseDown(view.getAllByRole("tab")[1]!, { button: 0 });
+      expect(view.getByRole("tabpanel")).toHaveTextContent('set /p "SCRIPE_API_URL=');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("keeps server examples accessible after usage, without replacing the chart", () => {
     const view = render(<ApiKeyDetailView />);
     expect(view.container).toHaveTextContent("chart-panel");

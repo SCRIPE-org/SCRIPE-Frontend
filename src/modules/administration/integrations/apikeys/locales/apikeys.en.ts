@@ -329,8 +329,15 @@ export const en = {
       guide: "How to use this key",
       server:
         "Run the example on a trusted server. Keep the key out of browser code, URLs and logs.",
-      url: "Full HTTPS URL of a trusted SCRIPE GET endpoint this key can already access.",
-      secret: "Inject the full key from your secret manager at runtime. The prefix won’t work.",
+      docs: "Open setup guide",
+      urlTitle: "Get the request URL",
+      url: "Ask your integration owner for the full HTTPS GET URL for your environment and tenant, including the versioned path and required scope. Confirm the scope on this key. If the URL is missing, stop. Don’t use the dashboard or docs address.",
+      secretTitle: "Set the server variables",
+      runTitle: "Run one request",
+      run: "Choose your client and copy the example. Run it in the same environment. A 2xx status means the request succeeded.",
+      prompt:
+        "To set the URL for this session, run the command below and paste only the approved URL at the prompt.",
+      secret: "t’t work.",
       language: "Choose a client",
       copy: "Copy example",
       copied: "Example copied without a key.",

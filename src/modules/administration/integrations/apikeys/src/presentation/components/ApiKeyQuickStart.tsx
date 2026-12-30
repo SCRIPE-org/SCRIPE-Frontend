@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import {
+  BookOpen,
+  ExternalLink,
   Braces,
   Check,
   ChevronDown,
@@ -13,6 +15,8 @@ import {
   Terminal,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { portalLink } from "@core/routing/docs";
+import Link from "@core/routing/link";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@core/ui/collapsible";
@@ -58,6 +62,19 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
       <output className="block text-xs text-nx-ink-2">
         {result && <span className="block px-3 pt-2">{t(`apikeys.quickstart.${result}`)}</span>}
       </output>
+      {(client === "powershell" || client === "cmd") && (
+        <div className="grid min-w-0 gap-1 border-b border-nx-line px-3 py-2 text-sm">
+          <span>{t("apikeys.quickstart.prompt")}</span>
+          <code
+            dir="ltr"
+            className="whitespace-pre-wrap text-start text-xs [overflow-wrap:anywhere]"
+          >
+            {client === "powershell"
+              ? "$env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'"
+              : 'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "'}
+          </code>
+        </div>
+      )}
       {client === "cmd" && (
         <div className="grid gap-1 border-b border-nx-line p-3 text-sm">
           <span>{t("apikeys.quickstart.saveConfig")}</span>
@@ -79,6 +96,8 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
 /** This guide accepts no credential. Active keys can revisit it after the first request. */
 export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
   const { t } = useI18n();
+  const docs = portalLink("/technical/modules/integrations-overview");
+  docs.hash = "api-key-usage";
   const [manualOpen, setManualOpen] = useState<boolean>();
   return (
     <Card className="min-w-0 overflow-hidden">
@@ -113,24 +132,45 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="grid min-w-0 gap-3 border-t border-nx-line px-4 py-3">
-            <p className="flex items-start gap-2 text-sm text-nx-ink-2">
-              <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0 text-nx-accent" />
-              {t("apikeys.quickstart.server")}
-            </p>
-            <dl className="grid min-w-0 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-              <dt>
-                <code dir="ltr" className="text-xs font-semibold">
-                  SCRIPE_API_URL
-                </code>
-              </dt>
-              <dd className="text-nx-ink-2">{t("apikeys.quickstart.url")}</dd>
-              <dt>
-                <code dir="ltr" className="text-xs font-semibold">
-                  SCRIPE_API_KEY
-                </code>
-              </dt>
-              <dd className="text-nx-ink-2">{t("apikeys.quickstart.secret")}</dd>
-            </dl>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <p className="flex items-center gap-2 text-sm text-nx-ink-2">
+                <LockKeyhole aria-hidden className="size-4 shrink-0 text-nx-accent" />
+                {t("apikeys.quickstart.server")}
+              </p>
+              <Button asChild variant="ghost" size="sm" className="gap-1.5">
+                <Link href={docs.href} target="_blank" rel="noopener noreferrer">
+                  <BookOpen aria-hidden className="size-4" />
+                  {t("apikeys.quickstart.docs")}
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </Link>
+              </Button>
+            </div>
+            <ol className="grid min-w-0 gap-3 text-sm">
+              {(["url", "secret", "run"] as const).map((step, index) => (
+                <li key={step} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden
+                    className="grid size-6 shrink-0 place-items-center rounded-full bg-nx-accent-wash font-semibold text-nx-ink"
+                  >
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold leading-6 text-nx-ink">
+                      {t(`apikeys.quickstart.${step}Title`)}
+                      {step !== "run" && (
+                        <code
+                          dir="ltr"
+                          className="rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 text-xs"
+                        >
+                          {step === "url" ? "SCRIPE_API_URL" : "SCRIPE_API_KEY"}
+                        </code>
+                      )}
+                    </div>
+                    <p className="leading-5 text-nx-ink-2">{t(`apikeys.quickstart.${step}`)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
             <Tabs defaultValue="powershell" className="min-w-0">
               <TabsList
                 variant="pill"
