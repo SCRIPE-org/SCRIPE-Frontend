@@ -2,7 +2,11 @@ import { useEffect, useReducer } from "react";
 import { parseUtcDate } from "@core/common/utils";
 import type { ApiKeyStatus } from "../../domain/entities/ApiKeyLifecycle";
 
-type ExpiringKey = { readonly expiresAt?: string | null; readonly status: ApiKeyStatus };
+type ExpiringKey = {
+  readonly expiresAt?: string | null;
+  readonly revokedAt?: string | null;
+  readonly status: ApiKeyStatus;
+};
 
 // The browser accepts a signed 32-bit delay. Longer durations need a second wake-up.
 const maxTimerDelay = 2_147_483_647;
@@ -12,7 +16,8 @@ export function useApiKeyExpiryRefresh(keys: readonly ExpiringKey[]) {
   const [, refresh] = useReducer((revision: number) => revision + 1, 0);
   let deadline = Infinity;
   for (const key of keys) {
-    if (key.expiresAt && key.status === "active") {
+    // Activity can be unknown while a visible expiry still determines the next status.
+    if (key.revokedAt === null && key.expiresAt && key.status !== "expired") {
       const expiry = parseUtcDate(key.expiresAt);
       if (expiry) deadline = Math.min(deadline, expiry.getTime());
     }

@@ -271,6 +271,31 @@ describe("API key list revocation", () => {
     expect(latest().config.customTableProps?.searchValue).toBe("");
     expect(latest().viewModel.items).toEqual([row]);
   });
+  it("refreshes unknown activity only when expiry is known and revocation is explicitly absent", () => {
+    vi.useFakeTimers();
+    try {
+      const expiresAt = new Date(Date.now() + 1_000).toISOString();
+      const unknown = row.copyWith({ isActive: false, expiresAt });
+      const { result, rerender, unmount } = renderHook(
+        (key: ApiKey) => {
+          useApiKeyExpiryRefresh([key]);
+          return key.status;
+        },
+        { initialProps: unknown.copyWith({ revokedAt: undefined }) },
+      );
+      expect(vi.getTimerCount()).toBe(0);
+      rerender(unknown);
+      expect(result.current).toBe("unknown");
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      expect(result.current).toBe("expired");
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rearms a long expiry and releases the timer when the visible page changes", () => {
     vi.useFakeTimers();
     try {
