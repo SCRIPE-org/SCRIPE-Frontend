@@ -275,7 +275,7 @@ describe("API key metric visibility", () => {
       expect(await view.findByText("apikeys.quickstart.copied")).toBeVisible();
       expect(view.queryByText("apikeys.quickstart.failed")).toBeNull();
       expect(writeText).toHaveBeenLastCalledWith(
-        "$env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'",
+        "$env:SCRIPE_API_URL = $null; $env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'",
       );
       copy("copy");
       const request = writeText.mock.lastCall![0];

@@ -84,7 +84,7 @@ function Example({ client }: { client: keyof typeof apiKeyExamples }) {
           label="copySetup"
           code={
             client === "powershell"
-              ? "$env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'"
+              ? "$env:SCRIPE_API_URL = $null; $env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'"
               : 'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "'
           }
         />
