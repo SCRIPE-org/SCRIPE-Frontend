@@ -340,11 +340,16 @@ export const en = {
       secret:
         "Set SCRIPE_API_URL to that URL. Inject the full key as SCRIPE_API_KEY from your secret manager at runtime. The prefix alone will not work.",
       language: "Choose a client",
-      copy: "Copy example",
-      copied: "Example copied without a key.",
-      failed: "Select the example and copy it manually.",
-      saveConfig:
-        "Save the example as scripe.curl and run this command in CMD. A code of 000 means curl received no HTTP status.",
+      copy: "Copy request",
+      copyConfig: "Copy curl config",
+      copySetup: "Copy URL setup",
+      copyRun: "Copy command",
+      copied: "Copied without the key.",
+      failed: "Select the text below and copy it manually.",
+      request: "Run this GET request in your server environment.",
+      saveConfig: "Save the following settings as scripe.curl.",
+      launch:
+        "From the same folder, run this command in CMD. A code of 000 means curl received no HTTP status.",
       result:
         "The example prints only the status. Check the key for 401 and permissions for 403. For 429, check the Retry-After response header in your server client before retrying. For 503, check service availability. Requests may count toward your quota.",
       powershell: "PowerShell",

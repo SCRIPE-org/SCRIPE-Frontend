@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartNoAxesCombined } from "lucide-react";
-import { useState } from "react";
+import type { ChartRange, ChartView } from "../viewmodels/useApiKeyDetailViewModel";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@core/ui/toggle-group";
 import { SectionState } from "@core/ui/section-state";
@@ -10,35 +10,38 @@ import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatTimeUtc, formatDateUtc } from "@core/common/utils";
 
-type ChartView = "volume" | "errors" | "response";
-type RangePreset = "24h" | "7d" | "30d";
-
 interface ApiKeyChartSectionProps {
   data: ApiKeyChartDataPoint[];
   isLoading: boolean;
-  onRangeChange: (preset: RangePreset) => void;
+  view: ChartView;
+  onViewChange: (view: ChartView) => void;
+  range: ChartRange;
+  onRangeChange: (preset: ChartRange) => void;
 }
 
 const VIEWS: ChartView[] = ["volume", "errors", "response"];
-const RANGES: RangePreset[] = ["24h", "7d", "30d"];
+const RANGES: ChartRange[] = ["24h", "7d", "30d"];
 const CHART_HEIGHT = 200;
 
 /**
  * Documentation for module export
  */
-export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyChartSectionProps) {
+export function ApiKeyChartSection({
+  data,
+  isLoading,
+  view,
+  onViewChange,
+  range,
+  onRangeChange,
+}: ApiKeyChartSectionProps) {
   const { t, language, direction } = useI18n();
   // Server-side hourly and daily buckets start in UTC, regardless of the display zone.
   const title = `${t("apikeys.chart.title")} (${t("apikeys.utc")})`;
   const milliseconds = t("apikeys.stats.milliseconds");
-  const [view, setView] = useState<ChartView>("volume");
-  const [range, setRange] = useState<RangePreset>("24h");
 
   const handleRangeChange = (r: string) => {
-    if (!r) return;
-    const preset = r as RangePreset;
-    setRange(preset);
-    onRangeChange(preset);
+    const preset = RANGES.find((value) => value === r);
+    if (preset) onRangeChange(preset);
   };
 
   const formatted = data.map((d) => ({
@@ -107,7 +110,10 @@ export function ApiKeyChartSection({ data, isLoading, onRangeChange }: ApiKeyCha
               className="w-full sm:w-auto"
               size="sm"
               value={view}
-              onValueChange={(v) => v && setView(v as ChartView)}
+              onValueChange={(value) => {
+                const metric = VIEWS.find((item) => item === value);
+                if (metric) onViewChange(metric);
+              }}
               aria-label={t("apikeys.chart.viewGroup")}
             >
               {VIEWS.map((v) => (

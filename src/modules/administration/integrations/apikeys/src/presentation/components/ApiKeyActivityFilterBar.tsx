@@ -4,6 +4,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ActivityParams } from "../../domain/interfaces/IApiKeyDetailService";
 import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -14,6 +15,7 @@ import { useI18n } from "@core/providers/i18n-provider";
  * Properties passed to the ApiKeyActivityFilterBar component.
  */
 export interface ApiKeyActivityFilterBarProps {
+  applied: Pick<ActivityParams, "endpoint" | "method" | "statusCode">;
   /** Whether activity data is currently fetching */
   isLoading: boolean;
   /** Callback fired when filter values are applied */
@@ -27,13 +29,14 @@ export interface ApiKeyActivityFilterBarProps {
  * @returns JSX element containing the filter inputs and actions.
  */
 export function ApiKeyActivityFilterBar({
+  applied,
   isLoading,
   onFilterChange,
 }: ApiKeyActivityFilterBarProps) {
   const { t, direction } = useI18n();
-  const [endpointInput, setEndpointInput] = useState("");
-  const [method, setMethod] = useState("all");
-  const [statusInput, setStatusInput] = useState("");
+  const [endpointInput, setEndpointInput] = useState(applied.endpoint ?? "");
+  const [method, setMethod] = useState(applied.method ?? "all");
+  const [statusInput, setStatusInput] = useState(applied.statusCode?.toString() ?? "");
 
   const handleApplyFilters = () => {
     onFilterChange({
