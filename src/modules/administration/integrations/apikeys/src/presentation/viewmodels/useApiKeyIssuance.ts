@@ -12,7 +12,14 @@ function isRejected(cause: unknown) {
   return typeof cause === "object" && cause !== null && "status" in cause && cause.status === 422;
 }
 
-export class ApiKeyQuotaUnavailableError extends Error {}
+export class ApiKeyQuotaError extends Error {
+  readonly translationKey: "apikeys.quotaExceeded" | "apikeys.quotaUnavailable";
+
+  constructor(key: ApiKeyQuotaError["translationKey"], message: string) {
+    super(message);
+    this.translationKey = key;
+  }
+}
 
 // A status alone cannot rule out a completed write with a lost secret.
 function matchesFailure(cause: unknown, status: number, code: string) {
@@ -174,8 +181,14 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       if (!current()) return;
       if (keyId && matchesFailure(cause, 409, "ENTITY_CONCURRENCY_CONFLICT"))
         return failure(t("apikeys.rotate.changed"));
-      if (!keyId && matchesFailure(cause, 503, "ApiKey.QuotaUnavailable"))
-        return new ApiKeyQuotaUnavailableError(failure(t("apikeys.quotaUnavailable")).message);
+      if (!keyId) {
+        const key = matchesFailure(cause, 422, "ApiKey.QuotaExceeded")
+          ? "apikeys.quotaExceeded"
+          : matchesFailure(cause, 503, "ApiKey.QuotaUnavailable")
+            ? "apikeys.quotaUnavailable"
+            : null;
+        if (key) return new ApiKeyQuotaError(key, failure(t(key)).message);
+      }
       if (isRejected(cause)) {
         return failure(keyId ? t("apikeys.rotate.rejected") : t("apikeys.createRejected"));
       }
