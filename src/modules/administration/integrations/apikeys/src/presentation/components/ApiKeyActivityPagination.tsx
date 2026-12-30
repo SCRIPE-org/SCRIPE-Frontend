@@ -45,7 +45,8 @@ export function ApiKeyActivityPagination({
   isLoading,
   onPageChange,
 }: ApiKeyActivityPaginationProps) {
-  const { t, direction } = useI18n();
+  const { t, direction, language } = useI18n();
+  const number = new Intl.NumberFormat(language);
   const [jumpPageVal, setJumpPageVal] = useState(page.toString());
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function ApiKeyActivityPagination({
     <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-nx-line bg-nx-raised p-4">
       <p className="text-xs text-nx-ink-2">
         {t("apikeys.activity.showing")}:{" "}
-        <span className="font-semibold text-nx-ink">{totalCount}</span>
+        <span className="font-semibold text-nx-ink">{number.format(totalCount)}</span>
       </p>
       <Pagination className="mx-0 w-auto justify-end">
         <PaginationContent className="gap-1.5">
@@ -120,7 +121,7 @@ export function ApiKeyActivityPagination({
               onKeyDown={(e) => e.key === "Enter" && handleJumpPageSubmit()}
               disabled={isLoading}
             />
-            <span className="whitespace-nowrap">/ {totalPages}</span>
+            <span className="whitespace-nowrap">/ {number.format(totalPages)}</span>
           </PaginationItem>
 
           <PaginationItem>

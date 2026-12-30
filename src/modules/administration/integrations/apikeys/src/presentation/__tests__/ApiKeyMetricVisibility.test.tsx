@@ -8,6 +8,7 @@ import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import ApiKeyDetailView from "../views/ApiKeyDetailView";
 
 const restricted = vi.hoisted(() => new Set<string>());
+const locale = vi.hoisted(() => ({ language: "en" }));
 const model = vi.hoisted(() => vi.fn());
 vi.mock("@core/routing/navigation", () => ({
   useParams: () => ({ id: "key" }),
@@ -18,7 +19,7 @@ vi.mock("@core/hooks/use-restricted-fields", () => ({
     restricted.has(resource + "." + field),
 }));
 vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({ t: (key: string) => key, language: "en" }),
+  useI18n: () => ({ t: (key: string) => key, language: locale.language }),
 }));
 vi.mock("../viewmodels/useApiKeyDetailViewModel", () => ({ useApiKeyDetailViewModel: model }));
 vi.mock("../components/ApiKeyHeroBand", () => ({ ApiKeyHeroBand: () => null }));
@@ -58,8 +59,19 @@ const detail = {
 
 describe("API key metric visibility", () => {
   beforeEach(() => {
+    locale.language = "en";
     restricted.clear();
     model.mockReturnValue(detail);
+  });
+
+  it("uses the Arabic locale for success and quota percentages, including bidi marks", () => {
+    locale.language = "ar";
+    const metrics = stats.copyWith({ monthlyQuota: 20, monthlyQuotaUsedPercent: 50 });
+    const view = render(<ApiKeyStatsCards stats={metrics} isLoading={false} />);
+    const percent = new Intl.NumberFormat("ar", { style: "percent" });
+    const quota = new Intl.NumberFormat("ar", { style: "percent", minimumFractionDigits: 1 });
+    expect(view.container.textContent).toContain(percent.format(0.9));
+    expect(view.container.textContent).toContain(quota.format(0.5));
   });
 
   it("explains a paused metadata read before and after initial load without suggesting a retry", () => {
