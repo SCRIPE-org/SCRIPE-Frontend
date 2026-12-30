@@ -1,5 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { en } from "../../../locales/apikeys.en";
+import { ar } from "../../../locales/apikeys.ar";
 import { ApiKeyDetailMapper } from "../../data/mappers/ApiKeyDetailMapper";
 import { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
@@ -113,6 +115,16 @@ describe("API key metric visibility", () => {
       const view = render(<ApiKeyStatsCards stats={stats} isLoading={false} />);
       expect(view.container).not.toHaveTextContent("apikeys.stats.rateLimit");
       expect(view.container).toHaveTextContent("apikeys.stats.thisMinute");
+    },
+  );
+
+  it.each([en, ar])(
+    "names both server variables in localized setup instructions",
+    ({ apikeys }) => {
+      expect(apikeys.quickstart.url).toContain("HTTPS");
+      expect(apikeys.quickstart.url).toContain("GET");
+      expect(apikeys.quickstart.secret).toContain("SCRIPE_API_URL");
+      expect(apikeys.quickstart.secret).toContain("SCRIPE_API_KEY");
     },
   );
 

@@ -337,7 +337,8 @@ export const en = {
       run: "Choose your client and copy the example. Run it in the same environment. A 2xx status means the request succeeded.",
       prompt:
         "To set the URL for this session, run the command below and paste only the approved URL at the prompt.",
-      secret: "t’t work.",
+      secret:
+        "Set SCRIPE_API_URL to that URL. Inject the full key as SCRIPE_API_KEY from your secret manager at runtime. The prefix alone will not work.",
       language: "Choose a client",
       copy: "Copy example",
       copied: "Example copied without a key.",
