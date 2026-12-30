@@ -238,6 +238,8 @@ function KeyDetail({
               <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
             ) : (
               <ApiKeyChartSection
+                view={vm.chartView}
+                onViewChange={vm.setChartView}
                 range={vm.chartRange}
                 data={vm.chartData}
                 isLoading={vm.isChartLoading}

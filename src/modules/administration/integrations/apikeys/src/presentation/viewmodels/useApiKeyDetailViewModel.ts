@@ -21,6 +21,7 @@ import { useApiKeyIssuance } from "./useApiKeyIssuance";
 
 type Write = "settings" | "scopes" | "revoke" | "delete";
 
+export type ChartView = "volume" | "errors" | "response";
 export type ChartRange = "24h" | "7d" | "30d";
 
 function chartWindow(range: ChartRange = "24h") {
@@ -72,6 +73,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
   });
 
   // --- Chart Data ---
+  const [chartView, setChartView] = useState<ChartView>("volume");
   const [{ range: chartRange, params: chartParams }, setChartWindow] = useState(chartWindow);
 
   const chartQuery = useQuery({
@@ -127,6 +129,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     setWriteNotice(null);
     if (record.writeScope !== writeScope) {
       setPending(null);
+      setChartView("volume");
       setChartWindow(chartWindow());
       setActivityParams(firstPage);
     }
@@ -326,6 +329,8 @@ export function useApiKeyDetailViewModel(keyId: string) {
     retryPermissions: catalog.refetch,
     refetchActivity: () => qc.invalidateQueries({ queryKey: ["apikey-activity", keyId] }),
     // Params/Controls
+    chartView,
+    setChartView,
     chartRange,
     activityParams,
     handleChartRangeChange,

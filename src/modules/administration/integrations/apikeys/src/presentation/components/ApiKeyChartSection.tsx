@@ -1,8 +1,7 @@
 "use client";
 
 import { ChartNoAxesCombined } from "lucide-react";
-import { useState } from "react";
-import type { ChartRange } from "../viewmodels/useApiKeyDetailViewModel";
+import type { ChartRange, ChartView } from "../viewmodels/useApiKeyDetailViewModel";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@core/ui/toggle-group";
 import { SectionState } from "@core/ui/section-state";
@@ -11,11 +10,11 @@ import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatTimeUtc, formatDateUtc } from "@core/common/utils";
 
-type ChartView = "volume" | "errors" | "response";
-
 interface ApiKeyChartSectionProps {
   data: ApiKeyChartDataPoint[];
   isLoading: boolean;
+  view: ChartView;
+  onViewChange: (view: ChartView) => void;
   range: ChartRange;
   onRangeChange: (preset: ChartRange) => void;
 }
@@ -30,6 +29,8 @@ const CHART_HEIGHT = 200;
 export function ApiKeyChartSection({
   data,
   isLoading,
+  view,
+  onViewChange,
   range,
   onRangeChange,
 }: ApiKeyChartSectionProps) {
@@ -37,7 +38,6 @@ export function ApiKeyChartSection({
   // Server-side hourly and daily buckets start in UTC, regardless of the display zone.
   const title = `${t("apikeys.chart.title")} (${t("apikeys.utc")})`;
   const milliseconds = t("apikeys.stats.milliseconds");
-  const [view, setView] = useState<ChartView>("volume");
 
   const handleRangeChange = (r: string) => {
     const preset = RANGES.find((value) => value === r);
@@ -110,7 +110,10 @@ export function ApiKeyChartSection({
               className="w-full sm:w-auto"
               size="sm"
               value={view}
-              onValueChange={(v) => v && setView(v as ChartView)}
+              onValueChange={(value) => {
+                const metric = VIEWS.find((item) => item === value);
+                if (metric) onViewChange(metric);
+              }}
               aria-label={t("apikeys.chart.viewGroup")}
             >
               {VIEWS.map((v) => (

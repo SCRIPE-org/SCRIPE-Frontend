@@ -61,24 +61,35 @@ describe("API key detail query recovery", () => {
     getActivity.mockReset().mockResolvedValue({ items: [], totalCount: 0 });
   });
 
-  it("keeps the daily range after retry and starts a different key at 24 hours", async () => {
-    const changeKey = mount();
-    const week = await screen.findByText("apikeys.chart.range.7d");
-    getChartData.mockRejectedValueOnce(new Error("temporary"));
-    fireEvent.click(week);
-    fireEvent.click(await screen.findByText("apikeys.error.retry"));
-    expect(await screen.findByText("apikeys.chart.range.7d")).toHaveAttribute("data-state", "on");
-    expect(getChartData).toHaveBeenLastCalledWith(
-      "first",
-      expect.objectContaining({ granularity: "daily" }),
-    );
-    changeKey();
-    expect(await screen.findByText("apikeys.chart.range.24h")).toHaveAttribute("data-state", "on");
-    expect(getChartData).toHaveBeenLastCalledWith(
-      "second",
-      expect.objectContaining({ granularity: "hourly" }),
-    );
-  });
+  it.each(["errors", "response"])(
+    "retains %s over 7 days on retry and resets the next key",
+    async (metric) => {
+      const changeKey = mount();
+      const week = await screen.findByText("apikeys.chart.range.7d");
+      const selected = `apikeys.chart.view.${metric}`;
+      fireEvent.click(screen.getByText(selected));
+      expect(screen.getByText(selected)).toHaveAttribute("data-state", "on");
+      getChartData.mockRejectedValueOnce(new Error("temporary"));
+      fireEvent.click(week);
+      fireEvent.click(await screen.findByText("apikeys.error.retry"));
+      expect(await screen.findByText("apikeys.chart.range.7d")).toHaveAttribute("data-state", "on");
+      expect(screen.getByText(selected)).toHaveAttribute("data-state", "on");
+      expect(getChartData).toHaveBeenLastCalledWith(
+        "first",
+        expect.objectContaining({ granularity: "daily" }),
+      );
+      changeKey();
+      expect(await screen.findByText("apikeys.chart.range.24h")).toHaveAttribute(
+        "data-state",
+        "on",
+      );
+      expect(screen.getByText("apikeys.chart.view.volume")).toHaveAttribute("data-state", "on");
+      expect(getChartData).toHaveBeenLastCalledWith(
+        "second",
+        expect.objectContaining({ granularity: "hourly" }),
+      );
+    },
+  );
 
   it("shows the applied activity filters after retry and resets the next key", async () => {
     const changeKey = mount();
