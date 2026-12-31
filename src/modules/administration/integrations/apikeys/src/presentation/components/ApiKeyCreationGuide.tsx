@@ -184,6 +184,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   const [customPresetActive, setCustomPresetActive] = useState(false);
   const [showAllUseCases, setShowAllUseCases] = useState(false);
   const [expiryUnit, setExpiryUnit] = useState<"days" | "weeks" | "months">("days");
+  const [expiryQuantity, setExpiryQuantity] = useState<string | null>(null);
   const [expiryDateInput, setExpiryDateInput] = useState("");
   const [minExpiryDate] = useState(() =>
     new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
@@ -463,7 +464,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 ) : (
                   <>
                     {step === "permissions" && (
-                      <p className="flex items-start gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised/70 px-3.5 py-2.5 text-xs leading-relaxed text-nx-ink-2">
+                      <p className="flex items-start gap-2.5 rounded-nx-md border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] px-3.5 py-2.5 text-xs leading-relaxed text-nx-ink-2">
                         <Info
                           aria-hidden="true"
                           className="mt-0.5 size-4 shrink-0 text-nx-ink-3"
@@ -694,6 +695,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                     aria-label={t("common.clearSelection")}
                                     onClick={() => {
                                       durationControl.current?.focus();
+                                      setExpiryQuantity(null);
+                                      setExpiryUnit("days");
+                                      setExpiryDateInput("");
                                       guide.chooseExpiry("");
                                     }}
                                   >
@@ -711,7 +715,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                   disabled={busy || locked}
                                   className="flex flex-wrap gap-2"
                                   value={selectedDuration}
-                                  onValueChange={guide.chooseExpiry}
+                                  onValueChange={(nextVal) => {
+                                    setExpiryQuantity(null);
+                                    setExpiryUnit("days");
+                                    setExpiryDateInput("");
+                                    guide.chooseExpiry(nextVal);
+                                  }}
                                 >
                                   {[
                                     ...(field.options ?? []),
@@ -746,32 +755,28 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                         aria-invalid={!!guide.errors.expiryDays}
                                         aria-describedby="expiryHint"
                                         value={
-                                          expiryUnit === "days"
-                                            ? days
-                                            : days && Number.isFinite(Number(days))
-                                              ? String(
-                                                  Math.max(
-                                                    1,
-                                                    Math.round(Number(days) / unitMultiplier),
-                                                  ),
-                                                )
-                                              : days
+                                          expiryUnit === "days" ? days : (expiryQuantity ?? days)
                                         }
                                         disabled={busy || locked}
                                         placeholder={t("apikeys.customDaysPlaceholder")}
                                         onChange={(event) => {
                                           const raw = event.target.value;
+                                          setExpiryQuantity(expiryUnit === "days" ? null : raw);
                                           setExpiryDateInput("");
-                                          if (!raw.trim() || expiryUnit === "days") {
+                                          const trimmed = raw.trim();
+                                          if (!trimmed || expiryUnit === "days") {
                                             guide.changeDays(raw);
                                             return;
                                           }
-                                          const parsed = Number(raw);
-                                          if (Number.isFinite(parsed) && parsed > 0) {
-                                            guide.changeDays(
-                                              String(Math.round(parsed * unitMultiplier)),
-                                            );
+                                          const parsed = Number(trimmed);
+                                          if (
+                                            Number.isInteger(parsed) &&
+                                            parsed > 0 &&
+                                            Number.isSafeInteger(parsed * unitMultiplier)
+                                          ) {
+                                            guide.changeDays(String(parsed * unitMultiplier));
                                           } else {
+                                            // Forward raw input (e.g. "1.5", "0", "-1") so native validation rejects it honestly.
                                             guide.changeDays(raw);
                                           }
                                         }}
@@ -781,7 +786,30 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                         disabled={busy || locked}
                                         onValueChange={(next) => {
                                           const unit = next as "days" | "weeks" | "months";
+                                          const nextMultiplier =
+                                            unit === "months" ? 30 : unit === "weeks" ? 7 : 1;
+                                          const currentRaw = (
+                                            expiryUnit === "days" ? days : (expiryQuantity ?? days)
+                                          ).trim();
                                           setExpiryUnit(unit);
+                                          setExpiryDateInput("");
+                                          if (unit === "days") {
+                                            setExpiryQuantity(null);
+                                          }
+                                          if (!currentRaw) return;
+                                          const parsed = Number(currentRaw);
+                                          if (
+                                            Number.isInteger(parsed) &&
+                                            parsed > 0 &&
+                                            Number.isSafeInteger(parsed * nextMultiplier)
+                                          ) {
+                                            setExpiryQuantity(
+                                              unit === "days" ? null : String(parsed),
+                                            );
+                                            guide.changeDays(String(parsed * nextMultiplier));
+                                          } else if (unit !== "days") {
+                                            setExpiryQuantity(currentRaw);
+                                          }
                                         }}
                                       >
                                         <SelectTrigger
@@ -829,7 +857,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                             );
                                             if (diffDays > 0) {
                                               setExpiryUnit("days");
+                                              setExpiryQuantity(String(diffDays));
                                               guide.changeDays(String(diffDays));
+                                            } else {
+                                              setExpiryUnit("days");
+                                              setExpiryQuantity("0");
+                                              guide.changeDays("0");
                                             }
                                           }}
                                         />
@@ -936,7 +969,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                             />
 
                             {useCase === "custom" && (
-                              <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-4 sm:grid-cols-2">
+                              <div className="grid gap-4 rounded-nx-md border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] p-4 sm:grid-cols-2">
                                 <div className="space-y-2">
                                   <span className="block text-xs font-medium text-nx-ink-2">
                                     {t("apikeys.flagship.wizard.customIconLabel")}
@@ -1051,7 +1084,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                 </SelectContent>
                               </Select>
                             ) : (
-                              <p className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 text-xs text-nx-ink-3">
+                              <p className="rounded-nx-md border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] px-3 py-2 text-xs text-nx-ink-3">
                                 {t("apikeys.flagship.owner.pickerUnavailable")}
                               </p>
                             )}
@@ -1214,7 +1247,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 )}
               </div>
               {reviewing && !locked && (
-                <div className="flex items-start gap-2.5 border-t border-nx-line bg-nx-raised/60 px-5 py-2.5 text-xs leading-relaxed text-nx-ink-2 sm:px-6">
+                <div className="flex items-start gap-2.5 border-t border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] px-5 py-2.5 text-xs leading-relaxed text-nx-ink-2 sm:px-6">
                   <LockKeyhole
                     className="mt-0.5 size-4 shrink-0 text-nx-ink-3"
                     strokeWidth={1.75}
@@ -1223,7 +1256,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                   {t("apikeys.flagship.wizard.reviewSecurityNote")}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-raised/40 px-5 py-3.5 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] px-5 py-3.5 sm:px-6">
                 <Button
                   type="button"
                   variant="outline"

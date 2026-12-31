@@ -325,6 +325,7 @@ export function useApiKeysViewModel(canView: boolean) {
     try {
       for (const row of targets) {
         if (isContextEpochStale(epoch) || live.current !== active) break;
+        const detail = { queryKey: ["apikey-detail", row.id, tenantScope], exact: true };
         try {
           await apiKeyRepository.revoke(row.id, crypto.randomUUID());
           succeeded++;
@@ -332,6 +333,8 @@ export function useApiKeysViewModel(canView: boolean) {
           if (isSudoCancelledError(cause)) break;
           failed++;
         }
+        if (isContextEpochStale(epoch)) client.removeQueries(detail);
+        else void client.resetQueries(detail);
       }
 
       const list = {

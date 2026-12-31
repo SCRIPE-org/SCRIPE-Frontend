@@ -163,6 +163,7 @@ const resourceIcons = new Map<string, LucideIcon>([
   ["activity", Activity],
   ["audit", FileClock],
   ["data", Database],
+  ["members", Users],
   ["users", Users],
   ["contacts", ContactRound],
   ["roles", ShieldCheck],

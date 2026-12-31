@@ -108,10 +108,14 @@ const row = new ApiKey({
 });
 const detailKey = ["apikey-detail", row.id, "one"];
 function translate(language: "en" | "ar") {
-  return (key: string) =>
-    key === "apikeys.revokeConfirmDesc" || (language === "ar" && key !== "apikeys.revoke")
+  return (key: string, params?: Record<string, unknown>) => {
+    if (key.startsWith("apikeys.flagship.table.bulkRevoke")) {
+      return params ? `${key}:${JSON.stringify(params)}` : key;
+    }
+    return key === "apikeys.revokeConfirmDesc" || (language === "ar" && key !== "apikeys.revoke")
       ? (resolveI18nEntry({ en, ar }[language], key, language) ?? key)
       : key;
+  };
 }
 async function mountList(item = row) {
   getAll.mockResolvedValue({ items: [item], totalCount: 1 });
@@ -851,5 +855,75 @@ describe("API key list revocation", () => {
     expect(client.getQueryData(other)).toBe(row);
     expect(client.getQueryState(page)?.isInvalidated).toBe(true);
     expect(client.getQueryState(siblingPage)?.isInvalidated).toBe(false);
+  });
+
+  it("bulk revokes active rows only, handles partial failure, and evicts detail caches", async () => {
+    const second = row.copyWith({ id: "active-2", name: "Second" });
+    const alreadyRevoked = row.copyWith({
+      id: "revoked-3",
+      name: "Already Revoked",
+      isActive: false,
+      revokedAt: "2026-01-01T00:00:00Z",
+    });
+    const items = [row, second, alreadyRevoked];
+    getAll.mockResolvedValue({ items, totalCount: items.length });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const key1 = ["apikey-detail", row.id, "one"];
+    const key2 = ["apikey-detail", second.id, "one"];
+    const key3 = ["apikey-detail", alreadyRevoked.id, "one"];
+    client.setQueryData(key1, row);
+    client.setQueryData(key2, second);
+    client.setQueryData(key3, alreadyRevoked);
+
+    render(
+      <QueryClientProvider client={client}>
+        <ApiKeysView />
+      </QueryClientProvider>,
+    );
+    const latest = () => host.mock.calls.at(-1)![0];
+    await waitFor(() => expect(latest().viewModel.items).toEqual(items));
+
+    act(() => {
+      latest().config.customTableProps?.onSelectionChange?.([alreadyRevoked.id]);
+    });
+    await waitFor(() =>
+      expect(latest().config.customTableProps?.bulkActions?.[0]?.confirmDescription).toBe(
+        'apikeys.flagship.table.bulkRevokeDesc:{"count":0}',
+      ),
+    );
+    await act(async () => {
+      await latest().config.customTableProps?.bulkActions?.[0]?.onClick([alreadyRevoked.id]);
+    });
+    expect(revoke).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith({
+      title: "apikeys.flagship.table.bulkRevokeNoneActive",
+    });
+
+    act(() => {
+      latest().config.customTableProps?.onSelectionChange?.([row.id, second.id, alreadyRevoked.id]);
+    });
+    await waitFor(() =>
+      expect(latest().config.customTableProps?.bulkActions?.[0]?.confirmDescription).toBe(
+        'apikeys.flagship.table.bulkRevokeDesc:{"count":2}',
+      ),
+    );
+    revoke.mockResolvedValueOnce(undefined).mockRejectedValueOnce({ status: 503 });
+    await act(async () => {
+      await latest().config.customTableProps?.bulkActions?.[0]?.onClick([
+        row.id,
+        second.id,
+        alreadyRevoked.id,
+      ]);
+    });
+    expect(revoke).toHaveBeenCalledTimes(2);
+    expect(revoke).toHaveBeenNthCalledWith(1, row.id, expect.stringMatching(/\S/));
+    expect(revoke).toHaveBeenNthCalledWith(2, second.id, expect.stringMatching(/\S/));
+    expect(client.getQueryData(key1)).toBeUndefined();
+    expect(client.getQueryData(key2)).toBeUndefined();
+    expect(client.getQueryData(key3)).toBe(alreadyRevoked);
+    expect(error).toHaveBeenLastCalledWith({
+      title: 'apikeys.flagship.table.bulkRevokePartial:{"succeeded":1,"total":2,"failed":1}',
+    });
+    expect(latest().config.customTableProps?.selectedIds).toEqual([]);
   });
 });

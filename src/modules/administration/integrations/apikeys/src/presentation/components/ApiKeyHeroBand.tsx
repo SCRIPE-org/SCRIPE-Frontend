@@ -30,7 +30,6 @@ import {
   formatShortHumanDate,
   resolveApiKeyEnvironmentBadgeVariant,
   resolveApiKeyIcon,
-  resolveApiKeyIconTone,
 } from "../apiKeyVisualMeta";
 import {
   isApiKeyLifecycleRestricted,
@@ -100,7 +99,7 @@ export function ApiKeyHeroBand({
   const allowEdit = (canEdit ?? canRotate) && !hideLifecycle;
 
   const HeroIcon = resolveApiKeyIcon(detail.iconKey, detail.useCase);
-  const heroTone = resolveApiKeyIconTone(detail.iconColor, detail.useCase, status);
+  const heroTone = status === "revoked" ? "rose" : "slate";
   const environment = detail.environment ?? "Production";
   const resolvedOwnerName = ownerDisplayName ?? detail.ownerName ?? null;
   const resolvedOwnerInitials =

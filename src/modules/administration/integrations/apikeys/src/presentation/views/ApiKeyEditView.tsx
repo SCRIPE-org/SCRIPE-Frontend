@@ -62,12 +62,11 @@ import {
   formatShortHumanDate,
   resolveApiKeyEnvironmentBadgeVariant,
   resolveApiKeyIcon,
-  resolveApiKeyIconTone,
 } from "../apiKeyVisualMeta";
 import { ApiKeyAddressList } from "../components/ApiKeyAddressList";
 import { ApiKeyOriginsList } from "../components/ApiKeyOriginsList";
 import { ApiKeySetupGuideLink } from "../components/ApiKeySetupGuideLink";
-import { ApiKeyTimestamp, useApiKeyTimeFormat } from "../components/ApiKeyTimestamp";
+import { useApiKeyTimeFormat } from "../components/ApiKeyTimestamp";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { useApiKeyEditViewModel } from "../viewmodels/useApiKeyEditViewModel";
 import { useApiKeyOwnerOptions } from "../viewmodels/useApiKeyOwnerOptions";
@@ -211,7 +210,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
   const active = status === "active";
   const disabled = detailVm.isBusy || !active;
   const HeroIcon = resolveApiKeyIcon(draft.iconKey, draft.useCase);
-  const heroTone = resolveApiKeyIconTone(draft.iconColor, draft.useCase, status);
+  const heroTone = status === "revoked" ? "rose" : "slate";
   const selectedIconKey: ApiKeyIconKey =
     draft.iconKey ??
     (draft.useCase ? API_KEY_USE_CASE_DEFAULTS[draft.useCase].iconKey : "key-round");
@@ -358,7 +357,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   </SelectContent>
                 </Select>
                 {draft.useCase === "custom" && (
-                  <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
+                  <div className="grid gap-4 rounded-nx-md border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] p-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <span className="block text-xs font-medium text-nx-ink-2">
                         {t("apikeys.flagship.wizard.customIconLabel")}
@@ -763,7 +762,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <p className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 text-xs text-nx-ink-3">
+                  <p className="rounded-nx-md border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] px-3 py-2 text-xs text-nx-ink-3">
                     {t("apikeys.flagship.owner.pickerUnavailable")}
                   </p>
                 ))}
@@ -821,7 +820,12 @@ function ApiKeyEditSession({ id }: { id: string }) {
                 <div className="text-nx-ink-3">{t("apikeys.lastUsed")}</div>
                 <div className="mt-0.5 font-medium text-nx-ink">
                   {lastUsedDate ? (
-                    <ApiKeyTimestamp value={lastUsedDate} format={timeFormat} />
+                    <time
+                      dateTime={lastUsedDate.toISOString()}
+                      title={`${timeFormat.timeZone} · ${lastUsedDate.toISOString()}`}
+                    >
+                      {formatShortHumanDate(lastUsedDate, language)}
+                    </time>
                   ) : (
                     t("apikeys.flagship.table.neverUsed")
                   )}

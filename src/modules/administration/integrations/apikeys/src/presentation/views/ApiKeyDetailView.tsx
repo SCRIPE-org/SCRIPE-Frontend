@@ -308,6 +308,8 @@ function KeyDetail({
     setRevokeFor(detail);
   }
 
+  const currentTab = !showActivity && activeTab === "requests" ? "overview" : activeTab;
+
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 bg-nx-ground pb-4">
       <ApiKeyHeroBand
@@ -372,7 +374,7 @@ function KeyDetail({
 
       {/* Executive Top Tabs: Overview (1-viewport executive summary) | Request log | Access & limits */}
       <Tabs
-        value={activeTab}
+        value={currentTab}
         onValueChange={(next) => setActiveTab(next as "overview" | "requests" | "access")}
         className="min-w-0 space-y-4"
       >
@@ -776,10 +778,33 @@ function KeyDetail({
                   recommendations={postureCardProps.recommendations}
                   recommendationsTitle={t("apikeys.flagship.posture.recommendationsTitle")}
                   footer={
-                    <ApiKeySetupGuideLink
-                      label={t("apikeys.flagship.edit.securityGuide")}
-                      className="h-auto p-0 text-xs font-medium text-[#3f6212] hover:bg-transparent hover:underline dark:text-nx-accent"
-                    />
+                    <div className="space-y-3">
+                      {postureCardProps.recommendations.length === 0 && (
+                        <div className="space-y-2.5">
+                          <div className="text-xs font-semibold text-nx-ink">
+                            {t("apikeys.flagship.posture.recommendationsTitle")}
+                          </div>
+                          <ul className="m-0 list-none space-y-2 p-0 text-xs">
+                            {(["rotate", "scopes", "monitor", "environments"] as const).map(
+                              (item) => (
+                                <li key={item} className="space-y-0.5 leading-snug">
+                                  <div className="font-medium text-nx-ink">
+                                    {t(`apikeys.flagship.posture.hygiene.${item}`)}
+                                  </div>
+                                  <div className="text-[11px] text-nx-ink-3">
+                                    {t(`apikeys.flagship.posture.hygiene.${item}Desc`)}
+                                  </div>
+                                </li>
+                              ),
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                      <ApiKeySetupGuideLink
+                        label={t("apikeys.flagship.edit.securityGuide")}
+                        className="h-auto p-0 text-xs font-medium text-[#3f6212] hover:bg-transparent hover:underline dark:text-nx-accent"
+                      />
+                    </div>
                   }
                   className="rounded-2xl"
                 />
