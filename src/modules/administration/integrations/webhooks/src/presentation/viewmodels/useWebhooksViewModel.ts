@@ -23,6 +23,7 @@ import type {
 } from "../../domain/entities/WebhookRequests";
 import { qk } from "@core/common/query-keys";
 import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
+import { webhookRecentDeliveriesKeys } from "./useWebhookRecentDeliveries";
 
 export type WebhookStatusFilter = "all" | "active" | "auto_disabled" | "inactive";
 export type WebhookEnvironmentFilter = "all" | WebhookEnvironment;
@@ -202,6 +203,47 @@ export function useWebhooksViewModel(canView: boolean = true) {
     },
   });
 
+  // ============ Replay Active Dead Letters Mutation ============
+  const replayActiveMutation = useMutation({
+    mutationFn: async (subscriptionIds: string[]) => {
+      let replayed = 0;
+      for (const id of subscriptionIds) {
+        try {
+          await webhookRepository.replayAllDeadLetters(id);
+          replayed += 1;
+        } catch {
+          // Continue remaining endpoints cleanly (e.g. inactive 409 skip).
+        }
+      }
+      return replayed;
+    },
+    onSuccess: (count) => {
+      void queryClient.invalidateQueries({ queryKey: qk.webhooks.all });
+      void queryClient.invalidateQueries({
+        queryKey: webhookRecentDeliveriesKeys.all,
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: webhookDashboardKeys.all,
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+      });
+      if (count > 0) {
+        success({
+          title: t("webhooks.flagship.commandCenter.replayEvents"),
+          description: t("webhooks.flagship.commandCenter.replayDone", { count }),
+        });
+      } else {
+        success({
+          title: t("webhooks.flagship.commandCenter.replayEvents"),
+          description: t("webhooks.flagship.commandCenter.replayNone"),
+        });
+      }
+    },
+    onError: (err: Error) => {
+      toastError({ title: t("common.error"), description: err.message });
+    },
+  });
+
   // ============ Health Summary Query ============
   const { data: healthSummary, isLoading: isLoadingHealth } = useQuery({
     queryKey: [...webhookKeys.health, tenantScope],
@@ -293,6 +335,10 @@ export function useWebhooksViewModel(canView: boolean = true) {
     handleToggle: (id: string) => {
       if (canView) toggleMutation.mutate(id);
     },
+    handleReplayActive: (subscriptionIds: string[]) => {
+      if (canView && subscriptionIds.length > 0) replayActiveMutation.mutate(subscriptionIds);
+    },
+    isReplayingActive: replayActiveMutation.isPending,
     isToggling: toggleMutation.isPending,
     healthSummary: canView ? (healthSummary ?? null) : null,
     isLoadingHealth: canView ? isLoadingHealth : false,

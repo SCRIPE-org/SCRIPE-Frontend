@@ -35,6 +35,7 @@ const DELIVERY_STATUS_META: Record<DeliveryStatus, { labelKey: string; tone: Cel
     Delivered: { labelKey: "webhooks.deliveryStatus.delivered", tone: "success" },
     Retrying: { labelKey: "webhooks.deliveryStatus.retrying", tone: "warning" },
     DeadLettered: { labelKey: "webhooks.deliveryStatus.deadLettered", tone: "danger" },
+    Failed: { labelKey: "webhooks.status.failed", tone: "danger" },
   };
 
 function formatJsonOrRaw(raw: string): string {
