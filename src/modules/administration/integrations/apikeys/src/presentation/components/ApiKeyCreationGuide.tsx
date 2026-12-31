@@ -3,6 +3,7 @@
 import { resolveIntlLocale } from "@core/common/utils";
 import { useMemo, useRef, useState } from "react";
 import {
+  AlignLeft,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -44,6 +45,7 @@ import { Label } from "@core/ui/label";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { SecurityPostureCard } from "@core/ui/security-posture-card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { Switch } from "@core/ui/switch";
 import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
 import {
   API_KEY_ENVIRONMENTS,
@@ -564,7 +566,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                       )}
                     {step === "basics" && !issued && nameField && (
                       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-                        <div className="min-w-0">
+                        <div className="relative min-w-0 [&_input]:ps-9">
+                          <Tag
+                            aria-hidden="true"
+                            strokeWidth={1.6}
+                            className="pointer-events-none absolute start-3 top-[38px] z-10 size-4 text-nx-ink-3"
+                          />
                           <GenericFormField
                             field={nameField}
                             formData={values}
@@ -745,8 +752,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                 </RadioGroup>
                                 {guide.customExpiry ? (
                                   <div className="space-y-2.5">
-                                    <div className="grid items-center gap-2 sm:grid-cols-[auto_minmax(6rem,8rem)_minmax(7rem,8.5rem)_1fr]">
-                                      <Label htmlFor="customDays">{t("apikeys.customDays")}</Label>
+                                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                                      <Label htmlFor="customDays" className="shrink-0">
+                                        {t("apikeys.customDays")}
+                                      </Label>
                                       <Input
                                         id="customDays"
                                         inputMode="numeric"
@@ -759,6 +768,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                         }
                                         disabled={busy || locked}
                                         placeholder={t("apikeys.customDaysPlaceholder")}
+                                        className="w-20 shrink-0 tabular-nums"
                                         onChange={(event) => {
                                           const raw = event.target.value;
                                           setExpiryQuantity(expiryUnit === "days" ? null : raw);
@@ -814,7 +824,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                       >
                                         <SelectTrigger
                                           aria-label={t("apikeys.flagship.wizard.expireIn")}
-                                          className="h-10 bg-nx-surface text-xs"
+                                          className="h-10 w-28 shrink-0 bg-nx-surface text-xs"
                                         >
                                           <SelectValue />
                                         </SelectTrigger>
@@ -892,6 +902,24 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                       label(guide.permanent ? "noExpiryHint" : "expiryTip")}
                                   </p>
                                 )}
+                              </div>
+                            ) : field.name === "description" ? (
+                              <div className="relative min-w-0 [&_textarea]:ps-9">
+                                <AlignLeft
+                                  aria-hidden="true"
+                                  strokeWidth={1.6}
+                                  className="pointer-events-none absolute start-3 top-[38px] z-10 size-4 text-nx-ink-3"
+                                />
+                                <GenericFormField
+                                  field={field}
+                                  formData={values}
+                                  handleChange={guide.change}
+                                  error={guide.errors[field.name]}
+                                  gridded={false}
+                                  readOnly={busy || props.unconfirmed}
+                                  fieldSpacing={layout.fieldSpacing}
+                                  inputHeight={layout.inputHeight}
+                                />
                               </div>
                             ) : (
                               <GenericFormField
@@ -1107,36 +1135,37 @@ export function ApiKeyCreationGuide(props: CreationProps) {
 
                     {step === "security" && "ipWhitelist" in values && (
                       <div className="min-w-0 space-y-3 border-t border-nx-line pt-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span id="networkLabel" className="text-sm font-medium text-nx-ink">
-                            {label("networkAccess")}
-                          </span>
-                          <RadioGroup
-                            dir={direction}
-                            aria-labelledby="networkLabel"
-                            aria-describedby="networkHint"
-                            value={guide.restrictNetwork ? "listed" : "any"}
-                            onValueChange={guide.chooseNetwork}
-                            disabled={busy || locked}
-                            className="flex flex-wrap gap-2"
-                          >
-                            {["any", "listed"].map((mode) => (
-                              <Label
-                                key={mode}
-                                className="flex min-h-10 flex-auto cursor-pointer items-center justify-center gap-2 rounded-nx-control border border-nx-line bg-nx-surface px-3.5 py-2 text-sm font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-nx-accent-fill-border has-[[data-state=checked]]:bg-nx-accent-wash has-[[data-state=checked]]:text-nx-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
-                              >
-                                <RadioGroupItem
-                                  value={mode}
-                                  disabled={mode === "any" && !!values.ipWhitelist}
-                                />
-                                {label(mode === "any" ? "noIpLimit" : "onlyListed")}
-                              </Label>
-                            ))}
-                          </RadioGroup>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="min-w-0 space-y-0.5">
+                            <Label
+                              htmlFor="networkRestrictSwitch"
+                              id="networkLabel"
+                              className="cursor-pointer text-sm font-medium text-nx-ink"
+                            >
+                              {label("networkAccess")}
+                            </Label>
+                            <p id="networkHint" className="text-xs leading-relaxed text-nx-ink-2">
+                              {label(guide.restrictNetwork ? "listedHint" : "anyNetworkHint")}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2.5">
+                            <span className="text-xs font-medium text-nx-ink-2">
+                              {label(guide.restrictNetwork ? "onlyListed" : "noIpLimit")}
+                            </span>
+                            <Switch
+                              id="networkRestrictSwitch"
+                              aria-labelledby="networkLabel"
+                              aria-describedby="networkHint"
+                              checked={guide.restrictNetwork}
+                              disabled={
+                                busy || locked || (guide.restrictNetwork && !!values.ipWhitelist)
+                              }
+                              onCheckedChange={(checked) =>
+                                guide.chooseNetwork(checked ? "listed" : "any")
+                              }
+                            />
+                          </div>
                         </div>
-                        <p id="networkHint" className="text-xs leading-relaxed text-nx-ink-2">
-                          {label(guide.restrictNetwork ? "listedHint" : "anyNetworkHint")}
-                        </p>
                         {guide.restrictNetwork && (
                           <ApiKeyAddressList
                             value={String(values.ipWhitelist ?? "")}
