@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
@@ -57,6 +58,12 @@ export function ApiKeyIntelligenceDeck({
     date: point.date,
     requests: point.requests,
   }));
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
+  const peakPoint = trendData.reduce<{ date: string; requests: number } | null>(
+    (best, point) =>
+      point.requests > 0 && (!best || point.requests > best.requests) ? point : best,
+    null,
+  );
 
   const topItems: RankedBarItem[] = (summary?.topKeys ?? []).map((item) => {
     const Icon = resolveApiKeyIcon(item.iconKey, item.useCase);
@@ -93,13 +100,27 @@ export function ApiKeyIntelligenceDeck({
     >
       {/* API Usage Trends (30d ECharts Area) */}
       <Card className="flex h-full flex-col rounded-2xl lg:col-span-5">
-        <CardHeader className="px-5 pb-2 pt-4">
-          <CardTitle className="text-sm font-semibold text-nx-ink">
-            {t("apikeys.flagship.intelligence.trendsTitle")}
-          </CardTitle>
-          <CardDescription className="text-xs">
-            {t("apikeys.flagship.intelligence.trendsSubtitle", { days })}
-          </CardDescription>
+        <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 px-5 pb-2 pt-4">
+          <div className="min-w-0 space-y-1">
+            <CardTitle className="text-sm font-semibold text-nx-ink">
+              {t("apikeys.flagship.intelligence.trendsTitle")}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {t("apikeys.flagship.intelligence.trendsSubtitle", { days })}
+            </CardDescription>
+          </div>
+          {!isUnavailable && !isLoading && peakPoint && (
+            <div className="shrink-0 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface px-2.5 py-1 text-end shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+              <div className="text-[11px] font-medium leading-tight text-nx-ink-3">
+                {formatLocalizedChartDate(peakPoint.date, language)}
+              </div>
+              <div className="text-xs font-semibold leading-tight text-nx-ink tabular-nums">
+                {t("apikeys.flagship.intelligence.peakCallout", {
+                  count: number.format(peakPoint.requests),
+                })}
+              </div>
+            </div>
+          )}
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-end px-4 pb-3 pt-0">
           {isUnavailable ? (
@@ -120,7 +141,7 @@ export function ApiKeyIntelligenceDeck({
                 xKey="date"
                 height={196}
                 showLegend={false}
-                showLatestMarker
+                showPeakMarker
                 yTickFormatter={(value) => formatCompactCount(value, language)}
                 xTickFormatter={(value) => formatLocalizedChartDate(value, language)}
                 tooltipLabelFormatter={(value) => formatLocalizedChartTooltipDate(value, language)}

@@ -173,6 +173,19 @@ export function formatApiKeyDisplayPrefix(prefix: string, environment?: ApiKeyEn
   return envPrefix ? `${envPrefix}${trimmed}` : trimmed;
 }
 
+/**
+ * Display-only compact key prefix (e.g. `sc_live…9c4e`) for dense table columns.
+ * Callers must pass the full `formatApiKeyDisplayPrefix(...)` value to copy targets.
+ */
+export function formatCompactApiKeyPrefix(prefix: string, environment?: ApiKeyEnvironment): string {
+  const full = formatApiKeyDisplayPrefix(prefix, environment);
+  if (full.length <= 11) return full;
+  const envMatch = full.match(/^(sc_(?:live|stage|dev))_/);
+  const head = envMatch ? envMatch[1] : full.slice(0, 6);
+  const tail = full.slice(-4);
+  return `${head}…${tail}`;
+}
+
 export function resolveRateLimitProfileId(
   rateLimitPerMinute: number | null | undefined,
 ): ApiKeyRateLimitProfileId {

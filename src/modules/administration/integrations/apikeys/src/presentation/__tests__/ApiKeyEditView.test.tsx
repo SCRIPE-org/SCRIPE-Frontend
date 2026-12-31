@@ -176,4 +176,17 @@ describe("API key dedicated edit screen", () => {
     rerender(<ApiKeyEditView />);
     expect(screen.getByRole("heading", { name: "apikeys.error.denied" })).toBeVisible();
   });
+
+  it("collapses the inactive network mode into a preserved-entries chip and renders Rate limit in Key summary", () => {
+    render(<ApiKeyEditView />);
+    expect(screen.getByText("apikeys.flagship.edit.preservedIpChip")).toBeVisible();
+    expect(document.getElementById("edit-allowedOrigins")).toBeVisible();
+    expect(document.getElementById("edit-ipWhitelist")).toBeNull();
+    expect(screen.getByText("apikeys.flagship.edit.perMinuteShort")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "apikeys.flagship.edit.preservedIpChip" }));
+    expect(document.getElementById("edit-ipWhitelist")).toBeVisible();
+    expect(document.getElementById("edit-allowedOrigins")).toBeNull();
+    expect(screen.getByText("apikeys.flagship.edit.preservedOriginsChip")).toBeVisible();
+  });
 });

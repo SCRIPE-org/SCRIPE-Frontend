@@ -148,6 +148,8 @@ interface CommonCartesianProps extends Omit<
   readonly xColumnLabel?: string;
   /** Highlights the latest finite data point on line/area charts with a crisp ring marker. */
   readonly showLatestMarker?: boolean;
+  /** Highlights the highest finite data point on line/area charts with a crisp ring marker. */
+  readonly showPeakMarker?: boolean;
   /** Minimizes axis tick clutter (hides Y-axis labels/grid & trims padding) for compact rail bar charts. */
   readonly compactAxes?: boolean;
 }
@@ -180,6 +182,7 @@ function buildCartesianOption(
     showGrid = true,
     hideTooltipLabel = false,
     showLatestMarker = false,
+    showPeakMarker = false,
     compactAxes = false,
   } = props;
 
@@ -233,39 +236,47 @@ function buildCartesianOption(
     const startAlpha = spec.areaOpacity ?? 0.42;
     const endAlpha = spec.areaEndOpacity ?? 0.02;
     let lastFiniteIndex = -1;
-    if (showLatestMarker) {
-      for (let i = values.length - 1; i >= 0; i--) {
-        if (values[i] !== null) {
-          lastFiniteIndex = i;
-          break;
+    let peakFiniteIndex = -1;
+    let peakValue = -Infinity;
+    if (showLatestMarker || showPeakMarker) {
+      for (let i = 0; i < values.length; i++) {
+        const val = values[i];
+        if (val === null) continue;
+        lastFiniteIndex = i;
+        if (showPeakMarker && val > peakValue) {
+          peakValue = val;
+          peakFiniteIndex = i;
         }
       }
     }
 
+    const hasHighlightedPoint =
+      (showLatestMarker && lastFiniteIndex >= 0) || (showPeakMarker && peakFiniteIndex >= 0);
+
     return {
       name: spec.label,
       type: "line" as const,
-      data:
-        showLatestMarker && lastFiniteIndex >= 0
-          ? values.map((val, idx) =>
-              idx === lastFiniteIndex
-                ? {
-                    value: val,
-                    symbol: "circle",
-                    symbolSize: 8,
-                    itemStyle: {
-                      color: spec.resolvedColor,
-                      borderColor: ctx.surface,
-                      borderWidth: 2,
-                    },
-                  }
-                : val,
-            )
-          : values,
+      data: hasHighlightedPoint
+        ? values.map((val, idx) =>
+            (showLatestMarker && idx === lastFiniteIndex) ||
+            (showPeakMarker && idx === peakFiniteIndex)
+              ? {
+                  value: val,
+                  symbol: "circle",
+                  symbolSize: showPeakMarker && idx === peakFiniteIndex ? 9 : 8,
+                  itemStyle: {
+                    color: spec.resolvedColor,
+                    borderColor: ctx.surface,
+                    borderWidth: 2,
+                  },
+                }
+              : val,
+          )
+        : values,
       stack: spec.stack,
       smooth: spec.smooth ?? true,
-      showSymbol: showLatestMarker ? true : (spec.showSymbol ?? false),
-      symbol: showLatestMarker ? "none" : "circle",
+      showSymbol: hasHighlightedPoint ? true : (spec.showSymbol ?? false),
+      symbol: spec.showSymbol ? "circle" : hasHighlightedPoint ? "none" : "circle",
       symbolSize: 5,
       lineStyle: {
         width: spec.lineWidth ?? 2,
@@ -434,6 +445,7 @@ function ScripeCartesianChart({
   hideTooltipLabel,
   xColumnLabel,
   showLatestMarker,
+  showPeakMarker,
   compactAxes,
   ariaLabel,
   state,
@@ -460,6 +472,7 @@ function ScripeCartesianChart({
         showGrid,
         hideTooltipLabel,
         showLatestMarker,
+        showPeakMarker,
         compactAxes,
       }),
     [
@@ -480,6 +493,7 @@ function ScripeCartesianChart({
       showGrid,
       hideTooltipLabel,
       showLatestMarker,
+      showPeakMarker,
       compactAxes,
     ],
   );

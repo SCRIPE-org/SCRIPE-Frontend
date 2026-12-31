@@ -25,6 +25,7 @@ import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import {
   API_KEY_ENVIRONMENTS,
   formatApiKeyDisplayPrefix,
+  formatCompactApiKeyPrefix,
   type ApiKeyEnvironment,
 } from "../../domain/entities/ApiKeyMetadata";
 import type { ApiKey } from "../../domain/entities/ApiKey";
@@ -438,9 +439,9 @@ export function ApiKeysView() {
         label: t("apikeys.flagship.table.name"),
         sortable: true,
         priority: "core",
-        width: "192px",
-        minWidth: 188,
-        maxWidth: 232,
+        width: "212px",
+        minWidth: 204,
+        maxWidth: 260,
         className: "overflow-hidden",
         render: (_val: unknown, item: ApiKey) => {
           const icon = resolveApiKeyIcon(item.iconKey, item.useCase);
@@ -452,7 +453,7 @@ export function ApiKeysView() {
               secondary={item.description}
               href={canView ? `/integrations/apikeys/${item.id}` : undefined}
               title={item.name || undefined}
-              className="max-w-[172px]"
+              className="max-w-[196px]"
             />
           );
         },
@@ -461,20 +462,20 @@ export function ApiKeysView() {
         key: "prefix",
         label: t("apikeys.flagship.table.prefix"),
         priority: "core",
-        width: "144px",
-        minWidth: 140,
-        maxWidth: 164,
+        width: "124px",
+        minWidth: 120,
+        maxWidth: 140,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           if (!item.prefix || isPrefixRestricted) {
             return <span className="text-xs text-nx-ink-3">—</span>;
           }
           const display = formatApiKeyDisplayPrefix(item.prefix, item.environment);
+          const compact = formatCompactApiKeyPrefix(item.prefix, item.environment);
           return (
             <CopyIdInline
               value={display}
-              displayValue={display}
-              ellipsis
+              displayValue={compact}
               copyLabel={t("apikeys.copyPrefix")}
               copiedLabel={t("apikeys.copied")}
             />
@@ -505,8 +506,8 @@ export function ApiKeysView() {
         key: "scopes",
         label: t("apikeys.flagship.table.scopes"),
         priority: "core",
-        width: "134px",
-        minWidth: 130,
+        width: "128px",
+        minWidth: 124,
         maxWidth: 160,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
@@ -515,9 +516,9 @@ export function ApiKeysView() {
         key: "usage30d",
         label: t("apikeys.flagship.table.usage30d"),
         priority: "core",
-        width: "94px",
-        minWidth: 90,
-        maxWidth: 116,
+        width: "90px",
+        minWidth: 86,
+        maxWidth: 112,
         render: (_val: unknown, item: ApiKey) => {
           const usage = dashboard.usageByKeyId.get(item.id);
           if (!usage) return <span className="text-xs text-nx-ink-3">—</span>;
@@ -554,8 +555,8 @@ export function ApiKeysView() {
         key: "status",
         label: t("apikeys.flagship.table.status"),
         priority: "core",
-        width: "84px",
-        minWidth: 80,
+        width: "82px",
+        minWidth: 78,
         maxWidth: 104,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
@@ -580,9 +581,9 @@ export function ApiKeysView() {
         key: "expiresAt",
         label: t("apikeys.flagship.table.expiresAt"),
         priority: "secondary",
-        width: "96px",
-        minWidth: 92,
-        maxWidth: 112,
+        width: "94px",
+        minWidth: 90,
+        maxWidth: 110,
         className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>
           item.expiresAt === null ? (
@@ -602,9 +603,9 @@ export function ApiKeysView() {
         key: "createdAt",
         label: t("apikeys.flagship.table.created"),
         priority: "secondary",
-        width: "106px",
-        minWidth: 102,
-        maxWidth: 120,
+        width: "108px",
+        minWidth: 104,
+        maxWidth: 124,
         className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>
           item.createdAt && parseUtcDate(item.createdAt) ? (

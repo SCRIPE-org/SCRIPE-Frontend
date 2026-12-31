@@ -468,6 +468,7 @@ export const ar = {
       intelligence: {
         trendsTitle: "اتجاهات استخدام API",
         trendsSubtitle: "الطلبات بمرور الوقت (آخر {{days}} يومًا)",
+        peakCallout: "{{count}} طلب",
         topKeysTitle: "أعلى مفاتيح API استخدامًا",
         topKeysSubtitle: "حسب عدد الطلبات (آخر {{days}} يومًا)",
         topKeysEmpty: "لا توجد حركة مسجّلة لمفاتيح API في هذه الفترة بعد.",
@@ -723,6 +724,9 @@ export const ar = {
         networkModeOrigins: "السماح لمصادر محددة (CORS)",
         networkModeIp: "السماح لعناوين IP محددة",
         networkModeNone: "بدون قيود",
+        preservedIpChip: "تم الاحتفاظ بـ {{count}} عنوان IP — بدّل الوضع للتعديل",
+        preservedOriginsChip: "تم الاحتفاظ بـ {{count}} مصدر CORS — بدّل الوضع للتعديل",
+        perMinuteShort: "{{count}}/دقيقة",
         deltaVsPrevious7d: "مقارنة بالأيام السبعة السابقة",
         limitsSection: "حدود المعدل والحصص",
         limitsHint: "اضبط حدود الطلبات في الدقيقة والسقف الشهري وعتبات التنبيه.",

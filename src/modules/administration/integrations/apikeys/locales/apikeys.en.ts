@@ -480,6 +480,7 @@ export const en = {
       intelligence: {
         trendsTitle: "API usage trends",
         trendsSubtitle: "Requests over time (last {{days}} days)",
+        peakCallout: "{{count}} requests",
         topKeysTitle: "Top API key usage",
         topKeysSubtitle: "By request count (last {{days}} days)",
         topKeysEmpty: "No API key traffic recorded for this period yet.",
@@ -738,6 +739,9 @@ export const en = {
         networkModeOrigins: "Allow from specific origins (CORS)",
         networkModeIp: "Allow from specific IP addresses",
         networkModeNone: "No restrictions",
+        preservedIpChip: "{{count}} IP entries preserved — switch to edit",
+        preservedOriginsChip: "{{count}} CORS origins preserved — switch to edit",
+        perMinuteShort: "{{count}}/min",
         deltaVsPrevious7d: "vs. previous 7 days",
         limitsSection: "Rate limits & quotas",
         limitsHint: "Tune per-minute rate limits, monthly caps, and alert thresholds.",

@@ -166,7 +166,7 @@ describe("API key creation guide", () => {
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.custom }));
     const days = screen.getByRole("textbox", { name: en.apikeys.customDays });
     fireEvent.change(days, { target: { value: "0" } });
-    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    fireEvent.click(screen.getByRole("switch", { name: en.apikeys.guide.networkAccess }));
     click("Continue");
     const max = maxApiKeyDays();
     const english = interpolateI18nParams(en.apikeys.guide.invalidDays, { max });
@@ -329,7 +329,7 @@ describe("API key creation guide", () => {
     expect(within(checks()).getAllByText("Pending")).toHaveLength(1);
     fireEvent.change(days, { target: { value: "15" } });
     expect(within(checks()).getAllByText("Selected")).toHaveLength(3);
-    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    fireEvent.click(screen.getByRole("switch", { name: en.apikeys.guide.networkAccess }));
     const address = screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
     fireEvent.change(address, { target: { value: "192.0." } });
     expect(summary.getByText("Check IP entries")).toBeVisible();
@@ -429,7 +429,7 @@ describe("API key creation guide", () => {
     await reachSecurity();
     const copy = en.apikeys.guide;
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
-    fireEvent.click(screen.getByRole("radio", { name: copy.onlyListed }));
+    fireEvent.click(screen.getByRole("switch", { name: copy.networkAccess }));
     const field = screen.getByLabelText(copy.addresses, { selector: "input" });
     const change = (value: string) => fireEvent.change(field, { target: { value } });
     change("192.0.2.10/0");
@@ -499,21 +499,21 @@ describe("API key creation guide", () => {
     openGuide();
     await reachSecurity();
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
-    const choose = (name: string) => screen.getByRole("radio", { name });
+    const toggle = () => screen.getByRole("switch", { name: en.apikeys.guide.networkAccess });
     const input = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
-    expect(choose(en.apikeys.guide.noIpLimit)).toBeChecked();
-    fireEvent.click(choose(en.apikeys.guide.onlyListed));
+    expect(toggle()).not.toBeChecked();
+    fireEvent.click(toggle());
     click("Continue");
     expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
     fireEvent.change(input(), { target: { value: "192.0.2.10" } });
     fireEvent.keyDown(input(), { key: "Enter" });
-    expect(choose(en.apikeys.guide.noIpLimit)).toBeDisabled();
+    expect(toggle()).toBeDisabled();
     click(translate("apikeys.guide.addressRemove", { address: "192.0.2.10" }));
     click("Continue");
-    expect(choose(en.apikeys.guide.onlyListed)).toBeChecked();
+    expect(toggle()).toBeChecked();
     expect(screen.getByText(en.apikeys.guide.addressNeeded)).toBeVisible();
     expect(create).not.toHaveBeenCalled();
-    fireEvent.click(choose(en.apikeys.guide.noIpLimit));
+    fireEvent.click(toggle());
     expect(screen.queryByText(en.apikeys.guide.addressNeeded)).not.toBeInTheDocument();
     click("Continue");
     expect(button(en.apikeys.create)).toBeVisible();
@@ -528,7 +528,7 @@ describe("API key creation guide", () => {
     await reachSecurity();
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
     if (field === "ipWhitelist") {
-      fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+      fireEvent.click(screen.getByRole("switch", { name: en.apikeys.guide.networkAccess }));
     }
     const input = document.getElementById(field)!;
     fireEvent.change(input, { target: { value } });
@@ -552,7 +552,7 @@ describe("API key creation guide", () => {
     openGuide();
     await reachSecurity();
     fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.days90 }));
-    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.guide.onlyListed }));
+    fireEvent.click(screen.getByRole("switch", { name: en.apikeys.guide.networkAccess }));
     const address = () => screen.getByLabelText(en.apikeys.guide.addresses, { selector: "input" });
     fireEvent.change(address(), { target: { value: "192.0.2.10" } });
     fireEvent.keyDown(address(), { key: "Enter" });

@@ -224,12 +224,28 @@ function ApiKeyEditSession({ id }: { id: string }) {
     date: point.date,
     requests: point.requests,
   }));
-  const hasOrigins = Boolean(draft.allowedOrigins.trim());
-  const hasIps = Boolean(draft.ipWhitelist.trim());
+  const originEntries = draft.allowedOrigins
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const ipEntries = draft.ipWhitelist
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const hasOrigins = originEntries.length > 0;
+  const hasIps = ipEntries.length > 0;
   const effectiveNetworkMode: "origins" | "ip" | "none" =
     networkMode ?? (hasOrigins ? "origins" : hasIps ? "ip" : "none");
-  const showOriginsEditor = effectiveNetworkMode === "origins" || hasOrigins;
-  const showIpEditor = effectiveNetworkMode === "ip" || hasIps;
+  const showOriginsEditor =
+    effectiveNetworkMode === "origins" || vm.validation.originErrors.length > 0;
+  const showIpEditor = effectiveNetworkMode === "ip" || Boolean(vm.validation.ipIssue);
+  const activeOwnerLabel =
+    draft.ownerUserId !== null
+      ? (vm.ownerOptions.find((m) => m.userId === draft.ownerUserId)?.displayName ??
+        insights?.owner?.displayName ??
+        detail.ownerName ??
+        t("apikeys.flagship.owner.unassigned"))
+      : t("apikeys.flagship.owner.unassigned");
 
   const canSave =
     active &&
@@ -563,6 +579,25 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   onChange={(next) => vm.updateField("ipWhitelist", next)}
                 />
               )}
+              {!restricted("ipWhitelist") && !showIpEditor && hasIps && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={disabled}
+                    onClick={() => setNetworkMode("ip")}
+                    className="h-auto gap-1.5 rounded-full border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] px-3 py-1 text-xs font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                  >
+                    <LockKeyhole className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                    <span>
+                      {t("apikeys.flagship.edit.preservedIpChip", {
+                        count: number.format(ipEntries.length),
+                      })}
+                    </span>
+                  </Button>
+                </div>
+              )}
               {!restricted("allowedOrigins") && showOriginsEditor && (
                 <ApiKeyOriginsList
                   id="edit-allowedOrigins"
@@ -576,6 +611,25 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   }
                   onChange={(next) => vm.updateField("allowedOrigins", next)}
                 />
+              )}
+              {!restricted("allowedOrigins") && !showOriginsEditor && hasOrigins && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={disabled}
+                    onClick={() => setNetworkMode("origins")}
+                    className="h-auto gap-1.5 rounded-full border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] px-3 py-1 text-xs font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                  >
+                    <LockKeyhole className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                    <span>
+                      {t("apikeys.flagship.edit.preservedOriginsChip", {
+                        count: number.format(originEntries.length),
+                      })}
+                    </span>
+                  </Button>
+                </div>
               )}
             </SectionRow>
           )}
@@ -831,6 +885,25 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   )}
                 </div>
               </div>
+              {!restricted("rateLimitPerMinute") && (
+                <div>
+                  <div className="text-nx-ink-3">{t("apikeys.stats.rateLimit")}</div>
+                  <div className="mt-0.5 font-medium text-nx-ink tabular-nums">
+                    {draft.rateLimitPerMinute.trim() &&
+                    Number.isFinite(Number(draft.rateLimitPerMinute))
+                      ? t("apikeys.flagship.edit.perMinuteShort", {
+                          count: number.format(Number(draft.rateLimitPerMinute)),
+                        })
+                      : t("apikeys.flagship.rateLimitProfiles.platform_default")}
+                  </div>
+                </div>
+              )}
+              {!restricted("ownerUserId") && (
+                <div>
+                  <div className="text-nx-ink-3">{t("apikeys.flagship.owner.label")}</div>
+                  <div className="mt-0.5 truncate font-medium text-nx-ink">{activeOwnerLabel}</div>
+                </div>
+              )}
               <p className="col-span-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-nx-ink-3">
                 <LockKeyhole className="mt-0.5 size-3 shrink-0 text-nx-ink-3" aria-hidden="true" />
                 <span>{t("apikeys.flagship.environments.immutableNote")}</span>
@@ -995,7 +1068,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
             disabled={!canSave}
             loading={Boolean(detailVm.savingEditor)}
             onClick={() => void handleSave()}
-            className="gap-2 px-5 font-semibold"
+            className="gap-2 px-5 font-semibold disabled:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,var(--nx-line))] disabled:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,var(--nx-surface))] disabled:text-nx-ink-2 disabled:opacity-100 dark:disabled:border-nx-line dark:disabled:bg-nx-raised dark:disabled:text-nx-ink-2"
           >
             <Save className="size-4" aria-hidden="true" />
             {detailVm.savingEditor
