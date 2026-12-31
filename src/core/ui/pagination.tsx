@@ -92,8 +92,8 @@ const paginationLinkClassName = (
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-transparent disabled:text-nx-ink-3",
     LINK_SIZES[size ?? "icon"],
     isActive
-      ? // The lit edge — accent hairline, accent wash, accent ink.
-        "cursor-default border-nx-accent bg-nx-accent-wash font-semibold text-nx-accent"
+      ? // Signal Lime active page pill — measured dark ink on lime fill in both themes.
+        "cursor-default border-nx-accent-fill bg-nx-accent-fill font-semibold text-nx-on-fill"
       : "cursor-pointer border-transparent bg-transparent font-medium text-nx-ink-2 hover:border-nx-line hover:bg-nx-hover hover:text-nx-ink active:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
     className,
   );

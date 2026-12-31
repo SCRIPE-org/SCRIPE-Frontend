@@ -9,6 +9,7 @@ import {
   CellAvatar,
   CellNumeric,
   CellProgress,
+  UsageMeterCell,
   CellDate,
 } from "./index";
 
@@ -247,6 +248,40 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
 
       rerender(<CellProgress value={null} fallback="Pending" />);
       expect(screen.getByText("Pending")).toBeInTheDocument();
+
+      rerender(
+        <UsageMeterCell
+          value={72}
+          max={100}
+          primaryMetric="284.5K"
+          secondaryMetric="72%"
+          variant="warning"
+        />,
+      );
+      expect(screen.getByText("284.5K")).toBeInTheDocument();
+      expect(screen.getByText("72%")).toBeInTheDocument();
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "72");
+    });
+  });
+
+  describe("CellIdentity icon tile and CellStatusDot RTL descender clearance", () => {
+    it("renders EntityIconTile when icon/iconTone are passed without leading and applies leading-normal", () => {
+      const { container } = render(
+        <div>
+          <CellIdentity
+            primary="Mobile App Key"
+            secondary="iOS and Android clients"
+            icon={Calendar}
+            iconTone="sky"
+          />
+          <CellStatusDot tone="danger" label="منتهي" />
+        </div>,
+      );
+
+      expect(container.querySelector("[data-tone='sky']")).toBeInTheDocument();
+      const labelEl = screen.getByText("منتهي");
+      expect(labelEl.className).toContain("leading-normal");
+      expect(labelEl.className).toContain("py-0.5");
     });
   });
 

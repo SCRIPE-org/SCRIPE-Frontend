@@ -68,7 +68,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
   return (
     <TableHeader
       sticky
-      className="sticky top-0 z-10 border-b border-nx-line bg-nx-header [&_th]:bg-nx-header"
+      className="sticky top-0 z-10 border-b border-nx-line bg-nx-raised [&_th]:bg-nx-raised"
     >
       {headerGroups.map((headerGroup) => {
         let headColIdx = 1;
@@ -76,7 +76,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
           <TableRow
             key={headerGroup.id}
             aria-rowindex={1}
-            className="border-b border-nx-line bg-nx-header hover:bg-nx-header"
+            className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised"
           >
             {hasSelection && (
               <TableHead

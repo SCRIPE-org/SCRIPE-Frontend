@@ -659,8 +659,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     effectiveDensity === "compact"
       ? "py-2 px-3"
       : effectiveDensity === "default"
-        ? "py-2.5 px-3.5"
-        : "py-3 px-4";
+        ? "py-3 px-3.5"
+        : "py-3.5 px-4";
   const cellCheckDensityClass =
     effectiveDensity === "compact" ? "py-2" : effectiveDensity === "default" ? "py-2.5" : "py-3";
 
