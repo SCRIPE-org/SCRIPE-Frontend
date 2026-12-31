@@ -181,6 +181,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
   useBreadcrumbOverride(label("title"));
   const ownerOptions = useApiKeyOwnerOptions(!issued && !locked && !guide.blocked);
   const [customPresetActive, setCustomPresetActive] = useState(false);
+  const [showAllUseCases, setShowAllUseCases] = useState(false);
 
   const StepIcon = icons[step];
   const showCatalog =
@@ -273,6 +274,23 @@ export function ApiKeyCreationGuide(props: CreationProps) {
       disabled: busy || locked,
     };
   });
+  const coreUseCaseIds = new Set<ApiKeyUseCase>([
+    "system_integration",
+    "automation",
+    "mobile_app",
+    "analytics",
+  ]);
+  const secondarySelected = !coreUseCaseIds.has(useCase);
+  const visibleUseCaseCards =
+    showAllUseCases || secondarySelected
+      ? useCaseCards
+      : useCaseCards.filter((card) => coreUseCaseIds.has(card.value));
+  const hiddenUseCaseCount = useCaseCards.length - 4;
+  const nameField = step === "basics" ? editableFields.find((f) => f.name === "name") : undefined;
+  const remainingEditableFields =
+    step === "basics" && nameField
+      ? editableFields.filter((f) => f.name !== "name")
+      : editableFields;
 
   const presetCards: VisualOptionCardItem<ApiKeyScopePreset>[] = API_KEY_SCOPE_PRESETS.map(
     (preset) => ({
@@ -361,9 +379,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
       >
         <div className="min-w-0 space-y-4">
           <header className="flex min-w-0 items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink">
-              <KeyRound className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
+            <EntityIconTile icon={KeyRound} tone="lime" size="lg" />
             <div className="min-w-0">
               <h1 id="key-setup-title" className="text-2xl font-semibold leading-tight text-nx-ink">
                 {label("title")}
@@ -383,11 +399,9 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             }}
           />
 
-          <div className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
-            <div className="flex items-center gap-3 border-b border-nx-line px-5 py-4 sm:px-6">
-              <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
-                <StepIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              </span>
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <div className="flex items-center gap-3 border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-5 py-3.5 sm:px-6">
+              <EntityIconTile icon={StepIcon} tone="lime" size="sm" />
               <div className="min-w-0 space-y-0.5">
                 <h2
                   ref={guide.heading}
@@ -421,7 +435,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 className={
                   reviewing
                     ? "space-y-4 px-5 py-4 sm:px-6"
-                    : "space-y-5 px-5 py-5 sm:px-6 [&_label]:text-sm [&_label]:font-medium [&_label]:text-nx-ink [&_input]:bg-nx-surface [&_textarea]:bg-nx-surface [&_textarea]:sm:min-h-28"
+                    : "space-y-4 px-5 py-4 sm:px-6 [&_label]:text-sm [&_label]:font-medium [&_label]:text-nx-ink [&_input]:bg-nx-surface [&_textarea]:bg-nx-surface"
                 }
               >
                 {guide.blocked ? (
@@ -497,6 +511,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                               options={presetCards}
                               value={activeScopePreset}
                               columns={4}
+                              density="compact"
                               ariaLabel={t("apikeys.flagship.wizard.presetsLabel")}
                               onChange={(preset) => {
                                 if (preset === "custom") {
@@ -529,14 +544,76 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                           />
                         </div>
                       )}
-                    {editableFields.length > 0 && (
+                    {step === "basics" && !issued && nameField && (
+                      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                        <div className="min-w-0">
+                          <GenericFormField
+                            field={nameField}
+                            formData={values}
+                            handleChange={guide.change}
+                            error={guide.errors[nameField.name]}
+                            gridded={false}
+                            readOnly={busy || props.unconfirmed}
+                            fieldSpacing={layout.fieldSpacing}
+                            inputHeight={layout.inputHeight}
+                          />
+                        </div>
+                        {"environment" in values && (
+                          <div className="min-w-0 space-y-1.5">
+                            <Label htmlFor="wizard-environment">
+                              {t("apikeys.flagship.wizard.envStepLabel")}{" "}
+                              <span aria-hidden="true" className="text-destructive">
+                                *
+                              </span>
+                            </Label>
+                            <Select
+                              value={environment}
+                              disabled={busy || locked}
+                              onValueChange={(nextEnv) => {
+                                if (isApiKeyEnvironment(nextEnv)) {
+                                  guide.change("environment", nextEnv);
+                                }
+                              }}
+                            >
+                              <SelectTrigger
+                                id="wizard-environment"
+                                aria-label={t("apikeys.flagship.wizard.envStepLabel")}
+                                className="h-10 bg-nx-surface"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {API_KEY_ENVIRONMENTS.map((env) => {
+                                  const EnvIcon = ENV_ICONS[env];
+                                  return (
+                                    <SelectItem key={env} value={env}>
+                                      <span className="inline-flex items-center gap-2">
+                                        <EnvIcon
+                                          className="size-3.5 text-nx-ink-3"
+                                          aria-hidden="true"
+                                        />
+                                        <span>{t(`apikeys.flagship.environments.${env}`)}</span>
+                                      </span>
+                                    </SelectItem>
+                                  );
+                                })}
+                              </SelectContent>
+                            </Select>
+                            <p className="text-[11px] text-nx-ink-3">
+                              {t(`apikeys.flagship.environments.${environment}Hint`)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {remainingEditableFields.length > 0 && (
                       <div
                         className={
                           reviewing
                             ? "grid gap-4 border-t border-nx-line pt-4 sm:grid-cols-2"
                             : step === "security"
                               ? "grid gap-4 sm:grid-cols-2"
-                              : "space-y-5"
+                              : "space-y-4"
                         }
                       >
                         {reviewing && (
@@ -544,7 +621,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                             {label("additional")}
                           </h3>
                         )}
-                        {editableFields.map((field) => (
+                        {remainingEditableFields.map((field) => (
                           <div
                             key={field.name}
                             className={`min-w-0 ${field.name === "expiryDays" ? "col-span-full" : ""}`}
@@ -697,10 +774,10 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                       </div>
                     )}
 
-                    {/* Basics: Flagship Environment, Use Case/Icon, and Owner */}
+                    {/* Basics: Flagship Compact Use Case/Icon and Owner */}
                     {step === "basics" && !issued && (
-                      <div className="space-y-5 border-t border-nx-line pt-5">
-                        {"environment" in values && (
+                      <div className="space-y-4 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-4">
+                        {"environment" in values && !nameField && (
                           <div className="space-y-2">
                             <span className="block text-sm font-medium text-nx-ink">
                               {t("apikeys.flagship.wizard.envStepLabel")}
@@ -709,24 +786,40 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                               options={envCards}
                               value={environment}
                               columns={3}
+                              density="compact"
                               ariaLabel={t("apikeys.flagship.wizard.envStepLabel")}
                               onChange={(nextEnv) => guide.change("environment", nextEnv)}
                             />
-                            <p className="text-xs text-nx-ink-3">
-                              {t("apikeys.flagship.environments.enforcedNote")}
-                            </p>
                           </div>
                         )}
 
                         {"useCase" in values && (
-                          <div className="space-y-3">
-                            <span className="block text-sm font-medium text-nx-ink">
-                              {t("apikeys.flagship.wizard.useCaseStepLabel")}
-                            </span>
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="block text-sm font-medium text-nx-ink">
+                                {t("apikeys.flagship.wizard.useCaseStepLabel")}
+                              </span>
+                              {!secondarySelected && hiddenUseCaseCount > 0 && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setShowAllUseCases((prev) => !prev)}
+                                  className="h-auto min-h-0 px-1.5 py-0.5 text-xs font-medium text-nx-ink-2 hover:bg-transparent hover:text-nx-ink hover:underline"
+                                >
+                                  {showAllUseCases
+                                    ? t("apikeys.flagship.wizard.fewerUseCases")
+                                    : t("apikeys.flagship.wizard.moreUseCases", {
+                                        count: hiddenUseCaseCount,
+                                      })}
+                                </Button>
+                              )}
+                            </div>
                             <VisualOptionCardGrid
-                              options={useCaseCards}
+                              options={visibleUseCaseCards}
                               value={useCase}
                               columns={4}
+                              density="compact"
                               ariaLabel={t("apikeys.flagship.wizard.useCaseStepLabel")}
                               onChange={(nextUseCase) => {
                                 const def = API_KEY_USE_CASE_DEFAULTS[nextUseCase];
@@ -1177,30 +1270,39 @@ export function ApiKeyCreationGuide(props: CreationProps) {
             )}
 
             {!reviewing && (
-              <Card className="space-y-3 border-nx-line bg-nx-surface p-4">
+              <Card className="space-y-3 rounded-2xl p-4">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                   <ShieldCheck
-                    className="size-4 text-nx-ink-3"
-                    strokeWidth={1.75}
+                    className="size-4 text-emerald-600 dark:text-nx-accent"
+                    strokeWidth={1.85}
                     aria-hidden="true"
                   />
                   {label("practices")}
                 </h3>
-                <ul className="space-y-1.5 border-t border-nx-line pt-2.5 text-xs leading-relaxed text-nx-ink-2">
+                <ul className="space-y-2 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-2.5 text-xs leading-relaxed text-nx-ink-2">
                   {(
                     ["purposeTip", "accessTip", "limitsTip", "expiryTip", "storageTip"] as const
                   ).map((key) => (
                     <li key={key} className="flex items-start gap-2">
-                      <Check
+                      <span
                         aria-hidden="true"
-                        strokeWidth={2.25}
-                        className="mt-0.5 size-3.5 shrink-0 text-nx-accent"
-                      />
+                        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
+                      >
+                        <Check strokeWidth={2.75} className="size-2.5" />
+                      </span>
                       <span>{label(key)}</span>
                     </li>
                   ))}
                 </ul>
-                <ApiKeySetupGuideLink />
+                <div className="space-y-1.5 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] p-3 dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash">
+                  <div className="text-xs font-semibold text-nx-ink">
+                    {t("apikeys.flagship.wizard.needGuidanceTitle")}
+                  </div>
+                  <p className="text-[11px] leading-snug text-nx-ink-2">
+                    {t("apikeys.flagship.wizard.needGuidanceDesc")}
+                  </p>
+                  <ApiKeySetupGuideLink className="h-auto p-0 pt-0.5 text-xs font-semibold text-[#3f6212] hover:bg-transparent hover:underline dark:text-nx-accent" />
+                </div>
               </Card>
             )}
           </aside>

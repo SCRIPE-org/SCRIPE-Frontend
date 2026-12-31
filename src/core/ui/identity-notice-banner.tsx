@@ -76,11 +76,11 @@ export function IdentityNoticeBanner({
     <div
       data-testid={testId}
       className={cn(
-        "flex flex-col gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4 lg:flex-row lg:items-center lg:justify-between",
+        "flex flex-col overflow-hidden rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:flex-row lg:items-stretch lg:divide-x lg:divide-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] rtl:lg:divide-x-reverse",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-3 p-4">
         <EntityIconTile icon={icon} tone={iconTone} size="lg" />
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -91,10 +91,7 @@ export function IdentityNoticeBanner({
           {publicId && (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs text-nx-ink-3">
               {publicIdLabel && <span>{publicIdLabel}:</span>}
-              <code
-                dir="ltr"
-                className="rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-[11px] font-medium text-nx-ink-2"
-              >
+              <code dir="ltr" className="font-mono text-xs font-medium text-nx-ink-2 tabular-nums">
                 {publicId}
               </code>
               {canCopyPublicId && (
@@ -104,10 +101,13 @@ export function IdentityNoticeBanner({
                   size="sm"
                   onClick={handleCopy}
                   aria-label={copied ? copiedLabel : copyLabel}
-                  className="h-6 min-h-0 gap-1 px-1.5 text-[11px] text-nx-ink-2 hover:text-nx-ink"
+                  className="h-6 min-h-0 gap-1 rounded-md px-1.5 text-[11px] text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
                 >
                   {copied ? (
-                    <Check className="h-3 w-3 text-nx-success" aria-hidden="true" />
+                    <Check
+                      className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
                   ) : (
                     <Copy className="h-3 w-3" aria-hidden="true" />
                   )}
@@ -123,12 +123,12 @@ export function IdentityNoticeBanner({
         <div
           data-notice-tone={noticeTone}
           className={cn(
-            "flex max-w-md shrink-0 items-start gap-2.5 rounded-nx-md border px-3 py-2.5",
+            "flex shrink-0 items-center gap-3 px-4 py-3.5 lg:max-w-md",
             noticeTone === "warning"
-              ? "border-warning-strong/30 bg-warning/10"
+              ? "bg-amber-50/60 dark:bg-amber-950/20"
               : noticeTone === "info"
-                ? "border-info/30 bg-info/10"
-                : "border-nx-line bg-nx-raised",
+                ? "bg-sky-50/60 dark:bg-sky-950/20"
+                : "bg-nx-raised/40",
           )}
         >
           <EntityIconTile

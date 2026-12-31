@@ -49,6 +49,10 @@ export interface SecurityPostureCardProps {
   readonly checks: readonly SecurityPostureCheckItem[];
   readonly recommendations?: readonly SecurityPostureRecommendation[];
   readonly recommendationsTitle?: React.ReactNode;
+  /** Optional eyebrow pill rendered above the title inside the unified posture card. */
+  readonly eyebrow?: React.ReactNode;
+  /** Optional footer slot (e.g. security documentation link) rendered inside the unified card. */
+  readonly footer?: React.ReactNode;
   readonly isLoading?: boolean;
   readonly className?: string;
   readonly testId?: string;
@@ -72,11 +76,11 @@ const GRADE_TO_BADGE_VARIANT: Record<
 };
 
 const CHECK_ICON: Record<SecurityCheckStatus, { Icon: typeof CheckCircle2; className: string }> = {
-  pass: { Icon: CheckCircle2, className: "text-nx-success" },
-  warn: { Icon: AlertTriangle, className: "text-nx-warning-strong" },
-  fail: { Icon: XCircle, className: "text-nx-danger" },
+  pass: { Icon: CheckCircle2, className: "text-emerald-600 dark:text-emerald-400" },
+  warn: { Icon: AlertTriangle, className: "text-amber-500 dark:text-amber-400" },
+  fail: { Icon: XCircle, className: "text-rose-600 dark:text-rose-400" },
   restricted: { Icon: EyeOff, className: "text-nx-ink-3" },
-  info: { Icon: Info, className: "text-nx-info" },
+  info: { Icon: Info, className: "text-sky-600 dark:text-sky-400" },
 };
 
 const REC_BADGE: Record<"high" | "medium" | "low", "danger" | "warning" | "info"> = {
@@ -86,10 +90,10 @@ const REC_BADGE: Record<"high" | "medium" | "low", "danger" | "warning" | "info"
 };
 
 const GRADE_TO_BAR_CLASS: Record<SecurityPostureGrade, string> = {
-  strong: "bg-nx-success",
-  good: "bg-nx-accent dark:bg-nx-accent-fill",
-  fair: "bg-nx-warning-strong",
-  weak: "bg-nx-danger",
+  strong: "bg-emerald-500 dark:bg-emerald-400",
+  good: "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] dark:bg-nx-accent-fill",
+  fair: "bg-amber-500 dark:bg-amber-400",
+  weak: "bg-rose-500 dark:bg-rose-400",
 };
 
 /**
@@ -109,6 +113,8 @@ export function SecurityPostureCard({
   checks,
   recommendations,
   recommendationsTitle,
+  eyebrow,
+  footer,
   isLoading = false,
   className,
   testId,
@@ -138,16 +144,26 @@ export function SecurityPostureCard({
 
   return (
     <Card data-testid={testId} className={className}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-        <CardTitle className="flex min-w-0 items-center gap-2 text-sm font-semibold text-nx-ink">
-          <HeaderIcon className="h-4 w-4 shrink-0 text-nx-accent" aria-hidden="true" />
-          <span className="truncate">{title}</span>
-        </CardTitle>
-        {grade && gradeLabel && (
-          <Badge variant={GRADE_TO_BADGE_VARIANT[grade]} className="shrink-0">
-            {gradeLabel}
-          </Badge>
+      <CardHeader className="space-y-2 pb-2">
+        {eyebrow && (
+          <div className="inline-flex w-fit items-center rounded-full border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#3f6212] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash dark:text-nx-accent">
+            {eyebrow}
+          </div>
         )}
+        <div className="flex flex-row items-center justify-between gap-2">
+          <CardTitle className="flex min-w-0 items-center gap-2 text-sm font-semibold text-nx-ink">
+            <HeaderIcon
+              className="h-4 w-4 shrink-0 text-emerald-600 dark:text-nx-accent"
+              aria-hidden="true"
+            />
+            <span className="truncate">{title}</span>
+          </CardTitle>
+          {grade && gradeLabel && (
+            <Badge variant={GRADE_TO_BADGE_VARIANT[grade]} className="shrink-0">
+              {gradeLabel}
+            </Badge>
+          )}
+        </div>
       </CardHeader>
 
       <CardContent className="space-y-4">
@@ -278,7 +294,7 @@ export function SecurityPostureCard({
               {recommendations.map((rec) => (
                 <li
                   key={rec.id}
-                  className="flex items-start justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-2.5 py-2 text-xs"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/50 px-2.5 py-2 text-xs"
                 >
                   <div className="min-w-0 space-y-1">
                     {rec.severity && (
@@ -300,6 +316,12 @@ export function SecurityPostureCard({
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {footer && (
+          <div className="border-t border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] pt-3">
+            {footer}
           </div>
         )}
       </CardContent>

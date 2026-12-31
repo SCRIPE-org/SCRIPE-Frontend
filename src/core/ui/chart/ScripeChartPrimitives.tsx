@@ -230,7 +230,7 @@ function buildCartesianOption(
     }
 
     const isArea = kind === "area";
-    const startAlpha = spec.areaOpacity ?? 0.36;
+    const startAlpha = spec.areaOpacity ?? 0.42;
     const endAlpha = spec.areaEndOpacity ?? 0.02;
     let lastFiniteIndex = -1;
     if (showLatestMarker) {
@@ -320,7 +320,7 @@ function buildCartesianOption(
     axisTick: { show: false },
     splitLine: {
       show: compactAxes ? false : showGrid,
-      lineStyle: { color: ctx.line, type: "dashed" as const },
+      lineStyle: { color: withAlpha(ctx.line, 0.72), type: "dashed" as const },
     },
     axisLabel: {
       color: ctx.inkMuted,
@@ -339,7 +339,7 @@ function buildCartesianOption(
       left: gridPadding?.left ?? (isHorizontal ? 16 : ctx.isRtl ? 16 : 8),
       right: gridPadding?.right ?? (isHorizontal ? 16 : ctx.isRtl ? 20 : 16),
       top: gridPadding?.top ?? (showLegend ? 32 : 12),
-      bottom: gridPadding?.bottom ?? 8,
+      bottom: gridPadding?.bottom ?? 6,
       outerBoundsMode: "same" as const,
       outerBoundsContain: "axisLabel" as const,
     },

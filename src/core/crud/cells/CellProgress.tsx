@@ -25,7 +25,7 @@ export interface CellProgressProps {
   secondaryMetric?: React.ReactNode;
   /** Track width utility (default: `"w-16"` in inline mode, `"w-full min-w-[96px]"` in stacked mode). */
   barWidthClassName?: string;
-  /** Track height utility (default: `"h-1.5"`). */
+  /** Track height utility (default: `"h-2"`). */
   barHeightClassName?: string;
   /** Fallback when `value` is nullish */
   fallback?: React.ReactNode;
@@ -46,7 +46,7 @@ export function CellProgress({
   primaryMetric,
   secondaryMetric,
   barWidthClassName,
-  barHeightClassName = "h-1.5",
+  barHeightClassName = "h-2",
   fallback = EMPTY_CELL_FALLBACK,
   className,
 }: CellProgressProps) {

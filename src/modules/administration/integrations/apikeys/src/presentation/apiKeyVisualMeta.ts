@@ -93,10 +93,13 @@ export function formatCompactCount(value: number, language: string): string {
   if (Math.abs(value) < 1000) {
     return new Intl.NumberFormat(resolveIntlLocale(language)).format(Math.round(value));
   }
-  return new Intl.NumberFormat(resolveIntlLocale(language), {
+  const formatted = new Intl.NumberFormat(resolveIntlLocale(language), {
     notation: "compact",
     maximumFractionDigits: value >= 1_000_000 ? 1 : 0,
   }).format(value);
+  // Isolate Arabic compact words (e.g. "2.4 مليون", "12 ألف") inside RLI/PDI so
+  // outer `<bdi dir="ltr">` wrappers or Canvas `\u200E` prefixes never flip word order.
+  return /[\u0590-\u08FF]/.test(formatted) ? `\u2067${formatted}\u2069` : formatted;
 }
 
 export function formatFullCount(value: number, language: string): string {

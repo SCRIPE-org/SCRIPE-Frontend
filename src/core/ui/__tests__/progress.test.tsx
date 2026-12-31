@@ -12,7 +12,7 @@ describe("Progress", () => {
     const indicator = bar.firstElementChild as HTMLElement;
     expect(indicator).not.toBeNull();
     expect(PROGRESS_VARIANTS.default).toBe(
-      "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_72%,var(--nx-accent))] dark:bg-nx-accent-fill",
+      "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] dark:bg-nx-accent-fill",
     );
     expect(indicator.className).toContain(PROGRESS_VARIANTS.default);
     expect(indicator.className).toContain("rtl:origin-right");
@@ -28,6 +28,8 @@ describe("Progress", () => {
       ["neutral", PROGRESS_VARIANTS.neutral],
     ] as const;
 
+    expect(PROGRESS_VARIANTS.warning).toContain("bg-nx-warning");
+    expect(PROGRESS_VARIANTS.warning).not.toMatch(/nx-[a-z-]+\/\d+/);
     for (const [variant, tokenClass] of cases) {
       const { unmount } = render(
         <Progress

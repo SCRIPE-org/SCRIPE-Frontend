@@ -217,8 +217,8 @@ export function ApiKeyScopesPanel({
   );
 
   return (
-    <Card className="flex min-w-0 flex-col gap-0">
-      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-nx-line px-4 py-3 sm:px-5">
+    <Card className="flex min-w-0 flex-col gap-0 rounded-2xl">
+      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
         <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-semibold text-nx-ink">
           <ListChecks
             aria-hidden="true"
@@ -382,7 +382,7 @@ export function ApiKeyScopesPanel({
                   <Badge
                     variant="secondary"
                     dir="ltr"
-                    className="max-w-full whitespace-normal rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs font-medium text-nx-ink [overflow-wrap:anywhere]"
+                    className="max-w-full whitespace-normal rounded-md border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_15%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs font-medium text-nx-ink [overflow-wrap:anywhere] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash"
                   >
                     {code}
                   </Badge>

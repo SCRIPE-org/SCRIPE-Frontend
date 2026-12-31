@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { type Ref } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Ban,
   CalendarClock,
   CalendarDays,
-  Check,
   Clock,
-  Copy,
   KeyRound,
   Pencil,
   RotateCcw,
@@ -22,6 +20,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useRouter } from "@core/routing/navigation";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
+import { CopyIdInline } from "@core/ui/copy-id-inline";
 import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 import {
@@ -95,26 +94,6 @@ export function ApiKeyHeroBand({
   const isRestricted = useIsApiKeyFieldRestricted();
   const rawPrefix = verifying || isRestricted("prefix") ? null : detail.prefix;
   const displayPrefix = rawPrefix ? formatApiKeyDisplayPrefix(rawPrefix, detail.environment) : null;
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleCopy = () => {
-    if (!displayPrefix) return;
-    navigator.clipboard
-      ?.writeText(displayPrefix)
-      .then(() => {
-        setCopied(true);
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => setCopied(false), 1800);
-      })
-      .catch(() => setCopied(false));
-  };
 
   const hideLifecycle = isApiKeyLifecycleRestricted(isRestricted);
   const status = hideLifecycle || verifying ? "unknown" : detail.status;
@@ -163,26 +142,16 @@ export function ApiKeyHeroBand({
                 </bdi>
               </h1>
               {displayPrefix && (
-                <span className="inline-flex items-center gap-1 rounded-nx-sm border border-nx-line bg-nx-raised ps-2 pe-0.5 py-0.5">
+                <>
                   <span className="sr-only">{t("apikeys.prefix")}</span>
-                  <code dir="ltr" className="font-mono text-xs font-medium text-nx-ink-2">
-                    {displayPrefix}…
-                  </code>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleCopy}
-                    aria-label={copied ? t("apikeys.copied") : t("apikeys.copyPrefix")}
-                    className="size-9 min-h-0 text-nx-ink-3 hover:text-nx-ink md:size-7"
-                  >
-                    {copied ? (
-                      <Check className="size-3 text-nx-success" aria-hidden="true" />
-                    ) : (
-                      <Copy className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                    )}
-                  </Button>
-                </span>
+                  <CopyIdInline
+                    value={displayPrefix}
+                    displayValue={displayPrefix}
+                    ellipsis
+                    copyLabel={t("apikeys.copyPrefix")}
+                    copiedLabel={t("apikeys.copied")}
+                  />
+                </>
               )}
             </div>
             {!isRestricted("description") && detail.description && (
@@ -219,7 +188,7 @@ export function ApiKeyHeroBand({
                 onClick={onRevoke}
                 disabled={actionsDisabled}
                 loading={isRevoking}
-                className="min-h-9 grow gap-2 border-destructive/40 bg-destructive/5 font-medium text-destructive hover:border-destructive hover:bg-destructive/10 sm:grow-0"
+                className="min-h-9 grow gap-2 border-rose-200/80 bg-rose-50/80 font-medium text-rose-600 hover:border-rose-300 hover:bg-rose-100/70 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50 sm:grow-0"
               >
                 {!isRevoking && <Ban className="size-3.5" strokeWidth={1.75} aria-hidden="true" />}
                 {t("apikeys.revoke")}
@@ -241,8 +210,8 @@ export function ApiKeyHeroBand({
         )}
       </div>
 
-      {/* Unified 5-Cell Flat-Matte Metadata Strip */}
-      <dl className="mt-4 grid grid-cols-1 divide-y divide-nx-line rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 [&>div]:border-nx-line sm:max-lg:[&>div:nth-child(even)]:border-s sm:max-lg:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s empty:hidden">
+      {/* Unified 5-Cell Hairline Metadata Strip */}
+      <dl className="mt-4 grid grid-cols-1 divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 [&>div]:border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] sm:max-lg:[&>div:nth-child(even)]:border-s sm:max-lg:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s empty:hidden">
         {!isRestricted("status") && (
           <div className="flex items-center gap-3 px-4 py-3">
             <ShieldCheck

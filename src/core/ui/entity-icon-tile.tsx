@@ -26,7 +26,7 @@ export type EntityIconTone =
 export type EntityIconSize = "xs" | "sm" | "md" | "lg";
 
 const TONE_CLASSES: Record<EntityIconTone, string> = {
-  lime: "border-[color:color-mix(in_srgb,var(--nx-accent)_32%,transparent)] bg-nx-accent-wash text-nx-accent",
+  lime: "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_24%,var(--nx-surface))] text-[#3f6212] dark:border-[color:color-mix(in_srgb,var(--nx-accent)_32%,transparent)] dark:bg-nx-accent-wash dark:text-nx-accent",
   sky: "border-info/30 bg-info/12 text-info",
   violet:
     "border-[color:color-mix(in_srgb,hsl(var(--chart-7))_32%,transparent)] bg-[color:color-mix(in_srgb,hsl(var(--chart-7))_12%,transparent)] text-[hsl(var(--chart-7))]",

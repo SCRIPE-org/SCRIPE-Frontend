@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Activity, useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { ApiKeyCreationGuide } from "../components/ApiKeyCreationGuide";
 import { useRouter } from "@core/routing/navigation";
 import { CellIdentity, CellStatusDot, GenericCrudView, UsageMeterCell } from "@core/crud";
@@ -19,21 +19,21 @@ import { ApiKeyPageSummary } from "../components/ApiKeyPageSummary";
 import { ApiKeyIntelligenceDeck } from "../components/ApiKeyIntelligenceDeck";
 import { ApiKeyScopesCell } from "../components/ApiKeyScopesCell";
 import { ApiKeySetupGuideLink } from "../components/ApiKeySetupGuideLink";
-import { ApiKeyTimestamp, useApiKeyTimeFormat } from "../components/ApiKeyTimestamp";
+import { useApiKeyTimeFormat } from "../components/ApiKeyTimestamp";
 import { parseUtcDate } from "@core/common/utils";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import {
   API_KEY_ENVIRONMENTS,
   formatApiKeyDisplayPrefix,
-  resolveApiKeyOwnerInitials,
   type ApiKeyEnvironment,
 } from "../../domain/entities/ApiKeyMetadata";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
+import { CopyIdInline } from "@core/ui/copy-id-inline";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { ApiKeyScopeFilter } from "../components/ApiKeyScopeFilter";
-import { Check, Copy, KeyRound, Plus, RefreshCw, X } from "lucide-react";
+import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
 import {
   formatCompactCount,
   resolveApiKeyEnvironmentBadgeVariant,
@@ -77,55 +77,25 @@ function useScopePlacement() {
   return { inlineFilters, attachTrigger, restoreAfterClose, rememberHiddenTrigger };
 }
 
-function PrefixCopyBadge({
-  prefix,
-  environment,
+function ShortUtcDate({
+  value,
+  format,
 }: {
-  prefix: string;
-  environment?: ApiKeyEnvironment;
+  value: string;
+  format: ReturnType<typeof useApiKeyTimeFormat>;
 }) {
-  const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const display = formatApiKeyDisplayPrefix(prefix, environment);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleCopy = () => {
-    navigator.clipboard
-      ?.writeText(display)
-      .then(() => {
-        setCopied(true);
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => setCopied(false), 1800);
-      })
-      .catch(() => setCopied(false));
-  };
-
+  const instant = parseUtcDate(value);
+  if (!instant) return <>—</>;
+  const iso = instant.toISOString();
+  const formatted = format.date.format(instant);
   return (
-    <span className="inline-flex items-center gap-1 rounded-nx-sm border border-nx-line bg-nx-raised ps-2 pe-0.5 py-0.5">
-      <bdi dir="ltr" className="font-mono text-xs font-medium text-nx-ink-2">
-        {display}…
-      </bdi>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        onClick={handleCopy}
-        aria-label={copied ? t("apikeys.copied") : t("apikeys.copyPrefix")}
-        className="size-8 min-h-0 sm:size-6"
-      >
-        {copied ? (
-          <Check className="size-3 text-nx-success" aria-hidden="true" />
-        ) : (
-          <Copy className="size-3 text-nx-ink-3" aria-hidden="true" />
-        )}
-      </Button>
-    </span>
+    <time
+      dateTime={iso}
+      title={`${format.timeZone} · ${iso}`}
+      className="whitespace-nowrap text-xs font-medium tabular-nums text-nx-ink-2"
+    >
+      <bdi>{formatted}</bdi>
+    </time>
   );
 }
 
@@ -334,9 +304,9 @@ export function ApiKeysView() {
           <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#133a27] bg-[#133a27] text-nx-accent-fill dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_35%,transparent)] dark:bg-[#133a27]"
             >
-              <KeyRound className="size-5" strokeWidth={1.75} />
+              <KeyRound className="size-5" strokeWidth={1.85} />
             </span>
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold leading-tight text-nx-ink">
@@ -399,7 +369,10 @@ export function ApiKeysView() {
         label: t("apikeys.flagship.table.name"),
         sortable: true,
         priority: "core",
-        className: "max-w-[230px]",
+        width: "226px",
+        minWidth: 220,
+        maxWidth: 240,
+        className: "overflow-hidden",
         render: (_val: unknown, item: ApiKey) => {
           const icon = resolveApiKeyIcon(item.iconKey, item.useCase);
           const iconTone = resolveApiKeyIconTone(
@@ -415,6 +388,7 @@ export function ApiKeysView() {
               secondary={item.description}
               href={canView ? `/integrations/apikeys/${item.id}` : undefined}
               title={item.name || undefined}
+              className="max-w-[202px]"
             />
           );
         },
@@ -423,19 +397,34 @@ export function ApiKeysView() {
         key: "prefix",
         label: t("apikeys.flagship.table.prefix"),
         priority: "core",
-        className: "w-[132px] max-w-[132px] whitespace-nowrap",
-        render: (_val: unknown, item: ApiKey) =>
-          item.prefix && !isPrefixRestricted ? (
-            <PrefixCopyBadge prefix={item.prefix} environment={item.environment} />
-          ) : (
-            <span className="text-xs text-nx-ink-3">—</span>
-          ),
+        width: "164px",
+        minWidth: 158,
+        maxWidth: 176,
+        className: "whitespace-nowrap",
+        render: (_val: unknown, item: ApiKey) => {
+          if (!item.prefix || isPrefixRestricted) {
+            return <span className="text-xs text-nx-ink-3">—</span>;
+          }
+          const display = formatApiKeyDisplayPrefix(item.prefix, item.environment);
+          return (
+            <CopyIdInline
+              value={display}
+              displayValue={display}
+              ellipsis
+              copyLabel={t("apikeys.copyPrefix")}
+              copiedLabel={t("apikeys.copied")}
+            />
+          );
+        },
       },
       {
         key: "environment",
         label: t("apikeys.flagship.table.environment"),
-        priority: "secondary",
-        className: "w-[100px] whitespace-nowrap",
+        priority: "core",
+        width: "92px",
+        minWidth: 88,
+        maxWidth: 108,
+        className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           const env = item.environment ?? "Production";
           return (
@@ -451,15 +440,20 @@ export function ApiKeysView() {
       {
         key: "scopes",
         label: t("apikeys.flagship.table.scopes"),
-        priority: "secondary",
-        className: "max-w-[144px]",
+        priority: "core",
+        width: "146px",
+        minWidth: 142,
+        maxWidth: 168,
+        className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
       },
       {
         key: "usage30d",
         label: t("apikeys.flagship.table.usage30d"),
-        priority: "secondary",
-        className: "w-[120px]",
+        priority: "core",
+        width: "108px",
+        minWidth: 104,
+        maxWidth: 124,
         render: (_val: unknown, item: ApiKey) => {
           const usage = dashboard.usageByKeyId.get(item.id);
           if (!usage) return <span className="text-xs text-nx-ink-3">—</span>;
@@ -496,7 +490,10 @@ export function ApiKeysView() {
         key: "status",
         label: t("apikeys.flagship.table.status"),
         priority: "core",
-        className: "min-w-[116px] whitespace-nowrap",
+        width: "96px",
+        minWidth: 92,
+        maxWidth: 112,
+        className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           if (item.status === "unknown")
             return <span className="text-sm text-nx-ink-2">{t("apikeys.status.unknown")}</span>;
@@ -516,36 +513,22 @@ export function ApiKeysView() {
         },
       },
       {
-        key: "ownerName",
-        label: t("apikeys.flagship.table.owner"),
-        priority: "secondary",
-        render: (_val: unknown, item: ApiKey) => {
-          if (!item.ownerName) return <span className="text-xs text-nx-ink-3">—</span>;
-          const initials = item.ownerInitials || resolveApiKeyOwnerInitials(item.ownerName);
-          return (
-            <span className="inline-flex min-w-0 items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="grid size-6 shrink-0 place-items-center rounded-full border border-nx-line bg-nx-raised text-xs font-semibold text-nx-ink-2"
-              >
-                {initials}
-              </span>
-              <span className="truncate text-xs text-nx-ink-2">{item.ownerName}</span>
-            </span>
-          );
-        },
-      },
-      {
         key: "expiresAt",
         label: t("apikeys.flagship.table.expiresAt"),
         priority: "secondary",
+        width: "86px",
+        minWidth: 82,
+        maxWidth: 100,
+        className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>
           item.expiresAt === null ? (
-            <span className="text-xs text-nx-ink-2">{t("apikeys.neverExpires")}</span>
+            <span className="whitespace-nowrap text-xs text-nx-ink-2">
+              {t("apikeys.neverExpires")}
+            </span>
           ) : item.expiresAt && parseUtcDate(item.expiresAt) ? (
             <span>
               <span className="md:hidden">{t("apikeys.expiresAt")} </span>
-              <ApiKeyTimestamp value={item.expiresAt} format={timeFormat} />
+              <ShortUtcDate value={item.expiresAt} format={timeFormat} />
             </span>
           ) : (
             "—"
@@ -555,11 +538,15 @@ export function ApiKeysView() {
         key: "createdAt",
         label: t("apikeys.flagship.table.created"),
         priority: "secondary",
+        width: "86px",
+        minWidth: 82,
+        maxWidth: 100,
+        className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>
           item.createdAt && parseUtcDate(item.createdAt) ? (
             <span>
               <span className="md:hidden">{t("apikeys.createdAt")} </span>
-              <ApiKeyTimestamp value={item.createdAt} format={timeFormat} />
+              <ShortUtcDate value={item.createdAt} format={timeFormat} />
             </span>
           ) : (
             "—"

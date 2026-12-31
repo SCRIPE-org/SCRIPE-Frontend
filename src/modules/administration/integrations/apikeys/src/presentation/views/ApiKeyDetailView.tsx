@@ -4,13 +4,16 @@ import { useMemo, useRef, useState } from "react";
 import {
   Activity,
   ChartNoAxesCombined,
+  CheckCircle2,
   History,
   Info,
   KeyRound,
   RotateCcw,
   ShieldCheck,
+  Timer,
   TrendingDown,
   TrendingUp,
+  TriangleAlert,
   WifiOff,
 } from "lucide-react";
 import { formatUtc, resolveIntlLocale } from "@core/common/utils";
@@ -45,6 +48,7 @@ import { ApiKeyRecentActivityCard } from "../components/ApiKeyRecentActivityCard
 import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { ApiKeyScopesPanel, type ScopeDraft } from "../components/ApiKeyScopesPanel";
 import { ApiKeySettingsPanel, type SettingsDraft } from "../components/ApiKeySettingsPanel";
+import { ApiKeySetupGuideLink } from "../components/ApiKeySetupGuideLink";
 import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
 import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
 import { RotateKeyDialog } from "../components/RotateKeyDialog";
@@ -363,107 +367,131 @@ function KeyDetail({
         </Alert>
       )}
 
-      {vm.statsFailed ? (
-        <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
-      ) : (
-        vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
-      )}
+      {!(showInsightsWidgets && !restricted("totalHits")) &&
+        (vm.statsFailed ? (
+          <RetryNotice message={t("apikeys.error.stats")} retry={() => vm.retryStats()} />
+        ) : (
+          vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
+        ))}
 
-      {/* Executive 2-Column Body: Main Telemetry & Controls | Sticky Security Posture Rail */}
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="grid min-w-0 gap-4 empty:hidden">
-          {/* Overview Card */}
-          {showOverview && (
-            <Card className="min-w-0 gap-0">
-              <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
-                  <Info
-                    className="size-4 shrink-0 text-nx-ink-3"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  {t("apikeys.flagship.detail.overview")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-4 py-4 sm:px-5">
-                <dl className="grid gap-x-6 gap-y-3 text-xs sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="space-y-1">
-                    <dt className="text-nx-ink-3">{t("apikeys.flagship.table.environment")}</dt>
-                    <dd>
-                      <Badge variant={resolveApiKeyEnvironmentBadgeVariant(environment)}>
-                        {t(`apikeys.flagship.environments.${environment}`)}
-                      </Badge>
-                    </dd>
-                  </div>
-                  {!restricted("useCase") && detail.useCase && (
+      {/* Executive 2-Column Body: Main Telemetry & Controls (8) | Sticky Unified Security Posture Rail (4) */}
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-12">
+        <div className="grid min-w-0 gap-4 empty:hidden xl:col-span-8">
+          {/* Row 1: Overview | Scopes */}
+          <div
+            className={
+              showOverview && !restricted("scopes")
+                ? "grid min-w-0 items-stretch gap-4 lg:grid-cols-2"
+                : "grid min-w-0 gap-4"
+            }
+          >
+            {showOverview && (
+              <Card className="min-w-0 gap-0 rounded-2xl">
+                <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
+                  <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+                    <Info
+                      className="size-4 shrink-0 text-nx-ink-3"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    {t("apikeys.flagship.detail.overview")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 py-4 sm:px-5">
+                  <dl className="grid gap-x-5 gap-y-3 text-xs sm:grid-cols-2">
                     <div className="space-y-1">
-                      <dt className="text-nx-ink-3">
-                        {t("apikeys.flagship.wizard.useCaseStepLabel")}
-                      </dt>
-                      <dd className="font-medium text-nx-ink">
-                        {t(`apikeys.flagship.useCases.${detail.useCase}`)}
-                      </dd>
-                    </div>
-                  )}
-                  {!restricted("prefix") && detail.prefix && (
-                    <div className="space-y-1">
-                      <dt className="text-nx-ink-3">{t("apikeys.prefix")}</dt>
+                      <dt className="text-nx-ink-3">{t("apikeys.flagship.table.environment")}</dt>
                       <dd>
-                        <code dir="ltr" className="font-mono text-xs font-medium text-nx-ink">
-                          {formatApiKeyDisplayPrefix(detail.prefix, detail.environment)}…
-                        </code>
+                        <Badge variant={resolveApiKeyEnvironmentBadgeVariant(environment)}>
+                          {t(`apikeys.flagship.environments.${environment}`)}
+                        </Badge>
                       </dd>
                     </div>
-                  )}
-                  {!restricted("ownerUserId") &&
-                    !restricted("ownerName") &&
-                    insights?.creator?.displayName && (
+                    {!restricted("useCase") && detail.useCase && (
                       <div className="space-y-1">
-                        <dt className="text-nx-ink-3">{t("apikeys.flagship.owner.label")}</dt>
-                        <dd className="text-nx-ink">
-                          {insights.owner?.displayName ?? t("apikeys.flagship.owner.unassigned")}
-                          <span className="block text-nx-ink-3">
-                            {t("apikeys.flagship.owner.createdBy", {
-                              name: insights.creator.displayName,
-                            })}
-                          </span>
+                        <dt className="text-nx-ink-3">
+                          {t("apikeys.flagship.wizard.useCaseStepLabel")}
+                        </dt>
+                        <dd className="font-medium text-nx-ink">
+                          {t(`apikeys.flagship.useCases.${detail.useCase}`)}
                         </dd>
                       </div>
                     )}
-                  {!restricted("allowedOrigins") && (
-                    <div className="space-y-1 sm:col-span-2">
-                      <dt className="text-nx-ink-3">{t("apikeys.flagship.origins.title")}</dt>
-                      <dd>
-                        {(detail.allowedOriginsArray ?? []).length > 0 ? (
-                          <ul className="flex flex-wrap gap-1.5">
-                            {(detail.allowedOriginsArray ?? []).map((origin) => (
-                              <li
-                                key={origin}
-                                dir="ltr"
-                                className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs text-nx-ink"
-                              >
-                                {origin}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <span className="text-nx-ink-3">
-                            {t("apikeys.flagship.origins.none")}
-                          </span>
-                        )}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </CardContent>
-            </Card>
-          )}
+                    {!restricted("prefix") && detail.prefix && (
+                      <div className="space-y-1">
+                        <dt className="text-nx-ink-3">{t("apikeys.prefix")}</dt>
+                        <dd>
+                          <code dir="ltr" className="font-mono text-xs font-medium text-nx-ink">
+                            {formatApiKeyDisplayPrefix(detail.prefix, detail.environment)}…
+                          </code>
+                        </dd>
+                      </div>
+                    )}
+                    {!restricted("ownerUserId") &&
+                      !restricted("ownerName") &&
+                      insights?.creator?.displayName && (
+                        <div className="space-y-1">
+                          <dt className="text-nx-ink-3">{t("apikeys.flagship.owner.label")}</dt>
+                          <dd className="text-nx-ink">
+                            {insights.owner?.displayName ?? t("apikeys.flagship.owner.unassigned")}
+                            <span className="block text-nx-ink-3">
+                              {t("apikeys.flagship.owner.createdBy", {
+                                name: insights.creator.displayName,
+                              })}
+                            </span>
+                          </dd>
+                        </div>
+                      )}
+                    {!restricted("allowedOrigins") && (
+                      <div className="space-y-1 sm:col-span-2">
+                        <dt className="text-nx-ink-3">{t("apikeys.flagship.origins.title")}</dt>
+                        <dd>
+                          {(detail.allowedOriginsArray ?? []).length > 0 ? (
+                            <ul className="flex flex-wrap gap-1.5">
+                              {(detail.allowedOriginsArray ?? []).map((origin) => (
+                                <li
+                                  key={origin}
+                                  dir="ltr"
+                                  className="rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/60 px-2 py-0.5 font-mono text-xs text-nx-ink"
+                                >
+                                  {origin}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <span className="text-nx-ink-3">
+                              {t("apikeys.flagship.origins.none")}
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </CardContent>
+              </Card>
+            )}
 
-          {/* Insights 4-Metric Usage Strip + Request Volume (7d/30d/90d) */}
+            <ApiKeyScopesPanel
+              draftState={scopes}
+              detail={detail}
+              isUpdating={vm.isBusy}
+              isSaving={vm.savingEditor === "scopes"}
+              recovery={vm.writeNotice?.kind === "scopes" ? recovery : undefined}
+              catalogFailed={vm.permissionsFailed}
+              catalogPaused={vm.permissionsPaused}
+              onRetryCatalog={() => vm.retryPermissions()}
+              onUpdateScopes={(nextScopes) => vm.update({ scopes: nextScopes })}
+              canUpdate={canUpdate}
+              permissions={vm.permissions}
+              isLoading={vm.isPermissionsLoading}
+            />
+          </div>
+
+          {/* Row 2: Usage Metrics (4 crisp mini-cards w/ icon tiles) | Request Volume (lush lime ECharts) */}
           {showInsightsWidgets && !restricted("totalHits") && (
-            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-              <Card className="min-w-0 gap-0">
-                <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+            <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2">
+              <Card className="min-w-0 gap-0 rounded-2xl">
+                <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
                   <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                     <Activity
                       className="size-4 shrink-0 text-nx-ink-3"
@@ -474,58 +502,70 @@ function KeyDetail({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3 p-4">
-                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
-                    <div className="text-xs text-nx-ink-3">
-                      {t("apikeys.flagship.detail.requests")}
+                  <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] bg-nx-raised/35 p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_24%,var(--nx-surface))] text-[#3f6212] dark:bg-nx-accent-wash dark:text-nx-accent">
+                        <Activity className="size-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="truncate text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.detail.requests")}
+                      </span>
                     </div>
-                    <div className="mt-1 flex items-baseline gap-2">
-                      <bdi dir="ltr" className="text-lg font-semibold tabular-nums text-nx-ink">
-                        {formatCompactCount(insights.totalRequests, language)}
-                      </bdi>
-                      {insights.deltaPct !== null && (
-                        <span
-                          className={`inline-flex items-center gap-0.5 text-xs font-medium tabular-nums ${
-                            insights.deltaPct >= 0 ? "text-nx-success" : "text-nx-danger"
-                          }`}
-                        >
-                          {insights.deltaPct >= 0 ? (
-                            <TrendingUp className="size-3" aria-hidden="true" />
-                          ) : (
-                            <TrendingDown className="size-3" aria-hidden="true" />
-                          )}
-                          <bdi dir="ltr">
-                            {insights.deltaPct >= 0 ? "+" : ""}
-                            {insights.deltaPct.toFixed(1)}%
-                          </bdi>
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 text-xs text-nx-ink-3">
-                      {t("apikeys.flagship.detail.vsPrevPeriod", { days: insights.days })}
-                    </div>
+                    <bdi className="mt-2 block text-xl font-bold leading-tight tabular-nums text-nx-ink">
+                      {formatCompactCount(insights.totalRequests, language)}
+                    </bdi>
+                    {insights.deltaPct !== null && (
+                      <div
+                        className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${
+                          insights.deltaPct >= 0
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-700 dark:text-rose-400"
+                        }`}
+                      >
+                        {insights.deltaPct >= 0 ? (
+                          <TrendingUp className="size-3" aria-hidden="true" />
+                        ) : (
+                          <TrendingDown className="size-3" aria-hidden="true" />
+                        )}
+                        <bdi dir="ltr">
+                          {insights.deltaPct >= 0 ? "+" : ""}
+                          {insights.deltaPct.toFixed(1)}%
+                        </bdi>
+                      </div>
+                    )}
                   </div>
-                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
-                    <div className="text-xs text-nx-ink-3">
-                      {t("apikeys.flagship.detail.successRate")}
+                  <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] bg-emerald-500/6 p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="truncate text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.detail.successRate")}
+                      </span>
                     </div>
                     <bdi
                       dir="ltr"
-                      className="mt-1 block text-lg font-semibold tabular-nums text-nx-ink"
+                      className="mt-2 block text-xl font-bold leading-tight tabular-nums text-nx-ink"
                     >
                       {insights.successRatePct !== null
                         ? `${insights.successRatePct.toFixed(2)}%`
                         : "—"}
                     </bdi>
                   </div>
-                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
-                    <div className="text-xs text-nx-ink-3">
-                      {t("apikeys.flagship.detail.avgLatency")}
+                  <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] bg-sky-500/6 p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-400">
+                        <Timer className="size-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="truncate text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.detail.avgLatency")}
+                      </span>
                     </div>
-                    <div className="mt-1 flex items-baseline gap-1 text-lg font-semibold tabular-nums text-nx-ink">
+                    <div className="mt-2 flex items-baseline gap-1 text-xl font-bold leading-tight tabular-nums text-nx-ink">
                       {insights.avgLatencyMs !== null ? (
                         <>
                           <bdi dir="ltr">{number.format(Math.round(insights.avgLatencyMs))}</bdi>
-                          <span className="text-sm font-medium text-nx-ink-2">
+                          <span className="text-xs font-medium text-nx-ink-2">
                             {t("apikeys.stats.milliseconds")}
                           </span>
                         </>
@@ -534,13 +574,18 @@ function KeyDetail({
                       )}
                     </div>
                   </div>
-                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
-                    <div className="text-xs text-nx-ink-3">
-                      {t("apikeys.flagship.detail.errorRate")}
+                  <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] bg-amber-500/6 p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                        <TriangleAlert className="size-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="truncate text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.detail.errorRate")}
+                      </span>
                     </div>
                     <bdi
                       dir="ltr"
-                      className="mt-1 block text-lg font-semibold tabular-nums text-nx-ink"
+                      className="mt-2 block text-xl font-bold leading-tight tabular-nums text-nx-ink"
                     >
                       {insights.errorRatePct !== null
                         ? `${insights.errorRatePct.toFixed(2)}%`
@@ -551,8 +596,8 @@ function KeyDetail({
               </Card>
 
               {showChart && (
-                <Card className="min-w-0 gap-0">
-                  <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-nx-line px-4 py-3 sm:px-5">
+                <Card className="flex min-w-0 flex-col gap-0 rounded-2xl">
+                  <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
                     <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                       <ChartNoAxesCombined
                         className="size-4 shrink-0 text-nx-ink-3"
@@ -584,19 +629,19 @@ function KeyDetail({
                       ))}
                     </ToggleGroup>
                   </CardHeader>
-                  <CardContent className="p-4">
+                  <CardContent className="flex flex-1 flex-col justify-end p-4">
                     <SectionState
                       isLoading={insightsVm.isFetching && volumeData.length === 0}
                       isEmpty={volumeData.length === 0}
                       emptyMessage={t("apikeys.chart.noData")}
-                      height={180}
+                      height={186}
                       skeletonType="chart"
                     >
                       <ScripeAreaChart
                         ariaLabel={t("apikeys.flagship.detail.requestVolume")}
                         data={volumeData}
                         xKey="date"
-                        height={180}
+                        height={186}
                         showLegend={false}
                         showLatestMarker
                         yTickFormatter={(val) => formatCompactCount(val, language)}
@@ -618,8 +663,8 @@ function KeyDetail({
                           {
                             key: "requests",
                             label: t("apikeys.flagship.detail.requests"),
-                            color: "var(--nx-accent-fill-border)",
-                            areaOpacity: 0.34,
+                            color: "var(--nx-accent-fill)",
+                            areaOpacity: 0.42,
                             areaEndOpacity: 0.02,
                             lineWidth: 2,
                           },
@@ -649,12 +694,9 @@ function KeyDetail({
               )
             ))}
 
-          {active && !vm.verifyingDetail && !vm.detailError && (
-            <ApiKeyQuickStart firstUse={unused && showChart && !vm.chartFailed} />
-          )}
-
+          {/* Row 3: Recent Activity | Audit Timeline */}
           {showInsightsWidgets && (
-            <div className="grid min-w-0 gap-4 lg:grid-cols-12">
+            <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-12">
               {showActivity && (
                 <div className="min-w-0 lg:col-span-7">
                   <ApiKeyRecentActivityCard
@@ -668,10 +710,12 @@ function KeyDetail({
               )}
               <Card
                 className={
-                  showActivity ? "min-w-0 gap-0 lg:col-span-5" : "min-w-0 gap-0 lg:col-span-12"
+                  showActivity
+                    ? "min-w-0 gap-0 rounded-2xl lg:col-span-5"
+                    : "min-w-0 gap-0 rounded-2xl lg:col-span-12"
                 }
               >
-                <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+                <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
                   <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                     <History
                       className="size-4 shrink-0 text-nx-ink-3"
@@ -693,20 +737,10 @@ function KeyDetail({
             </div>
           )}
 
-          <ApiKeyScopesPanel
-            draftState={scopes}
-            detail={detail}
-            isUpdating={vm.isBusy}
-            isSaving={vm.savingEditor === "scopes"}
-            recovery={vm.writeNotice?.kind === "scopes" ? recovery : undefined}
-            catalogFailed={vm.permissionsFailed}
-            catalogPaused={vm.permissionsPaused}
-            onRetryCatalog={() => vm.retryPermissions()}
-            onUpdateScopes={(nextScopes) => vm.update({ scopes: nextScopes })}
-            canUpdate={canUpdate}
-            permissions={vm.permissions}
-            isLoading={vm.isPermissionsLoading}
-          />
+          {active && !vm.verifyingDetail && !vm.detailError && (
+            <ApiKeyQuickStart firstUse={unused && showChart && !vm.chartFailed} />
+          )}
+
           <ApiKeySettingsPanel
             draftState={settings}
             detail={detail}
@@ -719,13 +753,14 @@ function KeyDetail({
           <ApiKeyScopeHistory detail={detail} />
         </div>
 
-        {/* Sticky Right Intelligence Rail */}
+        {/* Sticky Unified Security Posture Right Rail */}
         {!vm.detailPaused && (
           <aside
             aria-label={t("apikeys.flagship.posture.title")}
-            className="min-w-0 space-y-4 xl:sticky xl:top-4"
+            className="min-w-0 space-y-4 lg:sticky lg:top-6 self-start xl:col-span-4"
           >
             <SecurityPostureCard
+              eyebrow={t("apikeys.flagship.posture.eyebrow")}
               title={t("apikeys.flagship.posture.title")}
               score={posture.score}
               maxScore={posture.maxScore}
@@ -736,6 +771,13 @@ function KeyDetail({
               checks={postureCardProps.checks}
               recommendations={postureCardProps.recommendations}
               recommendationsTitle={t("apikeys.flagship.posture.recommendationsTitle")}
+              footer={
+                <ApiKeySetupGuideLink
+                  label={t("apikeys.flagship.edit.securityGuide")}
+                  className="h-auto p-0 text-xs font-semibold text-[#3f6212] hover:bg-transparent hover:underline dark:text-nx-accent"
+                />
+              }
+              className="rounded-2xl"
             />
           </aside>
         )}

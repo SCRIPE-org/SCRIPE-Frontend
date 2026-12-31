@@ -657,10 +657,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
   const cellDensityClass =
     effectiveDensity === "compact"
-      ? "py-2 px-3"
+      ? "py-2 px-2.5"
       : effectiveDensity === "default"
-        ? "py-3 px-3.5"
-        : "py-3.5 px-4";
+        ? "py-3.5 px-3"
+        : "py-4 px-4";
   const cellCheckDensityClass =
     effectiveDensity === "compact" ? "py-2" : effectiveDensity === "default" ? "py-2.5" : "py-3";
 
@@ -752,7 +752,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       <div
         data-scripe-grid-surface=""
         data-density={effectiveDensity}
-        className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface"
+        className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface [border-color:color-mix(in_srgb,var(--nx-line)_68%,transparent)] [border-radius:1rem] shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
       >
         {shouldRenderToolbar && (
           <DataGridToolbar

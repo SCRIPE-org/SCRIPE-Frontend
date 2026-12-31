@@ -22,10 +22,12 @@ export function ApiKeySetupGuideLink({
   variant = "ghost",
   size = "sm",
   className,
+  label,
 }: {
   variant?: "ghost" | "outline";
   size?: "sm" | "default";
   className?: string;
+  label?: string;
 } = {}) {
   const { t } = useI18n();
   const href = setupGuideHref();
@@ -39,7 +41,7 @@ export function ApiKeySetupGuideLink({
     >
       <Link href={href} target="_blank" rel="noopener noreferrer">
         <BookOpen aria-hidden className="size-4" />
-        {t("apikeys.quickstart.docs")}
+        {label ?? t("apikeys.quickstart.docs")}
         <ExternalLink aria-hidden className="size-3.5" />
       </Link>
     </Button>

@@ -50,6 +50,7 @@ vi.mock("@core/ui/chart", async () => {
   };
 });
 
+import { CopyIdInline } from "../copy-id-inline";
 import { EntityIconTile, resolveEntityIconTone } from "../entity-icon-tile";
 import { HorizontalStepper } from "../horizontal-stepper";
 import { IdentityNoticeBanner } from "../identity-notice-banner";
@@ -320,5 +321,53 @@ describe("Flagship @core/ui/* Primitives", () => {
       />,
     );
     expect(screen.queryByRole("button", { name: "Copy ID" })).not.toBeInTheDocument();
+  });
+
+  it("supports StatCard layout='reference', VisualOptionCardGrid density='compact', and CopyIdInline", async () => {
+    const onCardAction = vi.fn();
+    const { container } = render(
+      <div>
+        <StatCard
+          layout="reference"
+          label="Near Limits"
+          value={1}
+          subtitle="At or above threshold"
+          icon={Shield}
+          tone="warning"
+          trend={{ value: 12.1 }}
+          action={{ label: "View", onClick: onCardAction }}
+        />
+        <VisualOptionCardGrid
+          ariaLabel="Use cases"
+          density="compact"
+          value="mobile"
+          onChange={() => {}}
+          columns={4}
+          options={[
+            {
+              value: "mobile",
+              title: "Mobile App",
+              description: "iOS & Android",
+              icon: Smartphone,
+            },
+          ]}
+        />
+        <CopyIdInline
+          value="sc_live_DEMO1"
+          copyLabel="Copy prefix"
+          copiedLabel="Copied prefix"
+          ellipsis
+        />
+      </div>,
+    );
+
+    expect(container.querySelector("[data-density='compact']")).toBeInTheDocument();
+    expect(screen.getByText("+12.1%")).toHaveAttribute("dir", "ltr");
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    expect(onCardAction).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy prefix" }));
+    await waitFor(() => expect(writeTextMock).toHaveBeenCalledWith("sc_live_DEMO1"));
+    expect(screen.getByRole("button", { name: "Copied prefix" })).toBeInTheDocument();
   });
 });

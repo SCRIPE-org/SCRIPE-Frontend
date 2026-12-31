@@ -41,9 +41,9 @@ export interface ScripeRankedBarListProps {
 
 const BAR_FILL_TONE: Record<RankedBarTone, string> = {
   accent:
-    "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_72%,var(--nx-accent))] dark:bg-nx-accent-fill",
+    "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] dark:bg-nx-accent-fill",
   success: "bg-nx-success",
-  warning: "bg-nx-warning",
+  warning: "bg-amber-500 dark:bg-amber-400",
   danger: "bg-nx-danger",
   info: "bg-nx-info",
   neutral: "bg-nx-ink-3",
@@ -78,7 +78,7 @@ export function ScripeRankedBarList({
               <Skeleton shape="text" className="h-3.5 w-36" />
               <Skeleton shape="text" className="h-3.5 w-14" />
             </div>
-            <Skeleton shape="block" className="h-1.5 w-full rounded-full" />
+            <Skeleton shape="block" className="h-2.5 w-full rounded-full" />
           </div>
         ))}
       </div>
@@ -109,7 +109,7 @@ export function ScripeRankedBarList({
     <ol
       aria-label={ariaLabel}
       data-testid={testId}
-      className={cn("m-0 list-none space-y-3 p-0", className)}
+      className={cn("m-0 list-none space-y-2.5 p-0", className)}
     >
       {items.map((item, idx) => {
         const safeValue = Number.isFinite(item.value) ? Math.max(0, item.value) : 0;
@@ -161,7 +161,7 @@ export function ScripeRankedBarList({
               </div>
             </div>
 
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-nx-raised">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-nx-raised">
               <div
                 aria-hidden="true"
                 className={cn(

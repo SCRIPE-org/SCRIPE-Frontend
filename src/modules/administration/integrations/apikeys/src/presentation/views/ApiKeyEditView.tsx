@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   BarChart3,
   Bell,
   CalendarClock,
+  Check,
   FileKey,
   Gauge,
   KeyRound,
@@ -22,7 +23,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { formatUtc, parseUtcDate, resolveIntlLocale } from "@core/common/utils";
+import { cn, formatUtc, parseUtcDate, resolveIntlLocale } from "@core/common/utils";
 import { CellStatusDot, type CellStatusDotTone } from "@core/crud";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -42,7 +43,6 @@ import { SectionState } from "@core/ui/section-state";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Skeleton } from "@core/ui/skeleton";
 import { Textarea } from "@core/ui/textarea";
-import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
 import {
   API_KEY_ICON_COLORS,
   API_KEY_ICON_KEYS,
@@ -53,7 +53,6 @@ import {
   type ApiKeyIconColor,
   type ApiKeyIconKey,
   type ApiKeyRateLimitProfileId,
-  type ApiKeyUseCase,
 } from "../../domain/entities/ApiKeyMetadata";
 import {
   formatCompactCount,
@@ -91,12 +90,7 @@ function SectionRow({
   return (
     <section className="grid grid-cols-1 gap-4 p-5 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6">
       <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2"
-        >
-          <Icon className="size-4" strokeWidth={1.75} />
-        </span>
+        <EntityIconTile icon={Icon} tone="lime" size="sm" />
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-sm font-semibold text-nx-ink">{title}</h2>
           <p className="text-xs leading-relaxed text-nx-ink-3">{hint}</p>
@@ -166,22 +160,6 @@ function ApiKeyEditSession({ id }: { id: string }) {
   const { detailVm, insightsVm, detail, draft, environment } = vm;
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
-
-  const useCaseCards: VisualOptionCardItem<ApiKeyUseCase>[] = useMemo(
-    () =>
-      API_KEY_USE_CASES.map((uc) => {
-        const def = API_KEY_USE_CASE_DEFAULTS[uc];
-        return {
-          value: uc,
-          title: t(`apikeys.flagship.useCases.${uc}`),
-          description: t(`apikeys.flagship.useCases.${uc}Hint`),
-          icon: resolveApiKeyIcon(def.iconKey, uc),
-          iconTone: def.iconColor,
-          disabled: !detailVm.canUpdate || detailVm.isBusy,
-        };
-      }),
-    [detailVm.canUpdate, detailVm.isBusy, t],
-  );
 
   if (!detailVm.isScopeReady || detailVm.isDetailLoading) {
     return (
@@ -300,9 +278,9 @@ function ApiKeyEditSession({ id }: { id: string }) {
         </Alert>
       )}
 
-      {/* Main Horizontal 2-Col Sections | Sticky Right Rail */}
-      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <Card className="min-w-0 divide-y divide-nx-line overflow-hidden p-0">
+      {/* Main Horizontal 2-Col Sections (8) | Sticky Right Rail (4) */}
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-12">
+        <Card className="min-w-0 divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] overflow-hidden rounded-2xl p-0 lg:col-span-8">
           {/* 1. Basic Information */}
           <SectionRow
             icon={FileKey}
@@ -343,76 +321,112 @@ function ApiKeyEditSession({ id }: { id: string }) {
               </div>
             )}
 
-            <div className="space-y-2">
-              <span className="block text-sm font-medium text-nx-ink">
-                {t("apikeys.flagship.wizard.useCaseStepLabel")}
-              </span>
-              <VisualOptionCardGrid
-                options={useCaseCards}
-                value={draft.useCase ?? "custom"}
-                columns={3}
-                ariaLabel={t("apikeys.flagship.wizard.useCaseStepLabel")}
-                onChange={(uc) => vm.selectUseCase(uc)}
-              />
-              {draft.useCase === "custom" && (
-                <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-nx-ink-2">
-                      {t("apikeys.flagship.wizard.customIconLabel")}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {API_KEY_ICON_KEYS.map((key) => {
-                        const Icon = resolveApiKeyIcon(key, "custom");
-                        const activeIcon = selectedIconKey === key;
-                        return (
-                          <Button
-                            key={key}
-                            type="button"
-                            size="icon"
-                            variant={activeIcon ? "secondary" : "outline"}
-                            disabled={disabled}
-                            aria-pressed={activeIcon}
-                            aria-label={key}
-                            onClick={() => vm.updateField("iconKey", key)}
-                          >
-                            <Icon className="size-4" aria-hidden="true" />
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-nx-ink-2">
-                      {t("apikeys.flagship.wizard.customColorLabel")}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {API_KEY_ICON_COLORS.map((color) => {
-                        const activeColor = selectedIconColor === color;
-                        return (
-                          <Button
-                            key={color}
-                            type="button"
-                            size="sm"
-                            variant={activeColor ? "secondary" : "outline"}
-                            disabled={disabled}
-                            aria-pressed={activeColor}
-                            onClick={() => vm.updateField("iconColor", color)}
-                            className="gap-1.5"
-                          >
-                            <EntityIconTile
-                              icon={resolveApiKeyIcon(selectedIconKey, "custom")}
-                              tone={color}
-                              size="sm"
-                            />
-                            {t(`apikeys.flagship.iconColors.${color}`)}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
+            {!restricted("useCase") && (
+              <fieldset className="space-y-2 border-0 p-0">
+                <legend className="mb-2 block text-sm font-medium text-nx-ink">
+                  {t("apikeys.flagship.wizard.useCaseStepLabel")}
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {API_KEY_USE_CASES.map((uc) => {
+                    const def = API_KEY_USE_CASE_DEFAULTS[uc];
+                    const Icon = resolveApiKeyIcon(def.iconKey, uc);
+                    const selected = (draft.useCase ?? "custom") === uc;
+                    return (
+                      <Button
+                        key={uc}
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-pressed={selected}
+                        disabled={disabled}
+                        onClick={() => vm.selectUseCase(uc)}
+                        className={cn(
+                          "h-auto min-h-0 gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium",
+                          selected
+                            ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_16%,var(--nx-surface))] text-nx-ink hover:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,transparent)] dark:bg-nx-accent-wash"
+                            : "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
+                        )}
+                      >
+                        <EntityIconTile
+                          icon={Icon}
+                          tone={selected ? "lime" : def.iconColor}
+                          size="xs"
+                          className="size-6 rounded-md [&_svg]:size-3.5"
+                        />
+                        <span className="whitespace-nowrap">
+                          {t(`apikeys.flagship.useCases.${uc}`)}
+                        </span>
+                        {selected && (
+                          <Check
+                            className="size-3 text-emerald-700 dark:text-nx-accent"
+                            strokeWidth={2.75}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </Button>
+                    );
+                  })}
                 </div>
-              )}
-            </div>
+                {draft.useCase === "custom" && (
+                  <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.wizard.customIconLabel")}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {API_KEY_ICON_KEYS.map((key) => {
+                          const Icon = resolveApiKeyIcon(key, "custom");
+                          const activeIcon = selectedIconKey === key;
+                          return (
+                            <Button
+                              key={key}
+                              type="button"
+                              size="icon"
+                              variant={activeIcon ? "secondary" : "outline"}
+                              disabled={disabled}
+                              aria-pressed={activeIcon}
+                              aria-label={key}
+                              onClick={() => vm.updateField("iconKey", key)}
+                            >
+                              <Icon className="size-4" aria-hidden="true" />
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.wizard.customColorLabel")}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {API_KEY_ICON_COLORS.map((color) => {
+                          const activeColor = selectedIconColor === color;
+                          return (
+                            <Button
+                              key={color}
+                              type="button"
+                              size="sm"
+                              variant={activeColor ? "secondary" : "outline"}
+                              disabled={disabled}
+                              aria-pressed={activeColor}
+                              onClick={() => vm.updateField("iconColor", color)}
+                              className="gap-1.5"
+                            >
+                              <EntityIconTile
+                                icon={resolveApiKeyIcon(selectedIconKey, "custom")}
+                                tone={color}
+                                size="sm"
+                              />
+                              {t(`apikeys.flagship.iconColors.${color}`)}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            )}
           </SectionRow>
 
           {/* 2. Scopes (narrow-only on existing keys) */}
@@ -427,7 +441,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   {draft.scopes.map((code) => (
                     <li
                       key={code}
-                      className="flex items-center gap-1 rounded-nx-sm border border-nx-accent-fill-border/60 bg-nx-accent-wash ps-2.5 pe-0.5 py-0.5"
+                      className="flex items-center gap-1 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_15%,var(--nx-surface))] ps-2.5 pe-0.5 py-0.5 dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_35%,transparent)] dark:bg-nx-accent-wash"
                     >
                       <bdi dir="ltr" className="font-mono text-xs font-medium text-nx-ink">
                         {code}
@@ -715,10 +729,10 @@ function ApiKeyEditSession({ id }: { id: string }) {
           )}
         </Card>
 
-        {/* Right Intelligence Rail */}
-        <aside className="min-w-0 space-y-4 xl:sticky xl:top-4">
-          <Card className="min-w-0 gap-0">
-            <CardHeader className="border-b border-nx-line px-4 py-3">
+        {/* Sticky Right Intelligence Rail */}
+        <aside className="min-w-0 space-y-4 self-start lg:sticky lg:top-6 lg:col-span-4">
+          <Card className="min-w-0 gap-0 rounded-2xl">
+            <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3">
               <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                 <KeyRound className="size-4 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 {t("apikeys.flagship.edit.summaryTitle")}
@@ -760,11 +774,33 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   )}
                 </div>
               </div>
+              {!restricted("scopes") && draft.scopes.length > 0 && (
+                <div className="col-span-2 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-3">
+                  <div className="mb-1.5 text-nx-ink-3">{t("apikeys.flagship.table.scopes")}</div>
+                  <div className="flex flex-wrap gap-1">
+                    {draft.scopes.slice(0, 6).map((code) => (
+                      <Badge
+                        key={code}
+                        variant="secondary"
+                        dir="ltr"
+                        className="rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-1.5 py-0.5 font-mono text-[11px] font-medium text-nx-ink-2"
+                      >
+                        {code}
+                      </Badge>
+                    ))}
+                    {draft.scopes.length > 6 && (
+                      <span className="inline-flex items-center px-1 text-[11px] font-medium text-nx-ink-3">
+                        +{number.format(draft.scopes.length - 6)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 
-          <Card className="min-w-0 gap-0">
-            <CardHeader className="border-b border-nx-line px-4 py-3">
+          <Card className="min-w-0 gap-0 rounded-2xl">
+            <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3">
               <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                 <BarChart3 className="size-4 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 {t("apikeys.flagship.edit.recentUsageTitle")}
@@ -779,7 +815,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                 <>
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
-                      <bdi dir="ltr" className="text-2xl font-semibold tabular-nums text-nx-ink">
+                      <bdi className="text-2xl font-bold tabular-nums text-nx-ink">
                         {insights ? formatCompactCount(insights.totalRequests, language) : "—"}
                       </bdi>
                       <div className="text-xs text-nx-ink-3">
@@ -788,8 +824,10 @@ function ApiKeyEditSession({ id }: { id: string }) {
                     </div>
                     {insights && insights.deltaPct !== null && (
                       <span
-                        className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums ${
-                          insights.deltaPct >= 0 ? "text-nx-success" : "text-nx-danger"
+                        className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${
+                          insights.deltaPct >= 0
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-700 dark:text-rose-400"
                         }`}
                       >
                         {insights.deltaPct >= 0 ? (
@@ -829,9 +867,9 @@ function ApiKeyEditSession({ id }: { id: string }) {
                         {
                           key: "requests",
                           label: t("apikeys.flagship.detail.requests"),
-                          color: "var(--nx-accent-fill-border)",
-                          barRadius: [5, 5, 0, 0],
-                          barMaxWidth: 28,
+                          color: "var(--nx-accent-fill)",
+                          barRadius: [6, 6, 0, 0],
+                          barMaxWidth: 32,
                         },
                       ]}
                     />
@@ -841,8 +879,8 @@ function ApiKeyEditSession({ id }: { id: string }) {
             </CardContent>
           </Card>
 
-          <Card className="min-w-0 gap-0">
-            <CardHeader className="border-b border-nx-line px-4 py-3">
+          <Card className="min-w-0 gap-0 rounded-2xl">
+            <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3">
               <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                 <Link2 className="size-4 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 {t("apikeys.flagship.edit.relatedTitle")}
@@ -866,7 +904,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
       </div>
 
       {/* Sticky Bottom Action Footer */}
-      <footer className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface/95 px-4 py-3 backdrop-blur-xs sm:px-5">
+      <footer className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface/95 px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-xs sm:px-5">
         <div className="text-xs font-medium text-nx-warning-strong">
           {vm.isDirty ? t("apikeys.flagship.edit.unsavedChanges") : null}
         </div>
@@ -886,7 +924,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
               variant="outline"
               disabled={detailVm.isBusy}
               onClick={() => setRevokeOpen(true)}
-              className="gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
+              className="gap-2 border-rose-200/80 bg-rose-50/80 text-rose-600 hover:border-rose-300 hover:bg-rose-100/70 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
             >
               <Ban className="size-4" aria-hidden="true" />
               {t("apikeys.revoke")}

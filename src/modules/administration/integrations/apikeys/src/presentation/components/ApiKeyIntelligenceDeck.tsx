@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Plus } from "lucide-react";
+import { AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { formatUtc } from "@core/common/utils";
 import { portalLink } from "@core/routing/docs";
@@ -47,7 +47,7 @@ export function ApiKeyIntelligenceDeck({
   onFilterNearLimit,
 }: ApiKeyIntelligenceDeckProps) {
   const { t, language, direction } = useI18n();
-  const ChevronIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
+  const ChevronIcon = direction === "rtl" ? ChevronLeft : ChevronRight;
   const docsHref = docsGuideHref();
 
   const trendData = (summary?.dailyTrend ?? []).map((point) => ({
@@ -81,19 +81,19 @@ export function ApiKeyIntelligenceDeck({
   return (
     <section
       aria-label={t("apikeys.flagship.intelligence.trendsTitle")}
-      className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+      className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
     >
       {/* API Usage Trends (30d ECharts Area) */}
-      <Card className="lg:col-span-5">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">
+      <Card className="flex h-full flex-col rounded-2xl lg:col-span-5">
+        <CardHeader className="px-5 pb-2 pt-4">
+          <CardTitle className="text-sm font-semibold text-nx-ink">
             {t("apikeys.flagship.intelligence.trendsTitle")}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             {t("apikeys.flagship.intelligence.trendsSubtitle", { days })}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-1 flex-col justify-end px-4 pb-3 pt-0">
           {isUnavailable ? (
             <p className="py-10 text-center text-xs text-nx-ink-3">
               {t("apikeys.flagship.intelligence.unavailable")}
@@ -103,14 +103,14 @@ export function ApiKeyIntelligenceDeck({
               isLoading={isLoading}
               isEmpty={trendData.length === 0}
               emptyMessage={t("apikeys.flagship.intelligence.topKeysEmpty")}
-              height={210}
+              height={196}
               skeletonType="chart"
             >
               <ScripeAreaChart
                 ariaLabel={t("apikeys.flagship.intelligence.trendsTitle")}
                 data={trendData}
                 xKey="date"
-                height={210}
+                height={196}
                 showLegend={false}
                 showLatestMarker
                 yTickFormatter={(value) => formatCompactCount(value, language)}
@@ -132,8 +132,8 @@ export function ApiKeyIntelligenceDeck({
                   {
                     key: "requests",
                     label: t("apikeys.flagship.detail.requests"),
-                    color: "var(--nx-accent-fill-border)",
-                    areaOpacity: 0.34,
+                    color: "var(--nx-accent-fill)",
+                    areaOpacity: 0.42,
                     areaEndOpacity: 0.02,
                     lineWidth: 2,
                   },
@@ -145,16 +145,16 @@ export function ApiKeyIntelligenceDeck({
       </Card>
 
       {/* Top API Key Usage */}
-      <Card className="lg:col-span-4">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">
+      <Card className="flex h-full flex-col rounded-2xl lg:col-span-4">
+        <CardHeader className="px-5 pb-2 pt-4">
+          <CardTitle className="text-sm font-semibold text-nx-ink">
             {t("apikeys.flagship.intelligence.topKeysTitle")}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             {t("apikeys.flagship.intelligence.topKeysSubtitle", { days })}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex-1 px-5 pb-4 pt-1">
           {isUnavailable ? (
             <p className="py-10 text-center text-xs text-nx-ink-3">
               {t("apikeys.flagship.intelligence.unavailable")}
@@ -171,78 +171,79 @@ export function ApiKeyIntelligenceDeck({
         </CardContent>
       </Card>
 
-      {/* Quick Actions */}
-      <Card className="lg:col-span-3">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">
+      {/* Quick Actions — borderless soft-hover rows */}
+      <Card className="flex h-full flex-col rounded-2xl lg:col-span-3">
+        <CardHeader className="px-5 pb-2 pt-4">
+          <CardTitle className="text-sm font-semibold text-nx-ink">
             {t("apikeys.flagship.intelligence.quickActionsTitle")}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          {canCreate && (
+        <CardContent className="flex-1 px-3 pb-3 pt-0">
+          <div className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)]">
+            {canCreate && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={onCreate}
+                className="flex h-auto min-h-0 w-full items-center justify-between gap-2.5 rounded-xl border-0 px-2.5 py-2.5 text-start font-normal hover:bg-nx-hover"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <EntityIconTile icon={Plus} tone="lime" size="sm" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
+                      {t("apikeys.flagship.intelligence.createAction")}
+                    </span>
+                    <span className="block line-clamp-2 whitespace-normal text-xs leading-snug text-nx-ink-3">
+                      {t("apikeys.flagship.intelligence.createActionHint")}
+                    </span>
+                  </span>
+                </span>
+                <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+              </Button>
+            )}
+
             <Button
               type="button"
               variant="ghost"
-              onClick={onCreate}
-              className="flex h-auto w-full items-center justify-between gap-3 rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2.5 text-start hover:border-nx-line-hi hover:bg-nx-hover"
+              onClick={onFilterNearLimit}
+              className="flex h-auto min-h-0 w-full items-center justify-between gap-2.5 rounded-xl border-0 px-2.5 py-2.5 text-start font-normal hover:bg-nx-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
-                <EntityIconTile icon={Plus} tone="lime" size="sm" />
+                <EntityIconTile icon={AlertTriangle} tone="lime" size="sm" />
                 <span className="min-w-0">
-                  <span className="block line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
-                    {t("apikeys.flagship.intelligence.createAction")}
+                  <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
+                    {t("apikeys.flagship.intelligence.nearLimitAction")}
                   </span>
-                  <span className="block line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
-                    {t("apikeys.flagship.intelligence.createActionHint")}
+                  <span className="block line-clamp-2 whitespace-normal text-xs leading-snug text-nx-ink-3">
+                    {t("apikeys.flagship.intelligence.nearLimitActionHint")}
                   </span>
                 </span>
               </span>
               <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
             </Button>
-          )}
 
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onFilterNearLimit}
-            className="flex h-auto w-full items-center justify-between gap-3 rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2.5 text-start hover:border-nx-line-hi hover:bg-nx-hover"
-          >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <EntityIconTile icon={AlertTriangle} tone="amber" size="sm" />
-              <span className="min-w-0">
-                <span className="block line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
-                  {t("apikeys.flagship.intelligence.nearLimitAction")}
-                </span>
-                <span className="block line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
-                  {t("apikeys.flagship.intelligence.nearLimitActionHint")}
-                </span>
-              </span>
-            </span>
-            <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-          </Button>
-
-          {docsHref && (
-            <Button
-              asChild
-              variant="ghost"
-              className="flex h-auto w-full items-center justify-between gap-3 rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2.5 text-start hover:border-nx-line-hi hover:bg-nx-hover"
-            >
-              <Link href={docsHref} target="_blank" rel="noopener noreferrer">
+            {docsHref && (
+              <Link
+                href={docsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none"
+              >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <EntityIconTile icon={BookOpen} tone="sky" size="sm" />
+                  <EntityIconTile icon={BookOpen} tone="lime" size="sm" />
                   <span className="min-w-0">
-                    <span className="block line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
+                    <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                       {t("apikeys.flagship.intelligence.docsAction")}
                     </span>
-                    <span className="block line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
+                    <span className="block line-clamp-2 whitespace-normal text-xs leading-snug text-nx-ink-3">
                       {t("apikeys.flagship.intelligence.docsActionHint")}
                     </span>
                   </span>
                 </span>
                 <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
               </Link>
-            </Button>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
     </section>
