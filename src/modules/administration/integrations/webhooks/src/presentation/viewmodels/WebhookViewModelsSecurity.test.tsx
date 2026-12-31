@@ -2,39 +2,43 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { registerCustomFieldsExtension } from "@core/crud/customFieldsExtension";
 import { WebhookSubscription } from "../../domain/entities/Webhook";
 import { en } from "../../../locales/webhooks.en";
 import { ar } from "../../../locales/webhooks.ar";
 
-const { repo, scope, success, toastError, routerPush } = vi.hoisted(() => ({
-  repo: {
-    getAll: vi.fn(),
-    getById: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    remove: vi.fn(),
-    toggle: vi.fn(),
-    rotateSecret: vi.fn(),
-    test: vi.fn(),
-    getDeliveryLogs: vi.fn(),
-    getAvailableEvents: vi.fn(),
-    getAnalytics: vi.fn(),
-    getHealthSummary: vi.fn(),
-    getDeadLetters: vi.fn(),
-    replayDeadLetter: vi.fn(),
-    replayAllDeadLetters: vi.fn(),
-  },
-  scope: { tenantScope: "scope-a", tenantSegment: "tenant-a", epoch: 1, isScopeReady: true },
-  success: vi.fn(),
-  toastError: vi.fn(),
-  routerPush: vi.fn(),
-}));
+const { repo, scope, success, toastError, operationSuccess, operationError, routerPush } =
+  vi.hoisted(() => ({
+    repo: {
+      getAll: vi.fn(),
+      getById: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+      toggle: vi.fn(),
+      rotateSecret: vi.fn(),
+      test: vi.fn(),
+      getDeliveryLogs: vi.fn(),
+      getAvailableEvents: vi.fn(),
+      getAnalytics: vi.fn(),
+      getHealthSummary: vi.fn(),
+      getDeadLetters: vi.fn(),
+      replayDeadLetter: vi.fn(),
+      replayAllDeadLetters: vi.fn(),
+    },
+    scope: { tenantScope: "scope-a", tenantSegment: "tenant-a", epoch: 1, isScopeReady: true },
+    success: vi.fn(),
+    toastError: vi.fn(),
+    operationSuccess: vi.fn(),
+    operationError: vi.fn(),
+    routerPush: vi.fn(),
+  }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
-  useEnhancedToast: () => ({ success, error: toastError }),
+  useEnhancedToast: () => ({ success, error: toastError, operationSuccess, operationError }),
 }));
 vi.mock("@core/routing/navigation", () => ({
   useRouter: () => ({ push: routerPush }),
@@ -57,8 +61,13 @@ vi.mock("@core/cache", () => ({
     scope: { actorId: "viewer" },
   }),
   keepPreviousDataWithinScope: () => undefined,
+  getContextCacheEpoch: () => scope.epoch,
   isContextEpochStale: (epoch: number) => epoch !== scope.epoch,
   runWithContextEpochFence: (_epoch: number, fetcher: () => unknown) => fetcher(),
+}));
+vi.mock("@core/cache/context-epoch-fence", () => ({
+  getContextCacheEpoch: () => scope.epoch,
+  isContextEpochStale: (epoch: number) => epoch !== scope.epoch,
 }));
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: { webhookRepository: repo },
@@ -66,6 +75,7 @@ vi.mock("@modules/integrations/di", () => ({
 
 import { useWebhooksViewModel, webhookKeys } from "./useWebhooksViewModel";
 import { useWebhookDetailViewModel } from "./useWebhookDetailViewModel";
+import { useWebhookFormViewModel } from "./useWebhookFormViewModel";
 
 function makeSubscription(
   overrides: Partial<ConstructorParameters<typeof WebhookSubscription>[0]> = {},
@@ -132,8 +142,17 @@ describe("Webhook ViewModels security and transient secret custody", () => {
     repo.getHealthSummary.mockResolvedValue({ activeEndpoints: 1 });
     repo.getById.mockResolvedValue(makeSubscription());
     repo.getDeliveryLogs.mockResolvedValue({ items: [], totalCount: 0 });
+    repo.getAvailableEvents.mockResolvedValue([
+      { key: "user.created", category: "users", description: "User created" },
+    ]);
     repo.getAnalytics.mockResolvedValue({ totalEvents: 0 });
     repo.getDeadLetters.mockResolvedValue({ items: [], totalCount: 0 });
+    registerCustomFieldsExtension({
+      getFormFields: vi.fn().mockResolvedValue([]),
+      saveValues: vi.fn().mockResolvedValue(undefined),
+      getBulkColumnValues: vi.fn().mockResolvedValue({ columns: [], valuesByOwnerId: {} }),
+      InlineAddTrigger: () => null,
+    });
   });
 
   it("wires statusFilter to getAll isActive parameter", async () => {
@@ -218,6 +237,15 @@ describe("Webhook ViewModels security and transient secret custody", () => {
           .map((q) => q.state.data),
       ),
     ).not.toContain(transient);
+    expect(client.getMutationCache().getAll()).toHaveLength(0);
+    expect(
+      JSON.stringify(
+        client
+          .getMutationCache()
+          .getAll()
+          .map((m) => m.state.data),
+      ),
+    ).not.toContain(transient);
 
     act(() => result.current.clearRotatedSecret());
     expect(result.current.rotatedSecret).toBeNull();
@@ -243,26 +271,104 @@ describe("Webhook ViewModels security and transient secret custody", () => {
     unmount();
   });
 
-  it("drops late rotated secret responses arriving after epoch change", async () => {
+  it("drops late rotated secret responses arriving after epoch change and guards concurrent rotation", async () => {
     const deferred = Promise.withResolvers<WebhookSubscription>();
     repo.rotateSecret.mockReturnValueOnce(deferred.promise);
-    const { wrapper } = createWrapper();
+    const { client, wrapper } = createWrapper();
     const { result, rerender } = renderHook(() => useWebhookDetailViewModel("wh-1"), { wrapper });
     await waitFor(() => expect(result.current.webhook).not.toBeNull());
 
-    act(() => result.current.rotateSecret());
+    act(() => {
+      result.current.rotateSecret();
+      result.current.rotateSecret();
+    });
+    expect(repo.rotateSecret).toHaveBeenCalledTimes(1);
+    expect(result.current.isRotating).toBe(true);
     scope.epoch += 1;
     rerender();
+    expect(result.current.isRotating).toBe(false);
     await act(async () => {
       deferred.resolve(makeSubscription({ secret: "late-secret-never-shown" }));
     });
     expect(result.current.rotatedSecret).toBeNull();
+    expect(client.getMutationCache().getAll()).toHaveLength(0);
+    expect(
+      JSON.stringify(
+        client
+          .getQueryCache()
+          .getAll()
+          .map((q) => q.state.data),
+      ),
+    ).not.toContain("late-secret-never-shown");
+  });
+
+  it("delivers created secret directly to form onSuccess without retaining it in caches", async () => {
+    const transient = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
+    const created = makeSubscription({ id: "wh-new", secret: transient });
+    repo.create.mockResolvedValueOnce(created);
+    const onSuccess = vi.fn();
+    const { client, wrapper } = createWrapper();
+    const { result } = renderHook(() => useWebhookFormViewModel({ mode: "create", onSuccess }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.availableEvents).toHaveLength(1));
+    act(() => {
+      result.current.setUrl("https://hooks.example.com/new");
+      result.current.toggleEvent("user.created");
+    });
+
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
+
+    expect(onSuccess).toHaveBeenCalledWith(created);
+    expect(client.getMutationCache().getAll()).toHaveLength(0);
+    expect(
+      JSON.stringify(
+        client
+          .getQueryCache()
+          .getAll()
+          .map((q) => q.state.data),
+      ),
+    ).not.toContain(transient);
+  });
+
+  it("strips plaintext secret before useWebhooksViewModel create returns into MutationCache", async () => {
+    const transient = "aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbccccccccccccccccdddddddddddddddd";
+    repo.create.mockResolvedValueOnce(makeSubscription({ id: "wh-crud", secret: transient }));
+    const { client, wrapper } = createWrapper();
+    const { result } = renderHook(() => useWebhooksViewModel(true), { wrapper });
+    await waitFor(() => expect(repo.getAll).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      await result.current.vm.createItem({
+        url: "https://hooks.example.com/crud",
+        events: ["user.created"],
+      });
+    });
+
+    expect(
+      JSON.stringify(
+        client
+          .getMutationCache()
+          .getAll()
+          .map((m) => m.state.data),
+      ),
+    ).not.toContain(transient);
   });
 
   it.each([401, 403, 404])(
-    "fails closed and clears detail/dependent caches on HTTP %i",
+    "fails closed, preserves sibling scopes, and blocks mutators on HTTP %i",
     async (status) => {
       const { client, wrapper } = createWrapper();
+      const ownDeliveries = [...webhookKeys.deliveries("wh-1"), 1, "all", "scope-a"];
+      const otherScopeDeliveries = [...webhookKeys.deliveries("wh-1"), 1, "all", "scope-b"];
+      const ownDlq = [...webhookKeys.detail("wh-1"), "dead-letters", 1, "scope-a"];
+      const otherScopeDlq = [...webhookKeys.detail("wh-1"), "dead-letters", 1, "scope-b"];
+      client.setQueryData(otherScopeDeliveries, { items: [{ id: "keep-dlv" }], totalCount: 1 });
+      client.setQueryData(otherScopeDlq, { items: [{ id: "keep-dlq" }], totalCount: 1 });
+
       const { result } = renderHook(() => useWebhookDetailViewModel("wh-1"), { wrapper });
       await waitFor(() => expect(result.current.webhook).not.toBeNull());
 
@@ -277,8 +383,52 @@ describe("Webhook ViewModels security and transient secret custody", () => {
       expect(result.current.analytics).toBeNull();
       expect(result.current.deadLetters).toEqual([]);
       expect(client.getQueryData([...webhookKeys.detail("wh-1"), "scope-a"])).toBeUndefined();
+      expect(client.getQueryData(ownDeliveries)).toBeUndefined();
+      expect(client.getQueryData(ownDlq)).toBeUndefined();
+      expect(client.getQueryData(otherScopeDeliveries)).toEqual({
+        items: [{ id: "keep-dlv" }],
+        totalCount: 1,
+      });
+      expect(client.getQueryData(otherScopeDlq)).toEqual({
+        items: [{ id: "keep-dlq" }],
+        totalCount: 1,
+      });
+
+      act(() => {
+        result.current.rotateSecret();
+        result.current.testPing();
+        result.current.replayDeadLetter("dl-1");
+        result.current.replayAllDeadLetters();
+        result.current.toggle();
+        result.current.update({ description: "blocked" });
+        result.current.remove();
+      });
+      expect(repo.rotateSecret).not.toHaveBeenCalled();
+      expect(repo.test).not.toHaveBeenCalled();
+      expect(repo.replayDeadLetter).not.toHaveBeenCalled();
+      expect(repo.replayAllDeadLetters).not.toHaveBeenCalled();
+      expect(repo.toggle).not.toHaveBeenCalled();
+      expect(repo.update).not.toHaveBeenCalled();
+      expect(repo.remove).not.toHaveBeenCalled();
     },
   );
+
+  it.each([
+    { label: "details.statusCode", err: { details: { statusCode: 403 }, message: "forbidden" } },
+    { label: "response.status", err: { response: { status: 404 }, message: "missing" } },
+  ])("recognizes nested $label for fail-closed access denial", async ({ err }) => {
+    const { client, wrapper } = createWrapper();
+    const { result } = renderHook(() => useWebhookDetailViewModel("wh-1"), { wrapper });
+    await waitFor(() => expect(result.current.webhook).not.toBeNull());
+
+    repo.getById.mockRejectedValueOnce(err);
+    await act(async () => {
+      await client.refetchQueries({ queryKey: [...webhookKeys.detail("wh-1"), "scope-a"] });
+    });
+
+    await waitFor(() => expect(result.current.detailDenied).toBe(true));
+    expect(result.current.webhook).toBeNull();
+  });
 
   it("uses localized translation keys for test ping toasts", async () => {
     repo.test

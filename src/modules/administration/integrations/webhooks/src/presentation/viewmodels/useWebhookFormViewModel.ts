@@ -15,10 +15,7 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useAppStore } from "@core/store/useAppStore";
 import { webhookKeys } from "./useWebhooksViewModel";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
-import type {
-  CreateWebhookRequest,
-  UpdateWebhookRequest,
-} from "../../domain/entities/WebhookRequests";
+import type { UpdateWebhookRequest } from "../../domain/entities/WebhookRequests";
 import { CustomFieldValidationError } from "@core/crud/customFieldsExtension";
 import {
   WEBHOOK_ENTITY_TYPE_KEY,
@@ -115,10 +112,6 @@ export function useWebhookFormViewModel({
     };
   }, []);
   const isCurrent = () => mounted.current && !isContextEpochStale(epoch);
-  const createMutation = useMutation({
-    mutationFn: (data: CreateWebhookRequest) =>
-      isCurrent() ? webhookRepository.create(data) : Promise.resolve(undefined),
-  });
   const updateMutation = useMutation({
     mutationFn: async (data: UpdateWebhookRequest) => {
       if (!isCurrent() || !record) return false;
@@ -143,11 +136,14 @@ export function useWebhookFormViewModel({
           maxConsecutiveFailures,
         };
         if (mode === "create") {
-          const created = await createMutation.mutateAsync({
-            ...details,
-            url,
-            events: selectedEvents,
-          });
+          // Call repository directly so the one-time signing secret never enters MutationCache.
+          const created = isCurrent()
+            ? await webhookRepository.create({
+                ...details,
+                url,
+                events: selectedEvents,
+              })
+            : undefined;
           if (!created) return;
           createdRecord = created;
           ownerId = created.id;

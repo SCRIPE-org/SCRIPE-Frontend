@@ -98,7 +98,12 @@ export function useWebhooksViewModel(canView: boolean = true) {
           title: t("webhooks.created"),
           description: t("webhooks.createdDesc"),
         });
-        return result as unknown as WebhookSubscriptionListItem;
+        // Strip the one-time secret so useCrudViewModel's MutationCache never retains it.
+        const sanitized =
+          result && typeof result.copyWith === "function"
+            ? result.copyWith({ secret: "" })
+            : { ...result, secret: "" };
+        return sanitized as unknown as WebhookSubscriptionListItem;
       },
       update: async (id: string, data: UpdateWebhookRequest) => {
         await webhookRepository.update(id, data);

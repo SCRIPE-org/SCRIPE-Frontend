@@ -24,6 +24,15 @@ function getErrorStatus(error: unknown): number | undefined {
   if (!error || typeof error !== "object") return undefined;
   if ("status" in error && typeof error.status === "number") return error.status;
   if ("statusCode" in error && typeof error.statusCode === "number") return error.statusCode;
+  if ("details" in error && error.details && typeof error.details === "object") {
+    const details = error.details as Record<string, unknown>;
+    if (typeof details.statusCode === "number") return details.statusCode;
+    if (typeof details.status === "number") return details.status;
+  }
+  if ("response" in error && error.response && typeof error.response === "object") {
+    const response = error.response as Record<string, unknown>;
+    if (typeof response.status === "number") return response.status;
+  }
   return undefined;
 }
 
@@ -66,6 +75,9 @@ export function useWebhookDetailViewModel(webhookId: string) {
 
   // ─── Transient one-time rotated secret (never persisted) ──
   const [rotationReveal, setRotationReveal] = useState<RotatedSecretReveal | null>(null);
+  const [rotatingScope, setRotatingScope] = useState<string | null>(null);
+  const rotatingRef = useRef<{ id: number; scopeKey: string } | null>(null);
+  const rotationSeqRef = useRef(0);
   const [testResultState, setTestResultState] = useState<{
     scopeKey: string;
     result: WebhookTestResult;
@@ -150,10 +162,19 @@ export function useWebhookDetailViewModel(webhookId: string) {
       void queryClient.cancelQueries({ queryKey: prefix });
       queryClient.removeQueries({ queryKey: prefix });
     };
+    const clearScopedPrefix = (prefix: readonly unknown[]) => {
+      const filters = {
+        queryKey: prefix,
+        predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
+          queryKey.length > prefix.length && queryKey.at(-1) === tenantScope,
+      };
+      void queryClient.cancelQueries(filters);
+      queryClient.removeQueries(filters);
+    };
     clearDependent([...webhookKeys.detail(webhookId), tenantScope]);
-    clearDependent([...webhookKeys.deliveries(webhookId)]);
+    clearScopedPrefix(webhookKeys.deliveries(webhookId));
     clearDependent([...webhookKeys.detail(webhookId), "analytics", tenantScope]);
-    clearDependent([...webhookKeys.detail(webhookId), "dead-letters"]);
+    clearScopedPrefix([...webhookKeys.detail(webhookId), "dead-letters"]);
   }, [detailDenied, queryClient, tenantScope, webhookId]);
 
   const subQueriesEnabled = isScopeReady && !!webhookId && !detailDenied;
@@ -213,19 +234,23 @@ export function useWebhookDetailViewModel(webhookId: string) {
     },
   });
 
-  // Rotate secret (captures intent synchronously and stores secret transiently only)
-  const rotateSecretMutation = useMutation({
-    mutationFn: async (intent: ActionIntent) => {
+  // Rotate secret directly so the plaintext signing secret never enters QueryClient.getMutationCache().
+  const rotateSecret = useCallback(async () => {
+    if (detailDenied || !isScopeReady || !webhookId) return;
+    const capturedScope = scopeKey;
+    const capturedEpoch = epoch;
+    if (rotatingRef.current?.scopeKey === capturedScope) return;
+    const requestId = ++rotationSeqRef.current;
+    rotatingRef.current = { id: requestId, scopeKey: capturedScope };
+    setRotatingScope(capturedScope);
+    try {
       const rotated = await webhookRepository.rotateSecret(webhookId);
-      return { rotated, ...intent };
-    },
-    onSuccess: ({ rotated, capturedScope, capturedEpoch }) => {
-      queryClient.invalidateQueries({
-        queryKey: webhookKeys.detail(webhookId),
-      });
       if (liveScopeRef.current?.scopeKey !== capturedScope || isContextEpochStale(capturedEpoch)) {
         return;
       }
+      void queryClient.invalidateQueries({
+        queryKey: [...webhookKeys.detail(webhookId), tenantScope],
+      });
       if (rotated?.secret) {
         setRotationReveal({
           scopeKey: capturedScope,
@@ -237,14 +262,33 @@ export function useWebhookDetailViewModel(webhookId: string) {
         title: t("webhooks.secretRotated"),
         description: t("webhooks.secretRotatedDesc"),
       });
-    },
-    onError: (err: Error) => {
+    } catch (err) {
+      if (liveScopeRef.current?.scopeKey !== capturedScope || isContextEpochStale(capturedEpoch)) {
+        return;
+      }
       toastError({
         title: t("common.error"),
-        description: err.message,
+        description: err instanceof Error ? err.message : t("common.error"),
       });
-    },
-  });
+    } finally {
+      if (rotatingRef.current?.id === requestId) {
+        rotatingRef.current = null;
+        setRotatingScope((current) => (current === capturedScope ? null : current));
+      }
+    }
+  }, [
+    detailDenied,
+    isScopeReady,
+    webhookId,
+    scopeKey,
+    epoch,
+    webhookRepository,
+    queryClient,
+    tenantScope,
+    success,
+    toastError,
+    t,
+  ]);
 
   // Test ping (captures intent synchronously)
   const testMutation = useMutation({
@@ -391,12 +435,16 @@ export function useWebhookDetailViewModel(webhookId: string) {
         ? rotationReveal.previousSecretExpiresAt
         : null,
     clearRotatedSecret,
-    rotateSecret: () =>
-      rotateSecretMutation.mutate({ capturedScope: scopeKey, capturedEpoch: epoch }),
-    isRotating: rotateSecretMutation.isPending,
+    rotateSecret: () => {
+      void rotateSecret();
+    },
+    isRotating: !detailDenied && rotatingScope === scopeKey,
 
     // Test
-    testPing: () => testMutation.mutate({ capturedScope: scopeKey, capturedEpoch: epoch }),
+    testPing: () => {
+      if (detailDenied || !isScopeReady) return;
+      testMutation.mutate({ capturedScope: scopeKey, capturedEpoch: epoch });
+    },
     isTesting: testMutation.isPending,
     testResult:
       !detailDenied && testResultState?.scopeKey === scopeKey ? testResultState.result : null,
@@ -423,17 +471,32 @@ export function useWebhookDetailViewModel(webhookId: string) {
     setDlqPage,
     dlqPageSize,
     isLoadingDeadLetters: detailDenied ? false : isLoadingDeadLetters,
-    replayDeadLetter: (logId: string) => replayMutation.mutate(logId),
+    replayDeadLetter: (logId: string) => {
+      if (detailDenied || !isScopeReady) return;
+      replayMutation.mutate(logId);
+    },
     isReplaying: replayMutation.isPending,
-    replayAllDeadLetters: () => replayAllMutation.mutate(),
+    replayAllDeadLetters: () => {
+      if (detailDenied || !isScopeReady) return;
+      replayAllMutation.mutate();
+    },
     isReplayingAll: replayAllMutation.isPending,
 
     // Actions
-    toggle: () => toggleMutation.mutate(),
+    toggle: () => {
+      if (detailDenied || !isScopeReady) return;
+      toggleMutation.mutate();
+    },
     isToggling: toggleMutation.isPending,
-    update: (data: UpdateWebhookRequest) => updateMutation.mutate(data),
+    update: (data: UpdateWebhookRequest) => {
+      if (detailDenied || !isScopeReady) return;
+      updateMutation.mutate(data);
+    },
     isUpdating: updateMutation.isPending,
-    remove: () => deleteMutation.mutate(),
+    remove: () => {
+      if (detailDenied || !isScopeReady) return;
+      deleteMutation.mutate();
+    },
     isDeleting: deleteMutation.isPending,
 
     t,
