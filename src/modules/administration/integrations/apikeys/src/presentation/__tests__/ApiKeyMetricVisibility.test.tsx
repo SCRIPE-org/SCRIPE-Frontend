@@ -277,6 +277,9 @@ describe("API key metric visibility", () => {
     vi.stubEnv("VITE_DOCS_URL", "https://docs.example.test/old?test=1#old");
     try {
       const view = render(<ApiKeyDetailView />);
+      const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+      fireEvent.mouseDown(accessTab, { button: 0 });
+      fireEvent.click(accessTab);
       fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
       const link = view.getByRole("link", { name: "apikeys.quickstart.docs" });
       expect(link).toHaveAttribute(
@@ -288,9 +291,11 @@ describe("API key metric visibility", () => {
       expect(view.getByText("apikeys.quickstart.url")).toBeVisible();
       expect(view.getByText("apikeys.quickstart.secret")).toBeVisible();
       expect(view.getByText("apikeys.quickstart.run")).toBeVisible();
-      expect(view.getByRole("tabpanel")).toHaveTextContent("Read-Host");
-      fireEvent.mouseDown(view.getAllByRole("tab")[1]!, { button: 0 });
-      expect(view.getByRole("tabpanel")).toHaveTextContent('set /p "SCRIPE_API_URL=');
+      const quickPanel = () => view.getAllByRole("tabpanel").at(-1)!;
+      expect(quickPanel()).toHaveTextContent("Read-Host");
+      const cmdTab = view.getAllByRole("tab").find((el) => /cmd/i.test(el.textContent ?? ""))!;
+      fireEvent.mouseDown(cmdTab, { button: 0 });
+      expect(quickPanel()).toHaveTextContent('set /p "SCRIPE_API_URL=');
     } finally {
       vi.unstubAllEnvs();
     }
@@ -304,6 +309,9 @@ describe("API key metric visibility", () => {
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     try {
       const view = render(<ApiKeyDetailView />);
+      const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+      fireEvent.mouseDown(accessTab, { button: 0 });
+      fireEvent.click(accessTab);
       fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
       const copy = (label: string) =>
         fireEvent.click(view.getByRole("button", { name: "apikeys.quickstart." + label }));
@@ -320,7 +328,8 @@ describe("API key metric visibility", () => {
       expect(request).toMatch(/^& \{\n  \$ErrorActionPreference = 'Stop'/);
       expect(request).toMatch(/\n\}$/);
       expect(request).not.toContain("\n\n");
-      fireEvent.mouseDown(view.getAllByRole("tab")[1]!, { button: 0 });
+      const cmdTab = view.getAllByRole("tab").find((el) => /cmd/i.test(el.textContent ?? ""))!;
+      fireEvent.mouseDown(cmdTab, { button: 0 });
       for (const label of ["copySetup", "copyConfig", "copyRun"]) copy(label);
       expect(writeText.mock.calls.slice(-3).map(([code]) => code)).toEqual([
         'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "',
@@ -336,14 +345,17 @@ describe("API key metric visibility", () => {
   it("keeps server examples accessible after usage, without replacing the chart", () => {
     const view = render(<ApiKeyDetailView />);
     expect(view.container).toHaveTextContent("chart-panel");
+    const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+    fireEvent.mouseDown(accessTab, { button: 0 });
+    fireEvent.click(accessTab);
     const trigger = view.getByRole("button", { name: /apikeys.quickstart.guide/ });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(trigger);
-    const tabs = view.getAllByRole("tab");
+    const tabs = view.getAllByRole("tab").slice(3);
     expect(tabs).toHaveLength(4);
     for (const tab of tabs) {
       fireEvent.mouseDown(tab, { button: 0 });
-      const code = view.getByRole("tabpanel").querySelectorAll("pre code")[
+      const code = view.getAllByRole("tabpanel").at(-1)!.querySelectorAll("pre code")[
         tab === tabs[0] || tab === tabs[1] ? 1 : 0
       ]!;
       expect(code).toHaveAttribute("dir", "ltr");
@@ -353,7 +365,7 @@ describe("API key metric visibility", () => {
       expect(code.textContent).not.toMatch(/https?:\/\/|console\.log\(.*API_KEY|%SCRIPE_API_KEY%/);
     }
     fireEvent.click(trigger);
-    expect(view.queryByRole("tabpanel")).toBeNull();
+    expect(view.getAllByRole("tabpanel")).toHaveLength(1);
   });
 
   it.each([undefined, null, -1, 0.5])(
@@ -397,7 +409,10 @@ describe("API key metric visibility", () => {
       expect(view.container).not.toHaveTextContent("apikeys.stats.failed");
       expect(view.container).toHaveTextContent("apikeys.stats.avgResponse");
       expect(view.container).toHaveTextContent("chart-panel");
-      expect(view.queryByRole("tabpanel")).toBeNull();
+      const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+      fireEvent.mouseDown(accessTab, { button: 0 });
+      fireEvent.click(accessTab);
+      expect(view.getAllByRole("tabpanel")).toHaveLength(1);
     },
   );
 
@@ -432,11 +447,14 @@ describe("API key metric visibility", () => {
     const active = unusedStats.copyWith({ [counter]: 1 });
     model.mockReturnValue({ ...detail, stats: active });
     const view = render(<ApiKeyDetailView />);
-    expect(view.queryByRole("tabpanel")).toBeNull();
     expect(view.getByText("chart-panel")).toBeVisible();
+    const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+    fireEvent.mouseDown(accessTab, { button: 0 });
+    fireEvent.click(accessTab);
+    expect(view.getAllByRole("tabpanel")).toHaveLength(1);
     restricted.add("integrations." + field);
     view.rerender(<ApiKeyDetailView />);
-    expect(view.getByRole("tabpanel")).toBeVisible();
+    expect(view.getAllByRole("tabpanel")).toHaveLength(2);
     const hidden = view.container.textContent;
     model.mockReturnValue({ ...detail, stats: unusedStats });
     view.rerender(<ApiKeyDetailView />);
@@ -463,8 +481,13 @@ describe("API key metric visibility", () => {
         restricted.add(resource + "." + field);
         model.mockReturnValue({ ...detail, stats: unusedStats });
         const view = render(<ApiKeyDetailView />);
-        expect(view.queryByRole("tabpanel")).toBeNull();
         expect(view.queryByText("apikeys.stats.successRate")).toBeNull();
+        const accessTab = view.getByRole("tab", {
+          name: "apikeys.flagship.detail.tabAccessLimits",
+        });
+        fireEvent.mouseDown(accessTab, { button: 0 });
+        fireEvent.click(accessTab);
+        expect(view.getAllByRole("tabpanel")).toHaveLength(1);
         const hidden = view.container.textContent;
         const changed = unusedStats.copyWith({ [field]: 3 });
         model.mockReturnValue({ ...detail, stats: changed });
@@ -482,7 +505,10 @@ describe("API key metric visibility", () => {
       model.mockReturnValue({ ...detail, stats: unusedStats.copyWith({ [field]: null }) });
       const view = render(<ApiKeyDetailView />);
       expect(view.getByText("chart-panel")).toBeVisible();
-      expect(view.queryByRole("tabpanel")).toBeNull();
+      const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+      fireEvent.mouseDown(accessTab, { button: 0 });
+      fireEvent.click(accessTab);
+      expect(view.getAllByRole("tabpanel")).toHaveLength(1);
       expect(view.queryByText("apikeys.stats.successRateUnconfirmed")).toBeNull();
     },
   );
@@ -492,34 +518,43 @@ describe("API key metric visibility", () => {
     const view = render(<ApiKeyDetailView />);
     expect(view.getByText("apikeys.stats.totalHits")).toBeVisible();
     expect(view.getByText("chart-panel")).toBeVisible();
-    expect(view.queryByRole("tabpanel")).toBeNull();
+    const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+    fireEvent.mouseDown(accessTab, { button: 0 });
+    fireEvent.click(accessTab);
+    expect(view.getAllByRole("tabpanel")).toHaveLength(1);
   });
 
   it("opens when zero usage arrives late, then respects an explicit collapse", () => {
     const unused = { ...detail, stats: unusedStats };
     model.mockReturnValue({ ...unused, isStatsLoading: true });
     const view = render(<ApiKeyDetailView />);
-    expect(view.queryByRole("tabpanel")).toBeNull();
+    const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+    fireEvent.mouseDown(accessTab, { button: 0 });
+    fireEvent.click(accessTab);
+    expect(view.getAllByRole("tabpanel")).toHaveLength(1);
     model.mockReturnValue(unused);
     view.rerender(<ApiKeyDetailView />);
-    expect(view.getByRole("tabpanel")).toBeVisible();
+    expect(view.getAllByRole("tabpanel")).toHaveLength(2);
     fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
     model.mockReturnValue({ ...unused, isStatsLoading: true });
     view.rerender(<ApiKeyDetailView />);
     model.mockReturnValue(unused);
     view.rerender(<ApiKeyDetailView />);
-    expect(view.queryByRole("tabpanel")).toBeNull();
+    expect(view.getAllByRole("tabpanel")).toHaveLength(1);
   });
 
   it("opens first-use instructions for a verified unused key and hides them on stale data", () => {
     const unused = { ...detail, stats: unusedStats };
     model.mockReturnValue(unused);
     const view = render(<ApiKeyDetailView />);
-    expect(view.getByRole("tabpanel")).toBeVisible();
     expect(view.container).not.toHaveTextContent("chart-panel");
+    const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+    fireEvent.mouseDown(accessTab, { button: 0 });
+    fireEvent.click(accessTab);
+    expect(view.getAllByRole("tabpanel")).toHaveLength(2);
     model.mockReturnValue({ ...unused, verifyingDetail: true });
     view.rerender(<ApiKeyDetailView />);
-    expect(view.queryByRole("tabpanel")).toBeNull();
+    expect(view.getAllByRole("tabpanel")).toHaveLength(1);
     expect(view.queryByText("apikeys.quickstart.guide")).toBeNull();
   });
 
@@ -528,6 +563,9 @@ describe("API key metric visibility", () => {
     (lifecycleStatus) => {
       model.mockReturnValue({ ...detail, lifecycleStatus });
       const view = render(<ApiKeyDetailView />);
+      const accessTab = view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+      fireEvent.mouseDown(accessTab, { button: 0 });
+      fireEvent.click(accessTab);
       expect(view.queryByText("apikeys.quickstart.guide")).toBeNull();
     },
   );
@@ -536,6 +574,15 @@ describe("API key metric visibility", () => {
     const unused = { ...detail, stats: unusedStats };
     model.mockReturnValue(unused);
     const view = render(<ApiKeyDetailView />);
+    const accessTab = () =>
+      view.getByRole("tab", { name: "apikeys.flagship.detail.tabAccessLimits" });
+    const clickTab = (name: string) => {
+      const tab = view.getByRole("tab", { name });
+      fireEvent.mouseDown(tab, { button: 0 });
+      fireEvent.click(tab);
+    };
+    fireEvent.mouseDown(accessTab(), { button: 0 });
+    fireEvent.click(accessTab());
     expect(view.container).toHaveTextContent("apikeys.quickstart.title");
     model.mockReturnValue({ ...unused, statsFailed: true });
     view.rerender(<ApiKeyDetailView />);
@@ -544,21 +591,31 @@ describe("API key metric visibility", () => {
     restricted.add("integrations.totalHits");
     view.rerender(<ApiKeyDetailView />);
     expect(view.container).not.toHaveTextContent("apikeys.quickstart.title");
+    clickTab("apikeys.flagship.detail.tabOverview");
     expect(view.container).not.toHaveTextContent("apikeys.stats.totalHits");
     expect(view.container).not.toHaveTextContent("apikeys.stats.successRate");
     expect(view.container).not.toHaveTextContent("chart-panel");
+    clickTab("apikeys.flagship.detail.tabRequestLog");
     expect(view.container).toHaveTextContent("activity-panel");
   });
 
   it("does not display redacted chart series or paged activity as empty data", () => {
     const view = render(<ApiKeyDetailView />);
+    const clickTab = (name: string) => {
+      const tab = view.getByRole("tab", { name });
+      fireEvent.mouseDown(tab, { button: 0 });
+      fireEvent.click(tab);
+    };
     expect(view.container).toHaveTextContent("chart-panel");
+    clickTab("apikeys.flagship.detail.tabRequestLog");
     expect(view.container).toHaveTextContent("activity-panel");
     restricted.add("apikeys.successHits");
     restricted.add("integrations.items.ipAddress");
     view.rerender(<ApiKeyDetailView />);
-    expect(view.container).not.toHaveTextContent("chart-panel");
+    expect(view.queryByRole("tab", { name: "apikeys.flagship.detail.tabRequestLog" })).toBeNull();
     expect(view.container).not.toHaveTextContent("activity-panel");
+    clickTab("apikeys.flagship.detail.tabOverview");
+    expect(view.container).not.toHaveTextContent("chart-panel");
     expect(view.container).toHaveTextContent("apikeys.stats.avgResponse");
   });
 });

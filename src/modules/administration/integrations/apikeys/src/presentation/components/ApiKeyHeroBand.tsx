@@ -2,8 +2,6 @@
 
 import { type Ref } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
   Ban,
   CalendarClock,
   CalendarDays,
@@ -29,9 +27,9 @@ import {
 } from "../../domain/entities/ApiKeyMetadata";
 import {
   formatRelativeAge,
+  formatShortHumanDate,
   resolveApiKeyEnvironmentBadgeVariant,
   resolveApiKeyIcon,
-  resolveApiKeyIconTone,
 } from "../apiKeyVisualMeta";
 import {
   isApiKeyLifecycleRestricted,
@@ -89,7 +87,7 @@ export function ApiKeyHeroBand({
   ownerInitials,
 }: ApiKeyHeroBandProps) {
   const router = useRouter();
-  const { t, direction, language = "en" } = useI18n();
+  const { t, language = "en" } = useI18n();
   const timeFormat = useApiKeyTimeFormat();
   const isRestricted = useIsApiKeyFieldRestricted();
   const rawPrefix = verifying || isRestricted("prefix") ? null : detail.prefix;
@@ -99,10 +97,9 @@ export function ApiKeyHeroBand({
   const status = hideLifecycle || verifying ? "unknown" : detail.status;
   const actionsDisabled = busy || isRotating || isRevoking || status !== "active";
   const allowEdit = (canEdit ?? canRotate) && !hideLifecycle;
-  const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
 
   const HeroIcon = resolveApiKeyIcon(detail.iconKey, detail.useCase);
-  const heroTone = resolveApiKeyIconTone(detail.iconColor, detail.useCase, status);
+  const heroTone = status === "revoked" ? "rose" : "slate";
   const environment = detail.environment ?? "Production";
   const resolvedOwnerName = ownerDisplayName ?? detail.ownerName ?? null;
   const resolvedOwnerInitials =
@@ -115,17 +112,7 @@ export function ApiKeyHeroBand({
 
   return (
     <div className="min-w-0">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => router.push("/integrations/apikeys")}
-        className="-ms-2 h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-3 hover:text-nx-ink"
-      >
-        <BackIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-        {t("apikeys.backToList")}
-      </Button>
-
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
           <EntityIconTile icon={HeroIcon} tone={heroTone} size="lg" />
           <div className="min-w-0 space-y-1">
@@ -197,12 +184,13 @@ export function ApiKeyHeroBand({
             {allowEdit && (
               <Button
                 type="button"
+                variant="outline"
                 size="sm"
                 onClick={handleEdit}
                 disabled={busy || isRotating || isRevoking || status !== "active"}
-                className="min-h-9 grow gap-2 font-semibold sm:grow-0"
+                className="min-h-9 grow gap-2 bg-nx-surface font-medium sm:grow-0"
               >
-                <Pencil className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <Pencil className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                 {t("apikeys.flagship.detail.editKey")}
               </Button>
             )}
@@ -288,7 +276,12 @@ export function ApiKeyHeroBand({
             <div className="min-w-0 flex-1">
               <dt className="text-xs text-nx-ink-3">{t("apikeys.createdAt")}</dt>
               <dd className="mt-0.5 text-sm font-medium tabular-nums text-nx-ink">
-                <ApiKeyTimestamp value={createdDate} format={timeFormat} />
+                <time
+                  dateTime={createdDate.toISOString()}
+                  title={`${timeFormat.timeZone} · ${createdDate.toISOString()}`}
+                >
+                  {formatShortHumanDate(createdDate, language)}
+                </time>
               </dd>
             </div>
           </div>

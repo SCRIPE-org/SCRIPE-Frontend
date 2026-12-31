@@ -53,16 +53,19 @@ const TONE_CARD: Record<StatTone, string> = {
 
 const TONE_ICON_REF: Record<StatTone, string> = {
   neutral:
-    "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_18%,var(--nx-surface))] text-[#3f6212] dark:border-nx-line dark:bg-nx-raised dark:text-nx-ink-2",
-  success: "border-emerald-500/25 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-  warning: "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-400",
-  danger: "border-rose-500/25 bg-rose-500/12 text-rose-700 dark:text-rose-400",
-  info: "border-sky-500/25 bg-sky-500/12 text-sky-700 dark:text-sky-400",
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
+  success:
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
+  warning:
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
+  danger:
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
+  info: "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
 };
 
 const TONE_ACCENT_BAR: Partial<Record<StatTone, string>> = {
-  warning: "bg-amber-500 dark:bg-amber-400",
-  danger: "bg-rose-500 dark:bg-rose-400",
+  warning: "bg-[color:color-mix(in_srgb,var(--nx-line)_45%,transparent)]",
+  danger: "bg-[color:color-mix(in_srgb,var(--nx-line)_45%,transparent)]",
 };
 
 export interface StatCardProps {
@@ -346,7 +349,7 @@ export function StatCard({
 
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
             <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-              <span className="truncate py-0.5 text-[28px] font-bold leading-tight ltr:tracking-tight text-nx-ink">
+              <span className="truncate py-0.5 text-[28px] font-semibold leading-tight ltr:tracking-tight text-nx-ink">
                 {value}
               </span>
               {suffix && (
@@ -355,7 +358,7 @@ export function StatCard({
               {trend && (
                 <span
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold tabular-nums leading-none",
+                    "inline-flex shrink-0 items-center gap-0.5 text-xs font-medium tabular-nums leading-none",
                     refTrendClass,
                   )}
                 >
@@ -406,7 +409,7 @@ export function StatCard({
 
       {accentStripClass && (
         <div className="mt-auto pt-1" aria-hidden="true">
-          <div className={cn("h-1.5 w-full rounded-full opacity-90", accentStripClass)} />
+          <div className={cn("h-1 w-full rounded-full", accentStripClass)} />
         </div>
       )}
     </CardContent>
@@ -550,7 +553,7 @@ export function StatCard({
       "rounded-2xl border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
     TONE_CARD[tone],
     featured &&
-      "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_58%,var(--nx-line))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--nx-accent-fill)_12%,var(--nx-surface))_0%,color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))_100%)] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,transparent)] dark:bg-none dark:bg-nx-accent-wash",
+      "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_48%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_12%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,transparent)] dark:bg-nx-accent-wash",
     active &&
       "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_15%,var(--nx-surface))] dark:border-nx-accent dark:bg-nx-accent-wash",
   );

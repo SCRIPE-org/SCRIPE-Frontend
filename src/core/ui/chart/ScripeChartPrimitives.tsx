@@ -78,7 +78,7 @@ function buildTooltipBase(ctx: ChartThemeContext) {
       fontSize: 12,
     },
     extraCssText:
-      "border-radius:8px;box-shadow:var(--shadow-popover,0 6px 20px rgba(0,0,0,0.12));pointer-events:none;",
+      "border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.08);pointer-events:none;",
   };
 }
 

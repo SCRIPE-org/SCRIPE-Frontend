@@ -89,7 +89,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
         ref={ref}
         className={cn(
           // explicit centring so the glyph sits dead centre in every engine
-          "inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-nx-sm",
+          "inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[5px]",
           CONTROL_HIT_TARGET,
           CONTROL_SURFACE[effectiveDesign],
           // colour-only transition at micro speed; motion-reduce drops it

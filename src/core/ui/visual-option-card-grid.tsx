@@ -26,6 +26,8 @@ export interface VisualOptionCardGridProps<TValue extends string = string> {
   readonly columns?: 1 | 2 | 3 | 4;
   /** Compact mode renders ~64-72px horizontal-header option cards so wizards fit in one viewport. */
   readonly density?: "default" | "compact";
+  /** Icon presentation style: `"tile"` (default tinted box) or `"plain"` (quiet 18px line icon, stroke 1.5). */
+  readonly iconAppearance?: "tile" | "plain";
   readonly ariaLabel?: string;
   readonly className?: string;
   readonly testId?: string;
@@ -50,6 +52,7 @@ export function VisualOptionCardGrid<TValue extends string = string>({
   mode = "single",
   columns = 3,
   density = "default",
+  iconAppearance = "tile",
   ariaLabel,
   className,
   testId,
@@ -132,14 +135,24 @@ export function VisualOptionCardGrid<TValue extends string = string>({
             {isCompact ? (
               <>
                 <div className="flex w-full items-center justify-between gap-2">
-                  {opt.icon && (
-                    <EntityIconTile
-                      icon={opt.icon}
-                      tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
-                      size="sm"
-                      className="h-7 w-7 rounded-lg [&_svg]:h-3.5 [&_svg]:w-3.5"
-                    />
-                  )}
+                  {opt.icon &&
+                    (iconAppearance === "plain" ? (
+                      <opt.icon
+                        className={cn(
+                          "h-[18px] w-[18px] shrink-0",
+                          selected ? "text-[#3f6212] dark:text-nx-accent" : "text-nx-ink-3",
+                        )}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <EntityIconTile
+                        icon={opt.icon}
+                        tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
+                        size="sm"
+                        className="h-7 w-7 rounded-lg [&_svg]:h-3.5 [&_svg]:w-3.5"
+                      />
+                    ))}
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -164,13 +177,23 @@ export function VisualOptionCardGrid<TValue extends string = string>({
             ) : (
               <>
                 <div className="flex w-full items-start justify-between gap-2">
-                  {opt.icon && (
-                    <EntityIconTile
-                      icon={opt.icon}
-                      tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
-                      size="md"
-                    />
-                  )}
+                  {opt.icon &&
+                    (iconAppearance === "plain" ? (
+                      <opt.icon
+                        className={cn(
+                          "h-[18px] w-[18px] shrink-0",
+                          selected ? "text-[#3f6212] dark:text-nx-accent" : "text-nx-ink-3",
+                        )}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <EntityIconTile
+                        icon={opt.icon}
+                        tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
+                        size="md"
+                      />
+                    ))}
                   <div className="ms-auto flex items-center gap-1.5">
                     {opt.badge &&
                       (typeof opt.badge === "string" ? (

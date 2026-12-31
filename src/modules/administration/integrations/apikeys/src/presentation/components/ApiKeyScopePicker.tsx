@@ -163,6 +163,7 @@ const resourceIcons = new Map<string, LucideIcon>([
   ["activity", Activity],
   ["audit", FileClock],
   ["data", Database],
+  ["members", Users],
   ["users", Users],
   ["contacts", ContactRound],
   ["roles", ShieldCheck],
@@ -240,7 +241,7 @@ function ScopeCard({
     .join(" · ");
   return (
     <li
-      className={`min-w-0 flex-1 basis-full rounded-nx-md border p-3.5 transition-colors duration-nx-micro sm:basis-[calc(50%-0.375rem)] ${active ? "border-nx-accent-fill-border/60 bg-nx-accent-wash/40" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
+      className={`group/scope min-w-0 flex-1 basis-full rounded-xl border p-3.5 transition-colors duration-nx-micro sm:basis-[calc(50%-0.375rem)] ${active ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_10%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_40%,transparent)] dark:bg-nx-accent-wash" : "border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface hover:border-nx-line-hi"}`}
     >
       <div className="flex items-center gap-1.5">
         <Button
@@ -252,7 +253,7 @@ function ScopeCard({
           aria-controls={id}
           onClick={() => setOpen(!open)}
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
+          <span className="shrink-0 text-nx-ink-3">
             <ScopeSymbol icon={resourceIcon(group.resource)} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col items-start [overflow-wrap:anywhere]">
@@ -294,12 +295,12 @@ function ScopeCard({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-8 shrink-0"
+            className="size-7 shrink-0 opacity-0 transition-opacity duration-nx-micro group-hover/scope:opacity-100 group-focus-within/scope:opacity-100 focus-visible:opacity-100"
             aria-label={t("apikeys.guide.searchWithin", { group: group.title })}
             title={t("apikeys.guide.searchWithin", { group: group.title })}
             onClick={onFocusGroup}
           >
-            <Search aria-hidden="true" className="size-4" />
+            <Search aria-hidden="true" className="size-3.5 text-nx-ink-3" />
           </Button>
         )}
       </div>
@@ -327,7 +328,7 @@ function ScopeCard({
                 aria-describedby={over ? limitId : undefined}
                 disabled={disabled || over || (!checked && option?.disabled)}
                 onClick={() => toggle(code)}
-                className={`h-auto min-h-9 min-w-0 max-w-full justify-between gap-2 whitespace-normal rounded-nx-sm px-2.5 text-start transition-colors duration-nx-micro ${showLabels ? "w-full py-1.5" : "py-1 pointer-fine:min-h-7"} ${checked ? "border-nx-accent-fill-border/70 bg-nx-accent-wash text-nx-ink hover:bg-nx-accent-wash" : "border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink"}`}
+                className={`h-auto min-h-9 min-w-0 max-w-full justify-between gap-2 whitespace-normal rounded-md px-2.5 text-start transition-colors duration-nx-micro ${showLabels ? "w-full py-1.5" : "py-1 pointer-fine:min-h-7"} ${checked ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] text-nx-ink hover:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_18%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_40%,transparent)] dark:bg-nx-accent-wash" : "border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink"}`}
               >
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 [overflow-wrap:anywhere]">
                   {label && (

@@ -372,16 +372,21 @@ export function useApiKeyDetailViewModel(keyId: string) {
         "ownerUserId",
         "notifyOnExpiry",
         "notifyOnUnusualActivity",
+        "expiresAt",
+        "clearExpiration",
       ]);
       if (
         !detail ||
         "environment" in request ||
-        (Object.keys(request) as (keyof UpdateApiKeyDetailRequest)[]).some(
-          (field) =>
-            restricted(field) ||
+        (Object.keys(request) as (keyof UpdateApiKeyDetailRequest)[]).some((field) => {
+          const flsKey = field === "clearExpiration" ? "expiresAt" : field;
+          if (restricted(flsKey)) return true;
+          if (field === "clearExpiration") return false;
+          return (
             (!optionalFlagshipFields.has(field) && detail[field] === undefined) ||
-            (field === "name" && !detail.name.trim()),
-        )
+            (field === "name" && !detail.name.trim())
+          );
+        })
       )
         return false;
       if (request.scopes !== undefined && !currentScopeEdit(request.scopes)) return false;

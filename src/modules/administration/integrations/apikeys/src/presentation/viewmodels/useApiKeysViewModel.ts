@@ -135,8 +135,19 @@ export function useApiKeysViewModel(canView: boolean) {
     name: string;
     status: ApiKey["status"] | null;
     code: string | null;
-  }>({ scope: filterScope, name: "", status: null, code: null });
+    owner: string | null;
+    selectedIds: string[];
+  }>({ scope: filterScope, name: "", status: null, code: null, owner: null, selectedIds: [] });
   const visibleItems = canView ? vm.items : [];
+  const ownerOptions = (() => {
+    const map = new Map<string, string>();
+    for (const item of visibleItems) {
+      const id = item.ownerUserId?.trim();
+      const label = item.ownerName?.trim();
+      if (id && label && !map.has(id)) map.set(id, label);
+    }
+    return [...map.entries()].map(([userId, displayName]) => ({ userId, displayName }));
+  })();
   const pageScopes = indexApiKeyScopes(
     hideScopes || vm.isPlaceholderData || vm.error || !isScopeReady
       ? []
@@ -145,10 +156,24 @@ export function useApiKeysViewModel(canView: boolean) {
   const scopeCodes = [...pageScopes.values()].sort();
   const selectedScope =
     filters.code === null ? null : (pageScopes.get(filters.code.toLowerCase()) ?? null);
+  const selectedOwner =
+    filters.owner !== null && ownerOptions.some((opt) => opt.userId === filters.owner)
+      ? filters.owner
+      : null;
   if (filters.scope !== filterScope) {
-    setFilters({ scope: filterScope, name: "", status: null, code: null });
-  } else if (filters.code !== null && selectedScope === null) {
-    setFilters({ ...filters, code: null });
+    setFilters({
+      scope: filterScope,
+      name: "",
+      status: null,
+      code: null,
+      owner: null,
+      selectedIds: [],
+    });
+  } else if (
+    (filters.code !== null && selectedScope === null) ||
+    (filters.owner !== null && selectedOwner === null)
+  ) {
+    setFilters({ ...filters, code: selectedScope, owner: selectedOwner });
   }
   const selectedCode = selectedScope?.toLowerCase();
   const searchValue = hideName ? "" : filters.name;
@@ -156,10 +181,18 @@ export function useApiKeysViewModel(canView: boolean) {
   const term = searchValue.trim().toLowerCase();
   const pageItems = visibleItems.filter(
     (item) =>
-      (!term || item.name.toLowerCase().includes(term)) &&
+      (!term ||
+        item.name.toLowerCase().includes(term) ||
+        item.prefix.toLowerCase().includes(term) ||
+        (item.description ?? "").toLowerCase().includes(term)) &&
+      (selectedOwner === null || item.ownerUserId === selectedOwner) &&
       (selectedCode === undefined ||
         item.scopesList?.some((code) => code.toLowerCase() === selectedCode)),
   );
+  const visibleIdSet = new Set(pageItems.map((item) => item.id));
+  const selectedIds = filters.selectedIds.filter((id) => visibleIdSet.has(id));
+  const setSelectedIds = (nextIds: string[]) =>
+    setFilters((current) => ({ ...current, selectedIds: nextIds }));
   // The expired-only filter must also pick up newly expired keys.
   useApiKeyExpiryRefresh(
     isScopeReady && !hideStatus && !vm.isPlaceholderData && !vm.error ? pageItems : [],
@@ -256,6 +289,80 @@ export function useApiKeysViewModel(canView: boolean) {
         success({
           title: feedback("apikeys.revoked"),
           description: feedback("apikeys.revokedDesc"),
+        });
+      }
+      await vm.refreshItems();
+    } finally {
+      active.pending = false;
+    }
+  }
+
+  async function revokeMany(targetIds: string[]) {
+    const active = live.current;
+    if (
+      !active ||
+      active.authority.epoch !== epoch ||
+      active.authority.tenantScope !== tenantScope ||
+      active.authority.tenantSegment !== tenantSegment ||
+      active.authority.canRevoke !== canRevoke ||
+      active.authority.isScopeReady !== isScopeReady ||
+      active.pending ||
+      isContextEpochStale(epoch)
+    ) {
+      return;
+    }
+    const idSet = new Set(targetIds);
+    const targets = active.rows.filter((row) => idSet.has(row.id) && row.status === "active");
+    if (targets.length === 0) {
+      toastError({ title: feedback("apikeys.flagship.table.bulkRevokeNoneActive") });
+      setSelectedIds([]);
+      return;
+    }
+
+    active.pending = true;
+    let succeeded = 0;
+    let failed = 0;
+    try {
+      for (const row of targets) {
+        if (isContextEpochStale(epoch) || live.current !== active) break;
+        const detail = { queryKey: ["apikey-detail", row.id, tenantScope], exact: true };
+        try {
+          await apiKeyRepository.revoke(row.id, crypto.randomUUID());
+          succeeded++;
+        } catch (cause) {
+          if (isSudoCancelledError(cause)) break;
+          failed++;
+        }
+        if (isContextEpochStale(epoch)) client.removeQueries(detail);
+        else void client.resetQueries(detail);
+      }
+
+      const list = {
+        queryKey: [...apiKeyKeys.all, "__tenant", tenantSegment],
+        predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+          const scope = queryKey.indexOf("__scope");
+          return scope === -1 || queryKey[scope + 1] === tenantScope;
+        },
+      };
+      void client.cancelQueries(list);
+      void client.invalidateQueries({ ...list, refetchType: "none" });
+      void client.invalidateQueries({
+        queryKey: apiKeyDashboardKeys.all,
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        refetchType: "active",
+      });
+      setSelectedIds([]);
+      if (failed === 0 && succeeded > 0) {
+        success({
+          title: t("apikeys.flagship.table.bulkRevokeDone", { count: succeeded }),
+        });
+      } else if (succeeded > 0 || failed > 0) {
+        toastError({
+          title: t("apikeys.flagship.table.bulkRevokePartial", {
+            succeeded,
+            total: targets.length,
+            failed,
+          }),
         });
       }
       await vm.refreshItems();
@@ -581,12 +688,19 @@ export function useApiKeysViewModel(canView: boolean) {
     scopeCodes,
     selectedScope,
     selectScope: (code: string | null) => setFilters((current) => ({ ...current, code })),
+    ownerOptions,
+    selectedOwner,
+    selectOwner: (ownerId: string | null) =>
+      setFilters((current) => ({ ...current, owner: ownerId })),
+    selectedIds,
+    setSelectedIds,
     pageItems,
     selectedStatus,
     selectStatus: (status: ApiKey["status"] | null) =>
       setFilters((current) => ({ ...current, status })),
     getConfigBase,
     revoke,
+    revokeMany,
     revokeBlocked,
     catalog,
     unconfirmed: issuance.unconfirmed,

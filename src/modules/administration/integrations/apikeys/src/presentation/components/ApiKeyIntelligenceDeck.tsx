@@ -2,16 +2,19 @@
 
 import { AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatUtc } from "@core/common/utils";
 import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { SectionState } from "@core/ui/section-state";
 import { ScripeAreaChart, ScripeRankedBarList, type RankedBarItem } from "@core/ui/chart";
 import type { ApiKeyDashboardSummary } from "../../domain/entities/ApiKeyInsights";
-import { formatCompactCount, resolveApiKeyIcon, resolveApiKeyIconTone } from "../apiKeyVisualMeta";
+import {
+  formatCompactCount,
+  formatLocalizedChartDate,
+  formatLocalizedChartTooltipDate,
+  resolveApiKeyIcon,
+} from "../apiKeyVisualMeta";
 
 function docsGuideHref(): string | null {
   try {
@@ -57,11 +60,16 @@ export function ApiKeyIntelligenceDeck({
 
   const topItems: RankedBarItem[] = (summary?.topKeys ?? []).map((item) => {
     const Icon = resolveApiKeyIcon(item.iconKey, item.useCase);
-    const tone = resolveApiKeyIconTone(item.iconColor, item.useCase);
     return {
       id: item.id,
       label: item.name,
-      leading: <EntityIconTile icon={Icon} tone={tone} size="sm" />,
+      leading: (
+        <Icon
+          className="h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+      ),
       value: item.requestsInPeriod,
       formattedValue: formatCompactCount(item.requestsInPeriod, language),
       shareLabel:
@@ -114,20 +122,8 @@ export function ApiKeyIntelligenceDeck({
                 showLegend={false}
                 showLatestMarker
                 yTickFormatter={(value) => formatCompactCount(value, language)}
-                xTickFormatter={(value) => {
-                  try {
-                    return formatUtc(value, "MMM d");
-                  } catch {
-                    return value;
-                  }
-                }}
-                tooltipLabelFormatter={(value) => {
-                  try {
-                    return formatUtc(value, "MMM d, yyyy");
-                  } catch {
-                    return value;
-                  }
-                }}
+                xTickFormatter={(value) => formatLocalizedChartDate(value, language)}
+                tooltipLabelFormatter={(value) => formatLocalizedChartTooltipDate(value, language)}
                 series={[
                   {
                     key: "requests",
@@ -188,7 +184,11 @@ export function ApiKeyIntelligenceDeck({
                 className="flex h-auto min-h-0 w-full items-center justify-between gap-2.5 rounded-xl border-0 px-2.5 py-2.5 text-start font-normal hover:bg-nx-hover"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <EntityIconTile icon={Plus} tone="lime" size="sm" />
+                  <Plus
+                    className="h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                       {t("apikeys.flagship.intelligence.createAction")}
@@ -209,7 +209,11 @@ export function ApiKeyIntelligenceDeck({
               className="flex h-auto min-h-0 w-full items-center justify-between gap-2.5 rounded-xl border-0 px-2.5 py-2.5 text-start font-normal hover:bg-nx-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
-                <EntityIconTile icon={AlertTriangle} tone="lime" size="sm" />
+                <AlertTriangle
+                  className="h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                     {t("apikeys.flagship.intelligence.nearLimitAction")}
@@ -230,7 +234,11 @@ export function ApiKeyIntelligenceDeck({
                 className="flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <EntityIconTile icon={BookOpen} tone="lime" size="sm" />
+                  <BookOpen
+                    className="h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                       {t("apikeys.flagship.intelligence.docsAction")}

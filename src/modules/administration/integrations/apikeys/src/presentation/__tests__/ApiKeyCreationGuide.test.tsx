@@ -819,4 +819,55 @@ describe("API key creation guide", () => {
     expect(keyName()).toHaveValue("");
     expect(create).toHaveBeenCalledTimes(1);
   });
+
+  it("syncs expiryDays on unit switch, rejects decimal weeks, and surfaces validation for past custom dates", async () => {
+    openGuide();
+    await reachSecurity();
+    fireEvent.click(screen.getByRole("radio", { name: en.apikeys.expirations.custom }));
+    const daysInput = screen.getByRole("textbox", { name: en.apikeys.customDays });
+    fireEvent.change(daysInput, { target: { value: "2" } });
+
+    const unitTrigger = screen.getByRole("combobox", { name: en.apikeys.flagship.wizard.expireIn });
+    fireEvent.keyDown(unitTrigger, { key: "Enter" });
+    fireEvent.click(
+      await screen.findByRole("option", { name: en.apikeys.flagship.wizard.expireUnitWeeks }),
+    );
+    expect(daysInput).toHaveValue("2");
+    expect(
+      screen.getAllByText(translate("apikeys.guide.days", { count: 14, days: "14" })).length,
+    ).toBeGreaterThan(0);
+
+    fireEvent.change(daysInput, { target: { value: "1.5" } });
+    expect(daysInput).toHaveValue("1.5");
+    click("Continue");
+    const max = maxApiKeyDays();
+    const invalidMsg = interpolateI18nParams(en.apikeys.guide.invalidDays, { max });
+    expect(screen.getByText(invalidMsg)).toBeVisible();
+
+    const dateInput = screen.getByLabelText(en.apikeys.flagship.wizard.expireDateLabel);
+    fireEvent.change(dateInput, { target: { value: "2020-01-01" } });
+    expect(daysInput).toHaveValue("0");
+    click("Continue");
+    expect(screen.getByText(invalidMsg)).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+
+    fireEvent.change(dateInput, { target: { value: "2028-01-15" } });
+    fireEvent.change(daysInput, { target: { value: "3" } });
+    fireEvent.keyDown(unitTrigger, { key: "Enter" });
+    fireEvent.click(
+      await screen.findByRole("option", { name: en.apikeys.flagship.wizard.expireUnitMonths }),
+    );
+    expect(
+      screen.getAllByText(translate("apikeys.guide.days", { count: 90, days: "90" })).length,
+    ).toBeGreaterThan(0);
+    click("Continue");
+    expect(await screen.findByRole("button", { name: "Generate API Key" })).toBeVisible();
+    fireEvent.click(button("Generate API Key"));
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({ expiryDays: 90 }),
+        expect.any(String),
+      ),
+    );
+  });
 });

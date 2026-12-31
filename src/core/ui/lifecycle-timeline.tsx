@@ -63,6 +63,8 @@ export interface LifecycleTimelineProps {
   viewAllAction?: { label: string; onClick: () => void };
   /** Tighter vertical rhythm for detail rails and sidebars (default `false`). */
   compact?: boolean;
+  /** Visual variant: `"default"` (badge pills + optional icon nodes) or `"editorial"` (1px rail + 8px dot + title/timestamp). */
+  variant?: "default" | "editorial";
   className?: string;
 }
 
@@ -80,6 +82,7 @@ export function LifecycleTimeline({
   newLabel = "Updated To",
   viewAllAction,
   compact = false,
+  variant = "default",
   className,
 }: LifecycleTimelineProps) {
   if (isLoading) {
@@ -98,11 +101,15 @@ export function LifecycleTimeline({
     );
   }
 
+  const isEditorial = variant === "editorial";
+
   return (
     <div
+      data-variant={variant}
       className={cn(
-        "border-s-2 border-nx-line",
-        compact ? "ms-3 space-y-4 ps-5" : "ms-3 space-y-6 ps-5",
+        isEditorial
+          ? "ms-1.5 space-y-4 border-s border-[color:color-mix(in_srgb,var(--nx-line)_80%,transparent)] ps-4"
+          : cn("ms-3 border-s-2 border-nx-line ps-5", compact ? "space-y-4" : "space-y-6"),
         className,
       )}
     >
@@ -123,7 +130,26 @@ export function LifecycleTimeline({
                     : "neutral");
         const timeText = item.timestampLabel ?? item.recordedDateLabel;
 
-        const inner = (
+        const inner = isEditorial ? (
+          <div className="space-y-0.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0 truncate text-xs font-medium leading-snug text-nx-ink">
+                {item.badgeLabel}
+              </span>
+              {timeText && (
+                <span className="shrink-0 whitespace-nowrap text-[11px] leading-snug text-nx-ink-3 tabular-nums">
+                  {timeText}
+                </span>
+              )}
+            </div>
+            {item.reason && (
+              <p className="line-clamp-1 text-xs leading-relaxed text-nx-ink-2">{item.reason}</p>
+            )}
+            {item.actor && (
+              <p className="truncate text-[11px] leading-snug text-nx-ink-3">{item.actor}</p>
+            )}
+          </div>
+        ) : (
           <>
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <StatusBadge
@@ -192,7 +218,15 @@ export function LifecycleTimeline({
 
         return (
           <div key={item.id} className="relative">
-            {ItemIcon ? (
+            {isEditorial ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute -start-[20.5px] top-1.5 h-2 w-2 rounded-full",
+                  DOT_COLOR_CLASSES[resolvedDotTone],
+                )}
+              />
+            ) : ItemIcon ? (
               <span
                 aria-hidden="true"
                 className={cn(

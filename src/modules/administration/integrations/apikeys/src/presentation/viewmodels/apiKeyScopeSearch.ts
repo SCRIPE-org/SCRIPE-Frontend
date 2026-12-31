@@ -74,13 +74,32 @@ export function groupScopes(
     if (!group) {
       let title = other;
       if (!option) title = unavailable;
-      else if (option.groupLabel) title = option.groupLabel;
-      else if (canonical) {
+      else if (option.groupLabel) {
+        const lower = option.groupLabel.trim().toLowerCase();
+        const localKey = "apikeys.flagship.scopeGroups." + lower;
+        const localLabel = t(localKey);
+        const segmentKey = "nav.routeSegments." + lower;
+        const translatedLabel = t(segmentKey);
+        title =
+          localLabel && localLabel !== localKey
+            ? localLabel
+            : translatedLabel && translatedLabel !== segmentKey
+              ? translatedLabel
+              : option.groupLabel;
+      } else if (canonical) {
         // The shared navigation dictionary uses the singular segment for the venue workspace.
-        const segment = canonical.toLowerCase() === "venues" ? "venue" : canonical;
+        const segment =
+          canonical.toLowerCase() === "venues" ? "venue" : canonical.trim().toLowerCase();
+        const localKey = "apikeys.flagship.scopeGroups." + segment;
+        const localLabel = t(localKey);
         const path = "nav.routeSegments." + segment;
         const translated = t(path);
-        title = translated && translated !== path ? translated : canonical;
+        title =
+          localLabel && localLabel !== localKey
+            ? localLabel
+            : translated && translated !== path
+              ? translated
+              : canonical;
       }
       group = {
         key,

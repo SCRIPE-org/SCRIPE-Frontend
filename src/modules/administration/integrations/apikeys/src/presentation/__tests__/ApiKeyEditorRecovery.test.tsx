@@ -66,14 +66,20 @@ const original = {
   retryDetail: vi.fn(),
   update: vi.fn(),
 };
+function selectTab(label: string) {
+  const tab = screen.getByRole("tab", { name: label });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.click(tab);
+}
 function edit() {
   const view = render(<ApiKeyDetailView />);
+  fireEvent.click(screen.getByText("apikeys.scopesPanel.edit"));
+  fireEvent.click(screen.getByRole("checkbox", { name: /Write reports/ }));
+  selectTab("apikeys.flagship.detail.tabAccessLimits");
   fireEvent.click(screen.getByText("apikeys.settings.edit"));
   fireEvent.change(screen.getByLabelText("apikeys.settings.name"), {
     target: { value: "Unsaved title" },
   });
-  fireEvent.click(screen.getByText("apikeys.scopesPanel.edit"));
-  fireEvent.click(screen.getByRole("checkbox", { name: /Write reports/ }));
   return (overrides: Partial<typeof original> & { detailError?: { status: number } } = {}) => {
     model.mockReturnValue({ ...original, ...overrides });
     view.rerender(<ApiKeyDetailView />);
@@ -93,6 +99,7 @@ describe("API key editor recovery", () => {
       const allowed = { ...original, canRevoke: true, canDelete: true, revokeKey, deleteKey };
       model.mockReturnValue(allowed);
       const view = render(<ApiKeyDetailView />);
+      selectTab("apikeys.flagship.detail.tabAccessLimits");
       fireEvent.click(screen.getByText("apikeys.settings.edit"));
       fireEvent.change(screen.getByLabelText("apikeys.settings.name"), {
         target: { value: "Unsaved title" },
@@ -131,9 +138,10 @@ describe("API key editor recovery", () => {
     fireEvent.click(screen.getByText("apikeys.error.retry"));
     expect(original.retryDetail).toHaveBeenCalledOnce();
     show({ detail: detail.copyWith({ description: "New from server" }) });
+    expect(screen.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
+    selectTab("apikeys.flagship.detail.tabAccessLimits");
     expect(screen.getByLabelText("apikeys.settings.name")).toHaveValue("Unsaved title");
     expect(screen.getByLabelText("apikeys.settings.desc")).toHaveValue("New from server");
-    expect(screen.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
     expect(original.update).not.toHaveBeenCalled();
   });
 
@@ -148,8 +156,9 @@ describe("API key editor recovery", () => {
       pending.resolve(true);
     });
     show({ detail: detail.copyWith({ name: "Unsaved title" }) });
-    expect(screen.getByText("apikeys.settings.edit")).toBeVisible();
     expect(screen.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
+    selectTab("apikeys.flagship.detail.tabAccessLimits");
+    expect(screen.getByText("apikeys.settings.edit")).toBeVisible();
     expect(original.update).toHaveBeenCalledOnce();
   });
 
@@ -160,6 +169,7 @@ describe("API key editor recovery", () => {
     show({ detailError: { status: 503 } });
     expect(screen.queryByDisplayValue("198.51.")).toBeNull();
     show();
+    selectTab("apikeys.flagship.detail.tabAccessLimits");
     expect(address()).toHaveValue("198.51.");
     expect(screen.getByText("192.0.2.1")).toBeVisible();
     fireEvent.change(address(), { target: { value: "198.51.100.2" } });
@@ -179,29 +189,31 @@ describe("API key editor recovery", () => {
     });
     show({ detailError: { status: 503 } });
     show({ detail: detail.copyWith({ name: "Latest", ipWhitelist: "192.0.2.5" }) });
+    selectTab("apikeys.flagship.detail.tabAccessLimits");
     fireEvent.click(screen.getByText("apikeys.settings.useLatest"));
     expect(screen.getByLabelText("apikeys.settings.name")).toHaveValue("Latest");
     expect(screen.getByLabelText("apikeys.settings.desc")).toHaveValue("Keep this edit");
     expect(screen.getByLabelText("apikeys.guide.addresses")).toHaveValue("");
     expect(screen.getByText("192.0.2.5")).toBeVisible();
-    expect(screen.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
-    expect(original.update).not.toHaveBeenCalled();
     fireEvent.submit(screen.getByLabelText("apikeys.settings.name").closest("form")!);
     expect(original.update).toHaveBeenCalledExactlyOnceWith({ description: "Keep this edit" });
+    selectTab("apikeys.flagship.detail.tabOverview");
+    expect(screen.getByRole("checkbox", { name: /Write reports/ })).toBeChecked();
   });
 
   it("blocks replacement of changed grants and settings after recovery", () => {
     const show = edit();
     show({ detailError: { status: 503 } });
     show({ detail: detail.copyWith({ name: "Changed elsewhere", scopes: "reports.read" }) });
-    expect(screen.getByText("apikeys.settings.changed")).toBeVisible();
     expect(screen.getByText("apikeys.scopesPanel.grantsChanged")).toBeVisible();
-    const saves = screen.getAllByText("common.saveChanges");
-    expect(saves).toHaveLength(2);
-    for (const save of saves) {
-      expect(save).toBeDisabled();
-      fireEvent.submit(save.closest("form")!);
-    }
+    const scopesSave = screen.getByText("common.saveChanges");
+    expect(scopesSave).toBeDisabled();
+    fireEvent.submit(scopesSave.closest("form")!);
+    selectTab("apikeys.flagship.detail.tabAccessLimits");
+    expect(screen.getByText("apikeys.settings.changed")).toBeVisible();
+    const settingsSave = screen.getByText("common.saveChanges");
+    expect(settingsSave).toBeDisabled();
+    fireEvent.submit(settingsSave.closest("form")!);
     expect(original.update).not.toHaveBeenCalled();
   });
 
@@ -221,8 +233,9 @@ describe("API key editor recovery", () => {
     show();
     expect(screen.queryByDisplayValue("Unsaved title")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.getByText("apikeys.settings.edit")).toBeVisible();
     expect(screen.getByText("apikeys.scopesPanel.edit")).toBeVisible();
+    selectTab("apikeys.flagship.detail.tabAccessLimits");
+    expect(screen.getByText("apikeys.settings.edit")).toBeVisible();
     expect(original.update).not.toHaveBeenCalled();
   });
 });

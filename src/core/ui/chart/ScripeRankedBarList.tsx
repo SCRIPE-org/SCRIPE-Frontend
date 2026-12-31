@@ -43,7 +43,7 @@ const BAR_FILL_TONE: Record<RankedBarTone, string> = {
   accent:
     "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] dark:bg-nx-accent-fill",
   success: "bg-nx-success",
-  warning: "bg-amber-500 dark:bg-amber-400",
+  warning: "bg-nx-warning [--nx-warning:#f59e0b] dark:[--nx-warning:#fbbf24]",
   danger: "bg-nx-danger",
   info: "bg-nx-info",
   neutral: "bg-nx-ink-3",
@@ -150,7 +150,7 @@ export function ScripeRankedBarList({
               </div>
 
               <div className="flex shrink-0 items-baseline gap-1.5 text-end">
-                <bdi dir="ltr" className="text-xs font-semibold text-nx-ink tabular-nums">
+                <bdi dir="ltr" className="text-xs font-medium text-nx-ink tabular-nums">
                   {item.formattedValue ?? safeValue.toLocaleString()}
                 </bdi>
                 {item.shareLabel && (
@@ -161,7 +161,7 @@ export function ScripeRankedBarList({
               </div>
             </div>
 
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-nx-raised">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-nx-raised">
               <div
                 aria-hidden="true"
                 className={cn(
