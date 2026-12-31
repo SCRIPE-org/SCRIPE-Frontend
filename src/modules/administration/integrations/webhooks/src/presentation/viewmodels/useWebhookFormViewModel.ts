@@ -15,6 +15,13 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useAppStore } from "@core/store/useAppStore";
 import { webhookKeys } from "./useWebhooksViewModel";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
+import {
+  WEBHOOK_USE_CASE_DEFAULTS,
+  type WebhookEnvironment,
+  type WebhookIconColor,
+  type WebhookIconKey,
+  type WebhookUseCase,
+} from "../../domain/entities/WebhookMetadata";
 import type { UpdateWebhookRequest } from "../../domain/entities/WebhookRequests";
 import { CustomFieldValidationError } from "@core/crud/customFieldsExtension";
 import {
@@ -54,12 +61,32 @@ export function useWebhookFormViewModel({
   const isPlatformScope = user?.tenantId === null;
 
   // ─── Form state ──────────────────────────────────────────
+  const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
+  const [environment, setEnvironment] = useState<WebhookEnvironment>("Production");
+  const [useCase, setUseCase] = useState<WebhookUseCase>("system_integration");
+  const [iconKey, setIconKey] = useState<WebhookIconKey>(
+    WEBHOOK_USE_CASE_DEFAULTS.system_integration.iconKey,
+  );
+  const [iconColor, setIconColor] = useState<WebhookIconColor>(
+    WEBHOOK_USE_CASE_DEFAULTS.system_integration.iconColor,
+  );
+  const [ownerUserId, setOwnerUserId] = useState<string | null>(null);
   const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
   const [scope, setScope] = useState<string>(isPlatformScope ? "platform_only" : "tenant_only");
   const [maxRetries, setMaxRetries] = useState(3);
   const [maxConsecutiveFailures, setMaxConsecutiveFailures] = useState(10);
+
+  const selectUseCase = (next: WebhookUseCase) => {
+    const defaults = WEBHOOK_USE_CASE_DEFAULTS[next];
+    const prevDefaults = WEBHOOK_USE_CASE_DEFAULTS[useCase];
+    setUseCase(next);
+    if (next !== "custom") {
+      if (iconKey === prevDefaults.iconKey) setIconKey(defaults.iconKey);
+      if (iconColor === prevDefaults.iconColor) setIconColor(defaults.iconColor);
+    }
+  };
 
   // Initialize preloaded records too. A refetch of the same owner must not replace a draft.
   const record = mode === "edit" ? webhook : null;
@@ -69,8 +96,15 @@ export function useWebhookFormViewModel({
   > | null>(null);
   if (record?.id !== initial?.id || record?.tenantId !== initial?.tenantId) {
     setInitial(record ? { id: record.id, tenantId: record.tenantId, events: record.events } : null);
+    setName(record?.name ?? "");
     setUrl(record?.url ?? "");
     setDescription(record?.description ?? "");
+    setEnvironment(record?.environment ?? "Production");
+    const nextUseCase = record?.useCase ?? "system_integration";
+    setUseCase(nextUseCase);
+    setIconKey(record?.iconKey ?? WEBHOOK_USE_CASE_DEFAULTS[nextUseCase].iconKey);
+    setIconColor(record?.iconColor ?? WEBHOOK_USE_CASE_DEFAULTS[nextUseCase].iconColor);
+    setOwnerUserId(record?.ownerUserId ?? null);
     setSelectedEvents(record?.events ?? []);
     setScope(record?.scope || (isPlatformScope ? "platform_only" : "tenant_only"));
     setMaxRetries(record?.maxRetries ?? 3);
@@ -141,6 +175,12 @@ export function useWebhookFormViewModel({
             ? await webhookRepository.create({
                 ...details,
                 url,
+                name: name.trim() || undefined,
+                environment,
+                useCase,
+                iconKey,
+                iconColor,
+                ownerUserId: ownerUserId || undefined,
                 events: selectedEvents,
               })
             : undefined;
@@ -205,8 +245,11 @@ export function useWebhookFormViewModel({
   };
 
   // ─── Validation ──────────────────────────────────────────
+  const nameError = name.trim().length > 100 ? t("webhooks.flagship.edit.nameTooLong") : undefined;
+
   const isValid =
     !selectionConflict &&
+    !nameError &&
     url.trim().length > 0 &&
     selectedEvents.length > 0 &&
     isValidWebhookUrl(url);
@@ -222,10 +265,23 @@ export function useWebhookFormViewModel({
 
   return {
     // Form fields
+    name,
+    setName,
     url,
     setUrl,
     description,
     setDescription,
+    environment,
+    setEnvironment,
+    useCase,
+    setUseCase,
+    selectUseCase,
+    iconKey,
+    setIconKey,
+    iconColor,
+    setIconColor,
+    ownerUserId,
+    setOwnerUserId,
     selectedEvents,
     setSelectedEvents,
     maxRetries,
@@ -252,6 +308,7 @@ export function useWebhookFormViewModel({
 
     // Validation
     isValid,
+    nameError,
     urlError,
     eventsError,
 

@@ -114,21 +114,48 @@ export interface MapWebhookPostureOptions {
   readonly onAction?: (target: WebhookPostureActionTarget) => void;
 }
 
+type WebhookTranslator = (key: string, params?: Record<string, string | number>) => string;
+
+function formatPostureCheckDetail(
+  check: WebhookSecurityPosture["checks"][number],
+  t: WebhookTranslator,
+): string | undefined {
+  if (check.status === "restricted") {
+    return t("webhooks.flagship.posture.restricted");
+  }
+  if (check.detailValue == null) return undefined;
+  switch (check.id) {
+    case "scoped_events":
+      return t("webhooks.flagship.posture.units.eventsCount", {
+        count: String(check.detailValue),
+      });
+    case "retry_and_circuit_breaker": {
+      const [retries = "", breaker = ""] = String(check.detailValue).split("/");
+      return t("webhooks.flagship.posture.units.retriesBreaker", { retries, breaker });
+    }
+    case "delivery_health":
+      return typeof check.detailValue === "number"
+        ? t("webhooks.flagship.posture.units.successPct", {
+            pct: Number.isInteger(check.detailValue)
+              ? check.detailValue
+              : check.detailValue.toFixed(1),
+          })
+        : String(check.detailValue);
+    default:
+      return String(check.detailValue);
+  }
+}
+
 export function mapWebhookPostureToCardProps(
   posture: WebhookSecurityPosture,
-  t: (key: string, params?: Record<string, unknown>) => string,
+  t: WebhookTranslator,
   options?: MapWebhookPostureOptions,
 ) {
   const checks: SecurityPostureCheckItem[] = posture.checks.map((check) => ({
     id: check.id,
     label: t(`webhooks.flagship.posture.checks.${check.id}`),
     status: check.status,
-    detail:
-      check.status === "restricted"
-        ? t("webhooks.flagship.posture.restricted")
-        : check.detailValue != null
-          ? String(check.detailValue)
-          : undefined,
+    detail: formatPostureCheckDetail(check, t),
     pointsLabel:
       check.status === "restricted"
         ? undefined

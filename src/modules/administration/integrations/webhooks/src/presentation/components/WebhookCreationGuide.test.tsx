@@ -7,13 +7,18 @@ import type { ReactNode } from "react";
 import { registerCustomFieldsExtension } from "@core/crud/customFieldsExtension";
 import { WebhookEventType, WebhookSubscription } from "../../domain/entities/Webhook";
 
-const { mockCreate, mockGetAvailableEvents } = vi.hoisted(() => ({
+const { mockCreate, mockGetAvailableEvents, mockGetOwnerOptions } = vi.hoisted(() => ({
   mockCreate: vi.fn(),
   mockGetAvailableEvents: vi.fn(),
+  mockGetOwnerOptions: vi.fn(),
 }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, direction: "ltr", language: "en" }),
+}));
+
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => true,
 }));
 
 vi.mock("@core/hooks/use-enhanced-toast", () => ({
@@ -51,6 +56,7 @@ vi.mock("@modules/integrations/di", () => ({
       create: mockCreate,
       update: vi.fn(),
       getAvailableEvents: mockGetAvailableEvents,
+      getOwnerOptions: mockGetOwnerOptions,
     },
   },
 }));
@@ -76,6 +82,9 @@ function renderWithQueryClient(ui: ReactNode) {
 describe("WebhookCreationGuide (4-step guided wizard)", () => {
   beforeEach(() => {
     mockCreate.mockReset();
+    mockGetOwnerOptions
+      .mockReset()
+      .mockResolvedValue([{ userId: "enc-owner-1", displayName: "Seif Moustafa", initials: "SM" }]);
     mockGetAvailableEvents
       .mockReset()
       .mockResolvedValue([new WebhookEventType("user.created", "users", "New user added")]);
@@ -148,10 +157,12 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
     expect(step2Next).toBeEnabled();
     fireEvent.click(step2Next);
 
-    // Step 3: shows verified read-only platform delivery policy
+    // Step 3: shows verified read-only platform delivery policy + real signature header
     expect(screen.getByText("webhooks.retryScheduleValue")).toBeInTheDocument();
     expect(screen.getByText("webhooks.deliveryTimeoutValue")).toBeInTheDocument();
     expect(screen.getByText("webhooks.maxPayloadSizeValue")).toBeInTheDocument();
+    expect(screen.getByText("X-Webhook-Signature")).toBeInTheDocument();
+    expect(screen.getByText("X-Webhook-Timestamp")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "webhooks.wizard.next" }));
 
     // Step 4: review & create
@@ -160,5 +171,13 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(created));
     expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect(mockCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "https://hooks.example.org/orders",
+        environment: "Production",
+        useCase: "system_integration",
+        events: ["user.created"],
+      }),
+    );
   });
 });

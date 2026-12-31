@@ -2,28 +2,61 @@
 
 import { useRef, useState } from "react";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Box,
   Check,
+  Code2,
+  FlaskConical,
   Globe,
   LockKeyhole,
   Pencil,
+  Server,
   ShieldCheck,
   SlidersHorizontal,
   Webhook as WebhookIcon,
   Zap,
-  Box,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleQueryScope } from "@core/cache";
-import { Button } from "@core/ui/button";
-import { Badge } from "@core/ui/badge";
-import { Card } from "@core/ui/card";
-import { Separator } from "@core/ui/separator";
 import { resolveIntlLocale } from "@core/common/utils";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import { Card } from "@core/ui/card";
+import { EntityIconTile } from "@core/ui/entity-icon-tile";
+import { HorizontalStepper, type HorizontalStepperItem } from "@core/ui/horizontal-stepper";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { SecurityPostureCard } from "@core/ui/security-posture-card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { Separator } from "@core/ui/separator";
+import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
+import {
+  WEBHOOK_ENVIRONMENTS,
+  WEBHOOK_ICON_COLORS,
+  WEBHOOK_ICON_KEYS,
+  WEBHOOK_SIGNATURE_HEADER,
+  WEBHOOK_TIMESTAMP_HEADER,
+  WEBHOOK_USE_CASES,
+  WEBHOOK_USE_CASE_DEFAULTS,
+  type WebhookEnvironment,
+  type WebhookIconColor,
+  type WebhookIconKey,
+  type WebhookUseCase,
+} from "../../domain/entities/WebhookMetadata";
+import { computeWebhookSecurityPosture } from "../../domain/entities/WebhookSecurityPosture";
 import { isValidWebhookUrl, useWebhookFormViewModel } from "../viewmodels/useWebhookFormViewModel";
+import { useWebhookOwnerOptions } from "../viewmodels/useWebhookOwnerOptions";
 import { webhookEventLabel } from "../webhookEventLabel";
+import {
+  WEBHOOK_ICON_MAP,
+  mapWebhookPostureToCardProps,
+  resolveWebhookEnvironmentBadgeVariant,
+  resolveWebhookIcon,
+  resolveWebhookIconTone,
+} from "../webhookVisualMeta";
 import { WebhookFormEndpointSection } from "./WebhookFormEndpointSection";
 import { WebhookFormEventsSection } from "./WebhookFormEventsSection";
 import { WebhookFormOptionsSection } from "./WebhookFormOptionsSection";
@@ -32,6 +65,8 @@ import { WebhookSetupGuideLink } from "./WebhookSetupGuideLink";
 
 const STEPS = ["endpoint", "events", "delivery", "review"] as const;
 type WizardStep = (typeof STEPS)[number];
+
+const UNASSIGNED_OWNER = "__unassigned__";
 
 const STEP_META: Record<
   WizardStep,
@@ -63,6 +98,18 @@ const STEP_META: Record<
   },
 };
 
+const ENV_ICON: Record<WebhookEnvironment, typeof Server> = {
+  Production: Server,
+  Staging: ShieldCheck,
+  Development: FlaskConical,
+};
+
+const ENV_TONE: Record<WebhookEnvironment, "lime" | "amber" | "slate"> = {
+  Production: "lime",
+  Staging: "amber",
+  Development: "slate",
+};
+
 const SCOPE_LABELS: Record<string, string> = {
   platform_only: "webhooks.scope.platformOnly",
   all_tenants: "webhooks.scope.allTenants",
@@ -76,8 +123,9 @@ interface WebhookCreationGuideProps {
 }
 
 /**
- * In-page 4-step guided webhook creation wizard aligned with CN-VR-27/CN-VR-26
- * and SCRIPE Nexus flat-matte tokens.
+ * In-page 4-step flagship webhook creation wizard featuring HorizontalStepper,
+ * Environment & Use-Case metadata cards, live X-Webhook-Signature sample payload,
+ * and deterministic SecurityPostureCard radial gauge.
  */
 export function WebhookCreationGuide(props: WebhookCreationGuideProps) {
   const { tenantScope, epoch, isScopeReady } = useModuleQueryScope({ requireAuth: true });
@@ -90,6 +138,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
   const { t, direction, language } = useI18n();
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const vm = useWebhookFormViewModel({ mode: "create", onSuccess });
+  const ownerQuery = useWebhookOwnerOptions(true);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<WizardStep>("endpoint");
 
@@ -98,7 +147,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
   const NextIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
 
-  const endpointValid = vm.url.trim().length > 0 && isValidWebhookUrl(vm.url);
+  const endpointValid = vm.url.trim().length > 0 && isValidWebhookUrl(vm.url) && !vm.nameError;
   const eventsValid = vm.selectedEvents.length > 0;
   const requiredChoices = [
     { label: t("webhooks.url"), ready: endpointValid },
@@ -126,6 +175,64 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
     (step === "review" && !vm.isValid);
 
   const scopeText = t(SCOPE_LABELS[vm.scope] ?? "webhooks.scope.tenantOnly");
+  const ActiveIcon = resolveWebhookIcon(vm.iconKey, vm.useCase);
+  const activeTone = resolveWebhookIconTone(vm.iconColor, vm.useCase);
+  const selectedOwner = ownerQuery.options.find((opt) => opt.userId === vm.ownerUserId);
+
+  const stepperItems: HorizontalStepperItem[] = STEPS.map((part) => ({
+    key: part,
+    label: t(STEP_META[part].titleKey),
+    description: t(STEP_META[part].descKey),
+  }));
+
+  const envOptions: VisualOptionCardItem<WebhookEnvironment>[] = WEBHOOK_ENVIRONMENTS.map(
+    (env) => ({
+      value: env,
+      title: t(`webhooks.flagship.environments.${env}`),
+      description: t(`webhooks.flagship.environments.${env}Hint`),
+      icon: ENV_ICON[env],
+      iconTone: ENV_TONE[env],
+    }),
+  );
+
+  const useCaseOptions: VisualOptionCardItem<WebhookUseCase>[] = WEBHOOK_USE_CASES.map((uc) => {
+    const def = WEBHOOK_USE_CASE_DEFAULTS[uc];
+    return {
+      value: uc,
+      title: t(`webhooks.flagship.useCases.${uc}`),
+      description: t(`webhooks.flagship.useCases.${uc}Hint`),
+      icon: WEBHOOK_ICON_MAP[def.iconKey],
+      iconTone: def.iconColor,
+    };
+  });
+
+  const posture = computeWebhookSecurityPosture({
+    url: vm.url,
+    events: vm.selectedEvents,
+    maxRetries: vm.maxRetries,
+    maxConsecutiveFailures: vm.maxConsecutiveFailures,
+    isActive: true,
+    consecutiveFailures: 0,
+    totalDeliveries: 0,
+    successRatePct: 100,
+  });
+  const postureProps = mapWebhookPostureToCardProps(posture, t);
+
+  const sampleEventType = vm.selectedEvents[0] ?? "domain.event.occurred";
+  const samplePayload = JSON.stringify(
+    {
+      id: "evt_01JXYZ9EXAMPLE000001",
+      type: sampleEventType,
+      environment: vm.environment,
+      timestamp: "2026-12-31T12:00:00Z",
+      data: {
+        resourceId: "res_example_01",
+        status: "updated",
+      },
+    },
+    null,
+    2,
+  );
 
   return (
     <section
@@ -133,7 +240,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
       aria-labelledby="webhook-wizard-title"
       className="mx-auto w-full min-w-0 max-w-7xl space-y-4"
     >
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
           <header className="flex min-w-0 items-start gap-3">
             <span
@@ -155,47 +262,15 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
             </div>
           </header>
 
-          {/* Open 4-step architectural stepper */}
-          <ol className="grid grid-cols-4 items-start gap-2 py-1 sm:gap-3">
-            {STEPS.map((part, i) => (
-              <li
-                key={part}
-                aria-current={i === index ? "step" : undefined}
-                className={`flex min-w-0 items-center gap-2 sm:after:h-px sm:after:flex-1 sm:last:after:hidden ${
-                  i < index ? "sm:after:bg-nx-accent-fill-border/60" : "sm:after:bg-nx-line"
-                }`}
-              >
-                <span className="flex w-full min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:w-auto sm:flex-row sm:items-center sm:gap-2.5 sm:text-start sm:text-sm">
-                  <span
-                    className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums sm:size-8 ${
-                      i === index
-                        ? "bg-nx-accent-fill text-nx-on-fill"
-                        : i < index
-                          ? "border border-nx-accent-fill-border/60 bg-nx-accent-wash text-nx-accent"
-                          : "border border-nx-line bg-nx-surface text-nx-ink-3"
-                    }`}
-                  >
-                    {i < index ? (
-                      <Check aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
-                    ) : (
-                      numbers.format(i + 1)
-                    )}
-                  </span>
-                  <span
-                    className={`min-w-0 [overflow-wrap:anywhere] ${
-                      i <= index ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-2"
-                    }`}
-                  >
-                    {t(STEP_META[part].titleKey)}
-                    <span className="sr-only xl:not-sr-only xl:block xl:text-xs xl:font-normal xl:text-nx-ink-3">
-                      {" "}
-                      {t(STEP_META[part].descKey)}
-                    </span>
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <HorizontalStepper
+            steps={stepperItems}
+            activeIndex={index}
+            onStepSelect={(nextIdx) => {
+              const target = STEPS[nextIdx];
+              if (target) goToStep(target);
+            }}
+            ariaLabel={t("webhooks.wizard.title")}
+          />
 
           <div className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
             <div className="flex items-center gap-3 border-b border-nx-line px-5 py-4 sm:px-6">
@@ -222,16 +297,227 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
               </div>
             </div>
 
-            <div className="space-y-5 px-5 py-5 sm:px-6">
-              {step === "endpoint" && <WebhookFormEndpointSection vm={vm} hideHeader />}
+            <div className="space-y-6 px-5 py-5 sm:px-6">
+              {step === "endpoint" && (
+                <div className="space-y-6">
+                  {/* Endpoint name */}
+                  <div className="space-y-2">
+                    <Label htmlFor="webhook-name" className="text-sm font-medium text-nx-ink">
+                      {t("webhooks.flagship.wizard.nameLabel")}
+                    </Label>
+                    <Input
+                      id="webhook-name"
+                      maxLength={100}
+                      placeholder={t("webhooks.flagship.wizard.namePlaceholder")}
+                      value={vm.name}
+                      onChange={(e) => vm.setName(e.target.value)}
+                      aria-invalid={Boolean(vm.nameError)}
+                      className="text-sm"
+                    />
+                    {vm.nameError && (
+                      <p
+                        role="alert"
+                        className="flex items-center gap-1.5 text-xs text-destructive"
+                      >
+                        <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                        {vm.nameError}
+                      </p>
+                    )}
+                  </div>
+
+                  <WebhookFormEndpointSection vm={vm} hideHeader />
+
+                  <Separator />
+
+                  {/* Environment */}
+                  <div className="space-y-2.5">
+                    <div className="space-y-0.5">
+                      <Label className="text-sm font-medium text-nx-ink">
+                        {t("webhooks.flagship.wizard.envLabel")}
+                      </Label>
+                      <p className="text-xs text-nx-ink-3">
+                        {t("webhooks.flagship.environments.enforcedNote")}
+                      </p>
+                    </div>
+                    <VisualOptionCardGrid
+                      options={envOptions}
+                      value={vm.environment}
+                      onChange={(val) => vm.setEnvironment(val)}
+                      mode="single"
+                      columns={3}
+                      ariaLabel={t("webhooks.flagship.wizard.envLabel")}
+                    />
+                  </div>
+
+                  <Separator />
+
+                  {/* Use case & icon */}
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium text-nx-ink">
+                      {t("webhooks.flagship.wizard.useCaseLabel")}
+                    </Label>
+                    <VisualOptionCardGrid
+                      options={useCaseOptions}
+                      value={vm.useCase}
+                      onChange={(val) => vm.selectUseCase(val)}
+                      mode="single"
+                      columns={3}
+                      ariaLabel={t("webhooks.flagship.wizard.useCaseLabel")}
+                    />
+
+                    {vm.useCase === "custom" && (
+                      <div className="grid grid-cols-1 gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-4 sm:grid-cols-2">
+                        <p className="text-xs text-nx-ink-3 sm:col-span-2">
+                          {t("webhooks.flagship.wizard.customIconHint")}
+                        </p>
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor="webhook-custom-icon"
+                            className="text-xs font-medium text-nx-ink"
+                          >
+                            {t("webhooks.flagship.wizard.customIconLabel")}
+                          </Label>
+                          <Select
+                            value={vm.iconKey}
+                            onValueChange={(val) => vm.setIconKey(val as WebhookIconKey)}
+                          >
+                            <SelectTrigger
+                              id="webhook-custom-icon"
+                              className="bg-nx-surface text-xs"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {WEBHOOK_ICON_KEYS.map((key) => {
+                                const IconComp = WEBHOOK_ICON_MAP[key];
+                                return (
+                                  <SelectItem key={key} value={key}>
+                                    <span className="inline-flex items-center gap-2">
+                                      <IconComp className="size-3.5" aria-hidden="true" />
+                                      <bdi dir="ltr" className="font-mono text-xs">
+                                        {key}
+                                      </bdi>
+                                    </span>
+                                  </SelectItem>
+                                );
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor="webhook-custom-color"
+                            className="text-xs font-medium text-nx-ink"
+                          >
+                            {t("webhooks.flagship.wizard.customColorLabel")}
+                          </Label>
+                          <Select
+                            value={vm.iconColor}
+                            onValueChange={(val) => vm.setIconColor(val as WebhookIconColor)}
+                          >
+                            <SelectTrigger
+                              id="webhook-custom-color"
+                              className="bg-nx-surface text-xs"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {WEBHOOK_ICON_COLORS.map((color) => (
+                                <SelectItem key={color} value={color}>
+                                  {t(`webhooks.flagship.iconColors.${color}`)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator />
+
+                  {/* Operational owner */}
+                  <div className="space-y-2">
+                    <Label htmlFor="webhook-owner" className="text-sm font-medium text-nx-ink">
+                      {t("webhooks.flagship.owner.label")}
+                    </Label>
+                    <Select
+                      value={vm.ownerUserId ?? UNASSIGNED_OWNER}
+                      onValueChange={(val) =>
+                        vm.setOwnerUserId(val === UNASSIGNED_OWNER ? null : val)
+                      }
+                    >
+                      <SelectTrigger id="webhook-owner" className="bg-nx-surface text-sm">
+                        <SelectValue placeholder={t("webhooks.flagship.owner.placeholder")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={UNASSIGNED_OWNER}>
+                          {t("webhooks.flagship.owner.unassigned")}
+                        </SelectItem>
+                        {ownerQuery.options.map((opt) => (
+                          <SelectItem key={opt.userId} value={opt.userId}>
+                            {opt.displayName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-nx-ink-3">
+                      {ownerQuery.options.length === 0 && !ownerQuery.isLoading
+                        ? t("webhooks.flagship.wizard.noOwnerOption")
+                        : t("webhooks.flagship.owner.stewardHint")}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {step === "events" && <WebhookFormEventsSection vm={vm} hideHeader />}
+
               {step === "delivery" && (
                 <div className="space-y-5">
                   <WebhookFormOptionsSection vm={vm} inline />
+
+                  <Separator />
+
+                  {/* Live sample payload & real X-Webhook-Signature contract */}
+                  <section className="space-y-2.5 rounded-nx-lg border border-nx-line bg-nx-ground/40 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Code2
+                          className="size-4 text-nx-ink-3"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <h3 className="text-sm font-semibold text-nx-ink">
+                          {t("webhooks.flagship.wizard.samplePayloadTitle")}
+                        </h3>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="outline" className="font-mono text-xs">
+                          <bdi dir="ltr">{WEBHOOK_SIGNATURE_HEADER}</bdi>
+                        </Badge>
+                        <Badge variant="outline" className="font-mono text-xs">
+                          <bdi dir="ltr">{WEBHOOK_TIMESTAMP_HEADER}</bdi>
+                        </Badge>
+                      </div>
+                    </div>
+                    <p className="text-xs text-nx-ink-3">
+                      {t("webhooks.flagship.wizard.samplePayloadDesc")}{" "}
+                      {t("webhooks.flagship.wizard.signatureContract")}
+                    </p>
+                    <pre
+                      dir="ltr"
+                      className="max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                    >
+                      {samplePayload}
+                    </pre>
+                  </section>
+
                   <Separator />
                   <WebhookFormCustomFieldsSection vm={vm} />
                 </div>
               )}
+
               {step === "review" && (
                 <div className="space-y-4">
                   <div className="grid min-w-0 gap-4 lg:grid-cols-2">
@@ -260,6 +546,14 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                         </Button>
                       </header>
                       <dl className="space-y-2 text-xs">
+                        {vm.name.trim() && (
+                          <div>
+                            <dt className="text-nx-ink-3">
+                              {t("webhooks.flagship.wizard.nameLabel")}
+                            </dt>
+                            <dd className="mt-0.5 font-medium text-nx-ink">{vm.name.trim()}</dd>
+                          </div>
+                        )}
                         <div>
                           <dt className="text-nx-ink-3">{t("webhooks.url")}</dt>
                           <dd className="mt-0.5 break-all font-mono font-medium text-nx-ink">
@@ -272,14 +566,26 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                             <dd className="mt-0.5 text-nx-ink">{vm.description}</dd>
                           </div>
                         )}
-                        <div>
-                          <dt className="text-nx-ink-3">{t("webhooks.scope.label")}</dt>
-                          <dd className="mt-1">
-                            <Badge variant="outline" className="text-xs font-normal">
-                              {scopeText}
-                            </Badge>
-                          </dd>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <Badge
+                            variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
+                            className="text-xs font-medium"
+                          >
+                            {t(`webhooks.flagship.environments.${vm.environment}`)}
+                          </Badge>
+                          <Badge variant="outline" className="text-xs font-normal">
+                            {scopeText}
+                          </Badge>
+                          <Badge variant="secondary" className="text-xs font-normal">
+                            {t(`webhooks.flagship.useCases.${vm.useCase}`)}
+                          </Badge>
                         </div>
+                        {selectedOwner && (
+                          <div>
+                            <dt className="text-nx-ink-3">{t("webhooks.flagship.owner.label")}</dt>
+                            <dd className="mt-0.5 text-nx-ink">{selectedOwner.displayName}</dd>
+                          </div>
+                        )}
                       </dl>
                     </section>
 
@@ -438,21 +744,33 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
           </div>
         </div>
 
-        {/* Compact 2-card right rail */}
-        <aside aria-label={t("webhooks.wizard.summaryTitle")} className="min-w-0 space-y-3">
+        {/* Sticky right rail: Summary + Security Posture Gauge + Checklist */}
+        <aside
+          aria-label={t("webhooks.wizard.summaryTitle")}
+          className="min-w-0 space-y-3 lg:sticky lg:top-4"
+        >
           <Card className="overflow-hidden border-nx-line bg-nx-surface">
             <header className="flex items-center gap-2.5 border-b border-nx-line px-4 py-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
-                <Box className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </span>
+              <EntityIconTile icon={ActiveIcon} tone={activeTone} size="sm" />
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-nx-ink">
-                  {t("webhooks.wizard.summaryTitle")}
+                <h2 className="truncate text-sm font-semibold text-nx-ink">
+                  {vm.name.trim() || t("webhooks.wizard.summaryTitle")}
                 </h2>
                 <p className="text-xs text-nx-ink-3">{t("webhooks.wizard.summaryHint")}</p>
               </div>
             </header>
             <dl className="divide-y divide-nx-line px-4 text-xs">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+                <dt className="text-nx-ink-2">{t("webhooks.flagship.wizard.envLabel")}</dt>
+                <dd>
+                  <Badge
+                    variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
+                    className="text-xs font-medium"
+                  >
+                    {t(`webhooks.flagship.environments.${vm.environment}`)}
+                  </Badge>
+                </dd>
+              </div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
                 <dt className="text-nx-ink-2">{t("webhooks.url")}</dt>
                 <dd className="max-w-[10rem] truncate font-mono font-medium text-nx-ink">
@@ -508,9 +826,19 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
             </div>
           </Card>
 
+          {posture.maxScore > 0 && (
+            <SecurityPostureCard
+              visual="gauge"
+              title={t("webhooks.flagship.posture.title")}
+              gaugeAriaLabel={t("webhooks.flagship.posture.title")}
+              recommendationsTitle={t("webhooks.flagship.posture.recommendationsTitle")}
+              {...postureProps}
+            />
+          )}
+
           <Card className="space-y-3 border-nx-line bg-nx-surface p-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
-              <ShieldCheck className="size-4 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
+              <Box className="size-4 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
               {t("webhooks.wizard.notesTitle")}
             </h3>
             <ul className="space-y-1.5 border-t border-nx-line pt-2.5 text-xs leading-relaxed text-nx-ink-2">
