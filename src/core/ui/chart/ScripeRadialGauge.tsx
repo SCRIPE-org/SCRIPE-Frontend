@@ -62,7 +62,7 @@ function resolveGaugeColor(ctx: ChartThemeContext, tone: ScripeRadialGaugeTone):
       return ctx.inkMuted;
     case "accent":
     default:
-      return ctx.accent;
+      return ctx.accentFillBorder;
   }
 }
 

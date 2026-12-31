@@ -479,12 +479,17 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
         ariaLabel="30d request trend"
         values={[10, null, 25, 40]}
         labels={["D1", "D2", "D3", "D4"]}
+        periodColumnLabel="اليوم"
+        valueColumnLabel="الطلبات"
         variant="area"
         tone="accent"
         height={36}
         testId="kpi-spark"
       />,
     );
+
+    expect(screen.getByRole("columnheader", { name: "اليوم" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "الطلبات" })).toBeInTheDocument();
 
     const opt = setOptionMock.mock.calls[0][0] as {
       xAxis: { show: boolean };

@@ -288,8 +288,8 @@ describe("Flagship @core/ui/* Primitives", () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
-  it("IdentityNoticeBanner copies public ID and displays end notice without secret fields", async () => {
-    render(
+  it("IdentityNoticeBanner copies public ID, honors noticeTone and canCopyPublicId FLS guard", async () => {
+    const { rerender, container } = render(
       <IdentityNoticeBanner
         icon={KeyRound}
         title="Production Mobile Key"
@@ -298,14 +298,27 @@ describe("Flagship @core/ui/* Primitives", () => {
         publicIdLabel="Key ID"
         copyLabel="Copy ID"
         copiedLabel="Copied"
+        noticeTone="warning"
         noticeTitle="Secret not available here"
         noticeDescription="Secrets are only shown once at creation."
       />,
     );
 
+    expect(container.querySelector("[data-notice-tone='warning']")).toBeInTheDocument();
     expect(screen.getByText("Secret not available here")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Copy ID" }));
     await waitFor(() => expect(writeTextMock).toHaveBeenCalledWith("key_pub_01H8XYZ"));
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+
+    rerender(
+      <IdentityNoticeBanner
+        icon={KeyRound}
+        title="Restricted Key"
+        publicId="key_pub_01H8XYZ"
+        canCopyPublicId={false}
+        copyLabel="Copy ID"
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Copy ID" })).not.toBeInTheDocument();
   });
 });

@@ -355,7 +355,8 @@ export function StatCard({
 
   const surfaceTreatment = cn(
     TONE_CARD[tone],
-    featured && "border-nx-line-hi bg-nx-accent-wash",
+    featured &&
+      "border-[color:color-mix(in_srgb,var(--nx-accent)_35%,transparent)] bg-nx-accent-wash",
     active && "border-nx-accent bg-nx-accent-wash",
   );
 

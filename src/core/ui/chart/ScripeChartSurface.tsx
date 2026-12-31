@@ -25,6 +25,7 @@ export interface ChartThemeContext {
   readonly popover: string;
   readonly accent: string;
   readonly accentFill: string;
+  readonly accentFillBorder: string;
   readonly onFill: string;
   readonly success: string;
   readonly warning: string;
@@ -134,6 +135,10 @@ function readThemeContext(
     popover: resolveColor("var(--nx-popover)", "#ffffff"),
     accent: resolveColor("var(--nx-accent)", "#a8d122"),
     accentFill: resolveColor("var(--nx-accent-fill)", "#b6e61d"),
+    accentFillBorder: resolveColor(
+      "var(--nx-accent-fill-border, var(--nx-accent-fill))",
+      "#8eb818",
+    ),
     onFill: resolveColor("var(--nx-on-fill)", "#0a0b0d"),
     success: resolveColor("var(--nx-success)", "#127d57"),
     warning: resolveColor("var(--nx-warning-strong)", "#c98500"),

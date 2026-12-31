@@ -14,11 +14,14 @@ export interface IdentityNoticeBannerProps {
   /** Optional public non-secret identifier shown with `<bdi dir="ltr">` and copy control. */
   readonly publicId?: string;
   readonly publicIdLabel?: string;
+  /** Controls whether the public ID copy button is shown (default `true`; pass `false` when FLS-restricted). */
+  readonly canCopyPublicId?: boolean;
   readonly copyLabel?: string;
   readonly copiedLabel?: string;
   readonly badge?: React.ReactNode;
   /** Optional notice panel anchored at the inline end (e.g. "Secret not available here"). */
   readonly noticeIcon?: LucideIcon;
+  readonly noticeTone?: "neutral" | "warning" | "info";
   readonly noticeTitle?: React.ReactNode;
   readonly noticeDescription?: React.ReactNode;
   readonly className?: string;
@@ -37,10 +40,12 @@ export function IdentityNoticeBanner({
   subtitle,
   publicId,
   publicIdLabel,
+  canCopyPublicId = true,
   copyLabel = "Copy ID",
   copiedLabel = "Copied",
   badge,
   noticeIcon: NoticeIcon = Lock,
+  noticeTone = "neutral",
   noticeTitle,
   noticeDescription,
   className,
@@ -92,29 +97,45 @@ export function IdentityNoticeBanner({
               >
                 {publicId}
               </code>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleCopy}
-                aria-label={copied ? copiedLabel : copyLabel}
-                className="h-6 min-h-0 gap-1 px-1.5 text-[11px] text-nx-ink-2 hover:text-nx-ink"
-              >
-                {copied ? (
-                  <Check className="h-3 w-3 text-nx-success" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3 w-3" aria-hidden="true" />
-                )}
-                <span>{copied ? copiedLabel : copyLabel}</span>
-              </Button>
+              {canCopyPublicId && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCopy}
+                  aria-label={copied ? copiedLabel : copyLabel}
+                  className="h-6 min-h-0 gap-1 px-1.5 text-[11px] text-nx-ink-2 hover:text-nx-ink"
+                >
+                  {copied ? (
+                    <Check className="h-3 w-3 text-nx-success" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{copied ? copiedLabel : copyLabel}</span>
+                </Button>
+              )}
             </div>
           )}
         </div>
       </div>
 
       {(noticeTitle || noticeDescription) && (
-        <div className="flex max-w-md shrink-0 items-start gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised px-3 py-2.5">
-          <NoticeIcon className="mt-0.5 h-4 w-4 shrink-0 text-nx-ink-2" aria-hidden="true" />
+        <div
+          data-notice-tone={noticeTone}
+          className={cn(
+            "flex max-w-md shrink-0 items-start gap-2.5 rounded-nx-md border px-3 py-2.5",
+            noticeTone === "warning"
+              ? "border-warning-strong/30 bg-warning/10"
+              : noticeTone === "info"
+                ? "border-info/30 bg-info/10"
+                : "border-nx-line bg-nx-raised",
+          )}
+        >
+          <EntityIconTile
+            icon={NoticeIcon}
+            tone={noticeTone === "warning" ? "amber" : noticeTone === "info" ? "sky" : "slate"}
+            size="sm"
+          />
           <div className="min-w-0 space-y-0.5 text-xs">
             {noticeTitle && <div className="font-semibold text-nx-ink">{noticeTitle}</div>}
             {noticeDescription && <p className="leading-snug text-nx-ink-2">{noticeDescription}</p>}

@@ -38,6 +38,10 @@ export interface ScripeSparklineProps {
   readonly showTooltip?: boolean;
   /** Optional value formatter used in tooltip and accessible table. */
   readonly valueFormatter?: (value: number, index: number) => string;
+  /** Localized header label for the screen-reader period column (default `"Period"`). */
+  readonly periodColumnLabel?: string;
+  /** Localized header label for the screen-reader value column (default `"Value"`). */
+  readonly valueColumnLabel?: string;
   readonly direction?: "ltr" | "rtl";
   readonly reducedMotion?: boolean;
   readonly isLoading?: boolean;
@@ -59,7 +63,7 @@ function resolveToneColor(ctx: ChartThemeContext, tone: ScripeSparklineTone): st
       return ctx.inkMuted;
     case "accent":
     default:
-      return ctx.accent;
+      return ctx.accentFillBorder;
   }
 }
 
@@ -82,6 +86,8 @@ export function ScripeSparkline({
   height = 36,
   showTooltip = true,
   valueFormatter = (v) => defaultFormat(v),
+  periodColumnLabel = "Period",
+  valueColumnLabel = "Value",
   direction,
   reducedMotion,
   isLoading = false,
@@ -93,7 +99,10 @@ export function ScripeSparkline({
 
   const buildOption = useCallback(
     (ctx: ChartThemeContext): EChartsCoreOption => {
-      const stroke = color ? ctx.resolveColor(color, ctx.accent) : resolveToneColor(ctx, tone);
+      const stroke = color
+        ? ctx.resolveColor(color, ctx.accentFillBorder)
+        : resolveToneColor(ctx, tone);
+      const areaFill = color ? stroke : tone === "accent" ? ctx.accentFill : stroke;
       const cats = normalized.map((_, idx) => labels?.[idx] ?? String(idx + 1));
 
       return {
@@ -169,8 +178,8 @@ export function ScripeSparkline({
                   ? {
                       areaStyle: {
                         color: createVerticalAreaGradient(
-                          withAlpha(stroke, 0.28),
-                          withAlpha(stroke, 0.01),
+                          withAlpha(areaFill, tone === "accent" && !color ? 0.34 : 0.28),
+                          withAlpha(areaFill, 0.02),
                         ),
                       },
                     }
@@ -185,13 +194,13 @@ export function ScripeSparkline({
   const accessibleTable = useMemo<ChartAccessibleTable>(
     () => ({
       caption: ariaLabel,
-      columns: ["Period", "Value"],
+      columns: [periodColumnLabel, valueColumnLabel],
       rows: normalized.map((val, idx) => [
         labels?.[idx] ?? String(idx + 1),
         val === null ? null : valueFormatter(val, idx),
       ]),
     }),
-    [ariaLabel, normalized, labels, valueFormatter],
+    [ariaLabel, normalized, labels, valueFormatter, periodColumnLabel, valueColumnLabel],
   );
 
   if (isLoading) {
