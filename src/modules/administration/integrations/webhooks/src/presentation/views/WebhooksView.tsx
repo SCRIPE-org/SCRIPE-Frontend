@@ -1,43 +1,76 @@
 /**
- * Webhooks List View
+ * Webhooks Flagship Command Center & List View
  *
- * Main list page for webhook subscription management.
- * Renders PageHeader first, then the flat-matte system health strip,
- * segmented status filter, and GenericCrudView table.
+ * Orchestrates the 5-card KPI ribbon (with inline ECharts sparkline),
+ * circuit-breaker alert, semantic status pill tabs, environment filter,
+ * zero-secret GenericCrudView table, and Bottom 3-Card Intelligence Deck.
  */
 "use client";
 
 import { useState } from "react";
-import Link from "@core/routing/link";
-import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Gauge,
+  Pencil,
+  Plus,
+  Radio,
+  RefreshCw,
+  ToggleLeft,
+  Trash2,
+  Eye,
+  Webhook as WebhookIcon,
+} from "lucide-react";
+import {
+  GenericCrudView,
+  CellAvatar,
+  CellDate,
+  CellIdentity,
+  CellStatusDot,
+  UsageMeterCell,
+} from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
-import type { WebhookSubscriptionListItem } from "../../domain/entities/Webhook";
-import { useWebhooksViewModel, type WebhookStatusFilter } from "../viewmodels/useWebhooksViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { usePermissions } from "@core/hooks/use-permissions";
-import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
-import { Badge } from "@core/ui/badge";
-import { Button } from "@core/ui/button";
-import { cn } from "@core/common/utils";
-import { Eye, Plus, RefreshCw, ToggleLeft, Trash2, Webhook as WebhookIcon } from "lucide-react";
+import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useRouter } from "@core/routing/navigation";
 import { useModuleQueryScope } from "@core/cache";
+import { resolveIntlLocale } from "@core/common/utils";
+import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import { ScripeSparkline } from "@core/ui/chart";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
+import { StatusPillTabs, type StatusPillTabItem } from "@core/ui/status-pill-tabs";
+import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import type { WebhookSubscriptionListItem } from "../../domain/entities/Webhook";
+import {
+  WEBHOOK_ENVIRONMENTS,
+  extractSafeWebhookHost,
+  type WebhookEnvironment,
+} from "../../domain/entities/WebhookMetadata";
+import {
+  useWebhooksViewModel,
+  type WebhookEnvironmentFilter,
+  type WebhookStatusFilter,
+} from "../viewmodels/useWebhooksViewModel";
+import { useWebhookDashboardSummary } from "../viewmodels/useWebhookDashboardSummary";
+import { webhookEventLabel } from "../webhookEventLabel";
+import {
+  formatCompactCount,
+  resolveWebhookEnvironmentBadgeVariant,
+  resolveWebhookIcon,
+  resolveWebhookIconTone,
+} from "../webhookVisualMeta";
 import { WebhookCreationGuide } from "../components/WebhookCreationGuide";
 import { GeneratedWebhookSecretDialog } from "../components/GeneratedWebhookSecretDialog";
-import { WebhookHealthDashboard } from "../components/WebhookHealthDashboard";
 import { WebhookSetupGuideLink } from "../components/WebhookSetupGuideLink";
-import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { WebhookIntelligenceDeck } from "../components/WebhookIntelligenceDeck";
 
-const STATUS_FILTER_OPTIONS: ReadonlyArray<{
-  value: WebhookStatusFilter;
-  labelKey: string;
-  dot: string | null;
-}> = [
-  { value: "all", labelKey: "webhooks.filterAll", dot: null },
-  { value: "active", labelKey: "webhooks.filterActive", dot: "bg-success" },
-  { value: "inactive", labelKey: "webhooks.filterInactive", dot: "bg-nx-ink-3" },
-];
+const DASHBOARD_DAYS = 30;
 
 const SCOPE_CONFIG: Record<string, { labelKey: string; variant: "secondary" | "outline" }> = {
   platform_only: { labelKey: "webhooks.scope.platformOnly", variant: "secondary" },
@@ -46,13 +79,25 @@ const SCOPE_CONFIG: Record<string, { labelKey: string; variant: "secondary" | "o
   tenant_only: { labelKey: "webhooks.scope.tenantOnly", variant: "outline" },
 };
 
+function isStatusFilter(value: string): value is WebhookStatusFilter {
+  return value === "all" || value === "active" || value === "auto_disabled" || value === "inactive";
+}
+
+function isEnvironmentFilter(value: string): value is WebhookEnvironmentFilter {
+  return (
+    value === "all" ||
+    (WEBHOOK_ENVIRONMENTS as readonly string[]).includes(value as WebhookEnvironment)
+  );
+}
+
 /**
- * Presentation UI component rendering the webhooks list view.
+ * Presentation UI component rendering the flagship Webhooks Command Center view.
  */
 export function WebhooksView() {
   useModuleLocales(() => import("../../../locales"), "webhooks");
 
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const router = useRouter();
   const { hasPermission } = usePermissions();
   const canView =
@@ -66,12 +111,17 @@ export function WebhooksView() {
     vm,
     statusFilter,
     setStatusFilter,
+    environmentFilter,
+    setEnvironmentFilter,
     getConfigBase,
     handleToggle,
     healthSummary,
     isLoadingHealth,
   } = useWebhooksViewModel(canView);
   const configBase = getConfigBase();
+
+  const activeEnvParam = environmentFilter === "all" ? undefined : environmentFilter;
+  const dashboard = useWebhookDashboardSummary(DASHBOARD_DAYS, activeEnvParam, canView);
 
   const { tenantScope, epoch } = useModuleQueryScope({ requireAuth: true });
   const scopeKey = JSON.stringify([tenantScope, epoch]);
@@ -86,6 +136,177 @@ export function WebhooksView() {
   }
   const activeReveal = createdReveal?.scopeKey === scopeKey ? createdReveal : null;
 
+  const summary = dashboard.summary;
+  const kpiLoading =
+    canView && dashboard.isLoading && isLoadingHealth && !summary && !healthSummary;
+
+  const totalEndpoints = summary?.totalEndpoints ?? healthSummary?.totalEndpoints ?? 0;
+  const activeEndpoints = summary?.activeEndpoints ?? healthSummary?.activeEndpoints ?? 0;
+  const disabledEndpoints = summary?.disabledEndpoints ?? healthSummary?.disabledEndpoints ?? 0;
+  const autoDisabledEndpoints =
+    summary?.autoDisabledEndpoints ?? healthSummary?.autoDisabledEndpoints ?? 0;
+  const inactiveEndpoints = Math.max(0, disabledEndpoints - autoDisabledEndpoints);
+  const activePct = totalEndpoints > 0 ? Math.round((activeEndpoints / totalEndpoints) * 100) : 0;
+
+  const activeDays = summary?.days ?? DASHBOARD_DAYS;
+  const totalDeliveries = summary?.totalDeliveriesPeriod ?? healthSummary?.last24hTotal ?? 0;
+  const hasTraffic = totalDeliveries > 0;
+  const successRate = summary?.successRatePct ?? healthSummary?.systemSuccessRate ?? 0;
+  const failedOrDlq = summary
+    ? summary.deadLetteredCount > 0
+      ? summary.deadLetteredCount
+      : summary.failedCount
+    : (healthSummary?.totalDeadLettered ?? 0);
+  const retryingCount = summary?.retryingCount ?? healthSummary?.totalRetrying ?? 0;
+  const avgLatency = summary?.avgLatencyMs ?? healthSummary?.avgLatencyMs ?? 0;
+
+  const sparklineValues = (summary?.dailyTrend ?? []).map(
+    (point) => point.total ?? point.delivered + point.failed,
+  );
+  const sparklineLabels = (summary?.dailyTrend ?? []).map((point) => point.date);
+
+  const kpiItems: StatGridItem[] = [
+    {
+      id: "active-endpoints",
+      label: t("webhooks.flagship.kpi.activeEndpoints"),
+      value: numbers.format(activeEndpoints),
+      icon: Radio,
+      featured: true,
+      compact: true,
+      isLoading: kpiLoading,
+      progress: {
+        value: activePct,
+        max: 100,
+        label: t("webhooks.flagship.kpi.ofTotal", { pct: activePct }),
+      },
+    },
+    {
+      id: "success-rate",
+      label: t("webhooks.flagship.kpi.successRate"),
+      value: hasTraffic ? <bdi dir="ltr">{successRate.toFixed(1)}%</bdi> : "—",
+      icon: CheckCircle2,
+      compact: true,
+      isLoading: kpiLoading,
+      tone: !hasTraffic
+        ? "neutral"
+        : successRate >= 95
+          ? "success"
+          : successRate >= 80
+            ? "warning"
+            : "danger",
+      subtitle: summary
+        ? t("webhooks.flagship.kpi.daysWindow", { days: activeDays })
+        : t("webhooks.health.system"),
+    },
+    {
+      id: "total-deliveries",
+      label: t("webhooks.flagship.kpi.totalDeliveries", { days: activeDays }),
+      value: formatCompactCount(totalDeliveries, language),
+      icon: Activity,
+      compact: true,
+      isLoading: kpiLoading,
+      trend:
+        summary?.deltaPct != null && Number.isFinite(summary.deltaPct)
+          ? { value: Math.round(summary.deltaPct) }
+          : undefined,
+      sparkline: (
+        <ScripeSparkline
+          values={sparklineValues}
+          labels={sparklineLabels}
+          ariaLabel={t("webhooks.flagship.kpi.sparklineAria")}
+          periodColumnLabel={t("webhooks.flagship.kpi.sparklinePeriod")}
+          valueColumnLabel={t("webhooks.flagship.kpi.sparklineValue")}
+          valueFormatter={(v) => numbers.format(v)}
+          height={36}
+        />
+      ),
+    },
+    {
+      id: "failed-dead-letters",
+      label: t("webhooks.flagship.kpi.failedDeadLetters"),
+      value: numbers.format(failedOrDlq),
+      icon: AlertTriangle,
+      compact: true,
+      isLoading: kpiLoading,
+      tone: failedOrDlq > 0 ? "danger" : "neutral",
+      subtitle:
+        failedOrDlq > 0 ? t("webhooks.health.needsAttention") : t("webhooks.health.allClear"),
+      action:
+        failedOrDlq > 0
+          ? {
+              label: t("webhooks.flagship.kpi.viewAction"),
+              onClick: () =>
+                setStatusFilter(autoDisabledEndpoints > 0 ? "auto_disabled" : "inactive"),
+            }
+          : undefined,
+    },
+    {
+      id: "avg-latency",
+      label: t("webhooks.flagship.kpi.avgLatency"),
+      value: avgLatency > 0 ? <bdi dir="ltr">{numbers.format(Math.round(avgLatency))}</bdi> : "—",
+      suffix: avgLatency > 0 ? t("webhooks.flagship.kpi.msUnit") : undefined,
+      icon: Gauge,
+      compact: true,
+      isLoading: kpiLoading,
+      subtitle:
+        retryingCount > 0
+          ? t("webhooks.flagship.kpi.retryingHint", { count: retryingCount })
+          : t("webhooks.health.idle"),
+    },
+  ];
+
+  const countsKnown = Boolean(summary || healthSummary);
+  const statusPillItems: StatusPillTabItem[] = [
+    {
+      key: "all",
+      label: t("webhooks.flagship.statusPills.all"),
+      count: countsKnown ? totalEndpoints : undefined,
+      tone: "neutral",
+    },
+    {
+      key: "active",
+      label: t("webhooks.flagship.statusPills.active"),
+      count: countsKnown ? activeEndpoints : undefined,
+      tone: "success",
+    },
+    {
+      key: "auto_disabled",
+      label: t("webhooks.flagship.statusPills.autoDisabled"),
+      count: countsKnown ? autoDisabledEndpoints : undefined,
+      tone: "warning",
+    },
+    {
+      key: "inactive",
+      label: t("webhooks.flagship.statusPills.inactive"),
+      count: countsKnown ? inactiveEndpoints : undefined,
+      tone: "neutral",
+    },
+  ];
+
+  const filteredItems = vm.items.filter((item) => {
+    if (
+      statusFilter === "auto_disabled" &&
+      !item.isAutoDisabled &&
+      !dashboard.autoDisabledIds.has(item.id)
+    ) {
+      return false;
+    }
+    if (environmentFilter !== "all" && (item.environment ?? "Production") !== environmentFilter) {
+      return false;
+    }
+    return true;
+  });
+
+  const displayVm =
+    statusFilter === "auto_disabled" || environmentFilter !== "all"
+      ? { ...vm, items: filteredItems }
+      : vm;
+
+  const refreshAll = () => {
+    vm.refreshItems();
+    dashboard.refetch();
+  };
+
   const config: CrudConfig<WebhookSubscriptionListItem> = {
     titleKey: "webhooks.title",
     subtitleKey: "webhooks.description",
@@ -93,10 +314,32 @@ export function WebhooksView() {
     entityTypeKey: "integrations.webhook-subscription",
     integratedToolbar: true,
     hidePageHeader: true,
-    customTableProps: {
-      className:
-        "[&_thead_th]:bg-nx-raised/60 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-nx-ink-3 [&[data-density=default]_tbody_td]:py-2.5",
-    },
+    stickyActions: true,
+    toolbarContent: canView ? (
+      <div className="flex items-center gap-2">
+        <Select
+          value={environmentFilter}
+          onValueChange={(next) => {
+            if (isEnvironmentFilter(next)) setEnvironmentFilter(next);
+          }}
+        >
+          <SelectTrigger
+            aria-label={t("webhooks.flagship.table.envFilter")}
+            className="h-9 min-w-[160px] bg-nx-surface text-xs"
+          >
+            <SelectValue placeholder={t("webhooks.flagship.table.allEnvs")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("webhooks.flagship.table.allEnvs")}</SelectItem>
+            {WEBHOOK_ENVIRONMENTS.map((env) => (
+              <SelectItem key={env} value={env}>
+                {t(`webhooks.flagship.environments.${env}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    ) : undefined,
     customHeaderContent: (
       <div className="flex min-w-0 flex-col gap-4">
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
@@ -117,14 +360,18 @@ export function WebhooksView() {
             </div>
           </div>
           <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:ms-auto sm:w-auto sm:justify-end">
-            <WebhookSetupGuideLink />
+            <WebhookSetupGuideLink
+              variant="outline"
+              size="default"
+              className="gap-2 bg-nx-surface px-4 font-medium"
+            />
             {canView && (
               <Button
                 type="button"
                 variant="outline"
                 size="default"
                 className="gap-2 bg-nx-surface px-4 font-medium"
-                onClick={vm.refreshItems}
+                onClick={refreshAll}
               >
                 <RefreshCw aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 {t("common.refresh")}
@@ -144,82 +391,104 @@ export function WebhooksView() {
           </div>
         </header>
 
-        {canView && <WebhookHealthDashboard summary={healthSummary} isLoading={isLoadingHealth} />}
+        {canView && autoDisabledEndpoints > 0 && (
+          <Alert variant="warning">
+            <AlertTriangle aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <AlertTitle>{t("webhooks.flagship.kpi.autoDisabledAlertTitle")}</AlertTitle>
+                <AlertDescription>
+                  {t("webhooks.flagship.kpi.autoDisabledAlertDesc", {
+                    count: autoDisabledEndpoints,
+                  })}
+                </AlertDescription>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setStatusFilter("auto_disabled")}
+              >
+                {t("webhooks.flagship.kpi.reviewNow")}
+              </Button>
+            </div>
+          </Alert>
+        )}
+
+        {canView && <StatGrid items={kpiItems} columns={5} />}
 
         {canView && (
-          <fieldset
-            aria-label={t("webhooks.filterByStatus")}
-            className="inline-flex w-full min-w-0 flex-wrap items-center gap-1 rounded-nx-md border border-nx-line bg-nx-surface p-1 sm:w-auto sm:self-start"
-          >
-            {STATUS_FILTER_OPTIONS.map((option) => {
-              const active = statusFilter === option.value;
-              return (
-                <Button
-                  key={option.value}
-                  type="button"
-                  variant="ghost"
-                  aria-pressed={active}
-                  onClick={() => setStatusFilter(option.value)}
-                  className={cn(
-                    "h-8 min-h-8 gap-1.5 rounded-nx-sm border px-3 text-xs transition-colors duration-nx-micro max-sm:min-h-9 max-sm:flex-1",
-                    active
-                      ? "border-nx-line-hi bg-nx-raised font-semibold text-nx-ink hover:bg-nx-raised"
-                      : "border-transparent font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
-                  )}
-                >
-                  {option.dot && (
-                    <span
-                      aria-hidden="true"
-                      className={cn("size-1.5 shrink-0 rounded-full", option.dot)}
-                    />
-                  )}
-                  <span>{t(option.labelKey)}</span>
-                </Button>
-              );
-            })}
-          </fieldset>
+          <StatusPillTabs
+            items={statusPillItems}
+            activeKey={statusFilter}
+            loading={kpiLoading}
+            ariaLabel={t("webhooks.filterByStatus")}
+            onChange={(key) => {
+              if (isStatusFilter(key)) setStatusFilter(key);
+            }}
+          />
         )}
       </div>
     ),
+    customFooterContent: canView ? (
+      <WebhookIntelligenceDeck
+        summary={summary}
+        isLoading={dashboard.isLoading}
+        isUnavailable={dashboard.isUnavailable}
+        canCreate={canCreate}
+        days={activeDays}
+        onCreateClick={() => setShowCreateGuide(true)}
+        onReviewAutoDisabled={() => setStatusFilter("auto_disabled")}
+      />
+    ) : undefined,
     columns: [
       {
         key: "url",
-        label: t("webhooks.url"),
+        label: t("webhooks.flagship.table.endpoint"),
         sortable: true,
         priority: "core",
-        render: (_val: unknown, item: WebhookSubscriptionListItem) => (
-          <div className="flex min-w-0 max-w-[300px] flex-col gap-0.5">
-            {item.description ? (
-              <Link
-                href={`/integrations/webhooks/${item.id}`}
-                title={item.description}
-                className="truncate text-sm font-medium text-nx-ink hover:underline"
-              >
-                <bdi>{item.description}</bdi>
-              </Link>
-            ) : null}
-            <Link
+        render: (_val: unknown, item: WebhookSubscriptionListItem) => {
+          const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
+          const isAuto = item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
+          const iconTone = isAuto
+            ? "warning"
+            : resolveWebhookIconTone(item.iconColor, item.useCase);
+          const hostOnly = extractSafeWebhookHost(item.url) || item.url;
+          return (
+            <CellIdentity
+              className="max-w-[260px]"
+              icon={Icon}
+              iconTone={iconTone}
               href={`/integrations/webhooks/${item.id}`}
-              title={item.url}
-              className="min-w-0 truncate hover:underline"
+              primary={<bdi>{item.name || item.description || hostOnly}</bdi>}
+              secondary={
+                <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+                  {hostOnly}
+                </bdi>
+              }
+            />
+          );
+        },
+      },
+      {
+        key: "environment",
+        label: t("webhooks.flagship.table.environment"),
+        priority: "secondary",
+        render: (_val: unknown, item: WebhookSubscriptionListItem) => {
+          const env = item.environment ?? "Production";
+          return (
+            <Badge
+              variant={resolveWebhookEnvironmentBadgeVariant(env)}
+              className="text-xs font-medium"
             >
-              <bdi
-                dir="ltr"
-                className={
-                  item.description
-                    ? "font-mono text-xs text-nx-ink-2"
-                    : "font-mono text-xs font-medium text-nx-ink"
-                }
-              >
-                {item.url}
-              </bdi>
-            </Link>
-          </div>
-        ),
+              {t(`webhooks.flagship.environments.${env}`)}
+            </Badge>
+          );
+        },
       },
       {
         key: "scope",
-        label: t("webhooks.scope.label"),
+        label: t("webhooks.flagship.table.scope"),
         priority: "secondary",
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const cfg = SCOPE_CONFIG[item.scope] ?? SCOPE_CONFIG.tenant_only;
@@ -242,27 +511,68 @@ export function WebhooksView() {
       },
       {
         key: "events",
-        label: t("webhooks.events"),
+        label: t("webhooks.flagship.table.events"),
         priority: "secondary",
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
-          const count = item.events.length;
-          const label =
-            count === 1
-              ? t("webhooks.eventCount", { count })
-              : t("webhooks.eventCountPlural", { count });
+          if (!item.events.length) {
+            return <span className="text-xs text-nx-ink-3">—</span>;
+          }
+          const first = item.events[0]!;
+          const extra = item.events.length - 1;
           return (
-            <span className="inline-flex rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 text-xs font-medium tabular-nums text-nx-ink-2">
-              {label}
-            </span>
+            <div className="flex max-w-[180px] items-center gap-1.5">
+              <Badge variant="secondary" className="max-w-[130px] truncate text-xs font-normal">
+                <span className="truncate">{webhookEventLabel(t, first)}</span>
+              </Badge>
+              {extra > 0 && (
+                <Badge variant="outline" className="shrink-0 text-xs font-medium tabular-nums">
+                  <bdi dir="ltr">+{extra}</bdi>
+                </Badge>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        key: "deliveries30d",
+        label: t("webhooks.flagship.table.deliveries30d"),
+        priority: "secondary",
+        render: (_val: unknown, item: WebhookSubscriptionListItem) => {
+          const usage = dashboard.usageByWebhookId.get(item.id);
+          const count = usage?.deliveriesInPeriod ?? item.totalDeliveries;
+          if (!count) {
+            return <span className="text-xs text-nx-ink-3">—</span>;
+          }
+          const periodTotal = summary?.totalDeliveriesPeriod ?? 0;
+          const ceiling = Math.max(periodTotal, count, 1);
+          const rawSharePct = periodTotal > 0 ? (count / periodTotal) * 100 : 0;
+          const shareLabel =
+            periodTotal > 0
+              ? Math.round(rawSharePct) === 0
+                ? "<1%"
+                : `${Math.round(rawSharePct)}%`
+              : undefined;
+          const rate = usage?.successRatePct ?? item.successRate;
+          const isAuto =
+            usage?.isAutoDisabled || item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
+          const variant = isAuto ? "warning" : rate < 80 ? "danger" : "default";
+          return (
+            <UsageMeterCell
+              value={count}
+              max={ceiling}
+              variant={variant}
+              primaryMetric={formatCompactCount(count, language)}
+              secondaryMetric={shareLabel}
+            />
           );
         },
       },
       {
         key: "isActive",
-        label: t("webhooks.statusLabel"),
+        label: t("webhooks.flagship.table.status"),
         priority: "core",
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
-          if (item.isAutoDisabled) {
+          if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
               <CellStatusDot
                 label={t("webhooks.status.autoDisabled")}
@@ -281,41 +591,32 @@ export function WebhooksView() {
         },
       },
       {
-        key: "successRate",
-        label: t("webhooks.stats.successRate"),
-        priority: "secondary",
-        numeric: true,
-        render: (_val: unknown, item: WebhookSubscriptionListItem) => {
-          if (item.totalDeliveries === 0) {
-            return <span className="text-sm text-nx-ink-3">—</span>;
-          }
-          const rate = item.successRate;
-          const color =
-            rate >= 95 ? "text-success" : rate >= 80 ? "text-warning" : "text-destructive";
-          return (
-            <div className="flex items-center justify-end gap-2">
-              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-nx-raised-2">
-                <div
-                  className={`h-full rounded-full ${
-                    rate >= 95 ? "bg-success" : rate >= 80 ? "bg-warning" : "bg-destructive"
-                  }`}
-                  style={{ width: `${Math.min(rate, 100)}%` }}
-                />
-              </div>
-              <bdi dir="ltr" className={`text-xs font-semibold tabular-nums ${color}`}>
-                {rate.toFixed(1)}%
-              </bdi>
-            </div>
-          );
-        },
+        key: "ownerName",
+        label: t("webhooks.flagship.table.owner"),
+        priority: "detail",
+        render: (_val: unknown, item: WebhookSubscriptionListItem) =>
+          item.ownerName ? (
+            <CellAvatar
+              name={item.ownerName}
+              initials={item.ownerInitials ?? undefined}
+              size="sm"
+            />
+          ) : (
+            <span className="text-xs text-nx-ink-3">{t("webhooks.flagship.owner.unassigned")}</span>
+          ),
       },
       {
         key: "lastDeliveryAt",
-        label: t("webhooks.lastDelivery"),
+        label: t("webhooks.flagship.table.lastDelivery"),
         priority: "detail",
-        render: (_val: unknown, item: WebhookSubscriptionListItem) => (
-          <CellDate value={item.lastDeliveryAt} format="datetime" muted />
-        ),
+        render: (_val: unknown, item: WebhookSubscriptionListItem) =>
+          item.lastDeliveryAt ? (
+            <CellDate value={item.lastDeliveryAt} format="datetime" muted />
+          ) : (
+            <span className="text-xs text-nx-ink-3">
+              {t("webhooks.flagship.table.neverDelivered")}
+            </span>
+          ),
       },
     ],
     createFields: configBase.createFields || [],
@@ -337,6 +638,14 @@ export function WebhooksView() {
           router.push(`/integrations/webhooks/${item.id}`),
         variant: "ghost" as const,
         icon: <Eye className="h-4 w-4" aria-hidden="true" />,
+      },
+      {
+        label: tFn("common.edit"),
+        onClick: (item: WebhookSubscriptionListItem) =>
+          router.push(`/integrations/webhooks/${item.id}/edit`),
+        variant: "ghost" as const,
+        icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+        requiredPermission: "webhooks.update",
       },
       {
         label: tFn("webhooks.toggleStatus"),
@@ -366,14 +675,14 @@ export function WebhooksView() {
           onCancel={() => setShowCreateGuide(false)}
           onSuccess={(created) => {
             setShowCreateGuide(false);
-            vm.refreshItems();
+            refreshAll();
             if (created?.secret) {
               setCreatedReveal({ scopeKey, id: created.id, secret: created.secret });
             }
           }}
         />
       ) : (
-        <GenericCrudView viewModel={vm} config={config} />
+        <GenericCrudView viewModel={displayVm} config={config} />
       )}
 
       <GeneratedWebhookSecretDialog

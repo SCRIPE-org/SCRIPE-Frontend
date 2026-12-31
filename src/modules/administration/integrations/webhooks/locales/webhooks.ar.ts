@@ -465,8 +465,15 @@ export const ar = {
         failedDeadLetters: "فاشلة / رسائل ميتة",
         viewAction: "عرض",
         avgLatency: "متوسط الاستجابة",
+        msUnit: "مللي ثانية",
         retryingHint: "{{count}} قيد إعادة المحاولة",
         daysWindow: "آخر {{days}} يومًا",
+        sparklinePeriod: "التاريخ",
+        sparklineValue: "التسليمات",
+        sparklineAria: "اتجاه حجم تسليمات الويب هوك خلال 30 يومًا",
+        autoDisabledAlertTitle: "نقاط النهاية المعطلة تلقائيًا تحتاج مراجعة",
+        autoDisabledAlertDesc: "تجاوزت {{count}} نقطة نهاية حد الإخفاقات المتتالية وتوقفت تلقائيًا.",
+        reviewNow: "مراجعة المعطلة",
       },
       statusPills: {
         all: "كل نقاط النهاية",
@@ -577,6 +584,11 @@ export const ar = {
         restricted: "مقيّد",
         recommendationsTitle: "التوصيات",
         fixAction: "إصلاح في التعديل",
+        severity: {
+          high: "عالية",
+          medium: "متوسطة",
+          low: "منخفضة",
+        },
         grades: {
           strong: "قوي",
           good: "جيد",

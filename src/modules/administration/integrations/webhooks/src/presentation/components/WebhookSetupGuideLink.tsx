@@ -21,17 +21,24 @@ function setupGuideHref(hash?: string) {
 interface WebhookSetupGuideLinkProps {
   hash?: string;
   className?: string;
+  variant?: "ghost" | "outline";
+  size?: "sm" | "default";
 }
 
 /**
  * Verified Docs Portal link for webhook configuration and HMAC signature verification.
  */
-export function WebhookSetupGuideLink({ hash, className }: WebhookSetupGuideLinkProps) {
+export function WebhookSetupGuideLink({
+  hash,
+  className,
+  variant = "ghost",
+  size = "sm",
+}: WebhookSetupGuideLinkProps) {
   const { t } = useI18n();
   const href = setupGuideHref(hash);
   if (!href) return null;
   return (
-    <Button asChild variant="ghost" size="sm" className={className ?? "gap-1.5"}>
+    <Button asChild variant={variant} size={size} className={className ?? "gap-1.5"}>
       <Link href={href} target="_blank" rel="noopener noreferrer">
         <BookOpen aria-hidden="true" className="size-4" strokeWidth={1.75} />
         {t("webhooks.setupGuideLink")}

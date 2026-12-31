@@ -469,8 +469,16 @@ export const en = {
         failedDeadLetters: "Failed / dead letters",
         viewAction: "View",
         avgLatency: "Avg. latency",
+        msUnit: "ms",
         retryingHint: "{{count}} retrying",
         daysWindow: "Last {{days}} days",
+        sparklinePeriod: "Date",
+        sparklineValue: "Deliveries",
+        sparklineAria: "30-day webhook delivery volume trend",
+        autoDisabledAlertTitle: "Auto-disabled endpoints require review",
+        autoDisabledAlertDesc:
+          "{{count}} endpoint(s) tripped the consecutive failure circuit breaker.",
+        reviewNow: "Review auto-disabled",
       },
       statusPills: {
         all: "All endpoints",
@@ -585,6 +593,11 @@ export const en = {
         restricted: "Restricted",
         recommendationsTitle: "Recommendations",
         fixAction: "Fix in edit",
+        severity: {
+          high: "High",
+          medium: "Medium",
+          low: "Low",
+        },
         grades: {
           strong: "Strong",
           good: "Good",

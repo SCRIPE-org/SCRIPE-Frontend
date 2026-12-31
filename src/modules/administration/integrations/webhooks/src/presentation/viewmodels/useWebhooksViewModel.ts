@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import type { WebhookSubscriptionListItem } from "../../domain/entities/Webhook";
+import type { WebhookEnvironment } from "../../domain/entities/WebhookMetadata";
 import type {
   CreateWebhookRequest,
   UpdateWebhookRequest,
@@ -23,7 +24,8 @@ import type {
 import { qk } from "@core/common/query-keys";
 import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
 
-export type WebhookStatusFilter = "all" | "active" | "inactive";
+export type WebhookStatusFilter = "all" | "active" | "auto_disabled" | "inactive";
+export type WebhookEnvironmentFilter = "all" | WebhookEnvironment;
 
 // Backward-compatible local keys (delegates to qk factory)
 /**
@@ -49,6 +51,7 @@ export function useWebhooksViewModel(canView: boolean = true) {
   const { tenantScope, tenantSegment, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const { success, error: toastError } = useEnhancedToast();
   const [statusFilter, setStatusFilterState] = useState<WebhookStatusFilter>("all");
+  const [environmentFilter, setEnvironmentFilterState] = useState<WebhookEnvironmentFilter>("all");
 
   // Drop cached list and health rows for this tenant scope as soon as view access is lost.
   useLayoutEffect(() => {
@@ -81,7 +84,7 @@ export function useWebhooksViewModel(canView: boolean = true) {
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
-          isActive: statusFilter === "all" ? undefined : statusFilter === "active",
+          isActive: statusFilter === "all" ? undefined : statusFilter === "active" ? true : false,
         });
         return {
           items: res.items || [],
@@ -143,6 +146,14 @@ export function useWebhooksViewModel(canView: boolean = true) {
   const setStatusFilter = useCallback(
     (next: WebhookStatusFilter) => {
       setStatusFilterState(next);
+      vm.changePage(1);
+    },
+    [vm],
+  );
+
+  const setEnvironmentFilter = useCallback(
+    (next: WebhookEnvironmentFilter) => {
+      setEnvironmentFilterState(next);
       vm.changePage(1);
     },
     [vm],
@@ -275,6 +286,8 @@ export function useWebhooksViewModel(canView: boolean = true) {
         },
     statusFilter,
     setStatusFilter,
+    environmentFilter,
+    setEnvironmentFilter,
     getConfigBase,
     handleToggle: (id: string) => {
       if (canView) toggleMutation.mutate(id);
