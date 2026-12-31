@@ -8,7 +8,6 @@ import {
   BarChart3,
   Bell,
   CalendarClock,
-  Check,
   FileKey,
   Gauge,
   KeyRound,
@@ -23,7 +22,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { cn, formatUtc, parseUtcDate, resolveIntlLocale } from "@core/common/utils";
+import { resolveIntlLocale, parseUtcDate } from "@core/common/utils";
 import { CellStatusDot, type CellStatusDotTone } from "@core/crud";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -39,6 +38,7 @@ import { IdentityNoticeBanner } from "@core/ui/identity-notice-banner";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { LoadingRegion } from "@core/ui/loading-region";
+import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import { SectionState } from "@core/ui/section-state";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Skeleton } from "@core/ui/skeleton";
@@ -50,12 +50,16 @@ import {
   API_KEY_USE_CASES,
   API_KEY_USE_CASE_DEFAULTS,
   formatApiKeyDisplayPrefix,
+  resolveApiKeyOwnerInitials,
   type ApiKeyIconColor,
   type ApiKeyIconKey,
   type ApiKeyRateLimitProfileId,
+  type ApiKeyUseCase,
 } from "../../domain/entities/ApiKeyMetadata";
 import {
   formatCompactCount,
+  formatLocalizedChartDate,
+  formatShortHumanDate,
   resolveApiKeyEnvironmentBadgeVariant,
   resolveApiKeyIcon,
   resolveApiKeyIconTone,
@@ -89,8 +93,12 @@ function SectionRow({
 }) {
   return (
     <section className="grid grid-cols-1 gap-4 p-5 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6">
-      <div className="flex items-start gap-3">
-        <EntityIconTile icon={Icon} tone="lime" size="sm" />
+      <div className="flex items-start gap-2.5">
+        <Icon
+          className="mt-0.5 h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-sm font-semibold text-nx-ink">{title}</h2>
           <p className="text-xs leading-relaxed text-nx-ink-3">{hint}</p>
@@ -155,6 +163,10 @@ function ApiKeyEditSession({ id }: { id: string }) {
   const restricted = useIsApiKeyFieldRestricted();
   const timeFormat = useApiKeyTimeFormat();
   const [revokeOpen, setRevokeOpen] = useState(false);
+  const [networkMode, setNetworkMode] = useState<"origins" | "ip" | "none" | null>(null);
+  const [minExpiryDate] = useState(() =>
+    new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+  );
   const revokeBtnRef = useRef<HTMLButtonElement>(null);
 
   const { detailVm, insightsVm, detail, draft, environment } = vm;
@@ -207,13 +219,18 @@ function ApiKeyEditSession({ id }: { id: string }) {
     draft.iconColor ??
     (draft.useCase ? API_KEY_USE_CASE_DEFAULTS[draft.useCase].iconColor : "slate");
   const createdDate = parseUtcDate(detail.createdAt);
-  const expiresDate = parseUtcDate(detail.expiresAt);
   const lastUsedDate = parseUtcDate(detail.lastUsedAt);
   const insights = insightsVm.insights;
   const recentBarData = (insights?.dailyVolume ?? []).slice(-7).map((point) => ({
     date: point.date,
     requests: point.requests,
   }));
+  const hasOrigins = Boolean(draft.allowedOrigins.trim());
+  const hasIps = Boolean(draft.ipWhitelist.trim());
+  const effectiveNetworkMode: "origins" | "ip" | "none" =
+    networkMode ?? (hasOrigins ? "origins" : hasIps ? "ip" : "none");
+  const showOriginsEditor = effectiveNetworkMode === "origins" || hasOrigins;
+  const showIpEditor = effectiveNetworkMode === "ip" || hasIps;
 
   const canSave =
     active &&
@@ -232,19 +249,6 @@ function ApiKeyEditSession({ id }: { id: string }) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 pb-20">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push(`/integrations/apikeys/${id}`)}
-          className="-ms-2 h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-3 hover:text-nx-ink"
-        >
-          <BackIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-          {t("apikeys.flagship.edit.viewDetails")}
-        </Button>
-      </div>
-
       {/* Full-Width Split Identity & Secret-Unavailable Notice Banner */}
       <IdentityNoticeBanner
         icon={HeroIcon}
@@ -322,51 +326,37 @@ function ApiKeyEditSession({ id }: { id: string }) {
             )}
 
             {!restricted("useCase") && (
-              <fieldset className="space-y-2 border-0 p-0">
-                <legend className="mb-2 block text-sm font-medium text-nx-ink">
+              <div className="space-y-2">
+                <Label htmlFor="edit-use-case">
                   {t("apikeys.flagship.wizard.useCaseStepLabel")}
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {API_KEY_USE_CASES.map((uc) => {
-                    const def = API_KEY_USE_CASE_DEFAULTS[uc];
-                    const Icon = resolveApiKeyIcon(def.iconKey, uc);
-                    const selected = (draft.useCase ?? "custom") === uc;
-                    return (
-                      <Button
-                        key={uc}
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-pressed={selected}
-                        disabled={disabled}
-                        onClick={() => vm.selectUseCase(uc)}
-                        className={cn(
-                          "h-auto min-h-0 gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium",
-                          selected
-                            ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_16%,var(--nx-surface))] text-nx-ink hover:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,transparent)] dark:bg-nx-accent-wash"
-                            : "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
-                        )}
-                      >
-                        <EntityIconTile
-                          icon={Icon}
-                          tone={selected ? "lime" : def.iconColor}
-                          size="xs"
-                          className="size-6 rounded-md [&_svg]:size-3.5"
-                        />
-                        <span className="whitespace-nowrap">
-                          {t(`apikeys.flagship.useCases.${uc}`)}
-                        </span>
-                        {selected && (
-                          <Check
-                            className="size-3 text-emerald-700 dark:text-nx-accent"
-                            strokeWidth={2.75}
-                            aria-hidden="true"
-                          />
-                        )}
-                      </Button>
-                    );
-                  })}
-                </div>
+                </Label>
+                <Select
+                  value={draft.useCase ?? "custom"}
+                  disabled={disabled}
+                  onValueChange={(next) => vm.selectUseCase(next as ApiKeyUseCase)}
+                >
+                  <SelectTrigger id="edit-use-case" className="bg-nx-surface">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {API_KEY_USE_CASES.map((uc) => {
+                      const def = API_KEY_USE_CASE_DEFAULTS[uc];
+                      const Icon = resolveApiKeyIcon(def.iconKey, uc);
+                      return (
+                        <SelectItem key={uc} value={uc}>
+                          <span className="inline-flex items-center gap-2">
+                            <Icon
+                              className="size-3.5 shrink-0 text-nx-ink-3"
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            />
+                            <span>{t(`apikeys.flagship.useCases.${uc}`)}</span>
+                          </span>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
                 {draft.useCase === "custom" && (
                   <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
@@ -425,7 +415,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                     </div>
                   </div>
                 )}
-              </fieldset>
+              </div>
             )}
           </SectionRow>
 
@@ -441,9 +431,9 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   {draft.scopes.map((code) => (
                     <li
                       key={code}
-                      className="flex items-center gap-1 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_15%,var(--nx-surface))] ps-2.5 pe-0.5 py-0.5 dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_35%,transparent)] dark:bg-nx-accent-wash"
+                      className="flex items-center gap-1 rounded-md border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] ps-2.5 pe-0.5 py-0.5"
                     >
-                      <bdi dir="ltr" className="font-mono text-xs font-medium text-nx-ink">
+                      <bdi dir="ltr" className="font-mono text-xs font-normal text-nx-ink-2">
                         {code}
                       </bdi>
                       <Button
@@ -476,48 +466,94 @@ function ApiKeyEditSession({ id }: { id: string }) {
             </SectionRow>
           )}
 
-          {/* 3. Expiration Policy & Immutable Environment */}
-          <SectionRow
-            icon={CalendarClock}
-            title={t("apikeys.flagship.edit.expirationSection")}
-            hint={t("apikeys.flagship.edit.expirationHint")}
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              {!restricted("expiresAt") && (
-                <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 text-xs">
-                  <div className="text-nx-ink-3">{t("apikeys.expiresAt")}</div>
-                  <div className="mt-1 font-semibold text-nx-ink">
-                    {expiresDate ? (
-                      <ApiKeyTimestamp value={expiresDate} format={timeFormat} />
-                    ) : (
-                      t("apikeys.neverExpires")
-                    )}
-                  </div>
+          {/* 3. Interactive Expiration Policy */}
+          {!restricted("expiresAt") && (
+            <SectionRow
+              icon={CalendarClock}
+              title={t("apikeys.flagship.edit.expirationSection")}
+              hint={t("apikeys.flagship.edit.expirationHint")}
+            >
+              <RadioGroup
+                dir={direction}
+                value={draft.expirationMode}
+                disabled={disabled}
+                onValueChange={(next) => {
+                  const mode = next as "never" | "date";
+                  vm.updateField("expirationMode", mode);
+                  if (mode === "never") vm.updateField("expiresAtDate", "");
+                }}
+                className="flex flex-wrap gap-2"
+              >
+                <Label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface px-3 py-1.5 text-xs font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_60%,var(--nx-line))] has-[[data-state=checked]]:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_10%,var(--nx-surface))] dark:has-[[data-state=checked]]:bg-nx-accent-wash">
+                  <RadioGroupItem value="never" />
+                  {t("apikeys.flagship.edit.expirationNoLimit")}
+                </Label>
+                <Label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface px-3 py-1.5 text-xs font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_60%,var(--nx-line))] has-[[data-state=checked]]:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_10%,var(--nx-surface))] dark:has-[[data-state=checked]]:bg-nx-accent-wash">
+                  <RadioGroupItem value="date" />
+                  {t("apikeys.flagship.edit.expirationSpecificDate")}
+                </Label>
+              </RadioGroup>
+              {draft.expirationMode === "date" && (
+                <div className="max-w-xs space-y-1.5">
+                  <Label htmlFor="edit-expires-date">
+                    {t("apikeys.flagship.edit.expirationDateLabel")}
+                  </Label>
+                  <Input
+                    id="edit-expires-date"
+                    type="date"
+                    dir="ltr"
+                    min={minExpiryDate}
+                    disabled={disabled}
+                    value={draft.expiresAtDate}
+                    aria-invalid={Boolean(vm.validation.expirationDateError)}
+                    onChange={(e) => vm.updateField("expiresAtDate", e.target.value)}
+                  />
+                  {vm.validation.expirationDateError && (
+                    <p role="alert" className="text-xs font-medium text-destructive">
+                      {t(vm.validation.expirationDateError)}
+                    </p>
+                  )}
                 </div>
               )}
-              <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 text-xs">
-                <div className="text-nx-ink-3">{t("apikeys.flagship.table.environment")}</div>
-                <div className="mt-1 flex items-center gap-2">
-                  <Badge variant={resolveApiKeyEnvironmentBadgeVariant(environment)}>
-                    {t(`apikeys.flagship.environments.${environment}`)}
-                  </Badge>
-                  <LockKeyhole className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-                </div>
-                <p className="mt-1.5 text-nx-ink-3">
-                  {t("apikeys.flagship.environments.immutableNote")}
-                </p>
-              </div>
-            </div>
-          </SectionRow>
+            </SectionRow>
+          )}
 
-          {/* 4. Network & Origins */}
+          {/* 4. Network & Origins (3-mode selector) */}
           {(!restricted("ipWhitelist") || !restricted("allowedOrigins")) && (
             <SectionRow
               icon={Network}
               title={t("apikeys.flagship.edit.networkSection")}
               hint={t("apikeys.flagship.edit.networkHint")}
             >
-              {!restricted("ipWhitelist") && (
+              <RadioGroup
+                dir={direction}
+                value={effectiveNetworkMode}
+                disabled={disabled}
+                onValueChange={(next) => {
+                  const mode = next as "origins" | "ip" | "none";
+                  setNetworkMode(mode);
+                }}
+                className="flex flex-wrap gap-2"
+              >
+                {!restricted("allowedOrigins") && (
+                  <Label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface px-3 py-1.5 text-xs font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_60%,var(--nx-line))] has-[[data-state=checked]]:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_10%,var(--nx-surface))] dark:has-[[data-state=checked]]:bg-nx-accent-wash">
+                    <RadioGroupItem value="origins" />
+                    {t("apikeys.flagship.edit.networkModeOrigins")}
+                  </Label>
+                )}
+                {!restricted("ipWhitelist") && (
+                  <Label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface px-3 py-1.5 text-xs font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_60%,var(--nx-line))] has-[[data-state=checked]]:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_10%,var(--nx-surface))] dark:has-[[data-state=checked]]:bg-nx-accent-wash">
+                    <RadioGroupItem value="ip" />
+                    {t("apikeys.flagship.edit.networkModeIp")}
+                  </Label>
+                )}
+                <Label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-surface px-3 py-1.5 text-xs font-medium hover:border-nx-line-hi has-[[data-state=checked]]:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_60%,var(--nx-line))] has-[[data-state=checked]]:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_10%,var(--nx-surface))] dark:has-[[data-state=checked]]:bg-nx-accent-wash">
+                  <RadioGroupItem value="none" disabled={hasOrigins || hasIps} />
+                  {t("apikeys.flagship.edit.networkModeNone")}
+                </Label>
+              </RadioGroup>
+
+              {!restricted("ipWhitelist") && showIpEditor && (
                 <ApiKeyAddressList
                   id="edit-ipWhitelist"
                   value={draft.ipWhitelist}
@@ -528,7 +564,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   onChange={(next) => vm.updateField("ipWhitelist", next)}
                 />
               )}
-              {!restricted("allowedOrigins") && (
+              {!restricted("allowedOrigins") && showOriginsEditor && (
                 <ApiKeyOriginsList
                   id="edit-allowedOrigins"
                   value={draft.allowedOrigins}
@@ -707,11 +743,23 @@ function ApiKeyEditSession({ id }: { id: string }) {
                       <SelectItem value="__unassigned__">
                         {t("apikeys.flagship.owner.unassigned")}
                       </SelectItem>
-                      {vm.ownerOptions.map((member) => (
-                        <SelectItem key={member.userId} value={member.userId}>
-                          {member.displayName}
-                        </SelectItem>
-                      ))}
+                      {vm.ownerOptions.map((member) => {
+                        const initials =
+                          member.initials || resolveApiKeyOwnerInitials(member.displayName);
+                        return (
+                          <SelectItem key={member.userId} value={member.userId}>
+                            <span className="inline-flex items-center gap-2">
+                              <span
+                                aria-hidden="true"
+                                className="grid size-5 shrink-0 place-items-center rounded-full border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)] bg-nx-raised text-[10px] font-medium text-nx-ink-2"
+                              >
+                                {initials.slice(0, 2)}
+                              </span>
+                              <span>{member.displayName}</span>
+                            </span>
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 ) : (
@@ -760,7 +808,12 @@ function ApiKeyEditSession({ id }: { id: string }) {
                 <div>
                   <div className="text-nx-ink-3">{t("apikeys.createdAt")}</div>
                   <div className="mt-0.5 font-medium text-nx-ink">
-                    <ApiKeyTimestamp value={createdDate} format={timeFormat} />
+                    <time
+                      dateTime={createdDate.toISOString()}
+                      title={`${timeFormat.timeZone} · ${createdDate.toISOString()}`}
+                    >
+                      {formatShortHumanDate(createdDate, language)}
+                    </time>
                   </div>
                 </div>
               )}
@@ -774,6 +827,10 @@ function ApiKeyEditSession({ id }: { id: string }) {
                   )}
                 </div>
               </div>
+              <p className="col-span-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-nx-ink-3">
+                <LockKeyhole className="mt-0.5 size-3 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                <span>{t("apikeys.flagship.environments.immutableNote")}</span>
+              </p>
               {!restricted("scopes") && draft.scopes.length > 0 && (
                 <div className="col-span-2 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-3">
                   <div className="mb-1.5 text-nx-ink-3">{t("apikeys.flagship.table.scopes")}</div>
@@ -783,7 +840,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                         key={code}
                         variant="secondary"
                         dir="ltr"
-                        className="rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-1.5 py-0.5 font-mono text-[11px] font-medium text-nx-ink-2"
+                        className="rounded-md border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 font-mono text-[11px] font-normal text-nx-ink-2"
                       >
                         {code}
                       </Badge>
@@ -815,7 +872,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                 <>
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
-                      <bdi className="text-2xl font-bold tabular-nums text-nx-ink">
+                      <bdi className="text-2xl font-semibold tabular-nums text-nx-ink">
                         {insights ? formatCompactCount(insights.totalRequests, language) : "—"}
                       </bdi>
                       <div className="text-xs text-nx-ink-3">
@@ -823,23 +880,28 @@ function ApiKeyEditSession({ id }: { id: string }) {
                       </div>
                     </div>
                     {insights && insights.deltaPct !== null && (
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${
-                          insights.deltaPct >= 0
-                            ? "text-emerald-700 dark:text-emerald-400"
-                            : "text-rose-700 dark:text-rose-400"
-                        }`}
-                      >
-                        {insights.deltaPct >= 0 ? (
-                          <TrendingUp className="size-3.5" aria-hidden="true" />
-                        ) : (
-                          <TrendingDown className="size-3.5" aria-hidden="true" />
-                        )}
-                        <bdi dir="ltr">
-                          {insights.deltaPct >= 0 ? "+" : ""}
-                          {number.format(Number(insights.deltaPct.toFixed(1)))}%
-                        </bdi>
-                      </span>
+                      <div className="text-end">
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums ${
+                            insights.deltaPct >= 0
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : "text-rose-700 dark:text-rose-400"
+                          }`}
+                        >
+                          {insights.deltaPct >= 0 ? (
+                            <TrendingUp className="size-3.5" aria-hidden="true" />
+                          ) : (
+                            <TrendingDown className="size-3.5" aria-hidden="true" />
+                          )}
+                          <bdi dir="ltr">
+                            {insights.deltaPct >= 0 ? "+" : ""}
+                            {number.format(Number(insights.deltaPct.toFixed(1)))}%
+                          </bdi>
+                        </span>
+                        <div className="text-[11px] text-nx-ink-3">
+                          {t("apikeys.flagship.edit.deltaVsPrevious7d")}
+                        </div>
+                      </div>
                     )}
                   </div>
                   <SectionState
@@ -856,13 +918,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                       height={140}
                       compactAxes
                       showLegend={false}
-                      xTickFormatter={(val) => {
-                        try {
-                          return formatUtc(val, "MMM d");
-                        } catch {
-                          return val;
-                        }
-                      }}
+                      xTickFormatter={(val) => formatLocalizedChartDate(val, language)}
                       series={[
                         {
                           key: "requests",
@@ -904,7 +960,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
       </div>
 
       {/* Sticky Bottom Action Footer */}
-      <footer className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface/95 px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-xs sm:px-5">
+      <footer className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-surface)_95%,transparent)] px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-xs sm:px-5">
         <div className="text-xs font-medium text-nx-warning-strong">
           {vm.isDirty ? t("apikeys.flagship.edit.unsavedChanges") : null}
         </div>

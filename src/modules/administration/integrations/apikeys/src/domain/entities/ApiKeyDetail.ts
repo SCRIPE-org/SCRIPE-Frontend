@@ -228,4 +228,6 @@ export interface UpdateApiKeyDetailRequest {
   ownerUserId?: string | null;
   notifyOnExpiry?: boolean;
   notifyOnUnusualActivity?: boolean;
+  expiresAt?: string | null;
+  clearExpiration?: boolean;
 }

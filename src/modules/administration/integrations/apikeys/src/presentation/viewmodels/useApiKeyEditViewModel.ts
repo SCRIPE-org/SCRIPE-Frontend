@@ -42,6 +42,8 @@ export interface ApiKeyEditDraft {
   ownerUserId: string | null;
   notifyOnExpiry: boolean;
   notifyOnUnusualActivity: boolean;
+  expirationMode: "never" | "date";
+  expiresAtDate: string;
 }
 
 export interface UseApiKeyEditViewModelOptions {
@@ -79,6 +81,11 @@ function draftFromDetail(
     ownerUserId: detail.ownerUserId ?? null,
     notifyOnExpiry: detail.notifyOnExpiry ?? true,
     notifyOnUnusualActivity: detail.notifyOnUnusualActivity ?? false,
+    expirationMode: detail.expiresAt ? "date" : "never",
+    expiresAtDate:
+      detail.expiresAt && Number.isFinite(Date.parse(detail.expiresAt))
+        ? new Date(Date.parse(detail.expiresAt)).toISOString().slice(0, 10)
+        : "",
   };
 }
 
@@ -97,6 +104,8 @@ function sameDraft(a: ApiKeyEditDraft, b: ApiKeyEditDraft): boolean {
     a.ownerUserId === b.ownerUserId &&
     a.notifyOnExpiry === b.notifyOnExpiry &&
     a.notifyOnUnusualActivity === b.notifyOnUnusualActivity &&
+    a.expirationMode === b.expirationMode &&
+    (a.expirationMode === "never" || a.expiresAtDate === b.expiresAtDate) &&
     a.scopes.length === b.scopes.length &&
     a.scopes.every((code, index) => code === b.scopes[index])
   );
@@ -124,6 +133,7 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
         detail.ownerUserId,
         detail.notifyOnExpiry,
         detail.notifyOnUnusualActivity,
+        detail.expiresAt,
       ])
     : "";
   const sourceKey = buildDraftKey(detail?.id, updatedToken);
@@ -225,24 +235,42 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
     !restricted("alertThresholdPercent") &&
     !!draft?.alertThresholdPercent.trim() &&
     (alertThresholdNum === null || alertThresholdNum < 0 || alertThresholdNum > 100);
+  const [renderedAtMs] = useState(() => Date.now());
+  const expirationDateError = (() => {
+    if (!draft || restricted("expiresAt") || draft.expirationMode !== "date") return null;
+    if (!draft.expiresAtDate.trim()) return "apikeys.flagship.edit.expirationDateRequired";
+    const parsedMs = Date.parse(`${draft.expiresAtDate}T23:59:59.000Z`);
+    if (!Number.isFinite(parsedMs) || parsedMs <= renderedAtMs) {
+      return "apikeys.flagship.edit.expirationDatePast";
+    }
+    return null;
+  })();
   const hasValidationErrors =
     !!nameError ||
     !!ipIssue ||
     originValidation.errors.length > 0 ||
     rateLimitInvalid ||
     monthlyQuotaInvalid ||
-    alertThresholdInvalid;
+    alertThresholdInvalid ||
+    !!expirationDateError;
 
-  const [renderedAtMs] = useState(() => Date.now());
   const createdMs = detail?.createdAt ? Date.parse(detail.createdAt) : Number.NaN;
   const ageDays = Number.isFinite(createdMs)
     ? Math.max(0, (renderedAtMs - createdMs) / 86_400_000)
     : 0;
+  const previewExpiresAt =
+    draft && !restricted("expiresAt")
+      ? draft.expirationMode === "never"
+        ? null
+        : draft.expiresAtDate
+          ? new Date(Date.parse(`${draft.expiresAtDate}T23:59:59.000Z`)).toISOString()
+          : (detail?.expiresAt ?? null)
+      : (detail?.expiresAt ?? null);
 
   const posturePreview = draft
     ? computeApiKeySecurityPosture({
         isCurrentlyActive: detail?.status === "active",
-        expiresAt: detail?.expiresAt ?? null,
+        expiresAt: previewExpiresAt,
         ipWhitelist: normalizeApiKeyAddresses(draft.ipWhitelist) || null,
         scopes: draft.scopes,
         rateLimitPerMinute: parseOptionalInt(draft.rateLimitPerMinute),
@@ -338,6 +366,19 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
     ) {
       patch.notifyOnUnusualActivity = draft.notifyOnUnusualActivity;
     }
+    if (!restricted("expiresAt")) {
+      if (draft.expirationMode === "never" && baseline.expirationMode !== "never") {
+        patch.clearExpiration = true;
+      } else if (
+        draft.expirationMode === "date" &&
+        (draft.expirationMode !== baseline.expirationMode ||
+          draft.expiresAtDate !== baseline.expiresAtDate)
+      ) {
+        patch.expiresAt = new Date(
+          Date.parse(`${draft.expiresAtDate}T23:59:59.000Z`),
+        ).toISOString();
+      }
+    }
     if (Object.keys(patch).length === 0) return false;
     return detailVm.update(patch);
   };
@@ -370,6 +411,7 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
       rateLimitInvalid,
       monthlyQuotaInvalid,
       alertThresholdInvalid,
+      expirationDateError,
       hasValidationErrors,
     },
     save,
