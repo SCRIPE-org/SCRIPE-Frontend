@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Plus } from "lucide-react";
+import { AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
@@ -53,7 +53,7 @@ export function WebhookIntelligenceDeck({
   onReviewAutoDisabled,
 }: WebhookIntelligenceDeckProps) {
   const { t, language, direction } = useI18n();
-  const ArrowIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
+  const ChevronIcon = direction === "rtl" ? ChevronLeft : ChevronRight;
   const docsHref = resolveDocsGuideHref();
 
   const trendData = (summary?.dailyTrend ?? []).map((point) => ({
@@ -65,7 +65,7 @@ export function WebhookIntelligenceDeck({
   const totalDeliveries = summary?.totalDeliveriesPeriod ?? 0;
   const autoDisabledCount = summary?.autoDisabledEndpoints ?? 0;
 
-  const rankedItems: RankedBarItem[] = (summary?.topEndpoints ?? []).map((item) => {
+  const rankedItems: RankedBarItem[] = (summary?.topEndpoints ?? []).slice(0, 4).map((item) => {
     const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
     const tone = item.isAutoDisabled
       ? "warning"
@@ -103,8 +103,8 @@ export function WebhookIntelligenceDeck({
       key: "delivered",
       label: t("webhooks.flagship.intelligence.deliveredSeries"),
       color: "var(--nx-accent-fill-border)",
-      areaOpacity: 0.34,
-      areaEndOpacity: 0.02,
+      areaOpacity: 0.4,
+      areaEndOpacity: 0.03,
       lineWidth: 2,
     },
     {
@@ -120,10 +120,10 @@ export function WebhookIntelligenceDeck({
   return (
     <section
       aria-label={t("webhooks.flagship.intelligence.trendsTitle")}
-      className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+      className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
     >
       {/* 1. Delivery volume trends */}
-      <Card className="min-w-0 lg:col-span-5">
+      <Card className="flex h-full min-w-0 flex-col rounded-2xl lg:col-span-5">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">
             {t("webhooks.flagship.intelligence.trendsTitle")}
@@ -132,9 +132,9 @@ export function WebhookIntelligenceDeck({
             {t("webhooks.flagship.intelligence.trendsSubtitle", { days })}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex-1">
           {isUnavailable ? (
-            <div className="flex h-[240px] items-center justify-center rounded-nx-md border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
+            <div className="flex h-[208px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
               {t("webhooks.flagship.intelligence.unavailable")}
             </div>
           ) : (
@@ -142,14 +142,14 @@ export function WebhookIntelligenceDeck({
               isLoading={isLoading}
               isEmpty={!isLoading && trendData.length === 0}
               emptyMessage={t("webhooks.flagship.intelligence.topEndpointsEmpty")}
-              height={240}
+              height={208}
               skeletonType="chart"
             >
               <ScripeAreaChart
                 ariaLabel={t("webhooks.flagship.intelligence.trendsTitle")}
                 data={trendData}
                 xKey="date"
-                height={240}
+                height={208}
                 showLegend
                 showLatestMarker
                 yTickFormatter={(value) => formatCompactCount(value, language)}
@@ -175,7 +175,7 @@ export function WebhookIntelligenceDeck({
       </Card>
 
       {/* 2. Top webhook endpoints */}
-      <Card className="min-w-0 lg:col-span-4">
+      <Card className="flex h-full min-w-0 flex-col rounded-2xl lg:col-span-4">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">
             {t("webhooks.flagship.intelligence.topEndpointsTitle")}
@@ -184,9 +184,9 @@ export function WebhookIntelligenceDeck({
             {t("webhooks.flagship.intelligence.topEndpointsSubtitle", { days })}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex-1">
           {isUnavailable ? (
-            <div className="flex h-[220px] items-center justify-center rounded-nx-md border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
+            <div className="flex h-[208px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
               {t("webhooks.flagship.intelligence.unavailable")}
             </div>
           ) : (
@@ -201,82 +201,90 @@ export function WebhookIntelligenceDeck({
         </CardContent>
       </Card>
 
-      {/* 3. Quick actions */}
-      <Card className="min-w-0 lg:col-span-3">
-        <CardHeader className="pb-3">
+      {/* 3. Quick actions (borderless soft-hover rows) */}
+      <Card className="flex h-full min-w-0 flex-col rounded-2xl lg:col-span-3">
+        <CardHeader className="pb-2">
           <CardTitle className="text-base">
             {t("webhooks.flagship.intelligence.quickActionsTitle")}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          {canCreate && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCreateClick}
-              className="h-auto w-full items-center justify-between gap-3 rounded-nx-md border-nx-line bg-nx-surface px-3 py-2.5 text-start hover:bg-nx-hover"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <EntityIconTile icon={Plus} tone="lime" size="sm" />
-                <div className="min-w-0">
-                  <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
-                    {t("webhooks.flagship.intelligence.createAction")}
+        <CardContent className="flex-1 pt-0">
+          <div className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)]">
+            {canCreate && (
+              <div className="py-1 first:pt-0">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={onCreateClick}
+                  className="-mx-2 h-auto w-[calc(100%+1rem)] items-center justify-between gap-2.5 rounded-xl px-2 py-2.5 text-start hover:bg-nx-hover"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <EntityIconTile icon={Plus} tone="lime" size="sm" />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium leading-snug text-nx-ink">
+                        {t("webhooks.flagship.intelligence.createAction")}
+                      </div>
+                      <div className="truncate text-xs font-normal leading-snug text-nx-ink-3">
+                        {t("webhooks.flagship.intelligence.createActionHint")}
+                      </div>
+                    </div>
                   </div>
-                  <div className="line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
-                    {t("webhooks.flagship.intelligence.createActionHint")}
-                  </div>
-                </div>
+                  <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                </Button>
               </div>
-              <ArrowIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-            </Button>
-          )}
+            )}
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onReviewAutoDisabled}
-            className="h-auto w-full items-center justify-between gap-3 rounded-nx-md border-nx-line bg-nx-surface px-3 py-2.5 text-start hover:bg-nx-hover"
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <EntityIconTile
-                icon={AlertTriangle}
-                tone={autoDisabledCount > 0 ? "amber" : "slate"}
-                size="sm"
-              />
-              <div className="min-w-0">
-                <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
-                  {t("webhooks.flagship.intelligence.autoDisabledAction")}
-                </div>
-                <div className="line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
-                  {t("webhooks.flagship.intelligence.autoDisabledActionHint")}
-                </div>
-              </div>
-            </div>
-            <ArrowIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-          </Button>
-
-          {docsHref && (
-            <Button
-              asChild
-              variant="outline"
-              className="h-auto w-full items-center justify-between gap-3 rounded-nx-md border-nx-line bg-nx-surface px-3 py-2.5 text-start hover:bg-nx-hover"
-            >
-              <Link href={docsHref} target="_blank" rel="noopener noreferrer">
+            <div className="py-1 first:pt-0">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={onReviewAutoDisabled}
+                className="-mx-2 h-auto w-[calc(100%+1rem)] items-center justify-between gap-2.5 rounded-xl px-2 py-2.5 text-start hover:bg-nx-hover"
+              >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <EntityIconTile icon={BookOpen} tone="sky" size="sm" />
+                  <EntityIconTile
+                    icon={AlertTriangle}
+                    tone={autoDisabledCount > 0 ? "amber" : "slate"}
+                    size="sm"
+                  />
                   <div className="min-w-0">
-                    <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
-                      {t("webhooks.flagship.intelligence.docsAction")}
+                    <div className="truncate text-sm font-medium leading-snug text-nx-ink">
+                      {t("webhooks.flagship.intelligence.autoDisabledAction")}
                     </div>
-                    <div className="line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
-                      {t("webhooks.flagship.intelligence.docsActionHint")}
+                    <div className="truncate text-xs font-normal leading-snug text-nx-ink-3">
+                      {t("webhooks.flagship.intelligence.autoDisabledActionHint")}
                     </div>
                   </div>
                 </div>
-                <ArrowIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-              </Link>
-            </Button>
-          )}
+                <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+              </Button>
+            </div>
+
+            {docsHref && (
+              <div className="py-1 first:pt-0 last:pb-0">
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="-mx-2 h-auto w-[calc(100%+1rem)] items-center justify-between gap-2.5 rounded-xl px-2 py-2.5 text-start hover:bg-nx-hover"
+                >
+                  <Link href={docsHref} target="_blank" rel="noopener noreferrer">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <EntityIconTile icon={BookOpen} tone="sky" size="sm" />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium leading-snug text-nx-ink">
+                          {t("webhooks.flagship.intelligence.docsAction")}
+                        </div>
+                        <div className="truncate text-xs font-normal leading-snug text-nx-ink-3">
+                          {t("webhooks.flagship.intelligence.docsActionHint")}
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
     </section>

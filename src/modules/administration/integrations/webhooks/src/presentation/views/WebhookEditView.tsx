@@ -15,14 +15,27 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Lock, RefreshCw, Search, Shield } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  FileText,
+  Lock,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Shield,
+  Users,
+  Zap,
+} from "lucide-react";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
-import { formatDateUtc, resolveIntlLocale } from "@core/common/utils";
+import { cn, formatDateUtc, resolveIntlLocale } from "@core/common/utils";
 import { CellStatusDot } from "@core/crud";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@core/ui/accordion";
 import {
@@ -40,6 +53,7 @@ import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
 import { EmptyState } from "@core/ui/empty-state";
+import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { IdentityNoticeBanner } from "@core/ui/identity-notice-banner";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
@@ -48,7 +62,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@core/ui/skeleton";
 import { Textarea } from "@core/ui/textarea";
 import { ScripeSparkline } from "@core/ui/chart";
-import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
 import {
   WEBHOOK_ICON_COLORS,
   WEBHOOK_ICON_KEYS,
@@ -58,7 +71,6 @@ import {
   WEBHOOK_USE_CASE_DEFAULTS,
   type WebhookIconColor,
   type WebhookIconKey,
-  type WebhookUseCase,
 } from "../../domain/entities/WebhookMetadata";
 import { useWebhookEditViewModel } from "../viewmodels/useWebhookEditViewModel";
 import { useWebhookEvents } from "../viewmodels/useWebhookEvents";
@@ -201,17 +213,6 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
   const ActiveIcon = resolveWebhookIcon(draft.iconKey, draft.useCase);
   const activeTone = resolveWebhookIconTone(draft.iconColor, draft.useCase);
 
-  const useCaseOptions: VisualOptionCardItem<WebhookUseCase>[] = WEBHOOK_USE_CASES.map((uc) => {
-    const def = WEBHOOK_USE_CASE_DEFAULTS[uc];
-    return {
-      value: uc,
-      title: t(`webhooks.flagship.useCases.${uc}`),
-      description: t(`webhooks.flagship.useCases.${uc}Hint`),
-      icon: WEBHOOK_ICON_MAP[def.iconKey],
-      iconTone: def.iconColor,
-    };
-  });
-
   const postureProps = vm.posturePreview
     ? mapWebhookPostureToCardProps(vm.posturePreview, t)
     : null;
@@ -221,6 +222,10 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
   const sparkLabels = daily7d.map((d) => d.date);
   const total7d = daily7d.reduce((sum, d) => sum + (Number.isFinite(d.total) ? d.total : 0), 0);
   const recentAttempts = detailVm.deliveryLogs.slice(0, 4);
+  const selectedOwnerName =
+    vm.ownerOptions.find((opt) => opt.userId === draft.ownerUserId)?.displayName ??
+    webhook.ownerName ??
+    null;
 
   const canSave = vm.isDirty && !vm.validation.hasValidationErrors && !detailVm.isUpdating;
 
@@ -285,18 +290,21 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
       />
 
       {/* Main 2-column Edit Canvas */}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
-        {/* Left: Horizontal Section Rows */}
-        <Card className="min-w-0 overflow-hidden border-nx-line bg-nx-surface">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        {/* Left: Unified Horizontal Section Rows */}
+        <Card className="min-w-0 overflow-hidden rounded-2xl divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] xl:col-span-8">
           {/* 1. Endpoint details & identity */}
-          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-nx-ink">
-                {t("webhooks.flagship.edit.detailsSection")}
-              </h2>
-              <p className="text-xs leading-relaxed text-nx-ink-3">
-                {t("webhooks.flagship.edit.detailsHint")}
-              </p>
+          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]">
+            <div className="flex items-start gap-2.5">
+              <EntityIconTile icon={FileText} tone="lime" size="sm" />
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-sm font-semibold text-nx-ink">
+                  {t("webhooks.flagship.edit.detailsSection")}
+                </h2>
+                <p className="text-xs leading-relaxed text-nx-ink-3">
+                  {t("webhooks.flagship.edit.detailsHint")}
+                </p>
+              </div>
             </div>
             <div className="min-w-0 space-y-4">
               {nameRestricted ? (
@@ -394,25 +402,49 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 </p>
               </div>
 
-              {/* Use case & icon (columns={3} for comfortable EN/AR wrapping) */}
+              {/* Compact inline Use-Case icon chip/pill bar */}
               {useCaseRestricted ? (
-                <div className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-2 text-xs text-nx-ink-3">
+                <div className="rounded-xl border border-nx-line bg-nx-raised/50 px-3 py-2 text-xs text-nx-ink-3">
                   {t("webhooks.flagship.wizard.useCaseLabel")}:{" "}
                   {t("webhooks.flagship.posture.restricted")}
                 </div>
               ) : (
-                <div className="space-y-2.5">
-                  <Label className="text-xs font-medium text-nx-ink">
+                <fieldset className="space-y-2.5">
+                  <legend className="text-xs font-medium text-nx-ink">
                     {t("webhooks.flagship.wizard.useCaseLabel")}
-                  </Label>
-                  <VisualOptionCardGrid
-                    options={useCaseOptions}
-                    value={draft.useCase ?? "system_integration"}
-                    onChange={(val) => vm.selectUseCase(val)}
-                    mode="single"
-                    columns={3}
-                    ariaLabel={t("webhooks.flagship.wizard.useCaseLabel")}
-                  />
+                  </legend>
+                  <div className="flex flex-wrap gap-1.5 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/30 p-2">
+                    {WEBHOOK_USE_CASES.map((uc) => {
+                      const def = WEBHOOK_USE_CASE_DEFAULTS[uc];
+                      const UcIcon = WEBHOOK_ICON_MAP[def.iconKey];
+                      const selected = (draft.useCase ?? "system_integration") === uc;
+                      return (
+                        <Button
+                          key={uc}
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          aria-pressed={selected}
+                          onClick={() => vm.selectUseCase(uc)}
+                          className={cn(
+                            "h-8 gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors duration-nx-micro",
+                            selected
+                              ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_60%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_18%,var(--nx-surface))] font-semibold text-nx-ink hover:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_24%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,transparent)] dark:bg-nx-accent-wash"
+                              : "border-transparent bg-nx-surface text-nx-ink-2 hover:border-nx-line hover:bg-nx-hover hover:text-nx-ink",
+                          )}
+                        >
+                          <UcIcon
+                            className={cn(
+                              "size-3.5 shrink-0",
+                              selected ? "text-emerald-700 dark:text-nx-accent" : "text-nx-ink-3",
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span>{t(`webhooks.flagship.useCases.${uc}`)}</span>
+                        </Button>
+                      );
+                    })}
+                  </div>
                   {draft.useCase === "custom" && (!iconKeyRestricted || !iconColorRestricted) && (
                     <div className="grid grid-cols-1 gap-3 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
                       {!iconKeyRestricted && (
@@ -473,20 +505,23 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                       )}
                     </div>
                   )}
-                </div>
+                </fieldset>
               )}
             </div>
           </section>
 
           {/* 2. Event subscriptions */}
-          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-nx-ink">
-                {t("webhooks.flagship.edit.eventsSection")}
-              </h2>
-              <p className="text-xs leading-relaxed text-nx-ink-3">
-                {t("webhooks.flagship.edit.eventsHint")}
-              </p>
+          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]">
+            <div className="flex items-start gap-2.5">
+              <EntityIconTile icon={Zap} tone="lime" size="sm" />
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-sm font-semibold text-nx-ink">
+                  {t("webhooks.flagship.edit.eventsSection")}
+                </h2>
+                <p className="text-xs leading-relaxed text-nx-ink-3">
+                  {t("webhooks.flagship.edit.eventsHint")}
+                </p>
+              </div>
             </div>
             <div className="min-w-0 space-y-3">
               {eventsRestricted ? (
@@ -595,14 +630,17 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
           </section>
 
           {/* 3. Security & signing */}
-          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-nx-ink">
-                {t("webhooks.flagship.edit.securitySection")}
-              </h2>
-              <p className="text-xs leading-relaxed text-nx-ink-3">
-                {t("webhooks.flagship.edit.securityHint")}
-              </p>
+          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]">
+            <div className="flex items-start gap-2.5">
+              <EntityIconTile icon={Shield} tone="lime" size="sm" />
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-sm font-semibold text-nx-ink">
+                  {t("webhooks.flagship.edit.securitySection")}
+                </h2>
+                <p className="text-xs leading-relaxed text-nx-ink-3">
+                  {t("webhooks.flagship.edit.securityHint")}
+                </p>
+              </div>
             </div>
             <div className="min-w-0 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-3.5 py-2.5">
@@ -633,14 +671,17 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
           </section>
 
           {/* 4. Retry policy */}
-          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-nx-ink">
-                {t("webhooks.flagship.edit.retriesSection")}
-              </h2>
-              <p className="text-xs leading-relaxed text-nx-ink-3">
-                {t("webhooks.flagship.edit.retriesHint")}
-              </p>
+          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]">
+            <div className="flex items-start gap-2.5">
+              <EntityIconTile icon={RotateCcw} tone="lime" size="sm" />
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-sm font-semibold text-nx-ink">
+                  {t("webhooks.flagship.edit.retriesSection")}
+                </h2>
+                <p className="text-xs leading-relaxed text-nx-ink-3">
+                  {t("webhooks.flagship.edit.retriesHint")}
+                </p>
+              </div>
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
               {!maxRetriesRestricted ? (
@@ -699,14 +740,17 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
           </section>
 
           {/* 5. Ownership */}
-          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-nx-ink">
-                {t("webhooks.flagship.edit.ownershipSection")}
-              </h2>
-              <p className="text-xs leading-relaxed text-nx-ink-3">
-                {t("webhooks.flagship.edit.ownershipHint")}
-              </p>
+          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,32%)_minmax(0,1fr)]">
+            <div className="flex items-start gap-2.5">
+              <EntityIconTile icon={Users} tone="lime" size="sm" />
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-sm font-semibold text-nx-ink">
+                  {t("webhooks.flagship.edit.ownershipSection")}
+                </h2>
+                <p className="text-xs leading-relaxed text-nx-ink-3">
+                  {t("webhooks.flagship.edit.ownershipHint")}
+                </p>
+              </div>
             </div>
             <div className="min-w-0 space-y-2">
               {ownerRestricted ? (
@@ -747,9 +791,77 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
           </section>
         </Card>
 
-        {/* Right Rail: Delivery Health + Live Posture Bar + Recent Attempts */}
-        <aside className="min-w-0 space-y-4 lg:sticky lg:top-4">
-          <Card className="border-nx-line bg-nx-surface">
+        {/* Sticky Right Rail: Endpoint Summary + 7d Delivery Health + Posture + Recent Attempts */}
+        <aside className="min-w-0 space-y-4 self-start xl:sticky xl:top-6 xl:col-span-4">
+          <Card className="rounded-2xl">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold">
+                {t("webhooks.flagship.edit.summaryTitle")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-xs">
+              <dl className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)]">
+                <div className="flex items-center justify-between gap-2 py-2 first:pt-0">
+                  <dt className="text-nx-ink-3">{t("webhooks.flagship.table.status")}</dt>
+                  <dd>
+                    <WebhookStatusBadge
+                      isActive={webhook.isActive}
+                      isAutoDisabled={webhook.isAutoDisabled}
+                    />
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <dt className="text-nx-ink-3">
+                    {t("webhooks.flagship.detail.environmentLabel")}
+                  </dt>
+                  <dd>
+                    <Badge variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}>
+                      {t(`webhooks.flagship.environments.${vm.environment}`)}
+                    </Badge>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <dt className="text-nx-ink-3">{t("common.created")}</dt>
+                  <dd className="font-medium text-nx-ink">
+                    <bdi dir="ltr" className="tabular-nums">
+                      {formatDateUtc(webhook.createdAt)}
+                    </bdi>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <dt className="text-nx-ink-3">{t("webhooks.flagship.detail.ownerLabel")}</dt>
+                  <dd className="max-w-[160px] truncate font-medium text-nx-ink">
+                    {ownerRestricted
+                      ? t("webhooks.flagship.posture.restricted")
+                      : selectedOwnerName || t("webhooks.flagship.owner.unassigned")}
+                  </dd>
+                </div>
+              </dl>
+              {!eventsRestricted && draft.events.length > 0 && (
+                <div className="space-y-1.5 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-2.5">
+                  <div className="font-medium text-nx-ink-3">{t("webhooks.events")}</div>
+                  <div className="flex flex-wrap gap-1">
+                    {draft.events.slice(0, 4).map((eventKey) => (
+                      <Badge
+                        key={eventKey}
+                        variant="secondary"
+                        className="max-w-full truncate px-2 py-0.5 text-xs font-normal"
+                      >
+                        <span className="truncate">{webhookEventLabel(t, eventKey)}</span>
+                      </Badge>
+                    ))}
+                    {draft.events.length > 4 && (
+                      <Badge variant="outline" className="px-1.5 py-0.5 text-xs tabular-nums">
+                        <bdi dir="ltr">+{draft.events.length - 4}</bdi>
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold">
                 {t("webhooks.flagship.edit.deliveryHealthTitle")}
@@ -757,7 +869,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-semibold leading-tight tabular-nums text-nx-ink">
+                <span className="text-2xl font-bold leading-tight tabular-nums text-nx-ink">
                   {formatCompactCount(total7d, language)}
                 </span>
                 <span className="text-xs text-nx-ink-3">
@@ -772,9 +884,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 periodColumnLabel={t("webhooks.flagship.kpi.sparklinePeriod")}
                 valueColumnLabel={t("webhooks.flagship.kpi.sparklineValue")}
                 valueFormatter={(v) => numbers.format(v)}
-                height={92}
+                height={96}
               />
-              <dl className="grid grid-cols-2 gap-2 border-t border-nx-line pt-2.5 text-xs">
+              <dl className="grid grid-cols-2 gap-2 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-2.5 text-xs">
                 <div>
                   <dt className="text-nx-ink-3">{t("webhooks.stats.total")}</dt>
                   <dd className="font-semibold tabular-nums text-nx-ink">
@@ -797,31 +909,33 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
 
           {postureProps && vm.posturePreview && vm.posturePreview.maxScore > 0 && (
             <SecurityPostureCard
-              visual="bar"
+              visual="segments"
+              eyebrow={t("webhooks.flagship.posture.eyebrow")}
               title={t("webhooks.flagship.posture.title")}
               gaugeAriaLabel={t("webhooks.flagship.posture.title")}
               recommendationsTitle={t("webhooks.flagship.posture.recommendationsTitle")}
+              className="rounded-2xl"
               {...postureProps}
             />
           )}
 
-          <Card className="border-nx-line bg-nx-surface">
+          <Card className="rounded-2xl">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold">
                 {t("webhooks.flagship.edit.recentAttemptsTitle")}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="pt-0">
               {recentAttempts.length === 0 ? (
-                <p className="text-xs text-nx-ink-3">
+                <p className="py-2 text-xs text-nx-ink-3">
                   {t("webhooks.flagship.detail.recentDeliveriesEmpty")}
                 </p>
               ) : (
-                <ul className="m-0 list-none space-y-1.5 p-0">
+                <ul className="m-0 list-none divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] p-0">
                   {recentAttempts.map((log) => (
                     <li
                       key={log.id}
-                      className="flex items-center justify-between gap-2 rounded-nx-sm border border-nx-line bg-nx-raised/40 px-2.5 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 py-2.5 text-xs first:pt-1 last:pb-0"
                     >
                       <div className="min-w-0">
                         <div className="truncate font-medium text-nx-ink">
@@ -846,7 +960,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
       </div>
 
       {/* Sticky bottom action footer */}
-      <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface px-4 py-3">
+      <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
         <div className="text-xs text-nx-ink-2">
           {vm.validation.hasValidationErrors
             ? t("webhooks.flagship.edit.validationHint")
@@ -868,7 +982,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
             disabled={detailVm.isRotating}
             loading={detailVm.isRotating}
             onClick={() => setRotateConfirmOpen(true)}
-            className="gap-1.5"
+            className="gap-1.5 border-rose-200/80 bg-rose-50/70 text-rose-700 hover:bg-rose-100/70 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
           >
             {!detailVm.isRotating && <RefreshCw className="size-3.5" aria-hidden="true" />}
             {t("webhooks.flagship.edit.rotateSecret")}
@@ -878,8 +992,11 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
             disabled={!canSave}
             loading={detailVm.isUpdating}
             onClick={() => vm.save()}
-            className="min-w-32 font-semibold"
+            className="min-w-32 gap-1.5 font-semibold"
           >
+            {!detailVm.isUpdating && (
+              <Check className="size-4" strokeWidth={2.25} aria-hidden="true" />
+            )}
             {detailVm.isUpdating
               ? t("webhooks.flagship.edit.saving")
               : t("webhooks.flagship.edit.saveChanges")}

@@ -62,8 +62,8 @@ const TENANT_SCOPES: ScopeOption[] = [
 
 const scopeTileClass = (selected: boolean) =>
   selected
-    ? "border-nx-accent-fill-border bg-nx-accent-wash"
-    : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover";
+    ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_58%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,transparent)] dark:bg-nx-accent-wash"
+    : "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover";
 
 /**
  * Presentation UI component rendering the webhook form endpoint section.

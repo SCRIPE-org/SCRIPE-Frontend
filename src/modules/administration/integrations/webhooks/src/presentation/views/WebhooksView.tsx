@@ -42,6 +42,7 @@ import { resolveIntlLocale } from "@core/common/utils";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
+import { CopyIdInline } from "@core/ui/copy-id-inline";
 import { ScripeSparkline } from "@core/ui/chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
@@ -182,8 +183,8 @@ export function WebhooksView() {
       value: numbers.format(activeEndpoints),
       icon: Radio,
       featured: true,
-      compact: true,
       isLoading: kpiLoading,
+      subtitle: t("webhooks.flagship.kpi.ofTotal", { pct: activePct }),
       progress: {
         value: activePct,
         max: 100,
@@ -195,7 +196,6 @@ export function WebhooksView() {
       label: t("webhooks.flagship.kpi.successRate"),
       value: hasTraffic ? <bdi dir="ltr">{successRate.toFixed(1)}%</bdi> : "—",
       icon: CheckCircle2,
-      compact: true,
       isLoading: kpiLoading,
       tone: !hasTraffic
         ? "neutral"
@@ -207,13 +207,19 @@ export function WebhooksView() {
       subtitle: summary
         ? t("webhooks.flagship.kpi.daysWindow", { days: activeDays })
         : t("webhooks.health.system"),
+      progress: hasTraffic
+        ? {
+            value: successRate,
+            max: 100,
+            variant: successRate >= 95 ? "default" : successRate >= 80 ? "warning" : "danger",
+          }
+        : undefined,
     },
     {
       id: "total-deliveries",
       label: t("webhooks.flagship.kpi.totalDeliveries", { days: activeDays }),
       value: formatCompactCount(totalDeliveries, language),
       icon: Activity,
-      compact: true,
       isLoading: kpiLoading,
       trend:
         summary?.deltaPct != null && Number.isFinite(summary.deltaPct)
@@ -227,7 +233,7 @@ export function WebhooksView() {
           periodColumnLabel={t("webhooks.flagship.kpi.sparklinePeriod")}
           valueColumnLabel={t("webhooks.flagship.kpi.sparklineValue")}
           valueFormatter={(v) => numbers.format(v)}
-          height={36}
+          height={40}
         />
       ),
     },
@@ -236,7 +242,6 @@ export function WebhooksView() {
       label: t("webhooks.flagship.kpi.failedDeadLetters"),
       value: numbers.format(failedOrDlq),
       icon: AlertTriangle,
-      compact: true,
       isLoading: kpiLoading,
       tone: failedOrDlq > 0 ? "danger" : "neutral",
       subtitle:
@@ -256,7 +261,6 @@ export function WebhooksView() {
       value: avgLatency > 0 ? <bdi dir="ltr">{numbers.format(Math.round(avgLatency))}</bdi> : "—",
       suffix: avgLatency > 0 ? t("webhooks.flagship.kpi.msUnit") : undefined,
       icon: Gauge,
-      compact: true,
       isLoading: kpiLoading,
       subtitle:
         retryingCount > 0
@@ -344,7 +348,7 @@ export function WebhooksView() {
         >
           <SelectTrigger
             aria-label={t("webhooks.flagship.table.envFilter")}
-            className="h-9 min-w-[160px] bg-nx-surface text-xs"
+            className="h-9 min-w-[152px] rounded-xl bg-nx-surface text-xs"
           >
             <SelectValue placeholder={t("webhooks.flagship.table.allEnvs")} />
           </SelectTrigger>
@@ -365,9 +369,9 @@ export function WebhooksView() {
           <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#133a27] bg-[#133a27] text-nx-accent-fill dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)]"
             >
-              <WebhookIcon className="size-5" strokeWidth={1.75} />
+              <WebhookIcon className="size-5" strokeWidth={1.85} />
             </span>
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold leading-tight text-nx-ink">
@@ -434,7 +438,7 @@ export function WebhooksView() {
           </Alert>
         )}
 
-        {canView && <StatGrid items={kpiItems} columns={5} />}
+        {canView && <StatGrid items={kpiItems} columns={5} layout="reference" />}
 
         {canView && (
           <StatusPillTabs
@@ -483,21 +487,22 @@ export function WebhooksView() {
             t("webhooks.untitled");
           return (
             <CellIdentity
-              className="max-w-[220px]"
+              className="min-w-[192px] max-w-[216px]"
               icon={Icon}
               iconTone={iconTone}
               href={`/integrations/webhooks/${item.id}`}
               primary={<bdi>{primaryText}</bdi>}
               secondary={
-                isUrlRestricted ? (
+                isUrlRestricted || !safeHost ? (
                   <span className="text-xs text-nx-ink-3">{secondaryText}</span>
                 ) : (
-                  <span
-                    dir="ltr"
-                    className="block truncate text-start font-mono text-xs text-nx-ink-3"
-                  >
-                    {secondaryText}
-                  </span>
+                  <CopyIdInline
+                    value={item.url}
+                    displayValue={safeHost}
+                    copyLabel={t("webhooks.copyUrl")}
+                    copiedLabel={t("webhooks.urlCopied")}
+                    className="max-w-full"
+                  />
                 )
               }
             />
@@ -511,7 +516,7 @@ export function WebhooksView() {
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const env = item.environment ?? "Production";
           return (
-            <div className="w-[100px] whitespace-nowrap">
+            <div className="w-[96px] whitespace-nowrap">
               <Badge
                 variant={resolveWebhookEnvironmentBadgeVariant(env)}
                 className="text-xs font-medium"
@@ -529,13 +534,13 @@ export function WebhooksView() {
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const cfg = SCOPE_CONFIG[item.scope] ?? SCOPE_CONFIG.tenant_only;
           return (
-            <div className="flex w-[116px] flex-col items-start gap-0.5">
+            <div className="flex w-[112px] flex-col items-start gap-0.5">
               <Badge variant={cfg.variant} className="max-w-full truncate text-xs font-normal">
                 {t(cfg.labelKey)}
               </Badge>
               {item.tenantName && (
                 <span
-                  className="max-w-[116px] truncate text-xs text-nx-ink-3"
+                  className="max-w-[112px] truncate text-xs text-nx-ink-3"
                   title={item.tenantName}
                 >
                   <bdi>{item.tenantName}</bdi>
@@ -563,12 +568,18 @@ export function WebhooksView() {
           const first = item.events[0]!;
           const extra = item.events.length - 1;
           return (
-            <div className="flex max-w-[150px] items-center gap-1.5">
-              <Badge variant="secondary" className="max-w-[106px] truncate text-xs font-normal">
+            <div className="flex w-[144px] flex-nowrap items-center gap-1 whitespace-nowrap">
+              <Badge
+                variant="secondary"
+                className="min-w-0 max-w-[100px] truncate px-2 py-0.5 text-xs font-normal"
+              >
                 <span className="truncate">{webhookEventLabel(t, first)}</span>
               </Badge>
               {extra > 0 && (
-                <Badge variant="outline" className="shrink-0 text-xs font-medium tabular-nums">
+                <Badge
+                  variant="outline"
+                  className="shrink-0 px-1.5 py-0.5 text-xs font-medium tabular-nums"
+                >
                   <bdi dir="ltr">+{extra}</bdi>
                 </Badge>
               )}
@@ -623,7 +634,7 @@ export function WebhooksView() {
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
-              <div className="min-w-[124px] whitespace-nowrap">
+              <div className="min-w-[116px] whitespace-nowrap">
                 <CellStatusDot
                   label={t("webhooks.status.autoDisabled")}
                   tone="warning"
@@ -633,7 +644,7 @@ export function WebhooksView() {
             );
           }
           return (
-            <div className="min-w-[124px] whitespace-nowrap">
+            <div className="min-w-[116px] whitespace-nowrap">
               <CellStatusDot
                 label={t(item.isActive ? "webhooks.status.active" : "webhooks.status.inactive")}
                 tone={item.isActive ? "success" : "neutral"}
@@ -646,34 +657,41 @@ export function WebhooksView() {
       {
         key: "ownerName",
         label: t("webhooks.flagship.table.owner"),
-        priority: "detail",
+        priority: "secondary",
         render: (_val: unknown, item: WebhookSubscriptionListItem) =>
           isOwnerRestricted ? (
             <span className="text-xs text-nx-ink-3">
               {t("webhooks.flagship.posture.restricted")}
             </span>
           ) : item.ownerName ? (
-            <CellAvatar
-              name={item.ownerName}
-              initials={item.ownerInitials ?? undefined}
-              size="sm"
-            />
+            <div className="w-[116px]">
+              <CellAvatar
+                name={item.ownerName}
+                initials={item.ownerInitials ?? undefined}
+                size="sm"
+              />
+            </div>
           ) : (
-            <span className="text-xs text-nx-ink-3">{t("webhooks.flagship.owner.unassigned")}</span>
+            <span className="block w-[116px] truncate text-xs text-nx-ink-3">
+              {t("webhooks.flagship.owner.unassigned")}
+            </span>
           ),
       },
       {
         key: "lastDeliveryAt",
         label: t("webhooks.flagship.table.lastDelivery"),
-        priority: "detail",
-        render: (_val: unknown, item: WebhookSubscriptionListItem) =>
-          item.lastDeliveryAt ? (
-            <CellDate value={item.lastDeliveryAt} format="datetime" muted />
-          ) : (
-            <span className="text-xs text-nx-ink-3">
-              {t("webhooks.flagship.table.neverDelivered")}
-            </span>
-          ),
+        priority: "secondary",
+        render: (_val: unknown, item: WebhookSubscriptionListItem) => (
+          <div className="w-[98px] whitespace-nowrap">
+            {item.lastDeliveryAt ? (
+              <CellDate value={item.lastDeliveryAt} format="medium" muted />
+            ) : (
+              <span className="text-xs text-nx-ink-3">
+                {t("webhooks.flagship.table.neverDelivered")}
+              </span>
+            )}
+          </div>
+        ),
       },
     ],
     createFields: configBase.createFields || [],
