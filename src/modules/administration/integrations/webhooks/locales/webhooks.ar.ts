@@ -577,7 +577,8 @@ export const ar = {
         samplePayloadDesc: "بنية JSON توضيحية تُرسل عند وقوع الأحداث المطابقة.",
         customIconHint: "اختر أيقونة ورمز لون من القائمة المعتمدة.",
         noOwnerOption: "لا توجد خيارات مسؤولين متاحة.",
-        signatureContract: "موقّع بترويستي X-Webhook-Signature وX-Webhook-Timestamp (HMAC-SHA256).",
+        signatureContract:
+          "موقّع بترويستي \u2066X-Webhook-Signature\u2069 و\u2066X-Webhook-Timestamp\u2069 (\u2066HMAC-SHA256\u2069).",
         reviewSecretNote: "سيظهر سر التوقيع مرة واحدة فور الإنشاء ولا يمكن استرجاعه لاحقًا.",
       },
       posture: {
@@ -604,8 +605,8 @@ export const ar = {
           weak: "ضعيف",
         },
         checks: {
-          https_tls: "حماية HTTPS وSSRF",
-          hmac_signing: "توقيع HMAC-SHA256 ‏(X-Webhook-Signature)",
+          https_tls: "حماية \u2066HTTPS\u2069 و\u2066SSRF\u2069",
+          hmac_signing: "توقيع \u2066HMAC-SHA256 (X-Webhook-Signature)\u2069",
           scoped_events: "نطاق الأحداث المشترك بها",
           retry_and_circuit_breaker: "إعادة المحاولة وقاطع الدائرة",
           delivery_health: "صحة التسليم",
@@ -662,7 +663,7 @@ export const ar = {
         latency: "زمن الاستجابة",
         retryingSeries: "قيد إعادة المحاولة",
         dualSignatureGrace:
-          "فترة السماح للتوقيع المزدوج نشطة (يُرسل التوقيع الحالي والسابق في X-Webhook-Signature).",
+          "فترة السماح للتوقيع المزدوج نشطة (يُرسل التوقيع الحالي والسابق في \u2066X-Webhook-Signature\u2069).",
       },
       edit: {
         title: "تعديل الويب هوك",
@@ -675,7 +676,8 @@ export const ar = {
         eventsSection: "الاشتراك في الأحداث",
         eventsHint: "حدّد أحداث النطاق التي تُرسل إلى نقطة النهاية هذه.",
         securitySection: "الأمان والتوقيع",
-        securityHint: "تحقّق من الطلبات باستخدام X-Webhook-Signature وX-Webhook-Timestamp.",
+        securityHint:
+          "تحقّق من الطلبات باستخدام \u2066X-Webhook-Signature\u2069 و\u2066X-Webhook-Timestamp\u2069.",
         retriesSection: "سياسة إعادة المحاولة",
         retriesHint: "اضبط الحد الأقصى لإعادة المحاولات وعتبة التعطيل التلقائي.",
         ownershipSection: "الملكية",

@@ -19,6 +19,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Lock, RefreshCw, Search, Shield } f
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
+import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
 import { formatDateUtc, resolveIntlLocale } from "@core/common/utils";
@@ -118,6 +119,17 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
     canUpdate,
   );
 
+  const nameRestricted = restricted("name");
+  const descriptionRestricted = restricted("description");
+
+  useBreadcrumbOverride(
+    vm.webhook
+      ? (!nameRestricted ? vm.webhook.name : null) ||
+          (!descriptionRestricted ? vm.webhook.description : null) ||
+          t("webhooks.flagship.edit.title")
+      : t("webhooks.flagship.edit.title"),
+  );
+
   // ─── Permission gate (fail closed) ─────────────────────────
   if (!canUpdate) {
     return (
@@ -177,8 +189,6 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
     );
   }
 
-  const nameRestricted = restricted("name");
-  const descriptionRestricted = restricted("description");
   const useCaseRestricted = restricted("useCase");
   const iconKeyRestricted = restricted("iconKey");
   const iconColorRestricted = restricted("iconColor");

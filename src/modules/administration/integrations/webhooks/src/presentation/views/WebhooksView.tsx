@@ -492,9 +492,12 @@ export function WebhooksView() {
                 isUrlRestricted ? (
                   <span className="text-xs text-nx-ink-3">{secondaryText}</span>
                 ) : (
-                  <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+                  <span
+                    dir="ltr"
+                    className="block truncate text-start font-mono text-xs text-nx-ink-3"
+                  >
                     {secondaryText}
-                  </bdi>
+                  </span>
                 )
               }
             />

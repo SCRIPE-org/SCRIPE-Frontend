@@ -213,9 +213,13 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
     recentLogs.find((item) => item.id === selectedLogId) ?? recentLogs[0] ?? null;
 
   return (
-    <Tabs value={vm.activeTab} onValueChange={vm.setActiveTab} className="flex flex-col gap-5">
+    <Tabs
+      value={vm.activeTab}
+      onValueChange={vm.setActiveTab}
+      className="flex min-w-0 max-w-full flex-col gap-5"
+    >
       {/* ─── Executive Header ────────────────────────────────── */}
-      <header className="space-y-4">
+      <header className="min-w-0 max-w-full space-y-4">
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -255,7 +259,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             {canUpdate && (
               <TestPingButton
                 onTest={vm.testPing}
@@ -398,7 +402,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           </div>
         </dl>
 
-        <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
+        <TabsList className="flex w-full max-w-full min-w-0 justify-start overflow-x-auto sm:w-auto">
           <TabsTrigger value="overview">{t("webhooks.flagship.detail.overview")}</TabsTrigger>
           <TabsTrigger value="deliveries">
             {t("webhooks.flagship.detail.deliveryLog")}

@@ -86,9 +86,9 @@ export function WebhookIntelligenceDeck({
       leading: <EntityIconTile icon={Icon} tone={tone} size="sm" />,
       label: item.name || item.description || item.urlHost,
       subtitle: (
-        <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+        <span dir="ltr" className="block truncate text-start font-mono text-xs text-nx-ink-3">
           {item.urlHost}
-        </bdi>
+        </span>
       ),
       value: item.deliveriesInPeriod,
       formattedValue: formatCompactCount(item.deliveriesInPeriod, language),

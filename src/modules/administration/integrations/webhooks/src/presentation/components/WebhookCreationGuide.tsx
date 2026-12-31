@@ -773,8 +773,11 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
                 <dt className="text-nx-ink-2">{t("webhooks.url")}</dt>
-                <dd className="max-w-[10rem] truncate font-mono font-medium text-nx-ink">
-                  <bdi dir="ltr">{vm.url || t("webhooks.wizard.unset")}</bdi>
+                <dd
+                  dir="ltr"
+                  className="max-w-[10rem] truncate text-start font-mono font-medium text-nx-ink"
+                >
+                  {vm.url || t("webhooks.wizard.unset")}
                 </dd>
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">

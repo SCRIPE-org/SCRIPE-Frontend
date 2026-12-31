@@ -81,9 +81,9 @@ export function WebhookPayloadInspector({ log, className }: WebhookPayloadInspec
           )}
         </div>
       </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="payload" className="space-y-3">
-          <TabsList className="w-full justify-start overflow-x-auto">
+      <CardContent className="min-w-0 max-w-full overflow-hidden">
+        <Tabs defaultValue="payload" className="min-w-0 max-w-full space-y-3">
+          <TabsList className="flex w-full max-w-full min-w-0 justify-start overflow-x-auto">
             <TabsTrigger value="payload" className="gap-1.5 text-xs">
               <FileJson className="size-3.5" aria-hidden="true" />
               {t("webhooks.flagship.detail.tabPayload")}
