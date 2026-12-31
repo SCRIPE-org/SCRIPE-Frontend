@@ -206,10 +206,11 @@ export function useApiKeysViewModel(canView: boolean) {
       throw cancelled;
 
     active.pending = true;
+    const idempotencyKey = crypto.randomUUID();
     try {
       let failure: ReturnType<typeof apiKeyWriteFailure> | undefined;
       try {
-        await apiKeyRepository.revoke(item.id);
+        await apiKeyRepository.revoke(item.id, idempotencyKey);
       } catch (cause) {
         if (isSudoCancelledError(cause)) throw cause;
         failure = apiKeyWriteFailure(cause);
@@ -345,7 +346,9 @@ export function useApiKeysViewModel(canView: boolean) {
       return { id: issued.id };
     }
 
-    const created = await issuance.issue(() => apiKeyRepository.create(request));
+    const created = await issuance.issue((idempotencyKey) =>
+      apiKeyRepository.create(request, idempotencyKey),
+    );
     if (!created || !current() || activeForm.current !== form) throw cancelled;
     if (created instanceof Error) throw created;
     if ("message" in created) throw new Error(created.message);

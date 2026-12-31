@@ -653,7 +653,7 @@ describe("API key list revocation", () => {
     expect(dialog()).not.toHaveTextContent("common.confirmDelete");
     expect(revoke).not.toHaveBeenCalled();
     await act(confirm);
-    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id, expect.stringMatching(/\S/));
     expect(dialog()).toBeNull();
     expect(success).toHaveBeenCalledExactlyOnceWith({
       title: "apikeys.revoked",
@@ -818,7 +818,7 @@ describe("API key list revocation", () => {
       .catch(() => undefined);
     await request();
     await act(confirm);
-    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id, expect.stringMatching(/\S/));
     late.resolve(row);
     await pending;
     expect(client.getQueryData(detailKey)).toBeUndefined();

@@ -230,7 +230,11 @@ export function useApiKeyDetailViewModel(keyId: string) {
   }
 
   // Use the repository directly: no automatic retries or retained request/error bodies.
-  async function write(kind: Write, send: () => Promise<void>, message: string) {
+  async function write(
+    kind: Write,
+    send: (idempotencyKey: string) => Promise<void>,
+    message: string,
+  ) {
     const owner = live.current;
     const editing = kind === "settings" || kind === "scopes";
     if (
@@ -248,6 +252,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     )
       return false;
 
+    const idempotencyKey = crypto.randomUUID();
     inFlight.current = owner;
     setPending(kind);
     const current = () => live.current === owner && !isContextEpochStale(epoch);
@@ -255,7 +260,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
     let confirmed = false;
     try {
       try {
-        await send();
+        await send(idempotencyKey);
         confirmed = true;
       } catch (cause) {
         const failure = apiKeyWriteFailure(cause);
@@ -367,7 +372,7 @@ export function useApiKeyDetailViewModel(keyId: string) {
       if (request.scopes !== undefined && !currentScopeEdit(request.scopes)) return false;
       return write(
         request.scopes === undefined ? "settings" : "scopes",
-        () => repo.update(keyId, request),
+        (idempotencyKey) => repo.update(keyId, request, idempotencyKey),
         request.scopes === undefined
           ? "apikeys.updateToast.successSettings"
           : "apikeys.updateToast.successScopes",
@@ -377,17 +382,25 @@ export function useApiKeyDetailViewModel(keyId: string) {
     savingEditor: pending === "settings" || pending === "scopes" ? pending : null,
     rotate: () => {
       if (live.current === record && !inFlight.current && hasCurrentDetail())
-        return rotation.issue(() => repo.rotate(keyId));
+        return rotation.issue((idempotencyKey) => repo.rotate(keyId, idempotencyKey));
     },
     isRotating: rotation.pending,
     rotationUnconfirmed: rotation.unconfirmed,
     rotationReceiptLost: rotation.receiptLost,
     acknowledgeRotation: rotation.acknowledge,
     revokeKey: () =>
-      write("revoke", () => apiKeyRepo.revoke(keyId), "apikeys.revokeToast.successMsg"),
+      write(
+        "revoke",
+        (idempotencyKey) => apiKeyRepo.revoke(keyId, idempotencyKey),
+        "apikeys.revokeToast.successMsg",
+      ),
     isRevoking: pending === "revoke",
     deleteKey: () =>
-      write("delete", () => repo.deletePermanently(keyId), "apikeys.deleteToast.successMsg"),
+      write(
+        "delete",
+        (idempotencyKey) => repo.deletePermanently(keyId, idempotencyKey),
+        "apikeys.deleteToast.successMsg",
+      ),
     isDeleting: pending === "delete",
     isBusy: pending !== null || rotation.pending || detailQuery.isFetching || detailQuery.isPaused,
     permissions: catalog.data ?? [],

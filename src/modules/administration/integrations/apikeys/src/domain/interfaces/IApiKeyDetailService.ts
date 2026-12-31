@@ -35,13 +35,13 @@ export interface ActivityParams {
  */
 export interface IApiKeyDetailService {
   getById(id: string): Promise<ApiKeyDetailData>;
-  update(id: string, request: UpdateApiKeyDetailRequest): Promise<void>;
-  rotate(id: string): Promise<CreateApiKeyResult>;
+  update(id: string, request: UpdateApiKeyDetailRequest, idempotencyKey?: string): Promise<void>;
+  rotate(id: string, idempotencyKey?: string): Promise<CreateApiKeyResult>;
   getStats(id: string): Promise<ApiKeyStatsData>;
   getChartData(id: string, params: ChartParams): Promise<ApiKeyChartDataPoint[]>;
   getActivity(
     id: string,
     params: ActivityParams,
   ): Promise<{ items: ApiKeyActivityEntry[]; totalCount: number }>;
-  deletePermanently(id: string): Promise<void>;
+  deletePermanently(id: string, idempotencyKey?: string): Promise<void>;
 }

@@ -23,13 +23,15 @@ export class ApiKeyService implements IApiKeyService {
     return this.api.get(url);
   }
 
-  async create(request: CreateApiKeyRequest): Promise<CreateApiKeyResult> {
+  async create(request: CreateApiKeyRequest, idempotencyKey?: string): Promise<CreateApiKeyResult> {
     return this.api.post(API_KEYS_ENDPOINTS.CREATE, request, undefined, {
-      idempotencyKey: crypto.randomUUID(),
+      idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID(),
     });
   }
 
-  async revoke(id: string): Promise<void> {
-    await this.api.delete(API_KEYS_ENDPOINTS.REVOKE(id));
+  async revoke(id: string, idempotencyKey?: string): Promise<void> {
+    await this.api.delete(API_KEYS_ENDPOINTS.REVOKE(id), undefined, {
+      idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID(),
+    });
   }
 }

@@ -390,7 +390,11 @@ describe("API key issuance", () => {
     await act(async () => {
       expect(await result.current.update({ scopes: "" })).toBe(true);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "" });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      "record",
+      { scopes: "" },
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("blocks stale scope callbacks during a catalog refresh and after withdrawal", async () => {
@@ -416,7 +420,11 @@ describe("API key issuance", () => {
       expect(update).not.toHaveBeenCalled();
       expect(await result.current.update({ scopes: "export,print" })).toBe(true);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "export,print" });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      "record",
+      { scopes: "export,print" },
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("keeps unavailable stored scopes and blocks cached callbacks after a failed refresh", async () => {
@@ -440,7 +448,11 @@ describe("API key issuance", () => {
     await act(async () => {
       expect(await result.current.update({ scopes: "Legacy.Export" })).toBe(true);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "Legacy.Export" });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      "record",
+      { scopes: "Legacy.Export" },
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("allows a settings save while only the permission catalog refreshes", async () => {
@@ -456,7 +468,11 @@ describe("API key issuance", () => {
       expect(await result.current.update({ name: "updated" })).toBe(true);
       delayed.resolve([]);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { name: "updated" });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      "record",
+      { name: "updated" },
+      expect.stringMatching(/\S/),
+    );
   });
 
   it.each([
@@ -472,7 +488,7 @@ describe("API key issuance", () => {
       expect(await result.current.update(change)).toBe(false);
       expect(await result.current.revokeKey()).toBe(false);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", change);
+    expect(update).toHaveBeenCalledExactlyOnceWith("record", change, expect.stringMatching(/\S/));
     expect(revoke).not.toHaveBeenCalled();
     expect(success).not.toHaveBeenCalled();
     expect(result.current.isUpdating).toBe(true);
@@ -598,7 +614,11 @@ describe("API key issuance", () => {
     await act(async () => {
       expect(await before.update({ scopes: "read,print" })).toBe(false);
     });
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { scopes: "read,export" });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      "record",
+      { scopes: "read,export" },
+      expect.stringMatching(/\S/),
+    );
     expect(revoke).not.toHaveBeenCalled();
   });
 
@@ -733,7 +753,11 @@ describe("API key issuance", () => {
     });
     await waitFor(() => expect(result.current.detail?.name).toBe("renamed"));
     expect(getById).toHaveBeenCalledTimes(3);
-    expect(update).toHaveBeenCalledExactlyOnceWith("record", { name: "renamed" });
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      "record",
+      { name: "renamed" },
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("drops a late removal result when navigating away and back", async () => {
@@ -744,7 +768,7 @@ describe("API key issuance", () => {
     act(() => {
       pending = result.current.deleteKey();
     });
-    expect(remove).toHaveBeenCalledExactlyOnceWith("record");
+    expect(remove).toHaveBeenCalledExactlyOnceWith("record", expect.stringMatching(/\S/));
     rerender("other");
     rerender("record");
     await act(async () => {
@@ -827,6 +851,7 @@ describe("API key issuance", () => {
         rateLimitPerMinute: 0,
         monthlyQuota: null,
       }),
+      expect.stringMatching(/\S/),
     );
     act(() => result.current.clearGeneratedKey());
     await act(async () => {
@@ -879,6 +904,7 @@ describe("API key issuance", () => {
     expect(create).toHaveBeenCalledTimes(3);
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({ expiryDays: null, monthlyQuota: 0 }),
+      expect.stringMatching(/\S/),
     );
   });
 
@@ -1137,7 +1163,7 @@ describe("API key issuance", () => {
     await act(async () => {
       await Promise.all([previous(), previous()]);
     });
-    expect(rotate).toHaveBeenCalledExactlyOnceWith("record");
+    expect(rotate).toHaveBeenCalledExactlyOnceWith("record", expect.stringMatching(/\S/));
     expect(result.current.rotatedKey).toBe(value);
     scope.tenantScope = "two";
     rerender("record");

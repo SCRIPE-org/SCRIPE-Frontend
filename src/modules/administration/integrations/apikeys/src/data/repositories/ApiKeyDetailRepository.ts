@@ -1,3 +1,4 @@
+import type { IApiKeyDetailRepository } from "../../domain/interfaces/IApiKeyDetailRepository";
 import type {
   IApiKeyDetailService,
   ChartParams,
@@ -14,7 +15,7 @@ import { ApiKeyDetailMapper } from "../mappers/ApiKeyDetailMapper";
 /**
  * Documentation for module export
  */
-export class ApiKeyDetailRepository {
+export class ApiKeyDetailRepository implements IApiKeyDetailRepository {
   constructor(private readonly service: IApiKeyDetailService) {}
 
   async getById(id: string): Promise<ApiKeyDetail> {
@@ -22,12 +23,16 @@ export class ApiKeyDetailRepository {
     return new ApiKeyDetail(ApiKeyDetailMapper.toDetailEntity(dto));
   }
 
-  async update(id: string, request: UpdateApiKeyDetailRequest): Promise<void> {
-    await this.service.update(id, request);
+  async update(
+    id: string,
+    request: UpdateApiKeyDetailRequest,
+    idempotencyKey?: string,
+  ): Promise<void> {
+    await this.service.update(id, request, idempotencyKey);
   }
 
-  async rotate(id: string): Promise<CreateApiKeyResult> {
-    return this.service.rotate(id);
+  async rotate(id: string, idempotencyKey?: string): Promise<CreateApiKeyResult> {
+    return this.service.rotate(id, idempotencyKey);
   }
 
   async getStats(id: string): Promise<ApiKeyStats> {
@@ -51,7 +56,7 @@ export class ApiKeyDetailRepository {
     };
   }
 
-  async deletePermanently(id: string): Promise<void> {
-    await this.service.deletePermanently(id);
+  async deletePermanently(id: string, idempotencyKey?: string): Promise<void> {
+    await this.service.deletePermanently(id, idempotencyKey);
   }
 }

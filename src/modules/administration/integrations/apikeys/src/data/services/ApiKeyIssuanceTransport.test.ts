@@ -118,3 +118,50 @@ describe.each([
     expect(elevate).not.toHaveBeenCalled();
   });
 });
+
+describe("caller-scoped idempotency keys across API key mutations", () => {
+  it.each([
+    {
+      action: "create",
+      send: (api: ApiService, key: string) =>
+        new ApiKeyService(api).create({ name: "Example", scopes: "read", expiryDays: null }, key),
+    },
+    {
+      action: "revoke",
+      send: (api: ApiService, key: string) => new ApiKeyService(api).revoke("record", key),
+    },
+    {
+      action: "update",
+      send: (api: ApiService, key: string) =>
+        new ApiKeyDetailService(api).update("record", { name: "Updated" }, key),
+    },
+    {
+      action: "rotate",
+      send: (api: ApiService, key: string) => new ApiKeyDetailService(api).rotate("record", key),
+    },
+    {
+      action: "deletePermanently",
+      send: (api: ApiService, key: string) =>
+        new ApiKeyDetailService(api).deletePermanently("record", key),
+    },
+  ])("preserves caller-supplied key across 401 retry for $action", async ({ send }) => {
+    const callerKey = "caller-intent-1234";
+    const { api, requests, refresh } = transport(401);
+    await send(api, callerKey);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(requests).toHaveLength(2);
+    expect(requests[0].key).toBe(callerKey);
+    expect(requests[1].key).toBe(callerKey);
+    expect(requests[0].nonce).not.toBe(requests[1].nonce);
+  });
+
+  it("generates distinct fallback keys when omitted on revoke, update, and delete", async () => {
+    const { api, requests } = transport(200);
+    await new ApiKeyService(api).revoke("record");
+    await new ApiKeyDetailService(api).update("record", { name: "Updated" });
+    await new ApiKeyDetailService(api).deletePermanently("record");
+    expect(requests).toHaveLength(3);
+    expect(new Set(requests.map((r) => r.key)).size).toBe(3);
+    for (const request of requests) expect(request.key).toMatch(/\S/);
+  });
+});

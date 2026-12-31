@@ -22,11 +22,11 @@ export class ApiKeyRepository implements IApiKeyRepository {
     };
   }
 
-  async create(request: CreateApiKeyRequest): Promise<CreateApiKeyResult> {
-    return this.service.create(request);
+  async create(request: CreateApiKeyRequest, idempotencyKey?: string): Promise<CreateApiKeyResult> {
+    return this.service.create(request, idempotencyKey);
   }
 
-  async revoke(id: string): Promise<void> {
-    await this.service.revoke(id);
+  async revoke(id: string, idempotencyKey?: string): Promise<void> {
+    await this.service.revoke(id, idempotencyKey);
   }
 }
