@@ -59,19 +59,19 @@ export function WebhookFormOptionsSection({ vm, inline = false }: WebhookFormOpt
         <div className="px-3.5 py-2.5">
           <dt className="text-xs text-nx-ink-3">{t("webhooks.retrySchedule")}</dt>
           <dd className="mt-0.5 font-mono text-xs font-medium text-nx-ink">
-            <bdi dir="ltr">{t("webhooks.retryScheduleValue")}</bdi>
+            {t("webhooks.retryScheduleValue")}
           </dd>
         </div>
         <div className="px-3.5 py-2.5">
           <dt className="text-xs text-nx-ink-3">{t("webhooks.deliveryTimeout")}</dt>
           <dd className="mt-0.5 font-mono text-xs font-medium tabular-nums text-nx-ink">
-            <bdi dir="ltr">{t("webhooks.deliveryTimeoutValue")}</bdi>
+            {t("webhooks.deliveryTimeoutValue")}
           </dd>
         </div>
         <div className="px-3.5 py-2.5">
           <dt className="text-xs text-nx-ink-3">{t("webhooks.maxPayloadSize")}</dt>
           <dd className="mt-0.5 font-mono text-xs font-medium tabular-nums text-nx-ink">
-            <bdi dir="ltr">{t("webhooks.maxPayloadSizeValue")}</bdi>
+            {t("webhooks.maxPayloadSizeValue")}
           </dd>
         </div>
       </dl>

@@ -61,6 +61,14 @@ const SCOPE_LABEL_KEYS: Record<string, string> = {
   tenant_with_children: "webhooks.scope.tenantWithChildren",
 };
 
+const DELIVERY_STATUS_LABEL_KEYS: Record<string, string> = {
+  pending: "webhooks.deliveryStatus.pending",
+  delivered: "webhooks.deliveryStatus.delivered",
+  retrying: "webhooks.deliveryStatus.retrying",
+  deadlettered: "webhooks.deliveryStatus.deadLettered",
+  dead_lettered: "webhooks.deliveryStatus.deadLettered",
+};
+
 /**
  * Presentation UI component rendering the webhook detail view.
  */
@@ -212,34 +220,32 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           </>
         }
         tabs={
-          <div className="max-w-full overflow-x-auto pb-0.5">
-            <TabsList>
-              <TabsTrigger value="overview">{t("webhooks.overview")}</TabsTrigger>
-              <TabsTrigger value="deliveries">
-                {t("webhooks.deliveryLog")}
-                {vm.deliveryTotalCount > 0 && (
-                  <Badge
-                    variant="secondary"
-                    className="ms-1.5 h-5 min-w-[20px] px-1.5 py-0.5 text-xs tabular-nums leading-normal"
-                  >
-                    {vm.deliveryTotalCount}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="analytics">{t("webhooks.analytics.tab")}</TabsTrigger>
-              <TabsTrigger value="dead-letters">
-                {t("webhooks.deadLetters.tab")}
-                {vm.deadLetterTotalCount > 0 && (
-                  <Badge
-                    variant="destructive"
-                    className="ms-1.5 h-5 min-w-[20px] px-1.5 py-0.5 text-xs tabular-nums leading-normal"
-                  >
-                    {vm.deadLetterTotalCount}
-                  </Badge>
-                )}
-              </TabsTrigger>
-            </TabsList>
-          </div>
+          <TabsList>
+            <TabsTrigger value="overview">{t("webhooks.overview")}</TabsTrigger>
+            <TabsTrigger value="deliveries">
+              {t("webhooks.deliveryLog")}
+              {vm.deliveryTotalCount > 0 && (
+                <Badge
+                  variant="secondary"
+                  className="ms-1.5 h-5 min-w-[20px] px-1.5 py-0.5 text-xs tabular-nums leading-normal"
+                >
+                  {vm.deliveryTotalCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="analytics">{t("webhooks.analytics.tab")}</TabsTrigger>
+            <TabsTrigger value="dead-letters">
+              {t("webhooks.deadLetters.tab")}
+              {vm.deadLetterTotalCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="ms-1.5 h-5 min-w-[20px] px-1.5 py-0.5 text-xs tabular-nums leading-normal"
+                >
+                  {vm.deadLetterTotalCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
         }
       />
 
@@ -374,33 +380,37 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                 <DetailRow
                   layout="stacked"
                   label={t("webhooks.lastStatus")}
-                  value={webhook.lastDeliveryStatus || "—"}
+                  value={
+                    webhook.lastDeliveryStatus
+                      ? DELIVERY_STATUS_LABEL_KEYS[webhook.lastDeliveryStatus.toLowerCase()]
+                        ? t(DELIVERY_STATUS_LABEL_KEYS[webhook.lastDeliveryStatus.toLowerCase()])
+                        : webhook.lastDeliveryStatus
+                      : "—"
+                  }
                 />
                 <DetailRow
                   layout="stacked"
                   label={t("webhooks.retrySchedule")}
                   value={
-                    <bdi dir="ltr" className="font-mono text-xs">
-                      {t("webhooks.retryScheduleValue")}
-                    </bdi>
+                    <span className="font-mono text-xs">{t("webhooks.retryScheduleValue")}</span>
                   }
                 />
                 <DetailRow
                   layout="stacked"
                   label={t("webhooks.deliveryTimeout")}
                   value={
-                    <bdi dir="ltr" className="font-mono text-xs tabular-nums">
+                    <span className="font-mono text-xs tabular-nums">
                       {t("webhooks.deliveryTimeoutValue")}
-                    </bdi>
+                    </span>
                   }
                 />
                 <DetailRow
                   layout="stacked"
                   label={t("webhooks.maxPayloadSize")}
                   value={
-                    <bdi dir="ltr" className="font-mono text-xs tabular-nums">
+                    <span className="font-mono text-xs tabular-nums">
                       {t("webhooks.maxPayloadSizeValue")}
-                    </bdi>
+                    </span>
                   }
                 />
               </div>

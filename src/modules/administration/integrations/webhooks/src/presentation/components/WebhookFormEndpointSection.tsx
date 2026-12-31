@@ -107,12 +107,12 @@ export function WebhookFormEndpointSection({
             aria-describedby={
               vm.urlError ? "webhook-url-hint webhook-url-error" : "webhook-url-hint"
             }
-            className={`pe-9 font-mono text-sm ${
+            className={`pr-9 font-mono text-sm ${
               !vm.urlError && vm.url ? "border-success/50" : ""
             }`}
           />
           {vm.url && !vm.urlError && (
-            <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3">
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
               <CheckCircle2 className="size-4 text-success" strokeWidth={1.75} aria-hidden="true" />
             </div>
           )}

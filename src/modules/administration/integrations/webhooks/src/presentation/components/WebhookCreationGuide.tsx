@@ -323,7 +323,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                         <div className="col-span-2">
                           <dt className="text-nx-ink-3">{t("webhooks.retrySchedule")}</dt>
                           <dd className="mt-0.5 font-mono text-nx-ink">
-                            <bdi dir="ltr">{t("webhooks.retryScheduleValue")}</bdi>
+                            {t("webhooks.retryScheduleValue")}
                           </dd>
                         </div>
                       </dl>
