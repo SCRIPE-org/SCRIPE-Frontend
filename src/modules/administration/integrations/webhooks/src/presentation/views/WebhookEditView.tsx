@@ -35,7 +35,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
-import { formatDateUtc, resolveIntlLocale } from "@core/common/utils";
+import { resolveIntlLocale } from "@core/common/utils";
 import { CellStatusDot } from "@core/crud";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@core/ui/accordion";
 import {
@@ -76,9 +76,10 @@ import {
 import { useWebhookEditViewModel } from "../viewmodels/useWebhookEditViewModel";
 import { useWebhookEvents } from "../viewmodels/useWebhookEvents";
 import { useWebhookOwnerOptions } from "../viewmodels/useWebhookOwnerOptions";
-import { webhookEventLabel } from "../webhookEventLabel";
+import { webhookEventCategoryLabel, webhookEventLabel } from "../webhookEventLabel";
 import {
   WEBHOOK_ICON_MAP,
+  formatChartDayTick,
   formatChartFullDate,
   formatChartWeekdayTick,
   formatCompactCount,
@@ -573,7 +574,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                             className="border-b border-nx-line last:border-b-0"
                           >
                             <AccordionTrigger className="px-4 py-2.5 text-sm hover:no-underline">
-                              <span className="capitalize text-nx-ink">{category}</span>
+                              <span className="capitalize text-nx-ink">
+                                {webhookEventCategoryLabel(t, category)}
+                              </span>
                               <Badge
                                 variant={selectedCount > 0 ? "secondary" : "outline"}
                                 className="me-2 ms-auto text-xs tabular-nums"
@@ -840,9 +843,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 <div className="flex items-center justify-between gap-2 py-2">
                   <dt className="text-nx-ink-3">{t("common.created")}</dt>
                   <dd className="font-medium text-nx-ink">
-                    <bdi dir="ltr" className="tabular-nums">
-                      {formatDateUtc(webhook.createdAt)}
-                    </bdi>
+                    <span className="tabular-nums">
+                      {formatChartDayTick(webhook.createdAt, language)}
+                    </span>
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 py-2">
@@ -975,9 +978,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                         <div className="truncate font-medium text-nx-ink">
                           {webhookEventLabel(t, log.eventType)}
                         </div>
-                        <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
-                          {formatDateUtc(log.createdAt)}
-                        </bdi>
+                        <span className="text-xs tabular-nums text-nx-ink-3">
+                          {formatChartDayTick(log.createdAt, language)}
+                        </span>
                       </div>
                       <CellStatusDot
                         label={String(log.httpStatusCode || "—")}

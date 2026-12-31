@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { webhookEventLabel } from "../webhookEventLabel";
+import { webhookEventCategoryLabel, webhookEventLabel } from "../webhookEventLabel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
@@ -137,7 +137,9 @@ export function WebhookFormEventsSection({
                     />
                     <AccordionTrigger className="flex-1 px-1 py-3 text-sm hover:bg-transparent hover:no-underline">
                       <div className="flex w-full items-center gap-2 text-start">
-                        <span className="font-medium capitalize text-nx-ink">{category}</span>
+                        <span className="font-medium capitalize text-nx-ink">
+                          {webhookEventCategoryLabel(t, category)}
+                        </span>
                         <Badge
                           variant={selectedCount > 0 ? "secondary" : "outline"}
                           className="me-1 ms-auto text-xs font-medium tabular-nums"

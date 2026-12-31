@@ -107,9 +107,7 @@ export function WebhookFormEndpointSection({
             aria-describedby={
               vm.urlError ? "webhook-url-hint webhook-url-error" : "webhook-url-hint"
             }
-            className={`pr-9 font-mono text-sm ${
-              !vm.urlError && vm.url ? "border-success/50" : ""
-            }`}
+            className="pr-9 font-mono text-sm"
           />
           {vm.url && !vm.urlError && (
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">

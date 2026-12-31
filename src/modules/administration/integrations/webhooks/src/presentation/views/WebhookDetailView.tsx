@@ -32,7 +32,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
-import { cn, formatDateUtc, resolveIntlLocale } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import { CellAvatar, CellStatusDot } from "@core/crud";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
@@ -395,9 +395,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           <div className="min-w-0 border-t border-nx-line px-4 py-3.5 sm:col-span-2 sm:border-t-0 lg:col-span-1">
             <dt className="text-xs font-medium text-nx-ink-3">{t("common.created")}</dt>
             <dd className="mt-1.5 text-xs font-medium text-nx-ink">
-              <bdi dir="ltr" className="tabular-nums">
-                {formatDateUtc(webhook.createdAt)}
-              </bdi>
+              <span className="tabular-nums">
+                {formatChartDayTick(webhook.createdAt, language)}
+              </span>
             </dd>
           </div>
         </dl>
@@ -769,9 +769,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                             </span>
                           </div>
                           <div className="flex shrink-0 items-center gap-3">
-                            <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3 tabular-nums">
-                              {formatDateUtc(log.createdAt)}
-                            </bdi>
+                            <span className="text-xs tabular-nums text-nx-ink-3">
+                              {formatChartDayTick(log.createdAt, language)}
+                            </span>
                             <CellStatusDot
                               label={String(log.httpStatusCode || "—")}
                               tone={log.isSuccess ? "success" : "danger"}
