@@ -152,7 +152,11 @@ describe("WebhookCreationGuide (5-step CN-VR-27 wizard)", () => {
     expect(screen.getByText("webhooks.flagship.wizard.livePreviewTitle")).toBeInTheDocument();
     expect(screen.getByTestId("mock-radial-gauge")).toBeInTheDocument();
 
-    // Step 1: invalid URL keeps Continue disabled
+    // Step 1: invalid URL keeps Continue disabled and unvisited Delivery/Security/Review stay pending
+    const checklist = screen.getByRole("list", {
+      name: "webhooks.flagship.wizard.checklistTitle",
+    });
+    expect(checklist.textContent).not.toContain("webhooks.wizard.readyChoice");
     const nextButton = screen.getByRole("button", { name: "webhooks.wizard.next" });
     expect(nextButton).toBeDisabled();
 
@@ -162,6 +166,7 @@ describe("WebhookCreationGuide (5-step CN-VR-27 wizard)", () => {
 
     fireEvent.change(urlInput, { target: { value: "https://hooks.example.org/orders" } });
     expect(nextButton).toBeEnabled();
+    expect(checklist.textContent?.match(/webhooks\.wizard\.readyChoice/g)?.length ?? 0).toBe(1);
     fireEvent.click(nextButton);
 
     // Step 2: All vs Selected mode + 4-col checklist grid
@@ -182,6 +187,15 @@ describe("WebhookCreationGuide (5-step CN-VR-27 wizard)", () => {
     expect(screen.getByText("X-Webhook-Signature")).toBeInTheDocument();
     expect(screen.getByText("X-Webhook-Timestamp")).toBeInTheDocument();
     expect(screen.getByText(/"evt_sample_1"/)).toBeInTheDocument();
+
+    const maxRetriesInput = screen.getByLabelText("webhooks.maxRetries");
+    const initialDelayInput = screen.getByLabelText("webhooks.flagship.retry.initialDelayLabel");
+    fireEvent.change(maxRetriesInput, { target: { value: "" } });
+    fireEvent.change(initialDelayInput, { target: { value: "" } });
+    expect(container.textContent).not.toContain("NaN");
+    expect(screen.getByRole("button", { name: "webhooks.wizard.next" })).toBeDisabled();
+    fireEvent.change(maxRetriesInput, { target: { value: "3" } });
+    fireEvent.change(initialDelayInput, { target: { value: "10" } });
 
     const timeoutInput = screen.getByLabelText("webhooks.flagship.retry.timeoutLabel");
     fireEvent.change(timeoutInput, { target: { value: "" } });

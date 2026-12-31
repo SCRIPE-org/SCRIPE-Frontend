@@ -14,7 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { cn, formatUtc, resolveIntlLocale } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
@@ -156,7 +156,7 @@ export function WebhookDetailObservabilityCards({
                   timeoutRestricted ? (
                     restrictedLabel
                   ) : (
-                    <bdi dir="ltr">{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>
+                    <bdi>{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>
                   )
                 }
               />
@@ -298,8 +298,21 @@ export function WebhookDetailObservabilityCards({
                 <Clock className="mt-0.5 size-3.5 shrink-0 text-info" aria-hidden="true" />
                 <span>
                   {t("webhooks.previousSecretActive")}{" "}
-                  <bdi dir="ltr" className="font-mono text-nx-ink">
-                    {formatUtc(webhook.previousSecretExpiresAt, "MMM d, yyyy HH:mm")} UTC
+                  <bdi className="font-mono text-nx-ink">
+                    {new Intl.DateTimeFormat(
+                      language.toLowerCase().startsWith("ar")
+                        ? "ar-EG-u-nu-latn"
+                        : resolveIntlLocale(language),
+                      {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        timeZone: "UTC",
+                      },
+                    ).format(new Date(webhook.previousSecretExpiresAt))}{" "}
+                    UTC
                   </bdi>
                 </span>
               </div>
@@ -433,7 +446,7 @@ export function WebhookDetailObservabilityCards({
               {t("webhooks.flagship.detail.deliveryAttemptsTitle")}
             </CardTitle>
             <CardDescription className="text-xs">
-              {t("webhooks.flagship.commandCenter.recentDeliveriesSubtitle")}
+              {t("webhooks.flagship.detail.deliveryAttemptsSubtitle")}
             </CardDescription>
           </div>
           <Button

@@ -162,7 +162,9 @@ export function WebhooksView() {
     isFieldRestricted("successfulDeliveries") ||
     isFieldRestricted("failedDeliveries") ||
     isFieldRestricted("successRate");
+  const isP95Restricted = isFieldRestricted("p95LatencyMs") || isMetricsRestricted;
   const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
+  const restrictedLabel = t("webhooks.flagship.posture.restricted");
 
   const {
     vm,
@@ -259,7 +261,6 @@ export function WebhooksView() {
       label: t("webhooks.flagship.kpi.activeEndpoints"),
       value: numbers.format(activeEndpoints),
       icon: Radio,
-      featured: true,
       isLoading: kpiLoading,
       subtitle:
         activeEndpointsDelta !== null && Number.isFinite(activeEndpointsDelta)
@@ -277,26 +278,29 @@ export function WebhooksView() {
     {
       id: "event-subscriptions",
       label: t("webhooks.flagship.commandCenter.eventSubscriptions"),
-      value: numbers.format(totalSubscriptions),
+      value: isEventsRestricted ? restrictedLabel : numbers.format(totalSubscriptions),
       icon: Layers,
       isLoading: kpiLoading,
-      subtitle: t("webhooks.flagship.commandCenter.acrossEndpoints"),
+      subtitle: isEventsRestricted
+        ? undefined
+        : t("webhooks.flagship.commandCenter.acrossEndpoints"),
     },
     {
       id: "success-rate",
       label: t("webhooks.flagship.kpi.successRate"),
-      value: hasTraffic ? <bdi dir="ltr">{successRate.toFixed(1)}%</bdi> : "—",
+      value: isMetricsRestricted ? (
+        restrictedLabel
+      ) : hasTraffic ? (
+        <bdi dir="ltr">{successRate.toFixed(1)}%</bdi>
+      ) : (
+        "—"
+      ),
       icon: CheckCircle2,
       isLoading: kpiLoading,
-      tone: !hasTraffic
-        ? "neutral"
-        : successRate >= 95
-          ? "success"
-          : successRate >= 80
-            ? "warning"
-            : "danger",
-      subtitle:
-        successRateDeltaPp !== null && Number.isFinite(successRateDeltaPp)
+      tone: "neutral",
+      subtitle: isMetricsRestricted
+        ? undefined
+        : successRateDeltaPp !== null && Number.isFinite(successRateDeltaPp)
           ? t("webhooks.flagship.commandCenter.deltaPp", {
               value: formatSignedNumber(successRateDeltaPp, 1),
               days: activeDays,
@@ -304,30 +308,34 @@ export function WebhooksView() {
           : summary
             ? t("webhooks.flagship.kpi.daysWindow", { days: activeDays })
             : t("webhooks.health.system"),
-      progress: hasTraffic
-        ? {
-            value: successRate,
-            max: 100,
-            variant: successRate >= 95 ? "default" : successRate >= 80 ? "warning" : "danger",
-          }
-        : undefined,
+      progress:
+        !isMetricsRestricted && hasTraffic
+          ? {
+              value: successRate,
+              max: 100,
+              variant: successRate >= 95 ? "default" : successRate >= 80 ? "warning" : "danger",
+            }
+          : undefined,
     },
     {
       id: "failed-deliveries",
       label: t("webhooks.flagship.kpi.failedDeadLetters"),
-      value: numbers.format(failedOrDlq),
+      value: isMetricsRestricted ? restrictedLabel : numbers.format(failedOrDlq),
       icon: AlertTriangle,
       isLoading: kpiLoading,
-      tone: failedOrDlq > 0 ? "danger" : "neutral",
+      tone: "neutral",
       trend:
-        failedDeltaPct !== null && Number.isFinite(failedDeltaPct)
+        !isMetricsRestricted && failedDeltaPct !== null && Number.isFinite(failedDeltaPct)
           ? { value: Number(failedDeltaPct.toFixed(1)) }
           : undefined,
       invertTrend: true,
-      subtitle:
-        failedOrDlq > 0 ? t("webhooks.health.needsAttention") : t("webhooks.health.allClear"),
+      subtitle: isMetricsRestricted
+        ? undefined
+        : failedOrDlq > 0
+          ? t("webhooks.health.needsAttention")
+          : t("webhooks.health.allClear"),
       action:
-        failedOrDlq > 0
+        !isMetricsRestricted && failedOrDlq > 0
           ? {
               label: t("webhooks.flagship.kpi.viewAction"),
               onClick: () => setCommandTab("failed"),
@@ -340,22 +348,24 @@ export function WebhooksView() {
         p95Latency !== null && p95Latency > 0
           ? t("webhooks.flagship.commandCenter.p95Latency")
           : t("webhooks.flagship.kpi.avgLatency"),
-      value:
-        p95Latency !== null && p95Latency > 0 ? (
-          <bdi dir="ltr">{numbers.format(Math.round(p95Latency))}</bdi>
-        ) : avgLatency > 0 ? (
-          <bdi dir="ltr">{numbers.format(Math.round(avgLatency))}</bdi>
-        ) : (
-          "—"
-        ),
+      value: isP95Restricted ? (
+        restrictedLabel
+      ) : p95Latency !== null && p95Latency > 0 ? (
+        <bdi dir="ltr">{numbers.format(Math.round(p95Latency))}</bdi>
+      ) : avgLatency > 0 ? (
+        <bdi dir="ltr">{numbers.format(Math.round(avgLatency))}</bdi>
+      ) : (
+        "—"
+      ),
       suffix:
-        (p95Latency !== null && p95Latency > 0) || avgLatency > 0
+        !isP95Restricted && ((p95Latency !== null && p95Latency > 0) || avgLatency > 0)
           ? t("webhooks.flagship.kpi.msUnit")
           : undefined,
       icon: Gauge,
       isLoading: kpiLoading,
-      subtitle:
-        p95Latency !== null && p95Latency > 0 && avgLatency > 0
+      subtitle: isP95Restricted
+        ? undefined
+        : p95Latency !== null && p95Latency > 0 && avgLatency > 0
           ? t("webhooks.flagship.commandCenter.avgLatencySub", {
               avg: numbers.format(Math.round(avgLatency)),
             })
@@ -396,7 +406,7 @@ export function WebhooksView() {
     if (statusFilter === "auto_disabled" && !isAuto) return false;
     if (statusFilter === "inactive" && isAuto) return false;
 
-    if (healthFilter !== "all") {
+    if (healthFilter !== "all" && !isMetricsRestricted) {
       const usage = dashboard.usageByWebhookId.get(item.id);
       const health = resolveEndpointHealth(
         item,
@@ -421,8 +431,8 @@ export function WebhooksView() {
   const isClientFiltered =
     statusFilter === "auto_disabled" ||
     statusFilter === "inactive" ||
-    healthFilter !== "all" ||
-    ownerFilter !== "all";
+    (!isMetricsRestricted && healthFilter !== "all") ||
+    (!isOwnerRestricted && ownerFilter !== "all");
 
   const displayVm = isClientFiltered
     ? {
@@ -460,6 +470,7 @@ export function WebhooksView() {
     integratedToolbar: true,
     hidePageHeader: true,
     stickyActions: true,
+    customTableProps: { enableResponsiveColumns: false },
     toolbarContent: canView ? (
       <div className="flex flex-wrap items-center gap-2">
         <Select
@@ -470,7 +481,7 @@ export function WebhooksView() {
         >
           <SelectTrigger
             aria-label={t("webhooks.flagship.table.envFilter")}
-            className="h-9 min-w-[132px] rounded-xl bg-nx-surface text-xs"
+            className="h-9 w-auto min-w-[130px] rounded-xl bg-nx-surface text-xs"
           >
             <SelectValue placeholder={t("webhooks.flagship.table.allEnvs")} />
           </SelectTrigger>
@@ -484,38 +495,42 @@ export function WebhooksView() {
           </SelectContent>
         </Select>
 
-        <Select
-          value={healthFilter}
-          onValueChange={(next) => {
-            if (isHealthFilter(next)) setHealthFilter(next);
-          }}
-        >
-          <SelectTrigger
-            aria-label={t("webhooks.flagship.commandCenter.healthFilterLabel")}
-            className="h-9 min-w-[126px] rounded-xl bg-nx-surface text-xs"
+        {!isMetricsRestricted && (
+          <Select
+            value={healthFilter}
+            onValueChange={(next) => {
+              if (isHealthFilter(next)) setHealthFilter(next);
+            }}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t("webhooks.flagship.commandCenter.allHealth")}</SelectItem>
-            <SelectItem value="healthy">
-              {t("webhooks.flagship.commandCenter.healthHealthy")}
-            </SelectItem>
-            <SelectItem value="degraded">
-              {t("webhooks.flagship.commandCenter.healthDegraded")}
-            </SelectItem>
-            <SelectItem value="auto_disabled">
-              {t("webhooks.flagship.commandCenter.healthAutoDisabled")}
-            </SelectItem>
-            <SelectItem value="idle">{t("webhooks.flagship.commandCenter.healthIdle")}</SelectItem>
-          </SelectContent>
-        </Select>
+            <SelectTrigger
+              aria-label={t("webhooks.flagship.commandCenter.healthFilterLabel")}
+              className="h-9 w-auto min-w-[130px] rounded-xl bg-nx-surface text-xs"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("webhooks.flagship.commandCenter.allHealth")}</SelectItem>
+              <SelectItem value="healthy">
+                {t("webhooks.flagship.commandCenter.healthHealthy")}
+              </SelectItem>
+              <SelectItem value="degraded">
+                {t("webhooks.flagship.commandCenter.healthDegraded")}
+              </SelectItem>
+              <SelectItem value="auto_disabled">
+                {t("webhooks.flagship.commandCenter.healthAutoDisabled")}
+              </SelectItem>
+              <SelectItem value="idle">
+                {t("webhooks.flagship.commandCenter.healthIdle")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        )}
 
         {!isOwnerRestricted && (
           <Select value={ownerFilter} onValueChange={setOwnerFilter}>
             <SelectTrigger
               aria-label={t("webhooks.flagship.commandCenter.ownerFilterLabel")}
-              className="h-9 min-w-[132px] rounded-xl bg-nx-surface text-xs"
+              className="h-9 w-auto min-w-[130px] rounded-xl bg-nx-surface text-xs"
             >
               <SelectValue />
             </SelectTrigger>
@@ -545,14 +560,14 @@ export function WebhooksView() {
         }}
       />
     ) : undefined,
-    // Strictly 8 visible columns (`0` hidden, zero Signing Secret column) balanced cleanly for Command Center
+    // 6 visible primary columns (646px) inside xl:col-span-9; Owner & Retry Policy defaultHidden for toggle
     columns: [
       {
         key: "url",
         label: t("webhooks.flagship.table.endpoint"),
         sortable: true,
         priority: "core",
-        width: "176px",
+        width: "210px",
         minWidth: 168,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
@@ -571,7 +586,7 @@ export function WebhooksView() {
             t("webhooks.untitled");
           return (
             <CellIdentity
-              className="w-full max-w-[168px]"
+              className="w-full max-w-[200px]"
               icon={Icon}
               iconAppearance="plain"
               iconTone={iconTone}
@@ -597,9 +612,9 @@ export function WebhooksView() {
       {
         key: "events",
         label: t("webhooks.flagship.table.events"),
-        priority: "secondary",
-        width: "100px",
-        minWidth: 94,
+        priority: "core",
+        width: "88px",
+        minWidth: 78,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (isEventsRestricted) {
             return (
@@ -623,7 +638,7 @@ export function WebhooksView() {
           return (
             <div className="flex max-w-full flex-nowrap items-center gap-1 whitespace-nowrap">
               <span
-                className="min-w-0 max-w-[68px] truncate rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 text-xs font-normal text-nx-ink-2"
+                className="min-w-0 max-w-[60px] truncate rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 text-xs font-normal text-nx-ink-2"
                 title={webhookEventLabel(t, first)}
               >
                 {webhookEventLabel(t, first)}
@@ -640,8 +655,8 @@ export function WebhooksView() {
       {
         key: "environment",
         label: t("webhooks.flagship.table.environment"),
-        priority: "secondary",
-        width: "80px",
+        priority: "core",
+        width: "84px",
         minWidth: 76,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const env = item.environment ?? "Production";
@@ -660,10 +675,13 @@ export function WebhooksView() {
       {
         key: "health",
         label: t("webhooks.flagship.commandCenter.healthCol"),
-        priority: "secondary",
-        width: "80px",
+        priority: "core",
+        width: "86px",
         minWidth: 76,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
+          if (isMetricsRestricted) {
+            return <span className="text-xs text-nx-ink-3">{restrictedLabel}</span>;
+          }
           const usage = dashboard.usageByWebhookId.get(item.id);
           const isAuto =
             usage?.isAutoDisabled || item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
@@ -701,14 +719,13 @@ export function WebhooksView() {
       {
         key: "retryPolicy",
         label: t("webhooks.flagship.commandCenter.retryPolicyCol"),
-        priority: "secondary",
-        width: "100px",
-        minWidth: 94,
+        priority: "detail",
+        defaultHidden: true,
+        width: "120px",
+        minWidth: 100,
         render: (_val: unknown, item: WebhookSubscriptionListItem) =>
           isRetryStrategyRestricted || isMaxRetriesRestricted ? (
-            <span className="text-xs text-nx-ink-3">
-              {t("webhooks.flagship.posture.restricted")}
-            </span>
+            <span className="text-xs text-nx-ink-3">{restrictedLabel}</span>
           ) : (
             <span className="block truncate whitespace-nowrap text-xs text-nx-ink-2 tabular-nums">
               {t("webhooks.flagship.commandCenter.retriesAttemptsShort", {
@@ -721,9 +738,9 @@ export function WebhooksView() {
       {
         key: "lastDeliveryAt",
         label: t("webhooks.flagship.table.lastDelivery"),
-        priority: "secondary",
-        width: "84px",
-        minWidth: 80,
+        priority: "core",
+        width: "86px",
+        minWidth: 76,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => (
           <div className="whitespace-nowrap">
             {item.lastDeliveryAt ? (
@@ -739,14 +756,13 @@ export function WebhooksView() {
       {
         key: "ownerName",
         label: t("webhooks.flagship.table.owner"),
-        priority: "secondary",
-        width: "86px",
-        minWidth: 80,
+        priority: "detail",
+        defaultHidden: true,
+        width: "110px",
+        minWidth: 96,
         render: (_val: unknown, item: WebhookSubscriptionListItem) =>
           isOwnerRestricted ? (
-            <span className="text-xs text-nx-ink-3">
-              {t("webhooks.flagship.posture.restricted")}
-            </span>
+            <span className="text-xs text-nx-ink-3">{restrictedLabel}</span>
           ) : item.ownerName ? (
             <CellAvatar
               name={item.ownerName}
@@ -764,8 +780,8 @@ export function WebhooksView() {
         key: "isActive",
         label: t("webhooks.flagship.table.status"),
         priority: "core",
-        width: "76px",
-        minWidth: 72,
+        width: "92px",
+        minWidth: 76,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
@@ -966,24 +982,24 @@ export function WebhooksView() {
             >
               <TabsList
                 aria-label={t("webhooks.flagship.commandCenter.tabsLabel")}
-                className="flex w-full max-w-full justify-start overflow-x-auto sm:w-auto"
+                className="flex w-full max-w-full justify-start overflow-x-auto scroll-px-2 sm:w-auto"
               >
-                <TabsTrigger value="endpoints" className="gap-1.5">
+                <TabsTrigger value="endpoints" className="shrink-0 gap-1.5 whitespace-nowrap">
                   <WebhookIcon className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                   <span>{t("webhooks.flagship.commandCenter.tabEndpoints")}</span>
                 </TabsTrigger>
-                <TabsTrigger value="deliveries" className="gap-1.5">
+                <TabsTrigger value="deliveries" className="shrink-0 gap-1.5 whitespace-nowrap">
                   <Send className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                   <span>{t("webhooks.flagship.commandCenter.tabDeliveries")}</span>
                 </TabsTrigger>
-                <TabsTrigger value="catalog" className="gap-1.5">
+                <TabsTrigger value="catalog" className="shrink-0 gap-1.5 whitespace-nowrap">
                   <BookOpen className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                   <span>{t("webhooks.flagship.commandCenter.tabEventCatalog")}</span>
                 </TabsTrigger>
-                <TabsTrigger value="failed" className="gap-1.5">
+                <TabsTrigger value="failed" className="shrink-0 gap-1.5 whitespace-nowrap">
                   <AlertTriangle className="size-3.5" strokeWidth={1.6} aria-hidden="true" />
                   <span>{t("webhooks.flagship.commandCenter.tabFailedEvents")}</span>
-                  {failedOrDlq > 0 && (
+                  {!isMetricsRestricted && failedOrDlq > 0 && (
                     <Badge
                       variant="secondary"
                       className="ms-1 h-5 min-w-[20px] px-1.5 py-0.5 text-xs tabular-nums leading-normal"
@@ -995,8 +1011,8 @@ export function WebhooksView() {
               </TabsList>
 
               <TabsContent value="endpoints" className="mt-0">
-                <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17.5rem]">
-                  <div className="min-w-0 space-y-4">
+                <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+                  <div className="min-w-0 space-y-4 xl:col-span-9">
                     <GenericCrudView viewModel={displayVm} config={config} />
                     <WebhookRecentDeliveriesCard
                       items={recentQuery.items}
@@ -1014,13 +1030,15 @@ export function WebhooksView() {
                       isEventsRestricted={isEventsRestricted}
                     />
                   </div>
-                  <WebhookCommandCenterRail
-                    summary={summary}
-                    isLoading={dashboard.isLoading}
-                    isUnavailable={dashboard.isUnavailable}
-                    days={activeDays}
-                    isMetricsRestricted={isMetricsRestricted}
-                  />
+                  <div className="min-w-0 xl:col-span-3">
+                    <WebhookCommandCenterRail
+                      summary={summary}
+                      isLoading={dashboard.isLoading}
+                      isUnavailable={dashboard.isUnavailable}
+                      days={activeDays}
+                      isMetricsRestricted={isMetricsRestricted}
+                    />
+                  </div>
                 </div>
               </TabsContent>
 

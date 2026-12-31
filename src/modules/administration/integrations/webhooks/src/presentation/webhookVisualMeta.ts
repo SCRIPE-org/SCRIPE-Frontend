@@ -171,6 +171,7 @@ export function formatRetryDelayCompact(
   seconds: number,
   t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
+  if (!Number.isFinite(seconds)) return "—";
   const safe = Math.max(0, Math.round(seconds));
   if (safe < 60) {
     return t("webhooks.flagship.retry.secondsShort", { value: safe });

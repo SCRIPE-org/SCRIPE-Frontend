@@ -189,7 +189,7 @@ export function WebhookRecentDeliveriesCard({
                     <TableCell className="whitespace-nowrap text-xs text-nx-ink-2 tabular-nums">
                       {formatRelativeTimeCompact(row.createdAt, language)}
                     </TableCell>
-                    <TableCell className="max-w-[160px] truncate text-xs font-medium text-nx-ink">
+                    <TableCell className="max-w-[240px] truncate text-xs font-medium text-nx-ink">
                       {(() => {
                         const label =
                           (!isNameRestricted ? row.endpointName : null) ||
@@ -232,7 +232,7 @@ export function WebhookRecentDeliveriesCard({
                       </bdi>
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-end font-mono text-xs text-nx-ink-2 tabular-nums">
-                      <bdi dir="ltr">{formatLatencyDisplay(row.latencyMs, t)}</bdi>
+                      <bdi>{formatLatencyDisplay(row.latencyMs, t)}</bdi>
                     </TableCell>
                   </TableRow>
                 ))}

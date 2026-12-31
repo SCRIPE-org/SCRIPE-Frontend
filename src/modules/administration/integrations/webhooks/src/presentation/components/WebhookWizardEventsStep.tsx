@@ -158,7 +158,7 @@ export function WebhookWizardEventsStep({ vm }: WebhookWizardEventsStepProps) {
           )}
 
           {vm.isLoadingEvents ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {Array.from({ length: 4 }, (_, i) => (
                 <Skeleton key={i} className="h-36 rounded-xl" />
               ))}
@@ -169,7 +169,7 @@ export function WebhookWizardEventsStep({ vm }: WebhookWizardEventsStepProps) {
               <p>{t("webhooks.form.noEventsFound")}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {categories.map(([category, events]) => {
                 const allCatSelected = events.every((e) => vm.selectedEvents.includes(e.key));
                 const someCatSelected = events.some((e) => vm.selectedEvents.includes(e.key));
@@ -230,12 +230,12 @@ export function WebhookWizardEventsStep({ vm }: WebhookWizardEventsStepProps) {
                               className="mt-0.5"
                             />
                             <div className="min-w-0 flex-1">
-                              <span className="block truncate text-xs font-medium text-nx-ink">
+                              <span className="block text-xs font-medium text-nx-ink">
                                 {webhookEventLabel(t, event.key, event.description)}
                               </span>
                               <bdi
                                 dir="ltr"
-                                className="block truncate font-mono text-xs text-nx-ink-3"
+                                className="block break-all font-mono text-xs text-nx-ink-3"
                               >
                                 {event.key}
                               </bdi>

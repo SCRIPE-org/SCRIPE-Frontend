@@ -130,6 +130,9 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
   const ownerQuery = useWebhookOwnerOptions(true);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<WizardStep>("endpoint");
+  const [visitedSteps, setVisitedSteps] = useState<ReadonlySet<WizardStep>>(
+    () => new Set<WizardStep>(["endpoint"]),
+  );
   const [showAllUseCases, setShowAllUseCases] = useState(
     () => !PRIMARY_USE_CASES.includes(vm.useCase),
   );
@@ -153,6 +156,12 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
 
   function goToStep(next: WizardStep) {
     setStep(next);
+    setVisitedSteps((prev) => {
+      if (prev.has(next)) return prev;
+      const copy = new Set(prev);
+      copy.add(next);
+      return copy;
+    });
     queueMicrotask(() => headingRef.current?.focus({ preventScroll: true }));
   }
 
@@ -213,33 +222,33 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
       aria-labelledby="webhook-wizard-title"
       className="mx-auto w-full min-w-0 max-w-7xl space-y-4"
     >
+      <header className="flex min-w-0 items-start gap-3">
+        <EntityIconTile icon={WebhookIcon} tone="lime" size="lg" />
+        <div className="min-w-0">
+          <h1
+            id="webhook-wizard-title"
+            className="text-2xl font-semibold leading-tight text-nx-ink"
+          >
+            {t("webhooks.wizard.title")}
+          </h1>
+          <p className="mt-0.5 max-w-prose text-sm leading-relaxed text-nx-ink-2">
+            {t("webhooks.wizard.subtitle")}
+          </p>
+        </div>
+      </header>
+
+      <HorizontalStepper
+        steps={stepperItems}
+        activeIndex={index}
+        onStepSelect={(nextIdx) => {
+          const target = STEPS[nextIdx];
+          if (target) goToStep(target);
+        }}
+        ariaLabel={t("webhooks.wizard.title")}
+      />
+
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
-          <header className="flex min-w-0 items-start gap-3">
-            <EntityIconTile icon={WebhookIcon} tone="lime" size="lg" />
-            <div className="min-w-0">
-              <h1
-                id="webhook-wizard-title"
-                className="text-2xl font-semibold leading-tight text-nx-ink"
-              >
-                {t("webhooks.wizard.title")}
-              </h1>
-              <p className="mt-0.5 max-w-prose text-sm leading-relaxed text-nx-ink-2">
-                {t("webhooks.wizard.subtitle")}
-              </p>
-            </div>
-          </header>
-
-          <HorizontalStepper
-            steps={stepperItems}
-            activeIndex={index}
-            onStepSelect={(nextIdx) => {
-              const target = STEPS[nextIdx];
-              if (target) goToStep(target);
-            }}
-            ariaLabel={t("webhooks.wizard.title")}
-          />
-
           <div className="min-w-0 overflow-hidden rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="flex items-center gap-3 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] px-5 py-3.5 sm:px-6">
               <EntityIconTile icon={StepIcon} tone="lime" size="sm" />
@@ -509,7 +518,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                         <div>
                           <dt className="text-nx-ink-3">{t("webhooks.maxRetries")}</dt>
                           <dd className="mt-0.5 font-semibold tabular-nums text-nx-ink">
-                            {numbers.format(vm.maxRetries)}
+                            {Number.isFinite(vm.maxRetries) ? numbers.format(vm.maxRetries) : "—"}
                           </dd>
                         </div>
                         <div>
@@ -517,7 +526,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                             {t("webhooks.flagship.retry.timeoutLabel")}
                           </dt>
                           <dd className="mt-0.5 font-semibold tabular-nums text-nx-ink">
-                            <bdi dir="ltr">{formatRetryDelayCompact(vm.timeoutSeconds, t)}</bdi>
+                            <bdi>{formatRetryDelayCompact(vm.timeoutSeconds, t)}</bdi>
                           </dd>
                         </div>
                         <div>
@@ -665,9 +674,9 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
           vm={vm}
           endpointValid={endpointValid}
           eventsValid={eventsValid}
-          deliveryValid={deliveryValid}
-          securityValid={securityValid}
-          reviewReady={vm.isValid}
+          deliveryValid={visitedSteps.has("delivery") && deliveryValid}
+          securityValid={visitedSteps.has("security") && securityValid}
+          reviewReady={index >= 4 && vm.isValid}
         />
       </div>
     </section>

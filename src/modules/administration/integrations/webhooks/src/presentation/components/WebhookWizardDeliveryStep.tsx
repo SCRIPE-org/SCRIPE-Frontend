@@ -68,6 +68,10 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
     };
   }, []);
 
+  const hasFiniteRetryParams =
+    Number.isFinite(vm.maxRetries) &&
+    Number.isFinite(vm.initialRetryDelaySeconds) &&
+    Number.isFinite(vm.maxRetryDelaySeconds);
   const scheduleSeconds = computeRetryScheduleSeconds(
     vm.maxRetries,
     vm.initialRetryDelaySeconds,
@@ -172,7 +176,7 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               {t("webhooks.flagship.wizard.retryMaxAttemptsTile")}
             </dt>
             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-nx-ink">
-              {numbers.format(vm.maxRetries)}
+              {Number.isFinite(vm.maxRetries) ? numbers.format(vm.maxRetries) : "—"}
             </dd>
           </div>
           <div className="px-3 py-2.5">
@@ -180,7 +184,7 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               {t("webhooks.flagship.wizard.retryInitialDelayTile")}
             </dt>
             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-nx-ink">
-              <bdi dir="ltr">{formatRetryDelayCompact(vm.initialRetryDelaySeconds, t)}</bdi>
+              <bdi>{formatRetryDelayCompact(vm.initialRetryDelaySeconds, t)}</bdi>
             </dd>
           </div>
           <div className="px-3 py-2.5">
@@ -196,7 +200,7 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               {t("webhooks.flagship.wizard.retryMaxDelayTile")}
             </dt>
             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-nx-ink">
-              <bdi dir="ltr">{formatRetryDelayCompact(vm.maxRetryDelaySeconds, t)}</bdi>
+              <bdi>{formatRetryDelayCompact(vm.maxRetryDelaySeconds, t)}</bdi>
             </dd>
           </div>
         </dl>
@@ -297,12 +301,14 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
         </div>
 
         <p className="text-xs text-nx-ink-2">
-          {scheduleSeconds.length === 0
-            ? t("webhooks.flagship.retry.noRetries")
-            : t("webhooks.flagship.retry.schedulePreview", {
-                total: formatRetryDelayCompact(totalDurationSec, t),
-                steps: `${timelineSteps}${scheduleSeconds.length > 6 ? ", …" : ""}`,
-              })}
+          {!hasFiniteRetryParams
+            ? "—"
+            : scheduleSeconds.length === 0
+              ? t("webhooks.flagship.retry.noRetries")
+              : t("webhooks.flagship.retry.schedulePreview", {
+                  total: formatRetryDelayCompact(totalDurationSec, t),
+                  steps: `${timelineSteps}${scheduleSeconds.length > 6 ? ", …" : ""}`,
+                })}
         </p>
       </section>
 
@@ -451,8 +457,12 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
         </pre>
       </section>
 
-      <Separator />
-      <WebhookFormCustomFieldsSection vm={vm} />
+      {(vm.customFieldsLoading || vm.customFieldConfigs.length > 0) && (
+        <>
+          <Separator />
+          <WebhookFormCustomFieldsSection vm={vm} hideWhenEmpty />
+        </>
+      )}
     </div>
   );
 }

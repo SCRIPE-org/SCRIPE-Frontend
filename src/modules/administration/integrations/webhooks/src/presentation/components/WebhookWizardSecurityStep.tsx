@@ -53,7 +53,7 @@ export function WebhookWizardSecurityStep({
   ownerOptions,
   isLoadingOwners,
 }: WebhookWizardSecurityStepProps) {
-  const { t } = useI18n();
+  const { t, direction } = useI18n();
   const [alertRateDraft, setAlertRateDraft] = useState(() => String(vm.alertFailureRatePercent));
   const [alertWindowDraft, setAlertWindowDraft] = useState(() => String(vm.alertWindowMinutes));
 
@@ -159,7 +159,7 @@ export function WebhookWizardSecurityStep({
         <div className="flex flex-wrap items-center gap-2">
           <Input
             id="wizard-tag-input"
-            dir="ltr"
+            dir={vm.tagDraft ? "ltr" : direction}
             value={vm.tagDraft}
             onChange={(e) => vm.setTagDraft(e.target.value)}
             onKeyDown={(e) => {

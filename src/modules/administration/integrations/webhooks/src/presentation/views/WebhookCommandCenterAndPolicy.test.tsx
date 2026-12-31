@@ -58,6 +58,145 @@ vi.mock("@core/cache", () => ({
   useModuleQueryScope: () => ({ tenantScope: "scope-w6", epoch: 1, isScopeReady: true }),
   isContextEpochStale: () => false,
 }));
+vi.mock("@core/hooks/use-permissions", () => ({
+  usePermissions: () => ({ hasPermission: () => true }),
+}));
+vi.mock("@core/hooks/use-module-locales", () => ({
+  useModuleLocales: () => {},
+}));
+vi.mock("@core/crud", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@core/crud")>();
+  return {
+    ...actual,
+    GenericCrudView: ({
+      config,
+      viewModel,
+    }: {
+      config: {
+        toolbarContent?: ReactNode;
+        columns: Array<{ key: string; render?: (val: unknown, item: unknown) => ReactNode }>;
+      };
+      viewModel: { items: unknown[] };
+    }) => {
+      const healthCol = config.columns.find((c) => c.key === "health");
+      return (
+        <div data-testid="mock-crud-view">
+          <div data-testid="mock-crud-toolbar">{config.toolbarContent}</div>
+          <div data-testid="mock-crud-health-cells">
+            {viewModel.items.map((item, idx) => (
+              <div key={idx}>{healthCol?.render?.(undefined, item)}</div>
+            ))}
+          </div>
+        </div>
+      );
+    },
+  };
+});
+vi.mock("../viewmodels/useWebhooksViewModel", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../viewmodels/useWebhooksViewModel")>();
+  return {
+    ...actual,
+    useWebhooksViewModel: () => ({
+      vm: {
+        items: [
+          {
+            id: "wh-fls-1",
+            url: "https://hooks.example.org/orders",
+            name: "Orders Hook",
+            description: "Orders",
+            environment: "Production",
+            useCase: "system_integration",
+            iconKey: "webhook",
+            iconColor: "sky",
+            events: ["order.created", "order.updated"],
+            subscribeAllEvents: false,
+            isActive: true,
+            isAutoDisabled: false,
+            maxRetries: 3,
+            retryBackoffStrategy: "Exponential",
+            lastDeliveryAt: null,
+            totalDeliveries: 500,
+            successfulDeliveries: 495,
+            failedDeliveries: 5,
+            successRate: 99,
+            ownerName: "Seif",
+            ownerInitials: "SM",
+            ownerUserId: "u-1",
+          },
+        ],
+        pagination: { itemsCount: 1, page: 1, pageSize: 10 },
+        refreshItems: vi.fn(),
+      },
+      statusFilter: "all",
+      setStatusFilter: vi.fn(),
+      environmentFilter: "all",
+      setEnvironmentFilter: vi.fn(),
+      getConfigBase: () => ({
+        createFields: [],
+        editFields: [],
+        getItemDisplayName: () => "Orders Hook",
+        deleteService: vi.fn(),
+        permissions: {
+          view: "webhooks.view",
+          create: "webhooks.create",
+          update: "webhooks.update",
+        },
+      }),
+      handleToggle: vi.fn(),
+      handleReplayActive: vi.fn(),
+      isReplayingActive: false,
+      healthSummary: null,
+      isLoadingHealth: false,
+    }),
+  };
+});
+vi.mock("../viewmodels/useWebhookDashboardSummary", () => ({
+  useWebhookDashboardSummary: () => ({
+    summary: {
+      days: 30,
+      totalEndpoints: 1,
+      activeEndpoints: 1,
+      disabledEndpoints: 0,
+      autoDisabledEndpoints: 0,
+      totalEventSubscriptions: 7,
+      totalDeliveriesPeriod: 500,
+      previousPeriodDeliveries: 450,
+      deltaPct: 11.1,
+      deliveredCount: 495,
+      failedCount: 5,
+      deadLetteredCount: 2,
+      retryingCount: 0,
+      successRatePct: 99,
+      avgLatencyMs: 120,
+      p95LatencyMs: 245,
+      activeEndpointsDelta: null,
+      successRateDeltaPp: 0.4,
+      failedDeltaPct: -10,
+      dailyTrend: [],
+      topEndpoints: [],
+      perEndpointUsage: [],
+      autoDisabledIds: [],
+    },
+    usageByWebhookId: new Map(),
+    autoDisabledIds: new Set<string>(),
+    isLoading: false,
+    isUnavailable: false,
+    refetch: vi.fn(),
+  }),
+}));
+vi.mock("../viewmodels/useWebhookRecentDeliveries", () => ({
+  useWebhookRecentDeliveries: () => ({
+    items: [],
+    totalCount: 0,
+    isLoading: false,
+    isFetching: false,
+    isUnavailable: false,
+    refetch: vi.fn(),
+  }),
+}));
+vi.mock("../components/WebhookCommandCenterRail", () => ({
+  WebhookCommandCenterRail: () => <aside data-testid="mock-cc-rail" />,
+}));
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: { webhookRepository: repo },
 }));
@@ -67,6 +206,7 @@ import { WebhookEventCatalogPanel } from "../components/WebhookEventCatalogPanel
 import { WebhookRepository } from "../../data/repositories/WebhookRepository";
 import { WebhookIntelligenceDeck } from "../components/WebhookIntelligenceDeck";
 import { WebhookEditView } from "./WebhookEditView";
+import { WebhooksView } from "./WebhooksView";
 
 function renderWithClient(ui: ReactNode) {
   const client = new QueryClient({
@@ -302,10 +442,11 @@ describe("WebhookEditView W6 policy, alerting, tags, and FLS", () => {
     expect(screen.queryByLabelText("webhooks.flagship.tags.label")).not.toBeInTheDocument();
   });
 
-  it("masks FLS-restricted Delivery Health telemetry on edit right rail", async () => {
+  it("masks FLS-restricted Delivery Health telemetry and retry schedule preview on edit", async () => {
     restrictSet.add("successRate");
     restrictSet.add("successfulDeliveries");
     restrictSet.add("failedDeliveries");
+    restrictSet.add("retryBackoffStrategy");
 
     renderWithClient(<WebhookEditView webhookId="wh-w6" />);
     await waitFor(() =>
@@ -313,6 +454,7 @@ describe("WebhookEditView W6 policy, alerting, tags, and FLS", () => {
     );
 
     expect(screen.queryByText("webhooks.flagship.edit.deliveryHealthy")).not.toBeInTheDocument();
+    expect(screen.queryByText("webhooks.flagship.retry.schedulePreview")).not.toBeInTheDocument();
     expect(screen.getAllByText("webhooks.flagship.posture.restricted").length).toBeGreaterThan(2);
   });
 });
@@ -439,5 +581,36 @@ describe("WebhookRepository recent deliveries & Command Center FLS", () => {
     expect(container.textContent).not.toContain("billing.invoice_paid");
     expect(container.textContent).not.toContain("420");
     expect(screen.getAllByText("webhooks.flagship.posture.restricted").length).toBeGreaterThan(3);
+  });
+
+  it("masks Command Center KPIs, Failed tab badge, health column, and hides healthFilter under FLS", () => {
+    restrictSet.clear();
+    restrictSet.add("events");
+    restrictSet.add("totalDeliveries");
+    restrictSet.add("successfulDeliveries");
+    restrictSet.add("failedDeliveries");
+    restrictSet.add("successRate");
+
+    const { container } = renderWithClient(<WebhooksView />);
+
+    expect(container.textContent).not.toContain("99.0%");
+    expect(container.textContent).not.toContain("245");
+    expect(container.textContent).not.toContain("120");
+    expect(
+      screen.queryByRole("combobox", { name: "webhooks.flagship.commandCenter.healthFilterLabel" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("mock-crud-health-cells").textContent).toContain(
+      "webhooks.flagship.posture.restricted",
+    );
+    expect(screen.getByTestId("mock-crud-health-cells").textContent).not.toContain(
+      "webhooks.flagship.commandCenter.healthHealthy",
+    );
+    const failedTab = screen.getByRole("tab", {
+      name: /webhooks\.flagship\.commandCenter\.tabFailedEvents/,
+    });
+    expect(failedTab.textContent).not.toContain("2");
+    expect(
+      screen.getAllByText("webhooks.flagship.posture.restricted").length,
+    ).toBeGreaterThanOrEqual(5);
   });
 });

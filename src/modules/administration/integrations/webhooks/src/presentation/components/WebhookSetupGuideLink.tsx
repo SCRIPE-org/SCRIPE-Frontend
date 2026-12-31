@@ -4,6 +4,7 @@ import { BookOpen, ExternalLink } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
+import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 
 function setupGuideHref(hash?: string) {
@@ -38,7 +39,7 @@ export function WebhookSetupGuideLink({
   const href = setupGuideHref(hash);
   if (!href) return null;
   return (
-    <Button asChild variant={variant} size={size} className={className ?? "gap-1.5"}>
+    <Button asChild variant={variant} size={size} className={cn("gap-1.5", className)}>
       <Link href={href} target="_blank" rel="noopener noreferrer">
         <BookOpen aria-hidden="true" className="size-4" strokeWidth={1.75} />
         {t("webhooks.setupGuideLink")}

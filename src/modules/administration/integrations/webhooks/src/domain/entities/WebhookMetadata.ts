@@ -97,6 +97,13 @@ export function computeRetryScheduleSeconds(
   maxDelaySeconds: number,
   strategy: WebhookRetryBackoffStrategy,
 ): number[] {
+  if (
+    !Number.isFinite(maxRetries) ||
+    !Number.isFinite(initialDelaySeconds) ||
+    !Number.isFinite(maxDelaySeconds)
+  ) {
+    return [];
+  }
   const safeMaxRetries = Math.min(10, Math.max(0, Math.round(maxRetries)));
   const safeInitial = Math.min(300, Math.max(1, Math.round(initialDelaySeconds)));
   const safeMaxDelay = Math.min(86400, Math.max(safeInitial, Math.round(maxDelaySeconds)));

@@ -860,7 +860,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
               </div>
             </div>
             <div className="min-w-0 space-y-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1.3fr)]">
                 {!maxRetriesRestricted ? (
                   <div className="space-y-1.5">
                     <Label htmlFor="edit-max-retries" className="text-xs font-medium text-nx-ink">
@@ -948,7 +948,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1.3fr)]">
                 {!maxDelayRestricted ? (
                   <div className="space-y-1.5">
                     <Label htmlFor="edit-max-delay" className="text-xs font-medium text-nx-ink">
@@ -1031,11 +1031,14 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 )}
               </div>
 
-              {!maxRetriesRestricted && !initialDelayRestricted && !maxDelayRestricted && (
-                <p className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] px-3 py-2 text-xs text-nx-ink-2 tabular-nums">
-                  {schedulePreviewText}
-                </p>
-              )}
+              {!maxRetriesRestricted &&
+                !initialDelayRestricted &&
+                !maxDelayRestricted &&
+                !retryStrategyRestricted && (
+                  <p className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] px-3 py-2 text-xs text-nx-ink-2 tabular-nums">
+                    {schedulePreviewText}
+                  </p>
+                )}
 
               {!deadLetterRestricted && (
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] px-3.5 py-2.5">
@@ -1277,7 +1280,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                   <div className="flex items-center gap-2">
                     <Input
                       id="edit-webhook-tags"
-                      dir="ltr"
+                      dir={tagInput ? "ltr" : direction}
                       value={tagInput}
                       disabled={draft.tags.length >= MAX_WEBHOOK_TAGS}
                       onChange={(e) => {
@@ -1321,7 +1324,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 {t("webhooks.flagship.edit.deliveryHealthTitle")}
               </CardTitle>
               <CardDescription className="text-xs text-nx-ink-3">
-                {t("webhooks.flagship.kpi.daysWindow", { days: 7 })}
+                {t("webhooks.flagship.kpi.daysWindow", { days: 30 })}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -1414,16 +1417,17 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                     ? "webhooks.flagship.posture.restricted"
                     : "webhooks.analytics.noData",
                 )}
-                height={92}
+                height={68}
                 skeletonType="chart"
               >
                 <ScripeAreaChart
                   ariaLabel={t("webhooks.flagship.edit.deliveryHealthTitle")}
                   data={sparkData7d}
                   xKey="date"
-                  height={92}
+                  height={68}
                   showGrid={false}
                   showLegend={false}
+                  compactAxes
                   xTickFormatter={(value) => formatChartDayTick(value, language)}
                   tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
                   series={[
@@ -1576,7 +1580,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
             disabled={!canSave}
             loading={detailVm.isUpdating}
             onClick={() => vm.save()}
-            className="min-w-32 gap-1.5 font-semibold"
+            className="min-w-32 gap-1.5 font-semibold disabled:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,var(--nx-line))] disabled:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,var(--nx-surface))] disabled:text-nx-ink-2"
           >
             {!detailVm.isUpdating && (
               <Check className="size-4" strokeWidth={2.25} aria-hidden="true" />

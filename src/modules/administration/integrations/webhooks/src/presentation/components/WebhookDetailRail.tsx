@@ -75,35 +75,6 @@ export function WebhookDetailRail({
   const hasTraffic = !totalRestricted && webhook.totalDeliveries > 0;
   const errorRatePct = hasTraffic ? (webhook.failedDeliveries / webhook.totalDeliveries) * 100 : 0;
   const hasP95 = !p95Restricted && analytics !== null && analytics.p95LatencyMs > 0;
-  const isHealthy =
-    webhook.isActive &&
-    !webhook.isAutoDisabled &&
-    (healthMetricsRestricted || !hasTraffic || webhook.successRate >= 95) &&
-    (!hasP95 || analytics.p95LatencyMs <= 2000);
-
-  const healthBadgeVariant = healthMetricsRestricted
-    ? "secondary"
-    : !webhook.isActive
-      ? "secondary"
-      : webhook.isAutoDisabled
-        ? "danger"
-        : isHealthy
-          ? "success"
-          : "warning";
-  const healthLabelKey = healthMetricsRestricted
-    ? "webhooks.flagship.posture.restricted"
-    : !webhook.isActive
-      ? "webhooks.flagship.edit.deliveryPaused"
-      : isHealthy
-        ? "webhooks.flagship.edit.deliveryHealthy"
-        : "webhooks.flagship.edit.deliveryDegraded";
-  const healthHintKey = healthMetricsRestricted
-    ? "webhooks.flagship.detail.slaPending"
-    : !webhook.isActive
-      ? "webhooks.flagship.edit.deliveryPausedHint"
-      : isHealthy
-        ? "webhooks.flagship.edit.deliveryHealthyHint"
-        : "webhooks.flagship.edit.deliveryDegradedHint";
 
   const slaItems = [
     {
@@ -111,7 +82,13 @@ export function WebhookDetailRail({
       label: t("webhooks.flagship.detail.slaReachable"),
       pass: webhook.isActive && !webhook.isAutoDisabled,
       pending: false,
-      detail: undefined as string | undefined,
+      detail: t(
+        webhook.isActive && !webhook.isAutoDisabled
+          ? "webhooks.status.active"
+          : webhook.isAutoDisabled
+            ? "webhooks.status.autoDisabled"
+            : "webhooks.status.inactive",
+      ),
     },
     {
       key: "success",
@@ -141,6 +118,36 @@ export function WebhookDetailRail({
       detail: hasP95 ? formatLatencyDisplay(analytics.p95LatencyMs, t) : undefined,
     },
   ];
+
+  const allMeasuredSlaPassing = slaItems.every((item) => item.pending || item.pass);
+  const isHealthy =
+    webhook.isActive &&
+    !webhook.isAutoDisabled &&
+    (healthMetricsRestricted || allMeasuredSlaPassing);
+
+  const healthBadgeVariant = healthMetricsRestricted
+    ? "secondary"
+    : !webhook.isActive
+      ? "secondary"
+      : webhook.isAutoDisabled
+        ? "danger"
+        : isHealthy
+          ? "success"
+          : "warning";
+  const healthLabelKey = healthMetricsRestricted
+    ? "webhooks.flagship.posture.restricted"
+    : !webhook.isActive
+      ? "webhooks.flagship.edit.deliveryPaused"
+      : isHealthy
+        ? "webhooks.flagship.edit.deliveryHealthy"
+        : "webhooks.flagship.edit.deliveryDegraded";
+  const healthHintKey = healthMetricsRestricted
+    ? "webhooks.flagship.detail.slaPending"
+    : !webhook.isActive
+      ? "webhooks.flagship.edit.deliveryPausedHint"
+      : isHealthy
+        ? "webhooks.flagship.edit.deliveryHealthyHint"
+        : "webhooks.flagship.edit.deliveryDegradedHint";
 
   const posture = computeWebhookSecurityPosture({
     url: webhook.url,
@@ -209,9 +216,7 @@ export function WebhookDetailRail({
                 initialDelayRestricted ? (
                   restrictedLabel
                 ) : (
-                  <bdi dir="ltr">
-                    {formatRetryDelayCompact(webhook.initialRetryDelaySeconds, t)}
-                  </bdi>
+                  <bdi>{formatRetryDelayCompact(webhook.initialRetryDelaySeconds, t)}</bdi>
                 )
               }
             />
@@ -222,7 +227,7 @@ export function WebhookDetailRail({
                 maxDelayRestricted ? (
                   restrictedLabel
                 ) : (
-                  <bdi dir="ltr">{formatRetryDelayCompact(webhook.maxRetryDelaySeconds, t)}</bdi>
+                  <bdi>{formatRetryDelayCompact(webhook.maxRetryDelaySeconds, t)}</bdi>
                 )
               }
             />
@@ -233,7 +238,7 @@ export function WebhookDetailRail({
                 timeoutRestricted ? (
                   restrictedLabel
                 ) : (
-                  <bdi dir="ltr">{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>
+                  <bdi>{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>
                 )
               }
             />
@@ -314,7 +319,9 @@ export function WebhookDetailRail({
                       {t("webhooks.flagship.detail.slaPending")}
                     </span>
                   ) : (
-                    <bdi dir="ltr">{item.detail ?? "—"}</bdi>
+                    <bdi dir={item.key === "success" || item.key === "error" ? "ltr" : undefined}>
+                      {item.detail ?? "—"}
+                    </bdi>
                   )}
                 </span>
               </li>

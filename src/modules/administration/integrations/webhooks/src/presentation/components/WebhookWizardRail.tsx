@@ -113,7 +113,7 @@ export function WebhookWizardRail({
               </dd>
             </div>
             <div className="rounded-lg border border-nx-line bg-nx-surface p-2 text-center">
-              <dt className="truncate text-nx-ink-3">{t("webhooks.flagship.wizard.envLabel")}</dt>
+              <dt className="truncate text-nx-ink-3">{t("webhooks.flagship.wizard.envTile")}</dt>
               <dd className="mt-0.5">
                 <Badge
                   variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
@@ -128,7 +128,7 @@ export function WebhookWizardRail({
                 {t("webhooks.flagship.wizard.retryProfileTile")}
               </dt>
               <dd className="mt-0.5 truncate text-xs font-semibold text-nx-ink">
-                {t(`webhooks.flagship.retry.${vm.retryBackoffStrategy}`)}
+                {t(`webhooks.flagship.retry.${vm.retryBackoffStrategy}Short`)}
               </dd>
             </div>
           </dl>

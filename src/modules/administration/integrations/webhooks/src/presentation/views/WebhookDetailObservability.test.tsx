@@ -282,8 +282,15 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
     // Delivery Attempts, Recent Failures, Retry Policy, Operational Health SLA
     expect(screen.getByText("webhooks.flagship.detail.endpointOverviewTitle")).toBeInTheDocument();
     expect(screen.getByText("webhooks.flagship.detail.deliveryAttemptsTitle")).toBeInTheDocument();
+    expect(
+      screen.getByText("webhooks.flagship.detail.deliveryAttemptsSubtitle"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("webhooks.flagship.commandCenter.recentDeliveriesSubtitle"),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("webhooks.flagship.detail.retryPolicyTitle")).toBeInTheDocument();
     expect(screen.getByText("webhooks.flagship.detail.operationalHealthTitle")).toBeInTheDocument();
+    expect(screen.getAllByText("webhooks.status.active").length).toBeGreaterThanOrEqual(3);
     expect(screen.getByText("Upstream 502", { exact: false })).toBeInTheDocument();
 
     // Audit Timeline loaded through useWebhookAuditTimeline
@@ -330,5 +337,17 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
       screen.queryByText("webhooks.flagship.detail.subscribeAllActive"),
     ).not.toBeInTheDocument();
     expect(screen.getAllByText("webhooks.flagship.posture.restricted").length).toBeGreaterThan(5);
+  });
+
+  it("shows Degraded instead of Healthy when any measured SLA check fails", () => {
+    mockDetailVm.webhook = buildWebhook({
+      totalDeliveries: 1000,
+      successfulDeliveries: 992,
+      failedDeliveries: 8,
+      successRate: 99.2,
+    });
+    renderWithClient(<WebhookDetailView webhookId="wh-1" />);
+    expect(screen.getByText("webhooks.flagship.edit.deliveryDegraded")).toBeInTheDocument();
+    expect(screen.queryByText("webhooks.flagship.edit.deliveryHealthy")).not.toBeInTheDocument();
   });
 });

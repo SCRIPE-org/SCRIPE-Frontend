@@ -453,21 +453,25 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
               <dt className="truncate text-xs font-medium text-nx-ink-2">
                 {t("webhooks.flagship.detail.p95DeliveryTime")}
               </dt>
-              <dd className="mt-1 text-2xl font-semibold leading-none tabular-nums text-nx-ink">
-                {isP95Restricted
-                  ? t("webhooks.flagship.posture.restricted")
-                  : vm.analytics && vm.analytics.p95LatencyMs > 0
-                    ? formatLatencyDisplay(vm.analytics.p95LatencyMs, t)
-                    : "—"}
+              <dd className="mt-1 whitespace-nowrap text-lg font-semibold leading-tight tabular-nums text-nx-ink sm:text-2xl sm:leading-none">
+                {isP95Restricted ? (
+                  t("webhooks.flagship.posture.restricted")
+                ) : vm.analytics && vm.analytics.p95LatencyMs > 0 ? (
+                  <bdi>{formatLatencyDisplay(vm.analytics.p95LatencyMs, t)}</bdi>
+                ) : (
+                  "—"
+                )}
               </dd>
             </div>
           </div>
         </dl>
 
         {/* Zero negative-margin overflow */}
-        <TabsList className="flex w-full min-w-0 max-w-full justify-start overflow-x-auto sm:w-auto">
-          <TabsTrigger value="overview">{t("webhooks.flagship.detail.overview")}</TabsTrigger>
-          <TabsTrigger value="deliveries">
+        <TabsList className="flex w-full min-w-0 max-w-full justify-start overflow-x-auto scroll-px-2 sm:w-auto">
+          <TabsTrigger value="overview" className="shrink-0 whitespace-nowrap">
+            {t("webhooks.flagship.detail.overview")}
+          </TabsTrigger>
+          <TabsTrigger value="deliveries" className="shrink-0 whitespace-nowrap">
             {t("webhooks.flagship.detail.deliveryLog")}
             {vm.deliveryTotalCount > 0 && (
               <Badge
@@ -478,11 +482,13 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="analytics">{t("webhooks.flagship.detail.analytics")}</TabsTrigger>
-          <TabsTrigger value="security">
+          <TabsTrigger value="analytics" className="shrink-0 whitespace-nowrap">
+            {t("webhooks.flagship.detail.analytics")}
+          </TabsTrigger>
+          <TabsTrigger value="security" className="shrink-0 whitespace-nowrap">
             {t("webhooks.flagship.detail.securityAndPayload")}
           </TabsTrigger>
-          <TabsTrigger value="dead-letters">
+          <TabsTrigger value="dead-letters" className="shrink-0 whitespace-nowrap">
             {t("webhooks.flagship.detail.deadLetters")}
             {vm.deadLetterTotalCount > 0 && (
               <Badge
