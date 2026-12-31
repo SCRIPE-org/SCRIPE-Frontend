@@ -23,6 +23,10 @@ function optionalLimit(value: unknown) {
   return value === null ? null : (count(value) ?? undefined);
 }
 
+function optionalMeasurement(value: unknown) {
+  return value === null ? null : (measurement(value) ?? undefined);
+}
+
 export class ApiKeyDetailMapper {
   static toDetailEntity(dto: ApiKeyDetailDto): ApiKeyDetailData {
     return {
@@ -36,33 +40,35 @@ export class ApiKeyDetailMapper {
       isActive: dto.isActive,
       createdAt: dto.createdAt ?? "",
       rateLimitPerMinute: optionalLimit(dto.rateLimitPerMinute),
-      burstAllowancePercent: dto.burstAllowancePercent ?? null,
+      burstAllowancePercent: optionalMeasurement(dto.burstAllowancePercent),
       monthlyQuota: optionalLimit(dto.monthlyQuota),
       quotaResetDay: count(dto.quotaResetDay) ?? undefined,
       alertThresholdPercent: count(dto.alertThresholdPercent) ?? undefined,
-      totalHits: dto.totalHits ?? 0,
-      totalSuccessHits: dto.totalSuccessHits ?? 0,
-      totalFailureHits: dto.totalFailureHits ?? 0,
+      totalHits: optionalLimit(dto.totalHits),
+      totalSuccessHits: optionalLimit(dto.totalSuccessHits),
+      totalFailureHits: optionalLimit(dto.totalFailureHits),
       lastUsedAt: dto.lastUsedAt ?? null,
       lastUsedFromIp: dto.lastUsedFromIp ?? null,
       ipWhitelist:
         dto.ipWhitelist === null || typeof dto.ipWhitelist === "string"
           ? dto.ipWhitelist
           : undefined,
-      // Omitted fields are not proof of an empty grant set.
-      scopeChanges: (dto.scopeChanges ?? [])
-        .filter(
-          (event) =>
-            typeof event?.previousScopes === "string" &&
-            typeof event.newScopes === "string" &&
-            !!event.changedAt,
-        )
-        .map((s) => ({
-          previousScopes: s.previousScopes ?? "",
-          newScopes: s.newScopes ?? "",
-          changedAt: s.changedAt ?? "",
-          changedByUserName: s.changedByUserName ?? "",
-        })),
+      // Omitted fields are not proof of an empty audit history.
+      scopeChanges: Array.isArray(dto.scopeChanges)
+        ? dto.scopeChanges
+            .filter(
+              (event) =>
+                typeof event?.previousScopes === "string" &&
+                typeof event.newScopes === "string" &&
+                !!event.changedAt,
+            )
+            .map((s) => ({
+              previousScopes: s.previousScopes ?? "",
+              newScopes: s.newScopes ?? "",
+              changedAt: s.changedAt ?? "",
+              changedByUserName: s.changedByUserName ?? "",
+            }))
+        : undefined,
     };
   }
 
@@ -88,10 +94,10 @@ export class ApiKeyDetailMapper {
   static toChartPoint(dto: ApiKeyChartDataPointDto): ApiKeyChartDataPoint {
     return {
       period: dto.period ?? "",
-      totalHits: dto.totalHits ?? 0,
-      successHits: dto.successHits ?? 0,
-      failureHits: dto.failureHits ?? 0,
-      avgResponseTimeMs: dto.avgResponseTimeMs ?? 0,
+      totalHits: count(dto.totalHits) ?? 0,
+      successHits: count(dto.successHits) ?? 0,
+      failureHits: count(dto.failureHits) ?? 0,
+      avgResponseTimeMs: measurement(dto.avgResponseTimeMs) ?? 0,
     };
   }
 
@@ -100,8 +106,8 @@ export class ApiKeyDetailMapper {
       id: dto.id ?? "",
       endpoint: dto.endpoint ?? "",
       method: dto.method ?? "",
-      statusCode: dto.statusCode ?? 0,
-      responseTimeMs: dto.responseTimeMs ?? 0,
+      statusCode: count(dto.statusCode) ?? 0,
+      responseTimeMs: measurement(dto.responseTimeMs) ?? 0,
       ipAddress: dto.ipAddress ?? null,
       requestedAt: dto.requestedAt ?? "",
     };

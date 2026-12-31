@@ -5,7 +5,6 @@
  */
 
 import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
-import { parseUtcDate } from "@core/common/utils";
 
 /** Match grants case-insensitively, retaining the first spelling for display and edits. */
 export function indexApiKeyScopes(codes: readonly string[]) {
@@ -57,15 +56,13 @@ export class ApiKey {
     return this.data.createdAt;
   }
 
-  // Computed properties
+  // Computed properties aligned with apiKeyStatus so omitted/unknown lifecycle fields stay false.
   get isExpired(): boolean {
-    if (!this.data.expiresAt) return false;
-    const expiry = parseUtcDate(this.data.expiresAt);
-    return expiry !== null && expiry.getTime() <= Date.now();
+    return this.status === "expired";
   }
 
   get isRevoked(): boolean {
-    return parseUtcDate(this.data.revokedAt) !== null;
+    return this.status === "revoked";
   }
 
   get status() {
