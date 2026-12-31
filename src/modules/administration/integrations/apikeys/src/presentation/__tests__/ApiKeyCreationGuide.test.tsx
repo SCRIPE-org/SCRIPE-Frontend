@@ -64,7 +64,9 @@ vi.mock("@core/cache", () => ({
   UNRESOLVED_SCOPE_SEGMENT: "unresolved",
 }));
 vi.mock("@modules/integrations/di", () => ({
-  integrationsContainer: { apiKeyRepository: { create } },
+  integrationsContainer: {
+    apiKeyRepository: { create, getOwnerOptions: vi.fn().mockResolvedValue([]) },
+  },
 }));
 
 const dictionary = { ...core, ...en };

@@ -1,48 +1,85 @@
 "use client";
 
 import { resolveIntlLocale } from "@core/common/utils";
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
-  X,
-  KeyRound,
-  ShieldCheck,
-  FileKey,
-  ListChecks,
-  SlidersHorizontal,
-  Box,
-  Info,
-  ChartNoAxesColumn,
+  BookOpen,
   CalendarClock,
-  Tag,
-  LockKeyhole,
+  ChartNoAxesColumn,
+  Check,
+  FileKey,
+  FlaskConical,
   Gauge,
+  Info,
+  KeyRound,
+  Layers,
+  Link2,
+  ListChecks,
+  LockKeyhole,
   Network,
+  ShieldCheck,
+  SlidersHorizontal,
+  Tag,
+  UserRound,
+  X,
+  Box,
   type LucideIcon,
 } from "lucide-react";
 import { CustomFieldsExtensionTrigger } from "@core/crud/components/crud-write-form";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
-import { apiKeyGuide } from "../apiKeyGuide";
 import { useSettings } from "@core/providers/settings-provider";
-import { Button } from "@core/ui/button";
-import { Input } from "@core/ui/input";
-import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
-import { Label } from "@core/ui/label";
-import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
+import { Button } from "@core/ui/button";
+import { Card } from "@core/ui/card";
+import { Checkbox } from "@core/ui/checkbox";
+import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { GenericFormField } from "@core/ui/forms/GenericFormField";
 import { resolveFormLayout } from "@core/ui/forms/form-layout";
+import { HorizontalStepper } from "@core/ui/horizontal-stepper";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
+import { SecurityPostureCard } from "@core/ui/security-posture-card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
+import {
+  API_KEY_ENVIRONMENTS,
+  API_KEY_ICON_COLORS,
+  API_KEY_ICON_KEYS,
+  API_KEY_RATE_LIMIT_PROFILES,
+  API_KEY_SCOPE_PRESETS,
+  API_KEY_USE_CASES,
+  API_KEY_USE_CASE_DEFAULTS,
+  isApiKeyEnvironment,
+  isApiKeyIconColor,
+  isApiKeyIconKey,
+  isApiKeyUseCase,
+  normalizeAllowedOrigins,
+  resolveRateLimitProfileId,
+  type ApiKeyEnvironment,
+  type ApiKeyIconColor,
+  type ApiKeyIconKey,
+  type ApiKeyRateLimitProfileId,
+  type ApiKeyScopePreset,
+  type ApiKeyUseCase,
+} from "../../domain/entities/ApiKeyMetadata";
+import { computeApiKeySecurityPosture } from "../../domain/entities/ApiKeySecurityPosture";
+import { apiKeyGuide } from "../apiKeyGuide";
+import { mapPostureToCardProps, resolveApiKeyIcon } from "../apiKeyVisualMeta";
+import { apiKeyOpenNetwork } from "../viewmodels/apiKeyAddresses";
+import { inferScopePreset, resolveScopeCodesForPreset } from "../viewmodels/apiKeyScopePresets";
 import {
   steps,
   useApiKeyCreationGuide,
   type CreationProps,
 } from "../viewmodels/useApiKeyCreationGuide";
-
+import { useApiKeyOwnerOptions } from "../viewmodels/useApiKeyOwnerOptions";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 import { ApiKeyAddressList, ApiKeyNetworkNotice } from "./ApiKeyAddressList";
-import { apiKeyOpenNetwork } from "../viewmodels/apiKeyAddresses";
+import { ApiKeyOriginsList } from "./ApiKeyOriginsList";
 import { ApiKeyScopePicker } from "./ApiKeyScopePicker";
 import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
 import { ApiKeySetupReview } from "./ApiKeySetupReview";
@@ -53,6 +90,38 @@ const icons = {
   security: SlidersHorizontal,
   review: ShieldCheck,
 };
+
+const ENV_ICONS: Record<ApiKeyEnvironment, LucideIcon> = {
+  Production: ShieldCheck,
+  Staging: FlaskConical,
+  Development: Layers,
+};
+
+const ENV_TONES: Record<ApiKeyEnvironment, "sky" | "amber" | "emerald"> = {
+  Production: "sky",
+  Staging: "amber",
+  Development: "emerald",
+};
+
+const PRESET_ICONS: Record<ApiKeyScopePreset, LucideIcon> = {
+  read_only: BookOpen,
+  standard: Layers,
+  integrations: Link2,
+  custom: SlidersHorizontal,
+};
+
+const FLAGSHIP_CUSTOM_FIELDS = new Set([
+  "scopes",
+  "ipWhitelist",
+  "environment",
+  "useCase",
+  "iconKey",
+  "iconColor",
+  "ownerUserId",
+  "allowedOrigins",
+  "notifyOnExpiry",
+  "notifyOnUnusualActivity",
+]);
 
 function SummaryRow({
   icon: Icon,
@@ -89,14 +158,30 @@ const hints = {
   review: "reviewHint",
 } as const;
 
+function capScopesToServerBudget(codes: readonly string[]): string[] {
+  const result: string[] = [];
+  let length = 0;
+  for (const code of codes) {
+    const addition = code.length + (result.length > 0 ? 1 : 0);
+    if (length + addition > 200) break;
+    result.push(code);
+    length += addition;
+  }
+  return result;
+}
+
 export function ApiKeyCreationGuide(props: CreationProps) {
   const { t, direction, language } = useI18n();
   const { spacingSize } = useSettings();
   const layout = resolveFormLayout({ spacingSize });
   const guide = useApiKeyCreationGuide(props);
+  const restricted = useIsApiKeyFieldRestricted();
   const { step, index, visible, values, selected, reviewing, busy, locked, issued } = guide;
   const label = apiKeyGuide(t);
   useBreadcrumbOverride(label("title"));
+  const ownerOptions = useApiKeyOwnerOptions(!issued && !locked && !guide.blocked);
+  const [customPresetActive, setCustomPresetActive] = useState(false);
+
   const StepIcon = icons[step];
   const showCatalog =
     !issued &&
@@ -104,6 +189,19 @@ export function ApiKeyCreationGuide(props: CreationProps) {
     (guide.catalogNotice || (reviewing && guide.scopeIssue));
   const custom = reviewing && guide.customNotice;
   const name = String(values.name ?? "").trim();
+  const environment: ApiKeyEnvironment = isApiKeyEnvironment(values.environment)
+    ? values.environment
+    : "Production";
+  const useCase: ApiKeyUseCase = isApiKeyUseCase(values.useCase)
+    ? values.useCase
+    : "system_integration";
+  const selectedIconKey: ApiKeyIconKey = isApiKeyIconKey(values.iconKey)
+    ? values.iconKey
+    : API_KEY_USE_CASE_DEFAULTS[useCase].iconKey;
+  const selectedIconColor: ApiKeyIconColor = isApiKeyIconColor(values.iconColor)
+    ? values.iconColor
+    : API_KEY_USE_CASE_DEFAULTS[useCase].iconColor;
+
   const choices = [
     { title: t("apikeys.name"), chosen: !!name },
     {
@@ -126,10 +224,12 @@ export function ApiKeyCreationGuide(props: CreationProps) {
           days: numbers.format(Number(days)),
         })
       : expiry?.options?.find((opt) => opt.value === days)?.label;
+
   function limitSummary(value: unknown) {
     const raw = String(value ?? "").trim();
     return raw && Number.isSafeInteger(Number(raw)) ? numbers.format(Number(raw)) : raw;
   }
+
   const quota = limitSummary(values.monthlyQuota);
   const canExit = !props.unconfirmed;
   const count = guide.addresses ? guide.addresses.split(",").length : 0;
@@ -145,8 +245,103 @@ export function ApiKeyCreationGuide(props: CreationProps) {
     (value) => String(value ?? "").trim() !== "" && Number(value) === 0,
   );
   const editableFields = guide.currentFields.filter(
-    (field) => field.name !== "scopes" && field.name !== "ipWhitelist",
+    (field) => !FLAGSHIP_CUSTOM_FIELDS.has(field.name),
   );
+
+  const catalogCodes = useMemo(() => guide.options.map((option) => option.value), [guide.options]);
+  const activeScopePreset: ApiKeyScopePreset = customPresetActive
+    ? "custom"
+    : inferScopePreset(selected, catalogCodes);
+
+  const envCards: VisualOptionCardItem<ApiKeyEnvironment>[] = API_KEY_ENVIRONMENTS.map((env) => ({
+    value: env,
+    title: t(`apikeys.flagship.environments.${env}`),
+    description: t(`apikeys.flagship.environments.${env}Hint`),
+    icon: ENV_ICONS[env],
+    iconTone: ENV_TONES[env],
+    disabled: busy || locked,
+  }));
+
+  const useCaseCards: VisualOptionCardItem<ApiKeyUseCase>[] = API_KEY_USE_CASES.map((uc) => {
+    const def = API_KEY_USE_CASE_DEFAULTS[uc];
+    return {
+      value: uc,
+      title: t(`apikeys.flagship.useCases.${uc}`),
+      description: t(`apikeys.flagship.useCases.${uc}Hint`),
+      icon: resolveApiKeyIcon(def.iconKey, uc),
+      iconTone: def.iconColor,
+      disabled: busy || locked,
+    };
+  });
+
+  const presetCards: VisualOptionCardItem<ApiKeyScopePreset>[] = API_KEY_SCOPE_PRESETS.map(
+    (preset) => ({
+      value: preset,
+      title: t(`apikeys.flagship.scopePresets.${preset}`),
+      description: t(`apikeys.flagship.scopePresets.${preset}Hint`),
+      icon: PRESET_ICONS[preset],
+      iconTone: preset === "custom" ? "slate" : preset === "integrations" ? "violet" : "sky",
+      disabled:
+        busy ||
+        locked ||
+        (guide.catalogNotice !== null && guide.catalogNotice !== "catalogEmpty") ||
+        (preset !== "custom" && resolveScopeCodesForPreset(preset, catalogCodes).length === 0),
+    }),
+  );
+
+  const numericRateLimit =
+    values.rateLimitPerMinute != null && String(values.rateLimitPerMinute).trim() !== ""
+      ? Number(values.rateLimitPerMinute)
+      : null;
+  const numericMonthlyQuota =
+    values.monthlyQuota != null && String(values.monthlyQuota).trim() !== ""
+      ? Number(values.monthlyQuota)
+      : null;
+  const activeRateProfileId: ApiKeyRateLimitProfileId = resolveRateLimitProfileId(
+    Number.isFinite(numericRateLimit) ? numericRateLimit : null,
+  );
+
+  const normalizedOrigins =
+    typeof values.allowedOrigins === "string" && values.allowedOrigins.trim()
+      ? normalizeAllowedOrigins(values.allowedOrigins, environment)
+      : null;
+
+  const posture = useMemo(
+    () =>
+      computeApiKeySecurityPosture({
+        isCurrentlyActive: true,
+        expiresInDays:
+          guide.expirySelected && days !== "0" && Number.isFinite(Number(days))
+            ? Number(days)
+            : null,
+        ipWhitelist: guide.addresses || null,
+        scopes: selected,
+        rateLimitPerMinute: Number.isFinite(numericRateLimit) ? numericRateLimit : null,
+        monthlyQuota: Number.isFinite(numericMonthlyQuota) ? numericMonthlyQuota : null,
+        allowedOrigins: normalizedOrigins?.serialized ?? null,
+        ageDays: 0,
+        useCase,
+        isFieldRestricted: restricted,
+      }),
+    [
+      days,
+      guide.addresses,
+      guide.expirySelected,
+      normalizedOrigins?.serialized,
+      numericMonthlyQuota,
+      numericRateLimit,
+      restricted,
+      selected,
+      useCase,
+    ],
+  );
+  const postureCardProps = useMemo(() => mapPostureToCardProps(posture, t), [posture, t]);
+
+  const stepperItems = steps.map((part) => ({
+    key: part,
+    label: label(part),
+    description: label(`${part}Detail`),
+  }));
 
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
   const NextIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
@@ -161,7 +356,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         className={
           issued || locked
             ? "min-w-0"
-            : "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]"
+            : "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
         }
       >
         <div className="min-w-0 space-y-4">
@@ -178,46 +373,16 @@ export function ApiKeyCreationGuide(props: CreationProps) {
               </p>
             </div>
           </header>
-          <ol className="grid grid-cols-4 items-start gap-2 py-1 sm:gap-3">
-            {steps.map((part, i) => (
-              <li
-                key={part}
-                aria-current={i === index ? "step" : undefined}
-                className={`flex min-w-0 items-center gap-2 sm:after:h-px sm:after:flex-1 sm:last:after:hidden ${
-                  i < index ? "sm:after:bg-nx-accent-fill-border/60" : "sm:after:bg-nx-line"
-                }`}
-              >
-                <span className="flex w-full min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:w-auto sm:flex-row sm:items-center sm:gap-2.5 sm:text-start sm:text-sm">
-                  <span
-                    className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums sm:size-8 ${
-                      i === index
-                        ? "bg-nx-accent-fill text-nx-on-fill"
-                        : i < index
-                          ? "border border-nx-accent-fill-border/60 bg-nx-accent-wash text-nx-accent"
-                          : "border border-nx-line bg-nx-surface text-nx-ink-3"
-                    }`}
-                  >
-                    {i < index ? (
-                      <Check aria-hidden="true" className="size-3.5" strokeWidth={2.25} />
-                    ) : (
-                      numbers.format(i + 1)
-                    )}
-                  </span>
-                  <span
-                    className={`min-w-0 [overflow-wrap:anywhere] ${
-                      i <= index ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-2"
-                    }`}
-                  >
-                    {label(part)}
-                    <span className="sr-only xl:not-sr-only xl:block xl:text-xs xl:font-normal xl:text-nx-ink-3">
-                      {" "}
-                      {label(`${part}Detail`)}
-                    </span>
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
+
+          <HorizontalStepper
+            steps={stepperItems}
+            activeIndex={index}
+            ariaLabel={label("title")}
+            onStepSelect={(nextIdx) => {
+              if (nextIdx < index && !locked && !busy) guide.back(steps[nextIdx]);
+            }}
+          />
+
           <div className="min-w-0 overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
             <div className="flex items-center gap-3 border-b border-nx-line px-5 py-4 sm:px-6">
               <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
@@ -314,21 +479,55 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                     {step === "security" && !guide.currentFields.length && (
                       <p className="text-sm text-nx-ink-2">{label("emptySecurity")}</p>
                     )}
-                    {reviewing && <ApiKeySetupReview guide={guide} duration={duration} />}
+                    {reviewing && (
+                      <ApiKeySetupReview
+                        guide={guide}
+                        duration={duration}
+                        ownerOptions={ownerOptions.options}
+                      />
+                    )}
                     {step === "permissions" &&
                       (guide.options.length > 0 || selected.length > 0) && (
-                        <ApiKeyScopePicker
-                          options={guide.options}
-                          permissions={props.catalog.data}
-                          selected={selected}
-                          disabled={
-                            busy ||
-                            locked ||
-                            (guide.catalogNotice !== null && guide.catalogNotice !== "catalogEmpty")
-                          }
-                          onChange={(next) => guide.change("scopes", next)}
-                          error={guide.errors.scopes}
-                        />
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <span className="block text-sm font-medium text-nx-ink">
+                              {t("apikeys.flagship.wizard.presetsLabel")}
+                            </span>
+                            <VisualOptionCardGrid
+                              options={presetCards}
+                              value={activeScopePreset}
+                              columns={4}
+                              ariaLabel={t("apikeys.flagship.wizard.presetsLabel")}
+                              onChange={(preset) => {
+                                if (preset === "custom") {
+                                  setCustomPresetActive(true);
+                                  return;
+                                }
+                                setCustomPresetActive(false);
+                                const next = capScopesToServerBudget(
+                                  resolveScopeCodesForPreset(preset, catalogCodes, selected),
+                                );
+                                guide.change("scopes", next);
+                              }}
+                            />
+                          </div>
+                          <ApiKeyScopePicker
+                            options={guide.options}
+                            permissions={props.catalog.data}
+                            selected={selected}
+                            disabled={
+                              busy ||
+                              locked ||
+                              (guide.catalogNotice !== null &&
+                                guide.catalogNotice !== "catalogEmpty")
+                            }
+                            onChange={(next) => {
+                              setCustomPresetActive(false);
+                              guide.change("scopes", next);
+                            }}
+                            error={guide.errors.scopes}
+                          />
+                        </div>
                       )}
                     {editableFields.length > 0 && (
                       <div
@@ -344,6 +543,36 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                           <h3 className="col-span-full text-sm font-semibold text-nx-ink">
                             {label("additional")}
                           </h3>
+                        )}
+                        {step === "security" && "rateLimitPerMinute" in values && (
+                          <div className="col-span-full space-y-1.5">
+                            <Label htmlFor="rateLimitProfile">
+                              {t("apikeys.settings.rateLimit")}
+                            </Label>
+                            <Select
+                              value={activeRateProfileId}
+                              disabled={busy || locked}
+                              onValueChange={(next) => {
+                                if (next === "custom") return;
+                                const profile = API_KEY_RATE_LIMIT_PROFILES.find(
+                                  (p) => p.id === next,
+                                );
+                                if (!profile) return;
+                                guide.change("rateLimitPerMinute", profile.requestsPerMinute);
+                              }}
+                            >
+                              <SelectTrigger id="rateLimitProfile" className="bg-nx-surface">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {API_KEY_RATE_LIMIT_PROFILES.map((profile) => (
+                                  <SelectItem key={profile.id} value={profile.id}>
+                                    {t(`apikeys.flagship.rateLimitProfiles.${profile.id}`)}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         )}
                         {editableFields.map((field) => (
                           <div
@@ -467,16 +696,171 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         ))}
                       </div>
                     )}
+
+                    {/* Basics: Flagship Environment, Use Case/Icon, and Owner */}
                     {step === "basics" && !issued && (
-                      <p className="flex items-start gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised/70 px-3.5 py-2.5 text-xs leading-relaxed text-nx-ink-2">
-                        <LockKeyhole
-                          className="mt-0.5 size-4 shrink-0 text-nx-ink-3"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        {label("safeDetails")}
-                      </p>
+                      <div className="space-y-5 border-t border-nx-line pt-5">
+                        {"environment" in values && (
+                          <div className="space-y-2">
+                            <span className="block text-sm font-medium text-nx-ink">
+                              {t("apikeys.flagship.wizard.envStepLabel")}
+                            </span>
+                            <VisualOptionCardGrid
+                              options={envCards}
+                              value={environment}
+                              columns={3}
+                              ariaLabel={t("apikeys.flagship.wizard.envStepLabel")}
+                              onChange={(nextEnv) => guide.change("environment", nextEnv)}
+                            />
+                            <p className="text-xs text-nx-ink-3">
+                              {t("apikeys.flagship.environments.enforcedNote")}
+                            </p>
+                          </div>
+                        )}
+
+                        {"useCase" in values && (
+                          <div className="space-y-3">
+                            <span className="block text-sm font-medium text-nx-ink">
+                              {t("apikeys.flagship.wizard.useCaseStepLabel")}
+                            </span>
+                            <VisualOptionCardGrid
+                              options={useCaseCards}
+                              value={useCase}
+                              columns={4}
+                              ariaLabel={t("apikeys.flagship.wizard.useCaseStepLabel")}
+                              onChange={(nextUseCase) => {
+                                const def = API_KEY_USE_CASE_DEFAULTS[nextUseCase];
+                                guide.change("useCase", nextUseCase, {
+                                  iconKey: def.iconKey,
+                                  iconColor: def.iconColor,
+                                });
+                              }}
+                            />
+
+                            {useCase === "custom" && (
+                              <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-4 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                  <span className="block text-xs font-medium text-nx-ink-2">
+                                    {t("apikeys.flagship.wizard.customIconLabel")}
+                                  </span>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {API_KEY_ICON_KEYS.map((key) => {
+                                      const Icon = resolveApiKeyIcon(key, "custom");
+                                      const active = selectedIconKey === key;
+                                      return (
+                                        <Button
+                                          key={key}
+                                          type="button"
+                                          size="icon"
+                                          variant={active ? "secondary" : "outline"}
+                                          aria-pressed={active}
+                                          aria-label={key}
+                                          onClick={() => guide.change("iconKey", key)}
+                                          className={
+                                            active
+                                              ? "border-nx-accent-fill-border bg-nx-accent-wash"
+                                              : ""
+                                          }
+                                        >
+                                          <Icon className="size-4" aria-hidden="true" />
+                                        </Button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                                <div className="space-y-2">
+                                  <span className="block text-xs font-medium text-nx-ink-2">
+                                    {t("apikeys.flagship.wizard.customColorLabel")}
+                                  </span>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {API_KEY_ICON_COLORS.map((color) => {
+                                      const active = selectedIconColor === color;
+                                      return (
+                                        <Button
+                                          key={color}
+                                          type="button"
+                                          size="sm"
+                                          variant={active ? "secondary" : "outline"}
+                                          aria-pressed={active}
+                                          onClick={() => guide.change("iconColor", color)}
+                                          className={
+                                            active
+                                              ? "gap-1.5 border-nx-accent-fill-border bg-nx-accent-wash"
+                                              : "gap-1.5"
+                                          }
+                                        >
+                                          <EntityIconTile
+                                            icon={resolveApiKeyIcon(selectedIconKey, "custom")}
+                                            tone={color}
+                                            size="sm"
+                                          />
+                                          {t(`apikeys.flagship.iconColors.${color}`)}
+                                        </Button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {"ownerUserId" in values && (
+                          <div className="space-y-1.5">
+                            <Label htmlFor="ownerUserId" className="flex items-center gap-1.5">
+                              <UserRound className="size-3.5 text-nx-ink-3" aria-hidden="true" />
+                              {t("apikeys.flagship.owner.label")}
+                            </Label>
+                            {ownerOptions.options.length > 0 ? (
+                              <Select
+                                value={
+                                  typeof values.ownerUserId === "string" && values.ownerUserId
+                                    ? values.ownerUserId
+                                    : "__unassigned__"
+                                }
+                                disabled={busy || locked}
+                                onValueChange={(next) =>
+                                  guide.change("ownerUserId", next === "__unassigned__" ? "" : next)
+                                }
+                              >
+                                <SelectTrigger id="ownerUserId" className="bg-nx-surface">
+                                  <SelectValue
+                                    placeholder={t("apikeys.flagship.owner.placeholder")}
+                                  />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="__unassigned__">
+                                    {t("apikeys.flagship.owner.unassigned")}
+                                  </SelectItem>
+                                  {ownerOptions.options.map((member) => (
+                                    <SelectItem key={member.userId} value={member.userId}>
+                                      {member.displayName}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              <p className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 text-xs text-nx-ink-3">
+                                {t("apikeys.flagship.owner.pickerUnavailable")}
+                              </p>
+                            )}
+                            <p className="text-xs text-nx-ink-3">
+                              {t("apikeys.flagship.owner.stewardHint")}
+                            </p>
+                          </div>
+                        )}
+
+                        <p className="flex items-start gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised/70 px-3.5 py-2.5 text-xs leading-relaxed text-nx-ink-2">
+                          <LockKeyhole
+                            className="mt-0.5 size-4 shrink-0 text-nx-ink-3"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          {label("safeDetails")}
+                        </p>
+                      </div>
                     )}
+
                     {step === "security" && "ipWhitelist" in values && (
                       <div className="min-w-0 space-y-3 border-t border-nx-line pt-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -520,6 +904,75 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         )}
                       </div>
                     )}
+
+                    {step === "security" && "allowedOrigins" in values && (
+                      <div className="border-t border-nx-line pt-5">
+                        <ApiKeyOriginsList
+                          value={String(values.allowedOrigins ?? "")}
+                          environment={environment}
+                          onChange={(next) => guide.change("allowedOrigins", next)}
+                          disabled={busy || locked}
+                          error={guide.errors.allowedOrigins}
+                        />
+                      </div>
+                    )}
+
+                    {step === "security" &&
+                      ("notifyOnExpiry" in values || "notifyOnUnusualActivity" in values) && (
+                        <div className="space-y-3 border-t border-nx-line pt-5">
+                          <h3 className="text-sm font-medium text-nx-ink">
+                            {t("apikeys.flagship.notifications.title")}
+                          </h3>
+                          <div className="space-y-2.5">
+                            {"notifyOnExpiry" in values && (
+                              <div className="flex items-start gap-2.5">
+                                <Checkbox
+                                  id="notifyOnExpiry"
+                                  checked={Boolean(values.notifyOnExpiry)}
+                                  disabled={busy || locked}
+                                  onCheckedChange={(checked) =>
+                                    guide.change("notifyOnExpiry", Boolean(checked))
+                                  }
+                                />
+                                <div className="grid gap-0.5 leading-snug">
+                                  <Label htmlFor="notifyOnExpiry" className="cursor-pointer">
+                                    {t("apikeys.flagship.notifications.notifyOnExpiry")}
+                                  </Label>
+                                  <p className="text-xs text-nx-ink-3">
+                                    {t("apikeys.flagship.notifications.notifyOnExpiryHint")}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                            {"notifyOnUnusualActivity" in values && (
+                              <div className="flex items-start gap-2.5">
+                                <Checkbox
+                                  id="notifyOnUnusualActivity"
+                                  checked={Boolean(values.notifyOnUnusualActivity)}
+                                  disabled={busy || locked}
+                                  onCheckedChange={(checked) =>
+                                    guide.change("notifyOnUnusualActivity", Boolean(checked))
+                                  }
+                                />
+                                <div className="grid gap-0.5 leading-snug">
+                                  <Label
+                                    htmlFor="notifyOnUnusualActivity"
+                                    className="cursor-pointer"
+                                  >
+                                    {t("apikeys.flagship.notifications.notifyOnUnusualActivity")}
+                                  </Label>
+                                  <p className="text-xs text-nx-ink-3">
+                                    {t(
+                                      "apikeys.flagship.notifications.notifyOnUnusualActivityHint",
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                     {reviewing && "ipWhitelist" in values && (
                       <ApiKeyNetworkNotice value={guide.addresses} />
                     )}
@@ -556,7 +1009,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  {label("singleHint")}
+                  {t("apikeys.flagship.wizard.reviewSecurityNote")}
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-raised/40 px-5 py-3.5 sm:px-6">
@@ -615,7 +1068,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
         {!issued && !locked && (
           <aside
             aria-label={label("summary")}
-            className={reviewing ? "hidden min-w-0 lg:block" : "min-w-0 space-y-3"}
+            className={reviewing ? "hidden min-w-0 space-y-3 lg:block" : "min-w-0 space-y-3"}
           >
             <Card className="overflow-hidden border-nx-line bg-nx-surface">
               <header className="flex items-center gap-2.5 border-b border-nx-line px-4 py-3">
@@ -630,6 +1083,13 @@ export function ApiKeyCreationGuide(props: CreationProps) {
               <dl className="divide-y divide-nx-line px-4 text-xs">
                 {"name" in values && (
                   <SummaryRow icon={Tag} title={t("apikeys.name")} value={name || label("unset")} />
+                )}
+                {"environment" in values && (
+                  <SummaryRow
+                    icon={ShieldCheck}
+                    title={t("apikeys.flagship.table.environment")}
+                    value={t(`apikeys.flagship.environments.${environment}`)}
+                  />
                 )}
                 {"scopes" in values && (
                   <SummaryRow
@@ -702,6 +1162,20 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 </div>
               )}
             </Card>
+
+            {!guide.blocked && (
+              <SecurityPostureCard
+                title={t("apikeys.flagship.posture.title")}
+                score={posture.score}
+                maxScore={posture.maxScore}
+                grade={posture.grade}
+                gradeLabel={postureCardProps.gradeLabel}
+                gaugeAriaLabel={t("apikeys.flagship.posture.title")}
+                visual="bar"
+                checks={postureCardProps.checks}
+              />
+            )}
+
             {!reviewing && (
               <Card className="space-y-3 border-nx-line bg-nx-surface p-4">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
@@ -726,17 +1200,6 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                     </li>
                   ))}
                 </ul>
-                <div className="rounded-nx-md border border-nx-line bg-nx-raised/70 p-2.5 text-xs text-nx-ink-2">
-                  <h3 className="flex items-center gap-1.5 font-semibold text-nx-ink">
-                    <LockKeyhole
-                      className="size-3.5 shrink-0 text-nx-ink-3"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    {label("afterCreation")}
-                  </h3>
-                  <p className="mt-1 leading-snug">{label("singleHint")}</p>
-                </div>
                 <ApiKeySetupGuideLink />
               </Card>
             )}

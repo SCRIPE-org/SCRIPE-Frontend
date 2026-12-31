@@ -146,7 +146,12 @@ export function mapPostureToCardProps(
         check.detailValue === "configured"
           ? t("apikeys.flagship.posture.configured")
           : t("apikeys.flagship.posture.notConfigured");
-    } else if (check.detailValue !== null && check.detailValue !== undefined) {
+    } else if (
+      check.id !== "rate_limit_configured" &&
+      check.id !== "monthly_quota_configured" &&
+      check.detailValue !== null &&
+      check.detailValue !== undefined
+    ) {
       detail = String(check.detailValue);
     }
 
