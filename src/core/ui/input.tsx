@@ -52,15 +52,15 @@ const fieldVariants = cva(
       // unless a caller opts into another skin through the `inputStyle` prop.
       inputStyle: {
         default:
-          "rounded-nx-control border border-nx-line-hi bg-nx-ground dark:bg-nx-header hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-nx-control border border-nx-line-hi bg-nx-ground dark:bg-nx-header hover:border-nx-ink-3 focus-visible:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)]",
         rounded:
-          "rounded-full border border-nx-line-hi bg-nx-ground dark:bg-nx-header px-4 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-full border border-nx-line-hi bg-nx-ground dark:bg-nx-header px-4 hover:border-nx-ink-3 focus-visible:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)]",
         // one edge carries everything: focus doubles the underline to 2px with
         // an inset line rather than growing the border (which would shift text)
         underlined:
           "rounded-none border-0 border-b border-nx-line-hi bg-transparent px-0 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-[inset_0_-1px_0_0_var(--nx-accent)] disabled:bg-transparent",
         filled:
-          "rounded-nx-control border border-nx-line-hi bg-nx-raised hover:bg-nx-raised-2 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-nx-control border border-nx-line-hi bg-nx-raised hover:bg-nx-raised-2 hover:border-nx-ink-3 focus-visible:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)]",
       },
     },
     defaultVariants: {

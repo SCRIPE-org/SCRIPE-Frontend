@@ -19,8 +19,10 @@ export interface CellIdentityProps {
   secondary?: React.ReactNode;
   /** Optional leading slot (24px-32px Avatar, monochrome icon badge, etc.) */
   leading?: React.ReactNode;
-  /** Convenience Lucide icon rendered inside a governed {@link EntityIconTile} when `leading` is omitted. */
+  /** Convenience Lucide icon rendered inside a governed {@link EntityIconTile} (or plain line icon) when `leading` is omitted. */
   icon?: LucideIcon;
+  /** Icon presentation style: `"tile"` (default bordered tile) or `"plain"` (quiet 18px line icon, stroke 1.5). */
+  iconAppearance?: "tile" | "plain";
   /** Closed Nexus token tone for the optional {@link EntityIconTile}. */
   iconTone?: EntityIconTone;
   /** Optional trailing inline adornment (quiet tag, pin, verified mark) */
@@ -42,6 +44,7 @@ export function CellIdentity({
   secondary,
   leading,
   icon,
+  iconAppearance = "tile",
   iconTone = "neutral",
   trailing,
   href,
@@ -84,8 +87,18 @@ export function CellIdentity({
     </span>
   );
 
+  const PlainIcon = iconAppearance === "plain" ? icon : undefined;
   const resolvedLeading =
-    leading ?? (icon ? <EntityIconTile icon={icon} tone={iconTone} size="sm" /> : null);
+    leading ??
+    (PlainIcon ? (
+      <PlainIcon
+        className="h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+    ) : icon ? (
+      <EntityIconTile icon={icon} tone={iconTone} size="sm" />
+    ) : null);
 
   return (
     <div className={cn("flex min-w-0 items-center gap-2.5", className)}>

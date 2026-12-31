@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   EyeOff,
   Info,
   ShieldAlert,
@@ -53,6 +54,11 @@ export interface SecurityPostureCardProps {
   readonly eyebrow?: React.ReactNode;
   /** Optional footer slot (e.g. security documentation link) rendered inside the unified card. */
   readonly footer?: React.ReactNode;
+  /** Compact density for wizard side rails so left and right columns align cleanly. */
+  readonly compact?: boolean;
+  /** Optional toggle label to collapse/expand check rows (used when `collapsibleFactors` is enabled). */
+  readonly collapsibleFactors?: boolean;
+  readonly toggleFactorsLabel?: string;
   readonly isLoading?: boolean;
   readonly className?: string;
   readonly testId?: string;
@@ -115,10 +121,14 @@ export function SecurityPostureCard({
   recommendationsTitle,
   eyebrow,
   footer,
+  compact = false,
+  collapsibleFactors = false,
+  toggleFactorsLabel,
   isLoading = false,
   className,
   testId,
 }: SecurityPostureCardProps) {
+  const [checksOpen, setChecksOpen] = React.useState(!collapsibleFactors);
   if (isLoading) {
     return (
       <Card data-testid={testId ? `${testId}-loading` : undefined} className={className}>
@@ -144,16 +154,17 @@ export function SecurityPostureCard({
 
   return (
     <Card data-testid={testId} className={className}>
-      <CardHeader className="space-y-2 pb-2">
+      <CardHeader className={cn("space-y-1.5", compact ? "px-4 pb-2 pt-4" : "pb-2")}>
         {eyebrow && (
-          <div className="inline-flex w-fit items-center rounded-full border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#3f6212] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash dark:text-nx-accent">
+          <div className="inline-flex w-fit items-center rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-2 py-0.5 text-xs font-medium tracking-normal rtl:tracking-normal text-nx-ink-2">
             {eyebrow}
           </div>
         )}
         <div className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex min-w-0 items-center gap-2 text-sm font-semibold text-nx-ink">
             <HeaderIcon
-              className="h-4 w-4 shrink-0 text-emerald-600 dark:text-nx-accent"
+              className="h-4 w-4 shrink-0 text-nx-ink-2"
+              strokeWidth={1.5}
               aria-hidden="true"
             />
             <span className="truncate">{title}</span>
@@ -166,7 +177,7 @@ export function SecurityPostureCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className={cn(compact ? "space-y-3 px-4 pb-4 pt-0" : "space-y-4")}>
         {visual === "gauge" ? (
           <ScripeRadialGauge
             ariaLabel={gaugeAriaLabel}
@@ -245,8 +256,26 @@ export function SecurityPostureCard({
           </div>
         )}
 
-        {checks.length > 0 && (
-          <ul className="m-0 list-none divide-y divide-nx-line p-0">
+        {checks.length > 0 && collapsibleFactors && (
+          <button
+            type="button"
+            aria-expanded={checksOpen}
+            onClick={() => setChecksOpen((open) => !open)}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-1 py-1 text-xs font-medium text-nx-ink-2 transition-colors duration-nx-micro hover:bg-nx-hover hover:text-nx-ink focus-visible:shadow-nx-focus focus-visible:outline-none"
+          >
+            <span>{toggleFactorsLabel ?? `${checks.length} checks`}</span>
+            <ChevronDown
+              className={cn(
+                "h-3.5 w-3.5 shrink-0 text-nx-ink-3 transition-transform duration-nx-micro",
+                checksOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+
+        {checks.length > 0 && checksOpen && (
+          <ul className="m-0 list-none divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] p-0">
             {checks.map((check) => {
               const { Icon, className: iconClass } = CHECK_ICON[check.status];
               return (

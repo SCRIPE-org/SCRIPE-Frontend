@@ -61,7 +61,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
     effectiveDensity === "compact"
       ? "h-9 px-2.5"
       : effectiveDensity === "default"
-        ? "h-10 px-3"
+        ? "h-10 px-2.5"
         : "h-11 px-4";
   const headCheckDensityClass =
     effectiveDensity === "compact" ? "h-9" : effectiveDensity === "default" ? "h-10" : "h-11";

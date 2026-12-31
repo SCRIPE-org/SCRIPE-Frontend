@@ -51,6 +51,7 @@ vi.mock("@core/ui/chart", async () => {
 });
 
 import { CopyIdInline } from "../copy-id-inline";
+import { CellIdentity } from "@core/crud/cells/CellIdentity";
 import { EntityIconTile, resolveEntityIconTone } from "../entity-icon-tile";
 import { HorizontalStepper } from "../horizontal-stepper";
 import { IdentityNoticeBanner } from "../identity-notice-banner";
@@ -369,5 +370,59 @@ describe("Flagship @core/ui/* Primitives", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy prefix" }));
     await waitFor(() => expect(writeTextMock).toHaveBeenCalledWith("sc_live_DEMO1"));
     expect(screen.getByRole("button", { name: "Copied prefix" })).toBeInTheDocument();
+  });
+
+  it("supports plain CellIdentity icons, editorial LifecycleTimeline, collapsible SecurityPostureCard, and plain VisualOptionCardGrid", () => {
+    const { container } = render(
+      <div>
+        <CellIdentity icon={KeyRound} iconAppearance="plain" primary="Checkout Key" />
+        <LifecycleTimeline
+          variant="editorial"
+          emptyMessage="No events"
+          items={[
+            {
+              id: "ed-1",
+              badgeLabel: "Key rotated",
+              reason: "Routine 90-day rotation",
+              timestampLabel: "2h ago",
+              dotTone: "warning",
+            },
+          ]}
+        />
+        <SecurityPostureCard
+          title="Security posture"
+          eyebrow="Security & best practices"
+          score={65}
+          maxScore={80}
+          grade="good"
+          gradeLabel="Good"
+          gaugeAriaLabel="Score"
+          visual="bar"
+          collapsibleFactors
+          toggleFactorsLabel="View 2 factors"
+          checks={[
+            { id: "c1", label: "Bounded expiration", status: "pass" },
+            { id: "c2", label: "IP allowlist", status: "warn" },
+          ]}
+        />
+        <VisualOptionCardGrid
+          ariaLabel="Options"
+          iconAppearance="plain"
+          value="mobile"
+          onChange={() => {}}
+          options={[
+            { value: "mobile", title: "Mobile App", icon: Smartphone },
+            { value: "auto", title: "Automation", icon: Zap },
+          ]}
+        />
+      </div>,
+    );
+
+    expect(container.querySelector("[data-tone]")).not.toBeInTheDocument();
+    expect(container.querySelector("[data-variant='editorial']")).toBeInTheDocument();
+    expect(screen.getByText("Key rotated")).toBeInTheDocument();
+    expect(screen.queryByText("Bounded expiration")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View 2 factors" }));
+    expect(screen.getByText("Bounded expiration")).toBeInTheDocument();
   });
 });
