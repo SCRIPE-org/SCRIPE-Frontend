@@ -2,11 +2,12 @@ import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import type { IApiKeyService } from "../../domain/interfaces/IApiKeyService";
 import type { ApiKeyDto } from "../models/ApiKeyDto";
-import type { ApiKeyDashboardSummaryDto } from "../models/ApiKeyInsightsDto";
+import type { ApiKeyDashboardSummaryDto, ApiKeyOwnerOptionDto } from "../models/ApiKeyInsightsDto";
 import type { CreateApiKeyRequest, CreateApiKeyResult } from "../../domain/entities/ApiKey";
 import type {
   ApiKeyDashboardSummary,
   ApiKeyDashboardSummaryParams,
+  ApiKeyOwnerOption,
 } from "../../domain/entities/ApiKeyInsights";
 import { ApiKeyInsightsMapper } from "../mappers/ApiKeyInsightsMapper";
 import { API_KEYS_ENDPOINTS } from "./apikeys.endpoints";
@@ -55,5 +56,10 @@ export class ApiKeyService implements IApiKeyService {
     });
     const dto = await this.api.get<ApiKeyDashboardSummaryDto>(url);
     return ApiKeyInsightsMapper.toDashboardSummary(dto);
+  }
+
+  async getOwnerOptions(): Promise<ApiKeyOwnerOption[]> {
+    const dtos = await this.api.get<ApiKeyOwnerOptionDto[]>(API_KEYS_ENDPOINTS.OWNER_OPTIONS);
+    return ApiKeyInsightsMapper.toOwnerOptions(dtos);
   }
 }

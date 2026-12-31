@@ -275,6 +275,11 @@ export function useApiKeyDetailViewModel(keyId: string) {
       // hide a committed write. Reread before allowing another change.
       const refetchType = sameRecord() ? "active" : "none";
       void qc.invalidateQueries({ queryKey: ["apikeys"], refetchType });
+      void qc.invalidateQueries({
+        queryKey: ["apikey-insights", keyId],
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        refetchType: kind === "delete" && confirmed && current() ? "none" : refetchType,
+      });
       if (editing && current()) setPending("readback");
       await qc.invalidateQueries({
         queryKey: detailKey,

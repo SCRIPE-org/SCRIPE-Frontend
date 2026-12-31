@@ -261,7 +261,7 @@ export function computeApiKeySecurityPosture(
   if (restricted("rateLimitPerMinute")) {
     checks.push({ id: "rate_limit_configured", status: "restricted", earnedPoints: 0, weight: 0 });
   } else {
-    const configured = input.rateLimitPerMinute != null;
+    const configured = input.rateLimitPerMinute != null && input.rateLimitPerMinute > 0;
     checks.push({
       id: "rate_limit_configured",
       status: configured ? "pass" : "warn",
@@ -287,7 +287,7 @@ export function computeApiKeySecurityPosture(
       weight: 0,
     });
   } else {
-    const configured = input.monthlyQuota != null;
+    const configured = input.monthlyQuota != null && input.monthlyQuota > 0;
     checks.push({
       id: "monthly_quota_configured",
       status: configured ? "pass" : "warn",

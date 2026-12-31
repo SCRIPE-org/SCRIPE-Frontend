@@ -2,6 +2,7 @@ import type { ApiKey, CreateApiKeyRequest, CreateApiKeyResult } from "../entitie
 import type {
   ApiKeyDashboardSummary,
   ApiKeyDashboardSummaryParams,
+  ApiKeyOwnerOption,
 } from "../entities/ApiKeyInsights";
 
 /**
@@ -19,4 +20,6 @@ export interface IApiKeyRepository {
   revoke(id: string, idempotencyKey?: string): Promise<void>;
 
   getDashboardSummary(params?: ApiKeyDashboardSummaryParams): Promise<ApiKeyDashboardSummary>;
+
+  getOwnerOptions(): Promise<ApiKeyOwnerOption[]>;
 }

@@ -7,6 +7,7 @@ export const API_KEYS_ENDPOINTS = {
   LIST: `${V1}/integrations/apikeys`,
   CREATE: `${V1}/integrations/apikeys`,
   DASHBOARD_SUMMARY: `${V1}/integrations/apikeys/dashboard-summary`,
+  OWNER_OPTIONS: `${V1}/integrations/apikeys/owner-options`,
   REVOKE: (id: string) => `${V1}/integrations/apikeys/${id}`,
   GET_BY_ID: (id: string) => `${V1}/integrations/apikeys/${id}`,
   UPDATE: (id: string) => `${V1}/integrations/apikeys/${id}`,

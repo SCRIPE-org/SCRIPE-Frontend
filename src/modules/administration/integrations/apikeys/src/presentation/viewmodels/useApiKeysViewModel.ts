@@ -38,7 +38,9 @@ import {
   isApiKeyIconColor,
   isApiKeyIconKey,
   isApiKeyUseCase,
+  normalizeAllowedOrigins,
 } from "../../domain/entities/ApiKeyMetadata";
+import { apiKeyDashboardKeys } from "./useApiKeyDashboardSummary";
 import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
 
 // Query keys for caching
@@ -233,6 +235,11 @@ export function useApiKeysViewModel(canView: boolean) {
       };
       void client.cancelQueries(list);
       void client.invalidateQueries({ ...list, refetchType: "none" });
+      void client.invalidateQueries({
+        queryKey: apiKeyDashboardKeys.all,
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        refetchType: "active",
+      });
       const detail = { queryKey: ["apikey-detail", item.id, tenantScope], exact: true };
       if (isContextEpochStale(epoch)) {
         client.removeQueries(detail);
@@ -281,6 +288,10 @@ export function useApiKeysViewModel(canView: boolean) {
   function confirmCreateSuccess() {
     if (!current() || activeForm.current !== form) return;
     endForm();
+    void client.invalidateQueries({
+      queryKey: apiKeyDashboardKeys.all,
+      predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+    });
     vm.confirmCreateSuccess();
   }
 
@@ -341,7 +352,14 @@ export function useApiKeysViewModel(canView: boolean) {
     if (isApiKeyIconKey(data.iconKey)) request.iconKey = data.iconKey;
     if (isApiKeyIconColor(data.iconColor)) request.iconColor = data.iconColor;
     if (typeof data.allowedOrigins === "string" && data.allowedOrigins.trim()) {
-      request.allowedOrigins = data.allowedOrigins.trim();
+      const normalized = normalizeAllowedOrigins(
+        data.allowedOrigins,
+        request.environment ?? "Production",
+      );
+      if (normalized.errors.length > 0) {
+        throw new Error(t(`apikeys.flagship.origins.${normalized.errors[0].code}`));
+      }
+      if (normalized.serialized) request.allowedOrigins = normalized.serialized;
     }
     if (typeof data.ownerUserId === "string" && data.ownerUserId.trim()) {
       request.ownerUserId = data.ownerUserId.trim();

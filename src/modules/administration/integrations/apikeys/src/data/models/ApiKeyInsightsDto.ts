@@ -11,6 +11,12 @@ export interface ApiKeyPrincipalSummaryDto {
   initials?: string | null;
 }
 
+export interface ApiKeyOwnerOptionDto {
+  userId?: string | null;
+  displayName?: string | null;
+  initials?: string | null;
+}
+
 export interface ApiKeyDailyTrendPointDto {
   date?: string | null;
   requests?: number | null;

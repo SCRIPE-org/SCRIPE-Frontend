@@ -5,12 +5,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
 import { inferScopePreset, resolveScopeCodesForPreset } from "../viewmodels/apiKeyScopePresets";
 
-const { listRepo, detailRepo, scope, toast, restrictSet } = vi.hoisted(() => ({
+const { listRepo, detailRepo, scope, toast, restrictSet, permissionFlags } = vi.hoisted(() => ({
   listRepo: {
     getAll: vi.fn(),
     create: vi.fn(),
     revoke: vi.fn(),
     getDashboardSummary: vi.fn(),
+    getOwnerOptions: vi.fn(),
   },
   detailRepo: {
     getById: vi.fn(),
@@ -25,6 +26,7 @@ const { listRepo, detailRepo, scope, toast, restrictSet } = vi.hoisted(() => ({
   scope: { tenantScope: "scope-a", tenantSegment: "tenant-a", epoch: 1, isScopeReady: true },
   toast: { success: vi.fn(), error: vi.fn() },
   restrictSet: new Set<string>(),
+  permissionFlags: { allowed: true },
 }));
 
 vi.mock("@modules/integrations/di", () => ({
@@ -41,7 +43,7 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
   useEnhancedToast: () => toast,
 }));
 vi.mock("@core/hooks/use-permission", () => ({
-  usePermission: () => true,
+  usePermission: () => permissionFlags.allowed,
 }));
 vi.mock("@core/hooks/use-permission-catalog", () => ({
   usePermissionCatalog: () => ({
@@ -66,6 +68,7 @@ import {
 } from "../viewmodels/useApiKeyDashboardSummary";
 import { apiKeyInsightsKeys, useApiKeyInsights } from "../viewmodels/useApiKeyInsights";
 import { useApiKeyEditViewModel } from "../viewmodels/useApiKeyEditViewModel";
+import { apiKeyOwnerOptionsKeys, useApiKeyOwnerOptions } from "../viewmodels/useApiKeyOwnerOptions";
 
 function createWrapper(
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
@@ -407,5 +410,145 @@ describe("useApiKeyEditViewModel", () => {
     } as never);
     expect(allowed).toBe(false);
     expect(detailRepo.update).not.toHaveBeenCalled();
+  });
+
+  it("sends empty strings when clearing ipWhitelist/allowedOrigins, rejects clearing baseline limits or bad bounds, and invalidates insights cache", async () => {
+    detailRepo.getById.mockResolvedValueOnce(
+      makeDetail({ allowedOrigins: "https://app.club.com" }),
+    );
+    const { client, wrapper } = createWrapper();
+    const ownInsightsKey = apiKeyInsightsKeys.scoped("enc-key-1", 7, "scope-a");
+    const otherInsightsKey = apiKeyInsightsKeys.scoped("enc-key-1", 7, "scope-b");
+    const invalidateSpy = vi.spyOn(client, "invalidateQueries");
+    const { result } = renderHook(() => useApiKeyEditViewModel("enc-key-1"), { wrapper });
+    await waitFor(() => expect(result.current.draft?.allowedOrigins).toBe("https://app.club.com"));
+    client.setQueryData(otherInsightsKey, { keyId: "enc-key-1" });
+
+    // Reject blanking an already-set baseline limit, zero limits, and out-of-range numeric bounds.
+    act(() => {
+      result.current.applyRateLimitProfile("platform_default");
+      result.current.updateField("monthlyQuota", "0");
+      result.current.updateField("alertThresholdPercent", "101");
+    });
+    expect(result.current.canClearRateLimit).toBe(false);
+    expect(result.current.draft?.rateLimitPerMinute).toBe("300");
+    expect(result.current.validation.monthlyQuotaInvalid).toBe(true);
+    expect(result.current.validation.alertThresholdInvalid).toBe(true);
+
+    act(() => {
+      result.current.updateField("rateLimitPerMinute", "0");
+    });
+    expect(result.current.validation.rateLimitInvalid).toBe(true);
+    act(() => {
+      result.current.updateField("rateLimitPerMinute", "");
+    });
+    expect(result.current.validation.rateLimitInvalid).toBe(true);
+    expect(await result.current.save()).toBe(false);
+
+    // Clear IP whitelist and CORS origins -> must send "" (not null) to satisfy BE != null patch guard.
+    act(() => {
+      result.current.reset();
+    });
+    act(() => {
+      result.current.updateField("ipWhitelist", "");
+      result.current.updateField("allowedOrigins", "");
+    });
+    expect(result.current.validation.hasValidationErrors).toBe(false);
+    invalidateSpy.mockClear();
+
+    let saved = false;
+    await act(async () => {
+      saved = await result.current.save();
+    });
+    expect(saved).toBe(true);
+    const [, sentPatch] = detailRepo.update.mock.calls[0];
+    expect(sentPatch).toEqual({ ipWhitelist: "", allowedOrigins: "" });
+    expect(
+      invalidateSpy.mock.calls.some(([arg]) => {
+        const filters = arg as {
+          queryKey?: readonly unknown[];
+          predicate?: (q: { queryKey: readonly unknown[] }) => boolean;
+        };
+        return (
+          filters.queryKey?.[0] === "apikey-insights" &&
+          filters.queryKey?.[1] === "enc-key-1" &&
+          filters.predicate?.({ queryKey: ownInsightsKey }) === true &&
+          filters.predicate?.({ queryKey: otherInsightsKey }) === false
+        );
+      }),
+    ).toBe(true);
+  });
+
+  it("masks FLS-restricted email across injected ownerOptions and detail fallback", async () => {
+    restrictSet.add("ownerEmail");
+    detailRepo.getById.mockResolvedValueOnce(
+      makeDetail({
+        ownerUserId: "enc-owner-2",
+        ownerName: "Owner Two",
+        ownerEmail: "owner2@example.com",
+      }),
+    );
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(
+      () =>
+        useApiKeyEditViewModel("enc-key-1", {
+          ownerOptions: [
+            {
+              userId: "enc-opt-1",
+              displayName: "Steward One",
+              email: "steward@example.com",
+              initials: "SO",
+            },
+          ],
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.detail).toBeDefined());
+    expect(result.current.ownerOptions[0].email).toBeNull();
+
+    const fallback = renderHook(() => useApiKeyEditViewModel("enc-key-1"), { wrapper });
+    await waitFor(() => expect(fallback.result.current.ownerOptions).toHaveLength(1));
+    expect(fallback.result.current.ownerOptions[0].email).toBeNull();
+  });
+});
+
+describe("useApiKeyOwnerOptions", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    permissionFlags.allowed = true;
+    Object.assign(scope, {
+      tenantScope: "scope-a",
+      tenantSegment: "tenant-a",
+      epoch: 1,
+      isScopeReady: true,
+    });
+    listRepo.getOwnerOptions.mockResolvedValue([
+      { userId: "enc-u1", displayName: "Seif Moustafa", initials: "SM" },
+    ]);
+  });
+
+  it("loads owner options when authorized and purges active scope when permission is lost", async () => {
+    const { client, wrapper } = createWrapper();
+    const siblingKey = apiKeyOwnerOptionsKeys.scoped("scope-b");
+    client.setQueryData(siblingKey, [{ userId: "enc-keep", displayName: "Keep", initials: "KP" }]);
+
+    const { result, rerender } = renderHook(() => useApiKeyOwnerOptions(true), { wrapper });
+    await waitFor(() => expect(result.current.options).toHaveLength(1));
+
+    permissionFlags.allowed = false;
+    rerender();
+    expect(result.current.options).toEqual([]);
+    expect(client.getQueryData(apiKeyOwnerOptionsKeys.scoped("scope-a"))).toBeUndefined();
+    expect(client.getQueryData(siblingKey)).toEqual([
+      { userId: "enc-keep", displayName: "Keep", initials: "KP" },
+    ]);
+  });
+
+  it.each([403, 404, 501])("falls back cleanly to [] on HTTP %i", async (status) => {
+    listRepo.getOwnerOptions.mockRejectedValueOnce({ status, message: "unavailable" });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyOwnerOptions(true), { wrapper });
+    await waitFor(() => expect(result.current.isUnavailable).toBe(true));
+    expect(result.current.options).toEqual([]);
   });
 });

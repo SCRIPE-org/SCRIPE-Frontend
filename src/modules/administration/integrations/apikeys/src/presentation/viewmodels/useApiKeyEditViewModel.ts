@@ -170,7 +170,8 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
   const applyRateLimitProfile = (profileId: ApiKeyRateLimitProfileId) => {
     if (profileId === "custom") return;
     if (profileId === "platform_default") {
-      updateField("rateLimitPerMinute", "");
+      // Backend UpdateApiKeyCommandHandler treats null as omit; keep existing caps intact.
+      if (!baseline?.rateLimitPerMinute.trim()) updateField("rateLimitPerMinute", "");
       return;
     }
     const preset: Record<"conservative" | "standard" | "high_volume", string> = {
@@ -181,19 +182,29 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
     updateField("rateLimitPerMinute", preset[profileId]);
   };
 
+  const MAX_INT32 = 2_147_483_647;
   const ipIssue = draft ? validateApiKeyAddresses(draft.ipWhitelist) : null;
   const originValidation = draft
     ? normalizeAllowedOrigins(draft.allowedOrigins, environment)
     : { origins: [], serialized: null, errors: [] };
   const nameError = draft && !draft.name.trim() ? "apikeys.settings.nameRequired" : null;
+  const rateLimitNum = draft ? parseOptionalInt(draft.rateLimitPerMinute) : null;
+  const rateLimitCleared =
+    !!baseline?.rateLimitPerMinute.trim() && !draft?.rateLimitPerMinute.trim();
   const rateLimitInvalid =
-    !!draft?.rateLimitPerMinute.trim() && parseOptionalInt(draft.rateLimitPerMinute) === null;
+    rateLimitCleared ||
+    (!!draft?.rateLimitPerMinute.trim() &&
+      (rateLimitNum === null || rateLimitNum < 1 || rateLimitNum > MAX_INT32));
+  const monthlyQuotaNum = draft ? parseOptionalInt(draft.monthlyQuota) : null;
+  const monthlyQuotaCleared = !!baseline?.monthlyQuota.trim() && !draft?.monthlyQuota.trim();
   const monthlyQuotaInvalid =
-    !!draft?.monthlyQuota.trim() && parseOptionalInt(draft.monthlyQuota) === null;
+    monthlyQuotaCleared ||
+    (!!draft?.monthlyQuota.trim() &&
+      (monthlyQuotaNum === null || monthlyQuotaNum < 1 || monthlyQuotaNum > MAX_INT32));
   const alertThresholdNum = draft ? parseOptionalInt(draft.alertThresholdPercent) : null;
   const alertThresholdInvalid =
     !!draft?.alertThresholdPercent.trim() &&
-    (alertThresholdNum === null || alertThresholdNum < 1 || alertThresholdNum > 100);
+    (alertThresholdNum === null || alertThresholdNum < 0 || alertThresholdNum > 100);
   const hasValidationErrors =
     !!nameError ||
     !!ipIssue ||
@@ -223,7 +234,8 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
       })
     : null;
 
-  const ownerOptions: ApiKeyOwnerOption[] = options.ownerOptions?.length
+  const hideEmail = restricted("ownerEmail") || restricted("email");
+  const rawOwnerOptions: ApiKeyOwnerOption[] = options.ownerOptions?.length
     ? [...options.ownerOptions]
     : insightsVm.insights?.owner
       ? [insightsVm.insights.owner]
@@ -237,6 +249,10 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
             },
           ]
         : [];
+  const ownerOptions: ApiKeyOwnerOption[] = rawOwnerOptions.map((option) => ({
+    ...option,
+    email: hideEmail ? null : (option.email ?? null),
+  }));
 
   const save = async (): Promise<boolean> => {
     if (!detail || !baseline || !draft || !isDirty || hasValidationErrors) return false;
@@ -264,9 +280,9 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
     }
     const nextIp = normalizeApiKeyAddresses(draft.ipWhitelist) || null;
     const prevIp = normalizeApiKeyAddresses(baseline.ipWhitelist) || null;
-    if (nextIp !== prevIp) patch.ipWhitelist = nextIp;
+    if (nextIp !== prevIp) patch.ipWhitelist = nextIp ?? "";
     if (draft.allowedOrigins.trim() !== baseline.allowedOrigins.trim()) {
-      patch.allowedOrigins = originValidation.serialized;
+      patch.allowedOrigins = originValidation.serialized ?? "";
     }
     if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId;
     if (draft.notifyOnExpiry !== baseline.notifyOnExpiry) {
@@ -297,6 +313,7 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
       draft ? parseOptionalInt(draft.rateLimitPerMinute) : null,
     ),
     applyRateLimitProfile,
+    canClearRateLimit: !baseline?.rateLimitPerMinute.trim(),
     ownerOptions,
     posturePreview,
     validation: {

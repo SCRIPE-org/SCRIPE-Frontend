@@ -33,6 +33,7 @@ import type {
   ApiKeyDailyTrendPoint,
   ApiKeyDashboardSummary,
   ApiKeyInsights,
+  ApiKeyOwnerOption,
   ApiKeyPeriodUsageItem,
   ApiKeyPrincipalSummary,
   ApiKeyRecentActivityItem,
@@ -43,6 +44,7 @@ import type {
   ApiKeyDailyTrendPointDto,
   ApiKeyDashboardSummaryDto,
   ApiKeyInsightsDto,
+  ApiKeyOwnerOptionDto,
   ApiKeyPeriodUsageItemDto,
   ApiKeyPrincipalSummaryDto,
   ApiKeyRecentActivityItemDto,
@@ -103,9 +105,14 @@ const RECOMMENDATION_CODES: ReadonlySet<string> = new Set<SecurityPostureRecomme
 
 const REDACTED_AUDIT_FIELDS: ReadonlySet<string> = new Set([
   "keyhash",
+  "key_hash",
   "secret",
   "previoussecret",
   "ipwhitelist",
+  "ip_whitelist",
+  "allowedorigins",
+  "allowed_origins",
+  "owner_email",
   "prefix",
 ]);
 
@@ -348,5 +355,25 @@ export class ApiKeyInsightsMapper {
       creator: mapPrincipal(dto.creator),
       securityPosture: mapSecurityPosture(dto.securityPosture),
     };
+  }
+
+  static toOwnerOptions(dtos: ApiKeyOwnerOptionDto[] | null | undefined): ApiKeyOwnerOption[] {
+    if (!Array.isArray(dtos)) return [];
+    const options: ApiKeyOwnerOption[] = [];
+    for (const dto of dtos) {
+      if (!dto || typeof dto.userId !== "string" || !dto.userId.trim()) continue;
+      const displayName = typeof dto.displayName === "string" ? dto.displayName.trim() : "";
+      const initials =
+        typeof dto.initials === "string" && dto.initials.trim()
+          ? dto.initials.trim().slice(0, 3).toUpperCase()
+          : resolveApiKeyOwnerInitials(displayName);
+      // Explicitly omit email — owner-options picker projects strictly non-PII identity.
+      options.push({
+        userId: dto.userId.trim(),
+        displayName,
+        initials,
+      });
+    }
+    return options;
   }
 }

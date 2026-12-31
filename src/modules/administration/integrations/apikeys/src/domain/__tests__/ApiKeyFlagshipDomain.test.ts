@@ -190,6 +190,33 @@ describe("computeApiKeySecurityPosture (7-check deterministic rubric + FLS isola
     expect(posture.grade).toBe("weak");
   });
 
+  it("does not award posture points for zero rateLimitPerMinute or monthlyQuota", () => {
+    const posture = computeApiKeySecurityPosture({
+      isCurrentlyActive: true,
+      expiresInDays: 60,
+      ipWhitelist: "203.0.113.0/24",
+      scopes: ["read:data"],
+      rateLimitPerMinute: 0,
+      monthlyQuota: 0,
+      ageDays: 5,
+    });
+    expect(posture.score).toBe(80);
+    expect(posture.checks.find((c) => c.id === "rate_limit_configured")).toEqual({
+      id: "rate_limit_configured",
+      status: "warn",
+      earnedPoints: 0,
+      weight: 10,
+      detailValue: null,
+    });
+    expect(posture.checks.find((c) => c.id === "monthly_quota_configured")).toEqual({
+      id: "monthly_quota_configured",
+      status: "warn",
+      earnedPoints: 0,
+      weight: 10,
+      detailValue: null,
+    });
+  });
+
   it("excludes FLS-restricted controls from maxScore so hidden state cannot be inferred", () => {
     const restrict = (field: string) => field === "ipWhitelist" || field === "allowedOrigins";
     const withHiddenControlSet = computeApiKeySecurityPosture({

@@ -66,7 +66,17 @@ describe("ApiKey flagship mappers & read services", () => {
       action: "Updated",
       actorDisplayName: "Seif",
       summary: "Updated settings",
-      changedFieldNames: ["name", "KeyHash", "ipWhitelist", "rateLimitPerMinute"],
+      changedFieldNames: [
+        "name",
+        "KeyHash",
+        "key_hash",
+        "ipWhitelist",
+        "ip_whitelist",
+        "allowedOrigins",
+        "allowed_origins",
+        "owner_email",
+        "rateLimitPerMinute",
+      ],
       oldValues: '{"secret":"should-never-leak"}',
       newValues: '{"secret":"should-never-leak"}',
       userAgent: "secret-agent",
@@ -178,5 +188,18 @@ describe("ApiKey flagship mappers & read services", () => {
     expect(get).toHaveBeenLastCalledWith(
       expect.stringMatching(/\/integrations\/apikeys\/enc-1\/insights\?days=1$/),
     );
+  });
+
+  it("maps owner-options strictly to non-PII { userId, displayName, initials } and omits email", () => {
+    const mapped = ApiKeyInsightsMapper.toOwnerOptions([
+      { userId: "enc-1", displayName: "Seif Moustafa", initials: "", email: "leak@x.com" } as never,
+      { userId: "   ", displayName: "Invalid", initials: "XX" },
+      { userId: "enc-2", displayName: "Ops Lead", initials: "ol" },
+    ]);
+    expect(mapped).toEqual([
+      { userId: "enc-1", displayName: "Seif Moustafa", initials: "SM" },
+      { userId: "enc-2", displayName: "Ops Lead", initials: "OL" },
+    ]);
+    expect(JSON.stringify(mapped)).not.toContain("leak@x.com");
   });
 });

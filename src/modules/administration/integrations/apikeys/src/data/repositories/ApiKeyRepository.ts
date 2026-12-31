@@ -4,6 +4,7 @@ import type { CreateApiKeyRequest, CreateApiKeyResult } from "../../domain/entit
 import type {
   ApiKeyDashboardSummary,
   ApiKeyDashboardSummaryParams,
+  ApiKeyOwnerOption,
 } from "../../domain/entities/ApiKeyInsights";
 import { ApiKey } from "../../domain/entities/ApiKey";
 import { ApiKeyMapper } from "../mappers/ApiKeyMapper";
@@ -38,5 +39,9 @@ export class ApiKeyRepository implements IApiKeyRepository {
     params?: ApiKeyDashboardSummaryParams,
   ): Promise<ApiKeyDashboardSummary> {
     return this.service.getDashboardSummary(params);
+  }
+
+  async getOwnerOptions(): Promise<ApiKeyOwnerOption[]> {
+    return this.service.getOwnerOptions();
   }
 }
