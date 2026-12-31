@@ -55,10 +55,14 @@ export function ApiKeyDangerZone({
   if (!allowRevoke && !allowRemoval) return null;
 
   return (
-    <Card className="gap-0 border-destructive/25">
-      <CardHeader className="px-5 pt-4 pb-2">
-        <CardTitle className="flex items-center gap-2 text-base text-nx-ink">
-          <ShieldAlert aria-hidden className="size-4 text-destructive" />
+    <Card className="gap-0 border-nx-line bg-nx-surface">
+      <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+          <ShieldAlert
+            aria-hidden
+            className="size-4 shrink-0 text-destructive"
+            strokeWidth={1.75}
+          />
           {t("apikeys.dangerZone.title")}
         </CardTitle>
       </CardHeader>

@@ -109,19 +109,21 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const [manualOpen, setManualOpen] = useState<boolean>();
   return (
-    <Card className="min-w-0 overflow-hidden">
+    <Card className="min-w-0 overflow-hidden gap-0">
       <Collapsible open={manualOpen ?? firstUse} onOpenChange={setManualOpen}>
         <CollapsibleTrigger asChild>
           <Button
             type="button"
             variant="ghost"
-            className="group h-auto w-full justify-start gap-3 whitespace-normal px-4 py-3 text-start"
+            className="group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-none px-4 py-3 text-start sm:px-5"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
-              <SquareTerminal className="size-5" aria-hidden />
-            </span>
+            <SquareTerminal
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+              aria-hidden
+            />
             <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="text-base font-semibold text-nx-ink">
+              <span className="text-sm font-semibold text-nx-ink">
                 {t("apikeys.quickstart.guide")}
               </span>
               {firstUse && (
@@ -130,20 +132,27 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
                 </span>
               )}
             </span>
-            <code dir="ltr" className="hidden text-xs text-nx-ink-2 sm:inline">
+            <code
+              dir="ltr"
+              className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs text-nx-ink-2 sm:inline"
+            >
               X-API-Key
             </code>
             <ChevronDown
               aria-hidden
-              className="size-4 shrink-0 group-data-[state=open]:rotate-180"
+              className="size-4 shrink-0 text-nx-ink-3 group-data-[state=open]:rotate-180"
             />
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="grid min-w-0 gap-3 border-t border-nx-line px-4 py-3">
+          <div className="grid min-w-0 gap-3 border-t border-nx-line px-4 py-3 sm:px-5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <p className="flex items-center gap-2 text-sm text-nx-ink-2">
-                <LockKeyhole aria-hidden className="size-4 shrink-0 text-nx-accent" />
+              <p className="flex items-center gap-2 text-xs text-nx-ink-2 sm:text-sm">
+                <LockKeyhole
+                  aria-hidden
+                  className="size-4 shrink-0 text-nx-ink-3"
+                  strokeWidth={1.75}
+                />
                 {t("apikeys.quickstart.server")}
               </p>
               <ApiKeySetupGuideLink />
@@ -153,7 +162,7 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
                 <li key={step} className="flex items-start gap-2.5">
                   <span
                     aria-hidden
-                    className="grid size-6 shrink-0 place-items-center rounded-full bg-nx-accent-wash font-semibold text-nx-ink"
+                    className="grid size-6 shrink-0 place-items-center rounded-full border border-nx-line bg-nx-raised text-xs font-semibold tabular-nums text-nx-ink"
                   >
                     {numbers.format(index + 1)}
                   </span>

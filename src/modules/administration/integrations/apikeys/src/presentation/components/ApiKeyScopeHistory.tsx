@@ -39,15 +39,19 @@ export function ApiKeyScopeHistory({ detail }: { detail: ApiKeyDetail }) {
   );
   if (!history?.length) return null;
   return (
-    <Card className="min-w-0 gap-2 px-4 py-4 sm:px-5">
-      <CardHeader className="p-0">
-        <CardTitle className="flex items-center gap-2 text-base font-bold text-nx-ink">
-          <History aria-hidden="true" className="size-5 text-nx-accent" />
+    <Card className="min-w-0 gap-0">
+      <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+          <History
+            aria-hidden="true"
+            className="size-4 shrink-0 text-nx-ink-3"
+            strokeWidth={1.75}
+          />
           {t("apikeys.scopesPanel.history")}
         </CardTitle>
         <CardDescription className="text-xs">{t("apikeys.guide.storedHint")}</CardDescription>
       </CardHeader>
-      <ol className="divide-y divide-nx-line">
+      <ol className="divide-y divide-nx-line px-4 py-2 sm:px-5">
         {history.map(({ changedAt, previousScopes, newScopes }, index) => {
           const before = grants(previousScopes);
           const after = grants(newScopes);
@@ -56,15 +60,15 @@ export function ApiKeyScopeHistory({ detail }: { detail: ApiKeyDetail }) {
           return (
             <li
               key={changedAt + "-" + index}
-              className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm last:pb-0"
+              className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm last:pb-1"
             >
               <ApiKeyTimestamp value={changedAt} format={timeFormat} />
-              <span className="flex gap-1.5 font-semibold tabular-nums">
-                <span className="rounded-nx-md bg-nx-accent-wash px-2 py-1 text-nx-ink">
+              <span className="flex gap-1.5 text-xs font-medium tabular-nums">
+                <span className="rounded-nx-sm bg-nx-accent-wash px-2 py-0.5 text-nx-ink">
                   <span className="sr-only">{t("apikeys.scopesPanel.added")} </span>
                   <bdi dir="ltr">+{number.format(added)}</bdi>
                 </span>
-                <span className="rounded-nx-md border border-nx-line bg-nx-ground px-2 py-1 text-nx-ink">
+                <span className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 text-nx-ink-2">
                   <span className="sr-only">{t("apikeys.scopesPanel.removed")} </span>
                   <bdi dir="ltr">−{number.format(removed)}</bdi>
                 </span>

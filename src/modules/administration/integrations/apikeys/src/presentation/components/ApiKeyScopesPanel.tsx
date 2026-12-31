@@ -217,12 +217,13 @@ export function ApiKeyScopesPanel({
   );
 
   return (
-    <Card className="flex min-w-0 flex-col">
-      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 p-4 pb-3 sm:px-5">
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold">
+    <Card className="flex min-w-0 flex-col gap-0">
+      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-nx-line px-4 py-3 sm:px-5">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-semibold text-nx-ink">
           <ListChecks
             aria-hidden="true"
-            className="size-8 rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent"
+            className="size-4 shrink-0 text-nx-ink-3"
+            strokeWidth={1.75}
           />
           {t("apikeys.scopesPanel.title")}
           <Badge variant="secondary" aria-live="polite">
@@ -255,7 +256,7 @@ export function ApiKeyScopesPanel({
         <form ref={focus.formRef} className="flex min-w-0 flex-1 flex-col" onSubmit={submit}>
           <CardContent
             aria-busy={isLoading && !catalogPaused}
-            className="flex-1 space-y-3 px-4 pb-4 sm:px-5"
+            className="flex-1 space-y-3 px-4 py-4 sm:px-5"
           >
             {catalogNotice}
             {catalogChanged && (
@@ -368,7 +369,7 @@ export function ApiKeyScopesPanel({
           </CardFooter>
         </form>
       ) : (
-        <CardContent className="space-y-2 px-4 pb-4 sm:px-5">
+        <CardContent className="space-y-3 px-4 py-4 sm:px-5">
           {catalogNotice}
           {(original.size > 1 || query) && search}
           {rows.length ? (
@@ -379,9 +380,9 @@ export function ApiKeyScopesPanel({
                   className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-1 last:pb-0"
                 >
                   <Badge
-                    variant="success"
+                    variant="secondary"
                     dir="ltr"
-                    className="max-w-full whitespace-normal font-mono [overflow-wrap:anywhere]"
+                    className="max-w-full whitespace-normal rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs font-medium text-nx-ink [overflow-wrap:anywhere]"
                   >
                     {code}
                   </Badge>

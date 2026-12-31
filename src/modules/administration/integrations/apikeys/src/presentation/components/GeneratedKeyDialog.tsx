@@ -72,8 +72,8 @@ export function GeneratedKeyDialog({
     <Dialog open={!!generatedKey} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-success/15 text-success">
-            <Lock className="h-6 w-6" aria-hidden="true" />
+          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink">
+            <Lock className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <DialogTitle className="text-center">{t("apikeys.created")}</DialogTitle>
           <DialogDescription className="text-center">{t("apikeys.createdDesc")}</DialogDescription>
@@ -92,7 +92,7 @@ export function GeneratedKeyDialog({
           dir="ltr"
           aria-label={t("apikeys.plainKeyLabel")}
           onCopy={(event) => event.preventDefault()}
-          className="block select-none break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 font-mono text-sm"
+          className="block select-none break-all rounded-nx-md border border-nx-line bg-nx-raised p-3.5 font-mono text-xs leading-relaxed text-nx-ink"
         >
           {generatedKey}
         </code>

@@ -58,7 +58,7 @@ export function ApiKeyActivityFilterBar({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-nx-line bg-nx-raised p-4">
+    <div className="flex flex-wrap items-center gap-3 border-b border-nx-line bg-nx-raised/50 px-4 py-3">
       <div className="relative min-w-0 basis-full lg:min-w-48 lg:flex-1">
         <Search
           className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nx-ink-3"
@@ -103,6 +103,7 @@ export function ApiKeyActivityFilterBar({
 
       <div className="flex w-full items-center gap-2 sm:w-auto">
         <Button
+          variant="secondary"
           size="sm"
           className="min-h-11 flex-1 md:min-h-9 md:flex-auto"
           onClick={handleApplyFilters}
