@@ -28,6 +28,8 @@ describe("Progress", () => {
       ["neutral", PROGRESS_VARIANTS.neutral],
     ] as const;
 
+    expect(PROGRESS_VARIANTS.warning).toContain("bg-nx-warning");
+    expect(PROGRESS_VARIANTS.warning).not.toMatch(/nx-[a-z-]+\/\d+/);
     for (const [variant, tokenClass] of cases) {
       const { unmount } = render(
         <Progress

@@ -23,7 +23,7 @@ export const PROGRESS_VARIANTS = {
   default:
     "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] dark:bg-nx-accent-fill",
   success: "bg-nx-success",
-  warning: "bg-amber-500 dark:bg-amber-400",
+  warning: "bg-nx-warning [--nx-warning:#f59e0b] dark:[--nx-warning:#fbbf24]",
   danger: "bg-nx-danger",
   neutral: "bg-nx-ink-3",
 } as const;
