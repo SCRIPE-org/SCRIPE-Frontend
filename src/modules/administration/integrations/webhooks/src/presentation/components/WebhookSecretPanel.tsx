@@ -121,7 +121,7 @@ export function WebhookSecretPanel({
             </div>
             <code
               dir="ltr"
-              className="block break-all font-mono text-xs leading-relaxed text-nx-ink-2"
+              className="block font-mono text-xs leading-relaxed text-nx-ink-2 [overflow-wrap:anywhere]"
             >
               {t("webhooks.signatureFormula")}
             </code>

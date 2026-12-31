@@ -67,6 +67,9 @@ const DELIVERY_STATUS_LABEL_KEYS: Record<string, string> = {
   retrying: "webhooks.deliveryStatus.retrying",
   deadlettered: "webhooks.deliveryStatus.deadLettered",
   dead_lettered: "webhooks.deliveryStatus.deadLettered",
+  "auto-disabled": "webhooks.status.autoDisabled",
+  success: "webhooks.status.success",
+  failed: "webhooks.status.failed",
 };
 
 /**
@@ -161,12 +164,12 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
     <Tabs value={vm.activeTab} onValueChange={vm.setActiveTab} className="flex flex-col gap-6">
       {/* ─── Header ──────────────────────────────────────────── */}
       <PageHeader
-        className="mb-0"
+        className="mb-0 overflow-x-clip"
         icon={WebhookIcon}
         eyebrow={
           <Button variant="ghost" size="sm" onClick={() => router.push("/integrations/webhooks")}>
             <BackIcon className="me-2 size-4 shrink-0" aria-hidden="true" />
-            {t("common.back")}
+            {t("webhooks.title")}
           </Button>
         }
         title={webhook.description || t("webhooks.untitled")}
@@ -250,7 +253,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
       />
 
       {/* ─── Unified endpoint identity strip ─────────────────── */}
-      <dl className="grid grid-cols-1 rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 lg:grid-cols-4 sm:[&>div:nth-child(even)]:border-s sm:max-lg:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s [&>div]:border-nx-line">
+      <dl className="grid grid-cols-1 rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] sm:[&>div:nth-child(even)]:border-s sm:max-lg:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s [&>div]:border-nx-line">
         <div className="min-w-0 px-4 py-3.5">
           <dt className="text-xs font-medium text-nx-ink-3">{t("webhooks.url")}</dt>
           <dd className="mt-1 flex min-w-0 items-center justify-between gap-2">
@@ -327,7 +330,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
 
       {/* ─── Overview Tab ─────────────────────────────────── */}
       <TabsContent value="overview" className="space-y-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           {/* Events Card */}
           <Card>
             <CardHeader>
@@ -388,13 +391,15 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       : "—"
                   }
                 />
-                <DetailRow
-                  layout="stacked"
-                  label={t("webhooks.retrySchedule")}
-                  value={
-                    <span className="font-mono text-xs">{t("webhooks.retryScheduleValue")}</span>
-                  }
-                />
+                <div className="col-span-2">
+                  <DetailRow
+                    layout="stacked"
+                    label={t("webhooks.retrySchedule")}
+                    value={
+                      <span className="font-mono text-xs">{t("webhooks.retryScheduleValue")}</span>
+                    }
+                  />
+                </div>
                 <DetailRow
                   layout="stacked"
                   label={t("webhooks.deliveryTimeout")}
