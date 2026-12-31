@@ -5,17 +5,11 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Box,
-  Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Code2,
-  FlaskConical,
   Globe,
   LockKeyhole,
   Pencil,
-  Server,
   ShieldCheck,
   SlidersHorizontal,
   Webhook as WebhookIcon,
@@ -26,51 +20,41 @@ import { useModuleQueryScope } from "@core/cache";
 import { resolveIntlLocale } from "@core/common/utils";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { Card } from "@core/ui/card";
 import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { HorizontalStepper, type HorizontalStepperItem } from "@core/ui/horizontal-stepper";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { SecurityPostureCard } from "@core/ui/security-posture-card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Separator } from "@core/ui/separator";
 import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
 import {
-  WEBHOOK_ENVIRONMENTS,
   WEBHOOK_ICON_COLORS,
   WEBHOOK_ICON_KEYS,
-  WEBHOOK_SIGNATURE_HEADER,
-  WEBHOOK_TIMESTAMP_HEADER,
   WEBHOOK_USE_CASES,
   WEBHOOK_USE_CASE_DEFAULTS,
-  type WebhookEnvironment,
+  computeRetryScheduleSeconds,
+  computeTotalRetryDurationSeconds,
   type WebhookIconColor,
   type WebhookIconKey,
   type WebhookUseCase,
 } from "../../domain/entities/WebhookMetadata";
-import { computeWebhookSecurityPosture } from "../../domain/entities/WebhookSecurityPosture";
 import { isValidWebhookUrl, useWebhookFormViewModel } from "../viewmodels/useWebhookFormViewModel";
 import { useWebhookOwnerOptions } from "../viewmodels/useWebhookOwnerOptions";
 import { webhookEventLabel } from "../webhookEventLabel";
 import {
   WEBHOOK_ICON_MAP,
-  getOwnerInitials,
-  mapWebhookPostureToCardProps,
+  formatRetryDelayCompact,
   resolveWebhookEnvironmentBadgeVariant,
-  resolveWebhookIcon,
-  resolveWebhookIconTone,
 } from "../webhookVisualMeta";
 import { WebhookFormEndpointSection } from "./WebhookFormEndpointSection";
-import { WebhookFormEventsSection } from "./WebhookFormEventsSection";
-import { WebhookFormOptionsSection } from "./WebhookFormOptionsSection";
-import { WebhookFormCustomFieldsSection } from "./WebhookFormCustomFieldsSection";
-import { WebhookSetupGuideLink } from "./WebhookSetupGuideLink";
+import { WebhookWizardEventsStep } from "./WebhookWizardEventsStep";
+import { WebhookWizardDeliveryStep } from "./WebhookWizardDeliveryStep";
+import { WebhookWizardSecurityStep } from "./WebhookWizardSecurityStep";
+import { WebhookWizardRail } from "./WebhookWizardRail";
 
-const STEPS = ["endpoint", "events", "delivery", "review"] as const;
+const STEPS = ["endpoint", "events", "delivery", "security", "review"] as const;
 type WizardStep = (typeof STEPS)[number];
-
-const UNASSIGNED_OWNER = "__unassigned__";
 
 const STEP_META: Record<
   WizardStep,
@@ -95,17 +79,16 @@ const STEP_META: Record<
     descKey: "webhooks.wizard.stepDeliveryDesc",
     icon: SlidersHorizontal,
   },
+  security: {
+    titleKey: "webhooks.flagship.wizard.stepSecurity",
+    descKey: "webhooks.flagship.wizard.stepSecurityDesc",
+    icon: ShieldCheck,
+  },
   review: {
     titleKey: "webhooks.wizard.stepReview",
     descKey: "webhooks.wizard.stepReviewDesc",
-    icon: ShieldCheck,
+    icon: LockKeyhole,
   },
-};
-
-const ENV_ICON: Record<WebhookEnvironment, typeof Server> = {
-  Production: Server,
-  Staging: ShieldCheck,
-  Development: FlaskConical,
 };
 
 const PRIMARY_USE_CASES: readonly WebhookUseCase[] = [
@@ -128,9 +111,10 @@ interface WebhookCreationGuideProps {
 }
 
 /**
- * In-page 4-step flagship webhook creation wizard featuring HorizontalStepper,
- * Environment & Use-Case metadata cards, live X-Webhook-Signature sample payload,
- * and deterministic SecurityPostureCard radial gauge.
+ * In-page 5-step flagship webhook creation wizard (CN-VR-26 / CN-VR-27):
+ * `Basics -> Select Events -> Delivery & Retries -> Security & Metadata -> Review & Test`.
+ * Never reveals or copies plaintext secrets in the form; hands the one-time created record
+ * directly to `onSuccess` for transient dialog display.
  */
 export function WebhookCreationGuide(props: WebhookCreationGuideProps) {
   const { tenantScope, epoch, isScopeReady } = useModuleQueryScope({ requireAuth: true });
@@ -156,12 +140,16 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
   const NextIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
 
   const endpointValid = vm.url.trim().length > 0 && isValidWebhookUrl(vm.url) && !vm.nameError;
-  const eventsValid = vm.selectedEvents.length > 0;
-  const requiredChoices = [
-    { label: t("webhooks.url"), ready: endpointValid },
-    { label: t("webhooks.events"), ready: eventsValid },
-  ];
-  const readyCount = requiredChoices.filter((choice) => choice.ready).length;
+  const eventsValid = vm.subscribeAllEvents
+    ? vm.availableEvents.length > 0
+    : vm.selectedEvents.length > 0;
+  const deliveryValid =
+    !vm.maxRetriesError &&
+    !vm.maxFailuresError &&
+    !vm.timeoutError &&
+    !vm.initialDelayError &&
+    !vm.maxDelayError;
+  const securityValid = !vm.alertRateError && !vm.alertWindowError;
 
   function goToStep(next: WizardStep) {
     setStep(next);
@@ -171,20 +159,20 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
   function handleNext() {
     if (step === "endpoint" && !endpointValid) return;
     if (step === "events" && !eventsValid) return;
-    if (index < STEPS.length - 1) {
-      goToStep(STEPS[index + 1]);
-    }
+    if (step === "delivery" && !deliveryValid) return;
+    if (step === "security" && !securityValid) return;
+    if (index < STEPS.length - 1) goToStep(STEPS[index + 1]);
   }
 
   const nextDisabled =
     vm.isSubmitting ||
     (step === "endpoint" && !endpointValid) ||
     (step === "events" && !eventsValid) ||
+    (step === "delivery" && !deliveryValid) ||
+    (step === "security" && !securityValid) ||
     (step === "review" && !vm.isValid);
 
   const scopeText = t(SCOPE_LABELS[vm.scope] ?? "webhooks.scope.tenantOnly");
-  const ActiveIcon = resolveWebhookIcon(vm.iconKey, vm.useCase);
-  const activeTone = resolveWebhookIconTone(vm.iconColor, vm.useCase);
   const selectedOwner = ownerQuery.options.find((opt) => opt.userId === vm.ownerUserId);
 
   const stepperItems: HorizontalStepperItem[] = STEPS.map((part) => ({
@@ -197,7 +185,6 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
     showAllUseCases || !PRIMARY_USE_CASES.includes(vm.useCase)
       ? WEBHOOK_USE_CASES
       : PRIMARY_USE_CASES;
-
   const useCaseOptions: VisualOptionCardItem<WebhookUseCase>[] = visibleUseCases.map((uc) => {
     const def = WEBHOOK_USE_CASE_DEFAULTS[uc];
     return {
@@ -209,33 +196,16 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
     };
   });
 
-  const posture = computeWebhookSecurityPosture({
-    url: vm.url,
-    events: vm.selectedEvents,
-    maxRetries: vm.maxRetries,
-    maxConsecutiveFailures: vm.maxConsecutiveFailures,
-    isActive: true,
-    consecutiveFailures: 0,
-    totalDeliveries: 0,
-    successRatePct: 100,
-  });
-  const postureProps = mapWebhookPostureToCardProps(posture, t);
-
-  const sampleEventType = vm.selectedEvents[0] ?? "domain.event.occurred";
-  const samplePayload = JSON.stringify(
-    {
-      id: "evt_01JXYZ9EXAMPLE000001",
-      type: sampleEventType,
-      environment: vm.environment,
-      timestamp: "2026-12-31T12:00:00Z",
-      data: {
-        resourceId: "res_example_01",
-        status: "updated",
-      },
-    },
-    null,
-    2,
+  const scheduleSeconds = computeRetryScheduleSeconds(
+    vm.maxRetries,
+    vm.initialRetryDelaySeconds,
+    vm.maxRetryDelaySeconds,
+    vm.retryBackoffStrategy,
   );
+  const totalRetryDuration = computeTotalRetryDurationSeconds(scheduleSeconds);
+  const reviewEventCount = vm.subscribeAllEvents
+    ? vm.availableEvents.length
+    : vm.selectedEvents.length;
 
   return (
     <section
@@ -296,69 +266,34 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
             <div className="space-y-5 px-5 py-5 sm:px-6">
               {step === "endpoint" && (
                 <div className="space-y-5">
-                  {/* Row 1: Endpoint name beside Environment */}
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="webhook-name" className="text-sm font-medium text-nx-ink">
-                        {t("webhooks.flagship.wizard.nameLabel")}
-                      </Label>
-                      <Input
-                        id="webhook-name"
-                        maxLength={100}
-                        placeholder={t("webhooks.flagship.wizard.namePlaceholder")}
-                        value={vm.name}
-                        onChange={(e) => vm.setName(e.target.value)}
-                        aria-invalid={Boolean(vm.nameError)}
-                        className="text-sm"
-                      />
-                      {vm.nameError && (
-                        <p
-                          role="alert"
-                          className="flex items-center gap-1.5 text-xs text-destructive"
-                        >
-                          <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-                          {vm.nameError}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="webhook-env" className="text-sm font-medium text-nx-ink">
-                        {t("webhooks.flagship.wizard.envLabel")}{" "}
-                        <span className="text-destructive">*</span>
-                      </Label>
-                      <Select
-                        value={vm.environment}
-                        onValueChange={(val) => vm.setEnvironment(val as WebhookEnvironment)}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="webhook-name" className="text-sm font-medium text-nx-ink">
+                      {t("webhooks.flagship.wizard.nameLabel")}
+                    </Label>
+                    <Input
+                      id="webhook-name"
+                      maxLength={100}
+                      placeholder={t("webhooks.flagship.wizard.namePlaceholder")}
+                      value={vm.name}
+                      onChange={(e) => vm.setName(e.target.value)}
+                      aria-invalid={Boolean(vm.nameError)}
+                      className="text-sm"
+                    />
+                    {vm.nameError && (
+                      <p
+                        role="alert"
+                        className="flex items-center gap-1.5 text-xs text-destructive"
                       >
-                        <SelectTrigger id="webhook-env" className="bg-nx-surface text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {WEBHOOK_ENVIRONMENTS.map((env) => {
-                            const EnvIcon = ENV_ICON[env];
-                            return (
-                              <SelectItem key={env} value={env}>
-                                <span className="inline-flex items-center gap-2">
-                                  <EnvIcon className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-                                  <span>{t(`webhooks.flagship.environments.${env}`)}</span>
-                                </span>
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-nx-ink-3">
-                        {t("webhooks.flagship.environments.enforcedNote")}
+                        <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                        {vm.nameError}
                       </p>
-                    </div>
+                    )}
                   </div>
 
                   <WebhookFormEndpointSection vm={vm} hideHeader />
 
                   <Separator className="bg-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)]" />
 
-                  {/* Compact Use Case & Icon grid (4 in 1 row + toggle) */}
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Label className="text-sm font-medium text-nx-ink">
@@ -395,12 +330,8 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                       iconAppearance="plain"
                       ariaLabel={t("webhooks.flagship.wizard.useCaseLabel")}
                     />
-
                     {vm.useCase === "custom" && (
                       <div className="grid grid-cols-1 gap-4 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] p-4 sm:grid-cols-2">
-                        <p className="text-xs text-nx-ink-3 sm:col-span-2">
-                          {t("webhooks.flagship.wizard.customIconHint")}
-                        </p>
                         <div className="space-y-1.5">
                           <Label
                             htmlFor="webhook-custom-icon"
@@ -435,7 +366,6 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                             </SelectContent>
                           </Select>
                         </div>
-
                         <div className="space-y-1.5">
                           <Label
                             htmlFor="webhook-custom-color"
@@ -465,96 +395,17 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                       </div>
                     )}
                   </div>
-
-                  <Separator />
-
-                  {/* Operational owner */}
-                  <div className="space-y-2">
-                    <Label htmlFor="webhook-owner" className="text-sm font-medium text-nx-ink">
-                      {t("webhooks.flagship.owner.label")}
-                    </Label>
-                    <Select
-                      value={vm.ownerUserId ?? UNASSIGNED_OWNER}
-                      onValueChange={(val) =>
-                        vm.setOwnerUserId(val === UNASSIGNED_OWNER ? null : val)
-                      }
-                    >
-                      <SelectTrigger id="webhook-owner" className="bg-nx-surface text-sm">
-                        <SelectValue placeholder={t("webhooks.flagship.owner.placeholder")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={UNASSIGNED_OWNER}>
-                          {t("webhooks.flagship.owner.unassigned")}
-                        </SelectItem>
-                        {ownerQuery.options.map((opt) => (
-                          <SelectItem key={opt.userId} value={opt.userId}>
-                            <span className="inline-flex items-center gap-2">
-                              <span
-                                aria-hidden="true"
-                                className="inline-grid size-5 shrink-0 place-items-center rounded-full bg-[color:color-mix(in_srgb,var(--nx-raised)_90%,var(--nx-line))] text-xs font-medium text-nx-ink-2"
-                              >
-                                {getOwnerInitials(opt.displayName, opt.initials)}
-                              </span>
-                              <span>{opt.displayName}</span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-nx-ink-3">
-                      {ownerQuery.options.length === 0 && !ownerQuery.isLoading
-                        ? t("webhooks.flagship.wizard.noOwnerOption")
-                        : t("webhooks.flagship.owner.stewardHint")}
-                    </p>
-                  </div>
                 </div>
               )}
 
-              {step === "events" && <WebhookFormEventsSection vm={vm} hideHeader />}
-
-              {step === "delivery" && (
-                <div className="space-y-5">
-                  <WebhookFormOptionsSection vm={vm} inline />
-
-                  <Separator />
-
-                  {/* Live sample payload & real X-Webhook-Signature contract */}
-                  <section className="space-y-2.5 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-ground)_45%,var(--nx-surface))] p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Code2
-                          className="size-4 text-nx-ink-3"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <h3 className="text-sm font-semibold text-nx-ink">
-                          {t("webhooks.flagship.wizard.samplePayloadTitle")}
-                        </h3>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="outline" className="font-mono text-xs">
-                          <bdi dir="ltr">{WEBHOOK_SIGNATURE_HEADER}</bdi>
-                        </Badge>
-                        <Badge variant="outline" className="font-mono text-xs">
-                          <bdi dir="ltr">{WEBHOOK_TIMESTAMP_HEADER}</bdi>
-                        </Badge>
-                      </div>
-                    </div>
-                    <p className="text-xs text-nx-ink-3">
-                      {t("webhooks.flagship.wizard.samplePayloadDesc")}{" "}
-                      {t("webhooks.flagship.wizard.signatureContract")}
-                    </p>
-                    <pre
-                      dir="ltr"
-                      className="max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
-                    >
-                      {samplePayload}
-                    </pre>
-                  </section>
-
-                  <Separator />
-                  <WebhookFormCustomFieldsSection vm={vm} />
-                </div>
+              {step === "events" && <WebhookWizardEventsStep vm={vm} />}
+              {step === "delivery" && <WebhookWizardDeliveryStep vm={vm} />}
+              {step === "security" && (
+                <WebhookWizardSecurityStep
+                  vm={vm}
+                  ownerOptions={ownerQuery.options}
+                  isLoadingOwners={ownerQuery.isLoading}
+                />
               )}
 
               {step === "review" && (
@@ -575,9 +426,6 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                           variant="ghost"
                           size="sm"
                           className="h-7 gap-1 px-2 text-xs"
-                          aria-label={t("webhooks.wizard.editSection", {
-                            section: t("webhooks.wizard.stepEndpoint"),
-                          })}
                           onClick={() => goToStep("endpoint")}
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />
@@ -599,30 +447,30 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                             <bdi dir="ltr">{vm.url || t("webhooks.wizard.unset")}</bdi>
                           </dd>
                         </div>
-                        {vm.description && (
-                          <div>
-                            <dt className="text-nx-ink-3">{t("webhooks.description_field")}</dt>
-                            <dd className="mt-0.5 text-nx-ink">{vm.description}</dd>
-                          </div>
-                        )}
                         <div className="flex flex-wrap gap-2 pt-1">
                           <Badge
                             variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
-                            className="text-xs font-medium"
+                            className="text-xs"
                           >
                             {t(`webhooks.flagship.environments.${vm.environment}`)}
                           </Badge>
-                          <Badge variant="outline" className="text-xs font-normal">
+                          <Badge variant="outline" className="text-xs">
                             {scopeText}
-                          </Badge>
-                          <Badge variant="secondary" className="text-xs font-normal">
-                            {t(`webhooks.flagship.useCases.${vm.useCase}`)}
                           </Badge>
                         </div>
                         {selectedOwner && (
                           <div>
                             <dt className="text-nx-ink-3">{t("webhooks.flagship.owner.label")}</dt>
                             <dd className="mt-0.5 text-nx-ink">{selectedOwner.displayName}</dd>
+                          </div>
+                        )}
+                        {vm.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {vm.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary" className="font-mono text-xs">
+                                <bdi dir="ltr">{tag}</bdi>
+                              </Badge>
+                            ))}
                           </div>
                         )}
                       </dl>
@@ -643,9 +491,6 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                           variant="ghost"
                           size="sm"
                           className="h-7 gap-1 px-2 text-xs"
-                          aria-label={t("webhooks.wizard.editSection", {
-                            section: t("webhooks.wizard.stepDelivery"),
-                          })}
                           onClick={() => goToStep("delivery")}
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />
@@ -654,23 +499,53 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                       </header>
                       <dl className="grid grid-cols-2 gap-3 text-xs">
                         <div>
+                          <dt className="text-nx-ink-3">
+                            {t("webhooks.flagship.retry.strategyLabel")}
+                          </dt>
+                          <dd className="mt-0.5 font-semibold text-nx-ink">
+                            {t(`webhooks.flagship.retry.${vm.retryBackoffStrategy}`)}
+                          </dd>
+                        </div>
+                        <div>
                           <dt className="text-nx-ink-3">{t("webhooks.maxRetries")}</dt>
                           <dd className="mt-0.5 font-semibold tabular-nums text-nx-ink">
                             {numbers.format(vm.maxRetries)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-nx-ink-3">{t("webhooks.maxConsecutiveFailures")}</dt>
+                          <dt className="text-nx-ink-3">
+                            {t("webhooks.flagship.retry.timeoutLabel")}
+                          </dt>
                           <dd className="mt-0.5 font-semibold tabular-nums text-nx-ink">
-                            {numbers.format(vm.maxConsecutiveFailures)}
+                            <bdi dir="ltr">{formatRetryDelayCompact(vm.timeoutSeconds, t)}</bdi>
                           </dd>
                         </div>
-                        <div className="col-span-2">
-                          <dt className="text-nx-ink-3">{t("webhooks.retrySchedule")}</dt>
-                          <dd className="mt-0.5 font-mono text-nx-ink">
-                            {t("webhooks.retryScheduleValue")}
+                        <div>
+                          <dt className="text-nx-ink-3">
+                            {t("webhooks.flagship.detail.dlqLabel")}
+                          </dt>
+                          <dd className="mt-0.5 font-semibold text-nx-ink">
+                            {t(
+                              vm.deadLetterEnabled
+                                ? "webhooks.flagship.detail.dlqEnabled"
+                                : "webhooks.flagship.detail.dlqDisabled",
+                            )}
                           </dd>
                         </div>
+                        {scheduleSeconds.length > 0 && (
+                          <div className="col-span-2">
+                            <dt className="text-nx-ink-3">{t("webhooks.retrySchedule")}</dt>
+                            <dd className="mt-0.5 font-mono text-nx-ink">
+                              {t("webhooks.flagship.retry.schedulePreview", {
+                                total: formatRetryDelayCompact(totalRetryDuration, t),
+                                steps: scheduleSeconds
+                                  .slice(0, 6)
+                                  .map((sec) => formatRetryDelayCompact(sec, t))
+                                  .join(", "),
+                              })}
+                            </dd>
+                          </div>
+                        )}
                       </dl>
                     </section>
 
@@ -684,7 +559,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                           />
                           {t("webhooks.wizard.stepEvents")}
                           <span className="text-xs font-medium tabular-nums text-nx-ink-3">
-                            ({numbers.format(vm.selectedEvents.length)})
+                            ({numbers.format(reviewEventCount)})
                           </span>
                         </h3>
                         <Button
@@ -692,33 +567,36 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                           variant="ghost"
                           size="sm"
                           className="h-7 gap-1 px-2 text-xs"
-                          aria-label={t("webhooks.wizard.editSection", {
-                            section: t("webhooks.wizard.stepEvents"),
-                          })}
                           onClick={() => goToStep("events")}
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />
                           {t("common.edit")}
                         </Button>
                       </header>
-                      <div className="flex flex-wrap gap-1.5">
-                        {vm.selectedEvents.slice(0, 8).map((key) => (
-                          <span
-                            key={key}
-                            className="inline-flex items-center gap-1.5 rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-1 text-xs text-nx-ink"
-                          >
-                            <span>{webhookEventLabel(t, key)}</span>
-                            <bdi dir="ltr" className="font-mono text-nx-ink-3">
-                              {key}
-                            </bdi>
-                          </span>
-                        ))}
-                        {vm.selectedEvents.length > 8 && (
-                          <span className="inline-flex items-center rounded-nx-sm border border-nx-line bg-nx-surface px-2 py-1 text-xs tabular-nums text-nx-ink-2">
-                            +{numbers.format(vm.selectedEvents.length - 8)}
-                          </span>
-                        )}
-                      </div>
+                      {vm.subscribeAllEvents ? (
+                        <Badge variant="success" className="text-xs">
+                          {t("webhooks.flagship.detail.subscribeAllActive")}
+                        </Badge>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {vm.selectedEvents.slice(0, 8).map((key) => (
+                            <span
+                              key={key}
+                              className="inline-flex items-center gap-1.5 rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-1 text-xs text-nx-ink"
+                            >
+                              <span>{webhookEventLabel(t, key)}</span>
+                              <bdi dir="ltr" className="font-mono text-nx-ink-3">
+                                {key}
+                              </bdi>
+                            </span>
+                          ))}
+                          {vm.selectedEvents.length > 8 && (
+                            <span className="inline-flex items-center rounded-nx-sm border border-nx-line bg-nx-surface px-2 py-1 text-xs tabular-nums text-nx-ink-2">
+                              +{numbers.format(vm.selectedEvents.length - 8)}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </section>
                   </div>
 
@@ -783,128 +661,14 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
           </div>
         </div>
 
-        {/* Single consolidated compact right rail (eliminates dead empty void) */}
-        <aside
-          aria-label={t("webhooks.wizard.summaryTitle")}
-          className="min-w-0 lg:sticky lg:top-4"
-        >
-          <Card className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] overflow-hidden rounded-2xl">
-            <div>
-              <header className="flex items-center gap-2.5 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] px-4 py-3">
-                <EntityIconTile icon={ActiveIcon} tone={activeTone} size="sm" />
-                <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold text-nx-ink">
-                    {vm.name.trim() || t("webhooks.wizard.summaryTitle")}
-                  </h2>
-                  <p className="text-xs text-nx-ink-3">{t("webhooks.wizard.summaryHint")}</p>
-                </div>
-              </header>
-              <dl className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] px-4 text-xs">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                  <dt className="text-nx-ink-2">{t("webhooks.flagship.wizard.envLabel")}</dt>
-                  <dd>
-                    <Badge
-                      variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
-                      className="text-xs font-medium"
-                    >
-                      {t(`webhooks.flagship.environments.${vm.environment}`)}
-                    </Badge>
-                  </dd>
-                </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                  <dt className="text-nx-ink-2">{t("webhooks.url")}</dt>
-                  <dd
-                    dir="ltr"
-                    className="max-w-[10rem] truncate text-start font-mono font-medium text-nx-ink"
-                  >
-                    {vm.url || t("webhooks.wizard.unset")}
-                  </dd>
-                </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                  <dt className="text-nx-ink-2">{t("webhooks.scope.label")}</dt>
-                  <dd className="font-medium text-nx-ink">{scopeText}</dd>
-                </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                  <dt className="text-nx-ink-2">{t("webhooks.events")}</dt>
-                  <dd className="font-medium tabular-nums text-nx-ink">
-                    {numbers.format(vm.selectedEvents.length)}
-                  </dd>
-                </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                  <dt className="text-nx-ink-2">{t("webhooks.maxRetries")}</dt>
-                  <dd className="font-medium tabular-nums text-nx-ink">
-                    {numbers.format(vm.maxRetries)}
-                  </dd>
-                </div>
-              </dl>
-              <div className="border-t border-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] px-4 py-3">
-                <h3 className="flex items-center justify-between gap-2 text-xs font-semibold text-nx-ink">
-                  <span>{t("webhooks.wizard.requiredChoices")}</span>
-                  <span dir="ltr" className="tabular-nums text-nx-ink-3">
-                    {numbers.format(readyCount)} / {numbers.format(requiredChoices.length)}
-                  </span>
-                </h3>
-                <ul aria-label={t("webhooks.wizard.requiredChoices")} className="mt-2 space-y-1.5">
-                  {requiredChoices.map(({ label, ready }) => (
-                    <li key={label} className="flex items-center gap-2 text-xs">
-                      <span
-                        aria-hidden="true"
-                        className={`grid size-4 shrink-0 place-items-center rounded-full ${
-                          ready
-                            ? "bg-nx-accent-fill text-nx-on-fill"
-                            : "border border-nx-line bg-nx-ground"
-                        }`}
-                      >
-                        {ready && <Check className="size-2.5" strokeWidth={3} />}
-                      </span>
-                      <span className={ready ? "font-medium text-nx-ink" : "text-nx-ink-2"}>
-                        {label}
-                      </span>
-                      <span className="sr-only">
-                        {t(ready ? "webhooks.wizard.readyChoice" : "webhooks.wizard.pendingChoice")}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {posture.maxScore > 0 && (
-              <SecurityPostureCard
-                visual="segments"
-                compact
-                collapsibleFactors
-                toggleFactorsLabel={t("webhooks.flagship.posture.viewFactors")}
-                eyebrow={t("webhooks.flagship.posture.eyebrow")}
-                title={t("webhooks.flagship.posture.title")}
-                gaugeAriaLabel={t("webhooks.flagship.posture.title")}
-                recommendationsTitle={t("webhooks.flagship.posture.recommendationsTitle")}
-                className="rounded-none border-0 shadow-none"
-                {...postureProps}
-              />
-            )}
-
-            <div className="space-y-2.5 px-4 py-3.5">
-              <h3 className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
-                <Box className="size-3.5 text-nx-ink-3" strokeWidth={1.5} aria-hidden="true" />
-                {t("webhooks.wizard.notesTitle")}
-              </h3>
-              <ul className="space-y-1.5 text-xs leading-relaxed text-nx-ink-2">
-                {(["noteHttps", "noteSignature", "noteRotation"] as const).map((key) => (
-                  <li key={key} className="flex items-start gap-2">
-                    <CheckCircle2
-                      aria-hidden="true"
-                      strokeWidth={1.5}
-                      className="mt-0.5 size-3.5 shrink-0 text-nx-ink-3"
-                    />
-                    <span>{t(`webhooks.wizard.${key}`)}</span>
-                  </li>
-                ))}
-              </ul>
-              <WebhookSetupGuideLink />
-            </div>
-          </Card>
-        </aside>
+        <WebhookWizardRail
+          vm={vm}
+          endpointValid={endpointValid}
+          eventsValid={eventsValid}
+          deliveryValid={deliveryValid}
+          securityValid={securityValid}
+          reviewReady={vm.isValid}
+        />
       </div>
     </section>
   );
