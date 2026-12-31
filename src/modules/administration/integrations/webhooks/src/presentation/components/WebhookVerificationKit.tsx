@@ -230,7 +230,11 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
               <TabsContent key={tab} value={tab} className="mt-0 min-w-0">
                 <pre
                   dir="ltr"
-                  className="max-h-96 overflow-auto rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+                  className={
+                    tab === "prompt"
+                      ? "max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+                      : "max-h-96 overflow-auto rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+                  }
                 >
                   <code>{content}</code>
                 </pre>

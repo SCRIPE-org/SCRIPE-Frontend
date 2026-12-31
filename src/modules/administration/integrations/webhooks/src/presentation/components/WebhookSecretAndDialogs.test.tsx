@@ -6,7 +6,7 @@ import { GeneratedWebhookSecretDialog } from "./GeneratedWebhookSecretDialog";
 import { RotatedWebhookSecretDialog } from "./RotatedWebhookSecretDialog";
 
 vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({ t: (key: string) => key, direction: "ltr" }),
+  useI18n: () => ({ t: (key: string) => key, direction: "ltr", language: "en" }),
 }));
 
 vi.mock("@core/routing/docs", () => ({

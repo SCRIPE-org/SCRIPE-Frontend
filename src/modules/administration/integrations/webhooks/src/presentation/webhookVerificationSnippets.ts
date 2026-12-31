@@ -46,9 +46,9 @@ export interface WebhookVerificationContext {
 }
 
 export function resolveSafeWebhookEndpointHost(ctx?: WebhookVerificationContext): string {
-  if (!ctx || ctx.isUrlRestricted) return "https://your-server.example/webhook";
+  if (!ctx || ctx.isUrlRestricted) return "https://your-server.example";
   const host = extractSafeWebhookHost(ctx.endpointUrl);
-  return host ? `${host}/webhook` : "https://your-server.example/webhook";
+  return host || "https://your-server.example";
 }
 
 export function resolveSafeSubscribedEvents(ctx?: WebhookVerificationContext): string[] | null {

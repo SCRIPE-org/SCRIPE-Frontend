@@ -61,8 +61,8 @@ function formatContextSection(ctx?: WebhookVerificationContext): string {
     lines.push(`- Environment: ${ctx.environment}`);
   }
   const host = resolveSafeWebhookEndpointHost(ctx);
-  if (!ctx?.isUrlRestricted && host !== "https://your-server.example/webhook") {
-    lines.push(`- Target endpoint host: ${host}`);
+  if (!ctx?.isUrlRestricted && host !== "https://your-server.example") {
+    lines.push(`- Target endpoint origin: ${host}`);
   }
   const events = resolveSafeSubscribedEvents(ctx);
   if (events !== null) {

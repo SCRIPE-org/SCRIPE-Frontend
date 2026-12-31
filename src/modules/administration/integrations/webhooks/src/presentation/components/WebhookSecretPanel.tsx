@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
 } from "@core/ui/alert-dialog";
 import { Clock, Info, Lock, RefreshCw, Shield } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
+import { resolveIntlLocale } from "@core/common/utils";
 import { WebhookSetupGuideLink } from "./WebhookSetupGuideLink";
 
 const MASKED_SENTINEL = "••••••••••••••••";
@@ -50,7 +50,7 @@ export function WebhookSecretPanel({
   canRotate,
   rotateButtonRef,
 }: WebhookSecretPanelProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [rotateDialogOpen, setRotateDialogOpen] = useState(false);
 
   return (
@@ -136,8 +136,21 @@ export function WebhookSecretPanel({
               <Clock className="size-4 shrink-0 text-info" strokeWidth={1.75} aria-hidden="true" />
               <p className="flex-1 text-xs leading-relaxed text-nx-ink-2">
                 {t("webhooks.previousSecretActive")}{" "}
-                <strong dir="ltr" className="font-mono text-nx-ink">
-                  {formatUtc(previousSecretExpiresAt, "MMM d, yyyy 'at' HH:mm")} UTC
+                <strong className="font-mono text-nx-ink">
+                  {new Intl.DateTimeFormat(
+                    (language ?? "en").toLowerCase().startsWith("ar")
+                      ? "ar-EG-u-nu-latn"
+                      : resolveIntlLocale(language ?? "en"),
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      timeZone: "UTC",
+                    },
+                  ).format(new Date(previousSecretExpiresAt))}{" "}
+                  UTC
                 </strong>
               </p>
               <Badge variant="info" className="shrink-0 py-0.5 text-xs leading-normal">

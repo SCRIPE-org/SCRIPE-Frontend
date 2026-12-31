@@ -83,7 +83,8 @@ describe("webhookVerificationSnippets & prompts (OWASP + dual-sig contract)", ()
       expect(prompt).toContain("raw unparsed");
       expect(prompt).toContain("300 seconds");
       expect(prompt).toContain("booking.created");
-      expect(prompt).toContain("https://hooks.example.org/webhook");
+      expect(prompt).toContain("Target endpoint origin: https://hooks.example.org");
+      expect(prompt).not.toContain("https://hooks.example.org/webhook");
       expect(prompt).not.toContain("secret-path");
       expect(prompt).not.toContain("leaked-query");
       expect(prompt).not.toContain(SAMPLE_CANARY);
