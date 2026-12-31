@@ -28,11 +28,12 @@ export interface StatusPillTabsProps {
 
 const DOT_CLASSES: Record<StatusPillTabTone, string> = {
   neutral: "bg-nx-ink-3",
-  accent: "bg-nx-accent",
-  success: "bg-nx-success",
-  warning: "bg-nx-warning-strong",
-  danger: "bg-nx-danger",
-  info: "bg-nx-info",
+  accent:
+    "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] dark:bg-nx-accent-fill",
+  success: "bg-emerald-500 dark:bg-emerald-400",
+  warning: "bg-amber-500 dark:bg-amber-400",
+  danger: "bg-rose-500 dark:bg-rose-400",
+  info: "bg-sky-500 dark:bg-sky-400",
 };
 
 function findNextEnabledIndex(
@@ -49,8 +50,8 @@ function findNextEnabledIndex(
 
 /**
  * Calm, reusable segmented status pill strip with semantic status dots, live
- * tabular counts, Nexus accent-wash active state (never solid lime fill), and
- * full RTL-aware roving keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`).
+ * tabular inline counts, solid forest-olive active state in Light (Signal Lime
+ * in Dark), and full RTL-aware roving keyboard navigation.
  */
 export function StatusPillTabs({
   items,
@@ -129,14 +130,19 @@ export function StatusPillTabs({
             className={cn(
               "inline-flex min-h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
               isActive
-                ? "border-nx-line-hi bg-nx-raised font-semibold text-nx-ink"
-                : "border-nx-line bg-nx-surface font-medium text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
+                ? "border-[#4c6230] bg-[#4c6230] font-semibold text-nx-ground dark:border-nx-accent-fill dark:bg-nx-accent-fill dark:text-nx-on-fill"
+                : "border-transparent bg-transparent font-medium text-nx-ink-2 hover:border-nx-line hover:bg-nx-hover hover:text-nx-ink",
             )}
           >
             {item.tone && (
               <span
                 aria-hidden="true"
-                className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dotClass)}
+                className={cn(
+                  "h-2 w-2 shrink-0 rounded-full",
+                  isActive && item.tone === "neutral"
+                    ? "bg-nx-ground/80 dark:bg-nx-on-fill/75"
+                    : dotClass,
+                )}
               />
             )}
             <span>{item.label}</span>
@@ -147,13 +153,11 @@ export function StatusPillTabs({
                 <bdi
                   dir="ltr"
                   className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums",
-                    isActive
-                      ? "bg-nx-surface text-nx-ink border border-nx-line"
-                      : "bg-nx-raised text-nx-ink-3",
+                    "text-xs font-medium leading-none tabular-nums",
+                    isActive ? "text-nx-ground/85 dark:text-nx-on-fill/80" : "text-nx-ink-3",
                   )}
                 >
-                  {item.count.toLocaleString()}
+                  ({item.count.toLocaleString()})
                 </bdi>
               )
             )}

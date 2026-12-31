@@ -52,7 +52,7 @@ const buttonVariants = cva(
         // seamless Signal Lime in Dark mode. Hover uses --nx-accent-fill-hover
         // (#b5e700) without dropping ink contrast.
         default:
-          "border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_22%,transparent)] hover:bg-nx-accent-fill-hover hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nx-on-fill)_38%,transparent),inset_0_1px_0_0_color-mix(in_srgb,var(--nx-on-fill)_35%,transparent)] active:bg-nx-accent-fill-active active:shadow-[inset_0_0_0_1px_var(--nx-on-fill),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none aria-disabled:hover:bg-nx-raised",
+          "border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill [border-color:color-mix(in_srgb,var(--nx-accent-fill)_85%,var(--nx-accent))] dark:[border-color:var(--nx-accent-fill-border)] hover:bg-nx-accent-fill-hover hover:[border-color:color-mix(in_srgb,var(--nx-accent-fill-hover)_85%,var(--nx-accent))] hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nx-on-fill)_20%,transparent)] active:bg-nx-accent-fill-active active:shadow-[inset_0_0_0_1px_var(--nx-on-fill),inset_0_1px_2px_0_var(--nx-scrim)] aria-disabled:border-nx-line aria-disabled:bg-nx-raised aria-disabled:shadow-none aria-disabled:hover:bg-nx-raised",
         // Same weight as primary, its own hue all the way down. Destructive
         // presses in its own colour — the shared accent inset would light a
         // violet edge on a red button, exactly the wrong signal on a delete.

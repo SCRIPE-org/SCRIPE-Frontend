@@ -24,6 +24,8 @@ export interface VisualOptionCardGridProps<TValue extends string = string> {
   readonly onChange: (nextValue: TValue) => void;
   readonly mode?: "single" | "multiple";
   readonly columns?: 1 | 2 | 3 | 4;
+  /** Compact mode renders ~64-72px horizontal-header option cards so wizards fit in one viewport. */
+  readonly density?: "default" | "compact";
   readonly ariaLabel?: string;
   readonly className?: string;
   readonly testId?: string;
@@ -47,6 +49,7 @@ export function VisualOptionCardGrid<TValue extends string = string>({
   onChange,
   mode = "single",
   columns = 3,
+  density = "default",
   ariaLabel,
   className,
   testId,
@@ -80,12 +83,15 @@ export function VisualOptionCardGrid<TValue extends string = string>({
     }
   };
 
+  const isCompact = density === "compact";
+
   return (
     <div
       role={mode === "single" ? "radiogroup" : "group"}
       aria-label={ariaLabel}
       data-testid={testId}
-      className={cn("grid gap-3", GRID_COLS[columns], className)}
+      data-density={density}
+      className={cn("grid", isCompact ? "gap-2.5" : "gap-3", GRID_COLS[columns], className)}
     >
       {options.map((opt, idx) => {
         const selected = isSelected(opt.value);
@@ -115,54 +121,94 @@ export function VisualOptionCardGrid<TValue extends string = string>({
             }}
             onKeyDown={(e) => handleSingleKeyDown(e, idx)}
             className={cn(
-              "group relative flex h-full w-full cursor-pointer flex-col items-start gap-2.5 rounded-nx-lg border p-3.5 text-start transition-[border-color,background-color,box-shadow] duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
+              "group relative flex h-full w-full cursor-pointer flex-col items-start text-start transition-[border-color,background-color,box-shadow] duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
+              isCompact ? "gap-1.5 rounded-xl p-2.5" : "gap-2.5 rounded-nx-lg p-3.5",
+              "border",
               selected
-                ? "border-[color:color-mix(in_srgb,var(--nx-accent)_55%,transparent)] bg-nx-accent-wash"
+                ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_15%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,transparent)] dark:bg-nx-accent-wash"
                 : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
             )}
           >
-            <div className="flex w-full items-start justify-between gap-2">
-              {opt.icon && (
-                <EntityIconTile
-                  icon={opt.icon}
-                  tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
-                  size="md"
-                />
-              )}
-              <div className="ms-auto flex items-center gap-1.5">
-                {opt.badge &&
-                  (typeof opt.badge === "string" ? (
-                    <Badge variant={selected ? "accent" : "secondary"} className="text-[11px]">
-                      {opt.badge}
-                    </Badge>
-                  ) : (
-                    opt.badge
-                  ))}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    selected
-                      ? "border-nx-accent bg-nx-accent-fill text-nx-on-fill"
-                      : "border-nx-line-hi bg-nx-surface",
+            {isCompact ? (
+              <>
+                <div className="flex w-full items-center gap-2">
+                  {opt.icon && (
+                    <EntityIconTile
+                      icon={opt.icon}
+                      tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
+                      size="sm"
+                      className="h-7 w-7 rounded-lg [&_svg]:h-3.5 [&_svg]:w-3.5"
+                    />
                   )}
-                >
-                  {selected && <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />}
-                </span>
-              </div>
-            </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-semibold leading-snug text-nx-ink">
+                      {opt.title}
+                    </div>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+                      selected
+                        ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] bg-nx-accent-fill text-nx-on-fill"
+                        : "border-nx-line-hi bg-nx-surface",
+                    )}
+                  >
+                    {selected && <Check className="h-2.5 w-2.5 stroke-[2.75]" aria-hidden="true" />}
+                  </span>
+                </div>
+                {opt.description && (
+                  <p className="line-clamp-1 w-full text-[11px] leading-snug text-nx-ink-3">
+                    {opt.description}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex w-full items-start justify-between gap-2">
+                  {opt.icon && (
+                    <EntityIconTile
+                      icon={opt.icon}
+                      tone={selected ? "lime" : (opt.iconTone ?? "neutral")}
+                      size="md"
+                    />
+                  )}
+                  <div className="ms-auto flex items-center gap-1.5">
+                    {opt.badge &&
+                      (typeof opt.badge === "string" ? (
+                        <Badge variant={selected ? "accent" : "secondary"} className="text-[11px]">
+                          {opt.badge}
+                        </Badge>
+                      ) : (
+                        opt.badge
+                      ))}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+                        selected
+                          ? "border-nx-accent bg-nx-accent-fill text-nx-on-fill"
+                          : "border-nx-line-hi bg-nx-surface",
+                      )}
+                    >
+                      {selected && <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />}
+                    </span>
+                  </div>
+                </div>
 
-            <div className="min-w-0 space-y-1">
-              <div className="text-sm font-semibold leading-snug text-nx-ink">{opt.title}</div>
-              {opt.description && (
-                <p className="text-xs leading-relaxed text-nx-ink-2">{opt.description}</p>
-              )}
-            </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="text-sm font-semibold leading-snug text-nx-ink">{opt.title}</div>
+                  {opt.description && (
+                    <p className="text-xs leading-relaxed text-nx-ink-2">{opt.description}</p>
+                  )}
+                </div>
 
-            {opt.meta && (
-              <div className="mt-auto w-full border-t border-nx-line pt-2 text-[11px] font-medium text-nx-ink-3">
-                {opt.meta}
-              </div>
+                {opt.meta && (
+                  <div className="mt-auto w-full border-t border-nx-line pt-2 text-[11px] font-medium text-nx-ink-3">
+                    {opt.meta}
+                  </div>
+                )}
+              </>
             )}
           </button>
         );

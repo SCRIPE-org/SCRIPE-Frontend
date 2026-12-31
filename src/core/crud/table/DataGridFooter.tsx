@@ -77,7 +77,7 @@ export function DataGridFooter({
   return (
     <div
       data-testid="datagrid-footer"
-      className="flex flex-wrap items-center justify-between gap-2 border-t border-nx-line bg-nx-surface px-4 py-2.5"
+      className="flex flex-wrap items-center justify-between gap-2 border-t border-nx-line [border-color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface px-4 py-3"
     >
       {isInitialFooterLoading ? (
         <Skeleton shape="text" className="h-3.5 w-24" />

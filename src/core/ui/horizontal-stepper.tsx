@@ -80,8 +80,10 @@ export function HorizontalStepper({
                 aria-hidden="true"
                 className={cn(
                   "grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  status === "complete" && "border-success/40 bg-success/15 text-success",
-                  status === "active" && "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill",
+                  status === "complete" &&
+                    "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:border-success/40 dark:bg-success/15 dark:text-success",
+                  status === "active" &&
+                    "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_85%,var(--nx-accent))] bg-nx-accent-fill text-nx-on-fill ring-4 ring-[color:color-mix(in_srgb,var(--nx-accent-fill)_24%,transparent)] dark:border-nx-accent-fill",
                   status === "pending" && "border-nx-line-hi bg-nx-raised text-nx-ink-3",
                 )}
               >
