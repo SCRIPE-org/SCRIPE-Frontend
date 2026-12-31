@@ -113,6 +113,7 @@ export function ApiKeyActivityLog({
           <CellStatusDot
             label={String(log.statusCode)}
             tone={STATUS_TONE[getStatusCodeGroup(log.statusCode)]}
+            className="leading-normal [&>span:last-child]:py-0.5"
           />
         ),
       },
@@ -159,16 +160,16 @@ export function ApiKeyActivityLog({
   );
 
   return (
-    <Card className="flex min-h-[220px] min-w-0 flex-col overflow-hidden border-nx-line bg-nx-surface">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-nx-line px-4 py-3 md:px-6">
-        <CardTitle className="flex items-center gap-2 text-base font-bold text-nx-ink">
-          <Logs className="size-5 text-nx-accent" aria-hidden="true" />
+    <Card className="flex min-h-[220px] min-w-0 flex-col gap-0 overflow-hidden border-nx-line bg-nx-surface">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-nx-line px-4 py-3 md:px-5">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+          <Logs className="size-4 shrink-0 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
           {t("apikeys.activity.title")}
         </CardTitle>
         <Button
           variant="outline"
           size="icon"
-          className="h-11 w-11 md:h-9 md:w-9"
+          className="h-9 w-9"
           onClick={onRefresh}
           disabled={isLoading}
           loading={isLoading}
@@ -186,9 +187,10 @@ export function ApiKeyActivityLog({
         />
 
         {/* DataGrid Table + Pagination */}
-        <div className="min-w-0 flex-1 p-2 md:p-4">
+        <div className="min-w-0 flex-1">
           <TanStackCrudTable<ApiKeyActivityEntry>
             tableId="user.apikeys.activity"
+            className="gap-0 [&_[data-scripe-grid-surface]]:rounded-none [&_[data-scripe-grid-surface]]:border-0 [&_[data-scripe-grid-surface]]:bg-transparent [&_thead_th]:bg-nx-raised/60 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-nx-ink-3"
             data={items}
             columns={columns}
             loading={isLoading}

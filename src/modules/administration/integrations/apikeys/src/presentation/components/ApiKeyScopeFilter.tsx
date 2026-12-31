@@ -34,7 +34,11 @@ export function ApiKeyScopeFilter({
         aria-label={t("apikeys.list.scope")}
         className="h-10 w-full min-w-0 max-w-full bg-nx-surface font-medium md:h-8 md:w-56 md:text-xs [&>span]:min-w-0 [&>span]:flex-1"
       >
-        <ListFilter className="size-4 shrink-0 text-nx-ink-2" aria-hidden="true" />
+        <ListFilter
+          className="size-4 shrink-0 text-nx-ink-3"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         <SelectValue />
       </SelectTrigger>
       <SelectContent onCloseAutoFocus={onCloseAutoFocus} className="max-w-[min(24rem,90vw)]">

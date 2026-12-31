@@ -133,12 +133,13 @@ export function ApiKeySettingsPanel({
   );
   if (!editable || !draft) {
     return (
-      <Card className="min-w-0 gap-2">
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4 pb-2 sm:px-5">
-          <CardTitle className="flex items-center gap-2 text-base font-bold">
+      <Card className="min-w-0 gap-0">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-nx-line px-4 py-3 sm:px-5">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
             <ShieldCheck
               aria-hidden="true"
-              className="size-8 shrink-0 rounded-nx-md bg-nx-accent-wash p-1.5 text-nx-accent"
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
             />
             {t(rows.length ? "apikeys.settings.title" : "apikeys.detailTitle")}
           </CardTitle>
@@ -156,23 +157,27 @@ export function ApiKeySettingsPanel({
                 setDraft({ values: {}, original: {} });
               }}
             >
-              <Pencil aria-hidden="true" className="size-3.5" />
+              <Pencil className="size-3.5" aria-hidden="true" />
               {t("apikeys.settings.edit")}
             </Button>
           )}
         </CardHeader>
-        <CardContent className="px-4 pb-4 sm:px-5">
+        <CardContent className="px-4 py-3 sm:px-5">
           <dl className="divide-y divide-nx-line text-sm">
             {rows.map(({ field, label, icon: Icon, value }) => (
               <div
                 key={field}
-                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 last:pb-0"
+                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5 first:pt-0.5 last:pb-0.5"
               >
-                <dt className="flex items-center gap-2 text-sm text-nx-ink-2">
-                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                <dt className="flex items-center gap-2 text-xs text-nx-ink-2">
+                  <Icon
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-nx-ink-3"
+                    strokeWidth={1.75}
+                  />
                   {t(field === "quotaResetDay" ? "apikeys.settings.resetLabel" : label)}
                 </dt>
-                <dd className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">
+                <dd className="min-w-0 font-medium tabular-nums text-nx-ink [overflow-wrap:anywhere]">
                   {field === "ipWhitelist" && typeof value === "string" && value.trim() ? (
                     <>
                       <ul className="space-y-1 font-mono text-xs">
@@ -283,11 +288,13 @@ export function ApiKeySettingsPanel({
 
   return (
     <form ref={focus.formRef} onSubmit={submit} className="min-w-0">
-      <Card className="flex h-full flex-col">
-        <CardHeader className="p-4 sm:px-5">
-          <CardTitle className="text-base">{t("apikeys.settings.edit")}</CardTitle>
+      <Card className="flex h-full flex-col gap-0">
+        <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+          <CardTitle className="text-sm font-semibold text-nx-ink">
+            {t("apikeys.settings.edit")}
+          </CardTitle>
         </CardHeader>
-        <CardContent className="flex-1 space-y-4 px-4 pb-4 sm:px-5">
+        <CardContent className="flex-1 space-y-4 px-4 py-4 sm:px-5">
           {canEditField("name") && (
             <div className="space-y-1.5">
               <Label htmlFor="key-name">{t("apikeys.settings.name")}</Label>

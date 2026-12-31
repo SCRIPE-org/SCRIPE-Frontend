@@ -179,7 +179,7 @@ function resourceIcon(resource?: string) {
 }
 
 function ScopeSymbol({ icon: Icon }: { icon: LucideIcon }) {
-  return <Icon aria-hidden="true" strokeWidth={1.8} className="size-5 shrink-0" />;
+  return <Icon aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />;
 }
 
 function ScopeCard({
@@ -240,7 +240,7 @@ function ScopeCard({
     .join(" · ");
   return (
     <li
-      className={`min-w-0 flex-1 basis-full rounded-nx-lg border p-3 sm:basis-[calc(50%-0.375rem)] ${active ? "border-nx-accent-fill-border/60 bg-nx-accent-fill/[0.07]" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
+      className={`min-w-0 flex-1 basis-full rounded-nx-md border p-3.5 transition-colors duration-nx-micro sm:basis-[calc(50%-0.375rem)] ${active ? "border-nx-accent-fill-border/60 bg-nx-accent-wash/40" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
     >
       <div className="flex items-center gap-1.5">
         <Button
@@ -252,18 +252,16 @@ function ScopeCard({
           aria-controls={id}
           onClick={() => setOpen(!open)}
         >
-          <span
-            className={`grid size-9 shrink-0 place-items-center rounded-nx-md ${active ? "bg-nx-accent-fill/25 text-nx-ink" : "bg-nx-raised text-nx-ink-2"}`}
-          >
+          <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
             <ScopeSymbol icon={resourceIcon(group.resource)} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col items-start [overflow-wrap:anywhere]">
-            <bdi className="max-w-full text-[0.9375rem] font-bold text-nx-ink ltr:first-letter:uppercase">
+            <bdi className="max-w-full text-sm font-semibold text-nx-ink ltr:first-letter:uppercase">
               {group.title}
             </bdi>
             {subtitle && (
               <bdi
-                className="max-w-full truncate text-xs font-normal text-nx-ink-2"
+                className="max-w-full truncate text-xs font-normal text-nx-ink-3"
                 title={subtitle}
               >
                 {subtitle}
@@ -273,20 +271,22 @@ function ScopeCard({
           {active && (
             <span
               aria-hidden="true"
-              className="grid size-4 shrink-0 place-items-center rounded border border-nx-accent-fill-border bg-nx-accent-fill text-nx-on-fill"
+              className="grid size-4 shrink-0 place-items-center rounded bg-nx-accent-fill text-nx-on-fill"
             >
               <Selection className="size-3" strokeWidth={3} />
             </span>
           )}
           <bdi
             dir="ltr"
-            className="whitespace-nowrap text-xs font-semibold tabular-nums text-nx-ink-2"
+            className="whitespace-nowrap text-xs font-medium tabular-nums text-nx-ink-2"
           >
             {numbers.format(group.count)} / {numbers.format(group.total)}
           </bdi>
           <ChevronDown
             aria-hidden="true"
-            className={open ? "size-4" : "size-4 -rotate-90 rtl:rotate-90"}
+            className={
+              open ? "size-4 text-nx-ink-3" : "size-4 -rotate-90 text-nx-ink-3 rtl:rotate-90"
+            }
           />
         </Button>
         {onFocusGroup && (
@@ -327,17 +327,19 @@ function ScopeCard({
                 aria-describedby={over ? limitId : undefined}
                 disabled={disabled || over || (!checked && option?.disabled)}
                 onClick={() => toggle(code)}
-                className={`h-auto min-h-9 min-w-0 max-w-full justify-between gap-2 whitespace-normal px-2.5 text-start text-nx-ink ${showLabels ? "w-full rounded-nx-md py-1.5" : "rounded-full py-1 pointer-fine:min-h-7"} ${checked ? "border-nx-accent-fill-border/70 bg-nx-accent-fill/20 hover:bg-nx-accent-fill/30" : "border-nx-line bg-nx-surface hover:border-nx-line-hi"}`}
+                className={`h-auto min-h-9 min-w-0 max-w-full justify-between gap-2 whitespace-normal rounded-nx-sm px-2.5 text-start transition-colors duration-nx-micro ${showLabels ? "w-full py-1.5" : "py-1 pointer-fine:min-h-7"} ${checked ? "border-nx-accent-fill-border/70 bg-nx-accent-wash text-nx-ink hover:bg-nx-accent-wash" : "border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink"}`}
               >
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 [overflow-wrap:anywhere]">
                   {label && (
-                    <bdi className={showLabels ? "text-sm font-semibold" : "sr-only"}>{label}</bdi>
+                    <bdi className={showLabels ? "text-sm font-medium text-nx-ink" : "sr-only"}>
+                      {label}
+                    </bdi>
                   )}
                   <bdi
                     className={
                       showLabels && label
                         ? "font-mono text-xs text-nx-ink-2"
-                        : "text-[0.8125rem] font-medium leading-tight text-nx-ink"
+                        : "font-mono text-xs font-medium leading-tight"
                     }
                     dir="ltr"
                   >
@@ -523,8 +525,8 @@ export function ApiKeyScopePicker({
               variant={chosenOnly === only ? "secondary" : "ghost"}
               className={
                 chosenOnly === only
-                  ? "gap-2 bg-nx-accent-wash px-2.5 font-bold text-nx-ink"
-                  : "gap-2 px-2.5"
+                  ? "gap-2 rounded-nx-sm bg-nx-raised px-2.5 font-semibold text-nx-ink hover:bg-nx-raised"
+                  : "gap-2 rounded-nx-sm px-2.5 font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
               }
               onClick={() => {
                 setChosenOnly(only);

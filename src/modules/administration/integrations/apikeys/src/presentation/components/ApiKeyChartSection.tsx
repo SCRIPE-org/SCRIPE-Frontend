@@ -111,10 +111,14 @@ export function ApiKeyChartSection({
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="px-4 pb-3 pt-4 md:px-6">
+      <CardHeader className="border-b border-nx-line px-4 py-3 md:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="flex items-center gap-2 text-base font-bold">
-            <ChartNoAxesCombined className="size-5 text-nx-accent" aria-hidden="true" />
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+            <ChartNoAxesCombined
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
             {title}
           </CardTitle>
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
