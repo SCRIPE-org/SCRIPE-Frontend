@@ -591,6 +591,11 @@ export const en = {
           fair: "Fair",
           weak: "Weak",
         },
+        severity: {
+          high: "High",
+          medium: "Medium",
+          low: "Low",
+        },
         checks: {
           active_lifecycle: "Active status",
           expiration_bounded: "Expiration policy",

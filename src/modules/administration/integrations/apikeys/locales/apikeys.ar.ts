@@ -577,6 +577,11 @@ export const ar = {
           fair: "متوسط",
           weak: "ضعيف",
         },
+        severity: {
+          high: "مرتفع",
+          medium: "متوسط",
+          low: "منخفض",
+        },
         checks: {
           active_lifecycle: "الحالة النشطة",
           expiration_bounded: "سياسة الانتهاء",
