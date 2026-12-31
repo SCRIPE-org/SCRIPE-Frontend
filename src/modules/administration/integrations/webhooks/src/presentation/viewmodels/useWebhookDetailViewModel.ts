@@ -57,7 +57,7 @@ interface RotatedSecretReveal {
  * Manages TanStack Query hooks, transient rotated secret custody, fail-closed cache clearing,
  * and repository mutations.
  */
-export function useWebhookDetailViewModel(webhookId: string) {
+export function useWebhookDetailViewModel(webhookId: string, enabled = true) {
   const { webhookRepository } = integrationsContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -142,7 +142,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
         throw err;
       }
     },
-    enabled: isScopeReady && !!webhookId && !deniedForScope,
+    enabled: enabled && isScopeReady && !!webhookId && !deniedForScope,
     retry: (failureCount, err) => !isDeniedOrMissingStatus(getErrorStatus(err)) && failureCount < 1,
   });
 
@@ -178,7 +178,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
     clearScopedPrefix([...webhookKeys.detail(webhookId), "dead-letters"]);
   }, [detailDenied, queryClient, tenantScope, webhookId]);
 
-  const subQueriesEnabled = isScopeReady && !!webhookId && !detailDenied;
+  const subQueriesEnabled = enabled && isScopeReady && !!webhookId && !detailDenied;
 
   // Delivery logs (only when on delivery tab or always for count)
   const { data: deliveryLogsData, isLoading: isLoadingDeliveries } = useQuery({

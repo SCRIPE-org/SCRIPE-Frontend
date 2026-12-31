@@ -30,6 +30,12 @@ export const extensionsRoutes: readonly AppRouteManifestEntry[] = [
     binding: "menu_bound",
     menuRouteKey: "/integrations/webhooks",
   },
+  {
+    pattern: "/integrations/webhooks/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/integrations/webhooks",
+    requiresTenantContext: true,
+  },
 
   // Marketplace (deferred UI pending commercial launch readiness)
   {

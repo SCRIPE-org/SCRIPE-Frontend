@@ -25,3 +25,4 @@ export type { IWebhookRepository } from "./src/domain/interfaces/IWebhookReposit
 // Views (for TanStack routes)
 export { WebhooksView } from "./src/presentation/views/WebhooksView";
 export { WebhookDetailView } from "./src/presentation/views/WebhookDetailView";
+export { WebhookEditView } from "./src/presentation/views/WebhookEditView";

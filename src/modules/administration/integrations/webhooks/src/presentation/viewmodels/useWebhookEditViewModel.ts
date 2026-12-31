@@ -40,6 +40,8 @@ export interface WebhookEditDraft {
 export interface UseWebhookEditViewModelOptions {
   /** Optional tenant-member options from `useWebhookOwnerOptions()` or test fixtures. */
   ownerOptions?: readonly WebhookOwnerOption[];
+  /** Gates detail/sub-query fetching when the caller lacks `webhooks.update` (default `true`). */
+  enabled?: boolean;
 }
 
 function useIsWebhookFieldRestricted() {
@@ -100,7 +102,7 @@ export function useWebhookEditViewModel(
   webhookId: string,
   options: UseWebhookEditViewModelOptions = {},
 ) {
-  const detailVm = useWebhookDetailViewModel(webhookId);
+  const detailVm = useWebhookDetailViewModel(webhookId, options.enabled ?? true);
   const restricted = useIsWebhookFieldRestricted();
   const webhook = detailVm.webhook;
 

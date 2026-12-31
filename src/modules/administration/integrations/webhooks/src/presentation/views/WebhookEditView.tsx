@@ -1,0 +1,854 @@
+// FILE-EXCEPTION: file length
+/**
+ * Dedicated Flagship Webhook Edit Screen (`/integrations/webhooks/$id/edit`).
+ *
+ * Horizontal 2-column section layout:
+ * - Endpoint details & identity (immutable Environment badge + note)
+ * - Event subscriptions (real catalog search + retained events)
+ * - Security & signing (static GET-masked sentinel + X-Webhook-Signature + Rotate Secret)
+ * - Retry policy (FLS-safe max retries & circuit breaker threshold)
+ * - Ownership (non-PII tenant member steward selector)
+ * Right rail: live per-endpoint 7d delivery health sparkline, SecurityPostureCard preview,
+ * and recent delivery attempts. Sticky bottom footer with Cancel / Rotate Secret / Save Changes.
+ */
+"use client";
+
+import type { Dispatch, SetStateAction } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  FlaskConical,
+  Lock,
+  RefreshCw,
+  Search,
+  Server,
+  Shield,
+  ShieldCheck,
+} from "lucide-react";
+import { integrationsContainer } from "@modules/integrations/di";
+import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
+import { useModuleQueryScope } from "@core/cache";
+import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useRouter } from "@core/routing/navigation";
+import { formatDateUtc, resolveIntlLocale } from "@core/common/utils";
+import { CellStatusDot } from "@core/crud";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@core/ui/accordion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@core/ui/alert-dialog";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
+import { Checkbox } from "@core/ui/checkbox";
+import { EmptyState } from "@core/ui/empty-state";
+import { IdentityNoticeBanner } from "@core/ui/identity-notice-banner";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { SecurityPostureCard } from "@core/ui/security-posture-card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { Skeleton } from "@core/ui/skeleton";
+import { Textarea } from "@core/ui/textarea";
+import { ScripeSparkline } from "@core/ui/chart";
+import { VisualOptionCardGrid, type VisualOptionCardItem } from "@core/ui/visual-option-card-grid";
+import {
+  WEBHOOK_ICON_COLORS,
+  WEBHOOK_ICON_KEYS,
+  WEBHOOK_SIGNATURE_HEADER,
+  WEBHOOK_TIMESTAMP_HEADER,
+  WEBHOOK_USE_CASES,
+  WEBHOOK_USE_CASE_DEFAULTS,
+  type WebhookEnvironment,
+  type WebhookIconColor,
+  type WebhookIconKey,
+  type WebhookUseCase,
+} from "../../domain/entities/WebhookMetadata";
+import { useWebhookEditViewModel } from "../viewmodels/useWebhookEditViewModel";
+import { useWebhookEvents } from "../viewmodels/useWebhookEvents";
+import { useWebhookOwnerOptions } from "../viewmodels/useWebhookOwnerOptions";
+import { webhookKeys } from "../viewmodels/useWebhooksViewModel";
+import { webhookEventLabel } from "../webhookEventLabel";
+import {
+  WEBHOOK_ICON_MAP,
+  mapWebhookPostureToCardProps,
+  resolveWebhookEnvironmentBadgeVariant,
+  resolveWebhookIcon,
+  resolveWebhookIconTone,
+} from "../webhookVisualMeta";
+import { RotatedWebhookSecretDialog } from "../components/RotatedWebhookSecretDialog";
+
+const MASKED_SENTINEL = "••••••••••••••••";
+const UNASSIGNED_OWNER = "__unassigned__";
+
+const ENV_ICON: Record<WebhookEnvironment, typeof Server> = {
+  Production: Server,
+  Staging: ShieldCheck,
+  Development: FlaskConical,
+};
+
+interface WebhookEditViewProps {
+  webhookId: string;
+}
+
+/**
+ * Presentation UI component rendering the dedicated flagship Webhook Edit screen.
+ */
+export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
+  const { t, direction, language } = useI18n();
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
+  const router = useRouter();
+  const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
+
+  const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.WEBHOOKS_UPDATE);
+  const isWebhookFieldRestricted = useIsFieldRestricted("webhooks");
+  const isIntegrationFieldRestricted = useIsFieldRestricted("integrations");
+  const restricted = (field: string) =>
+    isWebhookFieldRestricted(field) || isIntegrationFieldRestricted(field);
+
+  const ownerQuery = useWebhookOwnerOptions(canUpdate);
+  const vm = useWebhookEditViewModel(webhookId, {
+    ownerOptions: ownerQuery.options,
+    enabled: canUpdate,
+  });
+  const { detailVm, webhook, draft } = vm;
+  const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
+
+  const [rotateConfirmOpen, setRotateConfirmOpen] = useState(false);
+
+  const setDraftEvents: Dispatch<SetStateAction<string[]>> = (updater) => {
+    const current = draft?.events ?? [];
+    const next = typeof updater === "function" ? updater(current) : updater;
+    vm.updateField("events", next);
+  };
+
+  const eventsCatalog = useWebhookEvents(
+    draft?.events ?? [],
+    setDraftEvents,
+    webhook?.events ?? [],
+    canUpdate,
+  );
+
+  const analytics7d = useQuery({
+    queryKey: [...webhookKeys.detail(webhookId), "analytics", 7, tenantScope],
+    queryFn: () => integrationsContainer.webhookRepository.getAnalytics(webhookId, 7),
+    enabled: canUpdate && isScopeReady && Boolean(webhookId) && !detailVm.detailDenied,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  // ─── Permission gate (fail closed) ─────────────────────────
+  if (!canUpdate) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <EmptyState
+          bare
+          size="lg"
+          variant="error"
+          icon={Lock}
+          title={t("webhooks.flagship.edit.forbiddenTitle")}
+          description={t("webhooks.flagship.edit.forbiddenDesc")}
+          action={
+            <Button
+              variant="outline"
+              onClick={() => router.push(`/integrations/webhooks/${webhookId}`)}
+            >
+              <BackIcon className="me-2 size-4" aria-hidden="true" />
+              {t("webhooks.flagship.edit.backToDetail")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  // ─── Loading ───────────────────────────────────────────────
+  if (detailVm.isLoading) {
+    return (
+      <div className="space-y-5">
+        <Skeleton className="h-24 w-full rounded-nx-lg" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <Skeleton className="h-[540px] rounded-nx-lg" />
+          <Skeleton className="h-[360px] rounded-nx-lg" />
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Denied / Not found ────────────────────────────────────
+  if (detailVm.detailDenied || detailVm.error || !webhook || !draft) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <EmptyState
+          bare
+          size="lg"
+          icon={Shield}
+          title={t("webhooks.notFound")}
+          description={detailVm.error?.message || t("webhooks.notFoundDesc")}
+          action={
+            <Button variant="outline" onClick={() => router.push("/integrations/webhooks")}>
+              <BackIcon className="me-2 size-4" aria-hidden="true" />
+              {t("common.back")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  const urlRestricted = restricted("url");
+  const eventsRestricted = restricted("events");
+  const maxRetriesRestricted = restricted("maxRetries");
+  const maxFailuresRestricted = restricted("maxConsecutiveFailures");
+
+  const ActiveIcon = resolveWebhookIcon(draft.iconKey, draft.useCase);
+  const activeTone = resolveWebhookIconTone(draft.iconColor, draft.useCase);
+  const EnvIcon = ENV_ICON[vm.environment];
+
+  const useCaseOptions: VisualOptionCardItem<WebhookUseCase>[] = WEBHOOK_USE_CASES.map((uc) => {
+    const def = WEBHOOK_USE_CASE_DEFAULTS[uc];
+    return {
+      value: uc,
+      title: t(`webhooks.flagship.useCases.${uc}`),
+      description: t(`webhooks.flagship.useCases.${uc}Hint`),
+      icon: WEBHOOK_ICON_MAP[def.iconKey],
+      iconTone: def.iconColor,
+    };
+  });
+
+  const postureProps = vm.posturePreview
+    ? mapWebhookPostureToCardProps(vm.posturePreview, t)
+    : null;
+
+  const daily7d = analytics7d.data?.dailyStats ?? [];
+  const sparkValues = daily7d.map((d) => d.total);
+  const sparkLabels = daily7d.map((d) => d.date);
+  const recentAttempts = detailVm.deliveryLogs.slice(0, 4);
+
+  const canSave = vm.isDirty && !vm.validation.hasValidationErrors && !detailVm.isUpdating;
+
+  return (
+    <div dir={direction} className="mx-auto flex w-full max-w-7xl flex-col gap-5 pb-20">
+      {/* Header */}
+      <header className="space-y-3">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push(`/integrations/webhooks/${webhookId}`)}
+        >
+          <BackIcon className="me-1.5 size-4 shrink-0" aria-hidden="true" />
+          {t("webhooks.flagship.edit.backToDetail")}
+        </Button>
+        <div>
+          <h1 className="text-2xl font-semibold leading-tight text-nx-ink">
+            {t("webhooks.flagship.edit.title")}
+          </h1>
+          <p className="mt-0.5 text-sm text-nx-ink-2">{t("webhooks.flagship.edit.subtitle")}</p>
+        </div>
+      </header>
+
+      {/* Split Identity + Secret Unavailable Banner */}
+      <IdentityNoticeBanner
+        icon={ActiveIcon}
+        iconTone={activeTone}
+        title={webhook.name || webhook.description || t("webhooks.untitled")}
+        subtitle={
+          <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2">
+            <EnvIcon className="size-3.5" aria-hidden="true" />
+            {t(`webhooks.flagship.environments.${vm.environment}`)}
+          </span>
+        }
+        badge={
+          <Badge variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}>
+            {t(`webhooks.flagship.environments.${vm.environment}`)}
+          </Badge>
+        }
+        publicId={urlRestricted ? undefined : webhook.url || undefined}
+        publicIdLabel={t("webhooks.url")}
+        canCopyPublicId={!urlRestricted && Boolean(webhook.url)}
+        copyLabel={t("webhooks.copyUrl")}
+        copiedLabel={t("webhooks.urlCopied")}
+        noticeTone="warning"
+        noticeTitle={t("webhooks.flagship.edit.secretUnavailableTitle")}
+        noticeDescription={t("webhooks.flagship.edit.secretUnavailableDesc")}
+      />
+
+      {/* Main 2-column Edit Canvas */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
+        {/* Left: Horizontal Section Rows */}
+        <Card className="min-w-0 overflow-hidden border-nx-line bg-nx-surface">
+          {/* 1. Endpoint details & identity */}
+          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("webhooks.flagship.edit.detailsSection")}
+              </h2>
+              <p className="text-xs leading-relaxed text-nx-ink-3">
+                {t("webhooks.flagship.edit.detailsHint")}
+              </p>
+            </div>
+            <div className="min-w-0 space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-webhook-name" className="text-xs font-medium text-nx-ink">
+                  {t("webhooks.flagship.wizard.nameLabel")}
+                </Label>
+                <Input
+                  id="edit-webhook-name"
+                  maxLength={100}
+                  value={draft.name}
+                  onChange={(e) => vm.updateField("name", e.target.value)}
+                  aria-invalid={vm.validation.nameTooLong}
+                  className="text-sm"
+                />
+                {vm.validation.nameTooLong && (
+                  <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
+                    <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                    {t("webhooks.flagship.edit.nameTooLong")}
+                  </p>
+                )}
+              </div>
+
+              {!urlRestricted ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-webhook-url" className="text-xs font-medium text-nx-ink">
+                    {t("webhooks.url")} <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="edit-webhook-url"
+                    dir="ltr"
+                    value={draft.url}
+                    onChange={(e) => vm.updateField("url", e.target.value)}
+                    aria-invalid={vm.validation.urlInvalid}
+                    className="font-mono text-sm"
+                  />
+                  {vm.validation.urlInvalid && (
+                    <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                      {t("webhooks.urlHttpsRequired")}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-2 text-xs text-nx-ink-3">
+                  {t("webhooks.url")}: {t("webhooks.flagship.posture.restricted")}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-webhook-desc" className="text-xs font-medium text-nx-ink">
+                  {t("webhooks.description_field")}
+                </Label>
+                <Textarea
+                  id="edit-webhook-desc"
+                  rows={2}
+                  maxLength={500}
+                  value={draft.description}
+                  onChange={(e) => vm.updateField("description", e.target.value)}
+                  aria-invalid={vm.validation.descriptionTooLong}
+                  className="resize-none text-sm"
+                />
+                {vm.validation.descriptionTooLong && (
+                  <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
+                    <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                    {t("webhooks.flagship.edit.descriptionTooLong")}
+                  </p>
+                )}
+              </div>
+
+              {/* Immutable Environment readout */}
+              <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-nx-ink">
+                    {t("webhooks.flagship.detail.environmentLabel")}
+                  </span>
+                  <Badge variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}>
+                    {t(`webhooks.flagship.environments.${vm.environment}`)}
+                  </Badge>
+                </div>
+                <p className="text-xs text-nx-ink-3">
+                  {t("webhooks.flagship.environments.immutableNote")}
+                </p>
+              </div>
+
+              {/* Use case & icon (columns={3} for comfortable EN/AR wrapping) */}
+              <div className="space-y-2.5">
+                <Label className="text-xs font-medium text-nx-ink">
+                  {t("webhooks.flagship.wizard.useCaseLabel")}
+                </Label>
+                <VisualOptionCardGrid
+                  options={useCaseOptions}
+                  value={draft.useCase ?? "system_integration"}
+                  onChange={(val) => vm.selectUseCase(val)}
+                  mode="single"
+                  columns={3}
+                  ariaLabel={t("webhooks.flagship.wizard.useCaseLabel")}
+                />
+                {draft.useCase === "custom" && (
+                  <div className="grid grid-cols-1 gap-3 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="edit-custom-icon" className="text-xs text-nx-ink">
+                        {t("webhooks.flagship.wizard.customIconLabel")}
+                      </Label>
+                      <Select
+                        value={draft.iconKey ?? "globe"}
+                        onValueChange={(val) => vm.updateField("iconKey", val as WebhookIconKey)}
+                      >
+                        <SelectTrigger id="edit-custom-icon" className="bg-nx-surface text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {WEBHOOK_ICON_KEYS.map((key) => {
+                            const IconComp = WEBHOOK_ICON_MAP[key];
+                            return (
+                              <SelectItem key={key} value={key}>
+                                <span className="inline-flex items-center gap-2">
+                                  <IconComp className="size-3.5" aria-hidden="true" />
+                                  <bdi dir="ltr" className="font-mono text-xs">
+                                    {key}
+                                  </bdi>
+                                </span>
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="edit-custom-color" className="text-xs text-nx-ink">
+                        {t("webhooks.flagship.wizard.customColorLabel")}
+                      </Label>
+                      <Select
+                        value={draft.iconColor ?? "slate"}
+                        onValueChange={(val) =>
+                          vm.updateField("iconColor", val as WebhookIconColor)
+                        }
+                      >
+                        <SelectTrigger id="edit-custom-color" className="bg-nx-surface text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {WEBHOOK_ICON_COLORS.map((color) => (
+                            <SelectItem key={color} value={color}>
+                              {t(`webhooks.flagship.iconColors.${color}`)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Event subscriptions */}
+          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("webhooks.flagship.edit.eventsSection")}
+              </h2>
+              <p className="text-xs leading-relaxed text-nx-ink-3">
+                {t("webhooks.flagship.edit.eventsHint")}
+              </p>
+            </div>
+            <div className="min-w-0 space-y-3">
+              {eventsRestricted ? (
+                <p className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-2 text-xs text-nx-ink-3">
+                  {t("webhooks.flagship.posture.restricted")}
+                </p>
+              ) : (
+                <>
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-nx-ink-3"
+                      aria-hidden="true"
+                    />
+                    <Input
+                      placeholder={t("webhooks.form.searchEvents")}
+                      value={eventsCatalog.eventSearchTerm}
+                      onChange={(e) => eventsCatalog.setEventSearchTerm(e.target.value)}
+                      className="h-9 ps-9 text-sm"
+                    />
+                  </div>
+                  <div className="overflow-hidden rounded-nx-lg border border-nx-line">
+                    <Accordion type="multiple" className="w-full">
+                      {Object.entries(eventsCatalog.eventsByCategory).map(([category, events]) => {
+                        const selectedCount = events.filter((e) =>
+                          draft.events.includes(e.key),
+                        ).length;
+                        return (
+                          <AccordionItem
+                            key={category}
+                            value={category}
+                            className="border-b border-nx-line last:border-b-0"
+                          >
+                            <AccordionTrigger className="px-4 py-2.5 text-sm hover:no-underline">
+                              <span className="capitalize text-nx-ink">{category}</span>
+                              <Badge
+                                variant={selectedCount > 0 ? "secondary" : "outline"}
+                                className="me-2 ms-auto text-xs tabular-nums"
+                              >
+                                <bdi dir="ltr">
+                                  {selectedCount} / {events.length}
+                                </bdi>
+                              </Badge>
+                            </AccordionTrigger>
+                            <AccordionContent className="space-y-1 px-4 pb-3">
+                              {events.map((evt) => {
+                                const checked = draft.events.includes(evt.key);
+                                return (
+                                  <label
+                                    key={evt.key}
+                                    htmlFor={`edit-evt-${evt.key}`}
+                                    className="flex cursor-pointer items-start gap-2.5 rounded-nx-md px-2 py-1.5 hover:bg-nx-hover"
+                                  >
+                                    <Checkbox
+                                      id={`edit-evt-${evt.key}`}
+                                      checked={checked}
+                                      onCheckedChange={() => eventsCatalog.toggleEvent(evt.key)}
+                                      className="mt-0.5"
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-medium text-nx-ink">
+                                        {webhookEventLabel(t, evt.key, evt.description)}
+                                      </div>
+                                      <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+                                        {evt.key}
+                                      </bdi>
+                                    </div>
+                                  </label>
+                                );
+                              })}
+                            </AccordionContent>
+                          </AccordionItem>
+                        );
+                      })}
+                    </Accordion>
+                  </div>
+                  {vm.validation.eventsEmpty && (
+                    <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                      {t("webhooks.eventsRequired")}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* 3. Security & signing */}
+          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("webhooks.flagship.edit.securitySection")}
+              </h2>
+              <p className="text-xs leading-relaxed text-nx-ink-3">
+                {t("webhooks.flagship.edit.securityHint")}
+              </p>
+            </div>
+            <div className="min-w-0 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-3.5 py-2.5">
+                <span
+                  dir="ltr"
+                  aria-label={t("webhooks.secret")}
+                  className="select-none font-mono text-sm tracking-widest text-nx-ink-2"
+                >
+                  {MASKED_SENTINEL}
+                </span>
+                <Badge variant="secondary" className="gap-1">
+                  <Lock className="size-3" aria-hidden="true" />
+                  {t("webhooks.flagship.detail.secretNotExposed")}
+                </Badge>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-nx-ink-2">
+                <Badge variant="outline" className="font-mono text-xs">
+                  <bdi dir="ltr">{WEBHOOK_SIGNATURE_HEADER}</bdi>
+                </Badge>
+                <Badge variant="outline" className="font-mono text-xs">
+                  <bdi dir="ltr">{WEBHOOK_TIMESTAMP_HEADER}</bdi>
+                </Badge>
+              </div>
+              <p className="text-xs text-nx-ink-3">
+                {t("webhooks.flagship.edit.secretReadOnlyNote")}
+              </p>
+            </div>
+          </section>
+
+          {/* 4. Retry policy */}
+          <section className="grid gap-4 border-b border-nx-line p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("webhooks.flagship.edit.retriesSection")}
+              </h2>
+              <p className="text-xs leading-relaxed text-nx-ink-3">
+                {t("webhooks.flagship.edit.retriesHint")}
+              </p>
+            </div>
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+              {!maxRetriesRestricted ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-max-retries" className="text-xs font-medium text-nx-ink">
+                    {t("webhooks.maxRetries")}
+                  </Label>
+                  <Input
+                    id="edit-max-retries"
+                    dir="ltr"
+                    inputMode="numeric"
+                    value={draft.maxRetries}
+                    onChange={(e) => vm.updateField("maxRetries", e.target.value)}
+                    aria-invalid={vm.validation.maxRetriesInvalid}
+                    className="tabular-nums"
+                  />
+                  {vm.validation.maxRetriesInvalid && (
+                    <p role="alert" className="text-xs text-destructive">
+                      {t("webhooks.flagship.edit.maxRetriesInvalid")}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-2 text-xs text-nx-ink-3">
+                  {t("webhooks.maxRetries")}: {t("webhooks.flagship.posture.restricted")}
+                </div>
+              )}
+
+              {!maxFailuresRestricted ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="edit-max-failures" className="text-xs font-medium text-nx-ink">
+                    {t("webhooks.maxConsecutiveFailures")}
+                  </Label>
+                  <Input
+                    id="edit-max-failures"
+                    dir="ltr"
+                    inputMode="numeric"
+                    value={draft.maxConsecutiveFailures}
+                    onChange={(e) => vm.updateField("maxConsecutiveFailures", e.target.value)}
+                    aria-invalid={vm.validation.maxConsecutiveFailuresInvalid}
+                    className="tabular-nums"
+                  />
+                  {vm.validation.maxConsecutiveFailuresInvalid && (
+                    <p role="alert" className="text-xs text-destructive">
+                      {t("webhooks.flagship.edit.maxFailuresInvalid")}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-2 text-xs text-nx-ink-3">
+                  {t("webhooks.maxConsecutiveFailures")}:{" "}
+                  {t("webhooks.flagship.posture.restricted")}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* 5. Ownership */}
+          <section className="grid gap-4 p-5 md:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)]">
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("webhooks.flagship.edit.ownershipSection")}
+              </h2>
+              <p className="text-xs leading-relaxed text-nx-ink-3">
+                {t("webhooks.flagship.edit.ownershipHint")}
+              </p>
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="edit-webhook-owner" className="text-xs font-medium text-nx-ink">
+                {t("webhooks.flagship.owner.label")}
+              </Label>
+              <Select
+                value={draft.ownerUserId ?? UNASSIGNED_OWNER}
+                onValueChange={(val) =>
+                  vm.updateField("ownerUserId", val === UNASSIGNED_OWNER ? null : val)
+                }
+              >
+                <SelectTrigger id="edit-webhook-owner" className="bg-nx-surface text-sm">
+                  <SelectValue placeholder={t("webhooks.flagship.owner.placeholder")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={UNASSIGNED_OWNER}>
+                    {t("webhooks.flagship.owner.unassigned")}
+                  </SelectItem>
+                  {vm.ownerOptions.map((opt) => (
+                    <SelectItem key={opt.userId} value={opt.userId}>
+                      {opt.displayName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-nx-ink-3">{t("webhooks.flagship.owner.stewardHint")}</p>
+            </div>
+          </section>
+        </Card>
+
+        {/* Right Rail: Delivery Health + Live Posture Bar + Recent Attempts */}
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-4">
+          <Card className="border-nx-line bg-nx-surface">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold">
+                {t("webhooks.flagship.edit.deliveryHealthTitle")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <ScripeSparkline
+                variant="bar"
+                values={sparkValues}
+                labels={sparkLabels}
+                ariaLabel={t("webhooks.flagship.edit.deliveryHealthTitle")}
+                periodColumnLabel={t("webhooks.flagship.kpi.sparklinePeriod")}
+                valueColumnLabel={t("webhooks.flagship.kpi.sparklineValue")}
+                valueFormatter={(v) => numbers.format(v)}
+                height={64}
+              />
+              <dl className="grid grid-cols-2 gap-2 border-t border-nx-line pt-2.5 text-xs">
+                <div>
+                  <dt className="text-nx-ink-3">{t("webhooks.stats.total")}</dt>
+                  <dd className="font-semibold tabular-nums text-nx-ink">
+                    {numbers.format(webhook.totalDeliveries)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-nx-ink-3">{t("webhooks.stats.successRate")}</dt>
+                  <dd className="font-semibold tabular-nums text-nx-ink">
+                    {webhook.totalDeliveries > 0 ? (
+                      <bdi dir="ltr">{webhook.successRate.toFixed(1)}%</bdi>
+                    ) : (
+                      "—"
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </CardContent>
+          </Card>
+
+          {postureProps && vm.posturePreview && vm.posturePreview.maxScore > 0 && (
+            <SecurityPostureCard
+              visual="bar"
+              title={t("webhooks.flagship.posture.title")}
+              gaugeAriaLabel={t("webhooks.flagship.posture.title")}
+              recommendationsTitle={t("webhooks.flagship.posture.recommendationsTitle")}
+              {...postureProps}
+            />
+          )}
+
+          <Card className="border-nx-line bg-nx-surface">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold">
+                {t("webhooks.flagship.edit.recentAttemptsTitle")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {recentAttempts.length === 0 ? (
+                <p className="text-xs text-nx-ink-3">
+                  {t("webhooks.flagship.detail.recentDeliveriesEmpty")}
+                </p>
+              ) : (
+                <ul className="m-0 list-none space-y-1.5 p-0">
+                  {recentAttempts.map((log) => (
+                    <li
+                      key={log.id}
+                      className="flex items-center justify-between gap-2 rounded-nx-sm border border-nx-line bg-nx-raised/40 px-2.5 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-nx-ink">
+                          {webhookEventLabel(t, log.eventType)}
+                        </div>
+                        <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+                          {formatDateUtc(log.createdAt)}
+                        </bdi>
+                      </div>
+                      <CellStatusDot
+                        label={String(log.httpStatusCode || "—")}
+                        tone={log.isSuccess ? "success" : "danger"}
+                        className="shrink-0 leading-normal [&>span:last-child]:py-0.5"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
+
+      {/* Sticky bottom action footer */}
+      <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface px-4 py-3">
+        <div className="text-xs text-nx-ink-2">
+          {vm.validation.hasValidationErrors
+            ? t("webhooks.flagship.edit.validationHint")
+            : vm.isDirty
+              ? t("webhooks.flagship.edit.unsavedChanges")
+              : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push(`/integrations/webhooks/${webhookId}`)}
+          >
+            {t("webhooks.flagship.edit.cancel")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={detailVm.isRotating}
+            loading={detailVm.isRotating}
+            onClick={() => setRotateConfirmOpen(true)}
+            className="gap-1.5"
+          >
+            {!detailVm.isRotating && <RefreshCw className="size-3.5" aria-hidden="true" />}
+            {t("webhooks.flagship.edit.rotateSecret")}
+          </Button>
+          <Button
+            type="button"
+            disabled={!canSave}
+            loading={detailVm.isUpdating}
+            onClick={() => vm.save()}
+            className="min-w-32 font-semibold"
+          >
+            {detailVm.isUpdating
+              ? t("webhooks.flagship.edit.saving")
+              : t("webhooks.flagship.edit.saveChanges")}
+          </Button>
+        </div>
+      </footer>
+
+      {/* Rotate secret confirmation */}
+      <AlertDialog open={rotateConfirmOpen} onOpenChange={setRotateConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("webhooks.rotateSecretTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("webhooks.rotateSecretDesc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                detailVm.rotateSecret();
+                setRotateConfirmOpen(false);
+              }}
+            >
+              {t("webhooks.rotateSecretConfirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* One-time rotated secret reveal */}
+      <RotatedWebhookSecretDialog
+        secret={detailVm.rotatedSecret}
+        previousSecretExpiresAt={detailVm.rotatedPreviousSecretExpiresAt}
+        onClose={detailVm.clearRotatedSecret}
+      />
+    </div>
+  );
+}
