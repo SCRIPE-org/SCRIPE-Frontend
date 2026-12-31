@@ -382,7 +382,7 @@ export function ApiKeyScopesPanel({
                   <Badge
                     variant="secondary"
                     dir="ltr"
-                    className="max-w-full whitespace-normal rounded-md border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_15%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs font-medium text-nx-ink [overflow-wrap:anywhere] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash"
+                    className="max-w-full whitespace-normal rounded-md border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
                   >
                     {code}
                   </Badge>

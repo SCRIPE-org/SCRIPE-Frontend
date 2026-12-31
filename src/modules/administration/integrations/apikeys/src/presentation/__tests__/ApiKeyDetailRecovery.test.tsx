@@ -161,6 +161,11 @@ describe("API key detail query recovery", () => {
 
   it("shows the applied activity filters after retry and resets the next key", async () => {
     const changeKey = mount();
+    const logTab = await screen.findByRole("tab", {
+      name: "apikeys.flagship.detail.tabRequestLog",
+    });
+    fireEvent.mouseDown(logTab, { button: 0 });
+    fireEvent.click(logTab);
     const search = "apikeys.activity.searchPlaceholder";
     const status = "apikeys.activity.statusPlaceholder";
     fireEvent.change(await screen.findByLabelText(search), { target: { value: "/reports" } });
@@ -180,6 +185,11 @@ describe("API key detail query recovery", () => {
       expect.objectContaining({ endpoint: "/reports", method: "GET", statusCode: 429 }),
     );
     changeKey();
+    const nextLogTab = await screen.findByRole("tab", {
+      name: "apikeys.flagship.detail.tabRequestLog",
+    });
+    fireEvent.mouseDown(nextLogTab, { button: 0 });
+    fireEvent.click(nextLogTab);
     expect(await screen.findByLabelText(search)).toHaveValue("");
     expect(screen.getByLabelText(status)).toHaveValue(null);
     expect(screen.getByLabelText(method)).toHaveTextContent("apikeys.activity.anyMethod");
