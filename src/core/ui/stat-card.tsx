@@ -207,7 +207,8 @@ export function StatCard({
           aria-hidden="true"
           className={cn(
             "h-full border-nx-line bg-nx-surface",
-            isReference && "rounded-2xl border-nx-line/70 shadow-[0_1px_3px_rgba(0,0,0,0.03)]",
+            isReference &&
+              "rounded-2xl border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
           )}
         >
           <CardContent
@@ -545,7 +546,8 @@ export function StatCard({
   );
 
   const surfaceTreatment = cn(
-    isReference && "rounded-2xl border-nx-line/70 shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
+    isReference &&
+      "rounded-2xl border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
     TONE_CARD[tone],
     featured &&
       "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_58%,var(--nx-line))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--nx-accent-fill)_12%,var(--nx-surface))_0%,color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))_100%)] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,transparent)] dark:bg-none dark:bg-nx-accent-wash",

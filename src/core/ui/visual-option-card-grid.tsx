@@ -131,7 +131,7 @@ export function VisualOptionCardGrid<TValue extends string = string>({
           >
             {isCompact ? (
               <>
-                <div className="flex w-full items-center gap-2">
+                <div className="flex w-full items-center justify-between gap-2">
                   {opt.icon && (
                     <EntityIconTile
                       icon={opt.icon}
@@ -140,15 +140,10 @@ export function VisualOptionCardGrid<TValue extends string = string>({
                       className="h-7 w-7 rounded-lg [&_svg]:h-3.5 [&_svg]:w-3.5"
                     />
                   )}
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-semibold leading-snug text-nx-ink">
-                      {opt.title}
-                    </div>
-                  </div>
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+                      "ms-auto grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                       selected
                         ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_82%,var(--nx-accent))] bg-nx-accent-fill text-nx-on-fill"
                         : "border-nx-line-hi bg-nx-surface",
@@ -157,11 +152,14 @@ export function VisualOptionCardGrid<TValue extends string = string>({
                     {selected && <Check className="h-2.5 w-2.5 stroke-[2.75]" aria-hidden="true" />}
                   </span>
                 </div>
-                {opt.description && (
-                  <p className="line-clamp-1 w-full text-[11px] leading-snug text-nx-ink-3">
-                    {opt.description}
-                  </p>
-                )}
+                <div className="min-w-0 w-full space-y-0.5">
+                  <div className="text-xs font-semibold leading-snug text-nx-ink">{opt.title}</div>
+                  {opt.description && (
+                    <p className="line-clamp-2 w-full text-[11px] leading-snug text-nx-ink-3">
+                      {opt.description}
+                    </p>
+                  )}
+                </div>
               </>
             ) : (
               <>

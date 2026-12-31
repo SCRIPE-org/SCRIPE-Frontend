@@ -146,7 +146,7 @@ export function SecurityPostureCard({
     <Card data-testid={testId} className={className}>
       <CardHeader className="space-y-2 pb-2">
         {eyebrow && (
-          <div className="inline-flex w-fit items-center rounded-full border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#3f6212] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash dark:text-nx-accent">
+          <div className="inline-flex w-fit items-center rounded-full border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#3f6212] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash dark:text-nx-accent">
             {eyebrow}
           </div>
         )}

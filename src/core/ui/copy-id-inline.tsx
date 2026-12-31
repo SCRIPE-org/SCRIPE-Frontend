@@ -79,7 +79,7 @@ export function CopyIdInline({
         onClick={handleCopy}
         aria-label={copied ? copiedLabel : copyLabel}
         data-stop-row-click="true"
-        className="size-6 min-h-0 shrink-0 rounded-md p-0 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+        className="size-8 min-h-0 shrink-0 rounded-md p-0 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink sm:size-6"
       >
         {copied ? (
           <Check className="size-3 text-nx-success" aria-hidden="true" />
