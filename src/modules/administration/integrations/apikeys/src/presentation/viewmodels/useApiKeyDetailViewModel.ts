@@ -359,12 +359,22 @@ export function useApiKeyDetailViewModel(keyId: string) {
     // Mutations
     update: async (request: UpdateApiKeyDetailRequest) => {
       const detail = detailQuery.data;
+      const optionalFlagshipFields = new Set<keyof UpdateApiKeyDetailRequest>([
+        "useCase",
+        "iconKey",
+        "iconColor",
+        "allowedOrigins",
+        "ownerUserId",
+        "notifyOnExpiry",
+        "notifyOnUnusualActivity",
+      ]);
       if (
         !detail ||
+        "environment" in request ||
         (Object.keys(request) as (keyof UpdateApiKeyDetailRequest)[]).some(
           (field) =>
             restricted(field) ||
-            detail[field] === undefined ||
+            (!optionalFlagshipFields.has(field) && detail[field] === undefined) ||
             (field === "name" && !detail.name.trim()),
         )
       )

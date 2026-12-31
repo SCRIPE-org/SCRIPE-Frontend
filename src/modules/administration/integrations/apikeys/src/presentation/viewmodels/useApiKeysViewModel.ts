@@ -33,6 +33,12 @@ import {
   type ApiKey,
   type CreateApiKeyRequest,
 } from "../../domain/entities/ApiKey";
+import {
+  isApiKeyEnvironment,
+  isApiKeyIconColor,
+  isApiKeyIconKey,
+  isApiKeyUseCase,
+} from "../../domain/entities/ApiKeyMetadata";
 import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
 
 // Query keys for caching
@@ -329,6 +335,21 @@ export function useApiKeysViewModel(canView: boolean) {
       ipWhitelist:
         typeof data.ipWhitelist === "string" && data.ipWhitelist ? data.ipWhitelist : undefined,
     };
+    // Forward optional flagship metadata strictly when supplied and allowlist-valid.
+    if (isApiKeyEnvironment(data.environment)) request.environment = data.environment;
+    if (isApiKeyUseCase(data.useCase)) request.useCase = data.useCase;
+    if (isApiKeyIconKey(data.iconKey)) request.iconKey = data.iconKey;
+    if (isApiKeyIconColor(data.iconColor)) request.iconColor = data.iconColor;
+    if (typeof data.allowedOrigins === "string" && data.allowedOrigins.trim()) {
+      request.allowedOrigins = data.allowedOrigins.trim();
+    }
+    if (typeof data.ownerUserId === "string" && data.ownerUserId.trim()) {
+      request.ownerUserId = data.ownerUserId.trim();
+    }
+    if (typeof data.notifyOnExpiry === "boolean") request.notifyOnExpiry = data.notifyOnExpiry;
+    if (typeof data.notifyOnUnusualActivity === "boolean") {
+      request.notifyOnUnusualActivity = data.notifyOnUnusualActivity;
+    }
 
     if (issued) {
       if (

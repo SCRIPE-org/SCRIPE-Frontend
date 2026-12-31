@@ -1,0 +1,411 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+import { inferScopePreset, resolveScopeCodesForPreset } from "../viewmodels/apiKeyScopePresets";
+
+const { listRepo, detailRepo, scope, toast, restrictSet } = vi.hoisted(() => ({
+  listRepo: {
+    getAll: vi.fn(),
+    create: vi.fn(),
+    revoke: vi.fn(),
+    getDashboardSummary: vi.fn(),
+  },
+  detailRepo: {
+    getById: vi.fn(),
+    update: vi.fn(),
+    rotate: vi.fn(),
+    getStats: vi.fn(),
+    getChartData: vi.fn(),
+    getActivity: vi.fn(),
+    getInsights: vi.fn(),
+    deletePermanently: vi.fn(),
+  },
+  scope: { tenantScope: "scope-a", tenantSegment: "tenant-a", epoch: 1, isScopeReady: true },
+  toast: { success: vi.fn(), error: vi.fn() },
+  restrictSet: new Set<string>(),
+}));
+
+vi.mock("@modules/integrations/di", () => ({
+  integrationsContainer: {
+    apiKeyRepository: listRepo,
+    apiKeyDetailRepository: detailRepo,
+  },
+}));
+vi.mock("@core/cache", () => ({
+  useModuleQueryScope: () => scope,
+  isContextEpochStale: (epoch: number) => epoch !== scope.epoch,
+}));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => toast,
+}));
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => true,
+}));
+vi.mock("@core/hooks/use-permission-catalog", () => ({
+  usePermissionCatalog: () => ({
+    data: [{ code: "reports.view" }, { code: "events.read" }, { code: "webhooks.view" }],
+    isPending: false,
+    isFetching: false,
+    isPaused: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+vi.mock("@core/hooks/use-restricted-fields", () => ({
+  useIsFieldRestricted: () => (field: string) => restrictSet.has(field),
+}));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ t: (key: string) => key, language: "en", direction: "ltr" }),
+}));
+
+import {
+  apiKeyDashboardKeys,
+  useApiKeyDashboardSummary,
+} from "../viewmodels/useApiKeyDashboardSummary";
+import { apiKeyInsightsKeys, useApiKeyInsights } from "../viewmodels/useApiKeyInsights";
+import { useApiKeyEditViewModel } from "../viewmodels/useApiKeyEditViewModel";
+
+function createWrapper(
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  return { client, wrapper };
+}
+
+function makeDetail(overrides: Partial<ConstructorParameters<typeof ApiKeyDetail>[0]> = {}) {
+  return new ApiKeyDetail({
+    id: "enc-key-1",
+    name: "Production Sync",
+    description: "Main backend key",
+    prefix: "7f2a9c4e",
+    scopes: "reports.view,events.read",
+    createdAt: "2026-12-01T00:00:00Z",
+    expiresAt: "2027-03-01T00:00:00Z",
+    revokedAt: null,
+    isActive: true,
+    rateLimitPerMinute: 300,
+    monthlyQuota: 100_000,
+    alertThresholdPercent: 80,
+    ipWhitelist: "203.0.113.0/24",
+    lastUsedAt: "2026-12-30T10:00:00Z",
+    lastUsedFromIp: "203.0.113.10",
+    environment: "Production",
+    ...overrides,
+  });
+}
+
+describe("apiKeyScopePresets", () => {
+  const catalog = [
+    "reports.view",
+    "events.read",
+    "crm.create",
+    "crm.update",
+    "apikeys.revoke",
+    "webhooks.view",
+    "webhooks.manage",
+  ];
+
+  it("derives presets strictly from the live catalog and excludes privileged verbs", () => {
+    expect(resolveScopeCodesForPreset("read_only", catalog)).toEqual([
+      "reports.view",
+      "events.read",
+      "webhooks.view",
+    ]);
+    expect(resolveScopeCodesForPreset("standard", catalog)).toEqual([
+      "reports.view",
+      "events.read",
+      "crm.create",
+      "crm.update",
+      "webhooks.view",
+    ]);
+    expect(resolveScopeCodesForPreset("integrations", catalog)).toEqual([
+      "events.read",
+      "webhooks.view",
+    ]);
+    expect(resolveScopeCodesForPreset("custom", catalog, ["crm.create"])).toEqual(["crm.create"]);
+  });
+
+  it("infers matching presets and falls back to custom on individual toggles", () => {
+    expect(inferScopePreset(["reports.view", "events.read", "webhooks.view"], catalog)).toBe(
+      "read_only",
+    );
+    expect(inferScopePreset(["events.read", "webhooks.view"], catalog)).toBe("integrations");
+    expect(inferScopePreset(["reports.view"], catalog)).toBe("custom");
+  });
+});
+
+describe("useApiKeyDashboardSummary", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    restrictSet.clear();
+    Object.assign(scope, {
+      tenantScope: "scope-a",
+      tenantSegment: "tenant-a",
+      epoch: 1,
+      isScopeReady: true,
+    });
+    listRepo.getDashboardSummary.mockResolvedValue({
+      days: 30,
+      totalKeys: 12,
+      activeKeys: 9,
+      activeSharePct: 75,
+      nearLimitCount: 1,
+      expiredKeys: 1,
+      revokedKeys: 2,
+      totalRequestsPeriod: 4800,
+      previousPeriodRequests: 3200,
+      deltaPct: 50,
+      dailyTrend: [],
+      topKeys: [],
+      perKeyUsage: [
+        {
+          keyId: "enc-key-1",
+          requestsInPeriod: 2400,
+          currentCycleHits: 850,
+          monthlyQuota: 1000,
+          quotaUsedPercent: 85,
+          alertThresholdPercent: 80,
+          isNearLimit: true,
+        },
+      ],
+      nearLimitKeyIds: ["enc-key-1"],
+    });
+  });
+
+  it("indexes perKeyUsage and nearLimitKeyIds and purges only the active scope on access loss", async () => {
+    const { client, wrapper } = createWrapper();
+    const siblingKey = apiKeyDashboardKeys.scoped("scope-b", 30, "Production");
+    client.setQueryData(siblingKey, { totalKeys: 99 });
+
+    const { result, rerender } = renderHook(
+      (canView: boolean) => useApiKeyDashboardSummary(30, "Production", canView),
+      { wrapper, initialProps: true },
+    );
+
+    await waitFor(() => expect(result.current.summary?.totalKeys).toBe(12));
+    expect(listRepo.getDashboardSummary).toHaveBeenCalledWith({
+      days: 30,
+      environment: "Production",
+    });
+    expect(result.current.usageByKeyId.get("enc-key-1")?.quotaUsedPercent).toBe(85);
+    expect(result.current.nearLimitKeyIds.has("enc-key-1")).toBe(true);
+
+    rerender(false);
+    expect(result.current.summary).toBeNull();
+    expect(
+      client.getQueryData(apiKeyDashboardKeys.scoped("scope-a", 30, "Production")),
+    ).toBeUndefined();
+    expect(client.getQueryData(siblingKey)).toEqual({ totalKeys: 99 });
+  });
+
+  it.each([404, 501])("degrades gracefully when backend returns HTTP %i", async (status) => {
+    listRepo.getDashboardSummary.mockRejectedValueOnce({ status, message: "not ready" });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyDashboardSummary(30, undefined, true), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isUnavailable).toBe(true));
+    expect(result.current.summary).toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+});
+
+describe("useApiKeyInsights", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    restrictSet.clear();
+    Object.assign(scope, {
+      tenantScope: "scope-a",
+      tenantSegment: "tenant-a",
+      epoch: 1,
+      isScopeReady: true,
+    });
+    detailRepo.getInsights.mockResolvedValue({
+      keyId: "enc-key-1",
+      days: 30,
+      totalRequests: 1200,
+      previousPeriodRequests: 1000,
+      deltaPct: 20,
+      successRatePct: 99,
+      errorRatePct: 1,
+      blockedHits: 2,
+      avgLatencyMs: 45,
+      monthlyQuota: 10_000,
+      currentMonthHits: 1200,
+      quotaUsedPercent: 12,
+      quotaResetDay: 1,
+      cycleStartUtc: "2026-12-01T00:00:00Z",
+      cycleEndUtc: "2027-01-01T00:00:00Z",
+      dailyVolume: [],
+      recentActivity: [
+        {
+          id: "act-1",
+          endpoint: "/api/v1/events",
+          method: "GET",
+          statusCode: 200,
+          responseTimeMs: 32,
+          ipAddress: "203.0.113.5",
+          requestedAt: "2026-12-31T00:00:00Z",
+        },
+      ],
+      auditTimeline: [],
+      owner: {
+        userId: "enc-owner",
+        displayName: "Seif Moustafa",
+        email: "seif@example.com",
+        initials: "SM",
+      },
+      creator: {
+        userId: "enc-creator",
+        displayName: "Admin",
+        email: "admin@example.com",
+        initials: "AD",
+      },
+      securityPosture: {
+        score: 80,
+        maxScore: 100,
+        grade: "strong",
+        checks: [],
+        recommendations: [],
+      },
+    });
+  });
+
+  it("masks FLS-restricted owner email and activity IP address client-side", async () => {
+    restrictSet.add("ownerEmail");
+    restrictSet.add("ipAddress");
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyInsights("enc-key-1", 30, true), { wrapper });
+
+    await waitFor(() => expect(result.current.insights?.keyId).toBe("enc-key-1"));
+    expect(result.current.insights?.owner?.email).toBeNull();
+    expect(result.current.insights?.creator?.email).toBeNull();
+    expect(result.current.insights?.recentActivity[0].ipAddress).toBeNull();
+  });
+
+  it("fails closed and purges only active scope on HTTP 403", async () => {
+    const { client, wrapper } = createWrapper();
+    const sibling = apiKeyInsightsKeys.scoped("enc-key-1", 30, "scope-b");
+    client.setQueryData(sibling, { keyId: "enc-key-1" });
+    detailRepo.getInsights.mockRejectedValueOnce({ status: 403, message: "denied" });
+
+    const { result } = renderHook(() => useApiKeyInsights("enc-key-1", 30, true), { wrapper });
+    await waitFor(() => expect(result.current.isDenied).toBe(true));
+    expect(result.current.insights).toBeNull();
+    expect(
+      client.getQueryData(apiKeyInsightsKeys.scoped("enc-key-1", 30, "scope-a")),
+    ).toBeUndefined();
+    expect(client.getQueryData(sibling)).toEqual({ keyId: "enc-key-1" });
+  });
+});
+
+describe("useApiKeyEditViewModel", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    restrictSet.clear();
+    Object.assign(scope, {
+      tenantScope: "scope-a",
+      tenantSegment: "tenant-a",
+      epoch: 1,
+      isScopeReady: true,
+    });
+    detailRepo.getById.mockResolvedValue(makeDetail());
+    detailRepo.getStats.mockResolvedValue({
+      totalHits: 10,
+      lastUsedAt: null,
+      lastUsedFromIp: null,
+    });
+    detailRepo.getChartData.mockResolvedValue([]);
+    detailRepo.getActivity.mockResolvedValue({ items: [], totalCount: 0 });
+    detailRepo.getInsights.mockResolvedValue({
+      keyId: "enc-key-1",
+      days: 7,
+      totalRequests: 10,
+      previousPeriodRequests: 5,
+      deltaPct: 100,
+      successRatePct: 100,
+      errorRatePct: 0,
+      blockedHits: 0,
+      avgLatencyMs: 20,
+      monthlyQuota: 100_000,
+      currentMonthHits: 10,
+      quotaUsedPercent: 0.01,
+      quotaResetDay: 1,
+      cycleStartUtc: null,
+      cycleEndUtc: null,
+      dailyVolume: [],
+      recentActivity: [],
+      auditTimeline: [],
+      owner: { userId: "enc-owner", displayName: "Seif", email: null, initials: "SE" },
+      creator: null,
+      securityPosture: {
+        score: 100,
+        maxScore: 100,
+        grade: "strong",
+        checks: [],
+        recommendations: [],
+      },
+    });
+    detailRepo.update.mockResolvedValue(undefined);
+  });
+
+  it("tracks dirty flagship edits, rejects bad CORS origins, keeps environment immutable, and saves only changed fields", async () => {
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyEditViewModel("enc-key-1"), { wrapper });
+    await waitFor(() => expect(result.current.draft?.name).toBe("Production Sync"));
+
+    expect(result.current.environment).toBe("Production");
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.ownerOptions).toHaveLength(1);
+
+    act(() => {
+      result.current.selectUseCase("analytics");
+      result.current.applyRateLimitProfile("high_volume");
+      result.current.updateField("allowedOrigins", "http://insecure.club.com");
+    });
+    expect(result.current.isDirty).toBe(true);
+    expect(result.current.validation.originErrors).toHaveLength(1);
+    expect(await result.current.save()).toBe(false);
+    expect(detailRepo.update).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.updateField("allowedOrigins", "https://bi.club.com");
+      result.current.updateField("notifyOnUnusualActivity", true);
+    });
+    expect(result.current.validation.hasValidationErrors).toBe(false);
+
+    let saved = false;
+    await act(async () => {
+      saved = await result.current.save();
+    });
+    expect(saved).toBe(true);
+    expect(detailRepo.update).toHaveBeenCalledTimes(1);
+    const [, sentPatch] = detailRepo.update.mock.calls[0];
+    expect(sentPatch).toEqual({
+      useCase: "analytics",
+      iconKey: "bar-chart-3",
+      iconColor: "amber",
+      rateLimitPerMinute: 1000,
+      allowedOrigins: "https://bi.club.com",
+      notifyOnUnusualActivity: true,
+    });
+    expect(sentPatch).not.toHaveProperty("environment");
+  });
+
+  it("blocks smuggling immutable environment through detailVm.update()", async () => {
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyEditViewModel("enc-key-1"), { wrapper });
+    await waitFor(() => expect(result.current.detail).toBeDefined());
+
+    const allowed = await result.current.detailVm.update({
+      name: "Tampered",
+      environment: "Development",
+    } as never);
+    expect(allowed).toBe(false);
+    expect(detailRepo.update).not.toHaveBeenCalled();
+  });
+});

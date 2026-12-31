@@ -1,0 +1,314 @@
+/**
+ * Dedicated Flagship API Key Edit ViewModel (`/integrations/apikeys/$id/edit`).
+ *
+ * Orchestrates dirty-tracked editing across Basic Info, Use Case/Icon, Scopes (no-widening),
+ * IP Allowlist, Allowed Origins (CORS), Rate/Quota Limits, Alerts, and steward-only Owner,
+ * alongside live 7-day ECharts insights and deterministic Security Posture preview.
+ * `environment` is strictly immutable and never sent on update.
+ */
+"use client";
+
+import { useState } from "react";
+import {
+  API_KEY_USE_CASE_DEFAULTS,
+  normalizeAllowedOrigins,
+  resolveRateLimitProfileId,
+  type ApiKeyEnvironment,
+  type ApiKeyIconColor,
+  type ApiKeyIconKey,
+  type ApiKeyRateLimitProfileId,
+  type ApiKeyUseCase,
+} from "../../domain/entities/ApiKeyMetadata";
+import { computeApiKeySecurityPosture } from "../../domain/entities/ApiKeySecurityPosture";
+import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
+import type { ApiKeyOwnerOption } from "../../domain/entities/ApiKeyInsights";
+import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "./apiKeyAddresses";
+import { useApiKeyDetailViewModel } from "./useApiKeyDetailViewModel";
+import { useApiKeyInsights } from "./useApiKeyInsights";
+import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
+
+export interface ApiKeyEditDraft {
+  name: string;
+  description: string;
+  useCase: ApiKeyUseCase | null;
+  iconKey: ApiKeyIconKey | null;
+  iconColor: ApiKeyIconColor | null;
+  scopes: string[];
+  rateLimitPerMinute: string;
+  monthlyQuota: string;
+  alertThresholdPercent: string;
+  ipWhitelist: string;
+  allowedOrigins: string;
+  ownerUserId: string | null;
+  notifyOnExpiry: boolean;
+  notifyOnUnusualActivity: boolean;
+}
+
+export interface UseApiKeyEditViewModelOptions {
+  /** Optional tenant-member options injected by caller until a shared core picker contract exists. */
+  ownerOptions?: readonly ApiKeyOwnerOption[];
+}
+
+function parseOptionalInt(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed);
+  return Number.isInteger(parsed) ? parsed : null;
+}
+
+function buildDraftKey(id: string | undefined, updatedToken: string): string {
+  return JSON.stringify([id ?? "", updatedToken]);
+}
+
+function draftFromDetail(
+  detail: NonNullable<ReturnType<typeof useApiKeyDetailViewModel>["detail"]>,
+): ApiKeyEditDraft {
+  return {
+    name: detail.name,
+    description: detail.description ?? "",
+    useCase: detail.useCase ?? null,
+    iconKey: detail.iconKey ?? null,
+    iconColor: detail.iconColor ?? null,
+    scopes: [...detail.scopesList],
+    rateLimitPerMinute: detail.rateLimitPerMinute != null ? String(detail.rateLimitPerMinute) : "",
+    monthlyQuota: detail.monthlyQuota != null ? String(detail.monthlyQuota) : "",
+    alertThresholdPercent:
+      detail.alertThresholdPercent != null ? String(detail.alertThresholdPercent) : "80",
+    ipWhitelist: detail.ipWhitelist ?? "",
+    allowedOrigins: detail.allowedOrigins ?? "",
+    ownerUserId: detail.ownerUserId ?? null,
+    notifyOnExpiry: detail.notifyOnExpiry ?? true,
+    notifyOnUnusualActivity: detail.notifyOnUnusualActivity ?? false,
+  };
+}
+
+function sameDraft(a: ApiKeyEditDraft, b: ApiKeyEditDraft): boolean {
+  return (
+    a.name === b.name &&
+    a.description === b.description &&
+    a.useCase === b.useCase &&
+    a.iconKey === b.iconKey &&
+    a.iconColor === b.iconColor &&
+    a.rateLimitPerMinute === b.rateLimitPerMinute &&
+    a.monthlyQuota === b.monthlyQuota &&
+    a.alertThresholdPercent === b.alertThresholdPercent &&
+    normalizeApiKeyAddresses(a.ipWhitelist) === normalizeApiKeyAddresses(b.ipWhitelist) &&
+    a.allowedOrigins.trim() === b.allowedOrigins.trim() &&
+    a.ownerUserId === b.ownerUserId &&
+    a.notifyOnExpiry === b.notifyOnExpiry &&
+    a.notifyOnUnusualActivity === b.notifyOnUnusualActivity &&
+    a.scopes.length === b.scopes.length &&
+    a.scopes.every((code, index) => code === b.scopes[index])
+  );
+}
+
+export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditViewModelOptions = {}) {
+  const detailVm = useApiKeyDetailViewModel(keyId);
+  const insightsVm = useApiKeyInsights(keyId, 7, !!detailVm.detail);
+  const restricted = useIsApiKeyFieldRestricted();
+  const detail = detailVm.detail;
+
+  const updatedToken = detail
+    ? JSON.stringify([
+        detail.name,
+        detail.description,
+        detail.scopes,
+        detail.useCase,
+        detail.iconKey,
+        detail.iconColor,
+        detail.rateLimitPerMinute,
+        detail.monthlyQuota,
+        detail.alertThresholdPercent,
+        detail.ipWhitelist,
+        detail.allowedOrigins,
+        detail.ownerUserId,
+        detail.notifyOnExpiry,
+        detail.notifyOnUnusualActivity,
+      ])
+    : "";
+  const sourceKey = buildDraftKey(detail?.id, updatedToken);
+
+  const [state, setState] = useState<{
+    key: string;
+    baseline: ApiKeyEditDraft | null;
+    draft: ApiKeyEditDraft | null;
+  }>({ key: sourceKey, baseline: null, draft: null });
+
+  if (state.key !== sourceKey) {
+    const initialized = detail ? draftFromDetail(detail) : null;
+    setState({ key: sourceKey, baseline: initialized, draft: initialized });
+  }
+
+  const baseline = state.key === sourceKey ? state.baseline : null;
+  const draft = state.key === sourceKey ? state.draft : null;
+  const environment: ApiKeyEnvironment = detail?.environment ?? "Production";
+  const isDirty = baseline !== null && draft !== null && !sameDraft(baseline, draft);
+
+  const updateField = <K extends keyof ApiKeyEditDraft>(field: K, value: ApiKeyEditDraft[K]) => {
+    setState((current) => {
+      if (!current.draft) return current;
+      return { ...current, draft: { ...current.draft, [field]: value } };
+    });
+  };
+
+  const selectUseCase = (useCase: ApiKeyUseCase) => {
+    const defaults = API_KEY_USE_CASE_DEFAULTS[useCase];
+    setState((current) => {
+      if (!current.draft) return current;
+      return {
+        ...current,
+        draft: {
+          ...current.draft,
+          useCase,
+          iconKey: current.draft.iconKey ?? defaults.iconKey,
+          iconColor: current.draft.iconColor ?? defaults.iconColor,
+        },
+      };
+    });
+  };
+
+  const applyRateLimitProfile = (profileId: ApiKeyRateLimitProfileId) => {
+    if (profileId === "custom") return;
+    if (profileId === "platform_default") {
+      updateField("rateLimitPerMinute", "");
+      return;
+    }
+    const preset: Record<"conservative" | "standard" | "high_volume", string> = {
+      conservative: "60",
+      standard: "300",
+      high_volume: "1000",
+    };
+    updateField("rateLimitPerMinute", preset[profileId]);
+  };
+
+  const ipIssue = draft ? validateApiKeyAddresses(draft.ipWhitelist) : null;
+  const originValidation = draft
+    ? normalizeAllowedOrigins(draft.allowedOrigins, environment)
+    : { origins: [], serialized: null, errors: [] };
+  const nameError = draft && !draft.name.trim() ? "apikeys.settings.nameRequired" : null;
+  const rateLimitInvalid =
+    !!draft?.rateLimitPerMinute.trim() && parseOptionalInt(draft.rateLimitPerMinute) === null;
+  const monthlyQuotaInvalid =
+    !!draft?.monthlyQuota.trim() && parseOptionalInt(draft.monthlyQuota) === null;
+  const alertThresholdNum = draft ? parseOptionalInt(draft.alertThresholdPercent) : null;
+  const alertThresholdInvalid =
+    !!draft?.alertThresholdPercent.trim() &&
+    (alertThresholdNum === null || alertThresholdNum < 1 || alertThresholdNum > 100);
+  const hasValidationErrors =
+    !!nameError ||
+    !!ipIssue ||
+    originValidation.errors.length > 0 ||
+    rateLimitInvalid ||
+    monthlyQuotaInvalid ||
+    alertThresholdInvalid;
+
+  const [renderedAtMs] = useState(() => Date.now());
+  const createdMs = detail?.createdAt ? Date.parse(detail.createdAt) : Number.NaN;
+  const ageDays = Number.isFinite(createdMs)
+    ? Math.max(0, (renderedAtMs - createdMs) / 86_400_000)
+    : 0;
+
+  const posturePreview = draft
+    ? computeApiKeySecurityPosture({
+        isCurrentlyActive: detail?.status === "active",
+        expiresAt: detail?.expiresAt ?? null,
+        ipWhitelist: normalizeApiKeyAddresses(draft.ipWhitelist) || null,
+        scopes: draft.scopes,
+        rateLimitPerMinute: parseOptionalInt(draft.rateLimitPerMinute),
+        monthlyQuota: parseOptionalInt(draft.monthlyQuota),
+        allowedOrigins: originValidation.serialized,
+        ageDays,
+        useCase: draft.useCase,
+        isFieldRestricted: restricted,
+      })
+    : null;
+
+  const ownerOptions: ApiKeyOwnerOption[] = options.ownerOptions?.length
+    ? [...options.ownerOptions]
+    : insightsVm.insights?.owner
+      ? [insightsVm.insights.owner]
+      : detail?.ownerUserId && detail.ownerName
+        ? [
+            {
+              userId: detail.ownerUserId,
+              displayName: detail.ownerName,
+              email: detail.ownerEmail ?? null,
+              initials: detail.ownerInitials ?? "",
+            },
+          ]
+        : [];
+
+  const save = async (): Promise<boolean> => {
+    if (!detail || !baseline || !draft || !isDirty || hasValidationErrors) return false;
+    const patch: UpdateApiKeyDetailRequest = {};
+    if (draft.name.trim() !== baseline.name.trim()) patch.name = draft.name.trim();
+    if (draft.description !== baseline.description) patch.description = draft.description;
+    if (draft.useCase !== baseline.useCase) patch.useCase = draft.useCase;
+    if (draft.iconKey !== baseline.iconKey) patch.iconKey = draft.iconKey;
+    if (draft.iconColor !== baseline.iconColor) patch.iconColor = draft.iconColor;
+    if (
+      draft.scopes.length !== baseline.scopes.length ||
+      draft.scopes.some((code, index) => code !== baseline.scopes[index])
+    ) {
+      patch.scopes = draft.scopes.join(",");
+    }
+    if (draft.rateLimitPerMinute !== baseline.rateLimitPerMinute) {
+      patch.rateLimitPerMinute = parseOptionalInt(draft.rateLimitPerMinute);
+    }
+    if (draft.monthlyQuota !== baseline.monthlyQuota) {
+      patch.monthlyQuota = parseOptionalInt(draft.monthlyQuota);
+    }
+    if (draft.alertThresholdPercent !== baseline.alertThresholdPercent) {
+      const nextThreshold = parseOptionalInt(draft.alertThresholdPercent);
+      if (nextThreshold !== null) patch.alertThresholdPercent = nextThreshold;
+    }
+    const nextIp = normalizeApiKeyAddresses(draft.ipWhitelist) || null;
+    const prevIp = normalizeApiKeyAddresses(baseline.ipWhitelist) || null;
+    if (nextIp !== prevIp) patch.ipWhitelist = nextIp;
+    if (draft.allowedOrigins.trim() !== baseline.allowedOrigins.trim()) {
+      patch.allowedOrigins = originValidation.serialized;
+    }
+    if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId;
+    if (draft.notifyOnExpiry !== baseline.notifyOnExpiry) {
+      patch.notifyOnExpiry = draft.notifyOnExpiry;
+    }
+    if (draft.notifyOnUnusualActivity !== baseline.notifyOnUnusualActivity) {
+      patch.notifyOnUnusualActivity = draft.notifyOnUnusualActivity;
+    }
+    if (Object.keys(patch).length === 0) return false;
+    return detailVm.update(patch);
+  };
+
+  const reset = () => {
+    setState((current) => ({ ...current, draft: current.baseline }));
+  };
+
+  return {
+    detailVm,
+    insightsVm,
+    detail,
+    /** Environment is strictly immutable after creation (cannot be changed on edit). */
+    environment,
+    draft,
+    isDirty,
+    updateField,
+    selectUseCase,
+    rateLimitProfileId: resolveRateLimitProfileId(
+      draft ? parseOptionalInt(draft.rateLimitPerMinute) : null,
+    ),
+    applyRateLimitProfile,
+    ownerOptions,
+    posturePreview,
+    validation: {
+      nameError,
+      ipIssue,
+      originErrors: originValidation.errors,
+      rateLimitInvalid,
+      monthlyQuotaInvalid,
+      alertThresholdInvalid,
+      hasValidationErrors,
+    },
+    save,
+    reset,
+  };
+}
