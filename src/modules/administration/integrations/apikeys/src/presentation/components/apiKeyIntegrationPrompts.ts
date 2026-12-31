@@ -1,16 +1,9 @@
 /**
- * Pure zero-secret code-snippet and AI-prompt builders for SCRIPE API Keys.
- *
- * Security invariants:
- * - Never accepts or embeds any live/plaintext API key or database GUID.
- * - Uses only `SCRIPE_API_KEY` environment reads and `.env.example` placeholder
- *   `REPLACE_WITH_YOUR_SCRIPE_API_KEY`.
- * - Rejects non-HTTPS URLs, credentials, queries, and fragments when resolving base URLs.
- * - Omits granted scopes entirely when `isScopesRestricted` is true.
+ * Pure zero-secret snippet and AI-prompt builders for SCRIPE API Keys.
+ * Uses only `SCRIPE_API_KEY` env reads + `REPLACE_WITH_YOUR_SCRIPE_API_KEY`, rejects
+ * non-HTTPS/credentialed URLs, and omits FLS-restricted scopes and environment.
  */
-
-import type { ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
-
+import { isApiKeyEnvironment, type ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
 export const API_KEY_INTEGRATION_TABS = [
   "curl",
   "node",
@@ -19,24 +12,19 @@ export const API_KEY_INTEGRATION_TABS = [
   "powershell",
   "other",
 ] as const;
-
 export type ApiKeyIntegrationTab = (typeof API_KEY_INTEGRATION_TABS)[number];
 export type ApiKeyLanguageTab = Exclude<ApiKeyIntegrationTab, "other">;
-
 export interface ApiKeyIntegrationContext {
   readonly baseUrl?: string | null;
   readonly environment?: ApiKeyEnvironment;
   readonly scopes?: readonly string[];
   readonly isScopesRestricted?: boolean;
+  readonly isEnvironmentRestricted?: boolean;
 }
-
 export const API_KEY_ENV_PLACEHOLDER = "REPLACE_WITH_YOUR_SCRIPE_API_KEY";
 export const API_KEY_FALLBACK_BASE_URL = "https://api.your-scripe-host.example/api";
 
-/**
- * Resolves a safe HTTPS API base URL stripped of userinfo, query, and hash.
- * Falls back to a non-routable HTTPS placeholder for unset, invalid, or HTTP origins.
- */
+/** Resolves a safe HTTPS API base URL stripped of userinfo, query, and hash. */
 export function resolveSafeApiBaseUrl(raw?: string | null): string {
   const trimmed = raw?.trim();
   if (!trimmed) return API_KEY_FALLBACK_BASE_URL;
@@ -52,6 +40,16 @@ export function resolveSafeApiBaseUrl(raw?: string | null): string {
   }
 }
 
+/** Resolves an allowlisted environment, returning null when restricted or invalid. */
+export function resolveSafeApiKeyEnvironment(
+  environment?: ApiKeyEnvironment,
+  isEnvironmentRestricted?: boolean,
+): ApiKeyEnvironment | null {
+  if (isEnvironmentRestricted) return null;
+  if (environment == null) return "Production";
+  return isApiKeyEnvironment(environment) ? environment : null;
+}
+
 function safeScopes(ctx: ApiKeyIntegrationContext): readonly string[] {
   if (ctx.isScopesRestricted || !ctx.scopes?.length) return [];
   return [...new Set(ctx.scopes.map((s) => s.trim()).filter((s) => /^[a-z0-9._:-]+$/i.test(s)))];
@@ -59,12 +57,12 @@ function safeScopes(ctx: ApiKeyIntegrationContext): readonly string[] {
 
 function contextHeaderLines(ctx: ApiKeyIntegrationContext, prefix: string): string[] {
   const baseUrl = resolveSafeApiBaseUrl(ctx.baseUrl);
-  const env = ctx.environment ?? "Production";
+  const env = resolveSafeApiKeyEnvironment(ctx.environment, ctx.isEnvironmentRestricted);
   const scopes = safeScopes(ctx);
   const lines = [
     `${prefix} .env.example: SCRIPE_API_URL=${baseUrl}/v1/YOUR_RESOURCE`,
     `${prefix} .env.example: SCRIPE_API_KEY=${API_KEY_ENV_PLACEHOLDER}`,
-    `${prefix} Environment: ${env} | Header: X-API-Key`,
+    env ? `${prefix} Environment: ${env} | Header: X-API-Key` : `${prefix} Header: X-API-Key`,
   ];
   if (scopes.length > 0) {
     lines.push(`${prefix} Granted scopes: ${scopes.join(", ")}`);
@@ -85,16 +83,18 @@ export function buildApiKeySnippet(
 
   switch (tab) {
     case "curl":
-      return `${hashHeader}
-# Run on a trusted server only. Never log the key or pass it in URLs.
+      return `#!/usr/bin/env bash
+${hashHeader}
+# Bash / curl 8.3+ — run on a trusted server only. Never log the key or pass it in URLs.
 set -euo pipefail
 : "\${SCRIPE_API_URL:?Set SCRIPE_API_URL to your HTTPS endpoint}"
 : "\${SCRIPE_API_KEY:?Set SCRIPE_API_KEY from your secret manager}"
 case "$SCRIPE_API_URL" in https://*) ;; *) echo "000"; exit 1 ;; esac
+case "$SCRIPE_API_KEY" in *$'\\r'*|*$'\\n'*) echo "000"; exit 1 ;; esac
 
 curl --silent --show-error --fail-with-body \\
   --proto '=https' --max-time 15 \\
-  --retry 3 --retry-delay 1 --retry-all-errors \\
+  --retry 3 --retry-delay 1 \\
   --header @<(printf 'X-API-Key: %s\\n' "$SCRIPE_API_KEY") \\
   --write-out '\\nHTTP %{http_code}\\n' \\
   "$SCRIPE_API_URL"`;
@@ -142,6 +142,12 @@ export async function callScripeApi(urlString = process.env.SCRIPE_API_URL ?? ""
 import os, time, urllib.error, urllib.request
 from urllib.parse import urlparse
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
 def call_scripe_api(url: str | None = None) -> int:
     target = (url or os.environ.get("SCRIPE_API_URL", "")).strip()
     api_key = os.environ.get("SCRIPE_API_KEY", "").strip()
@@ -152,13 +158,14 @@ def call_scripe_api(url: str | None = None) -> int:
     req = urllib.request.Request(target, headers={"X-API-Key": api_key, "Accept": "application/json"}, method="GET")
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            with _OPENER.open(req, timeout=15) as resp:
                 return int(resp.status)
         except urllib.error.HTTPError as err:
             if err.code not in (429, 503) or attempt == 2:
                 return int(err.code)
             retry_after = err.headers.get("Retry-After") if err.headers else None
-            delay = min(float(retry_after), 30.0) if retry_after and retry_after.isdigit() else min(0.5 * (2 ** attempt), 8.0)
+            cleaned = retry_after.strip() if retry_after else ""
+            delay = min(float(cleaned), 30.0) if cleaned.isascii() and cleaned.isdigit() else min(0.5 * (2 ** attempt), 8.0)
             time.sleep(delay)
     return 0`;
 
@@ -190,7 +197,9 @@ public static async Task<HttpStatusCode> CallScripeApiAsync(CancellationToken ct
         req.Headers.Accept.ParseAdd("application/json");
         using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         if ((int)res.StatusCode is not (429 or 503) || attempt == 2) return res.StatusCode;
-        var retryAfter = res.Headers.RetryAfter?.Delta ?? TimeSpan.FromMilliseconds(Math.Min(500 * Math.Pow(2, attempt), 8_000));
+        var retryAfter = res.Headers.RetryAfter?.Delta is { } delta && delta > TimeSpan.Zero
+            ? delta
+            : TimeSpan.FromMilliseconds(Math.Min(500 * Math.Pow(2, attempt), 8_000));
         await Task.Delay(retryAfter <= TimeSpan.FromSeconds(30) ? retryAfter : TimeSpan.FromSeconds(30), ct);
     }
     return 0;
@@ -200,9 +209,9 @@ public static async Task<HttpStatusCode> CallScripeApiAsync(CancellationToken ct
       return `${hashHeader}
 # PowerShell 7+ server-side automation — never echo $env:SCRIPE_API_KEY.
 $ErrorActionPreference = 'Stop'
-$uri = [uri]$env:SCRIPE_API_URL
+[uri]$uri = $null
 $key = $env:SCRIPE_API_KEY
-if ($uri.Scheme -ne 'https' -or [string]::IsNullOrWhiteSpace($key) -or $key -match '[\\r\\n]') {
+if (-not [uri]::TryCreate($env:SCRIPE_API_URL, [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -ne 'https' -or [string]::IsNullOrWhiteSpace($key) -or $key -match '[\\r\\n]') {
   throw 'HTTPS SCRIPE_API_URL and valid SCRIPE_API_KEY are required.'
 }
 $handler = [System.Net.Http.HttpClientHandler]::new()
@@ -217,7 +226,7 @@ try {
     try {
       $code = [int]$res.StatusCode
       if ($code -notin 429, 503 -or $attempt -eq 2) { return $code }
-      $wait = if ($res.Headers.RetryAfter.Delta) { [Math]::Min($res.Headers.RetryAfter.Delta.TotalSeconds, 30) } else { [Math]::Min(0.5 * [Math]::Pow(2, $attempt), 8) }
+      $wait = if ($res.Headers.RetryAfter -and $res.Headers.RetryAfter.Delta -and $res.Headers.RetryAfter.Delta.TotalSeconds -gt 0) { [Math]::Min($res.Headers.RetryAfter.Delta.TotalSeconds, 30) } else { [Math]::Min(0.5 * [Math]::Pow(2, $attempt), 8) }
       Start-Sleep -Milliseconds ([int]($wait * 1000))
     } finally { $res.Dispose() }
   }
@@ -226,7 +235,7 @@ try {
 }
 
 const LANGUAGE_GUIDANCE: Record<ApiKeyLanguageTab, string> = {
-  curl: "Implement a POSIX shell helper script (bash/curl 8.3+) that reads SCRIPE_API_KEY from the environment via process substitution (never argv), enforces --proto '=https', sets --max-time 15, retries 429/503 with bounded backoff, and never prints secrets or raw auth headers.",
+  curl: "Implement a Bash helper script (bash / curl 8.3+) that reads SCRIPE_API_KEY from the environment via process substitution (never argv), rejects CR/LF keys, enforces --proto '=https', sets --max-time 15, retries 429/503 with bounded backoff, and never prints secrets or raw auth headers.",
   node: "Implement a typed server-side Node.js 22+ / TypeScript client using native fetch, AbortSignal.timeout(15_000), redirect: 'manual', bounded exponential backoff honoring Retry-After on 429/503, and unit tests using your repo's test runner.",
   python:
     "Implement a typed server-side Python 3.11+ client (using the project's existing HTTP library such as httpx/requests, or stdlib urllib if none exists), 15s timeout, redirect disabled, bounded Retry-After/503 backoff, and pytest unit tests.",
@@ -245,12 +254,18 @@ export function buildApiKeyAiPrompt(
   ctx: ApiKeyIntegrationContext = {},
 ): string {
   const baseUrl = resolveSafeApiBaseUrl(ctx.baseUrl);
-  const env = ctx.environment ?? "Production";
+  const env = resolveSafeApiKeyEnvironment(ctx.environment, ctx.isEnvironmentRestricted);
   const scopes = safeScopes(ctx);
   const scopeLine =
     scopes.length > 0
       ? `- Granted scopes on this key: ${scopes.join(", ")}`
       : "- Granted scopes: omit or confirm required scopes with the tenant admin (never request broad wildcards)";
+  const contextLines = [
+    `- API Base URL: ${baseUrl} (confirm the exact versioned HTTPS endpoint path in SCRIPE docs; set SCRIPE_API_URL in server env)`,
+    ...(env ? [`- Environment: ${env}`] : []),
+    "- Auth Header: X-API-Key: <value from SCRIPE_API_KEY env var>",
+    scopeLine,
+  ].join("\n");
 
   const targetSection =
     tab === "other"
@@ -266,10 +281,7 @@ ${LANGUAGE_GUIDANCE[tab]}`;
 SECURITY REQUIREMENT: NEVER ask me to paste my live API key into chat; never hardcode secrets or expose keys in browser bundles (e.g., VITE_*, NEXT_PUBLIC_*, REACT_APP_*); never log SCRIPE_API_KEY or the X-API-Key header; wire env var SCRIPE_API_KEY with .env.example placeholder ${API_KEY_ENV_PLACEHOLDER}.
 
 Context (non-secret metadata):
-- API Base URL: ${baseUrl} (confirm the exact versioned HTTPS endpoint path in SCRIPE docs; set SCRIPE_API_URL in server env)
-- Environment: ${env}
-- Auth Header: X-API-Key: <value from SCRIPE_API_KEY env var>
-${scopeLine}
+${contextLines}
 
 ${targetSection}
 

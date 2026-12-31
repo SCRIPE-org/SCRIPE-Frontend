@@ -28,6 +28,7 @@ import {
   buildApiKeyAiPrompt,
   buildApiKeySnippet,
   resolveSafeApiBaseUrl,
+  resolveSafeApiKeyEnvironment,
   type ApiKeyIntegrationTab,
 } from "./apiKeyIntegrationPrompts";
 import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
@@ -77,10 +78,11 @@ function IntegrationPane({
 
   return (
     <div className="overflow-hidden rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)]">
-      {/* Supabase-style Dual Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_65%,var(--nx-surface))] px-3 py-2">
         <span className="min-w-0 truncate text-xs font-medium text-nx-ink-2">
-          <bdi dir="ltr">{t(`apikeys.quickstart.${tab}Runtime`)}</bdi>
+          <bdi dir={tab === "other" ? undefined : "ltr"}>
+            {t(`apikeys.quickstart.${tab}Runtime`)}
+          </bdi>
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
           {snippet !== null && (
@@ -140,11 +142,7 @@ function IntegrationPane({
   );
 }
 
-/**
- * Zero-secret Integration Kit for API Keys (`Access & limits` tab).
- * Provides 5 hardened server-side code tabs + universal `Other (AI Prompt)` tab,
- * dual `Copy snippet` / `Copy AI prompt` bar, and strict FLS scope omission.
- */
+/** Zero-secret 6-tab Integration Kit with dual Copy controls and FLS omission. */
 export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickStartProps) {
   const { t, language = "en", direction } = useI18n();
   const restricted = useIsApiKeyFieldRestricted();
@@ -153,12 +151,14 @@ export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickS
   const [activeTab, setActiveTab] = useState<ApiKeyIntegrationTab>("curl");
 
   const isScopesRestricted = restricted("scopes");
-  const safeBaseUrl = resolveSafeApiBaseUrl(import.meta.env?.VITE_API_URL);
+  const isEnvironmentRestricted = restricted("environment");
+  const safeEnv = resolveSafeApiKeyEnvironment(environment, isEnvironmentRestricted);
   const ctx = {
-    baseUrl: safeBaseUrl,
-    environment: environment ?? "Production",
+    baseUrl: resolveSafeApiBaseUrl(import.meta.env?.VITE_API_URL),
+    environment: safeEnv ?? undefined,
     scopes: isScopesRestricted ? undefined : scopes,
     isScopesRestricted,
+    isEnvironmentRestricted,
   };
 
   return (
@@ -212,9 +212,13 @@ export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickS
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Badge variant="secondary" className="font-normal">
-                {t("apikeys.quickstart.contextEnv", { env: ctx.environment })}
-              </Badge>
+              {safeEnv && (
+                <Badge variant="secondary" className="font-normal">
+                  {t("apikeys.quickstart.contextEnv", {
+                    env: t(`apikeys.flagship.environments.${safeEnv}`),
+                  })}
+                </Badge>
+              )}
               <Badge variant="secondary" className="font-normal">
                 {isScopesRestricted
                   ? t("apikeys.quickstart.contextScopesRedacted")
@@ -253,9 +257,8 @@ export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickS
               dir={direction}
               value={activeTab}
               onValueChange={(next) => {
-                if ((API_KEY_INTEGRATION_TABS as readonly string[]).includes(next)) {
+                if ((API_KEY_INTEGRATION_TABS as readonly string[]).includes(next))
                   setActiveTab(next as ApiKeyIntegrationTab);
-                }
               }}
               className="min-w-0 space-y-2.5"
             >
@@ -267,7 +270,9 @@ export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickS
                 {INTEGRATION_TABS.map(({ id, icon: Icon }) => (
                   <TabsTrigger key={id} value={id} className="min-h-8 gap-1.5 px-2.5 text-xs">
                     <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-                    <bdi>{t(`apikeys.quickstart.${id}`)}</bdi>
+                    <bdi dir={id === "other" ? undefined : "ltr"}>
+                      {t(`apikeys.quickstart.${id}`)}
+                    </bdi>
                   </TabsTrigger>
                 ))}
               </TabsList>

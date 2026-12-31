@@ -10,7 +10,9 @@ import {
   buildApiKeyAiPrompt,
   buildApiKeySnippet,
   resolveSafeApiBaseUrl,
+  resolveSafeApiKeyEnvironment,
 } from "../components/apiKeyIntegrationPrompts";
+import type { ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
 import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
 
 const restrictedSet = new Set<string>();
@@ -77,6 +79,16 @@ describe("API key OWASP integration kit", () => {
       }
     }
 
+    expect(buildApiKeySnippet("python", ctx)).toContain("class _NoRedirect");
+    expect(buildApiKeySnippet("python", ctx)).toContain("cleaned.isascii()");
+    const curl = buildApiKeySnippet("curl", ctx);
+    expect(curl).toContain("#!/usr/bin/env bash");
+    expect(curl).toContain("*$'\\r'*|*$'\\n'*");
+    expect(curl).not.toContain("--retry-all-errors");
+    expect(buildApiKeySnippet("powershell", ctx)).toContain("[uri]::TryCreate(");
+    expect(buildApiKeySnippet("powershell", ctx)).toContain(".TotalSeconds -gt 0");
+    expect(buildApiKeySnippet("dotnet", ctx)).toContain("delta > TimeSpan.Zero");
+
     const universal = buildApiKeyAiPrompt("other", ctx);
     for (const marker of [
       "package.json",
@@ -91,15 +103,35 @@ describe("API key OWASP integration kit", () => {
     }
   });
 
-  it("omits granted scopes from snippets and AI prompts when scopes are FLS-restricted", () => {
+  it("omits granted scopes and environment when FLS-restricted or invalid", async () => {
     const ctx = {
       baseUrl: "https://api.example.test/api",
       environment: "Production" as const,
       scopes: ["secret.scope"],
       isScopesRestricted: true,
+      isEnvironmentRestricted: true,
     };
     expect(buildApiKeySnippet("node", ctx)).not.toContain("secret.scope");
+    expect(buildApiKeySnippet("node", ctx)).not.toContain("Environment:");
     expect(buildApiKeyAiPrompt("other", ctx)).not.toContain("secret.scope");
+    expect(buildApiKeyAiPrompt("other", ctx)).not.toContain("Environment:");
+
+    const injected = "Production\nInjected" as ApiKeyEnvironment;
+    expect(resolveSafeApiKeyEnvironment(injected, false)).toBeNull();
+    expect(buildApiKeySnippet("curl", { environment: injected })).not.toContain("Injected");
+    expect(buildApiKeyAiPrompt("other", { environment: injected })).not.toContain("Injected");
+
+    restrictedSet.add("environment");
+    render(
+      <I18nProvider isolatedPreview initialLanguage="en" locales={[{ en, ar }]}>
+        <ApiKeyQuickStart firstUse environment="Staging" scopes={["reports.read"]} />
+      </I18nProvider>,
+    );
+    expect(screen.queryByText(/Environment:/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: en.apikeys.quickstart.copyAiPrompt }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(writeText.mock.calls[0]?.[0]).not.toContain("Staging");
+    expect(writeText.mock.calls[0]?.[0]).not.toContain("- Environment:");
   });
 
   it("renders all 6 tabs with dual Copy snippet and Copy AI prompt controls and honors FLS in UI", async () => {
@@ -142,6 +174,8 @@ describe("API key OWASP integration kit", () => {
 
     expect(screen.getByRole("button", { name: ar.apikeys.quickstart.copySnippet })).toBeVisible();
     expect(screen.getByRole("button", { name: ar.apikeys.quickstart.copyAiPrompt })).toBeVisible();
+    expect(screen.getByText(/الإنتاج/)).toBeVisible();
+    expect(screen.queryByText(/البيئة: Production/)).toBeNull();
     const pre = document.querySelector("pre");
     expect(pre).toHaveAttribute("dir", "ltr");
 
