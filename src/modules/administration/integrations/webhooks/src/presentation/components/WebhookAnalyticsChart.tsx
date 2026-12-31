@@ -3,17 +3,18 @@
  *
  * Daily delivery stats chart with area visualization.
  * Shows delivered vs failed deliveries and latency summaries over the last 30 days.
- * Uses the governed Apache ECharts Canvas chart primitive.
+ * Uses the governed Apache ECharts Canvas chart primitive with Nexus theme tokens.
  */
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
+import { SectionState } from "@core/ui/section-state";
 import { Skeleton } from "@core/ui/skeleton";
-import { EmptyState } from "@core/ui/empty-state";
 import { ScripeAreaChart } from "@core/ui/chart";
-import { cn, formatUtc } from "@core/common/utils";
+import { cn, formatUtc, resolveIntlLocale } from "@core/common/utils";
 import type { WebhookAnalytics } from "../../domain/entities/Webhook";
+import { formatCompactCount } from "../webhookVisualMeta";
 import { AlertOctagon, BarChart3, Clock, RefreshCw, TrendingUp } from "lucide-react";
 
 interface WebhookAnalyticsChartProps {
@@ -25,24 +26,25 @@ interface WebhookAnalyticsChartProps {
  * Presentation UI component rendering the flat-matte webhook analytics summary and 30d trend.
  */
 export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalyticsChartProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
 
   const series = [
     {
       key: "delivered",
       label: t("webhooks.analytics.successfulDeliveries"),
-      color: "hsl(var(--success))",
+      color: "var(--nx-accent-fill-border)",
       stack: "1",
-      areaOpacity: 0.18,
-      areaEndOpacity: 0.01,
+      areaOpacity: 0.2,
+      areaEndOpacity: 0.02,
       lineWidth: 2,
     },
     {
       key: "failed",
       label: t("webhooks.analytics.failedDeliveries"),
-      color: "hsl(var(--destructive))",
+      color: "var(--nx-danger)",
       stack: "1",
-      areaOpacity: 0.18,
+      areaOpacity: 0.16,
       areaEndOpacity: 0.01,
       lineWidth: 2,
     },
@@ -80,38 +82,53 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
           ? "text-warning"
           : "text-destructive";
 
+  const msUnit = t("webhooks.flagship.kpi.msUnit");
+
   const summaryCards = [
     {
       label: t("webhooks.analytics.successRate"),
-      value: analytics.totalEvents > 0 ? `${analytics.successRate.toFixed(1)}%` : "—",
+      value:
+        analytics.totalEvents > 0 ? <bdi dir="ltr">{analytics.successRate.toFixed(1)}%</bdi> : "—",
       icon: TrendingUp,
       valueClass: rateClass,
-      isLtrValue: analytics.totalEvents > 0,
     },
     {
       label: t("webhooks.analytics.avgLatency"),
-      value: analytics.avgLatencyMs > 0 ? `${analytics.avgLatencyMs.toFixed(0)}ms` : "—",
+      value:
+        analytics.avgLatencyMs > 0 ? (
+          <>
+            <bdi dir="ltr">{numbers.format(Math.round(analytics.avgLatencyMs))}</bdi>{" "}
+            <span className="text-sm font-medium text-nx-ink-3">{msUnit}</span>
+          </>
+        ) : (
+          "—"
+        ),
       icon: Clock,
       valueClass: "text-nx-ink",
-      isLtrValue: analytics.avgLatencyMs > 0,
     },
     {
       label: t("webhooks.analytics.p95Latency"),
-      value: analytics.p95LatencyMs > 0 ? `${analytics.p95LatencyMs.toFixed(0)}ms` : "—",
+      value:
+        analytics.p95LatencyMs > 0 ? (
+          <>
+            <bdi dir="ltr">{numbers.format(Math.round(analytics.p95LatencyMs))}</bdi>{" "}
+            <span className="text-sm font-medium text-nx-ink-3">{msUnit}</span>
+          </>
+        ) : (
+          "—"
+        ),
       icon: BarChart3,
       valueClass: "text-nx-ink",
-      isLtrValue: analytics.p95LatencyMs > 0,
     },
     {
       label: t("webhooks.analytics.deadLettered"),
-      value: analytics.deadLetteredCount.toLocaleString(),
+      value: numbers.format(analytics.deadLetteredCount),
       sub:
         analytics.retryingCount > 0
           ? t("webhooks.analytics.retryingCount", { count: analytics.retryingCount })
           : undefined,
       icon: analytics.deadLetteredCount > 0 ? AlertOctagon : RefreshCw,
       valueClass: analytics.deadLetteredCount > 0 ? "text-destructive" : "text-nx-ink",
-      isLtrValue: false,
     },
   ];
 
@@ -137,11 +154,11 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
               <div className="space-y-1">
                 <p
                   className={cn(
-                    "text-2xl font-semibold leading-none tabular-nums",
+                    "text-2xl font-semibold leading-tight tabular-nums",
                     card.valueClass,
                   )}
                 >
-                  {card.isLtrValue ? <bdi dir="ltr">{card.value}</bdi> : card.value}
+                  {card.value}
                 </p>
                 {card.sub && <p className="text-xs tabular-nums text-nx-ink-3">{card.sub}</p>}
               </div>
@@ -157,22 +174,22 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
           <CardDescription>{t("webhooks.analytics.last30days")}</CardDescription>
         </CardHeader>
         <CardContent>
-          {chartData.length === 0 ? (
-            <div className="flex h-[250px] items-center justify-center">
-              <EmptyState
-                bare
-                size="sm"
-                icon={BarChart3}
-                title={t("webhooks.analytics.noData")}
-                description={t("webhooks.analytics.noDataDesc")}
-              />
-            </div>
-          ) : (
+          <SectionState
+            isLoading={false}
+            isEmpty={chartData.length === 0}
+            emptyMessage={t("webhooks.analytics.noData")}
+            emptyDescription={t("webhooks.analytics.noDataDesc")}
+            height={250}
+            skeletonType="chart"
+          >
             <ScripeAreaChart
               ariaLabel={t("webhooks.analytics.deliveryTrend")}
               data={chartData}
               xKey="date"
               height={250}
+              showLegend
+              showLatestMarker
+              yTickFormatter={(value) => formatCompactCount(value, language)}
               xTickFormatter={(value) => {
                 try {
                   return formatUtc(value, "MMM d");
@@ -189,7 +206,7 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
               }}
               series={series}
             />
-          )}
+          </SectionState>
         </CardContent>
       </Card>
     </div>
