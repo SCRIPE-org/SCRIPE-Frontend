@@ -8,6 +8,7 @@ import { GenericCrudView, CellStatusDot } from "@core/crud";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useRestrictedFields } from "@core/hooks/use-restricted-fields";
 import { usePermission } from "@core/hooks/use-permission";
 import { usePermissions } from "@core/hooks/use-permissions";
@@ -115,6 +116,7 @@ export function ApiKeysView() {
     unconfirmed,
     hasReceipt,
   } = useApiKeysViewModel(canView);
+  useBreadcrumbOverride(!canView && !vm.isCreateModalOpen ? t("apikeys.title") : null);
   const configBase = getConfigBase();
   const integrationFields = useRestrictedFields("integrations");
 

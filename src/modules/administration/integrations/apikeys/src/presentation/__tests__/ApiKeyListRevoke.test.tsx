@@ -1,3 +1,4 @@
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, renderHook, within, waitFor } from "@testing-library/react";
@@ -153,11 +154,13 @@ describe("API key list revocation", () => {
       </QueryClientProvider>
     );
     const view = render(content());
+    expect(useNavigationStore.getState().breadcrumbOverride).toBe("apikeys.title");
     expect(getAll).not.toHaveBeenCalled();
     expect(view.queryByText("common.loading")).toBeNull();
 
     copy.denied = "";
     view.rerender(content());
+    expect(useNavigationStore.getState().breadcrumbOverride).toBeNull();
     expect(view.getByRole("status")).toHaveTextContent("common.loading");
     await waitFor(() => expect(view.queryByText("common.loading")).toBeNull());
     expect(getAll).toHaveBeenCalledTimes(1);
