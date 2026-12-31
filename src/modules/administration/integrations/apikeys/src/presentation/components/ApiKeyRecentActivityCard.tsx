@@ -104,7 +104,7 @@ export function ApiKeyRecentActivityCard({
                       <span>{t("apikeys.stats.milliseconds")}</span>
                     </span>
                     {age && (
-                      <span className="hidden text-xs tabular-nums text-nx-ink-3 sm:inline">
+                      <span className="hidden text-xs tabular-nums text-nx-ink-3 2xl:inline">
                         {age}
                       </span>
                     )}

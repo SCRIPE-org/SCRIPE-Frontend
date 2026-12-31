@@ -699,9 +699,9 @@ function KeyDetail({
 
           {/* Row 3: Recent Activity | Audit Timeline */}
           {showInsightsWidgets && (
-            <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2">
+            <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-12">
               {showActivity && (
-                <div className="min-w-0">
+                <div className="min-w-0 lg:col-span-7">
                   <ApiKeyRecentActivityCard
                     items={insights.recentActivity}
                     isLoading={insightsVm.isLoading}
@@ -714,8 +714,8 @@ function KeyDetail({
               <Card
                 className={
                   showActivity
-                    ? "min-w-0 gap-0 rounded-2xl"
-                    : "min-w-0 gap-0 rounded-2xl lg:col-span-2"
+                    ? "min-w-0 gap-0 rounded-2xl lg:col-span-5"
+                    : "min-w-0 gap-0 rounded-2xl lg:col-span-12"
                 }
               >
                 <CardHeader className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">

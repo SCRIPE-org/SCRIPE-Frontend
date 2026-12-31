@@ -5,6 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { formatUtc } from "@core/common/utils";
 import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
+import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { SectionState } from "@core/ui/section-state";
@@ -180,10 +181,11 @@ export function ApiKeyIntelligenceDeck({
         <CardContent className="flex-1 px-3 pb-3 pt-0">
           <div className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)]">
             {canCreate && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={onCreate}
-                className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none"
+                className="flex h-auto min-h-0 w-full items-center justify-between gap-2.5 rounded-xl border-0 px-2.5 py-2.5 text-start font-normal hover:bg-nx-hover"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <EntityIconTile icon={Plus} tone="lime" size="sm" />
@@ -191,19 +193,20 @@ export function ApiKeyIntelligenceDeck({
                     <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                       {t("apikeys.flagship.intelligence.createAction")}
                     </span>
-                    <span className="block truncate text-xs leading-snug text-nx-ink-3">
+                    <span className="block line-clamp-2 whitespace-normal text-xs leading-snug text-nx-ink-3">
                       {t("apikeys.flagship.intelligence.createActionHint")}
                     </span>
                   </span>
                 </span>
                 <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={onFilterNearLimit}
-              className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none"
+              className="flex h-auto min-h-0 w-full items-center justify-between gap-2.5 rounded-xl border-0 px-2.5 py-2.5 text-start font-normal hover:bg-nx-hover"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <EntityIconTile icon={AlertTriangle} tone="lime" size="sm" />
@@ -211,13 +214,13 @@ export function ApiKeyIntelligenceDeck({
                   <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                     {t("apikeys.flagship.intelligence.nearLimitAction")}
                   </span>
-                  <span className="block truncate text-xs leading-snug text-nx-ink-3">
+                  <span className="block line-clamp-2 whitespace-normal text-xs leading-snug text-nx-ink-3">
                     {t("apikeys.flagship.intelligence.nearLimitActionHint")}
                   </span>
                 </span>
               </span>
               <ChevronIcon className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-            </button>
+            </Button>
 
             {docsHref && (
               <Link
@@ -232,7 +235,7 @@ export function ApiKeyIntelligenceDeck({
                     <span className="block truncate text-sm font-medium leading-snug text-nx-ink">
                       {t("apikeys.flagship.intelligence.docsAction")}
                     </span>
-                    <span className="block truncate text-xs leading-snug text-nx-ink-3">
+                    <span className="block line-clamp-2 whitespace-normal text-xs leading-snug text-nx-ink-3">
                       {t("apikeys.flagship.intelligence.docsActionHint")}
                     </span>
                   </span>

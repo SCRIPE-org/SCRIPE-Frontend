@@ -42,10 +42,11 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
         {t(scopes === undefined ? "apikeys.status.unknown" : "apikeys.scopesPanel.empty")}
       </span>
     );
-  const visible = scopes.slice(0, scopes.length > 2 ? 1 : 2);
+  const maxVisible = scopes.length > 2 ? 1 : scopes.join("").length > 16 ? 1 : 2;
+  const visible = scopes.slice(0, maxVisible);
   const extra = scopes.length - visible.length;
   return (
-    <div className="flex min-w-0 max-w-[146px] flex-nowrap items-center gap-1 overflow-hidden">
+    <div className="flex min-w-0 max-w-[144px] flex-nowrap items-center gap-1 overflow-hidden">
       {visible.map((code) => (
         <Scope key={code} code={code} preview inline />
       ))}

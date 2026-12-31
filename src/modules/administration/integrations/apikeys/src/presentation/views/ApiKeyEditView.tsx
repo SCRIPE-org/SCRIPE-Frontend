@@ -321,114 +321,112 @@ function ApiKeyEditSession({ id }: { id: string }) {
               </div>
             )}
 
-            <div className="space-y-2">
-              <span className="block text-sm font-medium text-nx-ink">
-                {t("apikeys.flagship.wizard.useCaseStepLabel")}
-              </span>
-              <div
-                role="radiogroup"
-                aria-label={t("apikeys.flagship.wizard.useCaseStepLabel")}
-                className="flex flex-wrap gap-2"
-              >
-                {API_KEY_USE_CASES.map((uc) => {
-                  const def = API_KEY_USE_CASE_DEFAULTS[uc];
-                  const Icon = resolveApiKeyIcon(def.iconKey, uc);
-                  const selected = (draft.useCase ?? "custom") === uc;
-                  return (
-                    <button
-                      key={uc}
-                      type="button"
-                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Styled chip selector inside radiogroup.
-                      role="radio"
-                      aria-checked={selected}
-                      disabled={disabled}
-                      onClick={() => vm.selectUseCase(uc)}
-                      className={cn(
-                        "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors duration-nx-micro focus-visible:shadow-nx-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-                        selected
-                          ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_16%,var(--nx-surface))] text-nx-ink dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,transparent)] dark:bg-nx-accent-wash"
-                          : "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
-                      )}
-                    >
-                      <EntityIconTile
-                        icon={Icon}
-                        tone={selected ? "lime" : def.iconColor}
-                        size="xs"
-                        className="size-6 rounded-md [&_svg]:size-3.5"
-                      />
-                      <span className="whitespace-nowrap">
-                        {t(`apikeys.flagship.useCases.${uc}`)}
-                      </span>
-                      {selected && (
-                        <Check
-                          className="size-3 text-emerald-700 dark:text-nx-accent"
-                          strokeWidth={2.75}
-                          aria-hidden="true"
+            {!restricted("useCase") && (
+              <fieldset className="space-y-2 border-0 p-0">
+                <legend className="mb-2 block text-sm font-medium text-nx-ink">
+                  {t("apikeys.flagship.wizard.useCaseStepLabel")}
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {API_KEY_USE_CASES.map((uc) => {
+                    const def = API_KEY_USE_CASE_DEFAULTS[uc];
+                    const Icon = resolveApiKeyIcon(def.iconKey, uc);
+                    const selected = (draft.useCase ?? "custom") === uc;
+                    return (
+                      <Button
+                        key={uc}
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-pressed={selected}
+                        disabled={disabled}
+                        onClick={() => vm.selectUseCase(uc)}
+                        className={cn(
+                          "h-auto min-h-0 gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium",
+                          selected
+                            ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_16%,var(--nx-surface))] text-nx-ink hover:bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_20%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_45%,transparent)] dark:bg-nx-accent-wash"
+                            : "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
+                        )}
+                      >
+                        <EntityIconTile
+                          icon={Icon}
+                          tone={selected ? "lime" : def.iconColor}
+                          size="xs"
+                          className="size-6 rounded-md [&_svg]:size-3.5"
                         />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              {draft.useCase === "custom" && (
-                <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-nx-ink-2">
-                      {t("apikeys.flagship.wizard.customIconLabel")}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {API_KEY_ICON_KEYS.map((key) => {
-                        const Icon = resolveApiKeyIcon(key, "custom");
-                        const activeIcon = selectedIconKey === key;
-                        return (
-                          <Button
-                            key={key}
-                            type="button"
-                            size="icon"
-                            variant={activeIcon ? "secondary" : "outline"}
-                            disabled={disabled}
-                            aria-pressed={activeIcon}
-                            aria-label={key}
-                            onClick={() => vm.updateField("iconKey", key)}
-                          >
-                            <Icon className="size-4" aria-hidden="true" />
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-nx-ink-2">
-                      {t("apikeys.flagship.wizard.customColorLabel")}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {API_KEY_ICON_COLORS.map((color) => {
-                        const activeColor = selectedIconColor === color;
-                        return (
-                          <Button
-                            key={color}
-                            type="button"
-                            size="sm"
-                            variant={activeColor ? "secondary" : "outline"}
-                            disabled={disabled}
-                            aria-pressed={activeColor}
-                            onClick={() => vm.updateField("iconColor", color)}
-                            className="gap-1.5"
-                          >
-                            <EntityIconTile
-                              icon={resolveApiKeyIcon(selectedIconKey, "custom")}
-                              tone={color}
-                              size="sm"
-                            />
-                            {t(`apikeys.flagship.iconColors.${color}`)}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        <span className="whitespace-nowrap">
+                          {t(`apikeys.flagship.useCases.${uc}`)}
+                        </span>
+                        {selected && (
+                          <Check
+                            className="size-3 text-emerald-700 dark:text-nx-accent"
+                            strokeWidth={2.75}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </Button>
+                    );
+                  })}
                 </div>
-              )}
-            </div>
+                {draft.useCase === "custom" && (
+                  <div className="grid gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.wizard.customIconLabel")}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {API_KEY_ICON_KEYS.map((key) => {
+                          const Icon = resolveApiKeyIcon(key, "custom");
+                          const activeIcon = selectedIconKey === key;
+                          return (
+                            <Button
+                              key={key}
+                              type="button"
+                              size="icon"
+                              variant={activeIcon ? "secondary" : "outline"}
+                              disabled={disabled}
+                              aria-pressed={activeIcon}
+                              aria-label={key}
+                              onClick={() => vm.updateField("iconKey", key)}
+                            >
+                              <Icon className="size-4" aria-hidden="true" />
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium text-nx-ink-2">
+                        {t("apikeys.flagship.wizard.customColorLabel")}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {API_KEY_ICON_COLORS.map((color) => {
+                          const activeColor = selectedIconColor === color;
+                          return (
+                            <Button
+                              key={color}
+                              type="button"
+                              size="sm"
+                              variant={activeColor ? "secondary" : "outline"}
+                              disabled={disabled}
+                              aria-pressed={activeColor}
+                              onClick={() => vm.updateField("iconColor", color)}
+                              className="gap-1.5"
+                            >
+                              <EntityIconTile
+                                icon={resolveApiKeyIcon(selectedIconKey, "custom")}
+                                tone={color}
+                                size="sm"
+                              />
+                              {t(`apikeys.flagship.iconColors.${color}`)}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            )}
           </SectionRow>
 
           {/* 2. Scopes (narrow-only on existing keys) */}

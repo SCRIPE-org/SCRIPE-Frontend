@@ -800,17 +800,19 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                                 {t("apikeys.flagship.wizard.useCaseStepLabel")}
                               </span>
                               {!secondarySelected && hiddenUseCaseCount > 0 && (
-                                <button
+                                <Button
                                   type="button"
+                                  variant="ghost"
+                                  size="sm"
                                   onClick={() => setShowAllUseCases((prev) => !prev)}
-                                  className="cursor-pointer text-xs font-medium text-nx-ink-2 hover:text-nx-ink hover:underline"
+                                  className="h-auto min-h-0 px-1.5 py-0.5 text-xs font-medium text-nx-ink-2 hover:bg-transparent hover:text-nx-ink hover:underline"
                                 >
                                   {showAllUseCases
                                     ? t("apikeys.flagship.wizard.fewerUseCases")
                                     : t("apikeys.flagship.wizard.moreUseCases", {
                                         count: hiddenUseCaseCount,
                                       })}
-                                </button>
+                                </Button>
                               )}
                             </div>
                             <VisualOptionCardGrid
