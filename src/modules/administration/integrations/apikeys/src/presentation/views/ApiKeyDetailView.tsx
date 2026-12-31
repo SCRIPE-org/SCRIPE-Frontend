@@ -878,7 +878,11 @@ function KeyDetail({
 
         <TabsContent value="access" className="mt-0 min-w-0 space-y-4 focus-visible:outline-none">
           {active && !vm.verifyingDetail && !vm.detailError && (
-            <ApiKeyQuickStart firstUse={unused && showChart && !vm.chartFailed} />
+            <ApiKeyQuickStart
+              firstUse={unused && showChart && !vm.chartFailed}
+              environment={detail.environment}
+              scopes={detail.scopesList}
+            />
           )}
 
           <ApiKeySettingsPanel

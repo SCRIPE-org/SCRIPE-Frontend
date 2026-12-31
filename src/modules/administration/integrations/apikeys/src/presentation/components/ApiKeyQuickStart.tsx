@@ -1,115 +1,168 @@
 "use client";
 
-import { resolveIntlLocale } from "@core/common/utils";
 import { useState } from "react";
+import { resolveIntlLocale } from "@core/common/utils";
 import {
   Braces,
   Check,
   ChevronDown,
   Copy,
-  FileTerminal,
+  FileCode2,
   Hexagon,
   LockKeyhole,
+  Sparkles,
   SquareTerminal,
   Terminal,
+  type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
+import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@core/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
-import { apiKeyExamples } from "./apiKeyExamples";
+import type { ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import {
+  API_KEY_INTEGRATION_TABS,
+  buildApiKeyAiPrompt,
+  buildApiKeySnippet,
+  resolveSafeApiBaseUrl,
+  type ApiKeyIntegrationTab,
+} from "./apiKeyIntegrationPrompts";
+import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
 
-const clients = [
-  ["powershell", Terminal],
-  ["cmd", FileTerminal],
-  ["dotnet", Braces],
-  ["node", Hexagon],
-] as const;
+const INTEGRATION_TABS: readonly {
+  readonly id: ApiKeyIntegrationTab;
+  readonly icon: LucideIcon;
+}[] = [
+  { id: "curl", icon: Terminal },
+  { id: "node", icon: Hexagon },
+  { id: "python", icon: FileCode2 },
+  { id: "dotnet", icon: Braces },
+  { id: "powershell", icon: SquareTerminal },
+  { id: "other", icon: Sparkles },
+];
 
-type CopyLabel = "copy" | "copyConfig" | "copySetup" | "copyRun";
+export interface ApiKeyQuickStartProps {
+  readonly firstUse: boolean;
+  readonly environment?: ApiKeyEnvironment;
+  readonly scopes?: readonly string[];
+}
 
-function Instruction({ title, code, label }: { title: string; code: string; label: CopyLabel }) {
+type CopyNotice = "copiedSnippet" | "copiedAiPrompt" | "failed" | null;
+
+function IntegrationPane({
+  tab,
+  snippet,
+  prompt,
+}: {
+  readonly tab: ApiKeyIntegrationTab;
+  readonly snippet: string | null;
+  readonly prompt: string;
+}) {
   const { t } = useI18n();
-  const [result, setResult] = useState<"copied" | "failed" | null>(null);
+  const [notice, setNotice] = useState<CopyNotice>(null);
 
-  async function copyExample() {
+  async function copyText(value: string, okKey: "copiedSnippet" | "copiedAiPrompt") {
     try {
-      await navigator.clipboard.writeText(code);
-      setResult("copied");
+      await navigator.clipboard.writeText(value);
+      setNotice(okKey);
     } catch {
-      setResult("failed");
+      setNotice("failed");
     }
   }
 
+  const displayed = snippet ?? prompt;
+
   return (
-    <div className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 pt-2">
-        <span className="min-w-0 flex-1 basis-48 text-sm text-nx-ink-2">{title}</span>
-        <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={copyExample}>
-          {result === "copied" ? (
-            <Check aria-hidden className="size-4" />
-          ) : (
-            <Copy aria-hidden className="size-4" />
+    <div className="overflow-hidden rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)]">
+      {/* Supabase-style Dual Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_65%,var(--nx-surface))] px-3 py-2">
+        <span className="min-w-0 truncate text-xs font-medium text-nx-ink-2">
+          <bdi dir="ltr">{t(`apikeys.quickstart.${tab}Runtime`)}</bdi>
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {snippet !== null && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7 gap-1.5 bg-nx-surface px-2.5 text-xs"
+              onClick={() => void copyText(snippet, "copiedSnippet")}
+            >
+              {notice === "copiedSnippet" ? (
+                <Check
+                  aria-hidden="true"
+                  className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                />
+              ) : (
+                <Copy aria-hidden="true" className="size-3.5" />
+              )}
+              {t("apikeys.quickstart.copySnippet")}
+            </Button>
           )}
-          {t(`apikeys.quickstart.${label}`)}
-        </Button>
+          <Button
+            type="button"
+            variant={snippet === null ? "default" : "secondary"}
+            size="sm"
+            className="h-7 gap-1.5 px-2.5 text-xs font-medium"
+            onClick={() => void copyText(prompt, "copiedAiPrompt")}
+          >
+            {notice === "copiedAiPrompt" ? (
+              <Check aria-hidden="true" className="size-3.5" />
+            ) : (
+              <Sparkles aria-hidden="true" className="size-3.5" />
+            )}
+            {t("apikeys.quickstart.copyAiPrompt")}
+          </Button>
+        </div>
       </div>
-      <output className="block text-xs text-nx-ink-2">
-        {result && <span className="block px-3 pt-1">{t(`apikeys.quickstart.${result}`)}</span>}
-      </output>
-      <pre
-        className="m-0 whitespace-pre-wrap px-3 pb-3 pt-1 text-start font-mono text-xs leading-5 text-nx-ink [overflow-wrap:anywhere]"
-        dir="ltr"
+
+      <output
+        aria-live="polite"
+        className={
+          notice
+            ? "block border-b border-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] bg-nx-surface px-3 py-1.5 text-xs text-nx-ink-2"
+            : "sr-only"
+        }
       >
-        <code dir="ltr">{code}</code>
+        {notice ? t(`apikeys.quickstart.${notice}`) : ""}
+      </output>
+
+      <pre
+        dir="ltr"
+        className="m-0 max-h-80 overflow-auto whitespace-pre-wrap bg-[#0f1419] p-3.5 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+      >
+        <code dir="ltr">{displayed}</code>
       </pre>
     </div>
   );
 }
 
-function Example({ client }: { client: keyof typeof apiKeyExamples }) {
-  const { t } = useI18n();
-  return (
-    <div className="divide-y divide-nx-line overflow-hidden rounded-nx-md border border-nx-line">
-      <div className="bg-nx-raised px-3 py-2 text-xs font-medium text-nx-ink-2">
-        <bdi dir="ltr">{t(`apikeys.quickstart.${client}Runtime`)}</bdi>
-      </div>
-      {(client === "powershell" || client === "cmd") && (
-        <Instruction
-          title={t("apikeys.quickstart.prompt")}
-          label="copySetup"
-          code={
-            client === "powershell"
-              ? "$env:SCRIPE_API_URL = $null; $env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'"
-              : 'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "'
-          }
-        />
-      )}
-      <Instruction
-        title={t(client === "cmd" ? "apikeys.quickstart.saveConfig" : "apikeys.quickstart.request")}
-        label={client === "cmd" ? "copyConfig" : "copy"}
-        code={apiKeyExamples[client]}
-      />
-      {client === "cmd" && (
-        <Instruction
-          title={t("apikeys.quickstart.launch")}
-          label="copyRun"
-          code="if not defined SCRIPE_API_URL (echo 000) else if not defined SCRIPE_API_KEY (echo 000) else (curl.exe -q --config scripe.curl)"
-        />
-      )}
-    </div>
-  );
-}
-
-/** This guide accepts no credential. Active keys can revisit it after the first request. */
-export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
-  const { t, language } = useI18n();
+/**
+ * Zero-secret Integration Kit for API Keys (`Access & limits` tab).
+ * Provides 5 hardened server-side code tabs + universal `Other (AI Prompt)` tab,
+ * dual `Copy snippet` / `Copy AI prompt` bar, and strict FLS scope omission.
+ */
+export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickStartProps) {
+  const { t, language = "en", direction } = useI18n();
+  const restricted = useIsApiKeyFieldRestricted();
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const [manualOpen, setManualOpen] = useState<boolean>();
+  const [activeTab, setActiveTab] = useState<ApiKeyIntegrationTab>("curl");
+
+  const isScopesRestricted = restricted("scopes");
+  const safeBaseUrl = resolveSafeApiBaseUrl(import.meta.env?.VITE_API_URL);
+  const ctx = {
+    baseUrl: safeBaseUrl,
+    environment: environment ?? "Production",
+    scopes: isScopesRestricted ? undefined : scopes,
+    isScopesRestricted,
+  };
+
   return (
-    <Card className="min-w-0 overflow-hidden gap-0">
+    <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl">
       <Collapsible open={manualOpen ?? firstUse} onOpenChange={setManualOpen}>
         <CollapsibleTrigger asChild>
           <Button
@@ -120,7 +173,7 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
             <SquareTerminal
               className="size-4 shrink-0 text-nx-ink-3"
               strokeWidth={1.75}
-              aria-hidden
+              aria-hidden="true"
             />
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="text-sm font-semibold text-nx-ink">
@@ -139,17 +192,17 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
               X-API-Key
             </code>
             <ChevronDown
-              aria-hidden
+              aria-hidden="true"
               className="size-4 shrink-0 text-nx-ink-3 group-data-[state=open]:rotate-180"
             />
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="grid min-w-0 gap-3 border-t border-nx-line px-4 py-3 sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="grid min-w-0 gap-3.5 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-4 sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-xs text-nx-ink-2 sm:text-sm">
                 <LockKeyhole
-                  aria-hidden
+                  aria-hidden="true"
                   className="size-4 shrink-0 text-nx-ink-3"
                   strokeWidth={1.75}
                 />
@@ -157,52 +210,81 @@ export function ApiKeyQuickStart({ firstUse }: { firstUse: boolean }) {
               </p>
               <ApiKeySetupGuideLink />
             </div>
-            <ol className="grid min-w-0 gap-3 text-sm">
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <Badge variant="secondary" className="font-normal">
+                {t("apikeys.quickstart.contextEnv", { env: ctx.environment })}
+              </Badge>
+              <Badge variant="secondary" className="font-normal">
+                {isScopesRestricted
+                  ? t("apikeys.quickstart.contextScopesRedacted")
+                  : t("apikeys.quickstart.contextScopes", {
+                      count: numbers.format(scopes?.length ?? 0),
+                    })}
+              </Badge>
+              <span className="text-[11px] text-nx-ink-3">
+                {t("apikeys.quickstart.envPlaceholderNote")}
+              </span>
+            </div>
+
+            <ol className="grid min-w-0 gap-2 text-xs sm:grid-cols-3">
               {(["url", "secret", "run"] as const).map((step, index) => (
-                <li key={step} className="flex items-start gap-2.5">
+                <li
+                  key={step}
+                  className="flex items-start gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_35%,var(--nx-surface))] p-2.5"
+                >
                   <span
-                    aria-hidden
-                    className="grid size-6 shrink-0 place-items-center rounded-full border border-nx-line bg-nx-raised text-xs font-semibold tabular-nums text-nx-ink"
+                    aria-hidden="true"
+                    className="grid size-5 shrink-0 place-items-center rounded-full border border-nx-line bg-nx-surface text-[11px] font-semibold tabular-nums text-nx-ink"
                   >
                     {numbers.format(index + 1)}
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold leading-6 text-nx-ink">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-semibold text-nx-ink">
                       {t(`apikeys.quickstart.${step}Title`)}
-                      {step !== "run" && (
-                        <code
-                          dir="ltr"
-                          className="rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 text-xs"
-                        >
-                          {step === "url" ? "SCRIPE_API_URL" : "SCRIPE_API_KEY"}
-                        </code>
-                      )}
                     </div>
-                    <p className="leading-5 text-nx-ink-2">{t(`apikeys.quickstart.${step}`)}</p>
+                    <p className="leading-snug text-nx-ink-2">{t(`apikeys.quickstart.${step}`)}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <Tabs defaultValue="powershell" className="min-w-0">
+
+            <Tabs
+              dir={direction}
+              value={activeTab}
+              onValueChange={(next) => {
+                if ((API_KEY_INTEGRATION_TABS as readonly string[]).includes(next)) {
+                  setActiveTab(next as ApiKeyIntegrationTab);
+                }
+              }}
+              className="min-w-0 space-y-2.5"
+            >
               <TabsList
                 variant="pill"
                 aria-label={t("apikeys.quickstart.language")}
-                className="grid h-auto w-full grid-cols-2 sm:grid-cols-4"
+                className="flex h-auto w-full flex-wrap justify-start gap-1"
               >
-                {clients.map(([id, Icon]) => (
-                  <TabsTrigger key={id} value={id} className="min-h-10 gap-1.5 px-1 text-xs">
-                    <Icon aria-hidden className="size-4 shrink-0" />
-                    <bdi dir="ltr">{t(`apikeys.quickstart.${id}`)}</bdi>
+                {INTEGRATION_TABS.map(({ id, icon: Icon }) => (
+                  <TabsTrigger key={id} value={id} className="min-h-8 gap-1.5 px-2.5 text-xs">
+                    <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                    <bdi>{t(`apikeys.quickstart.${id}`)}</bdi>
                   </TabsTrigger>
                 ))}
               </TabsList>
-              {clients.map(([id]) => (
-                <TabsContent key={id} value={id}>
-                  <Example client={id} />
+              {INTEGRATION_TABS.map(({ id }) => (
+                <TabsContent key={id} value={id} className="mt-0 min-w-0">
+                  <IntegrationPane
+                    tab={id}
+                    snippet={id === "other" ? null : buildApiKeySnippet(id, ctx)}
+                    prompt={buildApiKeyAiPrompt(id, ctx)}
+                  />
                 </TabsContent>
               ))}
             </Tabs>
-            <p className="text-xs leading-5 text-nx-ink-2">{t("apikeys.quickstart.result")}</p>
+
+            <p className="text-xs leading-relaxed text-nx-ink-3">
+              {t("apikeys.quickstart.result")}
+            </p>
           </div>
         </CollapsibleContent>
       </Collapsible>
