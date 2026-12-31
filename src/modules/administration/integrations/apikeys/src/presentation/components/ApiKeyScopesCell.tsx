@@ -9,7 +9,7 @@ function Scope({ code, preview = false }: { code: string; preview?: boolean }) {
     <Badge
       variant="secondary"
       dir="ltr"
-      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm border-transparent bg-nx-raised px-2 py-0.5 text-xs font-semibold text-nx-ink [overflow-wrap:anywhere]"
+      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
     >
       {preview ? (
         <span className="min-w-0 truncate" title={code}>
@@ -50,7 +50,7 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
               type="button"
               variant="ghost"
               size="sm"
-              className="min-h-8 shrink-0 gap-1 rounded-nx-md px-2 py-1 text-xs font-semibold text-nx-accent"
+              className="min-h-8 shrink-0 gap-1 rounded-nx-sm px-2 py-1 text-xs font-medium text-nx-ink-2 hover:text-nx-ink"
             >
               {t("apikeys.more", {
                 value: new Intl.NumberFormat(resolveIntlLocale(language)).format(extra),

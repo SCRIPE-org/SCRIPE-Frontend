@@ -22,24 +22,23 @@ import { parseUtcDate } from "@core/common/utils";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 import { Button } from "@core/ui/button";
-import { PageHeader } from "@core/ui/page-header";
 import { ApiKeyScopeFilter } from "../components/ApiKeyScopeFilter";
 import { Ban, Clock, KeyRound, Plus, RefreshCw, X } from "lucide-react";
 
 // Row identity uses only the visible lifecycle. Never infer an environment or a
 // provider from the name, prefix or grants.
 const keyIcons = {
-  active: { icon: KeyRound, tone: "bg-nx-accent-wash text-nx-accent" },
-  expired: { icon: Clock, tone: "bg-warning/10 text-nx-warning-strong" },
-  revoked: { icon: Ban, tone: "bg-destructive/10 text-destructive" },
-  unknown: { icon: KeyRound, tone: "bg-nx-raised text-nx-ink-2" },
+  active: { icon: KeyRound, tone: "border-nx-line bg-nx-raised text-nx-ink-2" },
+  expired: { icon: Clock, tone: "border-warning/25 bg-warning/10 text-nx-warning-strong" },
+  revoked: { icon: Ban, tone: "border-destructive/25 bg-destructive/10 text-destructive" },
+  unknown: { icon: KeyRound, tone: "border-nx-line bg-nx-raised text-nx-ink-2" },
 } as const;
 
 function KeyIdentityIcon({ status }: { status: ApiKey["status"] }) {
   const { icon: Icon, tone } = keyIcons[status];
   return (
-    <span className={`grid size-8 shrink-0 place-items-center rounded-nx-md ${tone}`}>
-      <Icon aria-hidden="true" className="size-4" />
+    <span className={`grid size-8 shrink-0 place-items-center rounded-nx-md border ${tone}`}>
+      <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
     </span>
   );
 }
@@ -151,7 +150,7 @@ export function ApiKeysView() {
       // No saved views here. Let the grid persist every density choice, including later changes.
       onDensityChange: undefined,
       className:
-        "[&_thead_th]:bg-nx-surface-subtle [&_thead_th]:font-semibold [&_thead_th]:text-nx-ink [&[data-density=default]_tbody_td]:py-2",
+        "[&_thead_th]:bg-nx-raised/60 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-nx-ink-3 [&[data-density=default]_tbody_td]:py-2.5",
       searchValue: canSearch ? vm.searchValue : "",
       restrictedFields: hideStatus ? [...integrationFields, "status"] : integrationFields,
     },
@@ -199,51 +198,48 @@ export function ApiKeysView() {
       ),
     hidePageHeader: true,
     customHeaderContent: canView && (
-      <div className="flex min-w-0 flex-col gap-3">
-        <PageHeader
-          className="mb-0"
-          title={
-            <span className="relative block ps-14 text-2xl font-bold sm:ps-16 sm:text-3xl ltr:tracking-tight">
-              <span
-                aria-hidden="true"
-                className="absolute start-0 top-0 grid size-11 place-items-center rounded-nx-lg bg-nx-accent text-nx-ground sm:size-13"
-              >
-                <KeyRound className="size-6" />
-              </span>
-              {t("apikeys.title")}
+      <div className="flex min-w-0 flex-col gap-4">
+        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink"
+            >
+              <KeyRound className="size-5" strokeWidth={1.75} />
             </span>
-          }
-          description={
-            <span className="block ps-14 text-sm font-medium leading-snug text-nx-ink-2 sm:ps-16">
-              {t("apikeys.description")}
-            </span>
-          }
-          actions={
-            <>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold leading-tight text-nx-ink">
+                {t("apikeys.title")}
+              </h1>
+              <p className="mt-0.5 text-sm font-normal leading-snug text-nx-ink-2">
+                {t("apikeys.description")}
+              </p>
+            </div>
+          </div>
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:ms-auto sm:w-auto sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              className="gap-2 bg-nx-surface px-4 font-medium"
+              size="default"
+              onClick={vm.refresh}
+            >
+              <RefreshCw aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              {t("apikeys.list.refresh")}
+            </Button>
+            {canCreate && hasPermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE) && (
               <Button
                 type="button"
-                variant="outline"
-                className="gap-2 bg-nx-surface px-4 font-semibold"
-                size="lg"
-                onClick={vm.refresh}
+                size="default"
+                className="gap-2 px-4 font-semibold"
+                onClick={() => vm.setIsCreateModalOpen(true)}
               >
-                <RefreshCw aria-hidden="true" className="size-4" />
-                {t("apikeys.list.refresh")}
+                <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
+                {t("apikeys.guide.title")}
               </Button>
-              {canCreate && hasPermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE) && (
-                <Button
-                  type="button"
-                  size="lg"
-                  className="gap-2 px-5 font-bold"
-                  onClick={() => vm.setIsCreateModalOpen(true)}
-                >
-                  <Plus aria-hidden="true" className="size-4" />
-                  {t("apikeys.guide.title")}
-                </Button>
-              )}
-            </>
-          }
-        />
+            )}
+          </div>
+        </header>
         {showSummary && (
           <ApiKeyPageSummary
             items={pageItems}
@@ -264,18 +260,18 @@ export function ApiKeysView() {
         sortable: true,
         priority: "core",
         render: (_val: unknown, item: ApiKey) => (
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <KeyIdentityIcon status={hideStatus ? "unknown" : item.status} />
             {canView ? (
               <Link
                 href={`/integrations/apikeys/${item.id}`}
                 title={item.name || undefined}
-                className="min-w-0 max-w-xs text-sm font-bold leading-snug text-nx-ink [overflow-wrap:anywhere] hover:underline md:max-w-52 md:truncate md:focus-visible:whitespace-normal xl:max-w-64"
+                className="min-w-0 max-w-xs text-sm font-medium leading-snug text-nx-ink [overflow-wrap:anywhere] hover:underline md:max-w-52 md:truncate md:focus-visible:whitespace-normal xl:max-w-64"
               >
                 <bdi>{item.name || t("apikeys.untitled")}</bdi>
               </Link>
             ) : (
-              <bdi className="min-w-0 [overflow-wrap:anywhere]">
+              <bdi className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
                 {item.name || t("apikeys.untitled")}
               </bdi>
             )}
@@ -290,7 +286,7 @@ export function ApiKeysView() {
           item.prefix ? (
             <span
               dir="ltr"
-              className="inline-flex rounded-nx-sm border border-nx-line bg-nx-ground px-2 py-0.5 font-mono text-xs font-semibold text-nx-ink"
+              className="inline-flex rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs font-medium text-nx-ink-2"
             >
               {item.prefix}…
             </span>
@@ -307,7 +303,13 @@ export function ApiKeysView() {
             return <span className="text-sm text-nx-ink-2">{t("apikeys.status.unknown")}</span>;
           const tone =
             item.status === "active" ? "success" : item.status === "expired" ? "warning" : "danger";
-          return <CellStatusDot label={t(`apikeys.status.${item.status}`)} tone={tone} />;
+          return (
+            <CellStatusDot
+              label={t(`apikeys.status.${item.status}`)}
+              tone={tone}
+              className="leading-normal [&>span:last-child]:py-0.5"
+            />
+          );
         },
       },
       {
