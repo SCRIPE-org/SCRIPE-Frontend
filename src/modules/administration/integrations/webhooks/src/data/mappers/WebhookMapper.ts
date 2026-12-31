@@ -15,6 +15,8 @@ import {
   WebhookDeliveryStats,
   WebhookAnalytics,
   WebhookHealthSummary,
+  type WebhookAuditEventItem,
+  type WebhookRecentDeliveryItem,
   type WebhookSubscriptionData,
   type WebhookSubscriptionListItemData,
   type WebhookDeliveryLogData,
@@ -29,6 +31,8 @@ import {
   type WebhookListItemJson,
   type WebhookDeliveryLogJson,
   type WebhookEventTypeJson,
+  type WebhookRecentDeliveryJson,
+  type WebhookAuditEventJson,
   type WebhookTestResultJson,
   type WebhookDeliveryStatsJson,
   type WebhookAnalyticsJson,
@@ -42,8 +46,11 @@ import {
   mapWebhookEnvironment,
   mapWebhookIconColor,
   mapWebhookIconKey,
+  mapWebhookRetryStrategy,
+  mapWebhookTags,
   mapWebhookUseCase,
 } from "./WebhookDashboardMapper";
+import { extractSafeWebhookHost } from "../../domain/entities/WebhookMetadata";
 import { z } from "zod";
 import {
   safeParseApiResponse,
@@ -78,6 +85,16 @@ const WebhookSubscriptionModelSchema = z.object({
   maxRetries: z.number().int().optional().nullable(),
   consecutiveFailures: z.number().int().optional().default(0),
   maxConsecutiveFailures: z.number().int().optional().nullable(),
+  timeoutSeconds: z.number().int().optional().nullable(),
+  retryBackoffStrategy: z.union([z.string(), z.number()]).optional().nullable(),
+  initialRetryDelaySeconds: z.number().int().optional().nullable(),
+  maxRetryDelaySeconds: z.number().int().optional().nullable(),
+  deadLetterEnabled: z.boolean().optional().nullable(),
+  subscribeAllEvents: z.boolean().optional().nullable(),
+  tags: z.array(z.string()).optional().nullable(),
+  alertingEnabled: z.boolean().optional().nullable(),
+  alertFailureRatePercent: z.number().int().optional().nullable(),
+  alertWindowMinutes: z.number().int().optional().nullable(),
   lastDeliveryAt: z.string().optional().nullable(),
   lastDeliveryStatus: z.string().optional().nullable(),
   totalDeliveries: z.number().int().optional().default(0),
@@ -104,6 +121,12 @@ const WebhookListItemModelSchema = z.object({
   ownerInitials: optionalString(),
   events: z.array(z.string()).optional().default([]),
   isActive: z.boolean().optional().default(true),
+  maxRetries: z.number().int().optional().nullable(),
+  retryBackoffStrategy: z.union([z.string(), z.number()]).optional().nullable(),
+  subscribeAllEvents: z.boolean().optional().nullable(),
+  tags: z.array(z.string()).optional().nullable(),
+  consecutiveFailures: z.number().int().optional().nullable(),
+  maxConsecutiveFailures: z.number().int().optional().nullable(),
   lastDeliveryAt: z.string().optional().nullable(),
   lastDeliveryStatus: z.string().optional().nullable(),
   successRate: z.number().optional().default(0),
@@ -151,6 +174,17 @@ export class WebhookMapper {
       maxRetries: validated.maxRetries ?? 3,
       consecutiveFailures: validated.consecutiveFailures,
       maxConsecutiveFailures: validated.maxConsecutiveFailures ?? 10,
+      timeoutSeconds: validated.timeoutSeconds ?? 30,
+      retryBackoffStrategy:
+        mapWebhookRetryStrategy(validated.retryBackoffStrategy) ?? "Exponential",
+      initialRetryDelaySeconds: validated.initialRetryDelaySeconds ?? 10,
+      maxRetryDelaySeconds: validated.maxRetryDelaySeconds ?? 1800,
+      deadLetterEnabled: validated.deadLetterEnabled ?? true,
+      subscribeAllEvents: validated.subscribeAllEvents ?? false,
+      tags: mapWebhookTags(validated.tags),
+      alertingEnabled: validated.alertingEnabled ?? false,
+      alertFailureRatePercent: validated.alertFailureRatePercent ?? 5,
+      alertWindowMinutes: validated.alertWindowMinutes ?? 15,
       lastDeliveryAt: validated.lastDeliveryAt ?? null,
       lastDeliveryStatus: validated.lastDeliveryStatus ?? null,
       totalDeliveries: validated.totalDeliveries,
@@ -195,6 +229,13 @@ export class WebhookMapper {
       ownerInitials: validated.ownerInitials ?? null,
       events: (validated.events as string[]) ?? [],
       isActive: validated.isActive,
+      maxRetries: validated.maxRetries ?? 3,
+      retryBackoffStrategy:
+        mapWebhookRetryStrategy(validated.retryBackoffStrategy) ?? "Exponential",
+      subscribeAllEvents: validated.subscribeAllEvents ?? false,
+      tags: mapWebhookTags(validated.tags),
+      consecutiveFailures: validated.consecutiveFailures ?? 0,
+      maxConsecutiveFailures: validated.maxConsecutiveFailures ?? 10,
       lastDeliveryAt: validated.lastDeliveryAt ?? null,
       lastDeliveryStatus: validated.lastDeliveryStatus ?? null,
       successRate: validated.successRate,
@@ -242,7 +283,77 @@ export class WebhookMapper {
    * Convert event type JSON → WebhookEventType Entity
    */
   static toEventTypeEntity(json: WebhookEventTypeJson): WebhookEventType {
-    return new WebhookEventType(json.key, json.category, json.description);
+    return new WebhookEventType(
+      json.key,
+      json.category,
+      json.description,
+      typeof json.samplePayloadJson === "string" ? json.samplePayloadJson : null,
+    );
+  }
+
+  /**
+   * Convert cross-endpoint recent delivery JSON → WebhookRecentDeliveryItem
+   * (strictly omits secrets, payloads, and raw request headers).
+   */
+  static toRecentDeliveryEntity(json: WebhookRecentDeliveryJson): WebhookRecentDeliveryItem {
+    const statusRaw = typeof json.status === "string" ? json.status : "Pending";
+    const status: DeliveryStatus =
+      statusRaw === "Delivered" ||
+      statusRaw === "Retrying" ||
+      statusRaw === "DeadLettered" ||
+      statusRaw === "Failed" ||
+      statusRaw === "Pending"
+        ? statusRaw
+        : json.isSuccess
+          ? "Delivered"
+          : "Pending";
+    return {
+      id: typeof json.id === "string" ? json.id : "",
+      subscriptionId: typeof json.subscriptionId === "string" ? json.subscriptionId : "",
+      endpointName:
+        typeof json.endpointName === "string" && json.endpointName.trim()
+          ? json.endpointName.trim()
+          : null,
+      endpointUrlHost: extractSafeWebhookHost(json.endpointUrlHost),
+      eventType: typeof json.eventType === "string" ? json.eventType : "",
+      status,
+      httpStatusCode:
+        typeof json.httpStatusCode === "number" && Number.isFinite(json.httpStatusCode)
+          ? json.httpStatusCode
+          : 0,
+      attemptNumber:
+        typeof json.attemptNumber === "number" && Number.isFinite(json.attemptNumber)
+          ? json.attemptNumber
+          : 1,
+      maxAttempts:
+        typeof json.maxAttempts === "number" && Number.isFinite(json.maxAttempts)
+          ? json.maxAttempts
+          : 1,
+      latencyMs:
+        typeof json.latencyMs === "number" && Number.isFinite(json.latencyMs) ? json.latencyMs : 0,
+      isSuccess: json.isSuccess === true,
+      errorMessage: typeof json.errorMessage === "string" ? json.errorMessage : null,
+      createdAt: typeof json.createdAt === "string" ? json.createdAt : "",
+    };
+  }
+
+  /**
+   * Convert tenant-scoped audit timeline event JSON → WebhookAuditEventItem.
+   */
+  static toAuditEventEntity(json: WebhookAuditEventJson): WebhookAuditEventItem {
+    return {
+      id: typeof json.id === "string" ? json.id : "",
+      action: typeof json.action === "string" ? json.action : "",
+      actorName:
+        typeof json.actorName === "string" && json.actorName.trim() ? json.actorName.trim() : null,
+      actorInitials:
+        typeof json.actorInitials === "string" && json.actorInitials.trim()
+          ? json.actorInitials.trim().slice(0, 3).toUpperCase()
+          : null,
+      summary: typeof json.summary === "string" ? json.summary : "",
+      occurredAt: typeof json.occurredAt === "string" ? json.occurredAt : "",
+      details: typeof json.details === "string" ? json.details : null,
+    };
   }
 
   /**
@@ -323,6 +434,16 @@ export class WebhookMapper {
       request.iconKey,
       request.iconColor,
       request.ownerUserId,
+      request.timeoutSeconds,
+      request.retryBackoffStrategy,
+      request.initialRetryDelaySeconds,
+      request.maxRetryDelaySeconds,
+      request.deadLetterEnabled,
+      request.subscribeAllEvents,
+      request.tags,
+      request.alertingEnabled,
+      request.alertFailureRatePercent,
+      request.alertWindowMinutes,
     );
   }
 
@@ -342,6 +463,16 @@ export class WebhookMapper {
       request.iconKey,
       request.iconColor,
       request.ownerUserId,
+      request.timeoutSeconds,
+      request.retryBackoffStrategy,
+      request.initialRetryDelaySeconds,
+      request.maxRetryDelaySeconds,
+      request.deadLetterEnabled,
+      request.subscribeAllEvents,
+      request.tags,
+      request.alertingEnabled,
+      request.alertFailureRatePercent,
+      request.alertWindowMinutes,
     );
   }
 }

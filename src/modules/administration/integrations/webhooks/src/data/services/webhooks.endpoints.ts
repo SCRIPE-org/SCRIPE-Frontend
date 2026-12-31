@@ -14,6 +14,8 @@ export const WEBHOOKS_ENDPOINTS = {
   TEST: (id: string) => `${V1}/webhooks/${id}/test`,
   DELIVERY_LOGS: (id: string) => `${V1}/webhooks/${id}/logs`,
   EVENTS: `${V1}/webhooks/events`,
+  RECENT_DELIVERIES: `${V1}/webhooks/deliveries/recent`,
+  AUDIT: (id: string) => `${V1}/webhooks/${id}/audit`,
   HEALTH: `${V1}/webhooks/health`,
   DASHBOARD_SUMMARY: `${V1}/webhooks/dashboard-summary`,
   OWNER_OPTIONS: `${V1}/webhooks/owner-options`,

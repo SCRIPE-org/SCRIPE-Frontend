@@ -170,6 +170,54 @@ export function getOwnerInitials(displayName: string, fallback?: string | null):
   return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
+export function formatRetryDelayCompact(
+  seconds: number,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  const safe = Math.max(0, Math.round(seconds));
+  if (safe < 60) {
+    return t("webhooks.flagship.retry.secondsShort", { value: safe });
+  }
+  if (safe < 3600) {
+    return t("webhooks.flagship.retry.minutesShort", { value: Math.round(safe / 60) });
+  }
+  return t("webhooks.flagship.retry.hoursShort", {
+    value: Number((safe / 3600).toFixed(safe % 3600 === 0 ? 0 : 1)),
+  });
+}
+
+export function formatRelativeTimeCompact(
+  isoDate: string | null | undefined,
+  language: string,
+): string {
+  if (!isoDate) return "—";
+  const parsed = parseIsoDateSafe(isoDate);
+  if (!parsed) return isoDate;
+  const diffSec = Math.round((parsed.getTime() - Date.now()) / 1000);
+  const absSec = Math.abs(diffSec);
+  if (absSec > 7 * 86400) return formatChartDayTick(isoDate, language);
+  try {
+    const rtf = new Intl.RelativeTimeFormat(resolveChartLocale(language), { numeric: "auto" });
+    if (absSec < 60) return rtf.format(diffSec, "second");
+    if (absSec < 3600) return rtf.format(Math.round(diffSec / 60), "minute");
+    if (absSec < 86400) return rtf.format(Math.round(diffSec / 3600), "hour");
+    return rtf.format(Math.round(diffSec / 86400), "day");
+  } catch {
+    return formatChartDayTick(isoDate, language);
+  }
+}
+
+export function formatLatencyDisplay(
+  ms: number | null | undefined,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) return "—";
+  if (ms >= 1000) {
+    return t("webhooks.flagship.retry.secondsShort", { value: (ms / 1000).toFixed(1) });
+  }
+  return `${Math.round(ms)} ${t("webhooks.flagship.kpi.msUnit")}`;
+}
+
 export interface MapWebhookPostureOptions {
   readonly actionLabel?: string;
   readonly onAction?: (target: WebhookPostureActionTarget) => void;

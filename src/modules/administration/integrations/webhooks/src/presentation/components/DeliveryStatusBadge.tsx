@@ -10,7 +10,7 @@ import type { ElementType } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { cn } from "@core/common/utils";
-import { AlertOctagon, CheckCircle2, Clock, RefreshCw } from "lucide-react";
+import { AlertOctagon, CheckCircle2, Clock, RefreshCw, XCircle } from "lucide-react";
 import type { DeliveryStatus } from "../../domain/entities/Webhook";
 
 interface DeliveryStatusBadgeProps {
@@ -44,6 +44,11 @@ const STATUS_CONFIG: Record<
   DeadLettered: {
     labelKey: "webhooks.deliveryStatus.deadLettered",
     icon: AlertOctagon,
+    className: "border-destructive/30 bg-destructive/10 text-destructive",
+  },
+  Failed: {
+    labelKey: "webhooks.status.failed",
+    icon: XCircle,
     className: "border-destructive/30 bg-destructive/10 text-destructive",
   },
 };

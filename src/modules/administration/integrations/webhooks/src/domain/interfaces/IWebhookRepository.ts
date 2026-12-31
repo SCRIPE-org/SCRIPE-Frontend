@@ -4,10 +4,13 @@ import type {
   WebhookDeliveryLog,
   WebhookDeliveryStats,
   WebhookEventType,
+  WebhookRecentDeliveryItem,
+  WebhookAuditEventItem,
   WebhookTestResult,
   WebhookAnalytics,
   WebhookHealthSummary,
 } from "../entities/Webhook";
+import type { RecentDeliveryStatusFilter } from "./IWebhookService";
 import type {
   WebhookDashboardSummary,
   WebhookDashboardSummaryParams,
@@ -52,6 +55,13 @@ export interface IWebhookRepository {
     isSuccess?: boolean;
     status?: string;
   }): Promise<{ items: WebhookDeliveryLog[]; totalCount: number }>;
+
+  getRecentDeliveries(params?: {
+    status?: RecentDeliveryStatusFilter;
+    limit?: number;
+  }): Promise<{ items: WebhookRecentDeliveryItem[]; totalCount: number }>;
+
+  getAuditTimeline(subscriptionId: string, limit?: number): Promise<WebhookAuditEventItem[]>;
 
   // ─── Event Catalog ─────────────────────────────────────────
   getAvailableEvents(): Promise<WebhookEventType[]>;

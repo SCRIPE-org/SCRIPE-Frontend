@@ -7,15 +7,20 @@
  */
 
 import {
+  MAX_WEBHOOK_TAGS,
   extractSafeWebhookHost,
   isWebhookEnvironment,
   isWebhookIconColor,
   isWebhookIconKey,
+  isWebhookRetryStrategy,
   isWebhookUseCase,
+  isValidWebhookTag,
+  normalizeWebhookTag,
   resolveWebhookOwnerInitials,
   type WebhookEnvironment,
   type WebhookIconColor,
   type WebhookIconKey,
+  type WebhookRetryBackoffStrategy,
   type WebhookUseCase,
 } from "../../domain/entities/WebhookMetadata";
 import type {
@@ -51,6 +56,27 @@ export function mapWebhookIconKey(value: unknown): WebhookIconKey | undefined {
 
 export function mapWebhookIconColor(value: unknown): WebhookIconColor | undefined {
   return isWebhookIconColor(value) ? value : undefined;
+}
+
+export function mapWebhookRetryStrategy(value: unknown): WebhookRetryBackoffStrategy | undefined {
+  if (isWebhookRetryStrategy(value)) return value;
+  if (value === 0) return "Exponential";
+  if (value === 1) return "Linear";
+  if (value === 2) return "Fixed";
+  return undefined;
+}
+
+export function mapWebhookTags(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const unique = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== "string") continue;
+    const tag = normalizeWebhookTag(item);
+    if (!isValidWebhookTag(tag)) continue;
+    unique.add(tag);
+    if (unique.size >= MAX_WEBHOOK_TAGS) break;
+  }
+  return [...unique];
 }
 
 function nonNegativeNumber(value: unknown): number | null {
@@ -133,6 +159,21 @@ export class WebhookDashboardMapper {
       retryingCount: nonNegativeInt(dto.retryingCount) ?? 0,
       successRatePct: mapPercentage(dto.successRatePct),
       avgLatencyMs: nonNegativeNumber(dto.avgLatencyMs) ?? 0,
+      ...(dto.totalEventSubscriptions !== undefined && dto.totalEventSubscriptions !== null
+        ? { totalEventSubscriptions: nonNegativeInt(dto.totalEventSubscriptions) ?? 0 }
+        : {}),
+      p95LatencyMs:
+        dto.p95LatencyMs !== undefined ? nonNegativeNumber(dto.p95LatencyMs) : undefined,
+      successRateDeltaPp:
+        dto.successRateDeltaPp !== undefined
+          ? signedFiniteNumber(dto.successRateDeltaPp)
+          : undefined,
+      failedDeltaPct:
+        dto.failedDeltaPct !== undefined ? signedFiniteNumber(dto.failedDeltaPct) : undefined,
+      activeEndpointsDelta:
+        dto.activeEndpointsDelta !== undefined
+          ? signedFiniteNumber(dto.activeEndpointsDelta)
+          : undefined,
       dailyTrend: Array.isArray(dto.dailyTrend) ? dto.dailyTrend.map(mapDailyPoint) : [],
       topEndpoints: Array.isArray(dto.topEndpoints) ? dto.topEndpoints.map(mapTopEndpoint) : [],
       perEndpointUsage: Array.isArray(dto.perEndpointUsage)

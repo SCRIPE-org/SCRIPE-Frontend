@@ -19,10 +19,13 @@ import type {
   WebhookDeliveryLog,
   WebhookDeliveryStats,
   WebhookEventType,
+  WebhookRecentDeliveryItem,
+  WebhookAuditEventItem,
   WebhookTestResult,
   WebhookAnalytics,
   WebhookHealthSummary,
 } from "../../domain/entities/Webhook";
+import type { RecentDeliveryStatusFilter } from "../../domain/interfaces/IWebhookService";
 import type {
   CreateWebhookRequest,
   UpdateWebhookRequest,
@@ -107,6 +110,27 @@ export class WebhookRepository implements IWebhookRepository {
       items: result.items.map((json) => WebhookMapper.toDeliveryLogEntity(json)),
       totalCount: result.totalCount,
     };
+  }
+
+  async getRecentDeliveries(params?: {
+    status?: RecentDeliveryStatusFilter;
+    limit?: number;
+  }): Promise<{ items: WebhookRecentDeliveryItem[]; totalCount: number }> {
+    const result = await this.service.getRecentDeliveries(params);
+    const items = Array.isArray(result?.items)
+      ? result.items.map((json) => WebhookMapper.toRecentDeliveryEntity(json))
+      : [];
+    return {
+      items,
+      totalCount: typeof result?.totalCount === "number" ? result.totalCount : items.length,
+    };
+  }
+
+  async getAuditTimeline(subscriptionId: string, limit = 20): Promise<WebhookAuditEventItem[]> {
+    const jsonList = await this.service.getAuditTimeline(subscriptionId, limit);
+    return Array.isArray(jsonList)
+      ? jsonList.map((json) => WebhookMapper.toAuditEventEntity(json))
+      : [];
   }
 
   // ─── Event Catalog ─────────────────────────────────────────

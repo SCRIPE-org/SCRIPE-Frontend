@@ -12,6 +12,8 @@ import type {
   WebhookListResponseJson,
   WebhookDeliveryLogListResponseJson,
   WebhookEventTypeJson,
+  WebhookRecentDeliveryListResponseJson,
+  WebhookAuditEventJson,
   WebhookTestResultJson,
   WebhookAnalyticsJson,
   WebhookHealthSummaryJson,
@@ -58,6 +60,13 @@ export interface ServiceWebhookDashboardParams {
   environment?: string;
 }
 
+export type RecentDeliveryStatusFilter = "all" | "failed" | "retrying";
+
+export interface ServiceRecentDeliveriesParams {
+  status?: RecentDeliveryStatusFilter;
+  limit?: number;
+}
+
 /**
  * Http API network service for i webhook.
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
@@ -75,6 +84,10 @@ export interface IWebhookService {
 
   // ─── Delivery Logs ────────────────────────────────
   getDeliveryLogs(params: ServiceDeliveryLogParams): Promise<WebhookDeliveryLogListResponseJson>;
+  getRecentDeliveries(
+    params?: ServiceRecentDeliveriesParams,
+  ): Promise<WebhookRecentDeliveryListResponseJson>;
+  getAuditTimeline(subscriptionId: string, limit?: number): Promise<WebhookAuditEventJson[]>;
   getAvailableEvents(): Promise<WebhookEventTypeJson[]>;
   getDeliveryStats(subscriptionId: string): Promise<{
     totalDeliveries: number;

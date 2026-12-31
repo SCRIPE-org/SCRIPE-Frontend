@@ -9,6 +9,8 @@ export type {
   WebhookDeliveryLog,
   WebhookDeliveryStats,
   WebhookEventType,
+  WebhookRecentDeliveryItem,
+  WebhookAuditEventItem,
   WebhookTestResult,
   WebhookListResponse,
 } from "./src/domain/entities/Webhook";

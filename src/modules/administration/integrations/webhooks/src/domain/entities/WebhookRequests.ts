@@ -11,6 +11,7 @@ import type {
   WebhookEnvironment,
   WebhookIconColor,
   WebhookIconKey,
+  WebhookRetryBackoffStrategy,
   WebhookUseCase,
 } from "./WebhookMetadata";
 
@@ -27,6 +28,16 @@ export interface CreateWebhookRequest {
   scope?: string;
   maxRetries?: number;
   maxConsecutiveFailures?: number;
+  timeoutSeconds?: number;
+  retryBackoffStrategy?: WebhookRetryBackoffStrategy;
+  initialRetryDelaySeconds?: number;
+  maxRetryDelaySeconds?: number;
+  deadLetterEnabled?: boolean;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  alertingEnabled?: boolean;
+  alertFailureRatePercent?: number;
+  alertWindowMinutes?: number;
 }
 
 /**
@@ -47,4 +58,14 @@ export interface UpdateWebhookRequest {
   scope?: string;
   maxRetries?: number;
   maxConsecutiveFailures?: number;
+  timeoutSeconds?: number;
+  retryBackoffStrategy?: WebhookRetryBackoffStrategy;
+  initialRetryDelaySeconds?: number;
+  maxRetryDelaySeconds?: number;
+  deadLetterEnabled?: boolean;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  alertingEnabled?: boolean;
+  alertFailureRatePercent?: number;
+  alertWindowMinutes?: number;
 }

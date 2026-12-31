@@ -13,12 +13,15 @@ import type {
   ServiceWebhookListParams,
   ServiceDeliveryLogParams,
   ServiceDeadLetterParams,
+  ServiceRecentDeliveriesParams,
   ServiceWebhookDashboardParams,
 } from "../../domain/interfaces/IWebhookService";
 import type {
   WebhookSubscriptionJson,
   WebhookListResponseJson,
   WebhookDeliveryLogListResponseJson,
+  WebhookRecentDeliveryListResponseJson,
+  WebhookAuditEventJson,
   WebhookEventTypeJson,
   WebhookTestResultJson,
   WebhookAnalyticsJson,
@@ -87,6 +90,29 @@ export class WebhookService implements IWebhookService {
   ): Promise<WebhookDeliveryLogListResponseJson> {
     const { subscriptionId, ...rest } = params;
     const url = buildUrl(WEBHOOKS_ENDPOINTS.DELIVERY_LOGS(subscriptionId), rest);
+    return this.api.get(url);
+  }
+
+  async getRecentDeliveries(
+    params?: ServiceRecentDeliveriesParams,
+  ): Promise<WebhookRecentDeliveryListResponseJson> {
+    const limit =
+      typeof params?.limit === "number" && Number.isFinite(params.limit)
+        ? Math.min(50, Math.max(1, Math.round(params.limit)))
+        : 20;
+    const url = buildUrl(WEBHOOKS_ENDPOINTS.RECENT_DELIVERIES, {
+      status: params?.status ?? "all",
+      limit,
+    });
+    return this.api.get(url);
+  }
+
+  async getAuditTimeline(
+    subscriptionId: string,
+    limit: number = 20,
+  ): Promise<WebhookAuditEventJson[]> {
+    const safeLimit = Number.isFinite(limit) ? Math.min(50, Math.max(1, Math.round(limit))) : 20;
+    const url = buildUrl(WEBHOOKS_ENDPOINTS.AUDIT(subscriptionId), { limit: safeLimit });
     return this.api.get(url);
   }
 

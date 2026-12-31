@@ -66,6 +66,57 @@ export const WEBHOOK_USE_CASE_DEFAULTS: Record<WebhookUseCase, WebhookUseCaseDef
 export const WEBHOOK_SIGNATURE_HEADER = "X-Webhook-Signature";
 export const WEBHOOK_TIMESTAMP_HEADER = "X-Webhook-Timestamp";
 
+export const WEBHOOK_RETRY_STRATEGIES = ["Exponential", "Linear", "Fixed"] as const;
+export type WebhookRetryBackoffStrategy = (typeof WEBHOOK_RETRY_STRATEGIES)[number];
+
+export const WEBHOOK_TAG_PATTERN = /^[a-z0-9][a-z0-9._-]*$/;
+export const MAX_WEBHOOK_TAGS = 10;
+export const MAX_WEBHOOK_TAG_LENGTH = 32;
+
+const RETRY_STRATEGY_SET: ReadonlySet<string> = new Set(WEBHOOK_RETRY_STRATEGIES);
+
+export function isWebhookRetryStrategy(value: unknown): value is WebhookRetryBackoffStrategy {
+  return typeof value === "string" && RETRY_STRATEGY_SET.has(value);
+}
+
+export function normalizeWebhookTag(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+export function isValidWebhookTag(tag: string): boolean {
+  return tag.length > 0 && tag.length <= MAX_WEBHOOK_TAG_LENGTH && WEBHOOK_TAG_PATTERN.test(tag);
+}
+
+/**
+ * Computes deterministic per-retry delay offsets (in seconds) matching the backend
+ * `WebhookDeliveryEngine` backoff schedule.
+ */
+export function computeRetryScheduleSeconds(
+  maxRetries: number,
+  initialDelaySeconds: number,
+  maxDelaySeconds: number,
+  strategy: WebhookRetryBackoffStrategy,
+): number[] {
+  const safeMaxRetries = Math.min(10, Math.max(0, Math.round(maxRetries)));
+  const safeInitial = Math.min(300, Math.max(1, Math.round(initialDelaySeconds)));
+  const safeMaxDelay = Math.min(86400, Math.max(safeInitial, Math.round(maxDelaySeconds)));
+  const delays: number[] = [];
+  for (let attempt = 0; attempt < safeMaxRetries; attempt += 1) {
+    let delay = safeInitial;
+    if (strategy === "Exponential") {
+      delay = safeInitial * 2 ** attempt;
+    } else if (strategy === "Linear") {
+      delay = safeInitial * (attempt + 1);
+    }
+    delays.push(Math.min(safeMaxDelay, Math.round(delay)));
+  }
+  return delays;
+}
+
+export function computeTotalRetryDurationSeconds(delays: readonly number[]): number {
+  return delays.reduce((sum, sec) => sum + (Number.isFinite(sec) && sec > 0 ? sec : 0), 0);
+}
+
 const ENVIRONMENT_SET: ReadonlySet<string> = new Set(WEBHOOK_ENVIRONMENTS);
 const USE_CASE_SET: ReadonlySet<string> = new Set(WEBHOOK_USE_CASES);
 const ICON_KEY_SET: ReadonlySet<string> = new Set(WEBHOOK_ICON_KEYS);

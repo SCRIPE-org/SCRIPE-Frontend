@@ -14,10 +14,16 @@ import { integrationsContainer } from "@modules/integrations/di";
 import { useModuleQueryScope } from "@core/cache";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import {
+  MAX_WEBHOOK_TAGS,
   WEBHOOK_USE_CASE_DEFAULTS,
+  computeRetryScheduleSeconds,
+  computeTotalRetryDurationSeconds,
+  isValidWebhookTag,
+  normalizeWebhookTag,
   type WebhookEnvironment,
   type WebhookIconColor,
   type WebhookIconKey,
+  type WebhookRetryBackoffStrategy,
   type WebhookUseCase,
 } from "../../domain/entities/WebhookMetadata";
 import { computeWebhookSecurityPosture } from "../../domain/entities/WebhookSecurityPosture";
@@ -36,8 +42,18 @@ export interface WebhookEditDraft {
   iconKey: WebhookIconKey | null;
   iconColor: WebhookIconColor | null;
   events: string[];
+  subscribeAllEvents: boolean;
   maxRetries: string;
   maxConsecutiveFailures: string;
+  timeoutSeconds: string;
+  retryBackoffStrategy: WebhookRetryBackoffStrategy;
+  initialRetryDelaySeconds: string;
+  maxRetryDelaySeconds: string;
+  deadLetterEnabled: boolean;
+  tags: string[];
+  alertingEnabled: boolean;
+  alertFailureRatePercent: string;
+  alertWindowMinutes: string;
   ownerUserId: string | null;
 }
 
@@ -79,9 +95,19 @@ function draftFromWebhook(
     iconKey: webhook.iconKey ?? null,
     iconColor: webhook.iconColor ?? null,
     events: [...(webhook.events ?? [])],
+    subscribeAllEvents: webhook.subscribeAllEvents,
     maxRetries: webhook.maxRetries != null ? String(webhook.maxRetries) : "",
     maxConsecutiveFailures:
       webhook.maxConsecutiveFailures != null ? String(webhook.maxConsecutiveFailures) : "",
+    timeoutSeconds: String(webhook.timeoutSeconds),
+    retryBackoffStrategy: webhook.retryBackoffStrategy,
+    initialRetryDelaySeconds: String(webhook.initialRetryDelaySeconds),
+    maxRetryDelaySeconds: String(webhook.maxRetryDelaySeconds),
+    deadLetterEnabled: webhook.deadLetterEnabled,
+    tags: [...webhook.tags],
+    alertingEnabled: webhook.alertingEnabled,
+    alertFailureRatePercent: String(webhook.alertFailureRatePercent),
+    alertWindowMinutes: String(webhook.alertWindowMinutes),
     ownerUserId: webhook.ownerUserId ?? null,
   };
 }
@@ -95,10 +121,20 @@ function sameDraft(a: WebhookEditDraft, b: WebhookEditDraft): boolean {
     a.useCase === b.useCase &&
     a.iconKey === b.iconKey &&
     a.iconColor === b.iconColor &&
+    a.subscribeAllEvents === b.subscribeAllEvents &&
     a.maxRetries === b.maxRetries &&
     a.maxConsecutiveFailures === b.maxConsecutiveFailures &&
+    a.timeoutSeconds === b.timeoutSeconds &&
+    a.retryBackoffStrategy === b.retryBackoffStrategy &&
+    a.initialRetryDelaySeconds === b.initialRetryDelaySeconds &&
+    a.maxRetryDelaySeconds === b.maxRetryDelaySeconds &&
+    a.deadLetterEnabled === b.deadLetterEnabled &&
+    a.alertingEnabled === b.alertingEnabled &&
+    a.alertFailureRatePercent === b.alertFailureRatePercent &&
+    a.alertWindowMinutes === b.alertWindowMinutes &&
     a.ownerUserId === b.ownerUserId &&
-    sameEvents(a.events, b.events)
+    sameEvents(a.events, b.events) &&
+    sameEvents(a.tags, b.tags)
   );
 }
 
@@ -178,8 +214,18 @@ export function useWebhookEditViewModel(
         webhook.iconKey,
         webhook.iconColor,
         webhook.events,
+        webhook.subscribeAllEvents,
         webhook.maxRetries,
         webhook.maxConsecutiveFailures,
+        webhook.timeoutSeconds,
+        webhook.retryBackoffStrategy,
+        webhook.initialRetryDelaySeconds,
+        webhook.maxRetryDelaySeconds,
+        webhook.deadLetterEnabled,
+        webhook.tags,
+        webhook.alertingEnabled,
+        webhook.alertFailureRatePercent,
+        webhook.alertWindowMinutes,
         webhook.ownerUserId,
       ])
     : "";
@@ -249,15 +295,26 @@ export function useWebhookEditViewModel(
   const iconColorRestricted = restricted("iconColor");
   const urlRestricted = restricted("url");
   const eventsRestricted = restricted("events");
+  const subscribeAllEventsRestricted = restricted("subscribeAllEvents");
   const maxRetriesRestricted = restricted("maxRetries");
   const maxConsecutiveFailuresRestricted = restricted("maxConsecutiveFailures");
+  const timeoutSecondsRestricted = restricted("timeoutSeconds");
+  const retryStrategyRestricted = restricted("retryBackoffStrategy");
+  const initialDelayRestricted = restricted("initialRetryDelaySeconds");
+  const maxDelayRestricted = restricted("maxRetryDelaySeconds");
+  const deadLetterRestricted = restricted("deadLetterEnabled");
+  const tagsRestricted = restricted("tags");
+  const alertingEnabledRestricted = restricted("alertingEnabled");
+  const alertFailureRateRestricted = restricted("alertFailureRatePercent");
+  const alertWindowRestricted = restricted("alertWindowMinutes");
   const ownerRestricted = restricted("ownerUserId");
 
   const urlInvalid =
     !urlRestricted && !!draft && (!draft.url.trim() || !isValidWebhookUrl(draft.url));
   const nameTooLong = !nameRestricted && !!draft && draft.name.trim().length > 100;
   const descriptionTooLong = !descriptionRestricted && !!draft && draft.description.length > 500;
-  const eventsEmpty = !eventsRestricted && !!draft && draft.events.length === 0;
+  const eventsEmpty =
+    !eventsRestricted && !!draft && !draft.subscribeAllEvents && draft.events.length === 0;
   const retriesNum = draft ? parseIntStrict(draft.maxRetries) : null;
   const maxRetriesInvalid =
     !maxRetriesRestricted && !!draft && (retriesNum === null || retriesNum < 0 || retriesNum > 10);
@@ -266,13 +323,76 @@ export function useWebhookEditViewModel(
     !maxConsecutiveFailuresRestricted &&
     !!draft &&
     (thresholdNum === null || thresholdNum < 1 || thresholdNum > 100);
+  const timeoutNum = draft ? parseIntStrict(draft.timeoutSeconds) : null;
+  const timeoutInvalid =
+    !timeoutSecondsRestricted &&
+    !!draft &&
+    (timeoutNum === null || timeoutNum < 1 || timeoutNum > 60);
+  const initialDelayNum = draft ? parseIntStrict(draft.initialRetryDelaySeconds) : null;
+  const initialDelayInvalid =
+    !initialDelayRestricted &&
+    !!draft &&
+    (initialDelayNum === null || initialDelayNum < 1 || initialDelayNum > 300);
+  const maxDelayNum = draft ? parseIntStrict(draft.maxRetryDelaySeconds) : null;
+  const maxDelayInvalid =
+    !maxDelayRestricted &&
+    !!draft &&
+    (maxDelayNum === null ||
+      maxDelayNum < 10 ||
+      maxDelayNum > 86400 ||
+      (initialDelayNum !== null && maxDelayNum < initialDelayNum));
+  const alertRateNum = draft ? parseIntStrict(draft.alertFailureRatePercent) : null;
+  const alertFailureRateInvalid =
+    !alertFailureRateRestricted &&
+    !!draft &&
+    draft.alertingEnabled &&
+    (alertRateNum === null || alertRateNum < 1 || alertRateNum > 100);
+  const alertWindowNum = draft ? parseIntStrict(draft.alertWindowMinutes) : null;
+  const alertWindowInvalid =
+    !alertWindowRestricted &&
+    !!draft &&
+    draft.alertingEnabled &&
+    (alertWindowNum === null || alertWindowNum < 5 || alertWindowNum > 1440);
   const hasValidationErrors =
     urlInvalid ||
     nameTooLong ||
     descriptionTooLong ||
     eventsEmpty ||
     maxRetriesInvalid ||
-    maxConsecutiveFailuresInvalid;
+    maxConsecutiveFailuresInvalid ||
+    timeoutInvalid ||
+    initialDelayInvalid ||
+    maxDelayInvalid ||
+    alertFailureRateInvalid ||
+    alertWindowInvalid;
+
+  const retryScheduleSeconds = draft
+    ? computeRetryScheduleSeconds(
+        retriesNum ?? 0,
+        initialDelayNum ?? 10,
+        maxDelayNum ?? 1800,
+        draft.retryBackoffStrategy,
+      )
+    : [];
+  const totalRetryDurationSeconds = computeTotalRetryDurationSeconds(retryScheduleSeconds);
+
+  const addTag = (raw: string): "ok" | "invalid" | "limit" | "duplicate" => {
+    if (!draft || tagsRestricted) return "invalid";
+    const normalized = normalizeWebhookTag(raw);
+    if (!isValidWebhookTag(normalized)) return "invalid";
+    if (draft.tags.includes(normalized)) return "duplicate";
+    if (draft.tags.length >= MAX_WEBHOOK_TAGS) return "limit";
+    updateField("tags", [...draft.tags, normalized]);
+    return "ok";
+  };
+
+  const removeTag = (tag: string) => {
+    if (!draft || tagsRestricted) return;
+    updateField(
+      "tags",
+      draft.tags.filter((item) => item !== tag),
+    );
+  };
 
   const posturePreview = draft
     ? computeWebhookSecurityPosture({
@@ -332,6 +452,9 @@ export function useWebhookEditViewModel(
     if (!eventsRestricted && !sameEvents(draft.events, baseline.events)) {
       patch.events = [...draft.events];
     }
+    if (!subscribeAllEventsRestricted && draft.subscribeAllEvents !== baseline.subscribeAllEvents) {
+      patch.subscribeAllEvents = draft.subscribeAllEvents;
+    }
     if (!maxRetriesRestricted && draft.maxRetries !== baseline.maxRetries && retriesNum !== null) {
       patch.maxRetries = retriesNum;
     }
@@ -341,6 +464,53 @@ export function useWebhookEditViewModel(
       thresholdNum !== null
     ) {
       patch.maxConsecutiveFailures = thresholdNum;
+    }
+    if (
+      !timeoutSecondsRestricted &&
+      draft.timeoutSeconds !== baseline.timeoutSeconds &&
+      timeoutNum !== null
+    ) {
+      patch.timeoutSeconds = timeoutNum;
+    }
+    if (!retryStrategyRestricted && draft.retryBackoffStrategy !== baseline.retryBackoffStrategy) {
+      patch.retryBackoffStrategy = draft.retryBackoffStrategy;
+    }
+    if (
+      !initialDelayRestricted &&
+      draft.initialRetryDelaySeconds !== baseline.initialRetryDelaySeconds &&
+      initialDelayNum !== null
+    ) {
+      patch.initialRetryDelaySeconds = initialDelayNum;
+    }
+    if (
+      !maxDelayRestricted &&
+      draft.maxRetryDelaySeconds !== baseline.maxRetryDelaySeconds &&
+      maxDelayNum !== null
+    ) {
+      patch.maxRetryDelaySeconds = maxDelayNum;
+    }
+    if (!deadLetterRestricted && draft.deadLetterEnabled !== baseline.deadLetterEnabled) {
+      patch.deadLetterEnabled = draft.deadLetterEnabled;
+    }
+    if (!tagsRestricted && !sameEvents(draft.tags, baseline.tags)) {
+      patch.tags = [...draft.tags];
+    }
+    if (!alertingEnabledRestricted && draft.alertingEnabled !== baseline.alertingEnabled) {
+      patch.alertingEnabled = draft.alertingEnabled;
+    }
+    if (
+      !alertFailureRateRestricted &&
+      draft.alertFailureRatePercent !== baseline.alertFailureRatePercent &&
+      alertRateNum !== null
+    ) {
+      patch.alertFailureRatePercent = alertRateNum;
+    }
+    if (
+      !alertWindowRestricted &&
+      draft.alertWindowMinutes !== baseline.alertWindowMinutes &&
+      alertWindowNum !== null
+    ) {
+      patch.alertWindowMinutes = alertWindowNum;
     }
     if (!ownerRestricted && draft.ownerUserId !== baseline.ownerUserId) {
       patch.ownerUserId = draft.ownerUserId ?? "";
@@ -364,6 +534,10 @@ export function useWebhookEditViewModel(
     isDirty,
     updateField,
     selectUseCase,
+    addTag,
+    removeTag,
+    retryScheduleSeconds,
+    totalRetryDurationSeconds,
     ownerOptions,
     analytics7d:
       !isEnabled || detailVm.detailDenied || analyticsDenied
@@ -379,6 +553,11 @@ export function useWebhookEditViewModel(
       eventsEmpty,
       maxRetriesInvalid,
       maxConsecutiveFailuresInvalid,
+      timeoutInvalid,
+      initialDelayInvalid,
+      maxDelayInvalid,
+      alertFailureRateInvalid,
+      alertWindowInvalid,
       hasValidationErrors,
     },
     save,

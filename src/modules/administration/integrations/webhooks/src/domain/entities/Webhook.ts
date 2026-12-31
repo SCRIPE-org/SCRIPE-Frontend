@@ -13,6 +13,7 @@ import type {
   WebhookEnvironment,
   WebhookIconColor,
   WebhookIconKey,
+  WebhookRetryBackoffStrategy,
   WebhookUseCase,
 } from "./WebhookMetadata";
 
@@ -20,7 +21,7 @@ import type {
  * Domain model representing a Delivery Status structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export type DeliveryStatus = "Pending" | "Delivered" | "Retrying" | "DeadLettered";
+export type DeliveryStatus = "Pending" | "Delivered" | "Retrying" | "DeadLettered" | "Failed";
 
 // ─── Subscription Data ─────────────────────────────────────────
 
@@ -52,6 +53,16 @@ export interface WebhookSubscriptionData {
   maxRetries: number;
   consecutiveFailures: number;
   maxConsecutiveFailures: number;
+  timeoutSeconds?: number;
+  retryBackoffStrategy?: WebhookRetryBackoffStrategy;
+  initialRetryDelaySeconds?: number;
+  maxRetryDelaySeconds?: number;
+  deadLetterEnabled?: boolean;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  alertingEnabled?: boolean;
+  alertFailureRatePercent?: number;
+  alertWindowMinutes?: number;
   lastDeliveryAt: string | null;
   lastDeliveryStatus: string | null;
   totalDeliveries: number;
@@ -136,6 +147,36 @@ export class WebhookSubscription {
   }
   get maxConsecutiveFailures(): number {
     return this.data.maxConsecutiveFailures;
+  }
+  get timeoutSeconds(): number {
+    return this.data.timeoutSeconds ?? 30;
+  }
+  get retryBackoffStrategy(): WebhookRetryBackoffStrategy {
+    return this.data.retryBackoffStrategy ?? "Exponential";
+  }
+  get initialRetryDelaySeconds(): number {
+    return this.data.initialRetryDelaySeconds ?? 10;
+  }
+  get maxRetryDelaySeconds(): number {
+    return this.data.maxRetryDelaySeconds ?? 1800;
+  }
+  get deadLetterEnabled(): boolean {
+    return this.data.deadLetterEnabled ?? true;
+  }
+  get subscribeAllEvents(): boolean {
+    return this.data.subscribeAllEvents ?? false;
+  }
+  get tags(): string[] {
+    return this.data.tags ?? [];
+  }
+  get alertingEnabled(): boolean {
+    return this.data.alertingEnabled ?? false;
+  }
+  get alertFailureRatePercent(): number {
+    return this.data.alertFailureRatePercent ?? 5;
+  }
+  get alertWindowMinutes(): number {
+    return this.data.alertWindowMinutes ?? 15;
   }
   get lastDeliveryAt(): string | null {
     return this.data.lastDeliveryAt;
@@ -230,6 +271,12 @@ export interface WebhookSubscriptionListItemData {
   ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
+  maxRetries?: number;
+  retryBackoffStrategy?: WebhookRetryBackoffStrategy;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  consecutiveFailures?: number;
+  maxConsecutiveFailures?: number;
   lastDeliveryAt: string | null;
   lastDeliveryStatus: string | null;
   successRate: number;
@@ -288,6 +335,24 @@ export class WebhookSubscriptionListItem {
   }
   get isActive(): boolean {
     return this.data.isActive;
+  }
+  get maxRetries(): number {
+    return this.data.maxRetries ?? 3;
+  }
+  get retryBackoffStrategy(): WebhookRetryBackoffStrategy {
+    return this.data.retryBackoffStrategy ?? "Exponential";
+  }
+  get subscribeAllEvents(): boolean {
+    return this.data.subscribeAllEvents ?? false;
+  }
+  get tags(): string[] {
+    return this.data.tags ?? [];
+  }
+  get consecutiveFailures(): number {
+    return this.data.consecutiveFailures ?? 0;
+  }
+  get maxConsecutiveFailures(): number {
+    return this.data.maxConsecutiveFailures ?? 10;
   }
   get lastDeliveryAt(): string | null {
     return this.data.lastDeliveryAt;
@@ -440,6 +505,7 @@ export class WebhookDeliveryLog {
       case "Retrying":
         return "warning";
       case "DeadLettered":
+      case "Failed":
         return "error";
       default:
         return "default";
@@ -604,7 +670,40 @@ export class WebhookEventType {
     public readonly key: string,
     public readonly category: string,
     public readonly description: string,
+    public readonly samplePayloadJson?: string | null,
   ) {}
+}
+
+/**
+ * Cross-endpoint recent delivery record (zero signing secrets or raw headers).
+ */
+export interface WebhookRecentDeliveryItem {
+  readonly id: string;
+  readonly subscriptionId: string;
+  readonly endpointName: string | null;
+  readonly endpointUrlHost: string;
+  readonly eventType: string;
+  readonly status: DeliveryStatus;
+  readonly httpStatusCode: number;
+  readonly attemptNumber: number;
+  readonly maxAttempts: number;
+  readonly latencyMs: number;
+  readonly isSuccess: boolean;
+  readonly errorMessage: string | null;
+  readonly createdAt: string;
+}
+
+/**
+ * Tenant-scoped webhook lifecycle audit timeline record.
+ */
+export interface WebhookAuditEventItem {
+  readonly id: string;
+  readonly action: string;
+  readonly actorName: string | null;
+  readonly actorInitials: string | null;
+  readonly summary: string;
+  readonly occurredAt: string;
+  readonly details: string | null;
 }
 
 // ─── Test Result ───────────────────────────────────────────────

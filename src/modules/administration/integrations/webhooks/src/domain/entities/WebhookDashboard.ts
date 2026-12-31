@@ -70,6 +70,14 @@ export interface WebhookDashboardSummary {
   readonly retryingCount: number;
   readonly successRatePct: number;
   readonly avgLatencyMs: number;
+  readonly totalEventSubscriptions?: number;
+  readonly p95LatencyMs?: number | null;
+  /** Percentage-point delta vs previous equal window; null when baseline absent. */
+  readonly successRateDeltaPp?: number | null;
+  /** Percent delta of failed deliveries vs previous equal window; null when baseline absent. */
+  readonly failedDeltaPct?: number | null;
+  /** Active endpoint count delta vs previous equal window; null when baseline absent. */
+  readonly activeEndpointsDelta?: number | null;
   readonly dailyTrend: WebhookDailyDeliveryTrendPoint[];
   readonly topEndpoints: WebhookTopEndpointItem[];
   readonly perEndpointUsage: WebhookEndpointUsageItem[];
