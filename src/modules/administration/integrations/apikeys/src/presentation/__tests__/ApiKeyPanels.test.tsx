@@ -1036,6 +1036,16 @@ describe("API key settings and scopes", () => {
     };
     const view = render(<ApiKeyScopesPanel {...props} />);
     expect(view.queryByText("apikeys.scopesPanel.edit")).toBeNull();
+    // Auto-hides the search bar when <= 5 scopes are assigned.
+    expect(view.queryByPlaceholderText("apikeys.scopesPanel.searchPlaceholder")).toBeNull();
+    view.rerender(
+      <ApiKeyScopesPanel
+        {...props}
+        detail={detail.copyWith({
+          scopes: "reports.read,legacy.export,bookings.read,events.read,members.read,webhooks.read",
+        })}
+      />,
+    );
     fireEvent.change(view.getByPlaceholderText("apikeys.scopesPanel.searchPlaceholder"), {
       target: { value: "legacy" },
     });

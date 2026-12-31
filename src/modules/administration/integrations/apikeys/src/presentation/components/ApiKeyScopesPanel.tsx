@@ -371,7 +371,7 @@ export function ApiKeyScopesPanel({
       ) : (
         <CardContent className="space-y-3 px-4 py-4 sm:px-5">
           {catalogNotice}
-          {(original.size > 1 || query) && search}
+          {(original.size > 5 || query) && search}
           {rows.length ? (
             <ul className="max-h-64 divide-y divide-nx-line overflow-y-auto overscroll-contain">
               {rows.map(({ code, label, description }) => (
@@ -382,7 +382,7 @@ export function ApiKeyScopesPanel({
                   <Badge
                     variant="secondary"
                     dir="ltr"
-                    className="max-w-full whitespace-normal rounded-md border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
+                    className="max-w-full whitespace-normal rounded-md border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs font-medium text-nx-ink [overflow-wrap:anywhere] dark:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] dark:bg-nx-accent-wash dark:text-nx-ink"
                   >
                     {code}
                   </Badge>

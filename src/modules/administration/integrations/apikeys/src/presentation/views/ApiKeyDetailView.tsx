@@ -8,6 +8,8 @@ import {
   History,
   Info,
   KeyRound,
+  Layers,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Timer,
@@ -270,6 +272,11 @@ function KeyDetail({
     date: point.date,
     requests: point.requests,
   }));
+  const volumePeakPoint = volumeData.reduce<{ date: string; requests: number } | null>(
+    (best, point) =>
+      point.requests > 0 && (!best || point.requests > best.requests) ? point : best,
+    null,
+  );
 
   const auditItems: AuditTimelineListItem[] = (insights?.auditTimeline ?? []).map((event) => {
     const style = resolveAuditIcon(event.action);
@@ -539,25 +546,29 @@ function KeyDetail({
                         <bdi className="mt-2 block text-xl font-semibold leading-tight tabular-nums text-nx-ink">
                           {formatCompactCount(insights.totalRequests, language)}
                         </bdi>
-                        {insights.deltaPct !== null && (
-                          <div
-                            className={`mt-1 inline-flex items-center gap-1 text-xs font-medium tabular-nums ${
-                              insights.deltaPct >= 0
-                                ? "text-emerald-700 dark:text-emerald-400"
-                                : "text-rose-700 dark:text-rose-400"
-                            }`}
-                          >
-                            {insights.deltaPct >= 0 ? (
-                              <TrendingUp className="size-3" aria-hidden="true" />
-                            ) : (
-                              <TrendingDown className="size-3" aria-hidden="true" />
-                            )}
-                            <bdi dir="ltr">
-                              {insights.deltaPct >= 0 ? "+" : ""}
-                              {insights.deltaPct.toFixed(1)}%
-                            </bdi>
-                          </div>
-                        )}
+                        <div className="mt-1 min-h-4">
+                          {insights.deltaPct !== null ? (
+                            <span
+                              className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums ${
+                                insights.deltaPct >= 0
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-rose-700 dark:text-rose-400"
+                              }`}
+                            >
+                              {insights.deltaPct >= 0 ? (
+                                <TrendingUp className="size-3" aria-hidden="true" />
+                              ) : (
+                                <TrendingDown className="size-3" aria-hidden="true" />
+                              )}
+                              <bdi dir="ltr">
+                                {insights.deltaPct >= 0 ? "+" : ""}
+                                {insights.deltaPct.toFixed(1)}%
+                              </bdi>
+                            </span>
+                          ) : (
+                            <span className="text-xs text-nx-ink-3">—</span>
+                          )}
+                        </div>
                       </div>
                       <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface p-3">
                         <div className="flex items-center gap-2">
@@ -578,6 +589,7 @@ function KeyDetail({
                             ? `${insights.successRatePct.toFixed(2)}%`
                             : "—"}
                         </bdi>
+                        <div className="mt-1 min-h-4 text-xs text-nx-ink-3">—</div>
                       </div>
                       <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface p-3">
                         <div className="flex items-center gap-2">
@@ -604,6 +616,7 @@ function KeyDetail({
                             "—"
                           )}
                         </div>
+                        <div className="mt-1 min-h-4 text-xs text-nx-ink-3">—</div>
                       </div>
                       <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface p-3">
                         <div className="flex items-center gap-2">
@@ -624,6 +637,7 @@ function KeyDetail({
                             ? `${insights.errorRatePct.toFixed(2)}%`
                             : "—"}
                         </bdi>
+                        <div className="mt-1 min-h-4 text-xs text-nx-ink-3">—</div>
                       </div>
                     </CardContent>
                   </Card>
@@ -663,20 +677,38 @@ function KeyDetail({
                         </ToggleGroup>
                       </CardHeader>
                       <CardContent className="flex flex-1 flex-col justify-end p-4">
+                        {volumePeakPoint && (
+                          <div className="mb-2 flex items-center justify-end">
+                            <div className="inline-flex items-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface px-2.5 py-1 text-[11px] shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                              <span
+                                className="size-2 shrink-0 rounded-full bg-nx-accent-fill"
+                                aria-hidden="true"
+                              />
+                              <span className="font-medium text-nx-ink-3">
+                                {formatLocalizedChartDate(volumePeakPoint.date, language)}
+                              </span>
+                              <span className="font-semibold text-nx-ink tabular-nums">
+                                {t("apikeys.flagship.intelligence.peakCallout", {
+                                  count: number.format(volumePeakPoint.requests),
+                                })}
+                              </span>
+                            </div>
+                          </div>
+                        )}
                         <SectionState
                           isLoading={insightsVm.isFetching && volumeData.length === 0}
                           isEmpty={volumeData.length === 0}
                           emptyMessage={t("apikeys.chart.noData")}
-                          height={186}
+                          height={164}
                           skeletonType="chart"
                         >
                           <ScripeAreaChart
                             ariaLabel={t("apikeys.flagship.detail.requestVolume")}
                             data={volumeData}
                             xKey="date"
-                            height={186}
+                            height={164}
                             showLegend={false}
-                            showLatestMarker
+                            showPeakMarker
                             yTickFormatter={(val) => formatCompactCount(val, language)}
                             xTickFormatter={(val) => formatLocalizedChartDate(val, language)}
                             tooltipLabelFormatter={(val) =>
@@ -690,6 +722,7 @@ function KeyDetail({
                                 areaOpacity: 0.42,
                                 areaEndOpacity: 0.02,
                                 lineWidth: 2,
+                                showSymbol: true,
                               },
                             ]}
                           />
@@ -784,19 +817,31 @@ function KeyDetail({
                           <div className="text-xs font-semibold text-nx-ink">
                             {t("apikeys.flagship.posture.recommendationsTitle")}
                           </div>
-                          <ul className="m-0 list-none space-y-2 p-0 text-xs">
-                            {(["rotate", "scopes", "monitor", "environments"] as const).map(
-                              (item) => (
-                                <li key={item} className="space-y-0.5 leading-snug">
+                          <ul className="m-0 list-none space-y-2.5 p-0 text-xs">
+                            {(
+                              [
+                                ["rotate", RefreshCw],
+                                ["scopes", ShieldCheck],
+                                ["monitor", Activity],
+                                ["environments", Layers],
+                              ] as const
+                            ).map(([item, RecIcon]) => (
+                              <li key={item} className="flex items-start gap-2.5 leading-snug">
+                                <RecIcon
+                                  className="mt-0.5 size-4 shrink-0 text-nx-ink-3"
+                                  strokeWidth={1.6}
+                                  aria-hidden="true"
+                                />
+                                <div className="min-w-0 space-y-0.5">
                                   <div className="font-medium text-nx-ink">
                                     {t(`apikeys.flagship.posture.hygiene.${item}`)}
                                   </div>
                                   <div className="text-[11px] text-nx-ink-3">
                                     {t(`apikeys.flagship.posture.hygiene.${item}Desc`)}
                                   </div>
-                                </li>
-                              ),
-                            )}
+                                </div>
+                              </li>
+                            ))}
                           </ul>
                         </div>
                       )}
