@@ -439,8 +439,8 @@ export function ApiKeysView() {
         label: t("apikeys.flagship.table.name"),
         sortable: true,
         priority: "core",
-        width: "220px",
-        minWidth: 212,
+        width: "212px",
+        minWidth: 204,
         maxWidth: 260,
         className: "overflow-hidden",
         render: (_val: unknown, item: ApiKey) => {
@@ -453,7 +453,7 @@ export function ApiKeysView() {
               secondary={item.description}
               href={canView ? `/integrations/apikeys/${item.id}` : undefined}
               title={item.name || undefined}
-              className="max-w-[202px]"
+              className="max-w-[196px]"
             />
           );
         },
@@ -462,9 +462,9 @@ export function ApiKeysView() {
         key: "prefix",
         label: t("apikeys.flagship.table.prefix"),
         priority: "core",
-        width: "112px",
-        minWidth: 108,
-        maxWidth: 132,
+        width: "124px",
+        minWidth: 120,
+        maxWidth: 140,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           if (!item.prefix || isPrefixRestricted) {
@@ -506,9 +506,9 @@ export function ApiKeysView() {
         key: "scopes",
         label: t("apikeys.flagship.table.scopes"),
         priority: "core",
-        width: "162px",
-        minWidth: 154,
-        maxWidth: 184,
+        width: "128px",
+        minWidth: 124,
+        maxWidth: 160,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
       },
@@ -516,8 +516,8 @@ export function ApiKeysView() {
         key: "usage30d",
         label: t("apikeys.flagship.table.usage30d"),
         priority: "core",
-        width: "92px",
-        minWidth: 88,
+        width: "90px",
+        minWidth: 86,
         maxWidth: 112,
         render: (_val: unknown, item: ApiKey) => {
           const usage = dashboard.usageByKeyId.get(item.id);
@@ -555,8 +555,8 @@ export function ApiKeysView() {
         key: "status",
         label: t("apikeys.flagship.table.status"),
         priority: "core",
-        width: "86px",
-        minWidth: 82,
+        width: "82px",
+        minWidth: 78,
         maxWidth: 104,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
@@ -603,9 +603,9 @@ export function ApiKeysView() {
         key: "createdAt",
         label: t("apikeys.flagship.table.created"),
         priority: "secondary",
-        width: "104px",
-        minWidth: 100,
-        maxWidth: 120,
+        width: "108px",
+        minWidth: 104,
+        maxWidth: 124,
         className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>
           item.createdAt && parseUtcDate(item.createdAt) ? (

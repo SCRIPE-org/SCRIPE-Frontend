@@ -236,12 +236,14 @@ function ApiKeyEditSession({ id }: { id: string }) {
   const hasIps = ipEntries.length > 0;
   const effectiveNetworkMode: "origins" | "ip" | "none" =
     networkMode ?? (hasOrigins ? "origins" : hasIps ? "ip" : "none");
-  const showOriginsEditor = effectiveNetworkMode === "origins";
-  const showIpEditor = effectiveNetworkMode === "ip";
+  const showOriginsEditor =
+    effectiveNetworkMode === "origins" || vm.validation.originErrors.length > 0;
+  const showIpEditor = effectiveNetworkMode === "ip" || Boolean(vm.validation.ipIssue);
   const activeOwnerLabel =
     draft.ownerUserId !== null
       ? (vm.ownerOptions.find((m) => m.userId === draft.ownerUserId)?.displayName ??
         insights?.owner?.displayName ??
+        detail.ownerName ??
         t("apikeys.flagship.owner.unassigned"))
       : t("apikeys.flagship.owner.unassigned");
 

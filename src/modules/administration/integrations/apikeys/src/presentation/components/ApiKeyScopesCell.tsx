@@ -43,11 +43,11 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
       </span>
     );
   const maxVisible =
-    scopes.length <= 2
-      ? scopes.length
-      : scopes.length === 3 && scopes.join("").length <= 20
-        ? 3
-        : scopes.slice(0, 2).join("").length <= 22
+    scopes.length === 1
+      ? 1
+      : scopes.length <= 3 && scopes.join("").length <= 18
+        ? scopes.length
+        : scopes.slice(0, 2).join("").length <= 16
           ? 2
           : 1;
   const visible = scopes.slice(0, maxVisible);
