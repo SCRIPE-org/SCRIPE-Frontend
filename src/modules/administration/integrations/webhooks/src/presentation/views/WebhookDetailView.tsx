@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
+import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
 import { cn, formatDateTimeUtc, formatDateUtc, resolveIntlLocale } from "@core/common/utils";
@@ -99,6 +100,17 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
   const isFieldRestricted = (field: string) =>
     isWebhookFieldRestricted(field) || isIntegrationFieldRestricted(field);
   const isUrlRestricted = isFieldRestricted("url");
+  const isNameRestricted = isFieldRestricted("name");
+  const isDescriptionRestricted = isFieldRestricted("description");
+  const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
+
+  useBreadcrumbOverride(
+    vm.webhook
+      ? (!isNameRestricted ? vm.webhook.name : null) ||
+          (!isDescriptionRestricted ? vm.webhook.description : null) ||
+          t("webhooks.untitled")
+      : null,
+  );
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
@@ -222,7 +234,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-2xl font-semibold leading-tight text-nx-ink">
-                  {webhook.name || webhook.description || t("webhooks.untitled")}
+                  {(!isNameRestricted ? webhook.name : null) ||
+                    (!isDescriptionRestricted ? webhook.description : null) ||
+                    t("webhooks.untitled")}
                 </h1>
                 <WebhookStatusBadge isActive={webhook.isActive} isAutoDisabled={isAutoDisabled} />
                 <Badge
@@ -232,9 +246,12 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                   {t(`webhooks.flagship.environments.${environment}`)}
                 </Badge>
               </div>
-              {webhook.description && webhook.name && (
-                <p className="max-w-prose text-sm text-nx-ink-2">{webhook.description}</p>
-              )}
+              {!isDescriptionRestricted &&
+                webhook.description &&
+                !isNameRestricted &&
+                webhook.name && (
+                  <p className="max-w-prose text-sm text-nx-ink-2">{webhook.description}</p>
+                )}
             </div>
           </div>
 
@@ -354,7 +371,11 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
               {t("webhooks.flagship.detail.ownerLabel")}
             </dt>
             <dd className="mt-1.5">
-              {webhook.ownerName ? (
+              {isOwnerRestricted ? (
+                <span className="text-xs text-nx-ink-3">
+                  {t("webhooks.flagship.posture.restricted")}
+                </span>
+              ) : webhook.ownerName ? (
                 <CellAvatar
                   name={webhook.ownerName}
                   initials={webhook.ownerInitials ?? undefined}
@@ -483,12 +504,18 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                     layout="stacked"
                     label={t("webhooks.currentFailures")}
                     value={
-                      <span className="tabular-nums">
-                        {numbers.format(webhook.consecutiveFailures)}
-                      </span>
+                      isFieldRestricted("consecutiveFailures") ? (
+                        t("webhooks.flagship.posture.restricted")
+                      ) : (
+                        <span className="tabular-nums">
+                          {numbers.format(webhook.consecutiveFailures)}
+                        </span>
+                      )
                     }
                     valueClassName={
-                      webhook.consecutiveFailures > 0 ? "text-warning" : "text-nx-ink"
+                      !isFieldRestricted("consecutiveFailures") && webhook.consecutiveFailures > 0
+                        ? "text-warning"
+                        : "text-nx-ink"
                     }
                   />
                   <DetailRow

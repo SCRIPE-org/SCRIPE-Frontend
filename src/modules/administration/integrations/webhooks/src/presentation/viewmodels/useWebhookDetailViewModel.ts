@@ -174,7 +174,7 @@ export function useWebhookDetailViewModel(webhookId: string, enabled = true) {
     };
     clearDependent([...webhookKeys.detail(webhookId), tenantScope]);
     clearScopedPrefix(webhookKeys.deliveries(webhookId));
-    clearDependent([...webhookKeys.detail(webhookId), "analytics", tenantScope]);
+    clearScopedPrefix([...webhookKeys.detail(webhookId), "analytics"]);
     clearScopedPrefix([...webhookKeys.detail(webhookId), "dead-letters"]);
   }, [detailDenied, queryClient, tenantScope, webhookId]);
 

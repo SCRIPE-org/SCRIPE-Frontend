@@ -13,6 +13,7 @@ import type {
   WebhookDashboardSummaryParams,
   WebhookOwnerOption,
 } from "../entities/WebhookDashboard";
+import type { WebhookEnvironment } from "../entities/WebhookMetadata";
 import type { CreateWebhookRequest, UpdateWebhookRequest } from "../entities/WebhookRequests";
 
 /**
@@ -26,6 +27,7 @@ export interface IWebhookRepository {
     pageSize: number;
     search?: string;
     isActive?: boolean;
+    environment?: WebhookEnvironment;
   }): Promise<{ items: WebhookSubscriptionListItem[]; totalCount: number }>;
 
   getById(id: string): Promise<WebhookSubscription>;

@@ -6,7 +6,7 @@
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
-import { cn } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
 import { CheckCircle2, Send, TrendingUp, XCircle } from "lucide-react";
 
@@ -18,7 +18,8 @@ interface WebhookStatsCardsProps {
  * Presentation UI component rendering the flat-matte webhook delivery stats strip.
  */
 export function WebhookStatsCards({ webhook }: WebhookStatsCardsProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
 
   const rateClass =
     webhook.totalDeliveries === 0
@@ -32,21 +33,21 @@ export function WebhookStatsCards({ webhook }: WebhookStatsCardsProps) {
   const stats = [
     {
       label: t("webhooks.stats.total"),
-      value: webhook.totalDeliveries.toLocaleString(),
+      value: numbers.format(webhook.totalDeliveries),
       icon: Send,
       valueClass: "text-nx-ink",
       isRate: false,
     },
     {
       label: t("webhooks.stats.successful"),
-      value: webhook.successfulDeliveries.toLocaleString(),
+      value: numbers.format(webhook.successfulDeliveries),
       icon: CheckCircle2,
       valueClass: "text-nx-ink",
       isRate: false,
     },
     {
       label: t("webhooks.stats.failed"),
-      value: webhook.failedDeliveries.toLocaleString(),
+      value: numbers.format(webhook.failedDeliveries),
       icon: XCircle,
       valueClass: webhook.failedDeliveries > 0 ? "text-destructive" : "text-nx-ink",
       isRate: false,
@@ -77,7 +78,12 @@ export function WebhookStatsCards({ webhook }: WebhookStatsCardsProps) {
                 aria-hidden="true"
               />
             </div>
-            <p className={cn("text-2xl font-semibold leading-none tabular-nums", stat.valueClass)}>
+            <p
+              className={cn(
+                "py-0.5 text-2xl font-semibold leading-tight tabular-nums",
+                stat.valueClass,
+              )}
+            >
               {stat.isRate ? <bdi dir="ltr">{stat.value}</bdi> : stat.value}
             </p>
           </div>

@@ -103,7 +103,7 @@ export function WebhookIntelligenceDeck({
       key: "delivered",
       label: t("webhooks.flagship.intelligence.deliveredSeries"),
       color: "var(--nx-accent-fill-border)",
-      areaOpacity: 0.2,
+      areaOpacity: 0.34,
       areaEndOpacity: 0.02,
       lineWidth: 2,
     },

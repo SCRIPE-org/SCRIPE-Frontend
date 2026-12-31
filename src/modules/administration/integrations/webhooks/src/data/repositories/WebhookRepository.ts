@@ -32,6 +32,7 @@ import type {
   WebhookDashboardSummaryParams,
   WebhookOwnerOption,
 } from "../../domain/entities/WebhookDashboard";
+import type { WebhookEnvironment } from "../../domain/entities/WebhookMetadata";
 import { WebhookMapper } from "../mappers/WebhookMapper";
 import { WebhookDashboardMapper } from "../mappers/WebhookDashboardMapper";
 
@@ -49,6 +50,7 @@ export class WebhookRepository implements IWebhookRepository {
     pageSize: number;
     search?: string;
     isActive?: boolean;
+    environment?: WebhookEnvironment;
   }): Promise<{ items: WebhookSubscriptionListItem[]; totalCount: number }> {
     const result = await this.service.getAll(params);
     return {

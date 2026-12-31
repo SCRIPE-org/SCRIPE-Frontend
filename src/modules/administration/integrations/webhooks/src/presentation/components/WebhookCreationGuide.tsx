@@ -104,10 +104,10 @@ const ENV_ICON: Record<WebhookEnvironment, typeof Server> = {
   Development: FlaskConical,
 };
 
-const ENV_TONE: Record<WebhookEnvironment, "lime" | "amber" | "slate"> = {
-  Production: "lime",
+const ENV_TONE: Record<WebhookEnvironment, "sky" | "amber" | "emerald"> = {
+  Production: "sky",
   Staging: "amber",
-  Development: "slate",
+  Development: "emerald",
 };
 
 const SCOPE_LABELS: Record<string, string> = {

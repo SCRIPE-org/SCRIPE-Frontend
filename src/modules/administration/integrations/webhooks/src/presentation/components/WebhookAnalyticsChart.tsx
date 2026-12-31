@@ -35,7 +35,7 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
       label: t("webhooks.analytics.successfulDeliveries"),
       color: "var(--nx-accent-fill-border)",
       stack: "1",
-      areaOpacity: 0.2,
+      areaOpacity: 0.34,
       areaEndOpacity: 0.02,
       lineWidth: 2,
     },

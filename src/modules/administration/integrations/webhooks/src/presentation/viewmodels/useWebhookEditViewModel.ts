@@ -8,7 +8,10 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { integrationsContainer } from "@modules/integrations/di";
+import { useModuleQueryScope } from "@core/cache";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import {
   WEBHOOK_USE_CASE_DEFAULTS,
@@ -22,6 +25,7 @@ import type { WebhookOwnerOption } from "../../domain/entities/WebhookDashboard"
 import type { UpdateWebhookRequest } from "../../domain/entities/WebhookRequests";
 import { isValidWebhookUrl } from "../types/webhookFormTypes";
 import { useWebhookDetailViewModel } from "./useWebhookDetailViewModel";
+import { webhookKeys } from "./useWebhooksViewModel";
 
 export interface WebhookEditDraft {
   name: string;
@@ -103,8 +107,65 @@ export function useWebhookEditViewModel(
   options: UseWebhookEditViewModelOptions = {},
 ) {
   const detailVm = useWebhookDetailViewModel(webhookId, options.enabled ?? true);
+  const queryClient = useQueryClient();
+  const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const restricted = useIsWebhookFieldRestricted();
   const webhook = detailVm.webhook;
+
+  const isEnabled = options.enabled ?? true;
+  const analyticsScopeKey = JSON.stringify([tenantScope, webhookId]);
+  const liveAnalyticsScopeRef = useRef(analyticsScopeKey);
+  const [analyticsDeniedScope, setAnalyticsDeniedScope] = useState<string | null>(null);
+  const analyticsDeniedForScope = analyticsDeniedScope === analyticsScopeKey;
+
+  useLayoutEffect(() => {
+    liveAnalyticsScopeRef.current = analyticsScopeKey;
+  }, [analyticsScopeKey]);
+
+  const analytics7dQuery = useQuery({
+    queryKey: [...webhookKeys.detail(webhookId), "analytics", 7, tenantScope],
+    queryFn: async () => {
+      try {
+        return await integrationsContainer.webhookRepository.getAnalytics(webhookId, 7);
+      } catch (err) {
+        const errStatus =
+          err && typeof err === "object"
+            ? ((err as { status?: number; statusCode?: number }).status ??
+              (err as { statusCode?: number }).statusCode)
+            : undefined;
+        if (
+          (errStatus === 401 || errStatus === 403) &&
+          liveAnalyticsScopeRef.current === analyticsScopeKey
+        ) {
+          setAnalyticsDeniedScope(analyticsScopeKey);
+        }
+        throw err;
+      }
+    },
+    enabled:
+      isEnabled &&
+      isScopeReady &&
+      Boolean(webhookId) &&
+      !detailVm.detailDenied &&
+      !analyticsDeniedForScope,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const analyticsError = analytics7dQuery.error as { status?: number; statusCode?: number } | null;
+  const analyticsDenied =
+    analyticsDeniedForScope ||
+    analyticsError?.status === 401 ||
+    analyticsError?.status === 403 ||
+    analyticsError?.statusCode === 401 ||
+    analyticsError?.statusCode === 403;
+
+  useLayoutEffect(() => {
+    if ((isEnabled && !detailVm.detailDenied && !analyticsDenied) || !webhookId) return;
+    const key = [...webhookKeys.detail(webhookId), "analytics", 7, tenantScope];
+    void queryClient.cancelQueries({ queryKey: key, exact: true });
+    queryClient.removeQueries({ queryKey: key, exact: true });
+  }, [analyticsDenied, detailVm.detailDenied, isEnabled, queryClient, tenantScope, webhookId]);
 
   const sourceKey = webhook
     ? JSON.stringify([
@@ -180,15 +241,22 @@ export function useWebhookEditViewModel(
     });
   };
 
+  const nameRestricted = restricted("name");
+  const descriptionRestricted = restricted("description");
+  const scopeRestricted = restricted("scope");
+  const useCaseRestricted = restricted("useCase");
+  const iconKeyRestricted = restricted("iconKey");
+  const iconColorRestricted = restricted("iconColor");
   const urlRestricted = restricted("url");
   const eventsRestricted = restricted("events");
   const maxRetriesRestricted = restricted("maxRetries");
   const maxConsecutiveFailuresRestricted = restricted("maxConsecutiveFailures");
+  const ownerRestricted = restricted("ownerUserId");
 
   const urlInvalid =
     !urlRestricted && !!draft && (!draft.url.trim() || !isValidWebhookUrl(draft.url));
-  const nameTooLong = !!draft && draft.name.trim().length > 100;
-  const descriptionTooLong = !!draft && draft.description.length > 500;
+  const nameTooLong = !nameRestricted && !!draft && draft.name.trim().length > 100;
+  const descriptionTooLong = !descriptionRestricted && !!draft && draft.description.length > 500;
   const eventsEmpty = !eventsRestricted && !!draft && draft.events.length === 0;
   const retriesNum = draft ? parseIntStrict(draft.maxRetries) : null;
   const maxRetriesInvalid =
@@ -244,13 +312,23 @@ export function useWebhookEditViewModel(
     if (!webhook || !baseline || !draft || !isDirty || hasValidationErrors) return false;
     const patch: UpdateWebhookRequest = {};
     if (!urlRestricted && draft.url.trim() !== baseline.url.trim()) patch.url = draft.url.trim();
-    if (draft.name.trim() !== baseline.name.trim()) patch.name = draft.name.trim();
-    if (draft.description !== baseline.description) patch.description = draft.description;
-    if (draft.scope !== baseline.scope) patch.scope = draft.scope;
+    if (!nameRestricted && draft.name.trim() !== baseline.name.trim()) {
+      patch.name = draft.name.trim();
+    }
+    if (!descriptionRestricted && draft.description !== baseline.description) {
+      patch.description = draft.description;
+    }
+    if (!scopeRestricted && draft.scope !== baseline.scope) patch.scope = draft.scope;
     // Emit "" when clearing optional fields from a non-null baseline (null omits on C# PATCH).
-    if (draft.useCase !== baseline.useCase) patch.useCase = draft.useCase ?? "";
-    if (draft.iconKey !== baseline.iconKey) patch.iconKey = draft.iconKey ?? "";
-    if (draft.iconColor !== baseline.iconColor) patch.iconColor = draft.iconColor ?? "";
+    if (!useCaseRestricted && draft.useCase !== baseline.useCase) {
+      patch.useCase = draft.useCase ?? "";
+    }
+    if (!iconKeyRestricted && draft.iconKey !== baseline.iconKey) {
+      patch.iconKey = draft.iconKey ?? "";
+    }
+    if (!iconColorRestricted && draft.iconColor !== baseline.iconColor) {
+      patch.iconColor = draft.iconColor ?? "";
+    }
     if (!eventsRestricted && !sameEvents(draft.events, baseline.events)) {
       patch.events = [...draft.events];
     }
@@ -264,7 +342,9 @@ export function useWebhookEditViewModel(
     ) {
       patch.maxConsecutiveFailures = thresholdNum;
     }
-    if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId ?? "";
+    if (!ownerRestricted && draft.ownerUserId !== baseline.ownerUserId) {
+      patch.ownerUserId = draft.ownerUserId ?? "";
+    }
     if ("environment" in patch || Object.keys(patch).length === 0) return false;
     detailVm.update(patch);
     return true;
@@ -285,6 +365,12 @@ export function useWebhookEditViewModel(
     updateField,
     selectUseCase,
     ownerOptions,
+    analytics7d:
+      !isEnabled || detailVm.detailDenied || analyticsDenied
+        ? null
+        : (analytics7dQuery.data ?? null),
+    isLoadingAnalytics7d:
+      !isEnabled || detailVm.detailDenied || analyticsDenied ? false : analytics7dQuery.isLoading,
     posturePreview,
     validation: {
       urlInvalid,

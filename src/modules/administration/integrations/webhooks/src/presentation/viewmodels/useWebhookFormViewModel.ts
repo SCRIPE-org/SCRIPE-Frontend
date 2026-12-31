@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useAppStore } from "@core/store/useAppStore";
 import { webhookKeys } from "./useWebhooksViewModel";
+import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
 import {
   WEBHOOK_USE_CASE_DEFAULTS,
@@ -216,6 +217,7 @@ export function useWebhookFormViewModel({
       // the repository commit, but a new security context owns a different cache.
       if (isContextEpochStale(epoch)) return;
       void queryClient.invalidateQueries({ queryKey: webhookKeys.all });
+      void queryClient.invalidateQueries({ queryKey: webhookDashboardKeys.all });
       if (!isCurrent()) return;
       try {
         await saveCustomFieldValues(ownerId);

@@ -20,6 +20,7 @@ import type {
   CreateWebhookJson,
   UpdateWebhookJson,
 } from "../types/WebhookTypes";
+import type { WebhookEnvironment } from "../entities/WebhookMetadata";
 
 /**
  * Webhook list query parameters
@@ -29,6 +30,7 @@ export interface ServiceWebhookListParams {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  environment?: WebhookEnvironment;
 }
 
 /**

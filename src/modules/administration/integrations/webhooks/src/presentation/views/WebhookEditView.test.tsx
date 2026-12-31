@@ -149,27 +149,33 @@ describe("WebhookEditView (flagship dedicated edit screen)", () => {
     expect(repo.update).toHaveBeenCalledWith("wh-edit-1", { name: "Orders Hook v2" });
   });
 
-  it("hides URL input and copy button when url is FLS-restricted while allowing safe metadata saves", async () => {
+  it("hides URL, name, and owner controls when FLS-restricted while omitting redacted fields on save", async () => {
     restrictSet.add("url");
-    repo.getById.mockResolvedValueOnce(makeSubscription({ url: null as never }));
+    restrictSet.add("name");
+    restrictSet.add("ownerUserId");
+    repo.getById.mockResolvedValueOnce(makeSubscription({ url: null as never, name: null }));
 
     renderWithClient(<WebhookEditView webhookId="wh-edit-1" />);
     await waitFor(() =>
-      expect(screen.getByLabelText("webhooks.flagship.wizard.nameLabel")).toBeInTheDocument(),
+      expect(screen.getByLabelText("webhooks.description_field")).toBeInTheDocument(),
     );
 
     expect(screen.queryByLabelText(/webhooks\.url/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("webhooks.flagship.wizard.nameLabel")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "webhooks.copyUrl" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("webhooks.flagship.owner.label")).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("webhooks.flagship.wizard.nameLabel"), {
-      target: { value: "Renamed Under FLS" },
+    fireEvent.change(screen.getByLabelText("webhooks.description_field"), {
+      target: { value: "Updated Description" },
     });
     const saveButton = screen.getByRole("button", { name: "webhooks.flagship.edit.saveChanges" });
     expect(saveButton).toBeEnabled();
     fireEvent.click(saveButton);
 
     await waitFor(() =>
-      expect(repo.update).toHaveBeenCalledWith("wh-edit-1", { name: "Renamed Under FLS" }),
+      expect(repo.update).toHaveBeenCalledWith("wh-edit-1", {
+        description: "Updated Description",
+      }),
     );
   });
 

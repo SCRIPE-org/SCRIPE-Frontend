@@ -77,14 +77,15 @@ export function useWebhooksViewModel(canView: boolean = true) {
     CreateWebhookRequest,
     UpdateWebhookRequest
   >(
-    [...qk.webhooks.lists(), statusFilter],
+    [...qk.webhooks.lists(), statusFilter, environmentFilter],
     {
       getAll: async (params) => {
         const res = await webhookRepository.getAll({
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
-          isActive: statusFilter === "all" ? undefined : statusFilter === "active" ? true : false,
+          isActive: statusFilter === "all" ? undefined : statusFilter === "active",
+          environment: environmentFilter === "all" ? undefined : environmentFilter,
         });
         return {
           items: res.items || [],

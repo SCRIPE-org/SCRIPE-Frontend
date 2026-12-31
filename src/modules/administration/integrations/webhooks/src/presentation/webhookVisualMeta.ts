@@ -85,15 +85,15 @@ export function resolveWebhookIconTone(
 
 export function resolveWebhookEnvironmentBadgeVariant(
   environment?: WebhookEnvironment | string | null,
-): "accent" | "warning" | "secondary" {
+): "info" | "warning" | "success" {
   switch (environment) {
     case "Staging":
       return "warning";
     case "Development":
-      return "secondary";
+      return "success";
     case "Production":
     default:
-      return "accent";
+      return "info";
   }
 }
 
@@ -165,14 +165,21 @@ export function mapWebhookPostureToCardProps(
           }),
   }));
 
-  const recommendations: SecurityPostureRecommendation[] = posture.recommendations.map((rec) => ({
-    id: rec.code,
-    severity: rec.severity,
-    severityLabel: t(`webhooks.flagship.posture.severity.${rec.severity}`),
-    label: t(`webhooks.flagship.posture.recommendations.${rec.code}.title`),
-    actionLabel: options?.onAction ? options.actionLabel : undefined,
-    onAction: options?.onAction ? () => options.onAction?.(rec.actionTarget) : undefined,
-  }));
+  const scopedEventsCheck = posture.checks.find((c) => c.id === "scoped_events");
+  const recommendations: SecurityPostureRecommendation[] = posture.recommendations.map((rec) => {
+    const label =
+      rec.code === "NARROW_EVENTS" && scopedEventsCheck?.detailValue === 0
+        ? t("webhooks.eventsRequired")
+        : t(`webhooks.flagship.posture.recommendations.${rec.code}.title`);
+    return {
+      id: rec.code,
+      severity: rec.severity,
+      severityLabel: t(`webhooks.flagship.posture.severity.${rec.severity}`),
+      label,
+      actionLabel: options?.onAction ? options.actionLabel : undefined,
+      onAction: options?.onAction ? () => options.onAction?.(rec.actionTarget) : undefined,
+    };
+  });
 
   return {
     score: posture.score,

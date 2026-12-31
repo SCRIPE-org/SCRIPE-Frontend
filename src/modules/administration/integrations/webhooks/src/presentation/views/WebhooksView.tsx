@@ -34,6 +34,7 @@ import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { usePermissions } from "@core/hooks/use-permissions";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useRouter } from "@core/routing/navigation";
 import { useModuleQueryScope } from "@core/cache";
@@ -106,6 +107,15 @@ export function WebhooksView() {
   const canCreate =
     usePermission(INTEGRATIONS_PERMISSIONS.WEBHOOKS_CREATE) &&
     hasPermission(INTEGRATIONS_PERMISSIONS.WEBHOOKS_CREATE);
+  const isWebhookFieldRestricted = useIsFieldRestricted("webhooks");
+  const isIntegrationFieldRestricted = useIsFieldRestricted("integrations");
+  const isFieldRestricted = (field: string) =>
+    isWebhookFieldRestricted(field) || isIntegrationFieldRestricted(field);
+  const isUrlRestricted = isFieldRestricted("url");
+  const isNameRestricted = isFieldRestricted("name");
+  const isDescriptionRestricted = isFieldRestricted("description");
+  const isEventsRestricted = isFieldRestricted("events");
+  const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
 
   const {
     vm,
@@ -207,7 +217,7 @@ export function WebhooksView() {
       isLoading: kpiLoading,
       trend:
         summary?.deltaPct != null && Number.isFinite(summary.deltaPct)
-          ? { value: Math.round(summary.deltaPct) }
+          ? { value: Number(summary.deltaPct.toFixed(1)) }
           : undefined,
       sparkline: (
         <ScripeSparkline
@@ -284,22 +294,31 @@ export function WebhooksView() {
   ];
 
   const filteredItems = vm.items.filter((item) => {
-    if (
-      statusFilter === "auto_disabled" &&
-      !item.isAutoDisabled &&
-      !dashboard.autoDisabledIds.has(item.id)
-    ) {
+    const isAuto = item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
+    if (statusFilter === "auto_disabled" && !isAuto) {
       return false;
     }
-    if (environmentFilter !== "all" && (item.environment ?? "Production") !== environmentFilter) {
+    if (statusFilter === "inactive" && isAuto) {
       return false;
     }
     return true;
   });
 
   const displayVm =
-    statusFilter === "auto_disabled" || environmentFilter !== "all"
-      ? { ...vm, items: filteredItems }
+    statusFilter === "auto_disabled" || statusFilter === "inactive"
+      ? {
+          ...vm,
+          items: filteredItems,
+          pagination: {
+            ...vm.pagination,
+            itemsCount:
+              statusFilter === "auto_disabled" && countsKnown
+                ? autoDisabledEndpoints
+                : statusFilter === "inactive" && countsKnown
+                  ? inactiveEndpoints
+                  : filteredItems.length,
+          },
+        }
       : vm;
 
   const refreshAll = () => {
@@ -453,18 +472,30 @@ export function WebhooksView() {
           const iconTone = isAuto
             ? "warning"
             : resolveWebhookIconTone(item.iconColor, item.useCase);
-          const hostOnly = extractSafeWebhookHost(item.url) || item.url;
+          const safeHost = isUrlRestricted ? "" : extractSafeWebhookHost(item.url);
+          const secondaryText = isUrlRestricted
+            ? t("webhooks.flagship.posture.restricted")
+            : safeHost || "—";
+          const primaryText =
+            (!isNameRestricted ? item.name : null) ||
+            (!isDescriptionRestricted ? item.description : null) ||
+            safeHost ||
+            t("webhooks.untitled");
           return (
             <CellIdentity
-              className="max-w-[260px]"
+              className="max-w-[220px]"
               icon={Icon}
               iconTone={iconTone}
               href={`/integrations/webhooks/${item.id}`}
-              primary={<bdi>{item.name || item.description || hostOnly}</bdi>}
+              primary={<bdi>{primaryText}</bdi>}
               secondary={
-                <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
-                  {hostOnly}
-                </bdi>
+                isUrlRestricted ? (
+                  <span className="text-xs text-nx-ink-3">{secondaryText}</span>
+                ) : (
+                  <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+                    {secondaryText}
+                  </bdi>
+                )
               }
             />
           );
@@ -477,12 +508,14 @@ export function WebhooksView() {
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const env = item.environment ?? "Production";
           return (
-            <Badge
-              variant={resolveWebhookEnvironmentBadgeVariant(env)}
-              className="text-xs font-medium"
-            >
-              {t(`webhooks.flagship.environments.${env}`)}
-            </Badge>
+            <div className="w-[100px] whitespace-nowrap">
+              <Badge
+                variant={resolveWebhookEnvironmentBadgeVariant(env)}
+                className="text-xs font-medium"
+              >
+                {t(`webhooks.flagship.environments.${env}`)}
+              </Badge>
+            </div>
           );
         },
       },
@@ -493,13 +526,13 @@ export function WebhooksView() {
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const cfg = SCOPE_CONFIG[item.scope] ?? SCOPE_CONFIG.tenant_only;
           return (
-            <div className="flex flex-col items-start gap-0.5">
-              <Badge variant={cfg.variant} className="text-xs font-normal">
+            <div className="flex w-[116px] flex-col items-start gap-0.5">
+              <Badge variant={cfg.variant} className="max-w-full truncate text-xs font-normal">
                 {t(cfg.labelKey)}
               </Badge>
               {item.tenantName && (
                 <span
-                  className="max-w-[140px] truncate text-xs text-nx-ink-3"
+                  className="max-w-[116px] truncate text-xs text-nx-ink-3"
                   title={item.tenantName}
                 >
                   <bdi>{item.tenantName}</bdi>
@@ -514,14 +547,21 @@ export function WebhooksView() {
         label: t("webhooks.flagship.table.events"),
         priority: "secondary",
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
+          if (isEventsRestricted) {
+            return (
+              <span className="text-xs text-nx-ink-3">
+                {t("webhooks.flagship.posture.restricted")}
+              </span>
+            );
+          }
           if (!item.events.length) {
             return <span className="text-xs text-nx-ink-3">—</span>;
           }
           const first = item.events[0]!;
           const extra = item.events.length - 1;
           return (
-            <div className="flex max-w-[180px] items-center gap-1.5">
-              <Badge variant="secondary" className="max-w-[130px] truncate text-xs font-normal">
+            <div className="flex max-w-[150px] items-center gap-1.5">
+              <Badge variant="secondary" className="max-w-[106px] truncate text-xs font-normal">
                 <span className="truncate">{webhookEventLabel(t, first)}</span>
               </Badge>
               {extra > 0 && (
@@ -541,7 +581,11 @@ export function WebhooksView() {
           const usage = dashboard.usageByWebhookId.get(item.id);
           const count = usage?.deliveriesInPeriod ?? item.totalDeliveries;
           if (!count) {
-            return <span className="text-xs text-nx-ink-3">—</span>;
+            return (
+              <div className="w-[120px]">
+                <span className="text-xs text-nx-ink-3">—</span>
+              </div>
+            );
           }
           const periodTotal = summary?.totalDeliveriesPeriod ?? 0;
           const ceiling = Math.max(periodTotal, count, 1);
@@ -557,13 +601,15 @@ export function WebhooksView() {
             usage?.isAutoDisabled || item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
           const variant = isAuto ? "warning" : rate < 80 ? "danger" : "default";
           return (
-            <UsageMeterCell
-              value={count}
-              max={ceiling}
-              variant={variant}
-              primaryMetric={formatCompactCount(count, language)}
-              secondaryMetric={shareLabel}
-            />
+            <div className="w-[120px]">
+              <UsageMeterCell
+                value={count}
+                max={ceiling}
+                variant={variant}
+                primaryMetric={formatCompactCount(count, language)}
+                secondaryMetric={shareLabel}
+              />
+            </div>
           );
         },
       },
@@ -574,19 +620,23 @@ export function WebhooksView() {
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
-              <CellStatusDot
-                label={t("webhooks.status.autoDisabled")}
-                tone="warning"
-                className="leading-normal [&>span:last-child]:py-0.5"
-              />
+              <div className="min-w-[124px] whitespace-nowrap">
+                <CellStatusDot
+                  label={t("webhooks.status.autoDisabled")}
+                  tone="warning"
+                  className="leading-normal [&>span:last-child]:py-0.5"
+                />
+              </div>
             );
           }
           return (
-            <CellStatusDot
-              label={t(item.isActive ? "webhooks.status.active" : "webhooks.status.inactive")}
-              tone={item.isActive ? "success" : "neutral"}
-              className="leading-normal [&>span:last-child]:py-0.5"
-            />
+            <div className="min-w-[124px] whitespace-nowrap">
+              <CellStatusDot
+                label={t(item.isActive ? "webhooks.status.active" : "webhooks.status.inactive")}
+                tone={item.isActive ? "success" : "neutral"}
+                className="leading-normal [&>span:last-child]:py-0.5"
+              />
+            </div>
           );
         },
       },
@@ -595,7 +645,11 @@ export function WebhooksView() {
         label: t("webhooks.flagship.table.owner"),
         priority: "detail",
         render: (_val: unknown, item: WebhookSubscriptionListItem) =>
-          item.ownerName ? (
+          isOwnerRestricted ? (
+            <span className="text-xs text-nx-ink-3">
+              {t("webhooks.flagship.posture.restricted")}
+            </span>
+          ) : item.ownerName ? (
             <CellAvatar
               name={item.ownerName}
               initials={item.ownerInitials ?? undefined}

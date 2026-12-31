@@ -547,6 +547,32 @@ describe("Webhook flagship dashboard, owner options, and edit viewmodels", () =>
     expect(ownerClient.client.getQueryData(ownerSibling)).toHaveLength(1);
   });
 
+  it("passes server-side environment filter to getAll and evicts analytics(7) cache on 403/disabled", async () => {
+    const { client, wrapper } = createWrapper();
+    const listHook = renderHook(() => useWebhooksViewModel(true), { wrapper });
+    await waitFor(() => expect(repo.getAll).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      listHook.result.current.setEnvironmentFilter("Staging");
+    });
+    await waitFor(() =>
+      expect(repo.getAll).toHaveBeenLastCalledWith(
+        expect.objectContaining({ environment: "Staging" }),
+      ),
+    );
+
+    const siblingKey = ["webhooks", "detail", "wh-1", "analytics", 7, "scope-b"];
+    client.setQueryData(siblingKey, { totalEvents: 99 });
+    repo.getAnalytics.mockRejectedValueOnce({ status: 403, message: "forbidden" });
+    const editHook = renderHook(() => useWebhookEditViewModel("wh-1"), { wrapper });
+    await waitFor(() => expect(repo.getAnalytics).toHaveBeenCalledWith("wh-1", 7));
+    await waitFor(() => expect(editHook.result.current.analytics7d).toBeNull());
+    expect(
+      client.getQueryData(["webhooks", "detail", "wh-1", "analytics", 7, "scope-a"]),
+    ).toBeUndefined();
+    expect(client.getQueryData(siblingKey)).toEqual({ totalEvents: 99 });
+  });
+
   it("maintains exact 1:1 EN/AR key and interpolation parity with zero fake X-SCRIPE-Signature labels", () => {
     expect(collectTokenSignatures(ar)).toEqual(collectTokenSignatures(en));
   });
