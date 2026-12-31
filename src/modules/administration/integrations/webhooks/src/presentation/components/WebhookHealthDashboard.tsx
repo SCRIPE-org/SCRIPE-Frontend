@@ -157,13 +157,9 @@ export function WebhookHealthDashboard({ summary, isLoading }: WebhookHealthDash
           label={t("webhooks.health.retrying")}
           value={number.format(summary.totalRetrying)}
           hint={
-            summary.avgLatencyMs > 0 ? (
-              <bdi dir="ltr">
-                {t("webhooks.health.avgLatency", { ms: summary.avgLatencyMs.toFixed(0) })}
-              </bdi>
-            ) : (
-              t("webhooks.health.idle")
-            )
+            summary.avgLatencyMs > 0
+              ? t("webhooks.health.avgLatency", { ms: summary.avgLatencyMs.toFixed(0) })
+              : t("webhooks.health.idle")
           }
           icon={RefreshCw}
         />

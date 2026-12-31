@@ -223,12 +223,14 @@ describe("Webhook ViewModels security and transient secret custody", () => {
       { wrapper, initialProps: "wh-1" },
     );
     await waitFor(() => expect(result.current.webhook).not.toBeNull());
-    expect(result.current.isSecretVisible).toBe(false);
+    expect("isSecretVisible" in result.current).toBe(false);
+    expect("toggleSecretVisibility" in result.current).toBe(false);
 
     await act(async () => result.current.rotateSecret());
     await waitFor(() => expect(result.current.rotatedSecret).toBe(transient));
     expect(result.current.rotatedPreviousSecretExpiresAt).toBe(expiresAt);
-    expect(result.current.isSecretVisible).toBe(false);
+    expect("isSecretVisible" in result.current).toBe(false);
+    expect("toggleSecretVisibility" in result.current).toBe(false);
     expect(
       JSON.stringify(
         client

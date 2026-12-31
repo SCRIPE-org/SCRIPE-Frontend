@@ -244,7 +244,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
       />
 
       {/* ─── Unified endpoint identity strip ─────────────────── */}
-      <dl className="grid grid-cols-1 rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 lg:grid-cols-4 sm:[&>div:nth-child(even)]:border-s sm:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s [&>div]:border-nx-line">
+      <dl className="grid grid-cols-1 rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 lg:grid-cols-4 sm:[&>div:nth-child(even)]:border-s sm:max-lg:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s [&>div]:border-nx-line">
         <div className="min-w-0 px-4 py-3.5">
           <dt className="text-xs font-medium text-nx-ink-3">{t("webhooks.url")}</dt>
           <dd className="mt-1 flex min-w-0 items-center justify-between gap-2">

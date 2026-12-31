@@ -425,9 +425,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
     activeTab,
     setActiveTab,
 
-    // Secret (one-time rotation custody + temporary no-op shims until WV3 updates views)
-    isSecretVisible: false,
-    toggleSecretVisibility: () => {},
+    // Secret (one-time rotation custody only — never exposed on ordinary GET reads)
     rotatedSecret:
       !detailDenied && rotationReveal?.scopeKey === scopeKey ? rotationReveal.secret : null,
     rotatedPreviousSecretExpiresAt:
