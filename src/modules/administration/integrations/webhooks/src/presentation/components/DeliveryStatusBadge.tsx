@@ -2,13 +2,15 @@
  * DeliveryStatusBadge
  *
  * Enhanced badge for delivery lifecycle status:
- * Pending → Delivered → Retrying → DeadLettered
+ * Pending -> Delivered -> Retrying -> DeadLettered
  */
 "use client";
 
+import type { ElementType } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
-import { CheckCircle2, Clock, RefreshCw, Skull } from "lucide-react";
+import { cn } from "@core/common/utils";
+import { AlertOctagon, CheckCircle2, Clock, RefreshCw } from "lucide-react";
 import type { DeliveryStatus } from "../../domain/entities/Webhook";
 
 interface DeliveryStatusBadgeProps {
@@ -20,35 +22,34 @@ const STATUS_CONFIG: Record<
   DeliveryStatus,
   {
     labelKey: string;
-    icon: React.ElementType;
+    icon: ElementType;
     className: string;
   }
 > = {
   Pending: {
     labelKey: "webhooks.deliveryStatus.pending",
     icon: Clock,
-    className: "bg-nx-raised text-nx-ink-2 border-nx-line",
+    className: "border-nx-line bg-nx-raised text-nx-ink-2",
   },
   Delivered: {
     labelKey: "webhooks.deliveryStatus.delivered",
     icon: CheckCircle2,
-    className: "bg-success/10 text-success border-success/30",
+    className: "border-success/30 bg-success/10 text-success",
   },
   Retrying: {
     labelKey: "webhooks.deliveryStatus.retrying",
     icon: RefreshCw,
-    className: "bg-warning/10 text-warning border-warning/30",
+    className: "border-warning/30 bg-warning/10 text-warning",
   },
   DeadLettered: {
     labelKey: "webhooks.deliveryStatus.deadLettered",
-    icon: Skull,
-    className: "bg-destructive/10 text-destructive border-destructive/30",
+    icon: AlertOctagon,
+    className: "border-destructive/30 bg-destructive/10 text-destructive",
   },
 };
 
 /**
  * Presentation UI component rendering the delivery status badge.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
  */
 export function DeliveryStatusBadge({ status, className }: DeliveryStatusBadgeProps) {
   const { t } = useI18n();
@@ -56,8 +57,11 @@ export function DeliveryStatusBadge({ status, className }: DeliveryStatusBadgePr
   const Icon = config.icon;
 
   return (
-    <Badge variant="outline" className={`gap-1 text-xs ${config.className} ${className ?? ""}`}>
-      <Icon className="h-3 w-3" aria-hidden="true" />
+    <Badge
+      variant="outline"
+      className={cn("gap-1 py-0.5 text-xs leading-normal", config.className, className)}
+    >
+      <Icon className="size-3" strokeWidth={1.75} aria-hidden="true" />
       {t(config.labelKey)}
     </Badge>
   );

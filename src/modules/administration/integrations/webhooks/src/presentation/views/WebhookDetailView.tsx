@@ -452,6 +452,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           isReplayingAll={vm.isReplayingAll}
           isLoading={vm.isLoadingDeadLetters}
           canReplay={canUpdate}
+          isWebhookActive={webhook.isActive}
+          onActivate={vm.toggle}
+          isActivating={vm.isToggling}
         />
       </TabsContent>
 
