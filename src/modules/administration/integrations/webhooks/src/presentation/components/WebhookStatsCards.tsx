@@ -1,69 +1,88 @@
 /**
  * WebhookStatsCards
  *
- * KPI cards showing Total / Successful / Failed deliveries + Success Rate.
- * Composes the core StatCard — the single KPI surface — so tone maps to
- * semantic tokens and reads correctly in both themes and any tenant palette.
+ * Flat-matte Nexus KPI cards showing Total / Successful / Failed deliveries + Success Rate.
  */
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
-import { StatCard, type StatTone } from "@core/ui/stat-card";
+import { cn } from "@core/common/utils";
 import type { WebhookSubscription } from "../../domain/entities/Webhook";
-import { Send, CheckCircle2, XCircle, TrendingUp } from "lucide-react";
+import { CheckCircle2, Send, TrendingUp, XCircle } from "lucide-react";
 
 interface WebhookStatsCardsProps {
   webhook: WebhookSubscription;
 }
 
 /**
- * Presentation UI component rendering the webhook stats cards.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Presentation UI component rendering the flat-matte webhook delivery stats strip.
  */
 export function WebhookStatsCards({ webhook }: WebhookStatsCardsProps) {
   const { t } = useI18n();
 
-  const rateTone: StatTone =
-    webhook.successRate >= 95 ? "success" : webhook.successRate >= 80 ? "warning" : "danger";
+  const rateClass =
+    webhook.totalDeliveries === 0
+      ? "text-nx-ink"
+      : webhook.successRate >= 95
+        ? "text-success"
+        : webhook.successRate >= 80
+          ? "text-warning"
+          : "text-destructive";
 
-  const stats: { label: string; value: string; icon: typeof Send; tone: StatTone }[] = [
+  const stats = [
     {
       label: t("webhooks.stats.total"),
       value: webhook.totalDeliveries.toLocaleString(),
       icon: Send,
-      tone: "info",
+      valueClass: "text-nx-ink",
+      isRate: false,
     },
     {
       label: t("webhooks.stats.successful"),
       value: webhook.successfulDeliveries.toLocaleString(),
       icon: CheckCircle2,
-      tone: "success",
+      valueClass: "text-nx-ink",
+      isRate: false,
     },
     {
       label: t("webhooks.stats.failed"),
       value: webhook.failedDeliveries.toLocaleString(),
       icon: XCircle,
-      tone: "danger",
+      valueClass: webhook.failedDeliveries > 0 ? "text-destructive" : "text-nx-ink",
+      isRate: false,
     },
     {
       label: t("webhooks.stats.successRate"),
       value: webhook.totalDeliveries > 0 ? `${webhook.successRate.toFixed(1)}%` : "—",
       icon: TrendingUp,
-      tone: rateTone,
+      valueClass: rateClass,
+      isRate: webhook.totalDeliveries > 0,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {stats.map((stat) => (
-        <StatCard
-          key={stat.label}
-          label={stat.label}
-          value={stat.value}
-          icon={stat.icon}
-          tone={stat.tone}
-        />
-      ))}
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {stats.map((stat) => {
+        const Icon = stat.icon;
+        return (
+          <div
+            key={stat.label}
+            className="flex flex-col justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-xs font-medium text-nx-ink-2">{stat.label}</span>
+              <Icon
+                className="size-4 shrink-0 text-nx-ink-3"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+            <p className={cn("text-2xl font-semibold leading-none tabular-nums", stat.valueClass)}>
+              {stat.isRate ? <bdi dir="ltr">{stat.value}</bdi> : stat.value}
+            </p>
+          </div>
+        );
+      })}
     </div>
   );
 }
