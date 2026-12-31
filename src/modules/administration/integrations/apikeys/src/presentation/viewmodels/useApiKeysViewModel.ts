@@ -47,7 +47,7 @@ export const apiKeyKeys = {
 /**
  * Documentation for module export
  */
-export function useApiKeysViewModel() {
+export function useApiKeysViewModel(canView: boolean) {
   const { apiKeyRepository } = integrationsContainer;
   const { t, language } = useI18n();
   const feedback = useApiKeyFeedbackTranslation();
@@ -85,7 +85,7 @@ export function useApiKeysViewModel() {
         return {} as ApiKey;
       },
     },
-    { deferSuccessEffects: true },
+    { enabled: canView, deferSuccessEffects: true },
   );
 
   // A confirmed action can outlive the row, workspace or permission that opened it.
@@ -97,7 +97,7 @@ export function useApiKeysViewModel() {
   const hideScopes = restricted("scopes");
   const hideStatus = isApiKeyLifecycleRestricted(restricted);
   const allowRevoke = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_DELETE);
-  const canRevoke = allowRevoke && !hideStatus;
+  const canRevoke = canView && allowRevoke && !hideStatus;
   // The list API supports paging only. Never send search text or infer other pages' status.
   const filterScope = JSON.stringify([
     epoch,
@@ -105,6 +105,7 @@ export function useApiKeysViewModel() {
     tenantScope,
     vm.page,
     vm.pageSize,
+    canView,
     hideName,
     hideStatus,
     hideScopes,
@@ -115,10 +116,11 @@ export function useApiKeysViewModel() {
     status: ApiKey["status"] | null;
     code: string | null;
   }>({ scope: filterScope, name: "", status: null, code: null });
+  const visibleItems = canView ? vm.items : [];
   const pageScopes = indexApiKeyScopes(
     hideScopes || vm.isPlaceholderData || vm.error || !isScopeReady
       ? []
-      : vm.items.flatMap((item) => item.scopesList ?? []),
+      : visibleItems.flatMap((item) => item.scopesList ?? []),
   );
   const scopeCodes = [...pageScopes.values()].sort();
   const selectedScope =
@@ -132,7 +134,7 @@ export function useApiKeysViewModel() {
   const searchValue = hideName ? "" : filters.name;
   const selectedStatus = hideStatus ? null : filters.status;
   const term = searchValue.trim().toLowerCase();
-  const pageItems = vm.items.filter(
+  const pageItems = visibleItems.filter(
     (item) =>
       (!term || item.name.toLowerCase().includes(term)) &&
       (selectedCode === undefined ||

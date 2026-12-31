@@ -1,3 +1,4 @@
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, renderHook, within, waitFor } from "@testing-library/react";
@@ -142,6 +143,27 @@ describe("API key list revocation", () => {
     Object.assign(copy, { language: "en", restricted: "", field: "name", denied: "" });
     Object.assign(scope, { tenantScope: "one", tenantSegment: "t1", epoch: 1, allowed: true });
     getAll.mockResolvedValue({ items: [row], totalCount: 1 });
+  });
+
+  it("waits for view access before fetching and announces only the pending list", async () => {
+    copy.denied = "apikeys.view";
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const content = () => (
+      <QueryClientProvider client={client}>
+        <ApiKeysView />
+      </QueryClientProvider>
+    );
+    const view = render(content());
+    expect(useNavigationStore.getState().breadcrumbOverride).toBe("apikeys.title");
+    expect(getAll).not.toHaveBeenCalled();
+    expect(view.queryByText("common.loading")).toBeNull();
+
+    copy.denied = "";
+    view.rerender(content());
+    expect(useNavigationStore.getState().breadcrumbOverride).toBeNull();
+    expect(view.getByRole("status")).toHaveTextContent("common.loading");
+    await waitFor(() => expect(view.queryByText("common.loading")).toBeNull());
+    expect(getAll).toHaveBeenCalledTimes(1);
   });
 
   it("shows the guided create action only with current create access", async () => {
@@ -462,16 +484,24 @@ describe("API key list revocation", () => {
     expect(row.copyWith({ isActive: false }).status).toBe("unknown");
     expect(row.copyWith({ expiresAt: "invalid" }).status).toBe("unknown");
   });
-  it.each([
-    ["apikeys.view", "recordExperience.actions.viewDetails", "apikeys.revoke"],
-    ["apikeys.delete", "apikeys.revoke", "recordExperience.actions.viewDetails"],
-  ] as const)("honors the independent %s permission", async (denied, hidden, visible) => {
-    copy.denied = denied;
-    const { menu } = await mountList();
-    const choices = await menu();
-    expect(choices.queryByRole("menuitem", { name: hidden })).toBeNull();
-    expect(choices.getByRole("menuitem", { name: visible })).toBeTruthy();
+  it("hides cached rows immediately when view access is lost", async () => {
+    const { latest, rerender } = await mountList();
+    copy.denied = "apikeys.view";
+    rerender();
+    expect(latest().viewModel.items).toEqual([]);
+    expect(getAll).toHaveBeenCalledOnce();
   });
+
+  it.each([["apikeys.delete", "apikeys.revoke", "recordExperience.actions.viewDetails"]] as const)(
+    "honors the independent %s permission",
+    async (denied, hidden, visible) => {
+      copy.denied = denied;
+      const { menu } = await mountList();
+      const choices = await menu();
+      expect(choices.queryByRole("menuitem", { name: hidden })).toBeNull();
+      expect(choices.getByRole("menuitem", { name: visible })).toBeTruthy();
+    },
+  );
 
   it("discards a pending confirmation if lifecycle access disappears and returns", async () => {
     const { request, dialog, rerender } = await mountList();
@@ -614,11 +644,12 @@ describe("API key list revocation", () => {
     scope.allowed = false;
     rerender();
     expect(dialog()).toBeNull();
+    expect(getAll).toHaveBeenCalledOnce();
     scope.allowed = true;
     rerender();
     expect(dialog()).toBeNull();
     expect(revoke).not.toHaveBeenCalled();
-    expect(getAll).toHaveBeenCalledOnce();
+    await waitFor(() => expect(getAll).toHaveBeenCalledTimes(2));
   });
 
   it("explains a revocation conflict and refreshes without repeating the action", async () => {

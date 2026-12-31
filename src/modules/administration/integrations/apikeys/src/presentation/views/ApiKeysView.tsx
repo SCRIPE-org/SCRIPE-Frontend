@@ -8,6 +8,7 @@ import { GenericCrudView, CellStatusDot } from "@core/crud";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
+import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useRestrictedFields } from "@core/hooks/use-restricted-fields";
 import { usePermission } from "@core/hooks/use-permission";
 import { usePermissions } from "@core/hooks/use-permissions";
@@ -114,7 +115,8 @@ export function ApiKeysView() {
     catalog,
     unconfirmed,
     hasReceipt,
-  } = useApiKeysViewModel();
+  } = useApiKeysViewModel(canView);
+  useBreadcrumbOverride(!canView && !vm.isCreateModalOpen ? t("apikeys.title") : null);
   const configBase = getConfigBase();
   const integrationFields = useRestrictedFields("integrations");
 
@@ -370,15 +372,18 @@ export function ApiKeysView() {
       onClose={clearGeneratedKey}
     >
       <Activity mode={vm.isCreateModalOpen ? "hidden" : "visible"}>
-        <GenericCrudView
-          viewModel={vm.isCreateModalOpen ? { ...vm, isCreateModalOpen: false } : vm}
-          config={config}
-          emptyState={
-            searching || selectedStatus ? (
-              <p className="p-5 text-sm text-nx-ink-2">{t("apikeys.list.noMatch")}</p>
-            ) : undefined
-          }
-        />
+        <output className="sr-only">{canView && vm.loading ? t("common.loading") : null}</output>
+        <div className="contents" aria-busy={canView && vm.loading}>
+          <GenericCrudView
+            viewModel={vm.isCreateModalOpen ? { ...vm, isCreateModalOpen: false } : vm}
+            config={config}
+            emptyState={
+              searching || selectedStatus ? (
+                <p className="p-5 text-sm text-nx-ink-2">{t("apikeys.list.noMatch")}</p>
+              ) : undefined
+            }
+          />
+        </div>
       </Activity>
       {vm.isCreateModalOpen && (
         <ApiKeyCreationGuide
