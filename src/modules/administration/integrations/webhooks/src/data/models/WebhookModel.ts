@@ -19,7 +19,16 @@ export interface WebhookSubscriptionJson {
   tenantId: string | null;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
   secret: string;
@@ -46,7 +55,15 @@ export interface WebhookListItemJson {
   scope: string;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
   lastDeliveryAt: string | null;
@@ -170,12 +187,77 @@ export interface WebhookHealthSummaryJson {
   avgLatencyMs: number;
 }
 
+export interface WebhookOwnerOptionJson {
+  userId?: string | null;
+  displayName?: string | null;
+  initials?: string | null;
+}
+
+export interface WebhookDailyDeliveryTrendPointJson {
+  date?: string | null;
+  delivered?: number | null;
+  failed?: number | null;
+  avgLatencyMs?: number | null;
+}
+
+export interface WebhookTopEndpointItemJson {
+  id?: string | null;
+  name?: string | null;
+  urlHost?: string | null;
+  description?: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  deliveriesInPeriod?: number | null;
+  deliveredCount?: number | null;
+  failedCount?: number | null;
+  successRatePct?: number | null;
+  isAutoDisabled?: boolean | null;
+}
+
+export interface WebhookEndpointUsageItemJson {
+  subscriptionId?: string | null;
+  deliveriesInPeriod?: number | null;
+  successRatePct?: number | null;
+  failedCount?: number | null;
+  consecutiveFailures?: number | null;
+  isAutoDisabled?: boolean | null;
+}
+
+export interface WebhookDashboardSummaryJson {
+  days?: number | null;
+  totalEndpoints?: number | null;
+  activeEndpoints?: number | null;
+  disabledEndpoints?: number | null;
+  autoDisabledEndpoints?: number | null;
+  totalDeliveriesPeriod?: number | null;
+  previousPeriodDeliveries?: number | null;
+  deltaPct?: number | null;
+  deliveredCount?: number | null;
+  failedCount?: number | null;
+  deadLetteredCount?: number | null;
+  retryingCount?: number | null;
+  successRatePct?: number | null;
+  avgLatencyMs?: number | null;
+  dailyTrend?: WebhookDailyDeliveryTrendPointJson[] | null;
+  topEndpoints?: WebhookTopEndpointItemJson[] | null;
+  perEndpointUsage?: WebhookEndpointUsageItemJson[] | null;
+  autoDisabledIds?: string[] | null;
+}
+
 /**
  * Interface defining property specifications, keys types, and structural contract rules for create webhook json.
  */
 export interface CreateWebhookJson {
   url: string;
+  name?: string | null;
   description?: string;
+  environment?: string;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
   events: string[];
   scope?: string;
   maxRetries?: number;
@@ -187,7 +269,12 @@ export interface CreateWebhookJson {
  */
 export interface UpdateWebhookJson {
   url?: string;
+  name?: string | null;
   description?: string;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
   events?: string[];
   scope?: string;
   maxRetries?: number;
@@ -225,6 +312,15 @@ export class WebhookSubscriptionModel {
     public readonly successRate: number,
     public readonly createdAt: string,
     public readonly modifiedAt: string | null,
+    public readonly name?: string | null,
+    public readonly environment?: string | number | null,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
+    public readonly ownerName?: string | null,
+    public readonly ownerEmail?: string | null,
+    public readonly ownerInitials?: string | null,
   ) {}
 
   static fromJson(json: WebhookSubscriptionJson): WebhookSubscriptionModel {
@@ -251,6 +347,15 @@ export class WebhookSubscriptionModel {
       json.successRate,
       json.createdAt,
       json.modifiedAt,
+      json.name,
+      json.environment,
+      json.useCase,
+      json.iconKey,
+      json.iconColor,
+      json.ownerUserId,
+      json.ownerName,
+      json.ownerEmail,
+      json.ownerInitials,
     );
   }
 
@@ -261,7 +366,16 @@ export class WebhookSubscriptionModel {
       tenantId: this.tenantId,
       tenantName: this.tenantName,
       url: this.url,
+      name: this.name,
       description: this.description,
+      environment: this.environment,
+      useCase: this.useCase,
+      iconKey: this.iconKey,
+      iconColor: this.iconColor,
+      ownerUserId: this.ownerUserId,
+      ownerName: this.ownerName,
+      ownerEmail: this.ownerEmail,
+      ownerInitials: this.ownerInitials,
       events: this.events,
       isActive: this.isActive,
       secret: this.secret,
@@ -300,6 +414,14 @@ export class WebhookListItemModel {
     public readonly totalDeliveries: number,
     public readonly successfulDeliveries: number,
     public readonly failedDeliveries: number,
+    public readonly name?: string | null,
+    public readonly environment?: string | number | null,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
+    public readonly ownerName?: string | null,
+    public readonly ownerInitials?: string | null,
   ) {}
 
   static fromJson(json: WebhookListItemJson): WebhookListItemModel {
@@ -317,6 +439,14 @@ export class WebhookListItemModel {
       json.totalDeliveries,
       json.successfulDeliveries,
       json.failedDeliveries,
+      json.name,
+      json.environment,
+      json.useCase,
+      json.iconKey,
+      json.iconColor,
+      json.ownerUserId,
+      json.ownerName,
+      json.ownerInitials,
     );
   }
 }
@@ -332,12 +462,24 @@ export class CreateWebhookModel {
     public readonly scope?: string,
     public readonly maxRetries?: number,
     public readonly maxConsecutiveFailures?: number,
+    public readonly name?: string | null,
+    public readonly environment?: string,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
   ) {}
 
   toJson(): CreateWebhookJson {
     return {
       url: this.url,
+      name: this.name,
       description: this.description,
+      environment: this.environment,
+      useCase: this.useCase,
+      iconKey: this.iconKey,
+      iconColor: this.iconColor,
+      ownerUserId: this.ownerUserId,
       events: this.events,
       scope: this.scope,
       maxRetries: this.maxRetries,
@@ -357,12 +499,22 @@ export class UpdateWebhookModel {
     public readonly scope?: string,
     public readonly maxRetries?: number,
     public readonly maxConsecutiveFailures?: number,
+    public readonly name?: string | null,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
   ) {}
 
   toJson(): UpdateWebhookJson {
     return {
       url: this.url,
+      name: this.name,
       description: this.description,
+      useCase: this.useCase,
+      iconKey: this.iconKey,
+      iconColor: this.iconColor,
+      ownerUserId: this.ownerUserId,
       events: this.events,
       scope: this.scope,
       maxRetries: this.maxRetries,

@@ -17,6 +17,8 @@ export type {
   WebhookTestResultJson,
   WebhookAnalyticsJson,
   WebhookHealthSummaryJson,
+  WebhookDashboardSummaryJson,
+  WebhookOwnerOptionJson,
   CreateWebhookJson,
   UpdateWebhookJson,
 } from "../../data/models/WebhookModel";

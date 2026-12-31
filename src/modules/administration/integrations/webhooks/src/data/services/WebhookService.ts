@@ -13,6 +13,7 @@ import type {
   ServiceWebhookListParams,
   ServiceDeliveryLogParams,
   ServiceDeadLetterParams,
+  ServiceWebhookDashboardParams,
 } from "../../domain/interfaces/IWebhookService";
 import type {
   WebhookSubscriptionJson,
@@ -22,10 +23,17 @@ import type {
   WebhookTestResultJson,
   WebhookAnalyticsJson,
   WebhookHealthSummaryJson,
+  WebhookDashboardSummaryJson,
+  WebhookOwnerOptionJson,
   CreateWebhookJson,
   UpdateWebhookJson,
 } from "../models/WebhookModel";
 import { WEBHOOKS_ENDPOINTS } from "./webhooks.endpoints";
+
+function clampDays(days?: number): number {
+  if (typeof days !== "number" || !Number.isFinite(days)) return 30;
+  return Math.min(90, Math.max(1, Math.round(days)));
+}
 
 /**
  * Http API network service for webhook.
@@ -115,6 +123,20 @@ export class WebhookService implements IWebhookService {
 
   async getHealthSummary(): Promise<WebhookHealthSummaryJson> {
     return this.api.get(WEBHOOKS_ENDPOINTS.HEALTH);
+  }
+
+  async getDashboardSummary(
+    params?: ServiceWebhookDashboardParams,
+  ): Promise<WebhookDashboardSummaryJson> {
+    const url = buildUrl(WEBHOOKS_ENDPOINTS.DASHBOARD_SUMMARY, {
+      days: clampDays(params?.days),
+      environment: params?.environment,
+    });
+    return this.api.get(url);
+  }
+
+  async getOwnerOptions(): Promise<WebhookOwnerOptionJson[]> {
+    return this.api.get(WEBHOOKS_ENDPOINTS.OWNER_OPTIONS);
   }
 
   // ─── Dead Letter Queue ────────────────────────────

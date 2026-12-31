@@ -8,6 +8,11 @@ import type {
   WebhookAnalytics,
   WebhookHealthSummary,
 } from "../entities/Webhook";
+import type {
+  WebhookDashboardSummary,
+  WebhookDashboardSummaryParams,
+  WebhookOwnerOption,
+} from "../entities/WebhookDashboard";
 import type { CreateWebhookRequest, UpdateWebhookRequest } from "../entities/WebhookRequests";
 
 /**
@@ -55,6 +60,8 @@ export interface IWebhookRepository {
   // ─── Analytics & Health ────────────────────────────────────
   getAnalytics(subscriptionId: string, days?: number): Promise<WebhookAnalytics>;
   getHealthSummary(): Promise<WebhookHealthSummary>;
+  getDashboardSummary(params?: WebhookDashboardSummaryParams): Promise<WebhookDashboardSummary>;
+  getOwnerOptions(): Promise<WebhookOwnerOption[]>;
 
   // ─── Dead Letter Queue ─────────────────────────────────────
   getDeadLetters(params: {

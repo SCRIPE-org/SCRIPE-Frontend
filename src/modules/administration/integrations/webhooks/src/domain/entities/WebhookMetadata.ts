@@ -1,0 +1,114 @@
+/**
+ * Closed Webhook flagship metadata allowlists, environment helpers, and safe host utilities.
+ *
+ * Mirrors the locked backend allowlists so UI selections and live validation match
+ * server-side enforcement without exposing arbitrary CSS, SVG, or URL/token leaks.
+ */
+
+export const WEBHOOK_ENVIRONMENTS = ["Production", "Staging", "Development"] as const;
+export type WebhookEnvironment = (typeof WEBHOOK_ENVIRONMENTS)[number];
+
+export const WEBHOOK_USE_CASES = [
+  "system_integration",
+  "mobile_app",
+  "analytics",
+  "automation",
+  "connector",
+  "testing",
+  "custom",
+] as const;
+export type WebhookUseCase = (typeof WEBHOOK_USE_CASES)[number];
+
+export const WEBHOOK_ICON_KEYS = [
+  "server",
+  "smartphone",
+  "bar-chart-3",
+  "zap",
+  "plug",
+  "flask-conical",
+  "key-round",
+  "shield",
+  "globe",
+  "database",
+  "webhook",
+  "code-2",
+  "cpu",
+  "layers",
+] as const;
+export type WebhookIconKey = (typeof WEBHOOK_ICON_KEYS)[number];
+
+export const WEBHOOK_ICON_COLORS = [
+  "lime",
+  "sky",
+  "violet",
+  "amber",
+  "emerald",
+  "rose",
+  "slate",
+] as const;
+export type WebhookIconColor = (typeof WEBHOOK_ICON_COLORS)[number];
+
+export interface WebhookUseCaseDefault {
+  readonly iconKey: WebhookIconKey;
+  readonly iconColor: WebhookIconColor;
+}
+
+export const WEBHOOK_USE_CASE_DEFAULTS: Record<WebhookUseCase, WebhookUseCaseDefault> = {
+  system_integration: { iconKey: "webhook", iconColor: "sky" },
+  automation: { iconKey: "zap", iconColor: "lime" },
+  mobile_app: { iconKey: "smartphone", iconColor: "emerald" },
+  analytics: { iconKey: "bar-chart-3", iconColor: "amber" },
+  connector: { iconKey: "plug", iconColor: "violet" },
+  testing: { iconKey: "flask-conical", iconColor: "slate" },
+  custom: { iconKey: "globe", iconColor: "slate" },
+};
+
+export const WEBHOOK_SIGNATURE_HEADER = "X-Webhook-Signature";
+export const WEBHOOK_TIMESTAMP_HEADER = "X-Webhook-Timestamp";
+
+const ENVIRONMENT_SET: ReadonlySet<string> = new Set(WEBHOOK_ENVIRONMENTS);
+const USE_CASE_SET: ReadonlySet<string> = new Set(WEBHOOK_USE_CASES);
+const ICON_KEY_SET: ReadonlySet<string> = new Set(WEBHOOK_ICON_KEYS);
+const ICON_COLOR_SET: ReadonlySet<string> = new Set(WEBHOOK_ICON_COLORS);
+
+export function isWebhookEnvironment(value: unknown): value is WebhookEnvironment {
+  return typeof value === "string" && ENVIRONMENT_SET.has(value);
+}
+
+export function isWebhookUseCase(value: unknown): value is WebhookUseCase {
+  return typeof value === "string" && USE_CASE_SET.has(value);
+}
+
+export function isWebhookIconKey(value: unknown): value is WebhookIconKey {
+  return typeof value === "string" && ICON_KEY_SET.has(value);
+}
+
+export function isWebhookIconColor(value: unknown): value is WebhookIconColor {
+  return typeof value === "string" && ICON_COLOR_SET.has(value);
+}
+
+export function resolveWebhookOwnerInitials(displayName?: string | null): string {
+  const trimmed = displayName?.trim() ?? "";
+  if (!trimmed) return "";
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase();
+}
+
+/**
+ * Extracts strictly `scheme://host[:port]` (zero path, query string, token, userinfo, or fragment)
+ * for dashboard summaries and top-endpoint rankings.
+ */
+export function extractSafeWebhookHost(rawUrl: string | null | undefined): string {
+  const trimmed = rawUrl?.trim() ?? "";
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    const protocol = parsed.protocol.toLowerCase();
+    if (protocol !== "https:" && protocol !== "http:") return "";
+    if (!parsed.hostname) return "";
+    return `${protocol}//${parsed.host.toLowerCase()}`;
+  } catch {
+    return "";
+  }
+}

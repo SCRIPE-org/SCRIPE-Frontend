@@ -7,9 +7,22 @@
  * @module webhooks/domain
  */
 
+import type {
+  WebhookEnvironment,
+  WebhookIconColor,
+  WebhookIconKey,
+  WebhookUseCase,
+} from "./WebhookMetadata";
+
 export interface CreateWebhookRequest {
   url: string;
+  name?: string | null;
   description?: string;
+  environment?: WebhookEnvironment;
+  useCase?: WebhookUseCase | null;
+  iconKey?: WebhookIconKey | null;
+  iconColor?: WebhookIconColor | null;
+  ownerUserId?: string | null;
   events: string[];
   scope?: string;
   maxRetries?: number;
@@ -18,11 +31,16 @@ export interface CreateWebhookRequest {
 
 /**
  * Domain model representing a Update Webhook Request structure.
- * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
+ * `environment` is strictly immutable after creation and intentionally omitted.
  */
 export interface UpdateWebhookRequest {
   url?: string;
+  name?: string | null;
   description?: string;
+  useCase?: WebhookUseCase | null;
+  iconKey?: WebhookIconKey | null;
+  iconColor?: WebhookIconColor | null;
+  ownerUserId?: string | null;
   events?: string[];
   scope?: string;
   maxRetries?: number;

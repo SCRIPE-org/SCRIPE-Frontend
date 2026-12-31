@@ -15,6 +15,8 @@ import type {
   WebhookTestResultJson,
   WebhookAnalyticsJson,
   WebhookHealthSummaryJson,
+  WebhookDashboardSummaryJson,
+  WebhookOwnerOptionJson,
   CreateWebhookJson,
   UpdateWebhookJson,
 } from "../types/WebhookTypes";
@@ -49,6 +51,11 @@ export interface ServiceDeadLetterParams {
   pageSize: number;
 }
 
+export interface ServiceWebhookDashboardParams {
+  days?: number;
+  environment?: string;
+}
+
 /**
  * Http API network service for i webhook.
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
@@ -78,6 +85,8 @@ export interface IWebhookService {
   // ─── Analytics & Health ───────────────────────────
   getAnalytics(subscriptionId: string, days?: number): Promise<WebhookAnalyticsJson>;
   getHealthSummary(): Promise<WebhookHealthSummaryJson>;
+  getDashboardSummary(params?: ServiceWebhookDashboardParams): Promise<WebhookDashboardSummaryJson>;
+  getOwnerOptions(): Promise<WebhookOwnerOptionJson[]>;
 
   // ─── Dead Letter Queue ────────────────────────────
   getDeadLetters(params: ServiceDeadLetterParams): Promise<WebhookDeliveryLogListResponseJson>;

@@ -15,6 +15,8 @@ export const WEBHOOKS_ENDPOINTS = {
   DELIVERY_LOGS: (id: string) => `${V1}/webhooks/${id}/logs`,
   EVENTS: `${V1}/webhooks/events`,
   HEALTH: `${V1}/webhooks/health`,
+  DASHBOARD_SUMMARY: `${V1}/webhooks/dashboard-summary`,
+  OWNER_OPTIONS: `${V1}/webhooks/owner-options`,
   ANALYTICS: (id: string) => `${V1}/webhooks/${id}/analytics`,
   DEAD_LETTERS: (id: string) => `${V1}/webhooks/${id}/dead-letters`,
   REPLAY_DEAD_LETTER: (logId: string) => `${V1}/webhooks/dead-letters/${logId}/replay`,

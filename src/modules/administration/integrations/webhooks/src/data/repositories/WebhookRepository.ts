@@ -27,7 +27,13 @@ import type {
   CreateWebhookRequest,
   UpdateWebhookRequest,
 } from "../../domain/entities/WebhookRequests";
+import type {
+  WebhookDashboardSummary,
+  WebhookDashboardSummaryParams,
+  WebhookOwnerOption,
+} from "../../domain/entities/WebhookDashboard";
 import { WebhookMapper } from "../mappers/WebhookMapper";
+import { WebhookDashboardMapper } from "../mappers/WebhookDashboardMapper";
 
 /**
  * Repository layer implementing client request queries for webhook.
@@ -125,6 +131,18 @@ export class WebhookRepository implements IWebhookRepository {
   async getHealthSummary(): Promise<WebhookHealthSummary> {
     const json = await this.service.getHealthSummary();
     return WebhookMapper.toHealthSummaryEntity(json);
+  }
+
+  async getDashboardSummary(
+    params?: WebhookDashboardSummaryParams,
+  ): Promise<WebhookDashboardSummary> {
+    const json = await this.service.getDashboardSummary(params);
+    return WebhookDashboardMapper.toDashboardSummary(json);
+  }
+
+  async getOwnerOptions(): Promise<WebhookOwnerOption[]> {
+    const json = await this.service.getOwnerOptions();
+    return WebhookDashboardMapper.toOwnerOptions(json);
   }
 
   // ─── Dead Letter Queue ─────────────────────────────────────

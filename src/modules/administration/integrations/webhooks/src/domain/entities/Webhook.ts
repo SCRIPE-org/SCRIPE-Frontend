@@ -9,6 +9,12 @@
  */
 
 // ─── Delivery Status Type ──────────────────────────────────────
+import type {
+  WebhookEnvironment,
+  WebhookIconColor,
+  WebhookIconKey,
+  WebhookUseCase,
+} from "./WebhookMetadata";
 
 /**
  * Domain model representing a Delivery Status structure.
@@ -28,7 +34,16 @@ export interface WebhookSubscriptionData {
   tenantId: string | null;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: WebhookEnvironment;
+  useCase?: WebhookUseCase | null;
+  iconKey?: WebhookIconKey | null;
+  iconColor?: WebhookIconColor | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
   secret: string;
@@ -68,8 +83,35 @@ export class WebhookSubscription {
   get url(): string {
     return this.data.url;
   }
+  get name(): string | null | undefined {
+    return this.data.name;
+  }
   get description(): string | null {
     return this.data.description;
+  }
+  get environment(): WebhookEnvironment | undefined {
+    return this.data.environment;
+  }
+  get useCase(): WebhookUseCase | null | undefined {
+    return this.data.useCase;
+  }
+  get iconKey(): WebhookIconKey | null | undefined {
+    return this.data.iconKey;
+  }
+  get iconColor(): WebhookIconColor | null | undefined {
+    return this.data.iconColor;
+  }
+  get ownerUserId(): string | null | undefined {
+    return this.data.ownerUserId;
+  }
+  get ownerName(): string | null | undefined {
+    return this.data.ownerName;
+  }
+  get ownerEmail(): string | null | undefined {
+    return this.data.ownerEmail;
+  }
+  get ownerInitials(): string | null | undefined {
+    return this.data.ownerInitials;
   }
   get events(): string[] {
     return this.data.events;
@@ -127,9 +169,9 @@ export class WebhookSubscription {
     return this.consecutiveFailures >= this.maxConsecutiveFailures;
   }
 
-  /** Display name: description if present, otherwise the URL */
+  /** Display name: explicit name, else description if present, otherwise the URL */
   get displayName(): string {
-    return this.description || this.url;
+    return this.data.name || this.description || this.url;
   }
 
   /** Number of subscribed events */
@@ -177,7 +219,15 @@ export interface WebhookSubscriptionListItemData {
   scope: string;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: WebhookEnvironment;
+  useCase?: WebhookUseCase | null;
+  iconKey?: WebhookIconKey | null;
+  iconColor?: WebhookIconColor | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
   lastDeliveryAt: string | null;
@@ -206,8 +256,32 @@ export class WebhookSubscriptionListItem {
   get url(): string {
     return this.data.url;
   }
+  get name(): string | null | undefined {
+    return this.data.name;
+  }
   get description(): string | null {
     return this.data.description;
+  }
+  get environment(): WebhookEnvironment | undefined {
+    return this.data.environment;
+  }
+  get useCase(): WebhookUseCase | null | undefined {
+    return this.data.useCase;
+  }
+  get iconKey(): WebhookIconKey | null | undefined {
+    return this.data.iconKey;
+  }
+  get iconColor(): WebhookIconColor | null | undefined {
+    return this.data.iconColor;
+  }
+  get ownerUserId(): string | null | undefined {
+    return this.data.ownerUserId;
+  }
+  get ownerName(): string | null | undefined {
+    return this.data.ownerName;
+  }
+  get ownerInitials(): string | null | undefined {
+    return this.data.ownerInitials;
   }
   get events(): string[] {
     return this.data.events;
@@ -237,7 +311,7 @@ export class WebhookSubscriptionListItem {
   // ===== Domain Logic =====
 
   get displayName(): string {
-    return this.description || this.url;
+    return this.data.name || this.description || this.url;
   }
 
   get isAutoDisabled(): boolean {
