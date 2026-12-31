@@ -18,12 +18,25 @@ function setupGuideHref() {
   }
 }
 
-export function ApiKeySetupGuideLink() {
+export function ApiKeySetupGuideLink({
+  variant = "ghost",
+  size = "sm",
+  className,
+}: {
+  variant?: "ghost" | "outline";
+  size?: "sm" | "default";
+  className?: string;
+} = {}) {
   const { t } = useI18n();
   const href = setupGuideHref();
   if (!href) return null;
   return (
-    <Button asChild variant="ghost" size="sm" className="gap-1.5">
+    <Button
+      asChild
+      variant={variant}
+      size={size}
+      className={className ? `gap-1.5 ${className}` : "gap-1.5"}
+    >
       <Link href={href} target="_blank" rel="noopener noreferrer">
         <BookOpen aria-hidden className="size-4" />
         {t("apikeys.quickstart.docs")}

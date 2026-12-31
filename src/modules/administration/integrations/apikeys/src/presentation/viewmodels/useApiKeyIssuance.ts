@@ -109,7 +109,13 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
 
   function refresh() {
     void client.invalidateQueries({ queryKey: ["apikeys"] });
-    if (keyId) void client.invalidateQueries({ queryKey: ["apikey-detail", keyId, tenantScope] });
+    if (keyId) {
+      void client.invalidateQueries({ queryKey: ["apikey-detail", keyId, tenantScope] });
+      void client.invalidateQueries({
+        queryKey: ["apikey-insights", keyId],
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+      });
+    }
   }
 
   function expired() {

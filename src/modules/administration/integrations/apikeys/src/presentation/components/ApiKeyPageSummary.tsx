@@ -1,156 +1,216 @@
-import { CircleCheck, KeyRound, Layers3, ShieldAlert, ShieldOff } from "lucide-react";
+"use client";
+
+import { Activity, AlertTriangle, KeyRound, ShieldOff, Zap } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Button } from "@core/ui/button";
-import { Progress } from "@core/ui/progress";
-import { cn, resolveIntlLocale } from "@core/common/utils";
+import { formatUtc, resolveIntlLocale } from "@core/common/utils";
+import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
+import { StatusPillTabs, type StatusPillTabItem } from "@core/ui/status-pill-tabs";
+import { ScripeSparkline } from "@core/ui/chart";
 import type { ApiKey } from "../../domain/entities/ApiKey";
+import type { ApiKeyDashboardSummary } from "../../domain/entities/ApiKeyInsights";
+import { formatCompactCount } from "../apiKeyVisualMeta";
 
 type Status = ApiKey["status"];
-const options = [
-  { status: null, label: "apikeys.list.all", dot: null },
-  { status: "active", label: "apikeys.status.active", dot: "bg-success" },
-  { status: "expired", label: "apikeys.status.expired", dot: "bg-warning" },
-  { status: "revoked", label: "apikeys.status.revoked", dot: "bg-destructive" },
-  { status: "unknown", label: "apikeys.status.unknown", dot: "bg-nx-ink-3" },
-] as const;
+export type ApiKeyFilterTab = "all" | "active" | "near_limit" | "expired" | "revoked" | "unknown";
 
 interface ApiKeyPageSummaryProps {
   items: readonly ApiKey[];
+  summary: ApiKeyDashboardSummary | null;
+  summaryLoading: boolean;
   selected: Status | null;
-  onSelect: (status: Status | null) => void;
-  searching: boolean;
-  paged: boolean;
+  nearLimitOnly: boolean;
+  onSelect: (status: Status | null, nearLimit?: boolean) => void;
+  days?: number;
 }
 
 export function ApiKeyPageSummary({
   items,
+  summary,
+  summaryLoading,
   selected,
+  nearLimitOnly,
   onSelect,
-  searching,
-  paged,
+  days = 30,
 }: ApiKeyPageSummaryProps) {
-  const { t, language } = useI18n();
+  const { t, language = "en" } = useI18n();
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
-  const counts: Record<Status, number> = { active: 0, revoked: 0, expired: 0, unknown: 0 };
-  let unbounded = 0;
-  for (const item of items) {
-    const status = item.status;
-    counts[status]++;
-    if (status === "active" && item.expiresAt === null) unbounded++;
-  }
-  const metrics = [
+
+  const pageCounts: Record<Status, number> = { active: 0, revoked: 0, expired: 0, unknown: 0 };
+  for (const item of items) pageCounts[item.status]++;
+
+  const totalKeys = summary ? summary.totalKeys : items.length;
+  const activeKeys = summary ? summary.activeKeys : pageCounts.active;
+  const activeSharePct = summary
+    ? Math.round(summary.activeSharePct)
+    : totalKeys > 0
+      ? Math.round((activeKeys / totalKeys) * 100)
+      : 0;
+  const nearLimitCount = summary ? summary.nearLimitCount : 0;
+  const expiredKeys = summary ? summary.expiredKeys : pageCounts.expired;
+  const revokedKeys = summary ? summary.revokedKeys : pageCounts.revoked;
+  const endedCount = expiredKeys + revokedKeys;
+
+  const sparklineValues = (summary?.dailyTrend ?? []).map((point) => point.requests);
+  const sparklineLabels = (summary?.dailyTrend ?? []).map((point) => {
+    try {
+      return formatUtc(point.date, "MMM d");
+    } catch {
+      return point.date;
+    }
+  });
+
+  const kpis: StatGridItem[] = [
     {
-      label: t(searching || paged ? "apikeys.list.pageKeys" : "apikeys.list.total"),
-      value: items.length,
+      id: "total",
+      label: t("apikeys.flagship.kpi.totalKeys"),
+      value: number.format(totalKeys),
+      subtitle: t("apikeys.flagship.kpi.acrossEnvs"),
       icon: KeyRound,
-      hint: t(
-        searching ? "apikeys.list.matching" : paged ? "apikeys.list.page" : "apikeys.list.all",
-      ),
+      featured: true,
+      compact: true,
     },
     {
-      label: t("apikeys.list.active"),
-      value: counts.active,
-      icon: CircleCheck,
-      share: items.length
-        ? new Intl.NumberFormat(resolveIntlLocale(language), {
-            style: "percent",
-            maximumFractionDigits: 1,
-          }).format(counts.active / items.length)
-        : undefined,
-      hint: items.length > 0 && (
-        <Progress
-          aria-label={t("apikeys.list.active")}
-          value={counts.active}
-          max={items.length}
-          variant="success"
-          className="h-1"
+      id: "active",
+      label: t("apikeys.flagship.kpi.activeKeys"),
+      value: number.format(activeKeys),
+      subtitle: t("apikeys.flagship.kpi.ofTotal", { pct: activeSharePct }),
+      icon: Zap,
+      tone: "info",
+      compact: true,
+      progress: {
+        value: activeSharePct,
+        max: 100,
+        variant: "default",
+      },
+    },
+    {
+      id: "requests",
+      label: t("apikeys.flagship.kpi.totalRequests", { days }),
+      value: summary ? formatCompactCount(summary.totalRequestsPeriod, language) : "—",
+      icon: Activity,
+      tone: "neutral",
+      compact: true,
+      isLoading: summaryLoading && !summary,
+      trend:
+        summary && summary.deltaPct !== null
+          ? { value: Number(summary.deltaPct.toFixed(1)) }
+          : undefined,
+      sparkline: (
+        <ScripeSparkline
+          values={sparklineValues}
+          labels={sparklineLabels}
+          ariaLabel={t("apikeys.flagship.kpi.totalRequests", { days })}
+          tone="accent"
+          height={34}
+          isLoading={summaryLoading && !summary}
+          periodColumnLabel={t("apikeys.flagship.kpi.daysWindow", { days })}
+          valueColumnLabel={t("apikeys.flagship.detail.requests")}
+          valueFormatter={(v) => formatCompactCount(v, language)}
         />
       ),
     },
     {
-      label: t("apikeys.list.unbounded"),
-      value: unbounded,
-      icon: ShieldAlert,
-      hint: t("apikeys.list.activeOnly"),
+      id: "near-limit",
+      label: t("apikeys.flagship.kpi.nearLimits"),
+      value: summary ? number.format(nearLimitCount) : "—",
+      subtitle: t("apikeys.flagship.kpi.nearLimitsHint"),
+      icon: AlertTriangle,
+      tone: nearLimitCount > 0 ? "warning" : "neutral",
+      compact: true,
+      active: nearLimitOnly,
+      action: {
+        label: t("apikeys.flagship.kpi.viewAction"),
+        onClick: () => onSelect(null, true),
+      },
     },
     {
-      label: t("apikeys.list.ended"),
-      value: counts.expired + counts.revoked,
-      icon: ShieldOff,
-      hint: t("apikeys.list.endedHint", {
-        expired: number.format(counts.expired),
-        revoked: number.format(counts.revoked),
+      id: "ended",
+      label: t("apikeys.flagship.kpi.revokedExpired"),
+      value: number.format(endedCount),
+      subtitle: t("apikeys.list.endedHint", {
+        expired: number.format(expiredKeys),
+        revoked: number.format(revokedKeys),
       }),
+      icon: ShieldOff,
+      tone: endedCount > 0 ? "danger" : "neutral",
+      compact: true,
+      active: selected === "revoked" || selected === "expired",
+      action: {
+        label: t("apikeys.flagship.kpi.viewAction"),
+        onClick: () => onSelect(revokedKeys > 0 ? "revoked" : "expired", false),
+      },
     },
   ];
+
+  const activeTab: ApiKeyFilterTab = nearLimitOnly
+    ? "near_limit"
+    : selected === null
+      ? "all"
+      : selected;
+
+  const tabs: StatusPillTabItem[] = [
+    {
+      key: "all",
+      label: t("apikeys.flagship.statusPills.all"),
+      count: totalKeys,
+      tone: "neutral",
+    },
+    {
+      key: "active",
+      label: t("apikeys.flagship.statusPills.active"),
+      count: activeKeys,
+      tone: "success",
+    },
+    ...(summary || nearLimitOnly
+      ? [
+          {
+            key: "near_limit",
+            label: t("apikeys.flagship.statusPills.nearLimit"),
+            count: nearLimitCount,
+            tone: "warning" as const,
+          },
+        ]
+      : []),
+    {
+      key: "expired",
+      label: t("apikeys.flagship.statusPills.expired"),
+      count: expiredKeys,
+      tone: "warning",
+    },
+    {
+      key: "revoked",
+      label: t("apikeys.flagship.statusPills.revoked"),
+      count: revokedKeys,
+      tone: "danger",
+    },
+    ...(pageCounts.unknown > 0 || activeTab === "unknown"
+      ? [
+          {
+            key: "unknown",
+            label: t("apikeys.status.unknown"),
+            count: pageCounts.unknown,
+            tone: "neutral" as const,
+          },
+        ]
+      : []),
+  ];
+
+  const handleTabChange = (key: string) => {
+    if (key === "all") onSelect(null, false);
+    else if (key === "near_limit") onSelect(null, true);
+    else onSelect(key as Status, false);
+  };
+
   return (
     <div className="space-y-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {metrics.map(({ label, value, icon: Icon, hint, share }) => (
-          <div
-            key={label}
-            className="flex min-w-0 flex-col justify-between gap-2 rounded-nx-lg border border-nx-line bg-nx-surface p-4 transition-colors duration-nx-micro hover:border-nx-line-hi"
-          >
-            <dt className="flex items-center justify-between gap-2 text-xs font-medium text-nx-ink-2">
-              <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
-              <Icon
-                aria-hidden="true"
-                className="size-4 shrink-0 text-nx-ink-3"
-                strokeWidth={1.75}
-              />
-            </dt>
-            <dd className="flex flex-1 flex-col justify-between gap-2">
-              <span className="flex flex-wrap items-baseline gap-2 text-2xl font-semibold leading-none tabular-nums text-nx-ink">
-                {number.format(value)}
-                {share && (
-                  <bdi className="rounded-nx-sm bg-success/10 px-1.5 py-0.5 text-xs font-medium tabular-nums text-success">
-                    {share}
-                  </bdi>
-                )}
-              </span>
-              <div className="flex min-h-4 items-center text-xs text-nx-ink-3">{hint}</div>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <fieldset
-        aria-label={t("apikeys.list.filter")}
-        className="inline-flex w-full min-w-0 flex-wrap items-center gap-1 rounded-nx-md border border-nx-line bg-nx-surface p-1 sm:w-auto"
-      >
-        {options.map(({ status, label, dot }) => {
-          const active = selected === status;
-          if (status === "unknown" && !counts.unknown && !active) return null;
-          return (
-            <Button
-              key={label}
-              type="button"
-              variant="ghost"
-              aria-pressed={active}
-              onClick={() => onSelect(status)}
-              className={cn(
-                "h-8 min-h-8 gap-1.5 rounded-nx-sm border px-3 text-xs transition-colors duration-nx-micro max-sm:min-h-9 max-sm:flex-1",
-                active
-                  ? "border-nx-line-hi bg-nx-raised font-semibold text-nx-ink hover:bg-nx-raised"
-                  : "border-transparent font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
-              )}
-            >
-              {status === null ? (
-                <Layers3
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0 text-nx-ink-3"
-                  strokeWidth={1.75}
-                />
-              ) : (
-                <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", dot)} />
-              )}
-              <span>{t(label)}</span>
-              <bdi className="tabular-nums text-nx-ink-3">
-                ({number.format(status === null ? items.length : counts[status])})
-              </bdi>
-            </Button>
-          );
-        })}
-      </fieldset>
+      <StatGrid items={kpis} columns={5} />
+      <StatusPillTabs
+        items={tabs}
+        activeKey={activeTab}
+        onChange={handleTabChange}
+        ariaLabel={t("apikeys.list.filter")}
+        loading={summaryLoading && !summary}
+      />
     </div>
   );
 }

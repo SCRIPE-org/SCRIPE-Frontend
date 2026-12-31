@@ -16,6 +16,12 @@ import { initializeFormData, withFieldDefaults, toSubmitData } from "@core/ui/fo
 import { validateForm } from "@core/ui/forms/form-validation";
 import type { CrudConfig } from "@core/crud/crud-config";
 import type { ApiKey } from "../../domain/entities/ApiKey";
+import {
+  isApiKeyEnvironment,
+  normalizeAllowedOrigins,
+  type AllowedOriginErrorCode,
+  type ApiKeyEnvironment,
+} from "../../domain/entities/ApiKeyMetadata";
 import { normalizeApiKeyAddresses, validateApiKeyAddresses } from "./apiKeyAddresses";
 import { useIsApiKeyFieldRestricted } from "./useApiKeyRestrictedFields";
 import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
@@ -31,6 +37,7 @@ type FieldIssue =
   | "noScopesSelected"
   | "integerRange"
   | { guide: GuideLabel }
+  | { originError: AllowedOriginErrorCode }
   | { kind: "fieldLength" | "invalidDays"; max: number };
 
 // Keep only known validation codes. Native validation text and custom pattern
@@ -67,6 +74,7 @@ function issueText(issue: FieldIssue, t: ReturnType<typeof useI18n>["t"]) {
     case "integerRange":
       return t("apikeys.settings.integerRange", { min: 0, max: 2147483647 });
     default:
+      if ("originError" in issue) return t(`apikeys.flagship.origins.${issue.originError}`);
       if ("guide" in issue) return apiKeyGuide(t)(issue.guide);
       return issue.kind === "fieldLength"
         ? t("apikeys.guide.fieldLength", { max: issue.max })
@@ -86,6 +94,11 @@ function stage(name: string): Step {
   switch (name) {
     case "name":
     case "description":
+    case "environment":
+    case "useCase":
+    case "iconKey":
+    case "iconColor":
+    case "ownerUserId":
       return "basics";
     case "scopes":
       return "permissions";
@@ -93,6 +106,9 @@ function stage(name: string): Step {
     case "rateLimitPerMinute":
     case "monthlyQuota":
     case "ipWhitelist":
+    case "allowedOrigins":
+    case "notifyOnExpiry":
+    case "notifyOnUnusualActivity":
       return "security";
     default:
       return "review";
@@ -292,6 +308,14 @@ export function useApiKeyCreationGuide({
         if (field.name === "ipWhitelist") {
           if (addressIssue) newErrors.ipWhitelist = { guide: addressIssue };
           else if (restrictNetwork && !addresses) newErrors.ipWhitelist = "addressNeeded";
+        } else if (field.name === "allowedOrigins" && typeof value === "string" && value.trim()) {
+          const env: ApiKeyEnvironment = isApiKeyEnvironment(values.environment)
+            ? values.environment
+            : "Production";
+          const normalizedOrigins = normalizeAllowedOrigins(value, env);
+          if (normalizedOrigins.errors.length > 0) {
+            newErrors.allowedOrigins = { originError: normalizedOrigins.errors[0].code };
+          }
         } else if (field.maxLength && typeof value === "string" && value.length > field.maxLength)
           newErrors[field.name] = { kind: "fieldLength", max: field.maxLength };
         if (field.name === "expiryDays" && customExpiry) {

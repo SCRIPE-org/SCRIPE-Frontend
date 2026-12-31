@@ -1,4 +1,10 @@
 import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
+import type {
+  ApiKeyEnvironment,
+  ApiKeyIconColor,
+  ApiKeyIconKey,
+  ApiKeyUseCase,
+} from "./ApiKeyMetadata";
 
 /**
  * Documentation for module export
@@ -35,6 +41,18 @@ export interface ApiKeyDetailData extends ApiKeyLifecycleFields {
   lastUsedFromIp: string | null;
   // Security
   ipWhitelist?: string | null;
+  allowedOrigins?: string | null;
+  // Flagship identity & governance metadata
+  environment?: ApiKeyEnvironment;
+  useCase?: ApiKeyUseCase | null;
+  iconKey?: ApiKeyIconKey | null;
+  iconColor?: ApiKeyIconColor | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
   // Audit
   scopeChanges?: ApiKeyScopeChangeData[];
 }
@@ -105,6 +123,39 @@ export class ApiKeyDetail {
   get ipWhitelist() {
     return this.data.ipWhitelist;
   }
+  get allowedOrigins() {
+    return this.data.allowedOrigins;
+  }
+  get environment() {
+    return this.data.environment;
+  }
+  get useCase() {
+    return this.data.useCase;
+  }
+  get iconKey() {
+    return this.data.iconKey;
+  }
+  get iconColor() {
+    return this.data.iconColor;
+  }
+  get ownerUserId() {
+    return this.data.ownerUserId;
+  }
+  get ownerName() {
+    return this.data.ownerName;
+  }
+  get ownerEmail() {
+    return this.data.ownerEmail;
+  }
+  get ownerInitials() {
+    return this.data.ownerInitials;
+  }
+  get notifyOnExpiry() {
+    return this.data.notifyOnExpiry;
+  }
+  get notifyOnUnusualActivity() {
+    return this.data.notifyOnUnusualActivity;
+  }
   get scopeChanges() {
     return this.data.scopeChanges;
   }
@@ -143,6 +194,15 @@ export class ApiKeyDetail {
       : [];
   }
 
+  get allowedOriginsArray(): string[] {
+    return this.data.allowedOrigins
+      ? this.data.allowedOrigins
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+  }
+
   copyWith(updates: Partial<ApiKeyDetailData>): ApiKeyDetail {
     return new ApiKeyDetail({ ...this.data, ...updates });
   }
@@ -155,10 +215,17 @@ export interface UpdateApiKeyDetailRequest {
   name?: string;
   description?: string;
   scopes?: string;
+  useCase?: ApiKeyUseCase | "" | null;
+  iconKey?: ApiKeyIconKey | "" | null;
+  iconColor?: ApiKeyIconColor | "" | null;
   rateLimitPerMinute?: number | null;
   burstAllowancePercent?: number | null;
   monthlyQuota?: number | null;
   quotaResetDay?: number;
   alertThresholdPercent?: number;
   ipWhitelist?: string | null;
+  allowedOrigins?: string | null;
+  ownerUserId?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
 }

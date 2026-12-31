@@ -11,9 +11,21 @@ import type {
   ApiKeyChartDataPointDto,
   ApiKeyActivityEntryDto,
 } from "../models/ApiKeyDetailDto";
-import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDetail";
+import type { ApiKeyInsightsDto } from "../models/ApiKeyInsightsDto";
+import type { ApiKeyInsights, ApiKeyInsightsParams } from "../../domain/entities/ApiKeyInsights";
+import { ApiKeyDetailMapper } from "../mappers/ApiKeyDetailMapper";
+import { ApiKeyInsightsMapper } from "../mappers/ApiKeyInsightsMapper";
+import type {
+  ApiKeyDetailData,
+  UpdateApiKeyDetailRequest,
+} from "../../domain/entities/ApiKeyDetail";
 import type { CreateApiKeyResult } from "../../domain/entities/ApiKey";
 import { API_KEYS_ENDPOINTS } from "./apikeys.endpoints";
+
+function clampDays(days?: number): number {
+  if (typeof days !== "number" || !Number.isFinite(days)) return 30;
+  return Math.min(90, Math.max(1, Math.round(days)));
+}
 
 /**
  * Documentation for module export
@@ -21,8 +33,9 @@ import { API_KEYS_ENDPOINTS } from "./apikeys.endpoints";
 export class ApiKeyDetailService implements IApiKeyDetailService {
   constructor(private readonly api: IApiService) {}
 
-  async getById(id: string): Promise<ApiKeyDetailDto> {
-    return this.api.get(API_KEYS_ENDPOINTS.GET_BY_ID(id));
+  async getById(id: string): Promise<ApiKeyDetailData> {
+    const dto = await this.api.get<ApiKeyDetailDto>(API_KEYS_ENDPOINTS.GET_BY_ID(id));
+    return ApiKeyDetailMapper.toDetailEntity(dto);
   }
 
   async update(
@@ -62,6 +75,14 @@ export class ApiKeyDetailService implements IApiKeyDetailService {
       params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
+  }
+
+  async getInsights(id: string, params?: ApiKeyInsightsParams): Promise<ApiKeyInsights> {
+    const url = buildUrl(API_KEYS_ENDPOINTS.INSIGHTS(id), {
+      days: clampDays(params?.days),
+    });
+    const dto = await this.api.get<ApiKeyInsightsDto>(url);
+    return ApiKeyInsightsMapper.toInsights(dto);
   }
 
   async deletePermanently(id: string, idempotencyKey?: string): Promise<void> {

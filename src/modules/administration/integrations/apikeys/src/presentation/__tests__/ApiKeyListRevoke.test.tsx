@@ -18,20 +18,34 @@ import { useApiKeyExpiryRefresh } from "../viewmodels/useApiKeyExpiryRefresh";
 import type { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 
 type Host = { config: CrudConfig<ApiKey>; viewModel: ReturnType<typeof useApiKeysViewModel>["vm"] };
-const { host, getAll, revoke, scope, success, error, copy, permissionCatalog } = vi.hoisted(() => ({
+const {
+  host,
+  getAll,
+  revoke,
+  getDashboardSummary,
+  scope,
+  success,
+  error,
+  copy,
+  permissionCatalog,
+} = vi.hoisted(() => ({
   copy: { language: "en" as "en" | "ar", restricted: "", field: "name", denied: "" },
   host: vi.fn(({ config, viewModel }: Host) => (
     <>{viewModel.items.map((item) => config.renderActions?.(item))}</>
   )),
   getAll: vi.fn(),
   revoke: vi.fn(),
+  getDashboardSummary: vi.fn(),
   scope: { tenantScope: "one", tenantSegment: "t1", epoch: 1, isScopeReady: true, allowed: true },
   success: vi.fn(),
   error: vi.fn(),
   permissionCatalog: vi.fn(() => ({})),
 }));
 // Render actual row menu and dialog inside the CRUD slot without grid virtualization.
-vi.mock("@core/crud", () => ({ GenericCrudView: host }));
+vi.mock("@core/crud", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@core/crud")>()),
+  GenericCrudView: host,
+}));
 vi.mock("@core/hooks/use-module-locales", () => ({ useModuleLocales: vi.fn() }));
 vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("@core/routing/link", () => ({ default: vi.fn() }));
@@ -73,7 +87,13 @@ vi.mock("@core/cache", () => ({
   UNRESOLVED_SCOPE_SEGMENT: "unresolved",
 }));
 vi.mock("@modules/integrations/di", () => ({
-  integrationsContainer: { apiKeyRepository: { getAll, revoke } },
+  integrationsContainer: {
+    apiKeyRepository: {
+      getAll,
+      revoke,
+      getDashboardSummary,
+    },
+  },
 }));
 
 const row = new ApiKey({
@@ -147,6 +167,7 @@ describe("API key list revocation", () => {
     Object.assign(copy, { language: "en", restricted: "", field: "name", denied: "" });
     Object.assign(scope, { tenantScope: "one", tenantSegment: "t1", epoch: 1, allowed: true });
     getAll.mockResolvedValue({ items: [row], totalCount: 1 });
+    getDashboardSummary.mockRejectedValue({ status: 404 });
   });
 
   it("waits for view access before fetching and announces only the pending list", async () => {
@@ -205,7 +226,7 @@ describe("API key list revocation", () => {
       copy.field = "scopes";
       rerender();
       filters.rerender(<>{latest().config.toolbarFilters}</>);
-      expect(filters.queryByRole("combobox")).toBeNull();
+      expect(filters.queryByRole("combobox", { name: "apikeys.list.scope" })).toBeNull();
       expect(latest().config.toolbarAppliedFilters).toBeFalsy();
       expect(latest().viewModel.items).toEqual([row, next]);
       copy.restricted = "";
@@ -225,7 +246,9 @@ describe("API key list revocation", () => {
     });
     await waitFor(() => expect(latest().viewModel.items).toEqual(items));
     const filters = render(<>{latest().config.toolbarFilters}</>);
-    fireEvent.keyDown(filters.getByRole("combobox"), { key: "Enter" });
+    fireEvent.keyDown(filters.getByRole("combobox", { name: "apikeys.list.scope" }), {
+      key: "Enter",
+    });
     const option = await filters.findByRole("option", { name: "read" });
     expect(filters.getAllByRole("option")).toHaveLength(2);
     fireEvent.click(option);
@@ -241,7 +264,9 @@ describe("API key list revocation", () => {
   it("drops a stale scope when a refreshed page no longer contains it", async () => {
     const { client, latest } = await mountList();
     const filters = render(<>{latest().config.toolbarFilters}</>);
-    fireEvent.keyDown(filters.getByRole("combobox"), { key: "Enter" });
+    fireEvent.keyDown(filters.getByRole("combobox", { name: "apikeys.list.scope" }), {
+      key: "Enter",
+    });
     fireEvent.click(await filters.findByRole("option", { name: "read" }));
     expect(latest().config.toolbarAppliedFilters).toBeTruthy();
     const replacement = row.copyWith({ id: "new", scopes: "read.more" });
@@ -278,23 +303,24 @@ describe("API key list revocation", () => {
     expect(latest().config.customTableProps).toHaveProperty("onDensityChange", undefined);
     expect(latest().config.toolbarFilters).toBeTruthy();
     const controls = render(slots());
-    fireEvent.keyDown(controls.getByRole("combobox"), { key: "Enter" });
+    const scopeBox = () => controls.getByRole("combobox", { name: "apikeys.list.scope" });
+    fireEvent.keyDown(scopeBox(), { key: "Enter" });
     fireEvent.click(await controls.findByRole("option", { name: "read" }));
-    controls.getByRole("combobox").focus();
+    scopeBox().focus();
     for (const desktop of [false, true]) {
       act(() => {
         wide = desktop;
         // The desktop slot can disappear before matchMedia dispatches its change.
-        if (!desktop) controls.getByRole("combobox").blur();
+        if (!desktop) scopeBox().blur();
         for (const update of change) update();
       });
       controls.rerender(slots());
       expect(Boolean(latest().config.toolbarFilters)).toBe(desktop);
-      await waitFor(() => expect(controls.getByRole("combobox")).toHaveFocus());
-      expect(controls.getByRole("combobox")).toHaveTextContent("read");
+      await waitFor(() => expect(scopeBox()).toHaveFocus());
+      expect(scopeBox()).toHaveTextContent("read");
       expect(controls.getByRole("button", { name: /apikeys.list.clearScope/ })).toBeVisible();
     }
-    fireEvent.keyDown(controls.getByRole("combobox"), { key: "Enter" });
+    fireEvent.keyDown(scopeBox(), { key: "Enter" });
     const option = await controls.findByRole("option", { name: "read" });
     option.focus();
     act(() => {
@@ -302,7 +328,7 @@ describe("API key list revocation", () => {
       for (const update of change) update();
     });
     controls.rerender(slots());
-    await waitFor(() => expect(controls.getByRole("combobox")).toHaveFocus());
+    await waitFor(() => expect(scopeBox()).toHaveFocus());
     expect(controls.queryByRole("option")).toBeNull();
     const clear = controls.getByRole("button", { name: /apikeys.list.clearScope/ });
     clear.focus();
@@ -311,7 +337,7 @@ describe("API key list revocation", () => {
       for (const update of change) update();
     });
     controls.rerender(slots());
-    expect(controls.getByRole("combobox")).not.toHaveFocus();
+    expect(scopeBox()).not.toHaveFocus();
     expect(getAll).toHaveBeenCalledTimes(1);
   });
   it("clears a local search when the authorized field set changes", async () => {
@@ -399,7 +425,7 @@ describe("API key list revocation", () => {
       await act(() => vi.advanceTimersByTimeAsync(10));
       const latest = () => host.mock.calls.at(-1)![0];
       const summary = render(<>{latest().config.customHeaderContent}</>);
-      fireEvent.click(summary.getByRole("button", { name: /apikeys.status.expired/ }));
+      fireEvent.click(summary.getByRole("tab", { name: /apikeys.flagship.statusPills.expired/ }));
       expect(latest().viewModel.items).toEqual([previous]);
       await act(() => vi.advanceTimersByTimeAsync(990));
       expect(latest().viewModel.items).toEqual([previous, first]);
@@ -426,8 +452,8 @@ describe("API key list revocation", () => {
     });
     await waitFor(() => expect(latest().viewModel.pagination.itemsCount).toBe(23));
     const summary = render(<>{latest().config.customHeaderContent}</>);
-    expect(summary.getByText("apikeys.list.page")).toBeTruthy();
-    const select = summary.getByRole("button", { name: /apikeys.status.expired/ });
+    expect(summary.getByText("apikeys.flagship.kpi.totalKeys")).toBeTruthy();
+    const select = summary.getByRole("tab", { name: /apikeys.flagship.statusPills.expired/ });
     expect(select).toHaveTextContent("1");
     fireEvent.click(select);
     expect(latest().viewModel.items).toEqual([expired]);

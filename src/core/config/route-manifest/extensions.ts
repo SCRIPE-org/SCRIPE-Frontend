@@ -15,6 +15,12 @@ export const extensionsRoutes: readonly AppRouteManifestEntry[] = [
     requiresTenantContext: true,
   },
   {
+    pattern: "/integrations/apikeys/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/integrations/apikeys",
+    requiresTenantContext: true,
+  },
+  {
     pattern: "/integrations/webhooks",
     binding: "menu_bound",
     menuRouteKey: "/integrations/webhooks",

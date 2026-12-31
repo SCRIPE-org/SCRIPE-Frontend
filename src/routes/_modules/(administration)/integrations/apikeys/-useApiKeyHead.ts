@@ -7,8 +7,23 @@ import type { ApiKeyPage } from "./-head";
 export function useApiKeyHead(page: ApiKeyPage) {
   const { t } = useI18n();
   const { appName } = useTenantBranding();
-  const title = t(page === "list" ? "apikeys.title" : "apikeys.detailTitle") + " | " + appName;
-  const description = t(page === "list" ? "apikeys.description" : "apikeys.detailDescription");
+  const title =
+    t(
+      page === "list"
+        ? "apikeys.title"
+        : page === "edit"
+          ? "apikeys.flagship.edit.title"
+          : "apikeys.detailTitle",
+    ) +
+    " | " +
+    appName;
+  const description = t(
+    page === "list"
+      ? "apikeys.description"
+      : page === "edit"
+        ? "apikeys.flagship.edit.subtitle"
+        : "apikeys.detailDescription",
+  );
 
   useEffect(() => {
     const heading = document.head.querySelector("title");

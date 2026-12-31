@@ -9,6 +9,7 @@ import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDeta
 import { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
+import type { ApiKeyInsights, ApiKeyInsightsParams } from "../../domain/entities/ApiKeyInsights";
 import type { CreateApiKeyResult } from "../../domain/entities/ApiKey";
 import { ApiKeyDetailMapper } from "../mappers/ApiKeyDetailMapper";
 
@@ -54,6 +55,10 @@ export class ApiKeyDetailRepository implements IApiKeyDetailRepository {
       items: result.items.map((d) => ApiKeyDetailMapper.toActivityEntry(d)),
       totalCount: result.totalCount,
     };
+  }
+
+  async getInsights(id: string, params?: ApiKeyInsightsParams): Promise<ApiKeyInsights> {
+    return this.service.getInsights(id, params);
   }
 
   async deletePermanently(id: string, idempotencyKey?: string): Promise<void> {

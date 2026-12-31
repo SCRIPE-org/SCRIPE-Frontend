@@ -33,6 +33,14 @@ import {
   type ApiKey,
   type CreateApiKeyRequest,
 } from "../../domain/entities/ApiKey";
+import {
+  isApiKeyEnvironment,
+  isApiKeyIconColor,
+  isApiKeyIconKey,
+  isApiKeyUseCase,
+  normalizeAllowedOrigins,
+} from "../../domain/entities/ApiKeyMetadata";
+import { apiKeyDashboardKeys } from "./useApiKeyDashboardSummary";
 import { maxApiKeyDays, noExpiry, validApiKeyDays } from "./apiKeyExpiry";
 
 // Query keys for caching
@@ -227,6 +235,11 @@ export function useApiKeysViewModel(canView: boolean) {
       };
       void client.cancelQueries(list);
       void client.invalidateQueries({ ...list, refetchType: "none" });
+      void client.invalidateQueries({
+        queryKey: apiKeyDashboardKeys.all,
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        refetchType: "active",
+      });
       const detail = { queryKey: ["apikey-detail", item.id, tenantScope], exact: true };
       if (isContextEpochStale(epoch)) {
         client.removeQueries(detail);
@@ -275,6 +288,10 @@ export function useApiKeysViewModel(canView: boolean) {
   function confirmCreateSuccess() {
     if (!current() || activeForm.current !== form) return;
     endForm();
+    void client.invalidateQueries({
+      queryKey: apiKeyDashboardKeys.all,
+      predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+    });
     vm.confirmCreateSuccess();
   }
 
@@ -329,6 +346,28 @@ export function useApiKeysViewModel(canView: boolean) {
       ipWhitelist:
         typeof data.ipWhitelist === "string" && data.ipWhitelist ? data.ipWhitelist : undefined,
     };
+    // Forward optional flagship metadata strictly when supplied and allowlist-valid.
+    if (isApiKeyEnvironment(data.environment)) request.environment = data.environment;
+    if (isApiKeyUseCase(data.useCase)) request.useCase = data.useCase;
+    if (isApiKeyIconKey(data.iconKey)) request.iconKey = data.iconKey;
+    if (isApiKeyIconColor(data.iconColor)) request.iconColor = data.iconColor;
+    if (typeof data.allowedOrigins === "string" && data.allowedOrigins.trim()) {
+      const normalized = normalizeAllowedOrigins(
+        data.allowedOrigins,
+        request.environment ?? "Production",
+      );
+      if (normalized.errors.length > 0) {
+        throw new Error(t(`apikeys.flagship.origins.${normalized.errors[0].code}`));
+      }
+      if (normalized.serialized) request.allowedOrigins = normalized.serialized;
+    }
+    if (typeof data.ownerUserId === "string" && data.ownerUserId.trim()) {
+      request.ownerUserId = data.ownerUserId.trim();
+    }
+    if (typeof data.notifyOnExpiry === "boolean") request.notifyOnExpiry = data.notifyOnExpiry;
+    if (typeof data.notifyOnUnusualActivity === "boolean") {
+      request.notifyOnUnusualActivity = data.notifyOnUnusualActivity;
+    }
 
     if (issued) {
       if (
@@ -436,6 +475,60 @@ export function useApiKeysViewModel(canView: boolean) {
           placeholder: t("apikeys.whitelistExample"),
           required: false,
         },
+        {
+          name: "environment",
+          label: t("apikeys.flagship.table.environment"),
+          type: "select" as const,
+          required: false,
+          options: [
+            { label: t("apikeys.flagship.environments.Production"), value: "Production" },
+            { label: t("apikeys.flagship.environments.Staging"), value: "Staging" },
+            { label: t("apikeys.flagship.environments.Development"), value: "Development" },
+          ],
+        },
+        {
+          name: "useCase",
+          label: t("apikeys.flagship.wizard.useCaseStepLabel"),
+          type: "select" as const,
+          required: false,
+        },
+        {
+          name: "iconKey",
+          label: t("apikeys.flagship.wizard.customIconLabel"),
+          type: "text" as const,
+          required: false,
+        },
+        {
+          name: "iconColor",
+          label: t("apikeys.flagship.wizard.customColorLabel"),
+          type: "text" as const,
+          required: false,
+        },
+        {
+          name: "ownerUserId",
+          label: t("apikeys.flagship.owner.label"),
+          type: "select" as const,
+          required: false,
+        },
+        {
+          name: "allowedOrigins",
+          maxLength: 2000,
+          label: t("apikeys.flagship.origins.title"),
+          type: "text" as const,
+          required: false,
+        },
+        {
+          name: "notifyOnExpiry",
+          label: t("apikeys.flagship.notifications.notifyOnExpiry"),
+          type: "checkbox" as const,
+          required: false,
+        },
+        {
+          name: "notifyOnUnusualActivity",
+          label: t("apikeys.flagship.notifications.notifyOnUnusualActivity"),
+          type: "checkbox" as const,
+          required: false,
+        },
       ],
       createInitialValues: {
         name: "",
@@ -445,6 +538,14 @@ export function useApiKeysViewModel(canView: boolean) {
         rateLimitPerMinute: null,
         monthlyQuota: null,
         ipWhitelist: "",
+        environment: "Production",
+        useCase: "system_integration",
+        iconKey: "",
+        iconColor: "",
+        ownerUserId: "",
+        allowedOrigins: "",
+        notifyOnExpiry: true,
+        notifyOnUnusualActivity: false,
       },
       // An empty label would make the grid fall back to the raw record name.
       getItemDisplayName: (item: ApiKey) =>

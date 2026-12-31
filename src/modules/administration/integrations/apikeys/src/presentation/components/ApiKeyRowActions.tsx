@@ -10,18 +10,22 @@ import { RevokeApiKeyDialog } from "./RevokeApiKeyDialog";
 interface ApiKeyRowActionsProps {
   item: ApiKey;
   canView: boolean;
+  canEdit?: boolean;
   canRevoke: boolean;
   blocked: boolean;
   onView: (item: ApiKey) => void;
+  onEdit?: (item: ApiKey) => void;
   onRevoke: (item: ApiKey) => Promise<void>;
 }
 
 export function ApiKeyRowActions({
   item,
   canView,
+  canEdit = false,
   canRevoke,
   blocked,
   onView,
+  onEdit,
   onRevoke,
 }: ApiKeyRowActionsProps) {
   const { t } = useI18n();
@@ -34,7 +38,9 @@ export function ApiKeyRowActions({
         record={item}
         triggerRef={trigger}
         canView={canView}
+        canEdit={canEdit && Boolean(onEdit)}
         onViewDetails={onView}
+        onEdit={onEdit}
         actions={[
           {
             id: "revoke-api-key",

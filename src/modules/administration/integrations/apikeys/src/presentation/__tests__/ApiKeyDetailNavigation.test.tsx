@@ -15,6 +15,17 @@ const { params, push, model } = vi.hoisted(() => ({
 
 vi.mock("@core/routing/navigation", () => ({ useParams: params, useRouter: () => ({ push }) }));
 vi.mock("../viewmodels/useApiKeyDetailViewModel", () => ({ useApiKeyDetailViewModel: model }));
+vi.mock("../viewmodels/useApiKeyInsights", () => ({
+  useApiKeyInsights: () => ({
+    insights: null,
+    isLoading: false,
+    isFetching: false,
+    isUnavailable: true,
+    isDenied: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("../viewmodels/useApiKeyRestrictedFields", () => ({
   useIsApiKeyFieldRestricted: () => () => false,
 }));

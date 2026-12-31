@@ -20,7 +20,8 @@ import { cn } from "@core/common/utils";
 //           default drops to h-2 and the overrides stop fighting it.
 // Semantic progress indicator tones mapped to measured Nexus tokens.
 export const PROGRESS_VARIANTS = {
-  default: "bg-nx-accent dark:bg-nx-accent-fill",
+  default:
+    "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_72%,var(--nx-accent))] dark:bg-nx-accent-fill",
   success: "bg-nx-success",
   warning: "bg-nx-warning",
   danger: "bg-nx-danger",

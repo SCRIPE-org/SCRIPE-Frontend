@@ -25,6 +25,7 @@ import { cn } from "@core/common/utils";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Card, CardContent } from "@core/ui/card";
 import { LoadingRegion } from "@core/ui/loading-region";
+import { Progress, type ProgressVariant } from "@core/ui/progress";
 import { Skeleton } from "@core/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { ArrowDownRight, ArrowUpRight, Info, Minus, type LucideIcon } from "lucide-react";
@@ -76,6 +77,25 @@ export interface StatCardProps {
   featured?: boolean;
   /** Marks this interactive KPI card as currently active/selected. */
   active?: boolean;
+  /** Optional inline sparkline slot (e.g. `<ScripeSparkline />`). */
+  sparkline?: React.ReactNode;
+  /** Optional hairline progress/share meter beneath the figure. */
+  progress?: {
+    value: number;
+    max?: number;
+    variant?: ProgressVariant;
+    label?: string;
+    showPercent?: boolean;
+  };
+  /** Optional footer action link/button (e.g. quick filter or drill-down). */
+  action?: {
+    label: string;
+    onClick?: () => void;
+    href?: string;
+    icon?: React.ReactNode;
+  };
+  /** Slightly tighter internal rhythm for dense 5-column KPI strips. */
+  compact?: boolean;
   isLoading?: boolean;
   className?: string;
 }
@@ -140,6 +160,10 @@ export function StatCard({
   href,
   featured = false,
   active = false,
+  sparkline,
+  progress,
+  action,
+  compact = false,
   isLoading = false,
   className,
 }: StatCardProps) {
@@ -147,12 +171,20 @@ export function StatCard({
     return (
       <LoadingRegion loading={true} label={label} className={className}>
         <Card aria-hidden="true" className="h-full border-nx-line bg-nx-surface">
-          <CardContent className="flex items-start gap-4 p-4">
-            <div className="min-w-0 flex-1 space-y-2.5">
-              <Skeleton shape="text" className="h-3 w-24" />
-              <Skeleton shape="title" className="h-7 w-20" />
+          <CardContent className={cn("flex flex-col gap-3", compact ? "p-3.5" : "p-4")}>
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <Skeleton shape="text" className="h-3 w-24" />
+                <Skeleton shape="title" className="h-7 w-20" />
+              </div>
+              <Skeleton shape="block" className="h-10 w-10 shrink-0 rounded-nx-md" />
             </div>
-            <Skeleton shape="block" className="h-10 w-10 shrink-0 rounded-nx-md" />
+            {sparkline !== undefined && (
+              <Skeleton shape="block" className="h-9 w-full rounded-nx-sm" />
+            )}
+            {progress !== undefined && (
+              <Skeleton shape="block" className="h-1.5 w-full rounded-full" />
+            )}
           </CardContent>
         </Card>
       </LoadingRegion>
@@ -161,8 +193,19 @@ export function StatCard({
 
   const safeHref =
     !onClick && typeof href === "string" ? sanitizeHttpUrl(href, { allowRelative: true }) : null;
+  const safeActionHref =
+    action && !action.onClick && typeof action.href === "string"
+      ? sanitizeHttpUrl(action.href, { allowRelative: true })
+      : null;
   const isButtonInteractive = typeof onClick === "function";
   const isInteractive = isButtonInteractive || safeHref !== null;
+
+  const progressMax =
+    progress && Number.isFinite(progress.max) && (progress.max ?? 0) > 0 ? progress.max! : 100;
+  const progressValue = progress
+    ? Math.min(progressMax, Math.max(0, Number.isFinite(progress.value) ? progress.value : 0))
+    : 0;
+  const progressPct = progress ? Math.round((progressValue / progressMax) * 100) : 0;
 
   // Sign drives the glyph, invertTrend drives the tone, and a flat period is
   // neither good nor bad — it reads neutral instead of borrowing "success"
@@ -181,67 +224,133 @@ export function StatCard({
   const body = (
     <CardContent
       className={cn(
-        "flex items-start gap-4 p-4",
+        "flex h-full flex-col gap-3",
+        compact ? "p-3.5" : "p-4",
         isInteractive && "pointer-events-none relative z-10",
       )}
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1">
-          <p className="min-w-0 truncate text-xs font-medium text-nx-ink-2">{label}</p>
-          {tooltip && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                {/* Native button sibling to the card's primary stretched trigger
-                    so keyboard/AT navigation never hits nested interactive nodes. */}
-                <button
-                  type="button"
-                  aria-label={tooltip}
-                  onClick={(event) => event.stopPropagation()}
-                  className="pointer-events-auto relative z-20 -my-2 -me-1 inline-grid h-8 w-8 shrink-0 place-items-center rounded-nx-sm text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink-2 focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1">
+            <p className="min-w-0 truncate text-xs font-medium text-nx-ink-2">{label}</p>
+            {tooltip && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  {/* Native button sibling to the card's primary stretched trigger
+                      so keyboard/AT navigation never hits nested interactive nodes. */}
+                  <button
+                    type="button"
+                    aria-label={tooltip}
+                    onClick={(event) => event.stopPropagation()}
+                    className="pointer-events-auto relative z-20 -my-2 -me-1 inline-grid h-8 w-8 shrink-0 place-items-center rounded-nx-sm text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink-2 focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+                  >
+                    <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[260px]">{tooltip}</TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+
+          <p className="mt-1.5 flex items-baseline gap-1.5 text-3xl font-semibold tabular-nums leading-tight ltr:tracking-tight text-nx-ink">
+            <span className="truncate py-0.5">{value}</span>
+            {suffix && (
+              <span className="shrink-0 text-base font-medium text-nx-ink-3">{suffix}</span>
+            )}
+          </p>
+
+          {(subtitle || trend) && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-nx-ink-2">
+              {trend && (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-nx-sm border px-1.5 py-0.5 font-semibold tabular-nums leading-none",
+                    trendClass,
+                  )}
                 >
-                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[260px]">{tooltip}</TooltipContent>
-            </Tooltip>
+                  <TrendIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <bdi dir="ltr">
+                    {trendSign}
+                    {Math.abs(trend.value)}%
+                  </bdi>
+                  {trend.label ? <span>{trend.label}</span> : null}
+                </span>
+              )}
+              {subtitle && <span className="min-w-0 truncate text-nx-ink-3">{subtitle}</span>}
+            </div>
           )}
         </div>
 
-        <p className="mt-1.5 flex items-baseline gap-1.5 text-3xl font-semibold tabular-nums leading-none tracking-tight text-nx-ink">
-          <span className="truncate">{value}</span>
-          {suffix && <span className="shrink-0 text-base font-medium text-nx-ink-3">{suffix}</span>}
-        </p>
-
-        {(subtitle || trend) && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-nx-ink-2">
-            {trend && (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-nx-sm border px-1.5 py-0.5 font-semibold tabular-nums leading-none",
-                  trendClass,
-                )}
-              >
-                <TrendIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-                {trendSign}
-                {Math.abs(trend.value)}%{trend.label ? ` ${trend.label}` : ""}
-              </span>
+        {Icon && (
+          // Demoted to a quiet marker at the inline end: it labels the figure,
+          // it does not compete with it.
+          <div
+            className={cn(
+              "grid shrink-0 place-items-center rounded-nx-md border",
+              compact ? "h-8 w-8" : "h-10 w-10",
+              TONE_ICON[tone],
             )}
-            {subtitle && <span className="min-w-0 truncate text-nx-ink-3">{subtitle}</span>}
+            aria-hidden="true"
+          >
+            <Icon className="h-4 w-4" />
           </div>
         )}
       </div>
 
-      {Icon && (
-        // Demoted to a quiet marker at the inline end: it labels the figure,
-        // it does not compete with it.
+      {sparkline && (
         <div
-          className={cn(
-            "grid h-10 w-10 shrink-0 place-items-center rounded-nx-md border",
-            TONE_ICON[tone],
-          )}
-          aria-hidden="true"
+          className={cn("mt-auto min-w-0", isInteractive && "pointer-events-auto relative z-20")}
         >
-          <Icon className="h-4 w-4" />
+          {sparkline}
+        </div>
+      )}
+
+      {progress && (
+        <div className={cn("space-y-1.5", !sparkline && "mt-auto")}>
+          {(progress.label || progress.showPercent) && (
+            <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-nx-ink-3">
+              <span className="truncate">{progress.label}</span>
+              {progress.showPercent && (
+                <bdi dir="ltr" className="shrink-0 text-nx-ink-2 tabular-nums">
+                  {progressPct}%
+                </bdi>
+              )}
+            </div>
+          )}
+          <Progress
+            value={progressValue}
+            max={progressMax}
+            variant={progress.variant ?? "default"}
+            aria-label={progress.label ?? `${label} ${progressPct}%`}
+            className="h-1.5"
+          />
+        </div>
+      )}
+
+      {action && (action.onClick || safeActionHref) && (
+        <div className={cn("border-t border-nx-line pt-2", !sparkline && !progress && "mt-auto")}>
+          {action.onClick ? (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                action.onClick?.();
+              }}
+              className="pointer-events-auto relative z-20 inline-flex cursor-pointer items-center gap-1 rounded-nx-sm text-xs font-medium text-nx-accent transition-colors duration-nx-micro ease-nx-enter hover:underline focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+            >
+              <span>{action.label}</span>
+              {action.icon}
+            </button>
+          ) : (
+            <Link
+              href={safeActionHref!}
+              onClick={(event) => event.stopPropagation()}
+              className="pointer-events-auto relative z-20 inline-flex items-center gap-1 rounded-nx-sm text-xs font-medium text-nx-accent transition-colors duration-nx-micro ease-nx-enter hover:underline focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+            >
+              <span>{action.label}</span>
+              {action.icon}
+            </Link>
+          )}
         </div>
       )}
     </CardContent>
@@ -249,7 +358,8 @@ export function StatCard({
 
   const surfaceTreatment = cn(
     TONE_CARD[tone],
-    featured && "border-nx-line-hi bg-nx-accent-wash",
+    featured &&
+      "border-[color:color-mix(in_srgb,var(--nx-accent)_35%,transparent)] bg-nx-accent-wash",
     active && "border-nx-accent bg-nx-accent-wash",
   );
 

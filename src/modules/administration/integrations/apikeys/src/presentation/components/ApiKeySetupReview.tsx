@@ -5,7 +5,22 @@ import type { ReactNode } from "react";
 import { FileKey, ListChecks, Pencil, SlidersHorizontal } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { apiKeyGuide } from "../apiKeyGuide";
+import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
+import { EntityIconTile } from "@core/ui/entity-icon-tile";
+import {
+  isApiKeyEnvironment,
+  isApiKeyIconColor,
+  isApiKeyIconKey,
+  isApiKeyUseCase,
+  splitAllowedOriginsInput,
+} from "../../domain/entities/ApiKeyMetadata";
+import type { ApiKeyOwnerOption } from "../../domain/entities/ApiKeyInsights";
+import {
+  resolveApiKeyEnvironmentBadgeVariant,
+  resolveApiKeyIcon,
+  resolveApiKeyIconTone,
+} from "../apiKeyVisualMeta";
 import type { useApiKeyCreationGuide } from "../viewmodels/useApiKeyCreationGuide";
 import { ApiKeyScopeReview } from "./ApiKeyScopePicker";
 
@@ -64,7 +79,15 @@ function ReviewGroup({
   );
 }
 
-export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?: string }) {
+export function ApiKeySetupReview({
+  guide,
+  duration,
+  ownerOptions = [],
+}: {
+  guide: Guide;
+  duration?: string;
+  ownerOptions?: readonly ApiKeyOwnerOption[];
+}) {
   const { t, language } = useI18n();
   const { values, addresses, selected, options, locked, busy } = guide;
   const edit = locked || busy ? undefined : guide.back;
@@ -73,13 +96,45 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
     ["expiryDays", "rateLimitPerMinute", "monthlyQuota"].includes(f.name),
   );
   const description = String(values.description ?? "").trim();
+  const environment = isApiKeyEnvironment(values.environment) ? values.environment : "Production";
+  const useCase = isApiKeyUseCase(values.useCase) ? values.useCase : "system_integration";
+  const iconKey = isApiKeyIconKey(values.iconKey) ? values.iconKey : undefined;
+  const iconColor = isApiKeyIconColor(values.iconColor) ? values.iconColor : undefined;
+  const UseCaseIcon = resolveApiKeyIcon(iconKey, useCase);
+  const useCaseTone = resolveApiKeyIconTone(iconColor, useCase);
+  const ownerId = typeof values.ownerUserId === "string" ? values.ownerUserId.trim() : "";
+  const ownerMatch = ownerId ? ownerOptions.find((item) => item.userId === ownerId) : undefined;
+  const origins =
+    typeof values.allowedOrigins === "string"
+      ? splitAllowedOriginsInput(values.allowedOrigins)
+      : [];
   const label = apiKeyGuide(t);
   return (
     <div className="grid min-w-0 gap-y-3 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-5">
       <ReviewGroup section="basics" onEdit={edit}>
-        <p className="text-lg font-semibold text-nx-ink [overflow-wrap:anywhere]">
-          <bdi>{String(values.name ?? "").trim()}</bdi>
-        </p>
+        <div className="flex items-start gap-3">
+          <EntityIconTile icon={UseCaseIcon} tone={useCaseTone} size="md" />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-lg font-semibold text-nx-ink [overflow-wrap:anywhere]">
+                <bdi>{String(values.name ?? "").trim()}</bdi>
+              </p>
+              <Badge variant={resolveApiKeyEnvironmentBadgeVariant(environment)}>
+                {t(`apikeys.flagship.environments.${environment}`)}
+              </Badge>
+            </div>
+            <p className="text-xs text-nx-ink-2">
+              {t(`apikeys.flagship.useCases.${useCase}`)}
+              {ownerMatch && (
+                <>
+                  {" · "}
+                  {t("apikeys.flagship.owner.label")}:{" "}
+                  <span className="font-medium text-nx-ink">{ownerMatch.displayName}</span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
         {description && (
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-nx-ink-2 [overflow-wrap:anywhere]">
             <bdi>{description}</bdi>
@@ -89,7 +144,7 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
       <ReviewGroup section="permissions" onEdit={edit} count={numbers.format(selected.length)}>
         <ApiKeyScopeReview options={options} selected={selected} permissions={guide.permissions} />
       </ReviewGroup>
-      {(limits.length > 0 || "ipWhitelist" in values) && (
+      {(limits.length > 0 || "ipWhitelist" in values || "allowedOrigins" in values) && (
         <ReviewGroup section="security" onEdit={edit}>
           <dl className="grid min-w-0 grid-cols-2 items-end gap-3 text-sm sm:grid-cols-3">
             {limits.map((f) => {
@@ -128,6 +183,24 @@ export function ApiKeySetupReview({ guide, duration }: { guide: Guide; duration?
                   ) : (
                     label("noIpLimit")
                   )}
+                </dd>
+              </div>
+            )}
+            {"allowedOrigins" in values && origins.length > 0 && (
+              <div className="col-span-full min-w-0 space-y-1">
+                <dt className="text-xs text-nx-ink-2">{t("apikeys.flagship.origins.title")}</dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-2">
+                    {origins.map((origin) => (
+                      <li
+                        key={origin}
+                        className="min-w-0 rounded-nx-md border border-nx-line bg-nx-ground px-2 py-1 font-mono text-xs text-nx-ink [overflow-wrap:anywhere]"
+                        dir="ltr"
+                      >
+                        {origin}
+                      </li>
+                    ))}
+                  </ul>
                 </dd>
               </div>
             )}
