@@ -470,6 +470,8 @@ export function WebhooksView() {
         label: t("webhooks.flagship.table.endpoint"),
         sortable: true,
         priority: "core",
+        width: "184px",
+        minWidth: 176,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
           const isAuto = item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
@@ -513,6 +515,8 @@ export function WebhooksView() {
         key: "environment",
         label: t("webhooks.flagship.table.environment"),
         priority: "secondary",
+        width: "92px",
+        minWidth: 92,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const env = item.environment ?? "Production";
           return (
@@ -531,16 +535,21 @@ export function WebhooksView() {
         key: "scope",
         label: t("webhooks.flagship.table.scope"),
         priority: "secondary",
+        width: "136px",
+        minWidth: 132,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const cfg = SCOPE_CONFIG[item.scope] ?? SCOPE_CONFIG.tenant_only;
           return (
-            <div className="flex w-[112px] flex-col items-start gap-0.5">
-              <Badge variant={cfg.variant} className="max-w-full truncate text-xs font-normal">
+            <div className="flex w-[132px] flex-col items-start gap-0.5">
+              <Badge
+                variant={cfg.variant}
+                className="max-w-full whitespace-nowrap px-2 py-0.5 text-xs font-normal"
+              >
                 {t(cfg.labelKey)}
               </Badge>
               {item.tenantName && (
                 <span
-                  className="max-w-[112px] truncate text-xs text-nx-ink-3"
+                  className="max-w-[132px] truncate text-xs text-nx-ink-3"
                   title={item.tenantName}
                 >
                   <bdi>{item.tenantName}</bdi>
@@ -554,6 +563,8 @@ export function WebhooksView() {
         key: "events",
         label: t("webhooks.flagship.table.events"),
         priority: "secondary",
+        width: "140px",
+        minWidth: 136,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (isEventsRestricted) {
             return (
@@ -591,6 +602,8 @@ export function WebhooksView() {
         key: "deliveries30d",
         label: t("webhooks.flagship.table.deliveries30d"),
         priority: "secondary",
+        width: "108px",
+        minWidth: 108,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const usage = dashboard.usageByWebhookId.get(item.id);
           const count = usage?.deliveriesInPeriod ?? item.totalDeliveries;
@@ -631,6 +644,8 @@ export function WebhooksView() {
         key: "isActive",
         label: t("webhooks.flagship.table.status"),
         priority: "core",
+        width: "112px",
+        minWidth: 112,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
@@ -658,13 +673,15 @@ export function WebhooksView() {
         key: "ownerName",
         label: t("webhooks.flagship.table.owner"),
         priority: "secondary",
+        width: "104px",
+        minWidth: 104,
         render: (_val: unknown, item: WebhookSubscriptionListItem) =>
           isOwnerRestricted ? (
             <span className="text-xs text-nx-ink-3">
               {t("webhooks.flagship.posture.restricted")}
             </span>
           ) : item.ownerName ? (
-            <div className="w-[116px]">
+            <div className="w-[100px]">
               <CellAvatar
                 name={item.ownerName}
                 initials={item.ownerInitials ?? undefined}
@@ -672,7 +689,7 @@ export function WebhooksView() {
               />
             </div>
           ) : (
-            <span className="block w-[116px] truncate text-xs text-nx-ink-3">
+            <span className="block w-[100px] truncate text-xs text-nx-ink-3">
               {t("webhooks.flagship.owner.unassigned")}
             </span>
           ),
@@ -681,6 +698,8 @@ export function WebhooksView() {
         key: "lastDeliveryAt",
         label: t("webhooks.flagship.table.lastDelivery"),
         priority: "secondary",
+        width: "96px",
+        minWidth: 96,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => (
           <div className="w-[98px] whitespace-nowrap">
             {item.lastDeliveryAt ? (

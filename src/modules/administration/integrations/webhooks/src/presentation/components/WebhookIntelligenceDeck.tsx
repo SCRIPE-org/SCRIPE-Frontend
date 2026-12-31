@@ -221,10 +221,10 @@ export function WebhookIntelligenceDeck({
                   <div className="flex min-w-0 items-center gap-2.5">
                     <EntityIconTile icon={Plus} tone="lime" size="sm" />
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium leading-snug text-nx-ink">
+                      <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                         {t("webhooks.flagship.intelligence.createAction")}
                       </div>
-                      <div className="truncate text-xs font-normal leading-snug text-nx-ink-3">
+                      <div className="line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
                         {t("webhooks.flagship.intelligence.createActionHint")}
                       </div>
                     </div>
@@ -248,10 +248,10 @@ export function WebhookIntelligenceDeck({
                     size="sm"
                   />
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium leading-snug text-nx-ink">
+                    <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                       {t("webhooks.flagship.intelligence.autoDisabledAction")}
                     </div>
-                    <div className="truncate text-xs font-normal leading-snug text-nx-ink-3">
+                    <div className="line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
                       {t("webhooks.flagship.intelligence.autoDisabledActionHint")}
                     </div>
                   </div>
@@ -271,10 +271,10 @@ export function WebhookIntelligenceDeck({
                     <div className="flex min-w-0 items-center gap-2.5">
                       <EntityIconTile icon={BookOpen} tone="sky" size="sm" />
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium leading-snug text-nx-ink">
+                        <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                           {t("webhooks.flagship.intelligence.docsAction")}
                         </div>
-                        <div className="truncate text-xs font-normal leading-snug text-nx-ink-3">
+                        <div className="line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
                           {t("webhooks.flagship.intelligence.docsActionHint")}
                         </div>
                       </div>

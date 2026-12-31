@@ -109,6 +109,10 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
   const isNameRestricted = isFieldRestricted("name");
   const isDescriptionRestricted = isFieldRestricted("description");
   const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
+  const isTotalDeliveriesRestricted = isFieldRestricted("totalDeliveries");
+  const isSuccessfulDeliveriesRestricted = isFieldRestricted("successfulDeliveries");
+  const isFailedDeliveriesRestricted = isFieldRestricted("failedDeliveries");
+  const isSuccessRateRestricted = isFieldRestricted("successRate");
 
   useBreadcrumbOverride(
     vm.webhook
@@ -592,7 +596,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                         {t("webhooks.stats.total")}
                       </div>
                       <div className="mt-0.5 text-xl font-bold leading-tight tabular-nums text-nx-ink">
-                        {numbers.format(webhook.totalDeliveries)}
+                        {isTotalDeliveriesRestricted
+                          ? t("webhooks.flagship.posture.restricted")
+                          : numbers.format(webhook.totalDeliveries)}
                       </div>
                     </div>
                   </div>
@@ -603,14 +609,20 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                         {t("webhooks.stats.successful")}
                       </div>
                       <div className="mt-0.5 text-xl font-bold leading-tight tabular-nums text-nx-ink">
-                        {numbers.format(webhook.successfulDeliveries)}
+                        {isSuccessfulDeliveriesRestricted
+                          ? t("webhooks.flagship.posture.restricted")
+                          : numbers.format(webhook.successfulDeliveries)}
                       </div>
                     </div>
                   </div>
                   <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/35 p-3">
                     <EntityIconTile
                       icon={XCircle}
-                      tone={webhook.failedDeliveries > 0 ? "rose" : "slate"}
+                      tone={
+                        !isFailedDeliveriesRestricted && webhook.failedDeliveries > 0
+                          ? "rose"
+                          : "slate"
+                      }
                       size="xs"
                     />
                     <div>
@@ -620,10 +632,14 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       <div
                         className={cn(
                           "mt-0.5 text-xl font-bold leading-tight tabular-nums",
-                          webhook.failedDeliveries > 0 ? "text-destructive" : "text-nx-ink",
+                          !isFailedDeliveriesRestricted && webhook.failedDeliveries > 0
+                            ? "text-destructive"
+                            : "text-nx-ink",
                         )}
                       >
-                        {numbers.format(webhook.failedDeliveries)}
+                        {isFailedDeliveriesRestricted
+                          ? t("webhooks.flagship.posture.restricted")
+                          : numbers.format(webhook.failedDeliveries)}
                       </div>
                     </div>
                   </div>
@@ -631,7 +647,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                     <EntityIconTile
                       icon={TrendingUp}
                       tone={
-                        webhook.totalDeliveries === 0
+                        isSuccessRateRestricted || webhook.totalDeliveries === 0
                           ? "slate"
                           : webhook.successRate >= 95
                             ? "emerald"
@@ -646,7 +662,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                         {t("webhooks.stats.successRate")}
                       </div>
                       <div className="mt-0.5 text-xl font-bold leading-tight tabular-nums text-nx-ink">
-                        {webhook.totalDeliveries > 0 ? (
+                        {isSuccessRateRestricted ? (
+                          t("webhooks.flagship.posture.restricted")
+                        ) : webhook.totalDeliveries > 0 ? (
                           <bdi dir="ltr">{webhook.successRate.toFixed(1)}%</bdi>
                         ) : (
                           "—"
@@ -722,9 +740,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
               </Card>
             </div>
 
-            {/* Row 3: Recent deliveries | Interactive payload inspector */}
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12">
-              <Card className="min-w-0 rounded-2xl md:col-span-5">
+            {/* Row 3: Recent deliveries | Full-width Interactive payload inspector */}
+            <div className="space-y-4">
+              <Card className="min-w-0 rounded-2xl">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3">
                   <CardTitle className="text-base">
                     {t("webhooks.flagship.detail.recentDeliveries")}
@@ -752,7 +770,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       {t("webhooks.flagship.detail.recentDeliveriesEmpty")}
                     </p>
                   ) : (
-                    <ul className="m-0 list-none space-y-1.5 p-0">
+                    <ul className="m-0 list-none grid grid-cols-1 gap-1.5 p-0 sm:grid-cols-2">
                       {recentLogs.map((log) => {
                         const active = inspectedLog?.id === log.id;
                         return (
@@ -793,7 +811,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                 </CardContent>
               </Card>
 
-              <WebhookPayloadInspector log={inspectedLog} className="rounded-2xl md:col-span-7" />
+              <WebhookPayloadInspector log={inspectedLog} className="rounded-2xl" />
             </div>
 
             {/* Row 4: Hardened GET-masked Secret Posture Panel */}

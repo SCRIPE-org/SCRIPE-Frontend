@@ -193,11 +193,11 @@ export function useWebhookDetailViewModel(webhookId: string, enabled = true) {
     enabled: subQueriesEnabled,
   });
 
-  // Analytics (lazy, fetched when analytics tab is active)
+  // Analytics (fetched for overview Delivery trend chart and analytics tab)
   const { data: analytics, isLoading: isLoadingAnalytics } = useQuery({
     queryKey: [...webhookKeys.detail(webhookId), "analytics", tenantScope],
     queryFn: () => webhookRepository.getAnalytics(webhookId, 30),
-    enabled: subQueriesEnabled && activeTab === "analytics",
+    enabled: subQueriesEnabled && (activeTab === "overview" || activeTab === "analytics"),
   });
 
   // Dead letters (lazy, fetched when DLQ tab is active)

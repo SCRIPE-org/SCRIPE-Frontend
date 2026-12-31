@@ -35,7 +35,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
-import { cn, formatDateUtc, resolveIntlLocale } from "@core/common/utils";
+import { cn, formatDateUtc, formatUtc, resolveIntlLocale } from "@core/common/utils";
 import { CellStatusDot } from "@core/crud";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@core/ui/accordion";
 import {
@@ -57,11 +57,12 @@ import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { IdentityNoticeBanner } from "@core/ui/identity-notice-banner";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
+import { SectionState } from "@core/ui/section-state";
 import { SecurityPostureCard } from "@core/ui/security-posture-card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Skeleton } from "@core/ui/skeleton";
 import { Textarea } from "@core/ui/textarea";
-import { ScripeSparkline } from "@core/ui/chart";
+import { ScripeBarChart } from "@core/ui/chart";
 import {
   WEBHOOK_ICON_COLORS,
   WEBHOOK_ICON_KEYS,
@@ -218,8 +219,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
     : null;
 
   const daily7d = (vm.analytics7d?.dailyStats ?? []).slice(-7);
-  const sparkValues = daily7d.map((d) => d.total);
-  const sparkLabels = daily7d.map((d) => d.date);
+  const barData7d = daily7d.map((d) => ({ date: d.date, total: d.total }));
   const total7d = daily7d.reduce((sum, d) => sum + (Number.isFinite(d.total) ? d.total : 0), 0);
   const recentAttempts = detailVm.deliveryLogs.slice(0, 4);
   const selectedOwnerName =
@@ -876,16 +876,45 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                   {t("webhooks.flagship.kpi.daysWindow", { days: 7 })}
                 </span>
               </div>
-              <ScripeSparkline
-                variant="bar"
-                values={sparkValues}
-                labels={sparkLabels}
-                ariaLabel={t("webhooks.flagship.edit.deliveryHealthTitle")}
-                periodColumnLabel={t("webhooks.flagship.kpi.sparklinePeriod")}
-                valueColumnLabel={t("webhooks.flagship.kpi.sparklineValue")}
-                valueFormatter={(v) => numbers.format(v)}
-                height={96}
-              />
+              <SectionState
+                isLoading={false}
+                isEmpty={barData7d.length === 0}
+                emptyMessage={t("webhooks.analytics.noData")}
+                height={104}
+                skeletonType="chart"
+              >
+                <ScripeBarChart
+                  ariaLabel={t("webhooks.flagship.edit.deliveryHealthTitle")}
+                  data={barData7d}
+                  xKey="date"
+                  height={104}
+                  showGrid={false}
+                  showValueAxis={false}
+                  xTickFormatter={(value) => {
+                    try {
+                      return formatUtc(value, "EEE");
+                    } catch {
+                      return value;
+                    }
+                  }}
+                  tooltipLabelFormatter={(value) => {
+                    try {
+                      return formatUtc(value, "MMM d, yyyy");
+                    } catch {
+                      return value;
+                    }
+                  }}
+                  series={[
+                    {
+                      key: "total",
+                      label: t("webhooks.flagship.kpi.sparklineValue"),
+                      color: "var(--nx-accent-fill-border)",
+                      barMaxWidth: 28,
+                      barRadius: [5, 5, 0, 0],
+                    },
+                  ]}
+                />
+              </SectionState>
               <dl className="grid grid-cols-2 gap-2 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] pt-2.5 text-xs">
                 <div>
                   <dt className="text-nx-ink-3">{t("webhooks.stats.total")}</dt>
