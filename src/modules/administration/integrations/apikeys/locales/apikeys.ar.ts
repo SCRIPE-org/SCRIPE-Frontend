@@ -576,6 +576,7 @@ export const ar = {
           daysOld: "عمره {{count}} يوم",
         },
         recommendationsTitle: "التوصيات",
+        eyebrow: "الأمان وأفضل الممارسات",
         fixAction: "إصلاح في التعديل",
         grades: {
           strong: "قوي",
@@ -706,6 +707,10 @@ export const ar = {
         presetsLabel: "إعدادات النطاقات الجاهزة",
         customIconLabel: "الأيقونة",
         customColorLabel: "رمز اللون",
+        moreUseCases: "حالات استخدام أخرى ({{count}})",
+        fewerUseCases: "عرض أقل",
+        needGuidanceTitle: "هل تحتاج إلى إرشاد؟",
+        needGuidanceDesc: "راجع نطاقات التكامل وقوائم IP المسموحة وسياسات تدوير المفاتيح.",
         reviewSecurityNote: "سيظهر سر مفتاح API الكامل مرة واحدة فور الإنشاء ولا يمكن استرجاعه لاحقًا.",
       },
     },

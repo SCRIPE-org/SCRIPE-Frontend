@@ -36,8 +36,8 @@ export function ApiKeyRecentActivityCard({
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
 
   return (
-    <Card className="min-w-0 gap-0">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-nx-line px-4 py-3 sm:px-5">
+    <Card className="flex h-full min-w-0 flex-col gap-0 rounded-2xl">
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
           <Activity
             className="size-4 shrink-0 text-nx-ink-3"

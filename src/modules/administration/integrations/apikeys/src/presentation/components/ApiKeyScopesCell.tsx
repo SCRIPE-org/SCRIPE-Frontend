@@ -4,15 +4,27 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 
-function Scope({ code, preview = false }: { code: string; preview?: boolean }) {
+function Scope({
+  code,
+  preview = false,
+  inline = false,
+}: {
+  code: string;
+  preview?: boolean;
+  inline?: boolean;
+}) {
   return (
     <Badge
       variant="secondary"
       dir="ltr"
-      className="min-w-0 max-w-full whitespace-normal rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
+      className={
+        inline
+          ? "min-w-0 max-w-full shrink whitespace-nowrap rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-1.5 py-0.5 font-mono text-[11px] font-medium leading-tight text-nx-ink-2"
+          : "min-w-0 max-w-full whitespace-normal rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
+      }
     >
       {preview ? (
-        <span className="min-w-0 truncate" title={code}>
+        <span className="block min-w-0 truncate" title={code}>
           {code}
         </span>
       ) : (
@@ -33,15 +45,9 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
   const visible = scopes.slice(0, scopes.length > 2 ? 1 : 2);
   const extra = scopes.length - visible.length;
   return (
-    <div
-      className={
-        extra
-          ? "flex min-w-0 max-w-56 items-center gap-1"
-          : "flex min-w-0 max-w-56 flex-wrap items-center gap-1"
-      }
-    >
+    <div className="flex min-w-0 max-w-[146px] flex-nowrap items-center gap-1 overflow-hidden">
       {visible.map((code) => (
-        <Scope key={code} code={code} preview={extra > 0} />
+        <Scope key={code} code={code} preview inline />
       ))}
       {extra > 0 && (
         <Popover>
@@ -50,7 +56,7 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
               type="button"
               variant="ghost"
               size="sm"
-              className="min-h-8 shrink-0 gap-1 rounded-nx-sm px-2 py-1 text-xs font-medium text-nx-ink-2 hover:text-nx-ink"
+              className="h-6 min-h-0 shrink-0 gap-0.5 rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface px-1.5 py-0 text-[11px] font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
             >
               {t("apikeys.more", {
                 value: new Intl.NumberFormat(resolveIntlLocale(language)).format(extra),

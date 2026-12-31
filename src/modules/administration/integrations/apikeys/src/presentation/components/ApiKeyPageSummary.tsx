@@ -202,8 +202,8 @@ export function ApiKeyPageSummary({
   };
 
   return (
-    <div className="space-y-4">
-      <StatGrid items={kpis} columns={5} />
+    <div className="space-y-3.5">
+      <StatGrid items={kpis} columns={5} layout="reference" />
       <StatusPillTabs
         items={tabs}
         activeKey={activeTab}

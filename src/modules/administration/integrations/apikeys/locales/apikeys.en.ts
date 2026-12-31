@@ -590,6 +590,7 @@ export const en = {
           daysOld: "{{count}} days old",
         },
         recommendationsTitle: "Recommendations",
+        eyebrow: "Security & best practices",
         fixAction: "Fix in edit",
         grades: {
           strong: "Strong",
@@ -720,6 +721,10 @@ export const en = {
         presetsLabel: "Scope presets",
         customIconLabel: "Icon",
         customColorLabel: "Color token",
+        moreUseCases: "More use cases ({{count}})",
+        fewerUseCases: "Show fewer",
+        needGuidanceTitle: "Need guidance?",
+        needGuidanceDesc: "Review integration scopes, IP allowlists, and key rotation policies.",
         reviewSecurityNote:
           "The full API key secret will be shown once immediately after creation and cannot be retrieved again.",
       },
