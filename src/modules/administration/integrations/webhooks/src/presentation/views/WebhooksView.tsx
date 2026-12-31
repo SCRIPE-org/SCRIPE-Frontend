@@ -470,8 +470,8 @@ export function WebhooksView() {
         label: t("webhooks.flagship.table.endpoint"),
         sortable: true,
         priority: "core",
-        width: "184px",
-        minWidth: 176,
+        width: "220px",
+        minWidth: 204,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
           const isAuto = item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
@@ -489,7 +489,7 @@ export function WebhooksView() {
             t("webhooks.untitled");
           return (
             <CellIdentity
-              className="min-w-[192px] max-w-[216px]"
+              className="w-full max-w-[196px]"
               icon={Icon}
               iconTone={iconTone}
               href={`/integrations/webhooks/${item.id}`}
@@ -515,15 +515,15 @@ export function WebhooksView() {
         key: "environment",
         label: t("webhooks.flagship.table.environment"),
         priority: "secondary",
-        width: "92px",
+        width: "96px",
         minWidth: 92,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const env = item.environment ?? "Production";
           return (
-            <div className="w-[96px] whitespace-nowrap">
+            <div className="whitespace-nowrap">
               <Badge
                 variant={resolveWebhookEnvironmentBadgeVariant(env)}
-                className="text-xs font-medium"
+                className="px-2 py-0.5 text-xs font-medium"
               >
                 {t(`webhooks.flagship.environments.${env}`)}
               </Badge>
@@ -535,23 +535,20 @@ export function WebhooksView() {
         key: "scope",
         label: t("webhooks.flagship.table.scope"),
         priority: "secondary",
-        width: "136px",
-        minWidth: 132,
+        width: "140px",
+        minWidth: 136,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const cfg = SCOPE_CONFIG[item.scope] ?? SCOPE_CONFIG.tenant_only;
           return (
-            <div className="flex w-[132px] flex-col items-start gap-0.5">
+            <div className="flex max-w-full flex-col items-start gap-0.5">
               <Badge
                 variant={cfg.variant}
-                className="max-w-full whitespace-nowrap px-2 py-0.5 text-xs font-normal"
+                className="max-w-full whitespace-nowrap px-1.5 py-0.5 text-xs font-normal"
               >
                 {t(cfg.labelKey)}
               </Badge>
               {item.tenantName && (
-                <span
-                  className="max-w-[132px] truncate text-xs text-nx-ink-3"
-                  title={item.tenantName}
-                >
+                <span className="max-w-full truncate text-xs text-nx-ink-3" title={item.tenantName}>
                   <bdi>{item.tenantName}</bdi>
                 </span>
               )}
@@ -563,8 +560,8 @@ export function WebhooksView() {
         key: "events",
         label: t("webhooks.flagship.table.events"),
         priority: "secondary",
-        width: "140px",
-        minWidth: 136,
+        width: "176px",
+        minWidth: 168,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (isEventsRestricted) {
             return (
@@ -579,10 +576,10 @@ export function WebhooksView() {
           const first = item.events[0]!;
           const extra = item.events.length - 1;
           return (
-            <div className="flex w-[144px] flex-nowrap items-center gap-1 whitespace-nowrap">
+            <div className="flex max-w-full flex-nowrap items-center gap-1 whitespace-nowrap">
               <Badge
                 variant="secondary"
-                className="min-w-0 max-w-[100px] truncate px-2 py-0.5 text-xs font-normal"
+                className="min-w-0 max-w-[130px] truncate px-2 py-0.5 text-xs font-normal"
               >
                 <span className="truncate">{webhookEventLabel(t, first)}</span>
               </Badge>
@@ -602,14 +599,14 @@ export function WebhooksView() {
         key: "deliveries30d",
         label: t("webhooks.flagship.table.deliveries30d"),
         priority: "secondary",
-        width: "108px",
-        minWidth: 108,
+        width: "114px",
+        minWidth: 110,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const usage = dashboard.usageByWebhookId.get(item.id);
           const count = usage?.deliveriesInPeriod ?? item.totalDeliveries;
           if (!count) {
             return (
-              <div className="w-[120px]">
+              <div className="w-full">
                 <span className="text-xs text-nx-ink-3">—</span>
               </div>
             );
@@ -628,7 +625,7 @@ export function WebhooksView() {
             usage?.isAutoDisabled || item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
           const variant = isAuto ? "warning" : rate < 80 ? "danger" : "default";
           return (
-            <div className="w-[120px]">
+            <div className="w-full min-w-[82px]">
               <UsageMeterCell
                 value={count}
                 max={ceiling}
@@ -644,12 +641,12 @@ export function WebhooksView() {
         key: "isActive",
         label: t("webhooks.flagship.table.status"),
         priority: "core",
-        width: "112px",
-        minWidth: 112,
+        width: "120px",
+        minWidth: 116,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
-              <div className="min-w-[116px] whitespace-nowrap">
+              <div className="whitespace-nowrap">
                 <CellStatusDot
                   label={t("webhooks.status.autoDisabled")}
                   tone="warning"
@@ -659,7 +656,7 @@ export function WebhooksView() {
             );
           }
           return (
-            <div className="min-w-[116px] whitespace-nowrap">
+            <div className="whitespace-nowrap">
               <CellStatusDot
                 label={t(item.isActive ? "webhooks.status.active" : "webhooks.status.inactive")}
                 tone={item.isActive ? "success" : "neutral"}
@@ -672,24 +669,24 @@ export function WebhooksView() {
       {
         key: "ownerName",
         label: t("webhooks.flagship.table.owner"),
-        priority: "secondary",
-        width: "104px",
-        minWidth: 104,
+        priority: "detail",
+        defaultHidden: true,
+        width: "136px",
+        minWidth: 128,
         render: (_val: unknown, item: WebhookSubscriptionListItem) =>
           isOwnerRestricted ? (
             <span className="text-xs text-nx-ink-3">
               {t("webhooks.flagship.posture.restricted")}
             </span>
           ) : item.ownerName ? (
-            <div className="w-[100px]">
-              <CellAvatar
-                name={item.ownerName}
-                initials={item.ownerInitials ?? undefined}
-                size="sm"
-              />
-            </div>
+            <CellAvatar
+              name={item.ownerName}
+              initials={item.ownerInitials ?? undefined}
+              size="sm"
+              className="max-w-full"
+            />
           ) : (
-            <span className="block w-[100px] truncate text-xs text-nx-ink-3">
+            <span className="block truncate whitespace-nowrap text-xs text-nx-ink-3">
               {t("webhooks.flagship.owner.unassigned")}
             </span>
           ),
@@ -698,10 +695,10 @@ export function WebhooksView() {
         key: "lastDeliveryAt",
         label: t("webhooks.flagship.table.lastDelivery"),
         priority: "secondary",
-        width: "96px",
-        minWidth: 96,
+        width: "110px",
+        minWidth: 106,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => (
-          <div className="w-[98px] whitespace-nowrap">
+          <div className="whitespace-nowrap">
             {item.lastDeliveryAt ? (
               <CellDate value={item.lastDeliveryAt} format="medium" muted />
             ) : (

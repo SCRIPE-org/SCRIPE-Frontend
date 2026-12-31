@@ -87,7 +87,7 @@ export const ar = {
     signatureHeaderLabel: "ترويسة التوقيع",
     signatureFormula: 'sha256=HMAC-SHA256(secret, "{timestamp}.{body}")',
     dualSignatureNote:
-      "خلال فترة السماح البالغة 24 ساعة بعد التدوير، تُرسل ترويسة X-Webhook-Signature التوقيعين معاً: sha256=<current>,sha256=<previous>.",
+      "خلال فترة السماح البالغة 24 ساعة بعد التدوير، تُرسل ترويسة \u2066X-Webhook-Signature\u2069 التوقيعين معاً: \u2066sha256=<current>,sha256=<previous>\u2069.",
     setupGuideLink: "فتح دليل الإعداد",
     filterAll: "الكل",
     filterActive: "نشط",

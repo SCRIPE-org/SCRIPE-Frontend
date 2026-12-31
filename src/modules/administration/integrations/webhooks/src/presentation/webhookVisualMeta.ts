@@ -103,10 +103,11 @@ export function formatCompactCount(value: number, language: string): string {
   if (abs < 1000) {
     return new Intl.NumberFormat(resolveIntlLocale(language)).format(Math.round(value));
   }
-  return new Intl.NumberFormat(resolveIntlLocale(language), {
+  const formatted = new Intl.NumberFormat(resolveIntlLocale(language), {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(value);
+  return /[\u0590-\u08FF]/.test(formatted) ? `\u2067${formatted}\u2069` : formatted;
 }
 
 export interface MapWebhookPostureOptions {

@@ -877,7 +877,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 </span>
               </div>
               <SectionState
-                isLoading={false}
+                isLoading={vm.isLoadingAnalytics7d}
                 isEmpty={barData7d.length === 0}
                 emptyMessage={t("webhooks.analytics.noData")}
                 height={104}
