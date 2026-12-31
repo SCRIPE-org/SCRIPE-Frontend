@@ -815,7 +815,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                 <>
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
-                      <bdi dir="ltr" className="text-2xl font-bold tabular-nums text-nx-ink">
+                      <bdi className="text-2xl font-bold tabular-nums text-nx-ink">
                         {insights ? formatCompactCount(insights.totalRequests, language) : "—"}
                       </bdi>
                       <div className="text-xs text-nx-ink-3">

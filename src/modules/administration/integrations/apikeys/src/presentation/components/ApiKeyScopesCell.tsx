@@ -45,8 +45,9 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
   const maxVisible = scopes.length > 2 ? 1 : scopes.join("").length > 16 ? 1 : 2;
   const visible = scopes.slice(0, maxVisible);
   const extra = scopes.length - visible.length;
+  const formattedExtra = new Intl.NumberFormat(resolveIntlLocale(language)).format(extra);
   return (
-    <div className="flex min-w-0 max-w-[144px] flex-nowrap items-center gap-1 overflow-hidden">
+    <div className="flex min-w-0 max-w-none flex-nowrap items-center gap-1 overflow-hidden">
       {visible.map((code) => (
         <Scope key={code} code={code} preview inline />
       ))}
@@ -57,12 +58,13 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 min-h-0 shrink-0 gap-0.5 rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface px-1.5 py-0 text-[11px] font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+              className="h-6 min-h-0 shrink-0 gap-0.5 rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface px-1.5 py-0 text-[11px] font-medium text-nx-ink-2 tabular-nums hover:bg-nx-hover hover:text-nx-ink"
             >
-              {t("apikeys.more", {
-                value: new Intl.NumberFormat(resolveIntlLocale(language)).format(extra),
-              })}
-              <span className="sr-only"> {t("apikeys.allScopes")}</span>
+              <bdi dir="ltr">+{formattedExtra}</bdi>
+              <span className="sr-only">
+                {" "}
+                {t("apikeys.more", { value: formattedExtra })} {t("apikeys.allScopes")}
+              </span>
             </Button>
           </PopoverTrigger>
           <PopoverContent

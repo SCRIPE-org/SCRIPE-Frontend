@@ -511,10 +511,7 @@ function KeyDetail({
                         {t("apikeys.flagship.detail.requests")}
                       </span>
                     </div>
-                    <bdi
-                      dir="ltr"
-                      className="mt-2 block text-xl font-bold leading-tight tabular-nums text-nx-ink"
-                    >
+                    <bdi className="mt-2 block text-xl font-bold leading-tight tabular-nums text-nx-ink">
                       {formatCompactCount(insights.totalRequests, language)}
                     </bdi>
                     {insights.deltaPct !== null && (
