@@ -115,7 +115,7 @@ export function WebhookDetailRail({
       label: t("webhooks.flagship.detail.slaP95"),
       pass: hasP95 && analytics.p95LatencyMs <= 2000,
       pending: !hasP95,
-      detail: hasP95 ? formatLatencyDisplay(analytics.p95LatencyMs, language, t) : undefined,
+      detail: hasP95 ? formatLatencyDisplay(analytics.p95LatencyMs, t) : undefined,
     },
   ];
 

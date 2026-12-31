@@ -467,7 +467,7 @@ export function WebhookDetailObservabilityCards({
                         <bdi dir="ltr">{log.httpStatusCode || "—"}</bdi>
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-end font-mono text-xs tabular-nums text-nx-ink-2">
-                        {formatLatencyDisplay(log.latencyMs, language, t)}
+                        {formatLatencyDisplay(log.latencyMs, t)}
                       </TableCell>
                     </TableRow>
                   ))}

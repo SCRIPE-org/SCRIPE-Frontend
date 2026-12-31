@@ -50,6 +50,14 @@ vi.mock("@core/routing/link", () => ({
   ),
 }));
 
+vi.mock("@core/ui/chart", () => ({
+  ScripeRadialGauge: ({ value, ariaLabel }: { value: number | null; ariaLabel?: string }) => (
+    <div data-testid="mock-radial-gauge" aria-label={ariaLabel}>
+      {value ?? "—"}
+    </div>
+  ),
+}));
+
 vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
     webhookRepository: {
@@ -79,7 +87,7 @@ function renderWithQueryClient(ui: ReactNode) {
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 }
 
-describe("WebhookCreationGuide (4-step guided wizard)", () => {
+describe("WebhookCreationGuide (5-step CN-VR-27 wizard)", () => {
   beforeEach(() => {
     mockCreate.mockReset();
     mockGetOwnerOptions
@@ -87,7 +95,15 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
       .mockResolvedValue([{ userId: "enc-owner-1", displayName: "Seif Moustafa", initials: "SM" }]);
     mockGetAvailableEvents
       .mockReset()
-      .mockResolvedValue([new WebhookEventType("user.created", "users", "New user added")]);
+      .mockResolvedValue([
+        new WebhookEventType(
+          "user.created",
+          "users",
+          "New user added",
+          JSON.stringify({ id: "evt_sample_1", type: "user.created" }, null, 2),
+        ),
+        new WebhookEventType("order.paid", "billing", "Order paid"),
+      ]);
     registerCustomFieldsExtension({
       getFormFields: vi.fn().mockResolvedValue([]),
       saveValues: vi.fn().mockResolvedValue(undefined),
@@ -97,7 +113,7 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
     });
   });
 
-  it("gates progression on valid HTTPS URL and selected events, then submits created record", async () => {
+  it("walks all 5 steps (Endpoint -> Events -> Delivery -> Security -> Review) and submits W6 fields", async () => {
     const created = new WebhookSubscription({
       id: "wh-created-1",
       scope: "tenant_only",
@@ -129,10 +145,12 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
       <WebhookCreationGuide onCancel={vi.fn()} onSuccess={onSuccess} />,
     );
 
-    // Zero fabricated mock labels from illustrative references
-    expect(container.textContent).not.toMatch(
-      /X-SCRIPE-Signature|Risk Score|api\.scripe\.org|@scripe\/sdk/i,
-    );
+    // Strictly zero fabricated mock headers or external hosts
+    expect(container.textContent).not.toMatch(/X-SCRIPE-Signature|api\.scripe\.org|@scripe\/sdk/i);
+
+    // Right rail live preview & circular Security Score gauge mounted
+    expect(screen.getByText("webhooks.flagship.wizard.livePreviewTitle")).toBeInTheDocument();
+    expect(screen.getByTestId("mock-radial-gauge")).toBeInTheDocument();
 
     // Step 1: invalid URL keeps Continue disabled
     const nextButton = screen.getByRole("button", { name: "webhooks.wizard.next" });
@@ -146,26 +164,51 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
     expect(nextButton).toBeEnabled();
     fireEvent.click(nextButton);
 
-    // Step 2: requires selecting at least one event
+    // Step 2: All vs Selected mode + 4-col checklist grid
+    expect(screen.getByText("webhooks.flagship.wizard.allEventsMode")).toBeInTheDocument();
+    expect(screen.getByText("webhooks.flagship.wizard.selectedEventsMode")).toBeInTheDocument();
     const step2Next = screen.getByRole("button", { name: "webhooks.wizard.next" });
     expect(step2Next).toBeDisabled();
 
-    const categoryTrigger = await screen.findByRole("button", { name: /users/i });
-    fireEvent.click(categoryTrigger);
-    const eventKey = await screen.findByText("user.created");
-    fireEvent.click(eventKey);
+    const userEventKey = await screen.findByText("user.created");
+    fireEvent.click(userEventKey);
     expect(step2Next).toBeEnabled();
     fireEvent.click(step2Next);
 
-    // Step 3: shows verified read-only platform delivery policy + real signature header
-    expect(screen.getByText("webhooks.retryScheduleValue")).toBeInTheDocument();
-    expect(screen.getByText("webhooks.deliveryTimeoutValue")).toBeInTheDocument();
-    expect(screen.getByText("webhooks.maxPayloadSizeValue")).toBeInTheDocument();
+    // Step 3: Retry Strategy + 4-stat strip + Timeout + DLQ + Sample Payload JSON (real samplePayloadJson)
+    expect(screen.getByText("webhooks.flagship.wizard.retryStrategyTitle")).toBeInTheDocument();
+    expect(screen.getByText("webhooks.flagship.wizard.timeoutTitle")).toBeInTheDocument();
+    expect(screen.getByText("webhooks.flagship.wizard.dlqCardTitle")).toBeInTheDocument();
     expect(screen.getByText("X-Webhook-Signature")).toBeInTheDocument();
     expect(screen.getByText("X-Webhook-Timestamp")).toBeInTheDocument();
+    expect(screen.getByText(/"evt_sample_1"/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("webhooks.flagship.retry.timeoutLabel"), {
+      target: { value: "20" },
+    });
+    fireEvent.click(screen.getByRole("switch", { name: /dlqCardTitle/i }));
     fireEvent.click(screen.getByRole("button", { name: "webhooks.wizard.next" }));
 
-    // Step 4: review & create
+    // Step 4: Security & Metadata — reject invalid tag, accept valid tag, enable alerting
+    expect(screen.getByText("webhooks.flagship.wizard.signatureSummaryTitle")).toBeInTheDocument();
+    const tagInput = screen.getByLabelText("webhooks.flagship.tags.label");
+    fireEvent.change(tagInput, { target: { value: "INVALID TAG!" } });
+    fireEvent.click(screen.getByRole("button", { name: "webhooks.flagship.tags.addAction" }));
+    expect(screen.getByText("webhooks.flagship.tags.invalidError")).toBeInTheDocument();
+
+    fireEvent.change(tagInput, { target: { value: "Billing-Prod" } });
+    fireEvent.click(screen.getByRole("button", { name: "webhooks.flagship.tags.addAction" }));
+    expect(screen.getByText("billing-prod")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("switch", { name: /webhooks\.flagship\.alerting\.enableLabel/i }),
+    );
+    fireEvent.change(screen.getByLabelText("webhooks.flagship.alerting.failureRateLabel"), {
+      target: { value: "10" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "webhooks.wizard.next" }));
+
+    // Step 5: Review & Create
     expect(screen.getByText("webhooks.wizard.secretNoteTitle")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "webhooks.create" }));
 
@@ -177,6 +220,12 @@ describe("WebhookCreationGuide (4-step guided wizard)", () => {
         environment: "Production",
         useCase: "system_integration",
         events: ["user.created"],
+        timeoutSeconds: 20,
+        deadLetterEnabled: false,
+        subscribeAllEvents: false,
+        tags: ["billing-prod"],
+        alertingEnabled: true,
+        alertFailureRatePercent: 10,
       }),
     );
   });

@@ -454,7 +454,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
               </dt>
               <dd className="mt-1 text-2xl font-semibold leading-none tabular-nums text-nx-ink">
                 {vm.analytics && vm.analytics.p95LatencyMs > 0
-                  ? formatLatencyDisplay(vm.analytics.p95LatencyMs, language, t)
+                  ? formatLatencyDisplay(vm.analytics.p95LatencyMs, t)
                   : "—"}
               </dd>
             </div>
