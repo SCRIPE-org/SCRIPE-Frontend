@@ -31,6 +31,8 @@ export interface SecurityPostureRecommendation {
   readonly id: string;
   readonly label: React.ReactNode;
   readonly severity?: "high" | "medium" | "low";
+  /** Localized badge text for `severity` (falls back to `severity` when omitted). */
+  readonly severityLabel?: React.ReactNode;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
 }
@@ -281,7 +283,7 @@ export function SecurityPostureCard({
                   <div className="min-w-0 space-y-1">
                     {rec.severity && (
                       <Badge variant={REC_BADGE[rec.severity]} className="px-1.5 py-0 text-[11px]">
-                        {rec.severity}
+                        {rec.severityLabel ?? rec.severity}
                       </Badge>
                     )}
                     <p className="leading-snug text-nx-ink-2">{rec.label}</p>

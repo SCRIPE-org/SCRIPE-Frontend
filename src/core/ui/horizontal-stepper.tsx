@@ -81,8 +81,7 @@ export function HorizontalStepper({
                 className={cn(
                   "grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   status === "complete" && "border-success/40 bg-success/15 text-success",
-                  status === "active" &&
-                    "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill shadow-xs",
+                  status === "active" && "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill",
                   status === "pending" && "border-nx-line-hi bg-nx-raised text-nx-ink-3",
                 )}
               >

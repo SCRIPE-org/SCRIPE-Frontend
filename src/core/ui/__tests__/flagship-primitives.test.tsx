@@ -267,6 +267,7 @@ describe("Flagship @core/ui/* Primitives", () => {
             id: "r1",
             label: "Configure rate limit",
             severity: "medium",
+            severityLabel: "متوسطة",
             actionLabel: "Fix",
             onAction,
           },
@@ -277,6 +278,7 @@ describe("Flagship @core/ui/* Primitives", () => {
     expect(screen.getByTestId("mock-radial-gauge")).toHaveAttribute("data-value", "75");
     expect(screen.getByTestId("mock-radial-gauge")).toHaveAttribute("data-tone", "success");
     expect(screen.getByText("Strong")).toBeInTheDocument();
+    expect(screen.getByText("متوسطة")).toBeInTheDocument();
     expect(screen.getByText("IP allowlist").closest("li")).toHaveAttribute(
       "data-status",
       "restricted",
