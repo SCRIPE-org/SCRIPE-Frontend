@@ -51,8 +51,13 @@ describe("API key scope overflow", () => {
       );
       const view = render(renderCell(2));
       expect(view.queryByRole("button")).toBeNull();
-      for (const extra of [2, 3, 12]) {
-        view.rerender(renderCell(extra + 1));
+      view.rerender(renderCell(3));
+      expect(view.getByText("scope.0")).toBeTruthy();
+      expect(view.getByText("scope.1")).toBeTruthy();
+      expect(view.getByRole("button").textContent).toContain(copy.more.replace("{{value}}", "1"));
+      for (const total of [4, 5, 14]) {
+        const extra = total - 2;
+        view.rerender(renderCell(total));
         const button = view.getByRole("button");
         expect(copy.more).toContain("{{value}}");
         expect(button.textContent).toContain(copy.more.replace("{{value}}", String(extra)));

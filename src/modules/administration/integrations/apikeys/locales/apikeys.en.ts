@@ -480,6 +480,7 @@ export const en = {
       intelligence: {
         trendsTitle: "API usage trends",
         trendsSubtitle: "Requests over time (last {{days}} days)",
+        peakCallout: "{{count}} requests",
         topKeysTitle: "Top API key usage",
         topKeysSubtitle: "By request count (last {{days}} days)",
         topKeysEmpty: "No API key traffic recorded for this period yet.",

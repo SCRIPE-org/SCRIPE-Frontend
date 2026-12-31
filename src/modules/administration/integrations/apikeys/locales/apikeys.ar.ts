@@ -468,6 +468,7 @@ export const ar = {
       intelligence: {
         trendsTitle: "اتجاهات استخدام API",
         trendsSubtitle: "الطلبات بمرور الوقت (آخر {{days}} يومًا)",
+        peakCallout: "{{count}} طلب",
         topKeysTitle: "أعلى مفاتيح API استخدامًا",
         topKeysSubtitle: "حسب عدد الطلبات (آخر {{days}} يومًا)",
         topKeysEmpty: "لا توجد حركة مسجّلة لمفاتيح API في هذه الفترة بعد.",

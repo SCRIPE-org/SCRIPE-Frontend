@@ -42,7 +42,14 @@ export function ApiKeyScopesCell({ scopes }: { scopes: readonly string[] | undef
         {t(scopes === undefined ? "apikeys.status.unknown" : "apikeys.scopesPanel.empty")}
       </span>
     );
-  const maxVisible = scopes.length > 2 ? 1 : scopes.join("").length > 16 ? 1 : 2;
+  const maxVisible =
+    scopes.length <= 2
+      ? scopes.length
+      : scopes.length === 3 && scopes.join("").length <= 20
+        ? 3
+        : scopes.slice(0, 2).join("").length <= 22
+          ? 2
+          : 1;
   const visible = scopes.slice(0, maxVisible);
   const extra = scopes.length - visible.length;
   const formattedExtra = new Intl.NumberFormat(resolveIntlLocale(language)).format(extra);
