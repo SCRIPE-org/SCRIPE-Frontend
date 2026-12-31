@@ -53,14 +53,14 @@ const TONE_CARD: Record<StatTone, string> = {
 
 const TONE_ICON_REF: Record<StatTone, string> = {
   neutral:
-    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 text-nx-ink-2",
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
   success:
-    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 text-nx-ink-2",
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
   warning:
-    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 text-nx-ink-2",
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
   danger:
-    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 text-nx-ink-2",
-  info: "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 text-nx-ink-2",
+    "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
+  info: "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] text-nx-ink-2",
 };
 
 const TONE_ACCENT_BAR: Partial<Record<StatTone, string>> = {

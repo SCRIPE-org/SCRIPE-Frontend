@@ -156,7 +156,7 @@ export function SecurityPostureCard({
     <Card data-testid={testId} className={className}>
       <CardHeader className={cn("space-y-1.5", compact ? "px-4 pb-2 pt-4" : "pb-2")}>
         {eyebrow && (
-          <div className="inline-flex w-fit items-center rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-2 py-0.5 text-xs font-medium tracking-normal rtl:tracking-normal text-nx-ink-2">
+          <div className="inline-flex w-fit items-center rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_70%,var(--nx-surface))] px-2 py-0.5 text-xs font-medium tracking-normal rtl:tracking-normal text-nx-ink-2">
             {eyebrow}
           </div>
         )}
@@ -323,7 +323,7 @@ export function SecurityPostureCard({
               {recommendations.map((rec) => (
                 <li
                   key={rec.id}
-                  className="flex items-start justify-between gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/50 px-2.5 py-2 text-xs"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_50%,var(--nx-surface))] px-2.5 py-2 text-xs"
                 >
                   <div className="min-w-0 space-y-1">
                     {rec.severity && (
