@@ -4,12 +4,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ApiKeyDetailView from "../views/ApiKeyDetailView";
 
-const { route, getById, getStats, getChartData, getActivity } = vi.hoisted(() => ({
+const { route, getById, getStats, getChartData, getActivity, getInsights } = vi.hoisted(() => ({
   route: { id: "first" },
   getById: vi.fn(),
   getStats: vi.fn(),
   getChartData: vi.fn(),
   getActivity: vi.fn(),
+  getInsights: vi.fn(),
 }));
 
 vi.mock("@modules/integrations/di", () => ({
@@ -19,6 +20,7 @@ vi.mock("@modules/integrations/di", () => ({
       getStats,
       getChartData,
       getActivity,
+      getInsights,
     },
   },
 }));
@@ -69,6 +71,7 @@ describe("API key detail query recovery", () => {
     getStats.mockReset().mockResolvedValue(null);
     getChartData.mockReset().mockResolvedValue([]);
     getActivity.mockReset().mockResolvedValue({ items: [], totalCount: 0 });
+    getInsights.mockReset().mockRejectedValue({ status: 404 });
   });
 
   it.each(["active", "revoked"])(

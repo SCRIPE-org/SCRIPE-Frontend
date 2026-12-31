@@ -1,30 +1,61 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { WifiOff } from "lucide-react";
-import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
-import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
-import { apiKeyUsageSummary } from "../viewmodels/apiKeyUsageSummary";
+import { useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  ChartNoAxesCombined,
+  History,
+  Info,
+  KeyRound,
+  RotateCcw,
+  ShieldCheck,
+  TrendingDown,
+  TrendingUp,
+  WifiOff,
+} from "lucide-react";
+import { formatUtc, resolveIntlLocale } from "@core/common/utils";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useParams, useRouter } from "@core/routing/navigation";
-import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
-import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
-import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
-import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
-import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
-import { ApiKeySettingsPanel, type SettingsDraft } from "../components/ApiKeySettingsPanel";
-import { ApiKeyScopesPanel, type ScopeDraft } from "../components/ApiKeyScopesPanel";
-import { ApiKeyActivityLog } from "../components/ApiKeyActivityLog";
-import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
-import { RotateKeyDialog } from "../components/RotateKeyDialog";
-import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
-import { LoadingRegion } from "@core/ui/loading-region";
-import { Skeleton } from "@core/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
+import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
+import { ScripeAreaChart } from "@core/ui/chart";
+import { AuditTimelineList, type AuditTimelineListItem } from "@core/ui/lifecycle-timeline";
+import { LoadingRegion } from "@core/ui/loading-region";
+import { SectionState } from "@core/ui/section-state";
+import { SecurityPostureCard } from "@core/ui/security-posture-card";
+import { Skeleton } from "@core/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@core/ui/toggle-group";
+import { formatApiKeyDisplayPrefix } from "../../domain/entities/ApiKeyMetadata";
+import { computeApiKeySecurityPosture } from "../../domain/entities/ApiKeySecurityPosture";
+import {
+  formatCompactCount,
+  formatRelativeAge,
+  mapPostureToCardProps,
+  resolveApiKeyEnvironmentBadgeVariant,
+} from "../apiKeyVisualMeta";
+import { ApiKeyActivityLog } from "../components/ApiKeyActivityLog";
+import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
+import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
+import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
+import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
+import { ApiKeyRecentActivityCard } from "../components/ApiKeyRecentActivityCard";
+import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
+import { ApiKeyScopesPanel, type ScopeDraft } from "../components/ApiKeyScopesPanel";
+import { ApiKeySettingsPanel, type SettingsDraft } from "../components/ApiKeySettingsPanel";
+import { ApiKeyStatsCards } from "../components/ApiKeyStatsCards";
+import { RevokeApiKeyDialog } from "../components/RevokeApiKeyDialog";
+import { RotateKeyDialog } from "../components/RotateKeyDialog";
+import { apiKeyUsageSummary } from "../viewmodels/apiKeyUsageSummary";
+import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
+import { useApiKeyInsights, type ApiKeyInsightsDays } from "../viewmodels/useApiKeyInsights";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 
 type DetailModel = ReturnType<typeof useApiKeyDetailViewModel>;
+
+const INSIGHTS_WINDOWS: readonly ApiKeyInsightsDays[] = [7, 30, 90];
 
 function RetryNotice({ message, retry }: { message: string; retry: () => void }) {
   const { t } = useI18n();
@@ -71,6 +102,7 @@ function ApiKeyRecord({ id }: { id: string }) {
       failure={failure}
       vm={vm}
       detail={vm.detail}
+      id={id}
     />
   );
 }
@@ -107,19 +139,29 @@ function DetailReadError({ vm, status }: { vm?: DetailModel; status?: unknown })
   );
 }
 
-type LoadedDetail = { vm: DetailModel; detail: NonNullable<DetailModel["detail"]> };
+type LoadedDetail = { vm: DetailModel; detail: NonNullable<DetailModel["detail"]>; id: string };
 
 // A temporary read failure may preserve edits, never the old DOM or a confirmation.
-function EditorSession({ vm, detail, failure }: LoadedDetail & { failure: React.ReactNode }) {
+function EditorSession({ vm, detail, failure, id }: LoadedDetail & { failure: React.ReactNode }) {
   const settings = useState<SettingsDraft | null>(null);
   const scopes = useState<ScopeDraft | null>(null);
   if (failure) return failure;
-  return <KeyDetail vm={vm} detail={detail} settings={settings} scopes={scopes} />;
+  return <KeyDetail vm={vm} detail={detail} id={id} settings={settings} scopes={scopes} />;
+}
+
+function resolveAuditIcon(action: string) {
+  const lower = action.toLowerCase();
+  if (lower.includes("rotate")) return { icon: RotateCcw, dotTone: "warning" as const };
+  if (lower.includes("create")) return { icon: KeyRound, dotTone: "success" as const };
+  if (lower.includes("revoke") || lower.includes("delete"))
+    return { icon: ShieldCheck, dotTone: "danger" as const };
+  return { icon: History, dotTone: "accent" as const };
 }
 
 function KeyDetail({
   vm,
   detail,
+  id,
   settings,
   scopes,
 }: LoadedDetail & {
@@ -127,8 +169,13 @@ function KeyDetail({
   scopes: React.ComponentProps<typeof ApiKeyScopesPanel>["draftState"];
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const activityLogRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, language = "en", direction } = useI18n();
+  const [insightsDays, setInsightsDays] = useState<ApiKeyInsightsDays>(30);
+  const [renderedAtMs] = useState(() => Date.now());
+
+  const insightsVm = useApiKeyInsights(id, insightsDays, !vm.detailError && !vm.detailPaused);
 
   // A refresh can replace an active credential without changing the record ID.
   // Retire only the confirmation on a new snapshot, leaving both editors intact.
@@ -161,6 +208,85 @@ function KeyDetail({
     vm.stats != null &&
     apiKeyUsageSummary(vm.stats, restricted).state === "unused";
   const recovery = vm.writeNotice ? t(vm.writeNotice.recovery) : undefined;
+
+  const createdMs = detail.createdAt ? Date.parse(detail.createdAt) : Number.NaN;
+  const ageDays = Number.isFinite(createdMs)
+    ? Math.max(0, (renderedAtMs - createdMs) / 86_400_000)
+    : 0;
+  const posture = useMemo(() => {
+    if (insightsVm.insights?.securityPosture) return insightsVm.insights.securityPosture;
+    return computeApiKeySecurityPosture({
+      isCurrentlyActive: vm.lifecycleStatus === "active",
+      expiresAt: detail.expiresAt ?? null,
+      ipWhitelist: detail.ipWhitelist ?? null,
+      scopes: detail.scopesList ?? [],
+      rateLimitPerMinute: detail.rateLimitPerMinute ?? null,
+      monthlyQuota: detail.monthlyQuota ?? null,
+      allowedOrigins: detail.allowedOrigins ?? null,
+      ageDays,
+      useCase: detail.useCase ?? null,
+      isFieldRestricted: restricted,
+      nowMs: renderedAtMs,
+    });
+  }, [
+    ageDays,
+    detail.allowedOrigins,
+    detail.expiresAt,
+    detail.ipWhitelist,
+    detail.monthlyQuota,
+    detail.rateLimitPerMinute,
+    detail.scopesList,
+    detail.useCase,
+    insightsVm.insights?.securityPosture,
+    renderedAtMs,
+    restricted,
+    vm.lifecycleStatus,
+  ]);
+
+  const postureCardProps = useMemo(
+    () =>
+      mapPostureToCardProps(posture, t, {
+        onRecommendationAction:
+          canUpdate && active ? () => router.push(`/integrations/apikeys/${id}/edit`) : undefined,
+      }),
+    [active, canUpdate, id, posture, router, t],
+  );
+
+  const insights = insightsVm.insights;
+  const number = new Intl.NumberFormat(resolveIntlLocale(language));
+  const environment = detail.environment ?? "Production";
+  const showOverview = !vm.detailPaused && !restricted("prefix") && Boolean(detail.id);
+  const showInsightsWidgets =
+    !vm.detailPaused && !insightsVm.isUnavailable && !insightsVm.isDenied && insights !== null;
+
+  const volumeData = (insights?.dailyVolume ?? []).map((point) => ({
+    date: point.date,
+    requests: point.requests,
+  }));
+
+  const auditItems: AuditTimelineListItem[] = (insights?.auditTimeline ?? []).map((event) => {
+    const style = resolveAuditIcon(event.action);
+    const relative = formatRelativeAge(event.occurredAtUtc, language);
+    return {
+      id: event.encryptedEventId,
+      badgeLabel: event.action,
+      badgeTone:
+        style.dotTone === "danger"
+          ? "danger"
+          : style.dotTone === "warning"
+            ? "warning"
+            : style.dotTone === "success"
+              ? "success"
+              : "accent",
+      icon: style.icon,
+      dotTone: style.dotTone,
+      reason: event.summary,
+      actor: event.actorDisplayName,
+      timestampLabel: relative ?? event.occurredAtUtc,
+      metaChips: event.changedFieldNames,
+    };
+  });
+
   function requestRevoke() {
     if (!vm.canRevoke || !active || vm.isBusy) return;
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -177,10 +303,14 @@ function KeyDetail({
         busy={vm.isBusy}
         onRotate={vm.rotate}
         onRevoke={requestRevoke}
+        onEdit={() => router.push(`/integrations/apikeys/${id}/edit`)}
         canRotate={canUpdate}
+        canEdit={canUpdate}
         rotationUnconfirmed={vm.rotationUnconfirmed || vm.rotationReceiptLost}
         headingRef={headingRef}
         canRevoke={vm.canRevoke}
+        ownerDisplayName={insights?.owner?.displayName}
+        ownerInitials={insights?.owner?.initials}
       />
       {vm.detailPaused ? (
         <Alert variant="warning">
@@ -230,8 +360,263 @@ function KeyDetail({
       ) : (
         vm.stats && <ApiKeyStatsCards stats={vm.stats} isLoading={vm.isStatsLoading} />
       )}
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,32%)]">
-        <div className="grid min-w-0 gap-4 empty:hidden xl:has-[+:empty]:col-span-full">
+
+      {/* Executive 2-Column Body: Main Telemetry & Controls | Sticky Security Posture Rail */}
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid min-w-0 gap-4 empty:hidden">
+          {/* Overview Card */}
+          {showOverview && (
+            <Card className="min-w-0 gap-0">
+              <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+                  <Info
+                    className="size-4 shrink-0 text-nx-ink-3"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  {t("apikeys.flagship.detail.overview")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 py-4 sm:px-5">
+                <dl className="grid gap-x-6 gap-y-3 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="space-y-1">
+                    <dt className="text-nx-ink-3">{t("apikeys.flagship.table.environment")}</dt>
+                    <dd>
+                      <Badge variant={resolveApiKeyEnvironmentBadgeVariant(environment)}>
+                        {t(`apikeys.flagship.environments.${environment}`)}
+                      </Badge>
+                    </dd>
+                  </div>
+                  {detail.useCase && (
+                    <div className="space-y-1">
+                      <dt className="text-nx-ink-3">
+                        {t("apikeys.flagship.wizard.useCaseStepLabel")}
+                      </dt>
+                      <dd className="font-medium text-nx-ink">
+                        {t(`apikeys.flagship.useCases.${detail.useCase}`)}
+                      </dd>
+                    </div>
+                  )}
+                  {detail.prefix && (
+                    <div className="space-y-1">
+                      <dt className="text-nx-ink-3">{t("apikeys.prefix")}</dt>
+                      <dd>
+                        <code dir="ltr" className="font-mono text-xs font-medium text-nx-ink">
+                          {formatApiKeyDisplayPrefix(detail.prefix, detail.environment)}…
+                        </code>
+                      </dd>
+                    </div>
+                  )}
+                  {insights?.creator?.displayName && (
+                    <div className="space-y-1">
+                      <dt className="text-nx-ink-3">{t("apikeys.flagship.owner.label")}</dt>
+                      <dd className="text-nx-ink">
+                        {insights.owner?.displayName ?? t("apikeys.flagship.owner.unassigned")}
+                        <span className="block text-nx-ink-3">
+                          {t("apikeys.flagship.owner.createdBy", {
+                            name: insights.creator.displayName,
+                          })}
+                        </span>
+                      </dd>
+                    </div>
+                  )}
+                  {!restricted("allowedOrigins") && (
+                    <div className="space-y-1 sm:col-span-2">
+                      <dt className="text-nx-ink-3">{t("apikeys.flagship.origins.title")}</dt>
+                      <dd>
+                        {(detail.allowedOriginsArray ?? []).length > 0 ? (
+                          <ul className="flex flex-wrap gap-1.5">
+                            {(detail.allowedOriginsArray ?? []).map((origin) => (
+                              <li
+                                key={origin}
+                                dir="ltr"
+                                className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs text-nx-ink"
+                              >
+                                {origin}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <span className="text-nx-ink-3">
+                            {t("apikeys.flagship.origins.none")}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Insights 4-Metric Usage Strip + Request Volume (7d/30d/90d) */}
+          {showInsightsWidgets && !restricted("totalHits") && (
+            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+              <Card className="min-w-0 gap-0">
+                <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+                  <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+                    <Activity
+                      className="size-4 shrink-0 text-nx-ink-3"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    {t("apikeys.flagship.detail.usageMetrics")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-3 p-4">
+                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
+                    <div className="text-xs text-nx-ink-3">
+                      {t("apikeys.flagship.detail.requests")}
+                    </div>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <bdi dir="ltr" className="text-lg font-semibold tabular-nums text-nx-ink">
+                        {formatCompactCount(insights.totalRequests, language)}
+                      </bdi>
+                      {insights.deltaPct !== null && (
+                        <span
+                          className={`inline-flex items-center gap-0.5 text-xs font-medium tabular-nums ${
+                            insights.deltaPct >= 0 ? "text-nx-success" : "text-nx-danger"
+                          }`}
+                        >
+                          {insights.deltaPct >= 0 ? (
+                            <TrendingUp className="size-3" aria-hidden="true" />
+                          ) : (
+                            <TrendingDown className="size-3" aria-hidden="true" />
+                          )}
+                          <bdi dir="ltr">
+                            {insights.deltaPct >= 0 ? "+" : ""}
+                            {insights.deltaPct.toFixed(1)}%
+                          </bdi>
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 text-xs text-nx-ink-3">
+                      {t("apikeys.flagship.detail.vsPrevPeriod", { days: insights.days })}
+                    </div>
+                  </div>
+                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
+                    <div className="text-xs text-nx-ink-3">
+                      {t("apikeys.flagship.detail.successRate")}
+                    </div>
+                    <bdi
+                      dir="ltr"
+                      className="mt-1 block text-lg font-semibold tabular-nums text-nx-ink"
+                    >
+                      {insights.successRatePct !== null
+                        ? `${insights.successRatePct.toFixed(2)}%`
+                        : "—"}
+                    </bdi>
+                  </div>
+                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
+                    <div className="text-xs text-nx-ink-3">
+                      {t("apikeys.flagship.detail.avgLatency")}
+                    </div>
+                    <bdi
+                      dir="ltr"
+                      className="mt-1 block text-lg font-semibold tabular-nums text-nx-ink"
+                    >
+                      {insights.avgLatencyMs !== null
+                        ? `${number.format(Math.round(insights.avgLatencyMs))} ${t("apikeys.stats.milliseconds")}`
+                        : "—"}
+                    </bdi>
+                  </div>
+                  <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
+                    <div className="text-xs text-nx-ink-3">
+                      {t("apikeys.flagship.detail.errorRate")}
+                    </div>
+                    <bdi
+                      dir="ltr"
+                      className="mt-1 block text-lg font-semibold tabular-nums text-nx-ink"
+                    >
+                      {insights.errorRatePct !== null
+                        ? `${insights.errorRatePct.toFixed(2)}%`
+                        : "—"}
+                    </bdi>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {showChart && (
+                <Card className="min-w-0 gap-0">
+                  <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-nx-line px-4 py-3 sm:px-5">
+                    <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+                      <ChartNoAxesCombined
+                        className="size-4 shrink-0 text-nx-ink-3"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      {t("apikeys.flagship.detail.requestVolume")}
+                    </CardTitle>
+                    <ToggleGroup
+                      type="single"
+                      preset="segmented"
+                      dir={direction}
+                      size="sm"
+                      value={String(insightsDays)}
+                      onValueChange={(next) => {
+                        const parsed = INSIGHTS_WINDOWS.find((w) => String(w) === next);
+                        if (parsed) setInsightsDays(parsed);
+                      }}
+                      aria-label={t("apikeys.flagship.detail.requestVolume")}
+                    >
+                      {INSIGHTS_WINDOWS.map((windowDays) => (
+                        <ToggleGroupItem
+                          key={windowDays}
+                          value={String(windowDays)}
+                          className="px-2.5 text-xs"
+                        >
+                          {t(`apikeys.flagship.detail.days${windowDays}`)}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  </CardHeader>
+                  <CardContent className="p-4">
+                    <SectionState
+                      isLoading={insightsVm.isFetching && volumeData.length === 0}
+                      isEmpty={volumeData.length === 0}
+                      emptyMessage={t("apikeys.chart.noData")}
+                      height={180}
+                      skeletonType="chart"
+                    >
+                      <ScripeAreaChart
+                        ariaLabel={t("apikeys.flagship.detail.requestVolume")}
+                        data={volumeData}
+                        xKey="date"
+                        height={180}
+                        showLegend={false}
+                        showLatestMarker
+                        xTickFormatter={(val) => {
+                          try {
+                            return formatUtc(val, "MMM d");
+                          } catch {
+                            return val;
+                          }
+                        }}
+                        tooltipLabelFormatter={(val) => {
+                          try {
+                            return formatUtc(val, "MMM d, yyyy");
+                          } catch {
+                            return val;
+                          }
+                        }}
+                        series={[
+                          {
+                            key: "requests",
+                            label: t("apikeys.flagship.detail.requests"),
+                            color: "var(--nx-accent-fill-border)",
+                            areaOpacity: 0.34,
+                            areaEndOpacity: 0.02,
+                            lineWidth: 2,
+                          },
+                        ]}
+                      />
+                    </SectionState>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+
           {showChart &&
             (!unused || vm.chartFailed) &&
             (vm.chartFailed ? (
@@ -246,9 +631,45 @@ function KeyDetail({
                 onRangeChange={vm.handleChartRangeChange}
               />
             ))}
+
           {active && !vm.verifyingDetail && !vm.detailError && (
             <ApiKeyQuickStart firstUse={unused && showChart && !vm.chartFailed} />
           )}
+
+          {showInsightsWidgets && (
+            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+              {showActivity && (
+                <ApiKeyRecentActivityCard
+                  items={insights.recentActivity}
+                  isLoading={insightsVm.isLoading}
+                  onViewAll={() =>
+                    activityLogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                />
+              )}
+              <Card className="min-w-0 gap-0">
+                <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
+                  <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+                    <History
+                      className="size-4 shrink-0 text-nx-ink-3"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    {t("apikeys.flagship.detail.auditTimeline")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 py-4 sm:px-5">
+                  <AuditTimelineList
+                    items={auditItems}
+                    compact
+                    isLoading={insightsVm.isLoading}
+                    emptyMessage={t("apikeys.flagship.detail.auditEmpty")}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           <ApiKeyScopesPanel
             draftState={scopes}
             detail={detail}
@@ -258,13 +679,11 @@ function KeyDetail({
             catalogFailed={vm.permissionsFailed}
             catalogPaused={vm.permissionsPaused}
             onRetryCatalog={() => vm.retryPermissions()}
-            onUpdateScopes={(scopes) => vm.update({ scopes })}
+            onUpdateScopes={(nextScopes) => vm.update({ scopes: nextScopes })}
             canUpdate={canUpdate}
             permissions={vm.permissions}
             isLoading={vm.isPermissionsLoading}
           />
-        </div>
-        <div className="grid min-w-0 gap-4 empty:hidden">
           <ApiKeySettingsPanel
             draftState={settings}
             detail={detail}
@@ -276,21 +695,47 @@ function KeyDetail({
           />
           <ApiKeyScopeHistory detail={detail} />
         </div>
+
+        {/* Sticky Right Intelligence Rail */}
+        {!vm.detailPaused && (
+          <aside
+            aria-label={t("apikeys.flagship.posture.title")}
+            className="min-w-0 space-y-4 xl:sticky xl:top-4"
+          >
+            <SecurityPostureCard
+              title={t("apikeys.flagship.posture.title")}
+              score={posture.score}
+              maxScore={posture.maxScore}
+              grade={posture.grade}
+              gradeLabel={postureCardProps.gradeLabel}
+              gaugeAriaLabel={t("apikeys.flagship.posture.title")}
+              visual="segments"
+              checks={postureCardProps.checks}
+              recommendations={postureCardProps.recommendations}
+              recommendationsTitle={t("apikeys.flagship.posture.recommendationsTitle")}
+            />
+          </aside>
+        )}
       </div>
-      {showActivity &&
-        (vm.activityFailed ? (
-          <RetryNotice message={t("apikeys.error.activity")} retry={vm.refetchActivity} />
-        ) : (
-          <ApiKeyActivityLog
-            activity={vm.activity}
-            isLoading={vm.isActivityLoading}
-            params={vm.activityParams}
-            onPageChange={vm.handleActivityPageChange}
-            onFilterChange={vm.handleActivityFilterChange}
-            onSortChange={vm.handleActivitySortChange}
-            onRefresh={vm.refetchActivity}
-          />
-        ))}
+
+      {showActivity && (
+        <div ref={activityLogRef} className="min-w-0">
+          {vm.activityFailed ? (
+            <RetryNotice message={t("apikeys.error.activity")} retry={vm.refetchActivity} />
+          ) : (
+            <ApiKeyActivityLog
+              activity={vm.activity}
+              isLoading={vm.isActivityLoading}
+              params={vm.activityParams}
+              onPageChange={vm.handleActivityPageChange}
+              onFilterChange={vm.handleActivityFilterChange}
+              onSortChange={vm.handleActivitySortChange}
+              onRefresh={vm.refetchActivity}
+            />
+          )}
+        </div>
+      )}
+
       <ApiKeyDangerZone
         detail={detail}
         onRevoke={requestRevoke}

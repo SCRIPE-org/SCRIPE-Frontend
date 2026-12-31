@@ -23,6 +23,17 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ t: (key: string) => key, language: locale.language }),
 }));
 vi.mock("../viewmodels/useApiKeyDetailViewModel", () => ({ useApiKeyDetailViewModel: model }));
+vi.mock("../viewmodels/useApiKeyInsights", () => ({
+  useApiKeyInsights: () => ({
+    insights: null,
+    isLoading: false,
+    isFetching: false,
+    isUnavailable: true,
+    isDenied: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("../components/ApiKeyHeroBand", () => ({ ApiKeyHeroBand: () => null }));
 vi.mock("../components/ApiKeySettingsPanel", () => ({ ApiKeySettingsPanel: () => null }));
 vi.mock("../components/ApiKeyScopesPanel", () => ({ ApiKeyScopesPanel: () => null }));
