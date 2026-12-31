@@ -80,7 +80,7 @@ export function IdentityNoticeBanner({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3 p-4">
+      <div className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
         <EntityIconTile icon={icon} tone={iconTone} size="lg" />
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -123,12 +123,12 @@ export function IdentityNoticeBanner({
         <div
           data-notice-tone={noticeTone}
           className={cn(
-            "flex shrink-0 items-center gap-3 px-4 py-3.5 lg:max-w-md",
+            "flex shrink-0 items-center gap-3 px-4 py-3 lg:max-w-sm",
             noticeTone === "warning"
               ? "bg-amber-50/60 dark:bg-amber-950/20"
               : noticeTone === "info"
                 ? "bg-sky-50/60 dark:bg-sky-950/20"
-                : "bg-nx-raised/40",
+                : "bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))]",
           )}
         >
           <EntityIconTile
