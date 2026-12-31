@@ -144,17 +144,22 @@ app.MapPost("/webhook", async (HttpRequest request) =>
 
     var signatureHeader = request.Headers["${WEBHOOK_SIGNATURE_HEADER}"].ToString();
     var timestampHeader = request.Headers["${WEBHOOK_TIMESTAMP_HEADER}"].ToString();
-    if (!long.TryParse(timestampHeader, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ts))
+    if (!long.TryParse(timestampHeader, NumberStyles.None, CultureInfo.InvariantCulture, out var ts))
         return Results.Unauthorized();
 
     var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     if (Math.Abs(now - ts) > MaxAgeSeconds) return Results.Unauthorized();
 
-    // Read raw unparsed bytes (do not bind JSON before verifying)
+    // Read raw unparsed bytes incrementally (enforce 64 KB cap before buffering full body)
     request.EnableBuffering();
-    using var buffer = new MemoryStream();
-    await request.Body.CopyToAsync(buffer);
-    if (buffer.Length > MaxPayloadBytes) return Results.StatusCode(413);
+    using var buffer = new MemoryStream(MaxPayloadBytes);
+    var chunk = new byte[8192];
+    int bytesRead;
+    while ((bytesRead = await request.Body.ReadAsync(chunk)) > 0)
+    {
+        if (buffer.Length + bytesRead > MaxPayloadBytes) return Results.StatusCode(413);
+        buffer.Write(chunk, 0, bytesRead);
+    }
 
     var prefix = Encoding.UTF8.GetBytes($"{timestampHeader}.");
     var rawBody = buffer.ToArray();

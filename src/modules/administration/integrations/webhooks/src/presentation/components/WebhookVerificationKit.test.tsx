@@ -60,6 +60,17 @@ describe("webhookVerificationSnippets & prompts (OWASP + dual-sig contract)", ()
       expect(code).not.toContain("leaked-query");
       expect(code).not.toContain(SAMPLE_CANARY);
     }
+
+    const pythonCode = buildWebhookVerificationSnippet("python", BASE_CONTEXT);
+    expect(pythonCode).toContain("timestamp_header.isascii() and timestamp_header.isdigit()");
+    expect(pythonCode).toContain(
+      'hmac.compare_digest(part.strip().lower().encode("utf-8"), expected)',
+    );
+
+    const csharpCode = buildWebhookVerificationSnippet("csharp", BASE_CONTEXT);
+    expect(csharpCode).toContain("NumberStyles.None");
+    expect(csharpCode).toContain("ReadAsync(chunk)");
+    expect(csharpCode).not.toContain("CopyToAsync");
   });
 
   it("generates zero-secret English AI prompts for all 6 tabs and honors FLS event/URL restrictions", () => {
@@ -94,6 +105,13 @@ describe("webhookVerificationSnippets & prompts (OWASP + dual-sig contract)", ()
     expect(autoDetect).toContain("go.mod");
     expect(autoDetect).toContain("Tampered raw body");
     expect(autoDetect).toContain("previous (2nd) signature");
+
+    const restrictedSubscribeAll = buildWebhookVerificationAiPrompt("node", {
+      ...BASE_CONTEXT,
+      events: [],
+      subscribeAllEvents: false,
+    });
+    expect(restrictedSubscribeAll).not.toContain("All authorized tenant events");
   });
 });
 

@@ -98,6 +98,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
   const isNameRestricted = isFieldRestricted("name");
   const isDescriptionRestricted = isFieldRestricted("description");
   const isEventsRestricted = isFieldRestricted("events");
+  const isSubscribeAllRestricted = isFieldRestricted("subscribeAllEvents");
   const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
   const isTotalRestricted = isFieldRestricted("totalDeliveries");
   const isFailedRestricted = isFieldRestricted("failedDeliveries");
@@ -558,7 +559,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
             environment,
             endpointUrl: webhook.url,
             events: webhook.events,
-            subscribeAllEvents: webhook.subscribeAllEvents,
+            subscribeAllEvents: !isSubscribeAllRestricted && webhook.subscribeAllEvents,
             isEventsRestricted,
             isUrlRestricted,
           }}

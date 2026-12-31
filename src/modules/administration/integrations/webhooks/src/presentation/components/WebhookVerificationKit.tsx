@@ -9,7 +9,18 @@
  * real `X-Webhook-Signature` / `X-Webhook-Timestamp` headers.
  */
 import { useEffect, useRef, useState } from "react";
-import { Check, Code2, Copy, ShieldCheck, Sparkles, Terminal } from "lucide-react";
+import {
+  Braces,
+  Check,
+  Code2,
+  Copy,
+  FileCode2,
+  Hexagon,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  type LucideIcon,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { Badge } from "@core/ui/badge";
@@ -40,6 +51,15 @@ const TAB_LABEL_KEYS: Record<WebhookVerificationTab, string> = {
   go: "webhooks.flagship.verifyKit.tabs.go",
   curl: "webhooks.flagship.verifyKit.tabs.curl",
   prompt: "webhooks.flagship.verifyKit.tabs.prompt",
+};
+
+const TAB_ICONS: Record<WebhookVerificationTab, LucideIcon> = {
+  node: Hexagon,
+  csharp: Braces,
+  python: FileCode2,
+  go: Code2,
+  curl: Terminal,
+  prompt: Sparkles,
 };
 
 function isVerificationTab(value: string): value is WebhookVerificationTab {
@@ -180,23 +200,25 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
           className="min-w-0 max-w-full space-y-3"
         >
           <TabsList
+            variant="pill"
             aria-label={t("webhooks.flagship.verifyKit.tabsLabel")}
             className="flex w-full max-w-full min-w-0 justify-start overflow-x-auto scroll-px-2"
           >
-            {WEBHOOK_VERIFICATION_TABS.map((tab) => (
-              <TabsTrigger
-                key={tab}
-                value={tab}
-                className="shrink-0 gap-1.5 whitespace-nowrap text-xs"
-              >
-                {tab === "prompt" ? (
-                  <Sparkles className="size-3.5" aria-hidden="true" />
-                ) : tab === "curl" ? (
-                  <Terminal className="size-3.5" aria-hidden="true" />
-                ) : null}
-                <span>{t(TAB_LABEL_KEYS[tab])}</span>
-              </TabsTrigger>
-            ))}
+            {WEBHOOK_VERIFICATION_TABS.map((tab) => {
+              const TabIcon = TAB_ICONS[tab];
+              return (
+                <TabsTrigger
+                  key={tab}
+                  value={tab}
+                  className="shrink-0 gap-1.5 whitespace-nowrap text-xs"
+                >
+                  <TabIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <bdi dir={tab === "curl" || tab === "prompt" ? undefined : "ltr"}>
+                    {t(TAB_LABEL_KEYS[tab])}
+                  </bdi>
+                </TabsTrigger>
+              );
+            })}
           </TabsList>
 
           {WEBHOOK_VERIFICATION_TABS.map((tab) => {
@@ -208,7 +230,7 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
               <TabsContent key={tab} value={tab} className="mt-0 min-w-0">
                 <pre
                   dir="ltr"
-                  className="max-h-96 overflow-auto rounded-xl border border-nx-line bg-[#0f1419] p-4 text-left font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+                  className="max-h-96 overflow-auto rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
                 >
                   <code>{content}</code>
                 </pre>

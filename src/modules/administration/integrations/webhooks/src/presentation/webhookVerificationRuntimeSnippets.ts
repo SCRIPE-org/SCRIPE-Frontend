@@ -38,7 +38,7 @@ def verify_scripe_signature(
     timestamp_header: str,
     secret: str,
 ) -> bool:
-    if not signature_header or not timestamp_header.isdigit():
+    if not signature_header or not (timestamp_header.isascii() and timestamp_header.isdigit()):
         return False
 
     ts = int(timestamp_header)
@@ -48,11 +48,11 @@ def verify_scripe_signature(
     # Sign raw unparsed bytes: HMAC-SHA256(secret, "{timestamp}.{rawBody}")
     signed_payload = f"{timestamp_header}.".encode("utf-8") + raw_body
     digest = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
-    expected = f"sha256={digest}"
+    expected = f"sha256={digest}".encode("utf-8")
 
-    # Constant-time match across comma-separated dual signatures (24h grace window)
+    # Constant-time UTF-8 bytes match across comma-separated dual signatures (24h grace window)
     return any(
-        hmac.compare_digest(part.strip().lower(), expected)
+        hmac.compare_digest(part.strip().lower().encode("utf-8"), expected)
         for part in signature_header.split(",")
     )
 

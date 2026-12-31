@@ -354,4 +354,18 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
     expect(screen.getByText("webhooks.flagship.edit.deliveryDegraded")).toBeInTheDocument();
     expect(screen.queryByText("webhooks.flagship.edit.deliveryHealthy")).not.toBeInTheDocument();
   });
+
+  it("omits subscribeAllEvents from WebhookVerificationKit prompt when subscribeAllEvents is FLS-restricted", async () => {
+    detailRestrictedFields.add("subscribeAllEvents");
+    mockDetailVm.activeTab = "security";
+    mockDetailVm.webhook = buildWebhook({ subscribeAllEvents: true, events: [] });
+    const { container } = renderWithClient(<WebhookDetailView webhookId="wh-1" />);
+    const promptTab = screen.getByRole("tab", { name: "webhooks.flagship.verifyKit.tabs.prompt" });
+    fireEvent.mouseDown(promptTab, { button: 0 });
+    fireEvent.click(promptTab);
+    await waitFor(() =>
+      expect(container.textContent).toContain("You are helping me implement production-grade"),
+    );
+    expect(container.textContent).not.toContain("All authorized tenant events");
+  });
 });
