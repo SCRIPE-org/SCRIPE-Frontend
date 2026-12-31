@@ -17,6 +17,7 @@ import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useRouter } from "@core/routing/navigation";
 import { webhookKeys } from "./useWebhooksViewModel";
+import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
 import type { WebhookTestResult } from "../../domain/entities/Webhook";
 import type { UpdateWebhookRequest } from "../../domain/entities/WebhookRequests";
 
@@ -213,6 +214,13 @@ export function useWebhookDetailViewModel(webhookId: string) {
 
   // ============ Mutations ============
 
+  const invalidateDashboard = useCallback(() => {
+    void queryClient.invalidateQueries({
+      queryKey: webhookDashboardKeys.all,
+      predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+    });
+  }, [queryClient, tenantScope]);
+
   // Toggle active/inactive
   const toggleMutation = useMutation({
     mutationFn: () => webhookRepository.toggle(webhookId),
@@ -221,6 +229,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
         queryKey: webhookKeys.detail(webhookId),
       });
       queryClient.invalidateQueries({ queryKey: webhookKeys.all });
+      invalidateDashboard();
       success({
         title: t("webhooks.toggled"),
         description: t("webhooks.toggledDesc"),
@@ -251,6 +260,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
       void queryClient.invalidateQueries({
         queryKey: [...webhookKeys.detail(webhookId), tenantScope],
       });
+      invalidateDashboard();
       if (rotated?.secret) {
         setRotationReveal({
           scopeKey: capturedScope,
@@ -285,6 +295,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
     webhookRepository,
     queryClient,
     tenantScope,
+    invalidateDashboard,
     success,
     toastError,
     t,
@@ -336,6 +347,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
         queryKey: webhookKeys.detail(webhookId),
       });
       queryClient.invalidateQueries({ queryKey: webhookKeys.all });
+      invalidateDashboard();
       success({
         title: t("webhooks.updated"),
         description: t("webhooks.updatedDesc"),
@@ -354,6 +366,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
     mutationFn: () => webhookRepository.remove(webhookId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: webhookKeys.all });
+      invalidateDashboard();
       success({
         title: t("webhooks.deleted"),
         description: t("webhooks.deletedDesc"),
@@ -379,6 +392,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
       queryClient.invalidateQueries({
         queryKey: webhookKeys.deliveries(webhookId),
       });
+      invalidateDashboard();
       success({
         title: t("webhooks.deadLetters.replayed"),
         description: t("webhooks.deadLetters.replayedDesc"),
@@ -401,6 +415,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
       queryClient.invalidateQueries({
         queryKey: webhookKeys.deliveries(webhookId),
       });
+      invalidateDashboard();
       success({
         title: t("webhooks.deadLetters.allReplayed"),
         description: t("webhooks.deadLetters.allReplayedDesc"),
@@ -487,7 +502,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
     },
     isToggling: toggleMutation.isPending,
     update: (data: UpdateWebhookRequest) => {
-      if (detailDenied || !isScopeReady) return;
+      if (detailDenied || !isScopeReady || "environment" in data) return;
       updateMutation.mutate(data);
     },
     isUpdating: updateMutation.isPending,

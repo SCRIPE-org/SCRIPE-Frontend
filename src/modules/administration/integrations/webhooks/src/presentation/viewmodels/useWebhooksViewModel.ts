@@ -21,6 +21,7 @@ import type {
   UpdateWebhookRequest,
 } from "../../domain/entities/WebhookRequests";
 import { qk } from "@core/common/query-keys";
+import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
 
 export type WebhookStatusFilter = "all" | "active" | "inactive";
 
@@ -94,6 +95,10 @@ export function useWebhooksViewModel(canView: boolean = true) {
       },
       create: async (data: CreateWebhookRequest) => {
         const result = await webhookRepository.create(data);
+        void queryClient.invalidateQueries({
+          queryKey: webhookDashboardKeys.all,
+          predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        });
         success({
           title: t("webhooks.created"),
           description: t("webhooks.createdDesc"),
@@ -107,6 +112,10 @@ export function useWebhooksViewModel(canView: boolean = true) {
       },
       update: async (id: string, data: UpdateWebhookRequest) => {
         await webhookRepository.update(id, data);
+        void queryClient.invalidateQueries({
+          queryKey: webhookDashboardKeys.all,
+          predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        });
         success({
           title: t("webhooks.updated"),
           description: t("webhooks.updatedDesc"),
@@ -115,6 +124,10 @@ export function useWebhooksViewModel(canView: boolean = true) {
       },
       delete: async (id: string) => {
         await webhookRepository.remove(id);
+        void queryClient.invalidateQueries({
+          queryKey: webhookDashboardKeys.all,
+          predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+        });
         success({
           title: t("webhooks.deleted"),
           description: t("webhooks.deletedDesc"),
@@ -167,6 +180,10 @@ export function useWebhooksViewModel(canView: boolean = true) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: qk.webhooks.all });
+      void queryClient.invalidateQueries({
+        queryKey: webhookDashboardKeys.all,
+        predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+      });
     },
   });
 
