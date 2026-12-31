@@ -399,6 +399,7 @@ export function ApiKeysView() {
         label: t("apikeys.flagship.table.name"),
         sortable: true,
         priority: "core",
+        className: "max-w-[230px]",
         render: (_val: unknown, item: ApiKey) => {
           const icon = resolveApiKeyIcon(item.iconKey, item.useCase);
           const iconTone = resolveApiKeyIconTone(
@@ -422,7 +423,7 @@ export function ApiKeysView() {
         key: "prefix",
         label: t("apikeys.flagship.table.prefix"),
         priority: "core",
-        className: "max-w-[144px] whitespace-nowrap",
+        className: "w-[132px] max-w-[132px] whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) =>
           item.prefix && !isPrefixRestricted ? (
             <PrefixCopyBadge prefix={item.prefix} environment={item.environment} />
@@ -434,7 +435,7 @@ export function ApiKeysView() {
         key: "environment",
         label: t("apikeys.flagship.table.environment"),
         priority: "secondary",
-        className: "w-[112px] whitespace-nowrap",
+        className: "w-[100px] whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           const env = item.environment ?? "Production";
           return (
@@ -451,14 +452,14 @@ export function ApiKeysView() {
         key: "scopes",
         label: t("apikeys.flagship.table.scopes"),
         priority: "secondary",
-        className: "max-w-[168px]",
+        className: "max-w-[144px]",
         render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
       },
       {
         key: "usage30d",
         label: t("apikeys.flagship.table.usage30d"),
         priority: "secondary",
-        className: "w-[136px]",
+        className: "w-[120px]",
         render: (_val: unknown, item: ApiKey) => {
           const usage = dashboard.usageByKeyId.get(item.id);
           if (!usage) return <span className="text-xs text-nx-ink-3">—</span>;
@@ -495,6 +496,7 @@ export function ApiKeysView() {
         key: "status",
         label: t("apikeys.flagship.table.status"),
         priority: "core",
+        className: "min-w-[116px] whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           if (item.status === "unknown")
             return <span className="text-sm text-nx-ink-2">{t("apikeys.status.unknown")}</span>;

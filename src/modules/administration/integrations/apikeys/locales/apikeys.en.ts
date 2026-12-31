@@ -437,7 +437,7 @@ export const en = {
         ofTotal: "{{pct}}% of total",
         totalRequests: "Total requests ({{days}}d)",
         nearLimits: "Near limits",
-        nearLimitsHint: "At or above alert threshold",
+        nearLimitsHint: "At or above threshold",
         revokedExpired: "Revoked / expired",
         viewAction: "View",
         daysWindow: "Last {{days}} days",
