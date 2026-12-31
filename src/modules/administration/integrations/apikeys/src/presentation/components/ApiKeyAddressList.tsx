@@ -93,7 +93,7 @@ export function ApiKeyAddressList({
           <ul className="flex min-w-0 flex-wrap gap-2">
             {added.map((address, index) => (
               <li
-                className="flex min-w-0 max-w-full items-center gap-1 rounded-full border border-nx-accent-fill-border/60 bg-nx-accent-fill/10 ps-3"
+                className="flex min-w-0 max-w-full items-center gap-1 rounded-nx-sm border border-nx-line bg-nx-raised ps-2.5"
                 key={address + "-" + index}
               >
                 <bdi dir="ltr" className="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">

@@ -38,11 +38,11 @@ function ReviewGroup({
       }
     >
       <header className="flex items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 font-semibold text-nx-ink">
-          <Icon className="size-4 text-nx-accent" aria-hidden="true" />
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+          <Icon className="size-4 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
           {title}
           {count !== undefined && (
-            <span className="text-sm tabular-nums text-nx-ink-2">({count})</span>
+            <span className="text-xs font-medium tabular-nums text-nx-ink-3">({count})</span>
           )}
         </h3>
         {onEdit && (
