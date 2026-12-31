@@ -164,6 +164,7 @@ export function ApiKeyHeroBand({
               </h1>
               {displayPrefix && (
                 <span className="inline-flex items-center gap-1 rounded-nx-sm border border-nx-line bg-nx-raised ps-2 pe-0.5 py-0.5">
+                  <span className="sr-only">{t("apikeys.prefix")}</span>
                   <code dir="ltr" className="font-mono text-xs font-medium text-nx-ink-2">
                     {displayPrefix}…
                   </code>
