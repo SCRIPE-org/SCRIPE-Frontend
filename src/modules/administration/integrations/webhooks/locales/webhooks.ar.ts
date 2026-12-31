@@ -95,7 +95,8 @@ export const ar = {
     filterByStatus: "تصفية الويب هوك حسب الحالة",
     copyUrl: "نسخ رابط نقطة النهاية",
     urlCopied: "تم نسخ رابط نقطة النهاية",
-    urlSsrfHint: "استخدم رابط HTTPS عاماً. تُحظر العناوين الخاصة وإعادة التوجيه وlocalhost.",
+    urlSsrfHint:
+      "استخدم رابط \u2066HTTPS\u2069 عاماً. تُحظر العناوين الخاصة وإعادة التوجيه و \u2066localhost\u2069.",
     requestHeaders: "ترويسات الطلب",
     retrySchedule: "جدول إعادة المحاولة",
     retryScheduleValue: "10 ث ← 60 ث ← 5 د ← 30 د",

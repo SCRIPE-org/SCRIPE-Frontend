@@ -560,15 +560,15 @@ export function WebhooksView() {
         }}
       />
     ) : undefined,
-    // 6 visible primary columns (646px) inside xl:col-span-9; Owner & Retry Policy defaultHidden for toggle
+    // 5 visible primary columns matching CN-VR-25 inside xl:col-span-9; Health, Owner & Retry Policy defaultHidden for Columns (3) toggle
     columns: [
       {
         key: "url",
         label: t("webhooks.flagship.table.endpoint"),
         sortable: true,
         priority: "core",
-        width: "210px",
-        minWidth: 168,
+        width: "220px",
+        minWidth: 180,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
           const isAuto = item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
@@ -586,7 +586,7 @@ export function WebhooksView() {
             t("webhooks.untitled");
           return (
             <CellIdentity
-              className="w-full max-w-[200px]"
+              className="w-full max-w-[216px]"
               icon={Icon}
               iconAppearance="plain"
               iconTone={iconTone}
@@ -611,10 +611,10 @@ export function WebhooksView() {
       },
       {
         key: "events",
-        label: t("webhooks.flagship.table.events"),
+        label: t("webhooks.events"),
         priority: "core",
-        width: "88px",
-        minWidth: 78,
+        width: "100px",
+        minWidth: 80,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (isEventsRestricted) {
             return (
@@ -633,22 +633,17 @@ export function WebhooksView() {
           if (!item.events.length) {
             return <span className="text-xs text-nx-ink-3">—</span>;
           }
-          const first = item.events[0]!;
-          const extra = item.events.length - 1;
+          const countLabel =
+            item.events.length === 1
+              ? t("webhooks.eventCount", { count: 1 })
+              : t("webhooks.eventCountPlural", { count: item.events.length });
           return (
-            <div className="flex max-w-full flex-nowrap items-center gap-1 whitespace-nowrap">
-              <span
-                className="min-w-0 max-w-[60px] truncate rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 text-xs font-normal text-nx-ink-2"
-                title={webhookEventLabel(t, first)}
-              >
-                {webhookEventLabel(t, first)}
-              </span>
-              {extra > 0 && (
-                <span className="shrink-0 rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1 py-0.5 text-xs font-medium text-nx-ink-3 tabular-nums">
-                  <bdi dir="ltr">+{extra}</bdi>
-                </span>
-              )}
-            </div>
+            <span
+              className="inline-block whitespace-nowrap rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 text-xs font-medium text-nx-ink-2 tabular-nums"
+              title={item.events.map((evt) => webhookEventLabel(t, evt)).join(", ")}
+            >
+              {countLabel}
+            </span>
           );
         },
       },
@@ -675,9 +670,10 @@ export function WebhooksView() {
       {
         key: "health",
         label: t("webhooks.flagship.commandCenter.healthCol"),
-        priority: "core",
-        width: "86px",
-        minWidth: 76,
+        priority: "detail",
+        defaultHidden: true,
+        width: "96px",
+        minWidth: 84,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (isMetricsRestricted) {
             return <span className="text-xs text-nx-ink-3">{restrictedLabel}</span>;
@@ -739,8 +735,8 @@ export function WebhooksView() {
         key: "lastDeliveryAt",
         label: t("webhooks.flagship.table.lastDelivery"),
         priority: "core",
-        width: "86px",
-        minWidth: 76,
+        width: "104px",
+        minWidth: 84,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => (
           <div className="whitespace-nowrap">
             {item.lastDeliveryAt ? (
