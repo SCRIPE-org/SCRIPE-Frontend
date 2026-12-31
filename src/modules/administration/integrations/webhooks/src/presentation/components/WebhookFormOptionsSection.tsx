@@ -55,7 +55,7 @@ export function WebhookFormOptionsSection({ vm, inline = false }: WebhookFormOpt
       </div>
 
       {/* Verified read-only platform delivery policy */}
-      <dl className="grid grid-cols-1 divide-y divide-nx-line rounded-nx-md border border-nx-line bg-nx-raised/50 sm:grid-cols-3 sm:divide-y-0 sm:[&>div:not(:first-child)]:border-s [&>div]:border-nx-line">
+      <dl className="grid grid-cols-1 divide-y divide-nx-line rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_50%,var(--nx-surface))] sm:grid-cols-3 sm:divide-y-0 sm:[&>div:not(:first-child)]:border-s [&>div]:border-nx-line">
         <div className="px-3.5 py-2.5">
           <dt className="text-xs text-nx-ink-3">{t("webhooks.retrySchedule")}</dt>
           <dd className="mt-0.5 font-mono text-xs font-medium text-nx-ink">

@@ -110,6 +110,66 @@ export function formatCompactCount(value: number, language: string): string {
   return /[\u0590-\u08FF]/.test(formatted) ? `\u2067${formatted}\u2069` : formatted;
 }
 
+function resolveChartLocale(language: string): string {
+  return language.toLowerCase().startsWith("ar") ? "ar-EG-u-nu-latn" : resolveIntlLocale(language);
+}
+
+function parseIsoDateSafe(raw: string): Date | null {
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00Z` : raw;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function formatChartDayTick(value: string, language: string): string {
+  const date = parseIsoDateSafe(value);
+  if (!date) return value;
+  try {
+    return new Intl.DateTimeFormat(resolveChartLocale(language), {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  } catch {
+    return value;
+  }
+}
+
+export function formatChartFullDate(value: string, language: string): string {
+  const date = parseIsoDateSafe(value);
+  if (!date) return value;
+  try {
+    return new Intl.DateTimeFormat(resolveChartLocale(language), {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  } catch {
+    return value;
+  }
+}
+
+export function formatChartWeekdayTick(value: string, language: string): string {
+  const date = parseIsoDateSafe(value);
+  if (!date) return value;
+  try {
+    return new Intl.DateTimeFormat(resolveChartLocale(language), {
+      weekday: "short",
+      timeZone: "UTC",
+    }).format(date);
+  } catch {
+    return value;
+  }
+}
+
+export function getOwnerInitials(displayName: string, fallback?: string | null): string {
+  if (fallback && fallback.trim().length > 0) return fallback.trim().slice(0, 2).toUpperCase();
+  const parts = displayName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
+}
+
 export interface MapWebhookPostureOptions {
   readonly actionLabel?: string;
   readonly onAction?: (target: WebhookPostureActionTarget) => void;

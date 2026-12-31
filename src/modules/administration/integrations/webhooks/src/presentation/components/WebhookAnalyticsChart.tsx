@@ -12,9 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core
 import { SectionState } from "@core/ui/section-state";
 import { Skeleton } from "@core/ui/skeleton";
 import { ScripeAreaChart } from "@core/ui/chart";
-import { cn, formatUtc, resolveIntlLocale } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import type { WebhookAnalytics } from "../../domain/entities/Webhook";
-import { formatCompactCount } from "../webhookVisualMeta";
+import { formatChartDayTick, formatChartFullDate, formatCompactCount } from "../webhookVisualMeta";
 import { AlertOctagon, BarChart3, Clock, RefreshCw, TrendingUp } from "lucide-react";
 
 interface WebhookAnalyticsChartProps {
@@ -188,20 +188,8 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
               showLegend
               showLatestMarker
               yTickFormatter={(value) => formatCompactCount(value, language)}
-              xTickFormatter={(value) => {
-                try {
-                  return formatUtc(value, "MMM d");
-                } catch {
-                  return value;
-                }
-              }}
-              tooltipLabelFormatter={(value) => {
-                try {
-                  return formatUtc(value, "MMM d, yyyy");
-                } catch {
-                  return value;
-                }
-              }}
+              xTickFormatter={(value) => formatChartDayTick(value, language)}
+              tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
               series={series}
             />
           </SectionState>

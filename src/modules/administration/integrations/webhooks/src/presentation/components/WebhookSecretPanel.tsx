@@ -109,7 +109,7 @@ export function WebhookSecretPanel({
           </div>
 
           {/* HMAC-SHA256 verification contract */}
-          <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-raised/50 p-3.5">
+          <div className="space-y-1.5 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_50%,var(--nx-surface))] p-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-nx-ink-2">
                 {t("webhooks.signatureHeaderLabel")}

@@ -68,7 +68,7 @@ export function WebhookFormEventsSection({
       </div>
 
       {vm.retainedEvents.length > 0 && (
-        <div className="space-y-2 rounded-nx-md border border-nx-line bg-nx-raised/60 p-3">
+        <div className="space-y-2 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] p-3">
           <p className="text-xs text-nx-ink-2">{t("webhooks.retainedEvents")}</p>
           {vm.retainedEvents.map((key) => (
             <label
@@ -159,7 +159,7 @@ export function WebhookFormEventsSection({
                             htmlFor={`${controlId}-catalog-${event.key}`}
                             className={`flex cursor-pointer items-start gap-3 rounded-nx-md border p-2.5 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none ${
                               isSelected
-                                ? "border-nx-accent-fill-border/60 bg-nx-accent-wash"
+                                ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_12%,var(--nx-surface))]"
                                 : "border-transparent hover:bg-nx-hover"
                             }`}
                           >

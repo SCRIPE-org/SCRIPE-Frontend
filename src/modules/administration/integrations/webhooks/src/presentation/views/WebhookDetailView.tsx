@@ -32,7 +32,7 @@ import { usePermission } from "@core/hooks/use-permission";
 import { useBreadcrumbOverride } from "@core/hooks/use-breadcrumb-override";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useRouter } from "@core/routing/navigation";
-import { cn, formatDateUtc, formatUtc, resolveIntlLocale } from "@core/common/utils";
+import { cn, formatDateUtc, resolveIntlLocale } from "@core/common/utils";
 import { CellAvatar, CellStatusDot } from "@core/crud";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
@@ -51,6 +51,8 @@ import { computeWebhookSecurityPosture } from "../../domain/entities/WebhookSecu
 import { useWebhookDetailViewModel } from "../viewmodels/useWebhookDetailViewModel";
 import { webhookEventLabel } from "../webhookEventLabel";
 import {
+  formatChartDayTick,
+  formatChartFullDate,
   formatCompactCount,
   mapWebhookPostureToCardProps,
   resolveWebhookEnvironmentBadgeVariant,
@@ -230,18 +232,6 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
     >
       {/* ─── Executive Header ────────────────────────────────── */}
       <header className="min-w-0 max-w-full space-y-4">
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push("/integrations/webhooks")}
-          >
-            <BackIcon className="me-1.5 size-4 shrink-0" aria-hidden="true" />
-            {t("webhooks.title")}
-          </Button>
-        </div>
-
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-1 basis-64 items-start gap-3.5">
             <EntityIconTile icon={Icon} tone={iconTone} size="lg" />
@@ -426,6 +416,9 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
             )}
           </TabsTrigger>
           <TabsTrigger value="analytics">{t("webhooks.flagship.detail.analytics")}</TabsTrigger>
+          <TabsTrigger value="security">
+            {t("webhooks.flagship.detail.securityAndPayload")}
+          </TabsTrigger>
           <TabsTrigger value="dead-letters">
             {t("webhooks.flagship.detail.deadLetters")}
             {vm.deadLetterTotalCount > 0 && (
@@ -564,7 +557,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       {webhook.events.map((event) => (
                         <div
                           key={event}
-                          className="flex flex-col items-start gap-0.5 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_12%,var(--nx-surface))] px-2.5 py-1.5 dark:border-nx-line dark:bg-nx-raised/60"
+                          className="flex flex-col items-start gap-0.5 rounded-lg bg-[color:color-mix(in_srgb,var(--nx-raised)_80%,var(--nx-surface))] px-2.5 py-1.5"
                         >
                           <span className="text-xs font-medium text-nx-ink">
                             {webhookEventLabel(t, event)}
@@ -589,41 +582,41 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-2.5">
-                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/35 p-3">
-                    <EntityIconTile icon={Send} tone="lime" size="xs" />
+                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface p-3">
+                    <Send className="size-4 text-nx-ink-3" strokeWidth={1.5} aria-hidden="true" />
                     <div>
                       <div className="text-xs font-medium text-nx-ink-2">
                         {t("webhooks.stats.total")}
                       </div>
-                      <div className="mt-0.5 text-xl font-bold leading-tight tabular-nums text-nx-ink">
+                      <div className="mt-0.5 text-xl font-semibold leading-tight tabular-nums text-nx-ink">
                         {isTotalDeliveriesRestricted
                           ? t("webhooks.flagship.posture.restricted")
                           : numbers.format(webhook.totalDeliveries)}
                       </div>
                     </div>
                   </div>
-                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/35 p-3">
-                    <EntityIconTile icon={CheckCircle2} tone="emerald" size="xs" />
+                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface p-3">
+                    <CheckCircle2
+                      className="size-4 text-nx-ink-3"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     <div>
                       <div className="text-xs font-medium text-nx-ink-2">
                         {t("webhooks.stats.successful")}
                       </div>
-                      <div className="mt-0.5 text-xl font-bold leading-tight tabular-nums text-nx-ink">
+                      <div className="mt-0.5 text-xl font-semibold leading-tight tabular-nums text-nx-ink">
                         {isSuccessfulDeliveriesRestricted
                           ? t("webhooks.flagship.posture.restricted")
                           : numbers.format(webhook.successfulDeliveries)}
                       </div>
                     </div>
                   </div>
-                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/35 p-3">
-                    <EntityIconTile
-                      icon={XCircle}
-                      tone={
-                        !isFailedDeliveriesRestricted && webhook.failedDeliveries > 0
-                          ? "rose"
-                          : "slate"
-                      }
-                      size="xs"
+                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface p-3">
+                    <XCircle
+                      className="size-4 text-nx-ink-3"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
                     />
                     <div>
                       <div className="text-xs font-medium text-nx-ink-2">
@@ -631,7 +624,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       </div>
                       <div
                         className={cn(
-                          "mt-0.5 text-xl font-bold leading-tight tabular-nums",
+                          "mt-0.5 text-xl font-semibold leading-tight tabular-nums",
                           !isFailedDeliveriesRestricted && webhook.failedDeliveries > 0
                             ? "text-destructive"
                             : "text-nx-ink",
@@ -643,25 +636,17 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       </div>
                     </div>
                   </div>
-                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-raised/35 p-3">
-                    <EntityIconTile
-                      icon={TrendingUp}
-                      tone={
-                        isSuccessRateRestricted || webhook.totalDeliveries === 0
-                          ? "slate"
-                          : webhook.successRate >= 95
-                            ? "emerald"
-                            : webhook.successRate >= 80
-                              ? "amber"
-                              : "rose"
-                      }
-                      size="xs"
+                  <div className="space-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface p-3">
+                    <TrendingUp
+                      className="size-4 text-nx-ink-3"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
                     />
                     <div>
                       <div className="text-xs font-medium text-nx-ink-2">
                         {t("webhooks.stats.successRate")}
                       </div>
-                      <div className="mt-0.5 text-xl font-bold leading-tight tabular-nums text-nx-ink">
+                      <div className="mt-0.5 text-xl font-semibold leading-tight tabular-nums text-nx-ink">
                         {isSuccessRateRestricted ? (
                           t("webhooks.flagship.posture.restricted")
                         ) : webhook.totalDeliveries > 0 ? (
@@ -702,20 +687,8 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                       showLegend
                       showLatestMarker
                       yTickFormatter={(value) => formatCompactCount(value, language)}
-                      xTickFormatter={(value) => {
-                        try {
-                          return formatUtc(value, "MMM d");
-                        } catch {
-                          return value;
-                        }
-                      }}
-                      tooltipLabelFormatter={(value) => {
-                        try {
-                          return formatUtc(value, "MMM d, yyyy");
-                        } catch {
-                          return value;
-                        }
-                      }}
+                      xTickFormatter={(value) => formatChartDayTick(value, language)}
+                      tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
                       series={[
                         {
                           key: "delivered",
@@ -740,89 +713,78 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
               </Card>
             </div>
 
-            {/* Row 3: Recent deliveries | Full-width Interactive payload inspector */}
-            <div className="space-y-4">
-              <Card className="min-w-0 rounded-2xl">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3">
-                  <CardTitle className="text-base">
-                    {t("webhooks.flagship.detail.recentDeliveries")}
-                  </CardTitle>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 gap-1 px-2 text-xs text-nx-accent"
-                    onClick={() => vm.setActiveTab("deliveries")}
-                  >
-                    <span>{t("webhooks.flagship.detail.viewAll")}</span>
-                    <ViewAllArrow className="size-3.5" aria-hidden="true" />
-                  </Button>
-                </CardHeader>
-                <CardContent className="space-y-1.5">
-                  {vm.isLoadingDeliveries ? (
-                    <div className="space-y-2">
-                      {Array.from({ length: 4 }, (_, i) => (
-                        <Skeleton key={i} className="h-12 w-full rounded-xl" />
-                      ))}
-                    </div>
-                  ) : recentLogs.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-nx-line px-4 py-8 text-center text-xs text-nx-ink-3">
-                      {t("webhooks.flagship.detail.recentDeliveriesEmpty")}
-                    </p>
-                  ) : (
-                    <ul className="m-0 list-none grid grid-cols-1 gap-1.5 p-0 sm:grid-cols-2">
-                      {recentLogs.map((log) => {
-                        const active = inspectedLog?.id === log.id;
-                        return (
-                          <li key={log.id}>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              onClick={() => setSelectedLogId(log.id)}
-                              aria-pressed={active}
+            {/* Row 3: Recent deliveries (balanced viewport; payload + secret moved to Security & payload tab) */}
+            <Card className="min-w-0 rounded-2xl">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3">
+                <CardTitle className="text-base">
+                  {t("webhooks.flagship.detail.recentDeliveries")}
+                </CardTitle>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1 px-2 text-xs text-nx-accent"
+                  onClick={() => vm.setActiveTab("deliveries")}
+                >
+                  <span>{t("webhooks.flagship.detail.viewAll")}</span>
+                  <ViewAllArrow className="size-3.5" aria-hidden="true" />
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-1.5">
+                {vm.isLoadingDeliveries ? (
+                  <div className="space-y-2">
+                    {Array.from({ length: 4 }, (_, i) => (
+                      <Skeleton key={i} className="h-12 w-full rounded-xl" />
+                    ))}
+                  </div>
+                ) : recentLogs.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-nx-line px-4 py-8 text-center text-xs text-nx-ink-3">
+                    {t("webhooks.flagship.detail.recentDeliveriesEmpty")}
+                  </p>
+                ) : (
+                  <ul className="m-0 list-none divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] p-0">
+                    {recentLogs.map((log) => (
+                      <li key={log.id} className="py-1 first:pt-0 last:pb-0">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setSelectedLogId(log.id);
+                            vm.setActiveTab("security");
+                          }}
+                          className="h-auto w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-start hover:bg-nx-hover"
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
                               className={cn(
-                                "h-auto w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-start",
-                                active
-                                  ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_55%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] dark:border-nx-accent-fill-border/60 dark:bg-nx-accent-wash"
-                                  : "border-transparent bg-nx-raised/35 hover:bg-nx-hover",
+                                "size-2 shrink-0 rounded-full",
+                                log.isSuccess
+                                  ? "bg-emerald-500 dark:bg-emerald-400"
+                                  : "bg-rose-500 dark:bg-rose-400",
                               )}
-                            >
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="truncate text-xs font-semibold text-nx-ink">
-                                  {webhookEventLabel(t, log.eventType)}
-                                </div>
-                                <div className="flex items-center gap-2 text-xs text-nx-ink-3">
-                                  <bdi dir="ltr" className="font-mono tabular-nums">
-                                    {formatDateUtc(log.createdAt)}
-                                  </bdi>
-                                </div>
-                              </div>
-                              <CellStatusDot
-                                label={String(log.httpStatusCode || "—")}
-                                tone={log.isSuccess ? "success" : "danger"}
-                                className="shrink-0 leading-normal [&>span:last-child]:py-0.5"
-                              />
-                            </Button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </CardContent>
-              </Card>
-
-              <WebhookPayloadInspector log={inspectedLog} className="rounded-2xl" />
-            </div>
-
-            {/* Row 4: Hardened GET-masked Secret Posture Panel */}
-            <WebhookSecretPanel
-              hasPreviousSecret={webhook.hasPreviousSecret}
-              previousSecretExpiresAt={webhook.previousSecretExpiresAt}
-              onRotate={vm.rotateSecret}
-              isRotating={vm.isRotating}
-              canRotate={canUpdate}
-              rotateButtonRef={rotateButtonRef}
-            />
+                            />
+                            <span className="truncate text-xs font-medium text-nx-ink">
+                              {webhookEventLabel(t, log.eventType)}
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-3">
+                            <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3 tabular-nums">
+                              {formatDateUtc(log.createdAt)}
+                            </bdi>
+                            <CellStatusDot
+                              label={String(log.httpStatusCode || "—")}
+                              tone={log.isSuccess ? "success" : "danger"}
+                              className="leading-normal [&>span:last-child]:py-0.5"
+                            />
+                          </div>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           {/* Right sticky 4-col: Unified Security Posture Card */}
@@ -841,6 +803,19 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
             )}
           </aside>
         </div>
+      </TabsContent>
+
+      {/* ─── Security & Payload Tab ────────────────────────── */}
+      <TabsContent value="security" className="mt-0 space-y-4">
+        <WebhookSecretPanel
+          hasPreviousSecret={webhook.hasPreviousSecret}
+          previousSecretExpiresAt={webhook.previousSecretExpiresAt}
+          onRotate={vm.rotateSecret}
+          isRotating={vm.isRotating}
+          canRotate={canUpdate}
+          rotateButtonRef={rotateButtonRef}
+        />
+        <WebhookPayloadInspector log={inspectedLog} className="rounded-2xl" />
       </TabsContent>
 
       {/* ─── Delivery Log Tab ──────────────────────────────── */}

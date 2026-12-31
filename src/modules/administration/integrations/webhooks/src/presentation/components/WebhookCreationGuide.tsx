@@ -55,6 +55,7 @@ import { useWebhookOwnerOptions } from "../viewmodels/useWebhookOwnerOptions";
 import { webhookEventLabel } from "../webhookEventLabel";
 import {
   WEBHOOK_ICON_MAP,
+  getOwnerInitials,
   mapWebhookPostureToCardProps,
   resolveWebhookEnvironmentBadgeVariant,
   resolveWebhookIcon,
@@ -391,11 +392,12 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                       mode="single"
                       columns={4}
                       density="compact"
+                      iconAppearance="plain"
                       ariaLabel={t("webhooks.flagship.wizard.useCaseLabel")}
                     />
 
                     {vm.useCase === "custom" && (
-                      <div className="grid grid-cols-1 gap-4 rounded-nx-md border border-nx-line bg-nx-raised/40 p-4 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-4 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] p-4 sm:grid-cols-2">
                         <p className="text-xs text-nx-ink-3 sm:col-span-2">
                           {t("webhooks.flagship.wizard.customIconHint")}
                         </p>
@@ -486,7 +488,15 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                         </SelectItem>
                         {ownerQuery.options.map((opt) => (
                           <SelectItem key={opt.userId} value={opt.userId}>
-                            {opt.displayName}
+                            <span className="inline-flex items-center gap-2">
+                              <span
+                                aria-hidden="true"
+                                className="inline-grid size-5 shrink-0 place-items-center rounded-full bg-[color:color-mix(in_srgb,var(--nx-raised)_90%,var(--nx-line))] text-xs font-medium text-nx-ink-2"
+                              >
+                                {getOwnerInitials(opt.displayName, opt.initials)}
+                              </span>
+                              <span>{opt.displayName}</span>
+                            </span>
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -509,7 +519,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                   <Separator />
 
                   {/* Live sample payload & real X-Webhook-Signature contract */}
-                  <section className="space-y-2.5 rounded-nx-lg border border-nx-line bg-nx-ground/40 p-4">
+                  <section className="space-y-2.5 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-ground)_45%,var(--nx-surface))] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Code2
@@ -550,7 +560,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
               {step === "review" && (
                 <div className="space-y-4">
                   <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-                    <section className="min-w-0 space-y-2 rounded-nx-md border border-nx-line bg-nx-ground/40 p-4">
+                    <section className="min-w-0 space-y-2 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-ground)_45%,var(--nx-surface))] p-4">
                       <header className="flex items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                           <Globe
@@ -618,7 +628,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                       </dl>
                     </section>
 
-                    <section className="min-w-0 space-y-2 rounded-nx-md border border-nx-line bg-nx-ground/40 p-4">
+                    <section className="min-w-0 space-y-2 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-ground)_45%,var(--nx-surface))] p-4">
                       <header className="flex items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                           <SlidersHorizontal
@@ -664,7 +674,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                       </dl>
                     </section>
 
-                    <section className="min-w-0 space-y-2 rounded-nx-md border border-nx-line bg-nx-ground/40 p-4 lg:col-span-2">
+                    <section className="min-w-0 space-y-2 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-ground)_45%,var(--nx-surface))] p-4 lg:col-span-2">
                       <header className="flex items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                           <Zap
@@ -712,7 +722,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
                     </section>
                   </div>
 
-                  <div className="flex items-start gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised/70 px-3.5 py-2.5 text-xs leading-relaxed text-nx-ink-2">
+                  <div className="flex items-start gap-2.5 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_65%,var(--nx-surface))] px-3.5 py-2.5 text-xs leading-relaxed text-nx-ink-2">
                     <LockKeyhole
                       className="mt-0.5 size-4 shrink-0 text-nx-ink-3"
                       strokeWidth={1.75}
@@ -729,7 +739,7 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
               )}
             </div>
 
-            <footer className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-nx-raised/40 px-5 py-3.5 sm:px-6">
+            <footer className="flex flex-wrap items-center gap-2 border-t border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_40%,var(--nx-surface))] px-5 py-3.5 sm:px-6">
               <Button type="button" variant="outline" disabled={vm.isSubmitting} onClick={onCancel}>
                 {t("common.cancel")}
               </Button>
@@ -773,125 +783,126 @@ function WebhookCreationGuideSession({ onCancel, onSuccess }: WebhookCreationGui
           </div>
         </div>
 
-        {/* Sticky right rail: Summary + Security Posture Gauge + Checklist */}
+        {/* Single consolidated compact right rail (eliminates dead empty void) */}
         <aside
           aria-label={t("webhooks.wizard.summaryTitle")}
-          className="min-w-0 space-y-3 lg:sticky lg:top-4"
+          className="min-w-0 lg:sticky lg:top-4"
         >
-          <Card className="overflow-hidden rounded-2xl">
-            <header className="flex items-center gap-2.5 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] px-4 py-3">
-              <EntityIconTile icon={ActiveIcon} tone={activeTone} size="sm" />
-              <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-nx-ink">
-                  {vm.name.trim() || t("webhooks.wizard.summaryTitle")}
-                </h2>
-                <p className="text-xs text-nx-ink-3">{t("webhooks.wizard.summaryHint")}</p>
-              </div>
-            </header>
-            <dl className="divide-y divide-nx-line px-4 text-xs">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                <dt className="text-nx-ink-2">{t("webhooks.flagship.wizard.envLabel")}</dt>
-                <dd>
-                  <Badge
-                    variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
-                    className="text-xs font-medium"
-                  >
-                    {t(`webhooks.flagship.environments.${vm.environment}`)}
-                  </Badge>
-                </dd>
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                <dt className="text-nx-ink-2">{t("webhooks.url")}</dt>
-                <dd
-                  dir="ltr"
-                  className="max-w-[10rem] truncate text-start font-mono font-medium text-nx-ink"
-                >
-                  {vm.url || t("webhooks.wizard.unset")}
-                </dd>
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                <dt className="text-nx-ink-2">{t("webhooks.scope.label")}</dt>
-                <dd className="font-medium text-nx-ink">{scopeText}</dd>
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                <dt className="text-nx-ink-2">{t("webhooks.events")}</dt>
-                <dd className="font-medium tabular-nums text-nx-ink">
-                  {numbers.format(vm.selectedEvents.length)}
-                </dd>
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
-                <dt className="text-nx-ink-2">{t("webhooks.maxRetries")}</dt>
-                <dd className="font-medium tabular-nums text-nx-ink">
-                  {numbers.format(vm.maxRetries)}
-                </dd>
-              </div>
-            </dl>
-            <div className="border-t border-nx-line px-4 py-3">
-              <h3 className="flex items-center justify-between gap-2 text-xs font-semibold text-nx-ink">
-                <span>{t("webhooks.wizard.requiredChoices")}</span>
-                <span dir="ltr" className="tabular-nums text-nx-ink-3">
-                  {numbers.format(readyCount)} / {numbers.format(requiredChoices.length)}
-                </span>
-              </h3>
-              <ul aria-label={t("webhooks.wizard.requiredChoices")} className="mt-2 space-y-1.5">
-                {requiredChoices.map(({ label, ready }) => (
-                  <li key={label} className="flex items-center gap-2 text-xs">
-                    <span
-                      aria-hidden="true"
-                      className={`grid size-4 shrink-0 place-items-center rounded-full ${
-                        ready
-                          ? "bg-nx-accent-fill text-nx-on-fill"
-                          : "border border-nx-line bg-nx-ground"
-                      }`}
+          <Card className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] overflow-hidden rounded-2xl">
+            <div>
+              <header className="flex items-center gap-2.5 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] px-4 py-3">
+                <EntityIconTile icon={ActiveIcon} tone={activeTone} size="sm" />
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-semibold text-nx-ink">
+                    {vm.name.trim() || t("webhooks.wizard.summaryTitle")}
+                  </h2>
+                  <p className="text-xs text-nx-ink-3">{t("webhooks.wizard.summaryHint")}</p>
+                </div>
+              </header>
+              <dl className="divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] px-4 text-xs">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+                  <dt className="text-nx-ink-2">{t("webhooks.flagship.wizard.envLabel")}</dt>
+                  <dd>
+                    <Badge
+                      variant={resolveWebhookEnvironmentBadgeVariant(vm.environment)}
+                      className="text-xs font-medium"
                     >
-                      {ready && <Check className="size-2.5" strokeWidth={3} />}
-                    </span>
-                    <span className={ready ? "font-medium text-nx-ink" : "text-nx-ink-2"}>
-                      {label}
-                    </span>
-                    <span className="sr-only">
-                      {t(ready ? "webhooks.wizard.readyChoice" : "webhooks.wizard.pendingChoice")}
-                    </span>
+                      {t(`webhooks.flagship.environments.${vm.environment}`)}
+                    </Badge>
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+                  <dt className="text-nx-ink-2">{t("webhooks.url")}</dt>
+                  <dd
+                    dir="ltr"
+                    className="max-w-[10rem] truncate text-start font-mono font-medium text-nx-ink"
+                  >
+                    {vm.url || t("webhooks.wizard.unset")}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+                  <dt className="text-nx-ink-2">{t("webhooks.scope.label")}</dt>
+                  <dd className="font-medium text-nx-ink">{scopeText}</dd>
+                </div>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+                  <dt className="text-nx-ink-2">{t("webhooks.events")}</dt>
+                  <dd className="font-medium tabular-nums text-nx-ink">
+                    {numbers.format(vm.selectedEvents.length)}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+                  <dt className="text-nx-ink-2">{t("webhooks.maxRetries")}</dt>
+                  <dd className="font-medium tabular-nums text-nx-ink">
+                    {numbers.format(vm.maxRetries)}
+                  </dd>
+                </div>
+              </dl>
+              <div className="border-t border-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] px-4 py-3">
+                <h3 className="flex items-center justify-between gap-2 text-xs font-semibold text-nx-ink">
+                  <span>{t("webhooks.wizard.requiredChoices")}</span>
+                  <span dir="ltr" className="tabular-nums text-nx-ink-3">
+                    {numbers.format(readyCount)} / {numbers.format(requiredChoices.length)}
+                  </span>
+                </h3>
+                <ul aria-label={t("webhooks.wizard.requiredChoices")} className="mt-2 space-y-1.5">
+                  {requiredChoices.map(({ label, ready }) => (
+                    <li key={label} className="flex items-center gap-2 text-xs">
+                      <span
+                        aria-hidden="true"
+                        className={`grid size-4 shrink-0 place-items-center rounded-full ${
+                          ready
+                            ? "bg-nx-accent-fill text-nx-on-fill"
+                            : "border border-nx-line bg-nx-ground"
+                        }`}
+                      >
+                        {ready && <Check className="size-2.5" strokeWidth={3} />}
+                      </span>
+                      <span className={ready ? "font-medium text-nx-ink" : "text-nx-ink-2"}>
+                        {label}
+                      </span>
+                      <span className="sr-only">
+                        {t(ready ? "webhooks.wizard.readyChoice" : "webhooks.wizard.pendingChoice")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {posture.maxScore > 0 && (
+              <SecurityPostureCard
+                visual="segments"
+                compact
+                collapsibleFactors
+                toggleFactorsLabel={t("webhooks.flagship.posture.viewFactors")}
+                eyebrow={t("webhooks.flagship.posture.eyebrow")}
+                title={t("webhooks.flagship.posture.title")}
+                gaugeAriaLabel={t("webhooks.flagship.posture.title")}
+                recommendationsTitle={t("webhooks.flagship.posture.recommendationsTitle")}
+                className="rounded-none border-0 shadow-none"
+                {...postureProps}
+              />
+            )}
+
+            <div className="space-y-2.5 px-4 py-3.5">
+              <h3 className="flex items-center gap-2 text-xs font-semibold text-nx-ink">
+                <Box className="size-3.5 text-nx-ink-3" strokeWidth={1.5} aria-hidden="true" />
+                {t("webhooks.wizard.notesTitle")}
+              </h3>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-nx-ink-2">
+                {(["noteHttps", "noteSignature", "noteRotation"] as const).map((key) => (
+                  <li key={key} className="flex items-start gap-2">
+                    <CheckCircle2
+                      aria-hidden="true"
+                      strokeWidth={1.5}
+                      className="mt-0.5 size-3.5 shrink-0 text-nx-ink-3"
+                    />
+                    <span>{t(`webhooks.wizard.${key}`)}</span>
                   </li>
                 ))}
               </ul>
+              <WebhookSetupGuideLink />
             </div>
-          </Card>
-
-          {posture.maxScore > 0 && (
-            <SecurityPostureCard
-              visual="segments"
-              eyebrow={t("webhooks.flagship.posture.eyebrow")}
-              title={t("webhooks.flagship.posture.title")}
-              gaugeAriaLabel={t("webhooks.flagship.posture.title")}
-              recommendationsTitle={t("webhooks.flagship.posture.recommendationsTitle")}
-              className="rounded-2xl"
-              {...postureProps}
-            />
-          )}
-
-          <Card className="space-y-3 rounded-2xl border-[color:color-mix(in_srgb,var(--nx-accent-fill)_48%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_12%,var(--nx-surface))] p-4 dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,transparent)] dark:bg-nx-accent-wash">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
-              <Box
-                className="size-4 text-emerald-700 dark:text-nx-accent"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              {t("webhooks.wizard.notesTitle")}
-            </h3>
-            <ul className="space-y-2 border-t border-[color:color-mix(in_srgb,var(--nx-accent-fill)_32%,var(--nx-line))] pt-2.5 text-xs leading-relaxed text-nx-ink-2">
-              {(["noteHttps", "noteSignature", "noteRotation"] as const).map((key) => (
-                <li key={key} className="flex items-start gap-2">
-                  <CheckCircle2
-                    aria-hidden="true"
-                    strokeWidth={2}
-                    className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                  />
-                  <span>{t(`webhooks.wizard.${key}`)}</span>
-                </li>
-              ))}
-            </ul>
-            <WebhookSetupGuideLink />
           </Card>
         </aside>
       </div>

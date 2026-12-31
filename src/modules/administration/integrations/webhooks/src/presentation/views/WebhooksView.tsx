@@ -470,8 +470,8 @@ export function WebhooksView() {
         label: t("webhooks.flagship.table.endpoint"),
         sortable: true,
         priority: "core",
-        width: "220px",
-        minWidth: 204,
+        width: "212px",
+        minWidth: 196,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
           const isAuto = item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id);
@@ -491,6 +491,7 @@ export function WebhooksView() {
             <CellIdentity
               className="w-full max-w-[196px]"
               icon={Icon}
+              iconAppearance="plain"
               iconTone={iconTone}
               href={`/integrations/webhooks/${item.id}`}
               primary={<bdi>{primaryText}</bdi>}
@@ -515,8 +516,8 @@ export function WebhooksView() {
         key: "environment",
         label: t("webhooks.flagship.table.environment"),
         priority: "secondary",
-        width: "96px",
-        minWidth: 92,
+        width: "90px",
+        minWidth: 88,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const env = item.environment ?? "Production";
           return (
@@ -535,15 +536,15 @@ export function WebhooksView() {
         key: "scope",
         label: t("webhooks.flagship.table.scope"),
         priority: "secondary",
-        width: "140px",
-        minWidth: 136,
+        width: "134px",
+        minWidth: 130,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const cfg = SCOPE_CONFIG[item.scope] ?? SCOPE_CONFIG.tenant_only;
           return (
             <div className="flex max-w-full flex-col items-start gap-0.5">
               <Badge
                 variant={cfg.variant}
-                className="max-w-full whitespace-nowrap px-1.5 py-0.5 text-xs font-normal"
+                className="max-w-full whitespace-nowrap border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 text-xs font-normal text-nx-ink-2"
               >
                 {t(cfg.labelKey)}
               </Badge>
@@ -560,8 +561,8 @@ export function WebhooksView() {
         key: "events",
         label: t("webhooks.flagship.table.events"),
         priority: "secondary",
-        width: "176px",
-        minWidth: 168,
+        width: "170px",
+        minWidth: 162,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (isEventsRestricted) {
             return (
@@ -577,19 +578,13 @@ export function WebhooksView() {
           const extra = item.events.length - 1;
           return (
             <div className="flex max-w-full flex-nowrap items-center gap-1 whitespace-nowrap">
-              <Badge
-                variant="secondary"
-                className="min-w-0 max-w-[130px] truncate px-2 py-0.5 text-xs font-normal"
-              >
-                <span className="truncate">{webhookEventLabel(t, first)}</span>
-              </Badge>
+              <span className="min-w-0 max-w-[130px] truncate rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 text-xs font-normal text-nx-ink-2">
+                {webhookEventLabel(t, first)}
+              </span>
               {extra > 0 && (
-                <Badge
-                  variant="outline"
-                  className="shrink-0 px-1.5 py-0.5 text-xs font-medium tabular-nums"
-                >
+                <span className="shrink-0 rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 text-xs font-medium text-nx-ink-3 tabular-nums">
                   <bdi dir="ltr">+{extra}</bdi>
-                </Badge>
+                </span>
               )}
             </div>
           );
@@ -599,8 +594,8 @@ export function WebhooksView() {
         key: "deliveries30d",
         label: t("webhooks.flagship.table.deliveries30d"),
         priority: "secondary",
-        width: "114px",
-        minWidth: 110,
+        width: "110px",
+        minWidth: 106,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           const usage = dashboard.usageByWebhookId.get(item.id);
           const count = usage?.deliveriesInPeriod ?? item.totalDeliveries;
@@ -641,8 +636,8 @@ export function WebhooksView() {
         key: "isActive",
         label: t("webhooks.flagship.table.status"),
         priority: "core",
-        width: "120px",
-        minWidth: 116,
+        width: "116px",
+        minWidth: 112,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => {
           if (item.isAutoDisabled || dashboard.autoDisabledIds.has(item.id)) {
             return (
@@ -695,8 +690,8 @@ export function WebhooksView() {
         key: "lastDeliveryAt",
         label: t("webhooks.flagship.table.lastDelivery"),
         priority: "secondary",
-        width: "110px",
-        minWidth: 106,
+        width: "106px",
+        minWidth: 102,
         render: (_val: unknown, item: WebhookSubscriptionListItem) => (
           <div className="whitespace-nowrap">
             {item.lastDeliveryAt ? (

@@ -477,7 +477,7 @@ export const en = {
         sparklineAria: "30-day webhook delivery volume trend",
         autoDisabledAlertTitle: "Auto-disabled endpoints require review",
         autoDisabledAlertDesc:
-          "{{count}} endpoint(s) tripped the consecutive failure circuit breaker.",
+          "{{count}} endpoint(s) tripped the consecutive failure circuit breaker",
         reviewNow: "Review auto-disabled",
       },
       statusPills: {
@@ -509,7 +509,7 @@ export const en = {
         failedSeries: "Failed",
         topEndpointsTitle: "Top webhook endpoints",
         topEndpointsSubtitle: "By delivery volume (last {{days}} days)",
-        topEndpointsEmpty: "No webhook delivery traffic recorded for this period yet.",
+        topEndpointsEmpty: "No webhook delivery traffic recorded for this period yet",
         quickActionsTitle: "Quick actions",
         createAction: "Create webhook",
         createActionHint: "Register a new HTTPS endpoint",
@@ -517,7 +517,7 @@ export const en = {
         autoDisabledActionHint: "Inspect circuit-breaker endpoints",
         docsAction: "Webhook signing guide",
         docsActionHint: "Verify X-Webhook-Signature headers",
-        unavailable: "Delivery analytics are not available on this server yet.",
+        unavailable: "Delivery analytics are not available on this server yet",
       },
       environments: {
         Production: "Production",
@@ -594,7 +594,8 @@ export const en = {
       posture: {
         eyebrow: "Security & best practices",
         title: "Health & security posture",
-        subtitle: "Calculated deterministically from configured controls and delivery health.",
+        viewFactors: "View check details",
+        subtitle: "Calculated deterministically from configured controls and delivery health",
         scoreOf: "{{score}} / {{max}}",
         restricted: "Restricted",
         recommendationsTitle: "Recommendations",
@@ -649,6 +650,7 @@ export const en = {
         overview: "Overview",
         deliveryLog: "Delivery log",
         analytics: "Analytics",
+        securityAndPayload: "Security & payload",
         deadLetters: "Dead letters",
         editEndpoint: "Edit endpoint",
         secretNotExposed: "Not exposed",

@@ -200,8 +200,8 @@ export function DeadLetterQueue({
           <>
             <div className="overflow-x-auto border-t border-nx-line">
               <Table>
-                <TableHeader className="bg-nx-raised/60">
-                  <TableRow className="border-b border-nx-line bg-nx-raised/60 hover:bg-nx-raised/60">
+                <TableHeader className="bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))]">
+                  <TableRow className="border-b border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] hover:bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))]">
                     <TableHead className="w-10" />
                     <TableHead>{t("webhooks.eventType")}</TableHead>
                     <TableHead variant="numeric">{t("webhooks.httpCode")}</TableHead>

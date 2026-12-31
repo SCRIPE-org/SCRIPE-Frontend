@@ -4,17 +4,16 @@ import { AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Plus } from "lucide
 import { useI18n } from "@core/providers/i18n-provider";
 import { portalLink } from "@core/routing/docs";
 import Link from "@core/routing/link";
-import { formatUtc } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import { SectionState } from "@core/ui/section-state";
 import { ScripeAreaChart, ScripeRankedBarList, type RankedBarItem } from "@core/ui/chart";
 import type { WebhookDashboardSummary } from "../../domain/entities/WebhookDashboard";
 import {
+  formatChartDayTick,
+  formatChartFullDate,
   formatCompactCount,
   resolveWebhookIcon,
-  resolveWebhookIconTone,
 } from "../webhookVisualMeta";
 
 interface WebhookIntelligenceDeckProps {
@@ -67,9 +66,6 @@ export function WebhookIntelligenceDeck({
 
   const rankedItems: RankedBarItem[] = (summary?.topEndpoints ?? []).slice(0, 4).map((item) => {
     const Icon = resolveWebhookIcon(item.iconKey, item.useCase);
-    const tone = item.isAutoDisabled
-      ? "warning"
-      : resolveWebhookIconTone(item.iconColor, item.useCase);
     const rawSharePct =
       typeof item.sharePct === "number" && Number.isFinite(item.sharePct)
         ? item.sharePct
@@ -83,7 +79,9 @@ export function WebhookIntelligenceDeck({
 
     return {
       id: item.id,
-      leading: <EntityIconTile icon={Icon} tone={tone} size="sm" />,
+      leading: (
+        <Icon className="size-[18px] shrink-0 text-nx-ink-3" strokeWidth={1.5} aria-hidden="true" />
+      ),
       label: item.name || item.description || item.urlHost,
       subtitle: (
         <span dir="ltr" className="block truncate text-start font-mono text-xs text-nx-ink-3">
@@ -153,20 +151,8 @@ export function WebhookIntelligenceDeck({
                 showLegend
                 showLatestMarker
                 yTickFormatter={(value) => formatCompactCount(value, language)}
-                xTickFormatter={(value) => {
-                  try {
-                    return formatUtc(value, "MMM d");
-                  } catch {
-                    return value;
-                  }
-                }}
-                tooltipLabelFormatter={(value) => {
-                  try {
-                    return formatUtc(value, "MMM d, yyyy");
-                  } catch {
-                    return value;
-                  }
-                }}
+                xTickFormatter={(value) => formatChartDayTick(value, language)}
+                tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
                 series={series}
               />
             </SectionState>
@@ -219,7 +205,12 @@ export function WebhookIntelligenceDeck({
                   className="-mx-2 h-auto w-[calc(100%+1rem)] items-center justify-between gap-2.5 rounded-xl px-2 py-2.5 text-start hover:bg-nx-hover"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <EntityIconTile icon={Plus} tone="lime" size="sm" />
+                    <span
+                      aria-hidden="true"
+                      className="grid size-8 shrink-0 place-items-center rounded-lg bg-[color:color-mix(in_srgb,var(--nx-raised)_80%,var(--nx-surface))] text-nx-ink-2"
+                    >
+                      <Plus className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                    </span>
                     <div className="min-w-0">
                       <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                         {t("webhooks.flagship.intelligence.createAction")}
@@ -242,11 +233,16 @@ export function WebhookIntelligenceDeck({
                 className="-mx-2 h-auto w-[calc(100%+1rem)] items-center justify-between gap-2.5 rounded-xl px-2 py-2.5 text-start hover:bg-nx-hover"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <EntityIconTile
-                    icon={AlertTriangle}
-                    tone={autoDisabledCount > 0 ? "amber" : "slate"}
-                    size="sm"
-                  />
+                  <span
+                    aria-hidden="true"
+                    className={
+                      autoDisabledCount > 0
+                        ? "grid size-8 shrink-0 place-items-center rounded-lg bg-[color:color-mix(in_srgb,var(--nx-warning,#f59e0b)_14%,transparent)] text-nx-ink-2"
+                        : "grid size-8 shrink-0 place-items-center rounded-lg bg-[color:color-mix(in_srgb,var(--nx-raised)_80%,var(--nx-surface))] text-nx-ink-2"
+                    }
+                  >
+                    <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                  </span>
                   <div className="min-w-0">
                     <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                       {t("webhooks.flagship.intelligence.autoDisabledAction")}
@@ -269,7 +265,12 @@ export function WebhookIntelligenceDeck({
                 >
                   <Link href={docsHref} target="_blank" rel="noopener noreferrer">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <EntityIconTile icon={BookOpen} tone="sky" size="sm" />
+                      <span
+                        aria-hidden="true"
+                        className="grid size-8 shrink-0 place-items-center rounded-lg bg-[color:color-mix(in_srgb,var(--nx-raised)_80%,var(--nx-surface))] text-nx-ink-2"
+                      >
+                        <BookOpen className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                      </span>
                       <div className="min-w-0">
                         <div className="line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                           {t("webhooks.flagship.intelligence.docsAction")}

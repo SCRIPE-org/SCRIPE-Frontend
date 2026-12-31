@@ -133,7 +133,7 @@ export function WebhookPayloadInspector({ log, className }: WebhookPayloadInspec
           </TabsContent>
 
           <TabsContent value="signature" className="mt-0">
-            <div className="space-y-2.5 rounded-nx-md border border-nx-line bg-nx-raised/60 p-3.5 text-xs">
+            <div className="space-y-2.5 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] p-3.5 text-xs">
               <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div>
                   <dt className="text-nx-ink-3">
