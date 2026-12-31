@@ -100,6 +100,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
   const isTotalRestricted = isFieldRestricted("totalDeliveries");
   const isFailedRestricted = isFieldRestricted("failedDeliveries");
   const isRateRestricted = isFieldRestricted("successRate");
+  const isP95Restricted = isFieldRestricted("p95LatencyMs") || isTotalRestricted;
 
   useBreadcrumbOverride(
     vm.webhook
@@ -453,9 +454,11 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
                 {t("webhooks.flagship.detail.p95DeliveryTime")}
               </dt>
               <dd className="mt-1 text-2xl font-semibold leading-none tabular-nums text-nx-ink">
-                {vm.analytics && vm.analytics.p95LatencyMs > 0
-                  ? formatLatencyDisplay(vm.analytics.p95LatencyMs, t)
-                  : "—"}
+                {isP95Restricted
+                  ? t("webhooks.flagship.posture.restricted")
+                  : vm.analytics && vm.analytics.p95LatencyMs > 0
+                    ? formatLatencyDisplay(vm.analytics.p95LatencyMs, t)
+                    : "—"}
               </dd>
             </div>
           </div>

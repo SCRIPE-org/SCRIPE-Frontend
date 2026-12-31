@@ -32,6 +32,9 @@ interface WebhookRecentDeliveriesCardProps {
   maxRows?: number;
   titleKey?: string;
   subtitleKey?: string;
+  isNameRestricted?: boolean;
+  isUrlRestricted?: boolean;
+  isEventsRestricted?: boolean;
 }
 
 export function WebhookRecentDeliveriesCard({
@@ -48,9 +51,13 @@ export function WebhookRecentDeliveriesCard({
   maxRows = 6,
   titleKey = "webhooks.flagship.commandCenter.recentDeliveriesTitle",
   subtitleKey = "webhooks.flagship.commandCenter.recentDeliveriesSubtitle",
+  isNameRestricted = false,
+  isUrlRestricted = false,
+  isEventsRestricted = false,
 }: WebhookRecentDeliveriesCardProps) {
   const { t, language, direction } = useI18n();
   const ArrowIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
+  const restrictedLabel = t("webhooks.flagship.posture.restricted");
   const rows = items.slice(0, maxRows);
 
   return (
@@ -183,25 +190,35 @@ export function WebhookRecentDeliveriesCard({
                       {formatRelativeTimeCompact(row.createdAt, language)}
                     </TableCell>
                     <TableCell className="max-w-[160px] truncate text-xs font-medium text-nx-ink">
-                      {row.subscriptionId ? (
-                        <Link
-                          href={`/integrations/webhooks/${row.subscriptionId}`}
-                          className="truncate hover:underline"
-                        >
-                          <bdi>{row.endpointName || row.endpointUrlHost || "—"}</bdi>
-                        </Link>
-                      ) : (
-                        <bdi>{row.endpointName || row.endpointUrlHost || "—"}</bdi>
-                      )}
+                      {(() => {
+                        const label =
+                          (!isNameRestricted ? row.endpointName : null) ||
+                          (!isUrlRestricted ? row.endpointUrlHost : null) ||
+                          (isNameRestricted && isUrlRestricted ? restrictedLabel : "—");
+                        return row.subscriptionId ? (
+                          <Link
+                            href={`/integrations/webhooks/${row.subscriptionId}`}
+                            className="truncate hover:underline"
+                          >
+                            <bdi>{label}</bdi>
+                          </Link>
+                        ) : (
+                          <bdi>{label}</bdi>
+                        );
+                      })()}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      <bdi
-                        dir="ltr"
-                        className="inline-block max-w-[180px] truncate rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs text-nx-ink-2"
-                        title={webhookEventLabel(t, row.eventType)}
-                      >
-                        {row.eventType}
-                      </bdi>
+                      {isEventsRestricted ? (
+                        <span className="text-xs text-nx-ink-3">{restrictedLabel}</span>
+                      ) : (
+                        <bdi
+                          dir="ltr"
+                          className="inline-block max-w-[180px] truncate rounded-md bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs text-nx-ink-2"
+                          title={webhookEventLabel(t, row.eventType)}
+                        >
+                          {row.eventType}
+                        </bdi>
+                      )}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       <DeliveryStatusBadge status={row.status} />

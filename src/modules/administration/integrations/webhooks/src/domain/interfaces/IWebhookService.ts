@@ -12,6 +12,7 @@ import type {
   WebhookListResponseJson,
   WebhookDeliveryLogListResponseJson,
   WebhookEventTypeJson,
+  WebhookRecentDeliveryJson,
   WebhookRecentDeliveryListResponseJson,
   WebhookAuditEventJson,
   WebhookTestResultJson,
@@ -86,7 +87,7 @@ export interface IWebhookService {
   getDeliveryLogs(params: ServiceDeliveryLogParams): Promise<WebhookDeliveryLogListResponseJson>;
   getRecentDeliveries(
     params?: ServiceRecentDeliveriesParams,
-  ): Promise<WebhookRecentDeliveryListResponseJson>;
+  ): Promise<WebhookRecentDeliveryListResponseJson | WebhookRecentDeliveryJson[]>;
   getAuditTimeline(subscriptionId: string, limit?: number): Promise<WebhookAuditEventJson[]>;
   getAvailableEvents(): Promise<WebhookEventTypeJson[]>;
   getDeliveryStats(subscriptionId: string): Promise<{

@@ -262,8 +262,19 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
         })
       : t("webhooks.flagship.retry.noRetries");
 
-  const healthState: "healthy" | "degraded" | "paused" =
-    !webhook.isActive || webhook.isAutoDisabled
+  const totalDeliveriesRestricted = restricted("totalDeliveries");
+  const successfulDeliveriesRestricted = restricted("successfulDeliveries");
+  const failedDeliveriesRestricted = restricted("failedDeliveries");
+  const successRateRestricted = restricted("successRate");
+  const healthMetricsRestricted =
+    totalDeliveriesRestricted ||
+    successfulDeliveriesRestricted ||
+    failedDeliveriesRestricted ||
+    successRateRestricted;
+
+  const healthState: "healthy" | "degraded" | "paused" | "restricted" = healthMetricsRestricted
+    ? "restricted"
+    : !webhook.isActive || webhook.isAutoDisabled
       ? "paused"
       : webhook.totalDeliveries > 0 && webhook.successRate < 95
         ? "degraded"
@@ -1337,20 +1348,24 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-nx-ink">
                     {t(
-                      healthState === "healthy"
-                        ? "webhooks.flagship.edit.deliveryHealthy"
-                        : healthState === "degraded"
-                          ? "webhooks.flagship.edit.deliveryDegraded"
-                          : "webhooks.flagship.edit.deliveryPaused",
+                      healthState === "restricted"
+                        ? "webhooks.flagship.posture.restricted"
+                        : healthState === "healthy"
+                          ? "webhooks.flagship.edit.deliveryHealthy"
+                          : healthState === "degraded"
+                            ? "webhooks.flagship.edit.deliveryDegraded"
+                            : "webhooks.flagship.edit.deliveryPaused",
                     )}
                   </div>
                   <div className="text-xs text-nx-ink-3">
                     {t(
-                      healthState === "healthy"
-                        ? "webhooks.flagship.edit.deliveryHealthyHint"
-                        : healthState === "degraded"
-                          ? "webhooks.flagship.edit.deliveryDegradedHint"
-                          : "webhooks.flagship.edit.deliveryPausedHint",
+                      healthState === "restricted"
+                        ? "webhooks.flagship.posture.restricted"
+                        : healthState === "healthy"
+                          ? "webhooks.flagship.edit.deliveryHealthyHint"
+                          : healthState === "degraded"
+                            ? "webhooks.flagship.edit.deliveryDegradedHint"
+                            : "webhooks.flagship.edit.deliveryPausedHint",
                     )}
                   </div>
                 </div>
@@ -1359,7 +1374,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
               <dl className="grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <dd className="text-base font-semibold tabular-nums text-nx-ink">
-                    {webhook.totalDeliveries > 0 ? (
+                    {successRateRestricted || totalDeliveriesRestricted ? (
+                      t("webhooks.flagship.posture.restricted")
+                    ) : webhook.totalDeliveries > 0 ? (
                       <bdi dir="ltr">{webhook.successRate.toFixed(1)}%</bdi>
                     ) : (
                       "—"
@@ -1369,7 +1386,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 </div>
                 <div>
                   <dd className="text-base font-semibold tabular-nums text-nx-ink">
-                    {formatCompactCount(webhook.successfulDeliveries, language)}
+                    {successfulDeliveriesRestricted
+                      ? t("webhooks.flagship.posture.restricted")
+                      : formatCompactCount(webhook.successfulDeliveries, language)}
                   </dd>
                   <dt className="text-nx-ink-3">
                     {t("webhooks.flagship.intelligence.deliveredSeries")}
@@ -1377,7 +1396,9 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                 </div>
                 <div>
                   <dd className="text-base font-semibold tabular-nums text-nx-ink">
-                    {numbers.format(webhook.failedDeliveries)}
+                    {failedDeliveriesRestricted
+                      ? t("webhooks.flagship.posture.restricted")
+                      : numbers.format(webhook.failedDeliveries)}
                   </dd>
                   <dt className="text-nx-ink-3">
                     {t("webhooks.flagship.intelligence.failedSeries")}
@@ -1387,8 +1408,12 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
 
               <SectionState
                 isLoading={vm.isLoadingAnalytics7d}
-                isEmpty={sparkData7d.length === 0}
-                emptyMessage={t("webhooks.analytics.noData")}
+                isEmpty={healthMetricsRestricted || sparkData7d.length === 0}
+                emptyMessage={t(
+                  healthMetricsRestricted
+                    ? "webhooks.flagship.posture.restricted"
+                    : "webhooks.analytics.noData",
+                )}
                 height={92}
                 skeletonType="chart"
               >

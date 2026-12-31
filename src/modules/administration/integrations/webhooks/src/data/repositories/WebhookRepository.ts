@@ -117,13 +117,17 @@ export class WebhookRepository implements IWebhookRepository {
     limit?: number;
   }): Promise<{ items: WebhookRecentDeliveryItem[]; totalCount: number }> {
     const result = await this.service.getRecentDeliveries(params);
-    const items = Array.isArray(result?.items)
-      ? result.items.map((json) => WebhookMapper.toRecentDeliveryEntity(json))
-      : [];
-    return {
-      items,
-      totalCount: typeof result?.totalCount === "number" ? result.totalCount : items.length,
-    };
+    const rawItems = Array.isArray(result)
+      ? result
+      : Array.isArray(result?.items)
+        ? result.items
+        : [];
+    const items = rawItems.map((json) => WebhookMapper.toRecentDeliveryEntity(json));
+    const totalCount =
+      !Array.isArray(result) && typeof result?.totalCount === "number"
+        ? result.totalCount
+        : items.length;
+    return { items, totalCount };
   }
 
   async getAuditTimeline(subscriptionId: string, limit = 20): Promise<WebhookAuditEventItem[]> {

@@ -18,6 +18,8 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useRouter } from "@core/routing/navigation";
 import { webhookKeys } from "./useWebhooksViewModel";
 import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
+import { webhookAuditKeys } from "./useWebhookAuditTimeline";
+import { webhookRecentDeliveriesKeys } from "./useWebhookRecentDeliveries";
 import type { WebhookTestResult } from "../../domain/entities/Webhook";
 import type { UpdateWebhookRequest } from "../../domain/entities/WebhookRequests";
 
@@ -180,6 +182,7 @@ export function useWebhookDetailViewModel(
     clearScopedPrefix(webhookKeys.deliveries(webhookId));
     clearScopedPrefix([...webhookKeys.detail(webhookId), "analytics"]);
     clearScopedPrefix([...webhookKeys.detail(webhookId), "dead-letters"]);
+    clearScopedPrefix([...webhookAuditKeys.all, webhookId]);
   }, [detailDenied, queryClient, tenantScope, webhookId]);
 
   const subQueriesEnabled = enabled && isScopeReady && !!webhookId && !detailDenied;
@@ -223,6 +226,14 @@ export function useWebhookDetailViewModel(
   const invalidateDashboard = useCallback(() => {
     void queryClient.invalidateQueries({
       queryKey: webhookDashboardKeys.all,
+      predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: webhookAuditKeys.all,
+      predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: webhookRecentDeliveriesKeys.all,
       predicate: ({ queryKey }) => queryKey.at(-1) === tenantScope,
     });
   }, [queryClient, tenantScope]);
@@ -486,7 +497,9 @@ export function useWebhookDetailViewModel(
 
     // Dead Letter Queue
     deadLetters: detailDenied ? [] : (deadLettersData?.items ?? []),
-    deadLetterTotalCount: detailDenied ? 0 : (deadLettersData?.totalCount ?? 0),
+    deadLetterTotalCount: detailDenied
+      ? 0
+      : (deadLettersData?.totalCount ?? analytics?.deadLetteredCount ?? 0),
     dlqPage,
     setDlqPage,
     dlqPageSize,

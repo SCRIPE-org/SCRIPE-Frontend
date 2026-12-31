@@ -183,9 +183,12 @@ describe("WebhookCreationGuide (5-step CN-VR-27 wizard)", () => {
     expect(screen.getByText("X-Webhook-Timestamp")).toBeInTheDocument();
     expect(screen.getByText(/"evt_sample_1"/)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("webhooks.flagship.retry.timeoutLabel"), {
-      target: { value: "20" },
-    });
+    const timeoutInput = screen.getByLabelText("webhooks.flagship.retry.timeoutLabel");
+    fireEvent.change(timeoutInput, { target: { value: "" } });
+    expect(timeoutInput).toHaveValue(null);
+    expect(screen.getByText("webhooks.flagship.retry.timeoutInvalid")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "webhooks.wizard.next" })).toBeDisabled();
+    fireEvent.change(timeoutInput, { target: { value: "20" } });
     fireEvent.click(screen.getByRole("switch", { name: /dlqCardTitle/i }));
     fireEvent.click(screen.getByRole("button", { name: "webhooks.wizard.next" }));
 

@@ -154,6 +154,14 @@ export function WebhooksView() {
   const isNameRestricted = isFieldRestricted("name");
   const isDescriptionRestricted = isFieldRestricted("description");
   const isEventsRestricted = isFieldRestricted("events");
+  const isSubscribeAllRestricted = isFieldRestricted("subscribeAllEvents");
+  const isRetryStrategyRestricted = isFieldRestricted("retryBackoffStrategy");
+  const isMaxRetriesRestricted = isFieldRestricted("maxRetries");
+  const isMetricsRestricted =
+    isFieldRestricted("totalDeliveries") ||
+    isFieldRestricted("successfulDeliveries") ||
+    isFieldRestricted("failedDeliveries") ||
+    isFieldRestricted("successRate");
   const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
 
   const {
@@ -600,7 +608,7 @@ export function WebhooksView() {
               </span>
             );
           }
-          if (item.subscribeAllEvents) {
+          if (!isSubscribeAllRestricted && item.subscribeAllEvents) {
             return (
               <span className="inline-block whitespace-nowrap rounded-md bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] px-2 py-0.5 text-xs font-medium text-nx-ink">
                 {t("webhooks.flagship.commandCenter.allEventsChip")}
@@ -696,14 +704,19 @@ export function WebhooksView() {
         priority: "secondary",
         width: "100px",
         minWidth: 94,
-        render: (_val: unknown, item: WebhookSubscriptionListItem) => (
-          <span className="block truncate whitespace-nowrap text-xs text-nx-ink-2 tabular-nums">
-            {t("webhooks.flagship.commandCenter.retriesAttemptsShort", {
-              strategy: t(`webhooks.flagship.retry.${item.retryBackoffStrategy}`),
-              count: item.maxRetries,
-            })}
-          </span>
-        ),
+        render: (_val: unknown, item: WebhookSubscriptionListItem) =>
+          isRetryStrategyRestricted || isMaxRetriesRestricted ? (
+            <span className="text-xs text-nx-ink-3">
+              {t("webhooks.flagship.posture.restricted")}
+            </span>
+          ) : (
+            <span className="block truncate whitespace-nowrap text-xs text-nx-ink-2 tabular-nums">
+              {t("webhooks.flagship.commandCenter.retriesAttemptsShort", {
+                strategy: t(`webhooks.flagship.retry.${item.retryBackoffStrategy}`),
+                count: item.maxRetries,
+              })}
+            </span>
+          ),
       },
       {
         key: "lastDeliveryAt",
@@ -996,6 +1009,9 @@ export function WebhooksView() {
                       onRefresh={recentQuery.refetch}
                       isRefreshing={recentQuery.isFetching}
                       maxRows={5}
+                      isNameRestricted={isNameRestricted}
+                      isUrlRestricted={isUrlRestricted}
+                      isEventsRestricted={isEventsRestricted}
                     />
                   </div>
                   <WebhookCommandCenterRail
@@ -1003,6 +1019,7 @@ export function WebhooksView() {
                     isLoading={dashboard.isLoading}
                     isUnavailable={dashboard.isUnavailable}
                     days={activeDays}
+                    isMetricsRestricted={isMetricsRestricted}
                   />
                 </div>
               </TabsContent>
@@ -1017,6 +1034,9 @@ export function WebhooksView() {
                   onRefresh={recentQuery.refetch}
                   isRefreshing={recentQuery.isFetching}
                   maxRows={50}
+                  isNameRestricted={isNameRestricted}
+                  isUrlRestricted={isUrlRestricted}
+                  isEventsRestricted={isEventsRestricted}
                 />
               </TabsContent>
 
@@ -1039,6 +1059,9 @@ export function WebhooksView() {
                   onRefresh={recentQuery.refetch}
                   isRefreshing={recentQuery.isFetching}
                   maxRows={50}
+                  isNameRestricted={isNameRestricted}
+                  isUrlRestricted={isUrlRestricted}
+                  isEventsRestricted={isEventsRestricted}
                 />
               </TabsContent>
             </Tabs>

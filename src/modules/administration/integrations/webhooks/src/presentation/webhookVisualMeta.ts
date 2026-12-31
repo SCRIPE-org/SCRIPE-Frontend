@@ -1,7 +1,4 @@
-/**
- * Visual metadata resolvers mapping closed Webhook allowlist tokens to
- * governed Lucide icons, Nexus semantic tones, compact numerals, and posture props.
- */
+/** Closed Webhook allowlist visual metadata, compact numerals, and posture props. */
 import {
   BarChart3,
   Code2,

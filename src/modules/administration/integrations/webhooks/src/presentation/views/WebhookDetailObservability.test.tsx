@@ -11,11 +11,14 @@ import {
   type WebhookAuditEventItem,
 } from "../../domain/entities/Webhook";
 
-const { mockPush, mockGetAuditTimeline, mockReplayAll } = vi.hoisted(() => ({
-  mockPush: vi.fn(),
-  mockGetAuditTimeline: vi.fn(),
-  mockReplayAll: vi.fn(),
-}));
+const { mockPush, mockGetAuditTimeline, mockReplayAll, detailRestrictedFields } = vi.hoisted(
+  () => ({
+    mockPush: vi.fn(),
+    mockGetAuditTimeline: vi.fn(),
+    mockReplayAll: vi.fn(),
+    detailRestrictedFields: new Set<string>(),
+  }),
+);
 
 const canarySecret = "f".repeat(64);
 
@@ -34,7 +37,7 @@ vi.mock("@core/hooks/use-breadcrumb-override", () => ({
 }));
 
 vi.mock("@core/hooks/use-restricted-fields", () => ({
-  useIsFieldRestricted: () => () => false,
+  useIsFieldRestricted: () => (field: string) => detailRestrictedFields.has(field),
 }));
 
 vi.mock("@core/routing/navigation", () => ({
@@ -141,6 +144,7 @@ function buildWebhook(overrides: Record<string, any> = {}) {
 
 describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
   beforeEach(() => {
+    detailRestrictedFields.clear();
     mockPush.mockReset();
     mockReplayAll.mockReset();
     const auditItems: WebhookAuditEventItem[] = [
@@ -295,5 +299,36 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
     expect(
       screen.queryByRole("button", { name: "webhooks.flagship.detail.retryFailedAction" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("masks FLS-restricted policy, tags, subscribeAll, telemetry, p95, and health badge side-channels", () => {
+    [
+      "timeoutSeconds",
+      "tags",
+      "events",
+      "subscribeAllEvents",
+      "maxRetries",
+      "retryBackoffStrategy",
+      "initialRetryDelaySeconds",
+      "maxRetryDelaySeconds",
+      "deadLetterEnabled",
+      "totalDeliveries",
+      "successfulDeliveries",
+      "failedDeliveries",
+      "successRate",
+      "p95LatencyMs",
+    ].forEach((f) => detailRestrictedFields.add(f));
+    mockDetailVm.webhook = buildWebhook({ subscribeAllEvents: true, tags: ["secret-tag"] });
+
+    const { container } = renderWithClient(<WebhookDetailView webhookId="wh-1" />);
+    expect(container.textContent).not.toContain("secret-tag");
+    expect(container.textContent).not.toContain("99.9%");
+    expect(container.textContent).not.toContain("1,000");
+    expect(screen.queryByTestId("mock-stacked-bar")).not.toBeInTheDocument();
+    expect(screen.queryByText("webhooks.flagship.edit.deliveryHealthy")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("webhooks.flagship.detail.subscribeAllActive"),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByText("webhooks.flagship.posture.restricted").length).toBeGreaterThan(5);
   });
 });

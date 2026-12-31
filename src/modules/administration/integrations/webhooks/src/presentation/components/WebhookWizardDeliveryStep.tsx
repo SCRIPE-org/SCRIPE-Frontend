@@ -43,7 +43,24 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
   const [previewKey, setPreviewKey] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [maxRetriesDraft, setMaxRetriesDraft] = useState(() => String(vm.maxRetries));
+  const [initialDelayDraft, setInitialDelayDraft] = useState(() =>
+    String(vm.initialRetryDelaySeconds),
+  );
+  const [maxDelayDraft, setMaxDelayDraft] = useState(() => String(vm.maxRetryDelaySeconds));
+  const [breakerDraft, setBreakerDraft] = useState(() => String(vm.maxConsecutiveFailures));
+  const [timeoutDraft, setTimeoutDraft] = useState(() => String(vm.timeoutSeconds));
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function parseNumericDraft(raw: string, setter: (next: number) => void) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setter(Number.NaN);
+      return;
+    }
+    const parsed = Number(trimmed);
+    setter(Number.isInteger(parsed) ? parsed : Number.NaN);
+  }
 
   useEffect(() => {
     return () => {
@@ -194,8 +211,11 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               type="number"
               min={0}
               max={10}
-              value={vm.maxRetries}
-              onChange={(e) => vm.setMaxRetries(Number(e.target.value))}
+              value={maxRetriesDraft}
+              onChange={(e) => {
+                setMaxRetriesDraft(e.target.value);
+                parseNumericDraft(e.target.value, vm.setMaxRetries);
+              }}
               aria-invalid={Boolean(vm.maxRetriesError)}
               className="h-9 text-sm tabular-nums"
             />
@@ -214,8 +234,11 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               type="number"
               min={1}
               max={300}
-              value={vm.initialRetryDelaySeconds}
-              onChange={(e) => vm.setInitialRetryDelaySeconds(Number(e.target.value))}
+              value={initialDelayDraft}
+              onChange={(e) => {
+                setInitialDelayDraft(e.target.value);
+                parseNumericDraft(e.target.value, vm.setInitialRetryDelaySeconds);
+              }}
               aria-invalid={Boolean(vm.initialDelayError)}
               className="h-9 text-sm tabular-nums"
             />
@@ -234,8 +257,11 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               type="number"
               min={10}
               max={86400}
-              value={vm.maxRetryDelaySeconds}
-              onChange={(e) => vm.setMaxRetryDelaySeconds(Number(e.target.value))}
+              value={maxDelayDraft}
+              onChange={(e) => {
+                setMaxDelayDraft(e.target.value);
+                parseNumericDraft(e.target.value, vm.setMaxRetryDelaySeconds);
+              }}
               aria-invalid={Boolean(vm.maxDelayError)}
               className="h-9 text-sm tabular-nums"
             />
@@ -254,8 +280,11 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               type="number"
               min={1}
               max={100}
-              value={vm.maxConsecutiveFailures}
-              onChange={(e) => vm.setMaxConsecutiveFailures(Number(e.target.value))}
+              value={breakerDraft}
+              onChange={(e) => {
+                setBreakerDraft(e.target.value);
+                parseNumericDraft(e.target.value, vm.setMaxConsecutiveFailures);
+              }}
               aria-invalid={Boolean(vm.maxFailuresError)}
               className="h-9 text-sm tabular-nums"
             />
@@ -307,8 +336,11 @@ export function WebhookWizardDeliveryStep({ vm }: WebhookWizardDeliveryStepProps
               type="number"
               min={1}
               max={60}
-              value={vm.timeoutSeconds}
-              onChange={(e) => vm.setTimeoutSeconds(Number(e.target.value))}
+              value={timeoutDraft}
+              onChange={(e) => {
+                setTimeoutDraft(e.target.value);
+                parseNumericDraft(e.target.value, vm.setTimeoutSeconds);
+              }}
               aria-invalid={Boolean(vm.timeoutError)}
               className="h-9 w-28 text-sm tabular-nums"
             />

@@ -64,6 +64,8 @@ vi.mock("@modules/integrations/di", () => ({
 
 import { WebhookRecentDeliveriesCard } from "../components/WebhookRecentDeliveriesCard";
 import { WebhookEventCatalogPanel } from "../components/WebhookEventCatalogPanel";
+import { WebhookRepository } from "../../data/repositories/WebhookRepository";
+import { WebhookIntelligenceDeck } from "../components/WebhookIntelligenceDeck";
 import { WebhookEditView } from "./WebhookEditView";
 
 function renderWithClient(ui: ReactNode) {
@@ -298,5 +300,144 @@ describe("WebhookEditView W6 policy, alerting, tags, and FLS", () => {
       screen.queryByLabelText("webhooks.flagship.alerting.enableLabel"),
     ).not.toBeInTheDocument();
     expect(screen.queryByLabelText("webhooks.flagship.tags.label")).not.toBeInTheDocument();
+  });
+
+  it("masks FLS-restricted Delivery Health telemetry on edit right rail", async () => {
+    restrictSet.add("successRate");
+    restrictSet.add("successfulDeliveries");
+    restrictSet.add("failedDeliveries");
+
+    renderWithClient(<WebhookEditView webhookId="wh-w6" />);
+    await waitFor(() =>
+      expect(screen.getByText("webhooks.flagship.edit.deliveryHealthTitle")).toBeInTheDocument(),
+    );
+
+    expect(screen.queryByText("webhooks.flagship.edit.deliveryHealthy")).not.toBeInTheDocument();
+    expect(screen.getAllByText("webhooks.flagship.posture.restricted").length).toBeGreaterThan(2);
+  });
+});
+
+describe("WebhookRepository recent deliveries & Command Center FLS", () => {
+  it("supports both bare array and wrapped { items, totalCount } envelopes", async () => {
+    const sample = {
+      id: "del-1",
+      subscriptionId: "wh-1",
+      endpointName: "Orders",
+      endpointUrlHost: "https://hooks.example.org",
+      eventType: "order.created",
+      status: "Delivered",
+      httpStatusCode: 200,
+      attemptNumber: 1,
+      maxAttempts: 3,
+      latencyMs: 120,
+      isSuccess: true,
+      errorMessage: null,
+      createdAt: "2026-12-31T10:00:00Z",
+    };
+    const service = {
+      getRecentDeliveries: vi
+        .fn()
+        .mockResolvedValueOnce([sample])
+        .mockResolvedValueOnce({ items: [sample], totalCount: 17 }),
+    } as any;
+    const repoInstance = new WebhookRepository(service);
+
+    const bare = await repoInstance.getRecentDeliveries({ status: "all", limit: 20 });
+    expect(bare.items).toHaveLength(1);
+    expect(bare.totalCount).toBe(1);
+
+    const wrapped = await repoInstance.getRecentDeliveries({ status: "all", limit: 20 });
+    expect(wrapped.items).toHaveLength(1);
+    expect(wrapped.totalCount).toBe(17);
+  });
+
+  it("redacts restricted endpoint name, host, eventType, and metrics in Command Center cards", () => {
+    const { container } = renderWithClient(
+      <>
+        <WebhookRecentDeliveriesCard
+          items={[
+            {
+              id: "del-2",
+              subscriptionId: "wh-1",
+              endpointName: "SecretOrders",
+              endpointUrlHost: "https://secret.example.org",
+              eventType: "billing.invoice_paid",
+              status: "Delivered",
+              httpStatusCode: 200,
+              attemptNumber: 1,
+              maxAttempts: 3,
+              latencyMs: 120,
+              isSuccess: true,
+              errorMessage: null,
+              createdAt: "2026-12-31T10:00:00Z",
+            },
+          ]}
+          isLoading={false}
+          isUnavailable={false}
+          statusFilter="all"
+          isNameRestricted
+          isUrlRestricted
+          isEventsRestricted
+        />
+        <WebhookIntelligenceDeck
+          summary={{
+            days: 30,
+            totalEndpoints: 1,
+            activeEndpoints: 1,
+            disabledEndpoints: 0,
+            autoDisabledEndpoints: 0,
+            totalDeliveriesPeriod: 420,
+            previousPeriodDeliveries: 400,
+            deltaPct: 5,
+            deliveredCount: 410,
+            failedCount: 10,
+            deadLetteredCount: 0,
+            retryingCount: 0,
+            successRatePct: 97.6,
+            avgLatencyMs: 110,
+            dailyTrend: [
+              { date: "2026-12-30", total: 420, delivered: 410, failed: 10, avgLatencyMs: 110 },
+            ],
+            topEndpoints: [
+              {
+                id: "wh-1",
+                name: "SecretOrders",
+                urlHost: "https://secret.example.org",
+                description: "PrivateDesc",
+                environment: "Production",
+                useCase: "system_integration",
+                iconKey: "webhook",
+                iconColor: "sky",
+                deliveriesInPeriod: 420,
+                deliveredCount: 410,
+                failedCount: 10,
+                successRatePct: 97.6,
+                sharePct: 100,
+                isAutoDisabled: false,
+              },
+            ],
+            perEndpointUsage: [],
+            autoDisabledIds: [],
+          }}
+          isLoading={false}
+          isUnavailable={false}
+          canCreate={false}
+          days={30}
+          onCreateClick={vi.fn()}
+          onReviewAutoDisabled={vi.fn()}
+          isNameRestricted
+          isUrlRestricted
+          isDescriptionRestricted
+          isMetricsRestricted
+        />
+      </>,
+    );
+
+    expect(container.textContent).not.toContain("SecretOrders");
+    expect(container.textContent).not.toContain("https://secret.example.org");
+    expect(container.textContent).not.toContain("PrivateDesc");
+    expect(container.textContent).not.toContain("billing.invoice_paid");
+    expect(container.textContent).not.toContain("420");
+    expect(screen.getAllByText("webhooks.flagship.posture.restricted").length).toBeGreaterThan(3);
   });
 });

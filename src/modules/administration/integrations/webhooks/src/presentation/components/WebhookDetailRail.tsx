@@ -43,6 +43,23 @@ export function WebhookDetailRail({
   const { t, language } = useI18n();
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
 
+  const maxRetriesRestricted = isFieldRestricted("maxRetries");
+  const strategyRestricted = isFieldRestricted("retryBackoffStrategy");
+  const initialDelayRestricted = isFieldRestricted("initialRetryDelaySeconds");
+  const maxDelayRestricted = isFieldRestricted("maxRetryDelaySeconds");
+  const timeoutRestricted = isFieldRestricted("timeoutSeconds");
+  const dlqRestricted = isFieldRestricted("deadLetterEnabled");
+  const scheduleRestricted =
+    maxRetriesRestricted || strategyRestricted || initialDelayRestricted || maxDelayRestricted;
+
+  const totalRestricted = isFieldRestricted("totalDeliveries");
+  const failedRestricted = isFieldRestricted("failedDeliveries");
+  const rateRestricted = isFieldRestricted("successRate");
+  const healthMetricsRestricted = totalRestricted || failedRestricted || rateRestricted;
+  const p95Restricted = isFieldRestricted("p95LatencyMs") || totalRestricted;
+
+  const restrictedLabel = t("webhooks.flagship.posture.restricted");
+
   const scheduleSeconds = computeRetryScheduleSeconds(
     webhook.maxRetries,
     webhook.initialRetryDelaySeconds,
@@ -55,32 +72,38 @@ export function WebhookDetailRail({
     .map((sec) => formatRetryDelayCompact(sec, t))
     .join(", ");
 
-  const hasTraffic = webhook.totalDeliveries > 0;
+  const hasTraffic = !totalRestricted && webhook.totalDeliveries > 0;
   const errorRatePct = hasTraffic ? (webhook.failedDeliveries / webhook.totalDeliveries) * 100 : 0;
-  const hasP95 = analytics !== null && analytics.p95LatencyMs > 0;
+  const hasP95 = !p95Restricted && analytics !== null && analytics.p95LatencyMs > 0;
   const isHealthy =
     webhook.isActive &&
     !webhook.isAutoDisabled &&
-    (!hasTraffic || webhook.successRate >= 95) &&
+    (healthMetricsRestricted || !hasTraffic || webhook.successRate >= 95) &&
     (!hasP95 || analytics.p95LatencyMs <= 2000);
 
-  const healthBadgeVariant = !webhook.isActive
+  const healthBadgeVariant = healthMetricsRestricted
     ? "secondary"
-    : webhook.isAutoDisabled
-      ? "danger"
+    : !webhook.isActive
+      ? "secondary"
+      : webhook.isAutoDisabled
+        ? "danger"
+        : isHealthy
+          ? "success"
+          : "warning";
+  const healthLabelKey = healthMetricsRestricted
+    ? "webhooks.flagship.posture.restricted"
+    : !webhook.isActive
+      ? "webhooks.flagship.edit.deliveryPaused"
       : isHealthy
-        ? "success"
-        : "warning";
-  const healthLabelKey = !webhook.isActive
-    ? "webhooks.flagship.edit.deliveryPaused"
-    : isHealthy
-      ? "webhooks.flagship.edit.deliveryHealthy"
-      : "webhooks.flagship.edit.deliveryDegraded";
-  const healthHintKey = !webhook.isActive
-    ? "webhooks.flagship.edit.deliveryPausedHint"
-    : isHealthy
-      ? "webhooks.flagship.edit.deliveryHealthyHint"
-      : "webhooks.flagship.edit.deliveryDegradedHint";
+        ? "webhooks.flagship.edit.deliveryHealthy"
+        : "webhooks.flagship.edit.deliveryDegraded";
+  const healthHintKey = healthMetricsRestricted
+    ? "webhooks.flagship.detail.slaPending"
+    : !webhook.isActive
+      ? "webhooks.flagship.edit.deliveryPausedHint"
+      : isHealthy
+        ? "webhooks.flagship.edit.deliveryHealthyHint"
+        : "webhooks.flagship.edit.deliveryDegradedHint";
 
   const slaItems = [
     {
@@ -162,14 +185,18 @@ export function WebhookDetailRail({
             <DetailRow
               layout="stacked"
               label={t("webhooks.flagship.retry.strategyLabel")}
-              value={t(`webhooks.flagship.retry.${webhook.retryBackoffStrategy}`)}
+              value={
+                strategyRestricted
+                  ? restrictedLabel
+                  : t(`webhooks.flagship.retry.${webhook.retryBackoffStrategy}`)
+              }
             />
             <DetailRow
               layout="stacked"
               label={t("webhooks.maxRetries")}
               value={
-                isFieldRestricted("maxRetries") ? (
-                  t("webhooks.flagship.posture.restricted")
+                maxRetriesRestricted ? (
+                  restrictedLabel
                 ) : (
                   <span className="tabular-nums">{numbers.format(webhook.maxRetries)}</span>
                 )
@@ -179,39 +206,65 @@ export function WebhookDetailRail({
               layout="stacked"
               label={t("webhooks.flagship.wizard.retryInitialDelayTile")}
               value={
-                <bdi dir="ltr">{formatRetryDelayCompact(webhook.initialRetryDelaySeconds, t)}</bdi>
+                initialDelayRestricted ? (
+                  restrictedLabel
+                ) : (
+                  <bdi dir="ltr">
+                    {formatRetryDelayCompact(webhook.initialRetryDelaySeconds, t)}
+                  </bdi>
+                )
               }
             />
             <DetailRow
               layout="stacked"
               label={t("webhooks.flagship.detail.maxDelayLabel")}
               value={
-                <bdi dir="ltr">{formatRetryDelayCompact(webhook.maxRetryDelaySeconds, t)}</bdi>
+                maxDelayRestricted ? (
+                  restrictedLabel
+                ) : (
+                  <bdi dir="ltr">{formatRetryDelayCompact(webhook.maxRetryDelaySeconds, t)}</bdi>
+                )
               }
             />
             <DetailRow
               layout="stacked"
               label={t("webhooks.flagship.detail.timeoutLabel")}
-              value={<bdi dir="ltr">{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>}
+              value={
+                timeoutRestricted ? (
+                  restrictedLabel
+                ) : (
+                  <bdi dir="ltr">{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>
+                )
+              }
             />
             <DetailRow
               layout="stacked"
               label={t("webhooks.flagship.detail.dlqLabel")}
-              value={t(
-                webhook.deadLetterEnabled
-                  ? "webhooks.flagship.detail.dlqEnabled"
-                  : "webhooks.flagship.detail.dlqDisabled",
-              )}
+              value={
+                dlqRestricted
+                  ? restrictedLabel
+                  : t(
+                      webhook.deadLetterEnabled
+                        ? "webhooks.flagship.detail.dlqEnabled"
+                        : "webhooks.flagship.detail.dlqDisabled",
+                    )
+              }
             />
           </div>
-          <p className="rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] px-3 py-2 text-xs leading-relaxed text-nx-ink-2">
-            {scheduleSeconds.length === 0
-              ? t("webhooks.flagship.retry.noRetries")
-              : t("webhooks.flagship.retry.schedulePreview", {
-                  total: formatRetryDelayCompact(totalDurationSec, t),
-                  steps: `${stepsLabel}${scheduleSeconds.length > 5 ? ", …" : ""}`,
-                })}
-          </p>
+          {scheduleRestricted ? (
+            <p className="rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] px-3 py-2 text-xs leading-relaxed text-nx-ink-3">
+              {restrictedLabel}
+            </p>
+          ) : (
+            <p className="rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] px-3 py-2 text-xs leading-relaxed text-nx-ink-2">
+              {scheduleSeconds.length === 0
+                ? t("webhooks.flagship.retry.noRetries")
+                : t("webhooks.flagship.retry.schedulePreview", {
+                    total: formatRetryDelayCompact(totalDurationSec, t),
+                    steps: `${stepsLabel}${scheduleSeconds.length > 5 ? ", …" : ""}`,
+                  })}
+            </p>
+          )}
         </CardContent>
       </Card>
 

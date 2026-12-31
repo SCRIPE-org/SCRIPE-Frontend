@@ -20,6 +20,7 @@ interface WebhookCommandCenterRailProps {
   isLoading: boolean;
   isUnavailable: boolean;
   days: number;
+  isMetricsRestricted?: boolean;
 }
 
 export function WebhookCommandCenterRail({
@@ -27,22 +28,26 @@ export function WebhookCommandCenterRail({
   isLoading,
   isUnavailable,
   days,
+  isMetricsRestricted = false,
 }: WebhookCommandCenterRailProps) {
   const { t, language } = useI18n();
+  const restrictedLabel = t("webhooks.flagship.posture.restricted");
 
-  const trendData = (summary?.dailyTrend ?? []).map((point) => ({
-    date: point.date,
-    delivered: point.delivered,
-    failed: point.failed,
-    total: point.total ?? point.delivered + point.failed,
-  }));
+  const trendData = isMetricsRestricted
+    ? []
+    : (summary?.dailyTrend ?? []).map((point) => ({
+        date: point.date,
+        delivered: point.delivered,
+        failed: point.failed,
+        total: point.total ?? point.delivered + point.failed,
+      }));
 
   const peakPoint = trendData.reduce<(typeof trendData)[number] | null>((best, curr) => {
     if (!best || curr.total > best.total) return curr;
     return best;
   }, null);
 
-  const totalPeriod = summary?.totalDeliveriesPeriod ?? 0;
+  const totalPeriod = isMetricsRestricted ? 0 : (summary?.totalDeliveriesPeriod ?? 0);
 
   return (
     <aside className="min-w-0 space-y-4 self-start xl:sticky xl:top-6">
@@ -84,7 +89,11 @@ export function WebhookCommandCenterRail({
           )}
         </CardHeader>
         <CardContent className="pt-1">
-          {isUnavailable ? (
+          {isMetricsRestricted ? (
+            <div className="flex h-[168px] items-center justify-center rounded-xl border border-dashed border-nx-line px-3 text-center text-xs text-nx-ink-3">
+              {restrictedLabel}
+            </div>
+          ) : isUnavailable ? (
             <div className="flex h-[168px] items-center justify-center rounded-xl border border-dashed border-nx-line px-3 text-center text-xs text-nx-ink-3">
               {t("webhooks.flagship.intelligence.unavailable")}
             </div>

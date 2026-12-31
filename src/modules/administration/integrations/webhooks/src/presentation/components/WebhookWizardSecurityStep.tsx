@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertCircle,
   Bell,
@@ -53,6 +54,18 @@ export function WebhookWizardSecurityStep({
   isLoadingOwners,
 }: WebhookWizardSecurityStepProps) {
   const { t } = useI18n();
+  const [alertRateDraft, setAlertRateDraft] = useState(() => String(vm.alertFailureRatePercent));
+  const [alertWindowDraft, setAlertWindowDraft] = useState(() => String(vm.alertWindowMinutes));
+
+  function parseNumericDraft(raw: string, setter: (next: number) => void) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setter(Number.NaN);
+      return;
+    }
+    const parsed = Number(trimmed);
+    setter(Number.isInteger(parsed) ? parsed : Number.NaN);
+  }
 
   return (
     <div className="space-y-5">
@@ -230,8 +243,11 @@ export function WebhookWizardSecurityStep({
                 type="number"
                 min={1}
                 max={100}
-                value={vm.alertFailureRatePercent}
-                onChange={(e) => vm.setAlertFailureRatePercent(Number(e.target.value))}
+                value={alertRateDraft}
+                onChange={(e) => {
+                  setAlertRateDraft(e.target.value);
+                  parseNumericDraft(e.target.value, vm.setAlertFailureRatePercent);
+                }}
                 aria-invalid={Boolean(vm.alertRateError)}
                 className="h-9 text-sm tabular-nums"
               />
@@ -250,8 +266,11 @@ export function WebhookWizardSecurityStep({
                 type="number"
                 min={5}
                 max={1440}
-                value={vm.alertWindowMinutes}
-                onChange={(e) => vm.setAlertWindowMinutes(Number(e.target.value))}
+                value={alertWindowDraft}
+                onChange={(e) => {
+                  setAlertWindowDraft(e.target.value);
+                  parseNumericDraft(e.target.value, vm.setAlertWindowMinutes);
+                }}
                 aria-invalid={Boolean(vm.alertWindowError)}
                 className="h-9 text-sm tabular-nums"
               />

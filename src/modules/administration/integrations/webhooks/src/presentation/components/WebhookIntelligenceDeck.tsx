@@ -24,6 +24,10 @@ interface WebhookIntelligenceDeckProps {
   days: number;
   onCreateClick: () => void;
   onReviewAutoDisabled: () => void;
+  isNameRestricted?: boolean;
+  isUrlRestricted?: boolean;
+  isDescriptionRestricted?: boolean;
+  isMetricsRestricted?: boolean;
 }
 
 function resolveDocsGuideHref(): string | null {
@@ -50,18 +54,25 @@ export function WebhookIntelligenceDeck({
   days,
   onCreateClick,
   onReviewAutoDisabled,
+  isNameRestricted = false,
+  isUrlRestricted = false,
+  isDescriptionRestricted = false,
+  isMetricsRestricted = false,
 }: WebhookIntelligenceDeckProps) {
   const { t, language, direction } = useI18n();
   const ChevronIcon = direction === "rtl" ? ChevronLeft : ChevronRight;
   const docsHref = resolveDocsGuideHref();
+  const restrictedLabel = t("webhooks.flagship.posture.restricted");
 
-  const trendData = (summary?.dailyTrend ?? []).map((point) => ({
-    date: point.date,
-    delivered: point.delivered,
-    failed: point.failed,
-  }));
+  const trendData = isMetricsRestricted
+    ? []
+    : (summary?.dailyTrend ?? []).map((point) => ({
+        date: point.date,
+        delivered: point.delivered,
+        failed: point.failed,
+      }));
 
-  const totalDeliveries = summary?.totalDeliveriesPeriod ?? 0;
+  const totalDeliveries = isMetricsRestricted ? 0 : (summary?.totalDeliveriesPeriod ?? 0);
   const autoDisabledCount = summary?.autoDisabledEndpoints ?? 0;
 
   const rankedItems: RankedBarItem[] = (summary?.topEndpoints ?? []).slice(0, 4).map((item) => {
@@ -72,8 +83,9 @@ export function WebhookIntelligenceDeck({
         : totalDeliveries > 0
           ? (item.deliveriesInPeriod / totalDeliveries) * 100
           : 0;
-    const shareLabel =
-      item.deliveriesInPeriod > 0 && Math.round(rawSharePct) === 0
+    const shareLabel = isMetricsRestricted
+      ? restrictedLabel
+      : item.deliveriesInPeriod > 0 && Math.round(rawSharePct) === 0
         ? "<1%"
         : `${Math.round(rawSharePct)}%`;
 
@@ -82,14 +94,20 @@ export function WebhookIntelligenceDeck({
       leading: (
         <Icon className="size-[18px] shrink-0 text-nx-ink-3" strokeWidth={1.5} aria-hidden="true" />
       ),
-      label: item.name || item.description || item.urlHost,
+      label:
+        (!isNameRestricted ? item.name : null) ||
+        (!isDescriptionRestricted ? item.description : null) ||
+        (!isUrlRestricted ? item.urlHost : null) ||
+        restrictedLabel,
       subtitle: (
         <span dir="ltr" className="block truncate text-start font-mono text-xs text-nx-ink-3">
-          {item.urlHost}
+          {isUrlRestricted ? restrictedLabel : item.urlHost}
         </span>
       ),
-      value: item.deliveriesInPeriod,
-      formattedValue: formatCompactCount(item.deliveriesInPeriod, language),
+      value: isMetricsRestricted ? 0 : item.deliveriesInPeriod,
+      formattedValue: isMetricsRestricted
+        ? restrictedLabel
+        : formatCompactCount(item.deliveriesInPeriod, language),
       shareLabel,
       tone: item.isAutoDisabled ? "warning" : "accent",
       href: `/integrations/webhooks/${item.id}`,
@@ -131,7 +149,11 @@ export function WebhookIntelligenceDeck({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex-1">
-          {isUnavailable ? (
+          {isMetricsRestricted ? (
+            <div className="flex h-[208px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
+              {restrictedLabel}
+            </div>
+          ) : isUnavailable ? (
             <div className="flex h-[208px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
               {t("webhooks.flagship.intelligence.unavailable")}
             </div>
@@ -171,7 +193,11 @@ export function WebhookIntelligenceDeck({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex-1">
-          {isUnavailable ? (
+          {isMetricsRestricted ? (
+            <div className="flex h-[208px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
+              {restrictedLabel}
+            </div>
+          ) : isUnavailable ? (
             <div className="flex h-[208px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
               {t("webhooks.flagship.intelligence.unavailable")}
             </div>

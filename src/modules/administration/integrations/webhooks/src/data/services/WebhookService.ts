@@ -20,6 +20,7 @@ import type {
   WebhookSubscriptionJson,
   WebhookListResponseJson,
   WebhookDeliveryLogListResponseJson,
+  WebhookRecentDeliveryJson,
   WebhookRecentDeliveryListResponseJson,
   WebhookAuditEventJson,
   WebhookEventTypeJson,
@@ -95,7 +96,7 @@ export class WebhookService implements IWebhookService {
 
   async getRecentDeliveries(
     params?: ServiceRecentDeliveriesParams,
-  ): Promise<WebhookRecentDeliveryListResponseJson> {
+  ): Promise<WebhookRecentDeliveryListResponseJson | WebhookRecentDeliveryJson[]> {
     const limit =
       typeof params?.limit === "number" && Number.isFinite(params.limit)
         ? Math.min(50, Math.max(1, Math.round(params.limit)))

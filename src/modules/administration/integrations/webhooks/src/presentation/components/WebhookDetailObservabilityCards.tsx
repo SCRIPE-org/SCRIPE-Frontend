@@ -91,7 +91,18 @@ export function WebhookDetailObservabilityCards({
   const ViewAllArrow = direction === "rtl" ? ArrowDownLeft : ArrowDownRight;
   const [windowRange, setWindowRange] = useState<MetricsWindow>("30d");
 
-  const allDaily = analytics?.dailyStats ?? [];
+  const timeoutRestricted = isFieldRestricted("timeoutSeconds");
+  const tagsRestricted = isFieldRestricted("tags");
+  const eventsRestricted = isFieldRestricted("events");
+  const subscribeAllRestricted = isFieldRestricted("subscribeAllEvents");
+  const metricsRestricted =
+    isFieldRestricted("totalDeliveries") ||
+    isFieldRestricted("successfulDeliveries") ||
+    isFieldRestricted("failedDeliveries") ||
+    isFieldRestricted("successRate");
+  const restrictedLabel = t("webhooks.flagship.posture.restricted");
+
+  const allDaily = metricsRestricted ? [] : (analytics?.dailyStats ?? []);
   const slicedDaily =
     windowRange === "24h"
       ? allDaily.slice(-2)
@@ -141,7 +152,13 @@ export function WebhookDetailObservabilityCards({
               <DetailRow
                 layout="stacked"
                 label={t("webhooks.flagship.detail.timeoutLabel")}
-                value={<bdi dir="ltr">{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>}
+                value={
+                  timeoutRestricted ? (
+                    restrictedLabel
+                  ) : (
+                    <bdi dir="ltr">{formatRetryDelayCompact(webhook.timeoutSeconds, t)}</bdi>
+                  )
+                }
               />
               <DetailRow
                 layout="stacked"
@@ -160,7 +177,7 @@ export function WebhookDetailObservabilityCards({
                 />
               </div>
             </div>
-            {webhook.tags.length > 0 && (
+            {!tagsRestricted && webhook.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 border-t border-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] pt-3">
                 {webhook.tags.map((tag) => (
                   <Badge key={tag} variant="secondary" className="font-mono text-xs">
@@ -176,9 +193,11 @@ export function WebhookDetailObservabilityCards({
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3">
             <CardTitle className="text-base">
               {t("webhooks.subscribedEvents")}{" "}
-              <span className="text-xs font-medium tabular-nums text-nx-ink-3">
-                ({numbers.format(webhook.events.length)})
-              </span>
+              {!eventsRestricted && (
+                <span className="text-xs font-medium tabular-nums text-nx-ink-3">
+                  ({numbers.format(webhook.events.length)})
+                </span>
+              )}
             </CardTitle>
             {canUpdate && (
               <Button
@@ -193,13 +212,13 @@ export function WebhookDetailObservabilityCards({
             )}
           </CardHeader>
           <CardContent className="space-y-2">
-            {webhook.subscribeAllEvents && (
+            {!subscribeAllRestricted && !eventsRestricted && webhook.subscribeAllEvents && (
               <Badge variant="success" className="mb-1 text-xs">
                 {t("webhooks.flagship.detail.subscribeAllActive")}
               </Badge>
             )}
-            {isFieldRestricted("events") ? (
-              <p className="text-xs text-nx-ink-3">{t("webhooks.flagship.posture.restricted")}</p>
+            {eventsRestricted ? (
+              <p className="text-xs text-nx-ink-3">{restrictedLabel}</p>
             ) : (
               <ul className="max-h-56 space-y-1.5 overflow-y-auto pe-1">
                 {webhook.events.map((event) => (
@@ -332,66 +351,76 @@ export function WebhookDetailObservabilityCards({
             </fieldset>
           </CardHeader>
           <CardContent className="space-y-3">
-            <dl className="grid grid-cols-3 gap-2 text-xs">
-              <div>
-                <dt className="text-nx-ink-3">{t("webhooks.stats.successful")}</dt>
-                <dd className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-                  {numbers.format(windowDelivered)}
-                </dd>
+            {metricsRestricted ? (
+              <div className="flex h-[212px] items-center justify-center rounded-xl border border-dashed border-nx-line px-4 text-center text-xs text-nx-ink-3">
+                {restrictedLabel}
               </div>
-              <div>
-                <dt className="text-nx-ink-3">{t("webhooks.stats.failed")}</dt>
-                <dd className="font-semibold tabular-nums text-rose-600 dark:text-rose-400">
-                  {numbers.format(windowFailed)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-nx-ink-3">{t("webhooks.flagship.detail.totalSideLabel")}</dt>
-                <dd className="font-semibold tabular-nums text-nx-ink">
-                  {numbers.format(windowTotal)}
-                </dd>
-              </div>
-            </dl>
-            <SectionState
-              isLoading={isLoadingAnalytics}
-              isEmpty={!isLoadingAnalytics && slicedDaily.length === 0}
-              emptyMessage={t("webhooks.analytics.noData")}
-              height={168}
-              skeletonType="chart"
-            >
-              <ScripeBarChart
-                ariaLabel={t("webhooks.flagship.detail.deliveryMetricsChartTitle")}
-                data={slicedDaily.map((d) => ({
-                  date: d.date,
-                  delivered: d.delivered,
-                  failed: d.failed,
-                }))}
-                xKey="date"
-                height={168}
-                showLegend
-                yTickFormatter={(value) => formatCompactCount(value, language)}
-                xTickFormatter={(value) => formatChartDayTick(value, language)}
-                tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
-                series={[
-                  {
-                    key: "failed",
-                    label: t("webhooks.flagship.intelligence.failedSeries"),
-                    color: "var(--nx-danger)",
-                    stack: "deliveries",
-                    barMaxWidth: 16,
-                    barRadius: [0, 0, 2, 2],
-                  },
-                  {
-                    key: "delivered",
-                    label: t("webhooks.flagship.intelligence.deliveredSeries"),
-                    color: "var(--nx-accent-fill-border)",
-                    stack: "deliveries",
-                    barMaxWidth: 16,
-                    barRadius: [3, 3, 0, 0],
-                  },
-                ]}
-              />
-            </SectionState>
+            ) : (
+              <>
+                <dl className="grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <dt className="text-nx-ink-3">{t("webhooks.stats.successful")}</dt>
+                    <dd className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      {numbers.format(windowDelivered)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-nx-ink-3">{t("webhooks.stats.failed")}</dt>
+                    <dd className="font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+                      {numbers.format(windowFailed)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-nx-ink-3">
+                      {t("webhooks.flagship.detail.totalSideLabel")}
+                    </dt>
+                    <dd className="font-semibold tabular-nums text-nx-ink">
+                      {numbers.format(windowTotal)}
+                    </dd>
+                  </div>
+                </dl>
+                <SectionState
+                  isLoading={isLoadingAnalytics}
+                  isEmpty={!isLoadingAnalytics && slicedDaily.length === 0}
+                  emptyMessage={t("webhooks.analytics.noData")}
+                  height={168}
+                  skeletonType="chart"
+                >
+                  <ScripeBarChart
+                    ariaLabel={t("webhooks.flagship.detail.deliveryMetricsChartTitle")}
+                    data={slicedDaily.map((d) => ({
+                      date: d.date,
+                      delivered: d.delivered,
+                      failed: d.failed,
+                    }))}
+                    xKey="date"
+                    height={168}
+                    showLegend
+                    yTickFormatter={(value) => formatCompactCount(value, language)}
+                    xTickFormatter={(value) => formatChartDayTick(value, language)}
+                    tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
+                    series={[
+                      {
+                        key: "failed",
+                        label: t("webhooks.flagship.intelligence.failedSeries"),
+                        color: "var(--nx-danger)",
+                        stack: "deliveries",
+                        barMaxWidth: 16,
+                        barRadius: [0, 0, 2, 2],
+                      },
+                      {
+                        key: "delivered",
+                        label: t("webhooks.flagship.intelligence.deliveredSeries"),
+                        color: "var(--nx-accent-fill-border)",
+                        stack: "deliveries",
+                        barMaxWidth: 16,
+                        barRadius: [3, 3, 0, 0],
+                      },
+                    ]}
+                  />
+                </SectionState>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
