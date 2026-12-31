@@ -98,7 +98,7 @@ const row = new ApiKey({
 });
 crudState.items = [row];
 
-describe("FM2b list origin normalization and dashboard/insights cache invalidation", () => {
+describe("API key list origin normalization and dashboard/insights cache invalidation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     listRepo.create.mockResolvedValue({ id: "enc-new", plainTextKey: "sc_live_transient_only" });
