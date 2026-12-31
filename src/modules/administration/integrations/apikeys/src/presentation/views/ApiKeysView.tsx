@@ -18,6 +18,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { ApiKeyPageSummary } from "../components/ApiKeyPageSummary";
 import { ApiKeyIntelligenceDeck } from "../components/ApiKeyIntelligenceDeck";
 import { ApiKeyScopesCell } from "../components/ApiKeyScopesCell";
+import { ApiKeySetupGuideLink } from "../components/ApiKeySetupGuideLink";
 import { ApiKeyTimestamp, useApiKeyTimeFormat } from "../components/ApiKeyTimestamp";
 import { parseUtcDate } from "@core/common/utils";
 import { ApiKeyCreationHost } from "../components/GeneratedKeyDialog";
@@ -116,7 +117,7 @@ function PrefixCopyBadge({
         size="icon"
         onClick={handleCopy}
         aria-label={copied ? t("apikeys.copied") : t("apikeys.copyPrefix")}
-        className="size-6 min-h-0"
+        className="size-8 min-h-0 sm:size-6"
       >
         {copied ? (
           <Check className="size-3 text-nx-success" aria-hidden="true" />
@@ -347,6 +348,11 @@ export function ApiKeysView() {
             </div>
           </div>
           <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:ms-auto sm:w-auto sm:justify-end">
+            <ApiKeySetupGuideLink
+              variant="outline"
+              size="default"
+              className="bg-nx-surface px-4 font-medium"
+            />
             <Button
               type="button"
               variant="outline"
@@ -452,15 +458,31 @@ export function ApiKeysView() {
         render: (_val: unknown, item: ApiKey) => {
           const usage = dashboard.usageByKeyId.get(item.id);
           if (!usage) return <span className="text-xs text-nx-ink-3">—</span>;
-          const pct = Math.min(100, Math.max(0, Math.round(usage.quotaUsedPercent)));
-          const barVariant = pct >= 100 ? "danger" : usage.isNearLimit ? "warning" : "default";
+          const hasQuota = usage.monthlyQuota != null && usage.monthlyQuota > 0;
+          let pct = 0;
+          let barValue = 0;
+          let secondaryMetric = "0%";
+          let barVariant: "danger" | "warning" | "default" = "default";
+          if (hasQuota) {
+            pct = Math.min(100, Math.max(0, Math.round(usage.quotaUsedPercent)));
+            barValue = pct;
+            secondaryMetric = `${pct}%`;
+            barVariant = pct >= 100 ? "danger" : usage.isNearLimit ? "warning" : "default";
+          } else {
+            const totalPeriod = dashboard.summary?.totalRequestsPeriod ?? 0;
+            const rawShare = totalPeriod > 0 ? (usage.requestsInPeriod / totalPeriod) * 100 : 0;
+            pct = Math.min(100, Math.max(0, Math.round(rawShare)));
+            barValue = usage.requestsInPeriod > 0 && pct === 0 ? 1 : pct;
+            secondaryMetric = usage.requestsInPeriod > 0 && rawShare < 1 ? "<1%" : `${pct}%`;
+            barVariant = "default";
+          }
           return (
             <UsageMeterCell
-              value={pct}
+              value={barValue}
               max={100}
               variant={barVariant}
               primaryMetric={formatCompactCount(usage.requestsInPeriod, language)}
-              secondaryMetric={`${pct}%`}
+              secondaryMetric={secondaryMetric}
             />
           );
         },

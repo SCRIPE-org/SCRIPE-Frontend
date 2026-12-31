@@ -215,6 +215,22 @@ describe("useApiKeyDashboardSummary", () => {
     expect(result.current.summary).toBeNull();
     expect(result.current.error).toBeNull();
   });
+
+  it("evicts active-scope summary cache on HTTP 403 while preserving sibling scopes", async () => {
+    const { client, wrapper } = createWrapper();
+    const ownKey = apiKeyDashboardKeys.scoped("scope-a", 30, "Production");
+    const siblingKey = apiKeyDashboardKeys.scoped("scope-b", 30, "Production");
+    client.setQueryData(siblingKey, { totalKeys: 77 });
+    listRepo.getDashboardSummary.mockRejectedValueOnce({ status: 403, message: "forbidden" });
+
+    const { result } = renderHook(() => useApiKeyDashboardSummary(30, "Production", true), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isDenied).toBe(true));
+    expect(result.current.summary).toBeNull();
+    expect(client.getQueryData(ownKey)).toBeUndefined();
+    expect(client.getQueryData(siblingKey)).toEqual({ totalKeys: 77 });
+  });
 });
 
 describe("useApiKeyInsights", () => {
@@ -510,6 +526,69 @@ describe("useApiKeyEditViewModel", () => {
     await waitFor(() => expect(fallback.result.current.ownerOptions).toHaveLength(1));
     expect(fallback.result.current.ownerOptions[0].email).toBeNull();
   });
+
+  it("emits empty string when clearing owner/useCase/icon fields and refreshes default icons on use-case switch", async () => {
+    detailRepo.getById.mockResolvedValueOnce(
+      makeDetail({
+        useCase: "system_integration",
+        iconKey: "layers",
+        iconColor: "sky",
+        ownerUserId: "enc-owner-1",
+      }),
+    );
+    detailRepo.update.mockResolvedValueOnce(makeDetail({ ownerUserId: null }));
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyEditViewModel("enc-key-1"), { wrapper });
+    await waitFor(() => expect(result.current.draft?.ownerUserId).toBe("enc-owner-1"));
+
+    act(() => {
+      result.current.selectUseCase("analytics");
+    });
+    expect(result.current.draft?.iconKey).toBe("bar-chart-3");
+    expect(result.current.draft?.iconColor).toBe("amber");
+
+    act(() => {
+      result.current.updateField("ownerUserId", null);
+      result.current.updateField("useCase", null);
+      result.current.updateField("iconKey", null);
+      result.current.updateField("iconColor", null);
+    });
+    await act(async () => {
+      await result.current.save();
+    });
+    expect(detailRepo.update).toHaveBeenCalledWith(
+      "enc-key-1",
+      expect.objectContaining({
+        ownerUserId: "",
+        useCase: "",
+        iconKey: "",
+        iconColor: "",
+      }),
+      expect.stringMatching(/\S/),
+    );
+  });
+  it("allows editing non-restricted fields when name is FLS-restricted and never patches restricted fields", async () => {
+    restrictSet.add("name");
+    detailRepo.getById.mockResolvedValueOnce(makeDetail({ name: "", description: "Before" }));
+    detailRepo.update.mockResolvedValueOnce(makeDetail({ name: "", description: "After" }));
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useApiKeyEditViewModel("enc-key-1"), { wrapper });
+    await waitFor(() => expect(result.current.draft).not.toBeNull());
+    expect(result.current.validation.nameError).toBeNull();
+    expect(result.current.validation.hasValidationErrors).toBe(false);
+
+    act(() => {
+      result.current.updateField("description", "After");
+    });
+    await act(async () => {
+      await result.current.save();
+    });
+    expect(detailRepo.update).toHaveBeenCalledWith(
+      "enc-key-1",
+      { description: "After" },
+      expect.stringMatching(/\S/),
+    );
+  });
 });
 
 describe("useApiKeyOwnerOptions", () => {
@@ -550,5 +629,21 @@ describe("useApiKeyOwnerOptions", () => {
     const { result } = renderHook(() => useApiKeyOwnerOptions(true), { wrapper });
     await waitFor(() => expect(result.current.isUnavailable).toBe(true));
     expect(result.current.options).toEqual([]);
+  });
+
+  it("evicts active-scope owner options on HTTP 403 while preserving sibling scopes", async () => {
+    const { client, wrapper } = createWrapper();
+    const ownKey = apiKeyOwnerOptionsKeys.scoped("scope-a");
+    const siblingKey = apiKeyOwnerOptionsKeys.scoped("scope-b");
+    client.setQueryData(siblingKey, [{ userId: "enc-keep", displayName: "Keep", initials: "KP" }]);
+    listRepo.getOwnerOptions.mockRejectedValueOnce({ status: 403, message: "forbidden" });
+
+    const { result } = renderHook(() => useApiKeyOwnerOptions(true), { wrapper });
+    await waitFor(() => expect(result.current.isUnavailable).toBe(true));
+    expect(result.current.options).toEqual([]);
+    expect(client.getQueryData(ownKey)).toBeUndefined();
+    expect(client.getQueryData(siblingKey)).toEqual([
+      { userId: "enc-keep", displayName: "Keep", initials: "KP" },
+    ]);
   });
 });

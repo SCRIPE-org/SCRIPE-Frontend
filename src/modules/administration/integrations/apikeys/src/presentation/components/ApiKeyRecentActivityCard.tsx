@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ArrowDownRight } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowDownRight } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveIntlLocale } from "@core/common/utils";
 import { CellStatusDot, type CellStatusDotTone } from "@core/crud";
@@ -31,7 +31,8 @@ export function ApiKeyRecentActivityCard({
   isLoading,
   onViewAll,
 }: ApiKeyRecentActivityCardProps) {
-  const { t, language = "en" } = useI18n();
+  const { t, language = "en", direction } = useI18n();
+  const ViewAllIcon = direction === "rtl" ? ArrowDownLeft : ArrowDownRight;
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
 
   return (
@@ -54,7 +55,7 @@ export function ApiKeyRecentActivityCard({
             className="h-7 gap-1 px-2 text-xs text-nx-ink-2 hover:text-nx-ink"
           >
             {t("apikeys.flagship.detail.viewAll")}
-            <ArrowDownRight className="size-3.5" aria-hidden="true" />
+            <ViewAllIcon className="size-3.5" aria-hidden="true" />
           </Button>
         )}
       </CardHeader>
@@ -98,10 +99,10 @@ export function ApiKeyRecentActivityCard({
                       label={String(item.statusCode)}
                       tone={statusTone(item.statusCode)}
                     />
-                    <bdi dir="ltr" className="font-mono text-xs tabular-nums text-nx-ink-2">
-                      {number.format(Math.round(item.responseTimeMs))}{" "}
-                      {t("apikeys.stats.milliseconds")}
-                    </bdi>
+                    <span className="inline-flex items-baseline gap-1 font-mono text-xs tabular-nums text-nx-ink-2">
+                      <bdi dir="ltr">{number.format(Math.round(item.responseTimeMs))}</bdi>
+                      <span>{t("apikeys.stats.milliseconds")}</span>
+                    </span>
                     {age && (
                       <span className="hidden text-xs tabular-nums text-nx-ink-3 sm:inline">
                         {age}

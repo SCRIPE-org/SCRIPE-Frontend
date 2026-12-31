@@ -255,7 +255,7 @@ function KeyDetail({
   const insights = insightsVm.insights;
   const number = new Intl.NumberFormat(resolveIntlLocale(language));
   const environment = detail.environment ?? "Production";
-  const showOverview = !vm.detailPaused && !restricted("prefix") && Boolean(detail.id);
+  const showOverview = !vm.detailPaused && Boolean(detail.id);
   const showInsightsWidgets =
     !vm.detailPaused && !insightsVm.isUnavailable && !insightsVm.isDenied && insights !== null;
 
@@ -387,7 +387,7 @@ function KeyDetail({
                       </Badge>
                     </dd>
                   </div>
-                  {detail.useCase && (
+                  {!restricted("useCase") && detail.useCase && (
                     <div className="space-y-1">
                       <dt className="text-nx-ink-3">
                         {t("apikeys.flagship.wizard.useCaseStepLabel")}
@@ -397,7 +397,7 @@ function KeyDetail({
                       </dd>
                     </div>
                   )}
-                  {detail.prefix && (
+                  {!restricted("prefix") && detail.prefix && (
                     <div className="space-y-1">
                       <dt className="text-nx-ink-3">{t("apikeys.prefix")}</dt>
                       <dd>
@@ -407,19 +407,21 @@ function KeyDetail({
                       </dd>
                     </div>
                   )}
-                  {insights?.creator?.displayName && (
-                    <div className="space-y-1">
-                      <dt className="text-nx-ink-3">{t("apikeys.flagship.owner.label")}</dt>
-                      <dd className="text-nx-ink">
-                        {insights.owner?.displayName ?? t("apikeys.flagship.owner.unassigned")}
-                        <span className="block text-nx-ink-3">
-                          {t("apikeys.flagship.owner.createdBy", {
-                            name: insights.creator.displayName,
-                          })}
-                        </span>
-                      </dd>
-                    </div>
-                  )}
+                  {!restricted("ownerUserId") &&
+                    !restricted("ownerName") &&
+                    insights?.creator?.displayName && (
+                      <div className="space-y-1">
+                        <dt className="text-nx-ink-3">{t("apikeys.flagship.owner.label")}</dt>
+                        <dd className="text-nx-ink">
+                          {insights.owner?.displayName ?? t("apikeys.flagship.owner.unassigned")}
+                          <span className="block text-nx-ink-3">
+                            {t("apikeys.flagship.owner.createdBy", {
+                              name: insights.creator.displayName,
+                            })}
+                          </span>
+                        </dd>
+                      </div>
+                    )}
                   {!restricted("allowedOrigins") && (
                     <div className="space-y-1 sm:col-span-2">
                       <dt className="text-nx-ink-3">{t("apikeys.flagship.origins.title")}</dt>
@@ -511,14 +513,18 @@ function KeyDetail({
                     <div className="text-xs text-nx-ink-3">
                       {t("apikeys.flagship.detail.avgLatency")}
                     </div>
-                    <bdi
-                      dir="ltr"
-                      className="mt-1 block text-lg font-semibold tabular-nums text-nx-ink"
-                    >
-                      {insights.avgLatencyMs !== null
-                        ? `${number.format(Math.round(insights.avgLatencyMs))} ${t("apikeys.stats.milliseconds")}`
-                        : "—"}
-                    </bdi>
+                    <div className="mt-1 flex items-baseline gap-1 text-lg font-semibold tabular-nums text-nx-ink">
+                      {insights.avgLatencyMs !== null ? (
+                        <>
+                          <bdi dir="ltr">{number.format(Math.round(insights.avgLatencyMs))}</bdi>
+                          <span className="text-sm font-medium text-nx-ink-2">
+                            {t("apikeys.stats.milliseconds")}
+                          </span>
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </div>
                   </div>
                   <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3">
                     <div className="text-xs text-nx-ink-3">
@@ -622,14 +628,16 @@ function KeyDetail({
             (vm.chartFailed ? (
               <RetryNotice message={t("apikeys.error.chart")} retry={() => vm.retryChart()} />
             ) : (
-              <ApiKeyChartSection
-                view={vm.chartView}
-                onViewChange={vm.setChartView}
-                range={vm.chartRange}
-                data={vm.chartData}
-                isLoading={vm.isChartLoading}
-                onRangeChange={vm.handleChartRangeChange}
-              />
+              !(showInsightsWidgets && !restricted("totalHits") && volumeData.length > 0) && (
+                <ApiKeyChartSection
+                  view={vm.chartView}
+                  onViewChange={vm.setChartView}
+                  range={vm.chartRange}
+                  data={vm.chartData}
+                  isLoading={vm.isChartLoading}
+                  onRangeChange={vm.handleChartRangeChange}
+                />
+              )
             ))}
 
           {active && !vm.verifyingDetail && !vm.detailError && (

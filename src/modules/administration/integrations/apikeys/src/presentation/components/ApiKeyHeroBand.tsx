@@ -174,7 +174,7 @@ export function ApiKeyHeroBand({
                     size="icon"
                     onClick={handleCopy}
                     aria-label={copied ? t("apikeys.copied") : t("apikeys.copyPrefix")}
-                    className="size-6 min-h-0 text-nx-ink-3 hover:text-nx-ink"
+                    className="size-9 min-h-0 text-nx-ink-3 hover:text-nx-ink md:size-7"
                   >
                     {copied ? (
                       <Check className="size-3 text-nx-success" aria-hidden="true" />

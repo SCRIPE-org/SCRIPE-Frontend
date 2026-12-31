@@ -273,7 +273,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
         iconTone={heroTone}
         title={restricted("name") ? t("apikeys.flagship.edit.title") : detail.name}
         subtitle={t("apikeys.flagship.edit.subtitle")}
-        publicId={displayPrefix ? `${displayPrefix}…` : undefined}
+        publicId={displayPrefix || undefined}
         publicIdLabel={t("apikeys.prefix")}
         canCopyPublicId={!isPrefixRestricted && Boolean(displayPrefix)}
         copyLabel={t("apikeys.copyPrefix")}
@@ -436,7 +436,12 @@ function ApiKeyEditSession({ id }: { id: string }) {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        disabled={disabled || draft.scopes.length <= 1}
+                        disabled={
+                          disabled ||
+                          draft.scopes.length <= 1 ||
+                          detailVm.isPermissionsLoading ||
+                          detailVm.permissionsFailed
+                        }
                         aria-label={t("apikeys.guide.remove", { code })}
                         onClick={() =>
                           vm.updateField(
@@ -611,92 +616,103 @@ function ApiKeyEditSession({ id }: { id: string }) {
           </SectionRow>
 
           {/* 6. Notifications */}
-          <SectionRow
-            icon={Bell}
-            title={t("apikeys.flagship.edit.notificationsSection")}
-            hint={t("apikeys.flagship.edit.notificationsHint")}
-          >
-            <div className="space-y-3">
-              <div className="flex items-start gap-2.5">
-                <Checkbox
-                  id="edit-notifyOnExpiry"
-                  checked={draft.notifyOnExpiry}
-                  disabled={disabled}
-                  onCheckedChange={(checked) => vm.updateField("notifyOnExpiry", Boolean(checked))}
-                />
-                <div className="grid gap-0.5 leading-snug">
-                  <Label htmlFor="edit-notifyOnExpiry" className="cursor-pointer">
-                    {t("apikeys.flagship.notifications.notifyOnExpiry")}
-                  </Label>
-                  <p className="text-xs text-nx-ink-3">
-                    {t("apikeys.flagship.notifications.notifyOnExpiryHint")}
-                  </p>
-                </div>
+          {(!restricted("notifyOnExpiry") || !restricted("notifyOnUnusualActivity")) && (
+            <SectionRow
+              icon={Bell}
+              title={t("apikeys.flagship.edit.notificationsSection")}
+              hint={t("apikeys.flagship.edit.notificationsHint")}
+            >
+              <div className="space-y-3">
+                {!restricted("notifyOnExpiry") && (
+                  <div className="flex items-start gap-2.5">
+                    <Checkbox
+                      id="edit-notifyOnExpiry"
+                      checked={draft.notifyOnExpiry}
+                      disabled={disabled}
+                      onCheckedChange={(checked) =>
+                        vm.updateField("notifyOnExpiry", Boolean(checked))
+                      }
+                    />
+                    <div className="grid gap-0.5 leading-snug">
+                      <Label htmlFor="edit-notifyOnExpiry" className="cursor-pointer">
+                        {t("apikeys.flagship.notifications.notifyOnExpiry")}
+                      </Label>
+                      <p className="text-xs text-nx-ink-3">
+                        {t("apikeys.flagship.notifications.notifyOnExpiryHint")}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {!restricted("notifyOnUnusualActivity") && (
+                  <div className="flex items-start gap-2.5">
+                    <Checkbox
+                      id="edit-notifyOnUnusualActivity"
+                      checked={draft.notifyOnUnusualActivity}
+                      disabled={disabled}
+                      onCheckedChange={(checked) =>
+                        vm.updateField("notifyOnUnusualActivity", Boolean(checked))
+                      }
+                    />
+                    <div className="grid gap-0.5 leading-snug">
+                      <Label htmlFor="edit-notifyOnUnusualActivity" className="cursor-pointer">
+                        {t("apikeys.flagship.notifications.notifyOnUnusualActivity")}
+                      </Label>
+                      <p className="text-xs text-nx-ink-3">
+                        {t("apikeys.flagship.notifications.notifyOnUnusualActivityHint")}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex items-start gap-2.5">
-                <Checkbox
-                  id="edit-notifyOnUnusualActivity"
-                  checked={draft.notifyOnUnusualActivity}
-                  disabled={disabled}
-                  onCheckedChange={(checked) =>
-                    vm.updateField("notifyOnUnusualActivity", Boolean(checked))
-                  }
-                />
-                <div className="grid gap-0.5 leading-snug">
-                  <Label htmlFor="edit-notifyOnUnusualActivity" className="cursor-pointer">
-                    {t("apikeys.flagship.notifications.notifyOnUnusualActivity")}
-                  </Label>
-                  <p className="text-xs text-nx-ink-3">
-                    {t("apikeys.flagship.notifications.notifyOnUnusualActivityHint")}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SectionRow>
+            </SectionRow>
+          )}
 
           {/* 7. Ownership (steward-only) */}
-          <SectionRow
-            icon={UserRound}
-            title={t("apikeys.flagship.edit.ownershipSection")}
-            hint={t("apikeys.flagship.edit.ownershipHint")}
-          >
-            {vm.ownerOptions.length > 0 ? (
-              <Select
-                value={draft.ownerUserId ?? "__unassigned__"}
-                disabled={disabled}
-                onValueChange={(next) =>
-                  vm.updateField("ownerUserId", next === "__unassigned__" ? null : next)
-                }
-              >
-                <SelectTrigger
-                  aria-label={t("apikeys.flagship.owner.label")}
-                  className="bg-nx-surface"
-                >
-                  <SelectValue placeholder={t("apikeys.flagship.owner.placeholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__unassigned__">
-                    {t("apikeys.flagship.owner.unassigned")}
-                  </SelectItem>
-                  {vm.ownerOptions.map((member) => (
-                    <SelectItem key={member.userId} value={member.userId}>
-                      {member.displayName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <p className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 text-xs text-nx-ink-3">
-                {t("apikeys.flagship.owner.pickerUnavailable")}
-              </p>
-            )}
-            {insights?.creator?.displayName && (
-              <p className="text-xs text-nx-ink-2">
-                {t("apikeys.flagship.owner.createdBy", { name: insights.creator.displayName })}
-              </p>
-            )}
-            <p className="text-xs text-nx-ink-3">{t("apikeys.flagship.owner.stewardHint")}</p>
-          </SectionRow>
+          {(!restricted("ownerUserId") || Boolean(insights?.creator?.displayName)) && (
+            <SectionRow
+              icon={UserRound}
+              title={t("apikeys.flagship.edit.ownershipSection")}
+              hint={t("apikeys.flagship.edit.ownershipHint")}
+            >
+              {!restricted("ownerUserId") &&
+                (vm.ownerOptions.length > 0 ? (
+                  <Select
+                    value={draft.ownerUserId ?? "__unassigned__"}
+                    disabled={disabled}
+                    onValueChange={(next) =>
+                      vm.updateField("ownerUserId", next === "__unassigned__" ? null : next)
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label={t("apikeys.flagship.owner.label")}
+                      className="bg-nx-surface"
+                    >
+                      <SelectValue placeholder={t("apikeys.flagship.owner.placeholder")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__unassigned__">
+                        {t("apikeys.flagship.owner.unassigned")}
+                      </SelectItem>
+                      {vm.ownerOptions.map((member) => (
+                        <SelectItem key={member.userId} value={member.userId}>
+                          {member.displayName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <p className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 text-xs text-nx-ink-3">
+                    {t("apikeys.flagship.owner.pickerUnavailable")}
+                  </p>
+                ))}
+              {insights?.creator?.displayName && (
+                <p className="text-xs text-nx-ink-2">
+                  {t("apikeys.flagship.owner.createdBy", { name: insights.creator.displayName })}
+                </p>
+              )}
+              <p className="text-xs text-nx-ink-3">{t("apikeys.flagship.owner.stewardHint")}</p>
+            </SectionRow>
+          )}
         </Card>
 
         {/* Right Intelligence Rail */}
@@ -813,7 +829,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
                         {
                           key: "requests",
                           label: t("apikeys.flagship.detail.requests"),
-                          color: "var(--nx-accent-fill)",
+                          color: "var(--nx-accent-fill-border)",
                           barRadius: [5, 5, 0, 0],
                           barMaxWidth: 28,
                         },
@@ -879,12 +895,12 @@ function ApiKeyEditSession({ id }: { id: string }) {
           <Button
             type="button"
             disabled={!canSave}
-            loading={detailVm.savingEditor === "settings"}
+            loading={Boolean(detailVm.savingEditor)}
             onClick={() => void handleSave()}
             className="gap-2 px-5 font-semibold"
           >
             <Save className="size-4" aria-hidden="true" />
-            {detailVm.savingEditor === "settings"
+            {detailVm.savingEditor
               ? t("apikeys.flagship.edit.saving")
               : t("apikeys.flagship.edit.saveChanges")}
           </Button>

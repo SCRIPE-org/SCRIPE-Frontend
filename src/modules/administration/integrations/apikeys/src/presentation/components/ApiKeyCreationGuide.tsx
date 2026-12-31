@@ -546,9 +546,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                         )}
                         {step === "security" && "rateLimitPerMinute" in values && (
                           <div className="col-span-full space-y-1.5">
-                            <Label htmlFor="rateLimitProfile">
-                              {t("apikeys.settings.rateLimit")}
-                            </Label>
+                            <Label htmlFor="rateLimitProfile">{t("apikeys.stats.rateLimit")}</Label>
                             <Select
                               value={activeRateProfileId}
                               disabled={busy || locked}

@@ -155,13 +155,24 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
     const defaults = API_KEY_USE_CASE_DEFAULTS[useCase];
     setState((current) => {
       if (!current.draft) return current;
+      const prevDefaults = current.draft.useCase
+        ? API_KEY_USE_CASE_DEFAULTS[current.draft.useCase]
+        : null;
+      const shouldSyncIcon =
+        useCase !== "custom" &&
+        (current.draft.iconKey == null ||
+          (prevDefaults !== null && current.draft.iconKey === prevDefaults.iconKey));
+      const shouldSyncColor =
+        useCase !== "custom" &&
+        (current.draft.iconColor == null ||
+          (prevDefaults !== null && current.draft.iconColor === prevDefaults.iconColor));
       return {
         ...current,
         draft: {
           ...current.draft,
           useCase,
-          iconKey: current.draft.iconKey ?? defaults.iconKey,
-          iconColor: current.draft.iconColor ?? defaults.iconColor,
+          iconKey: shouldSyncIcon ? defaults.iconKey : current.draft.iconKey,
+          iconColor: shouldSyncColor ? defaults.iconColor : current.draft.iconColor,
         },
       };
     });
@@ -183,26 +194,35 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
   };
 
   const MAX_INT32 = 2_147_483_647;
-  const ipIssue = draft ? validateApiKeyAddresses(draft.ipWhitelist) : null;
-  const originValidation = draft
-    ? normalizeAllowedOrigins(draft.allowedOrigins, environment)
-    : { origins: [], serialized: null, errors: [] };
-  const nameError = draft && !draft.name.trim() ? "apikeys.settings.nameRequired" : null;
+  const ipIssue =
+    draft && !restricted("ipWhitelist") ? validateApiKeyAddresses(draft.ipWhitelist) : null;
+  const originValidation =
+    draft && !restricted("allowedOrigins")
+      ? normalizeAllowedOrigins(draft.allowedOrigins, environment)
+      : { origins: [], serialized: null, errors: [] };
+  const nameError =
+    draft && !restricted("name") && !draft.name.trim() ? "apikeys.settings.nameRequired" : null;
   const rateLimitNum = draft ? parseOptionalInt(draft.rateLimitPerMinute) : null;
   const rateLimitCleared =
-    !!baseline?.rateLimitPerMinute.trim() && !draft?.rateLimitPerMinute.trim();
+    !restricted("rateLimitPerMinute") &&
+    !!baseline?.rateLimitPerMinute.trim() &&
+    !draft?.rateLimitPerMinute.trim();
   const rateLimitInvalid =
-    rateLimitCleared ||
-    (!!draft?.rateLimitPerMinute.trim() &&
-      (rateLimitNum === null || rateLimitNum < 1 || rateLimitNum > MAX_INT32));
+    !restricted("rateLimitPerMinute") &&
+    (rateLimitCleared ||
+      (!!draft?.rateLimitPerMinute.trim() &&
+        (rateLimitNum === null || rateLimitNum < 1 || rateLimitNum > MAX_INT32)));
   const monthlyQuotaNum = draft ? parseOptionalInt(draft.monthlyQuota) : null;
-  const monthlyQuotaCleared = !!baseline?.monthlyQuota.trim() && !draft?.monthlyQuota.trim();
+  const monthlyQuotaCleared =
+    !restricted("monthlyQuota") && !!baseline?.monthlyQuota.trim() && !draft?.monthlyQuota.trim();
   const monthlyQuotaInvalid =
-    monthlyQuotaCleared ||
-    (!!draft?.monthlyQuota.trim() &&
-      (monthlyQuotaNum === null || monthlyQuotaNum < 1 || monthlyQuotaNum > MAX_INT32));
+    !restricted("monthlyQuota") &&
+    (monthlyQuotaCleared ||
+      (!!draft?.monthlyQuota.trim() &&
+        (monthlyQuotaNum === null || monthlyQuotaNum < 1 || monthlyQuotaNum > MAX_INT32)));
   const alertThresholdNum = draft ? parseOptionalInt(draft.alertThresholdPercent) : null;
   const alertThresholdInvalid =
+    !restricted("alertThresholdPercent") &&
     !!draft?.alertThresholdPercent.trim() &&
     (alertThresholdNum === null || alertThresholdNum < 0 || alertThresholdNum > 100);
   const hasValidationErrors =
@@ -257,38 +277,65 @@ export function useApiKeyEditViewModel(keyId: string, options: UseApiKeyEditView
   const save = async (): Promise<boolean> => {
     if (!detail || !baseline || !draft || !isDirty || hasValidationErrors) return false;
     const patch: UpdateApiKeyDetailRequest = {};
-    if (draft.name.trim() !== baseline.name.trim()) patch.name = draft.name.trim();
-    if (draft.description !== baseline.description) patch.description = draft.description;
-    if (draft.useCase !== baseline.useCase) patch.useCase = draft.useCase;
-    if (draft.iconKey !== baseline.iconKey) patch.iconKey = draft.iconKey;
-    if (draft.iconColor !== baseline.iconColor) patch.iconColor = draft.iconColor;
+    if (!restricted("name") && draft.name.trim() !== baseline.name.trim()) {
+      patch.name = draft.name.trim();
+    }
+    if (!restricted("description") && draft.description !== baseline.description) {
+      patch.description = draft.description;
+    }
+    if (!restricted("useCase") && draft.useCase !== baseline.useCase) {
+      patch.useCase = draft.useCase ?? "";
+    }
+    if (!restricted("iconKey") && draft.iconKey !== baseline.iconKey) {
+      patch.iconKey = draft.iconKey ?? "";
+    }
+    if (!restricted("iconColor") && draft.iconColor !== baseline.iconColor) {
+      patch.iconColor = draft.iconColor ?? "";
+    }
     if (
-      draft.scopes.length !== baseline.scopes.length ||
-      draft.scopes.some((code, index) => code !== baseline.scopes[index])
+      !restricted("scopes") &&
+      (draft.scopes.length !== baseline.scopes.length ||
+        draft.scopes.some((code, index) => code !== baseline.scopes[index]))
     ) {
       patch.scopes = draft.scopes.join(",");
     }
-    if (draft.rateLimitPerMinute !== baseline.rateLimitPerMinute) {
+    if (
+      !restricted("rateLimitPerMinute") &&
+      draft.rateLimitPerMinute !== baseline.rateLimitPerMinute
+    ) {
       patch.rateLimitPerMinute = parseOptionalInt(draft.rateLimitPerMinute);
     }
-    if (draft.monthlyQuota !== baseline.monthlyQuota) {
+    if (!restricted("monthlyQuota") && draft.monthlyQuota !== baseline.monthlyQuota) {
       patch.monthlyQuota = parseOptionalInt(draft.monthlyQuota);
     }
-    if (draft.alertThresholdPercent !== baseline.alertThresholdPercent) {
+    if (
+      !restricted("alertThresholdPercent") &&
+      draft.alertThresholdPercent !== baseline.alertThresholdPercent
+    ) {
       const nextThreshold = parseOptionalInt(draft.alertThresholdPercent);
       if (nextThreshold !== null) patch.alertThresholdPercent = nextThreshold;
     }
-    const nextIp = normalizeApiKeyAddresses(draft.ipWhitelist) || null;
-    const prevIp = normalizeApiKeyAddresses(baseline.ipWhitelist) || null;
-    if (nextIp !== prevIp) patch.ipWhitelist = nextIp ?? "";
-    if (draft.allowedOrigins.trim() !== baseline.allowedOrigins.trim()) {
+    if (!restricted("ipWhitelist")) {
+      const nextIp = normalizeApiKeyAddresses(draft.ipWhitelist) || null;
+      const prevIp = normalizeApiKeyAddresses(baseline.ipWhitelist) || null;
+      if (nextIp !== prevIp) patch.ipWhitelist = nextIp ?? "";
+    }
+    if (
+      !restricted("allowedOrigins") &&
+      draft.allowedOrigins.trim() !== baseline.allowedOrigins.trim()
+    ) {
       patch.allowedOrigins = originValidation.serialized ?? "";
     }
-    if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId;
-    if (draft.notifyOnExpiry !== baseline.notifyOnExpiry) {
+    if (!restricted("ownerUserId") && draft.ownerUserId !== baseline.ownerUserId) {
+      patch.ownerUserId = draft.ownerUserId ?? "";
+    }
+    if (!restricted("notifyOnExpiry") && draft.notifyOnExpiry !== baseline.notifyOnExpiry) {
       patch.notifyOnExpiry = draft.notifyOnExpiry;
     }
-    if (draft.notifyOnUnusualActivity !== baseline.notifyOnUnusualActivity) {
+    if (
+      !restricted("notifyOnUnusualActivity") &&
+      draft.notifyOnUnusualActivity !== baseline.notifyOnUnusualActivity
+    ) {
       patch.notifyOnUnusualActivity = draft.notifyOnUnusualActivity;
     }
     if (Object.keys(patch).length === 0) return false;

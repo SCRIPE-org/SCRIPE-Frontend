@@ -215,9 +215,9 @@ export interface UpdateApiKeyDetailRequest {
   name?: string;
   description?: string;
   scopes?: string;
-  useCase?: ApiKeyUseCase | null;
-  iconKey?: ApiKeyIconKey | null;
-  iconColor?: ApiKeyIconColor | null;
+  useCase?: ApiKeyUseCase | "" | null;
+  iconKey?: ApiKeyIconKey | "" | null;
+  iconColor?: ApiKeyIconColor | "" | null;
   rateLimitPerMinute?: number | null;
   burstAllowancePercent?: number | null;
   monthlyQuota?: number | null;
