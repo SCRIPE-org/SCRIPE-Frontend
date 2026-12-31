@@ -21,17 +21,17 @@ export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
   scopes?: string;
   createdAt: string;
   rateLimitPerMinute?: number | null;
-  burstAllowancePercent: number | null;
+  burstAllowancePercent?: number | null;
   monthlyQuota?: number | null;
   quotaResetDay?: number;
   alertThresholdPercent?: number;
-  totalHits: number;
-  totalSuccessHits: number;
-  totalFailureHits: number;
+  totalHits?: number | null;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
   ipWhitelist?: string | null;
-  scopeChanges: ApiKeyScopeChangeDto[];
+  scopeChanges?: ApiKeyScopeChangeDto[];
 }
 
 /**

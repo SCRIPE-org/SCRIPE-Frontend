@@ -144,7 +144,7 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
     setNotice(null);
   }
 
-  async function issue(request: () => Promise<CreateApiKeyResult>) {
+  async function issue(request: (idempotencyKey: string) => Promise<CreateApiKeyResult>) {
     if (!current() || locked.current) return;
     if (outstanding.current) {
       return {
@@ -159,11 +159,12 @@ export function useApiKeyIssuance(allowed: boolean, keyId?: string, expiresAt?: 
       refresh();
       return;
     }
+    const idempotencyKey = crypto.randomUUID();
     locked.current = true;
     if (keyId) inFlight.current = owner;
     setPending(true);
     try {
-      const result = await request();
+      const result = await request(idempotencyKey);
       if (!current()) return;
       if (
         typeof result?.id !== "string" ||

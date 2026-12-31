@@ -326,6 +326,95 @@ describe("API key settings and scopes", () => {
     },
   );
 
+  it("preserves omitted vs null vs zero vs empty array on detail projection", () => {
+    const omitted = new ApiKeyDetail(
+      ApiKeyDetailMapper.toDetailEntity({
+        id: "key",
+        name: "Partial",
+        prefix: "demo",
+        createdAt: "2026-01-01T00:00:00Z",
+        lastUsedAt: null,
+        lastUsedFromIp: null,
+      }),
+    );
+    expect(omitted.burstAllowancePercent).toBeUndefined();
+    expect(omitted.totalHits).toBeUndefined();
+    expect(omitted.totalSuccessHits).toBeUndefined();
+    expect(omitted.totalFailureHits).toBeUndefined();
+    expect(omitted.scopeChanges).toBeUndefined();
+    expect(omitted.successRate).toBeNull();
+
+    const explicit = projected({
+      burstAllowancePercent: null,
+      totalHits: 0,
+      totalSuccessHits: 0,
+      totalFailureHits: 0,
+      scopeChanges: [],
+    });
+    expect(explicit.burstAllowancePercent).toBeNull();
+    expect(explicit.totalHits).toBe(0);
+    expect(explicit.totalSuccessHits).toBe(0);
+    expect(explicit.totalFailureHits).toBe(0);
+    expect(explicit.scopeChanges).toEqual([]);
+    expect(explicit.successRate).toBe(0);
+  });
+
+  it("sanitizes negative or non-finite chart and activity metrics without NaN", () => {
+    const point = ApiKeyDetailMapper.toChartPoint({
+      period: "2026-01-01T00:00:00Z",
+      totalHits: -5,
+      successHits: Number.NaN,
+      failureHits: 1.5,
+      avgResponseTimeMs: Number.POSITIVE_INFINITY,
+    });
+    expect(point).toEqual({
+      period: "2026-01-01T00:00:00Z",
+      totalHits: 0,
+      successHits: 0,
+      failureHits: 0,
+      avgResponseTimeMs: 0,
+    });
+
+    const entry = ApiKeyDetailMapper.toActivityEntry({
+      id: "log-1",
+      endpoint: "/v1/integrations/apikeys",
+      method: "GET",
+      statusCode: -1,
+      responseTimeMs: Number.NaN,
+      ipAddress: null,
+      requestedAt: "2026-01-01T00:00:00Z",
+    });
+    expect(entry.statusCode).toBe(0);
+    expect(entry.responseTimeMs).toBe(0);
+  });
+
+  it("aligns entity isExpired and isRevoked getters with apiKeyStatus for unknown lifecycle", () => {
+    const past = "2020-01-01T00:00:00Z";
+    const unknownRevocation = {
+      id: "key",
+      name: "Unknown",
+      prefix: "demo",
+      createdAt: "2020-01-01T00:00:00Z",
+      expiresAt: past,
+      revokedAt: undefined,
+      isActive: true,
+    };
+    const listEntity = ApiKeyMapper.toEntity(unknownRevocation);
+    const detailEntity = new ApiKeyDetail(
+      ApiKeyDetailMapper.toDetailEntity({
+        ...unknownRevocation,
+        lastUsedAt: null,
+        lastUsedFromIp: null,
+      }),
+    );
+    expect(listEntity.status).toBe("unknown");
+    expect(listEntity.isExpired).toBe(false);
+    expect(listEntity.isRevoked).toBe(false);
+    expect(detailEntity.status).toBe("unknown");
+    expect(detailEntity.isExpired).toBe(false);
+    expect(detailEntity.isRevoked).toBe(false);
+  });
+
   it.each(["apikeys", "integrations"])(
     "does not expose status in the header when %s hides revocation",
     (resource) => {

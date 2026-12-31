@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isContextEpochStale, useModuleQueryScope } from "@core/cache";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
@@ -55,11 +55,11 @@ export function useApiKeysViewModel(canView: boolean) {
   const hideName = restricted("name");
   const { success, error: toastError } = useEnhancedToast();
 
+  const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE);
   // Query permissions based on active tenant scope via core catalog hook
-  const catalog = usePermissionCatalog();
+  const catalog = usePermissionCatalog({ enabled: canView || canCreate });
   const { data: permissions = [] } = catalog;
 
-  const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.API_KEYS_CREATE);
   const issuance = useApiKeyIssuance(canCreate);
 
   // Core CRUD hook
@@ -93,6 +93,18 @@ export function useApiKeysViewModel(canView: boolean) {
   const { epoch, tenantScope, tenantSegment, isScopeReady } = useModuleQueryScope({
     requireAuth: true,
   });
+
+  // Drop cached list rows for this tenant scope as soon as view access is lost.
+  useLayoutEffect(() => {
+    if (canView || !isScopeReady) return;
+    client.removeQueries({
+      queryKey: [...apiKeyKeys.all, "__tenant", tenantSegment],
+      predicate: ({ queryKey }) => {
+        const scope = queryKey.indexOf("__scope");
+        return scope === -1 || queryKey[scope + 1] === tenantScope;
+      },
+    });
+  }, [canView, client, isScopeReady, tenantSegment, tenantScope]);
 
   const hideScopes = restricted("scopes");
   const hideStatus = isApiKeyLifecycleRestricted(restricted);
@@ -148,32 +160,44 @@ export function useApiKeysViewModel(canView: boolean) {
     ? pageItems.filter((item) => item.status === selectedStatus)
     : pageItems;
 
-  const authority = useMemo(
-    () => ({ epoch, tenantScope, tenantSegment, canRevoke, isScopeReady }),
-    [epoch, tenantScope, tenantSegment, canRevoke, isScopeReady],
-  );
-  const live = useRef<{ authority: typeof authority; pending: boolean; rows: ApiKey[] } | null>(
-    null,
-  );
+  const live = useRef<{
+    authority: {
+      epoch: number;
+      tenantScope: string;
+      tenantSegment: string;
+      canRevoke: boolean;
+      isScopeReady: boolean;
+    };
+    pending: boolean;
+    rows: ApiKey[];
+  } | null>(null);
   const revokeBlocked =
     !canRevoke || !isScopeReady || vm.isFetching || vm.isPlaceholderData || !!vm.error;
   useLayoutEffect(() => {
-    live.current = { authority, pending: false, rows: [] };
+    live.current = {
+      authority: { epoch, tenantScope, tenantSegment, canRevoke, isScopeReady },
+      pending: false,
+      rows: [],
+    };
     return () => {
       live.current = null;
     };
-  }, [authority]);
+  }, [epoch, tenantScope, tenantSegment, canRevoke, isScopeReady]);
 
   useLayoutEffect(() => {
     if (live.current) live.current.rows = revokeBlocked ? [] : items;
-  }, [authority, items, revokeBlocked]);
+  }, [epoch, tenantScope, tenantSegment, canRevoke, isScopeReady, items, revokeBlocked]);
 
   async function revoke(item: ApiKey) {
     const active = live.current;
     const cancelled = new DOMException("Confirmation expired", "AbortError");
     if (
       !active ||
-      active.authority !== authority ||
+      active.authority.epoch !== epoch ||
+      active.authority.tenantScope !== tenantScope ||
+      active.authority.tenantSegment !== tenantSegment ||
+      active.authority.canRevoke !== canRevoke ||
+      active.authority.isScopeReady !== isScopeReady ||
       active.pending ||
       !active.rows.includes(item) ||
       item.status !== "active" ||
@@ -182,10 +206,11 @@ export function useApiKeysViewModel(canView: boolean) {
       throw cancelled;
 
     active.pending = true;
+    const idempotencyKey = crypto.randomUUID();
     try {
       let failure: ReturnType<typeof apiKeyWriteFailure> | undefined;
       try {
-        await apiKeyRepository.revoke(item.id);
+        await apiKeyRepository.revoke(item.id, idempotencyKey);
       } catch (cause) {
         if (isSudoCancelledError(cause)) throw cause;
         failure = apiKeyWriteFailure(cause);
@@ -321,7 +346,9 @@ export function useApiKeysViewModel(canView: boolean) {
       return { id: issued.id };
     }
 
-    const created = await issuance.issue(() => apiKeyRepository.create(request));
+    const created = await issuance.issue((idempotencyKey) =>
+      apiKeyRepository.create(request, idempotencyKey),
+    );
     if (!created || !current() || activeForm.current !== form) throw cancelled;
     if (created instanceof Error) throw created;
     if ("message" in created) throw new Error(created.message);
@@ -434,6 +461,12 @@ export function useApiKeysViewModel(canView: boolean) {
     vm: {
       ...vm,
       items,
+      pagination: canView
+        ? vm.pagination
+        : { itemsCount: 0, pageSize: vm.pageSize, page: vm.page, pagesCount: 0 },
+      loading: canView ? vm.loading : false,
+      isFetching: canView ? vm.isFetching : false,
+      error: canView ? vm.error : null,
       searchValue,
       handleSearchChange: (name: string) => setFilters((current) => ({ ...current, name })),
       createItem,

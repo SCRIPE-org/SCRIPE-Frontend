@@ -10,7 +10,7 @@ export interface IApiKeyRepository {
     search?: string;
   }): Promise<{ items: ApiKey[]; totalCount: number }>;
 
-  create(request: CreateApiKeyRequest): Promise<CreateApiKeyResult>;
+  create(request: CreateApiKeyRequest, idempotencyKey?: string): Promise<CreateApiKeyResult>;
 
-  revoke(id: string): Promise<void>;
+  revoke(id: string, idempotencyKey?: string): Promise<void>;
 }

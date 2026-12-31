@@ -919,6 +919,9 @@ export const en = {
       quickStartTitle: "API Quick-Start Integration Examples",
       quickStartDesc:
         "Pass this credential as an HTTP Bearer token on authorized SCRIPE REST endpoints.",
+      quickStartUrlHint:
+        "Set SCRIPE_API_URL to your approved HTTPS endpoint URL (for example, your tenant dossier route) and inject the full SCRIPE_PAT token from your secret manager at runtime.",
+      quickStartPrefixHint: "Token prefix",
     },
     tokens: {
       sectionTitle: "SHA-256 Personal Access Tokens (PAT)",

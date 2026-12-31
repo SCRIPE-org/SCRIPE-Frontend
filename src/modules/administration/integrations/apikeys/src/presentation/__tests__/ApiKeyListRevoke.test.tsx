@@ -18,7 +18,7 @@ import { useApiKeyExpiryRefresh } from "../viewmodels/useApiKeyExpiryRefresh";
 import type { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
 
 type Host = { config: CrudConfig<ApiKey>; viewModel: ReturnType<typeof useApiKeysViewModel>["vm"] };
-const { host, getAll, revoke, scope, success, error, copy } = vi.hoisted(() => ({
+const { host, getAll, revoke, scope, success, error, copy, permissionCatalog } = vi.hoisted(() => ({
   copy: { language: "en" as "en" | "ar", restricted: "", field: "name", denied: "" },
   host: vi.fn(({ config, viewModel }: Host) => (
     <>{viewModel.items.map((item) => config.renderActions?.(item))}</>
@@ -28,6 +28,7 @@ const { host, getAll, revoke, scope, success, error, copy } = vi.hoisted(() => (
   scope: { tenantScope: "one", tenantSegment: "t1", epoch: 1, isScopeReady: true, allowed: true },
   success: vi.fn(),
   error: vi.fn(),
+  permissionCatalog: vi.fn(() => ({})),
 }));
 // Render actual row menu and dialog inside the CRUD slot without grid virtualization.
 vi.mock("@core/crud", () => ({ GenericCrudView: host }));
@@ -55,7 +56,9 @@ vi.mock("@core/hooks/use-permissions", () => ({
   }),
 }));
 vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => scope.allowed }));
-vi.mock("@core/hooks/use-permission-catalog", () => ({ usePermissionCatalog: () => ({}) }));
+vi.mock("@core/hooks/use-permission-catalog", () => ({
+  usePermissionCatalog: permissionCatalog,
+}));
 vi.mock("@core/cache", () => ({
   useModuleQueryScope: () => scope,
   useEffectiveQueryScope: () => ({
@@ -140,6 +143,7 @@ describe("API key list revocation", () => {
       removeEventListener: vi.fn(),
     }));
     vi.resetAllMocks();
+    permissionCatalog.mockReturnValue({});
     Object.assign(copy, { language: "en", restricted: "", field: "name", denied: "" });
     Object.assign(scope, { tenantScope: "one", tenantSegment: "t1", epoch: 1, allowed: true });
     getAll.mockResolvedValue({ items: [row], totalCount: 1 });
@@ -484,12 +488,44 @@ describe("API key list revocation", () => {
     expect(row.copyWith({ isActive: false }).status).toBe("unknown");
     expect(row.copyWith({ expiresAt: "invalid" }).status).toBe("unknown");
   });
-  it("hides cached rows immediately when view access is lost", async () => {
-    const { latest, rerender } = await mountList();
+  it("hides and purges cached rows and zeroes pagination when view access is lost", async () => {
+    const { client, latest, rerender } = await mountList();
+    const siblingPage = ["apikeys", "__tenant", "t1", "__scope", "two", { page: 1 }];
+    const otherTenant = ["apikeys", "__tenant", "t2", "__scope", "one", { page: 1 }];
+    client.setQueryData(siblingPage, [row]);
+    client.setQueryData(otherTenant, [row]);
+    expect(latest().viewModel.pagination.itemsCount).toBe(1);
     copy.denied = "apikeys.view";
+    scope.allowed = false;
     rerender();
     expect(latest().viewModel.items).toEqual([]);
+    expect(latest().viewModel.pagination.itemsCount).toBe(0);
+    expect(latest().viewModel.pagination.pagesCount).toBe(0);
+    const matching = client
+      .getQueryCache()
+      .findAll({ queryKey: ["apikeys", "__tenant", "t1"] })
+      .filter(({ queryKey }) => {
+        const idx = queryKey.indexOf("__scope");
+        return idx === -1 || queryKey[idx + 1] === "one";
+      });
+    expect(matching.every((query) => query.state.data === undefined)).toBe(true);
+    expect(client.getQueryData(siblingPage)).toEqual([row]);
+    expect(client.getQueryData(otherTenant)).toEqual([row]);
+    expect(permissionCatalog).toHaveBeenLastCalledWith({ enabled: false });
     expect(getAll).toHaveBeenCalledOnce();
+  });
+
+  it("enables the permission catalog when create access exists without view access", () => {
+    copy.denied = "apikeys.view";
+    scope.allowed = true;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ApiKeysView />
+      </QueryClientProvider>,
+    );
+    expect(permissionCatalog).toHaveBeenLastCalledWith({ enabled: true });
+    expect(getAll).not.toHaveBeenCalled();
   });
 
   it.each([["apikeys.delete", "apikeys.revoke", "recordExperience.actions.viewDetails"]] as const)(
@@ -617,7 +653,7 @@ describe("API key list revocation", () => {
     expect(dialog()).not.toHaveTextContent("common.confirmDelete");
     expect(revoke).not.toHaveBeenCalled();
     await act(confirm);
-    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id, expect.stringMatching(/\S/));
     expect(dialog()).toBeNull();
     expect(success).toHaveBeenCalledExactlyOnceWith({
       title: "apikeys.revoked",
@@ -782,7 +818,7 @@ describe("API key list revocation", () => {
       .catch(() => undefined);
     await request();
     await act(confirm);
-    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(row.id, expect.stringMatching(/\S/));
     late.resolve(row);
     await pending;
     expect(client.getQueryData(detailKey)).toBeUndefined();

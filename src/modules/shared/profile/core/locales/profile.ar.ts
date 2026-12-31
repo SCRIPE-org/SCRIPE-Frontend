@@ -874,6 +874,9 @@ export const ar = {
       quickStartTitle: "أمثلة الربط البرمجي السريع (API Quick-Start)",
       quickStartDesc:
         "استخدم هذا الرمز في ترويسة HTTP Bearer لاستدعاء نقاط نهاية SCRIPE المصرح بها.",
+      quickStartUrlHint:
+        "اضبط SCRIPE_API_URL على رابط HTTPS المعتمد لنقطة النهاية المطلوبة ومرّر قيمة SCRIPE_PAT الكاملة من مدير الأسرار عند التشغيل.",
+      quickStartPrefixHint: "بادئة الرمز",
     },
     tokens: {
       sectionTitle: "رموز الوصول الشخصي المشفرة (SHA-256 PAT)",

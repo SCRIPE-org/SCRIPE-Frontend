@@ -25,13 +25,19 @@ export class ApiKeyDetailService implements IApiKeyDetailService {
     return this.api.get(API_KEYS_ENDPOINTS.GET_BY_ID(id));
   }
 
-  async update(id: string, request: UpdateApiKeyDetailRequest): Promise<void> {
-    await this.api.put(API_KEYS_ENDPOINTS.UPDATE(id), request);
+  async update(
+    id: string,
+    request: UpdateApiKeyDetailRequest,
+    idempotencyKey?: string,
+  ): Promise<void> {
+    await this.api.put(API_KEYS_ENDPOINTS.UPDATE(id), request, undefined, {
+      idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID(),
+    });
   }
 
-  async rotate(id: string): Promise<CreateApiKeyResult> {
+  async rotate(id: string, idempotencyKey?: string): Promise<CreateApiKeyResult> {
     return this.api.post(API_KEYS_ENDPOINTS.ROTATE(id), {}, undefined, {
-      idempotencyKey: crypto.randomUUID(),
+      idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID(),
     });
   }
 
@@ -58,7 +64,9 @@ export class ApiKeyDetailService implements IApiKeyDetailService {
     return this.api.get(url);
   }
 
-  async deletePermanently(id: string): Promise<void> {
-    await this.api.delete(API_KEYS_ENDPOINTS.DELETE_PERMANENT(id));
+  async deletePermanently(id: string, idempotencyKey?: string): Promise<void> {
+    await this.api.delete(API_KEYS_ENDPOINTS.DELETE_PERMANENT(id), undefined, {
+      idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID(),
+    });
   }
 }

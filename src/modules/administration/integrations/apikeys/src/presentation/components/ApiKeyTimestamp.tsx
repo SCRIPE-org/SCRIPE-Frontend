@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { parseUtcDate, resolveIntlLocale } from "@core/common/utils";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -26,29 +26,27 @@ function subscribe(refresh: () => void) {
 export function useApiKeyTimeFormat() {
   const { language } = useI18n();
   const preference = useSyncExternalStore(subscribe, readPreference, () => null);
-  return useMemo(() => {
-    const browser = getBrowserLocalTimeZoneId();
-    const timeZone =
-      preference && isValidTimeZoneId(preference)
-        ? preference
-        : isValidTimeZoneId(browser)
-          ? browser
-          : "UTC";
-    // The shared personal-feed formatter uses the runtime locale. Here both
-    // date and clock follow the active SCRIPE language, including Arabic digits policy.
-    const locale = resolveIntlLocale(language);
-    return {
+  const browser = getBrowserLocalTimeZoneId();
+  const timeZone =
+    preference && isValidTimeZoneId(preference)
+      ? preference
+      : isValidTimeZoneId(browser)
+        ? browser
+        : "UTC";
+  // The shared personal-feed formatter uses the runtime locale. Here both
+  // date and clock follow the active SCRIPE language, including Arabic digits policy.
+  const locale = resolveIntlLocale(language);
+  return {
+    timeZone,
+    date: new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium" }),
+    clock: new Intl.DateTimeFormat(locale, {
       timeZone,
-      date: new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium" }),
-      clock: new Intl.DateTimeFormat(locale, {
-        timeZone,
-        hour: "numeric",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZoneName: "shortOffset",
-      }),
-    };
-  }, [language, preference]);
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZoneName: "shortOffset",
+    }),
+  };
 }
 
 interface ApiKeyTimestampProps {

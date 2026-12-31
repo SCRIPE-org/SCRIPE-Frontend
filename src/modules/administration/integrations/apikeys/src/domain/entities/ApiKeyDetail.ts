@@ -1,5 +1,4 @@
 import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
-import { parseUtcDate } from "@core/common/utils";
 
 /**
  * Documentation for module export
@@ -23,21 +22,21 @@ export interface ApiKeyDetailData extends ApiKeyLifecycleFields {
   createdAt: string;
   // Rate Limiting
   rateLimitPerMinute?: number | null;
-  burstAllowancePercent: number | null;
+  burstAllowancePercent?: number | null;
   // Quota
   monthlyQuota?: number | null;
   quotaResetDay?: number;
   alertThresholdPercent?: number;
   // Usage
-  totalHits: number;
-  totalSuccessHits: number;
-  totalFailureHits: number;
+  totalHits?: number | null;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
   // Security
   ipWhitelist?: string | null;
   // Audit
-  scopeChanges: ApiKeyScopeChangeData[];
+  scopeChanges?: ApiKeyScopeChangeData[];
 }
 
 /**
@@ -120,17 +119,17 @@ export class ApiKeyDetail {
   }
 
   get isExpired(): boolean {
-    const expiry = parseUtcDate(this.data.expiresAt);
-    return expiry !== null && expiry.getTime() <= Date.now();
+    return this.status === "expired";
   }
   get isRevoked(): boolean {
-    return parseUtcDate(this.data.revokedAt) !== null;
+    return this.status === "revoked";
   }
   get status() {
     return apiKeyStatus(this.data);
   }
 
-  get successRate(): number {
+  get successRate(): number | null {
+    if (this.data.totalHits == null || this.data.totalSuccessHits == null) return null;
     if (this.data.totalHits === 0) return 0;
     return Math.round((this.data.totalSuccessHits / this.data.totalHits) * 100 * 10) / 10;
   }

@@ -273,7 +273,9 @@ describe("API key creation guide", () => {
       click("Generate API Key");
       expect(await screen.findByText(en.apikeys.createRejected)).toBeVisible();
       expect(create).toHaveBeenCalledTimes(2);
-      expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
+      expect(create.mock.calls[1][0]).toEqual(create.mock.calls[0][0]);
+      expect(create.mock.calls[1][1]).toMatch(/\S/);
+      expect(create.mock.calls[1][1]).not.toBe(create.mock.calls[0][1]);
     },
   );
 
@@ -447,7 +449,10 @@ describe("API key creation guide", () => {
     expect(screen.getByText("2001:db8::1/0")).toBeVisible();
     click(en.apikeys.create);
     await waitFor(() =>
-      expect(create).toHaveBeenCalledWith(expect.objectContaining({ ipWhitelist: rules })),
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({ ipWhitelist: rules }),
+        expect.stringMatching(/\S/),
+      ),
     );
   });
 
@@ -483,6 +488,7 @@ describe("API key creation guide", () => {
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith(
         expect.objectContaining({ monthlyQuota: 5000, rateLimitPerMinute: 1250 }),
+        expect.stringMatching(/\S/),
       ),
     );
   });
@@ -567,6 +573,7 @@ describe("API key creation guide", () => {
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ ipWhitelist: "2001:db8::/32,192.0.2.45" }),
+      expect.stringMatching(/\S/),
     );
   });
 
@@ -588,7 +595,10 @@ describe("API key creation guide", () => {
     click("Continue");
     click(en.apikeys.create);
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: 14 }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ expiryDays: 14 }),
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("blocks blank, fractional and out-of-range custom days until explicitly replaced", async () => {
@@ -609,7 +619,10 @@ describe("API key creation guide", () => {
     click("Continue");
     click(en.apikeys.create);
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: 90 }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ expiryDays: 90 }),
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("requires a deliberate lifetime even on a fresh form", async () => {
@@ -649,7 +662,10 @@ describe("API key creation guide", () => {
     fireEvent.click(submit);
     expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toBeVisible();
     expect(create).toHaveBeenCalledTimes(1);
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ expiryDays: null }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ expiryDays: null }),
+      expect.stringMatching(/\S/),
+    );
   });
 
   it("issues only once on review, reveals once and keeps drafts and credentials out of storage", async () => {
@@ -666,7 +682,10 @@ describe("API key creation guide", () => {
     fireEvent.click(submit);
     fireEvent.click(submit);
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ name, scopes: "reports.read" }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ name, scopes: "reports.read" }),
+      expect.stringMatching(/\S/),
+    );
     await act(async () => response.resolve({ id: "record", plainTextKey: secret }));
     expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toHaveTextContent(secret);
     fireEvent.click(screen.getByText(en.apikeys.close, { selector: "button" }));
