@@ -21,6 +21,7 @@ export interface WebhookOwnerOption {
 
 export interface WebhookDailyDeliveryTrendPoint {
   readonly date: string;
+  readonly total?: number;
   readonly delivered: number;
   readonly failed: number;
   readonly avgLatencyMs: number;
@@ -40,6 +41,7 @@ export interface WebhookTopEndpointItem {
   readonly deliveredCount: number;
   readonly failedCount: number;
   readonly successRatePct: number;
+  readonly sharePct?: number;
   readonly isAutoDisabled: boolean;
 }
 

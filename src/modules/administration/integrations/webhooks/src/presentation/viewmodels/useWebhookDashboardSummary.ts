@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
 import { integrationsContainer } from "@modules/integrations/di";
@@ -65,9 +65,47 @@ export function useWebhookDashboardSummary(
   const queryClient = useQueryClient();
   const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const clampedDays = Math.min(90, Math.max(1, Number.isFinite(days) ? Math.round(days) : 30));
+  const scopeKey = JSON.stringify([tenantScope, clampedDays, environment ?? "all"]);
+  const liveScopeRef = useRef(scopeKey);
+  const [deniedState, setDeniedState] = useState<{ scopeKey: string; error: Error } | null>(null);
+  const deniedForScope = deniedState?.scopeKey === scopeKey;
 
   useLayoutEffect(() => {
-    if (canView || !isScopeReady) return;
+    liveScopeRef.current = scopeKey;
+  }, [scopeKey]);
+
+  const query = useQuery({
+    queryKey: webhookDashboardKeys.scoped(tenantScope, clampedDays, environment),
+    queryFn: async () => {
+      try {
+        return await webhookRepository.getDashboardSummary({
+          days: clampedDays,
+          environment,
+        });
+      } catch (err) {
+        const status = getHttpStatus(err);
+        if ((status === 401 || status === 403) && liveScopeRef.current === scopeKey) {
+          setDeniedState({
+            scopeKey,
+            error: err instanceof Error ? err : new Error("Access denied"),
+          });
+        }
+        throw err;
+      }
+    },
+    enabled: canView && isScopeReady && !deniedForScope,
+    staleTime: 30_000,
+    retry: (failureCount, err) => !isNonRetryableStatus(getHttpStatus(err)) && failureCount < 1,
+    refetchOnWindowFocus: false,
+  });
+
+  const status = getHttpStatus(query.error);
+  const isDenied = deniedForScope || status === 401 || status === 403;
+  const isUnavailable = !isDenied && (status === 404 || status === 501);
+
+  // Fail closed on client access loss or HTTP 401/403: evict active tenant scope only.
+  useLayoutEffect(() => {
+    if ((canView && !isDenied) || !isScopeReady) return;
     const filters = {
       queryKey: webhookDashboardKeys.all,
       predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
@@ -75,24 +113,8 @@ export function useWebhookDashboardSummary(
     };
     void queryClient.cancelQueries(filters);
     queryClient.removeQueries(filters);
-  }, [canView, isScopeReady, queryClient, tenantScope]);
+  }, [canView, isDenied, isScopeReady, queryClient, tenantScope]);
 
-  const query = useQuery({
-    queryKey: webhookDashboardKeys.scoped(tenantScope, clampedDays, environment),
-    queryFn: () =>
-      webhookRepository.getDashboardSummary({
-        days: clampedDays,
-        environment,
-      }),
-    enabled: canView && isScopeReady,
-    staleTime: 30_000,
-    retry: (failureCount, err) => !isNonRetryableStatus(getHttpStatus(err)) && failureCount < 1,
-    refetchOnWindowFocus: false,
-  });
-
-  const status = getHttpStatus(query.error);
-  const isDenied = status === 401 || status === 403;
-  const isUnavailable = status === 404 || status === 501;
   const summary = canView && !isDenied && !isUnavailable ? (query.data ?? null) : null;
 
   const usageByWebhookId = new Map<string, WebhookEndpointUsageItem>();
@@ -111,9 +133,16 @@ export function useWebhookDashboardSummary(
     isFetching: canView && query.isFetching,
     isUnavailable: canView && isUnavailable,
     isDenied: canView && isDenied,
-    error: canView && !isUnavailable ? ((query.error as Error | null) ?? null) : null,
+    error:
+      canView && !isUnavailable
+        ? deniedForScope
+          ? deniedState.error
+          : ((query.error as Error | null) ?? null)
+        : null,
     refetch: () => {
-      if (canView && isScopeReady) void query.refetch();
+      if (!canView || !isScopeReady) return;
+      if (deniedForScope) setDeniedState(null);
+      void query.refetch();
     },
   };
 }

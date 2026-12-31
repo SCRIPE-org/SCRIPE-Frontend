@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleQueryScope } from "@core/cache";
 import { usePermission } from "@core/hooks/use-permission";
@@ -53,9 +53,40 @@ export function useWebhookOwnerOptions(enabled = true): UseWebhookOwnerOptionsRe
   const canCreate = usePermission(INTEGRATIONS_PERMISSIONS.WEBHOOKS_CREATE);
   const canUpdate = usePermission(INTEGRATIONS_PERMISSIONS.WEBHOOKS_UPDATE);
   const allowed = enabled && (canCreate || canUpdate);
+  const liveScopeRef = useRef(tenantScope);
+  const [deniedScope, setDeniedScope] = useState<string | null>(null);
+  const deniedForScope = deniedScope === tenantScope;
 
   useLayoutEffect(() => {
-    if (allowed || !isScopeReady) return;
+    liveScopeRef.current = tenantScope;
+  }, [tenantScope]);
+
+  const query = useQuery({
+    queryKey: webhookOwnerOptionsKeys.scoped(tenantScope),
+    queryFn: async () => {
+      try {
+        return await webhookRepository.getOwnerOptions();
+      } catch (err) {
+        const status = getHttpStatus(err);
+        if ((status === 401 || status === 403) && liveScopeRef.current === tenantScope) {
+          setDeniedScope(tenantScope);
+        }
+        throw err;
+      }
+    },
+    enabled: allowed && isScopeReady && !deniedForScope,
+    staleTime: 60_000,
+    retry: (failureCount, err) => !isGracefulFallbackStatus(getHttpStatus(err)) && failureCount < 1,
+    refetchOnWindowFocus: false,
+  });
+
+  const status = getHttpStatus(query.error);
+  const isDenied = deniedForScope || status === 401 || status === 403;
+  const isUnavailable = isDenied || isGracefulFallbackStatus(status);
+
+  // Fail closed on client access loss or HTTP 401/403: evict active tenant scope only.
+  useLayoutEffect(() => {
+    if ((allowed && !isDenied) || !isScopeReady) return;
     const filters = {
       queryKey: webhookOwnerOptionsKeys.all,
       predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
@@ -63,19 +94,8 @@ export function useWebhookOwnerOptions(enabled = true): UseWebhookOwnerOptionsRe
     };
     void queryClient.cancelQueries(filters);
     queryClient.removeQueries(filters);
-  }, [allowed, isScopeReady, queryClient, tenantScope]);
+  }, [allowed, isDenied, isScopeReady, queryClient, tenantScope]);
 
-  const query = useQuery({
-    queryKey: webhookOwnerOptionsKeys.scoped(tenantScope),
-    queryFn: () => webhookRepository.getOwnerOptions(),
-    enabled: allowed && isScopeReady,
-    staleTime: 60_000,
-    retry: (failureCount, err) => !isGracefulFallbackStatus(getHttpStatus(err)) && failureCount < 1,
-    refetchOnWindowFocus: false,
-  });
-
-  const status = getHttpStatus(query.error);
-  const isUnavailable = isGracefulFallbackStatus(status);
   return {
     options: allowed && !isUnavailable ? (query.data ?? []) : [],
     isLoading: allowed && query.isLoading,

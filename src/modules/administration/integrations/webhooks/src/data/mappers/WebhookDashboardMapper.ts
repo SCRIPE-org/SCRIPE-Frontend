@@ -72,10 +72,13 @@ function mapPercentage(value: unknown): number {
 }
 
 function mapDailyPoint(dto: WebhookDailyDeliveryTrendPointJson): WebhookDailyDeliveryTrendPoint {
+  const delivered = nonNegativeInt(dto.delivered) ?? 0;
+  const failed = nonNegativeInt(dto.failed) ?? 0;
   return {
     date: typeof dto.date === "string" ? dto.date : "",
-    delivered: nonNegativeInt(dto.delivered) ?? 0,
-    failed: nonNegativeInt(dto.failed) ?? 0,
+    total: nonNegativeInt(dto.total) ?? delivered + failed,
+    delivered,
+    failed,
     avgLatencyMs: nonNegativeNumber(dto.avgLatencyMs) ?? 0,
   };
 }
@@ -95,6 +98,9 @@ function mapTopEndpoint(dto: WebhookTopEndpointItemJson): WebhookTopEndpointItem
     deliveredCount: nonNegativeInt(dto.deliveredCount) ?? 0,
     failedCount: nonNegativeInt(dto.failedCount) ?? 0,
     successRatePct: mapPercentage(dto.successRatePct),
+    ...(dto.sharePct !== undefined && dto.sharePct !== null
+      ? { sharePct: mapPercentage(dto.sharePct) }
+      : {}),
     isAutoDisabled: dto.isAutoDisabled === true,
   };
 }

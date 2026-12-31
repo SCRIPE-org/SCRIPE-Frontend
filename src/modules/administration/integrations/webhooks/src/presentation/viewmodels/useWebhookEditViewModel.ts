@@ -66,15 +66,16 @@ function draftFromWebhook(
 ): WebhookEditDraft {
   return {
     name: webhook.name ?? "",
-    url: webhook.url,
+    url: webhook.url ?? "",
     description: webhook.description ?? "",
-    scope: webhook.scope,
+    scope: webhook.scope ?? "",
     useCase: webhook.useCase ?? null,
     iconKey: webhook.iconKey ?? null,
     iconColor: webhook.iconColor ?? null,
-    events: [...webhook.events],
-    maxRetries: String(webhook.maxRetries),
-    maxConsecutiveFailures: String(webhook.maxConsecutiveFailures),
+    events: [...(webhook.events ?? [])],
+    maxRetries: webhook.maxRetries != null ? String(webhook.maxRetries) : "",
+    maxConsecutiveFailures:
+      webhook.maxConsecutiveFailures != null ? String(webhook.maxConsecutiveFailures) : "",
     ownerUserId: webhook.ownerUserId ?? null,
   };
 }
@@ -177,15 +178,24 @@ export function useWebhookEditViewModel(
     });
   };
 
-  const urlInvalid = !!draft && (!draft.url.trim() || !isValidWebhookUrl(draft.url));
+  const urlRestricted = restricted("url");
+  const eventsRestricted = restricted("events");
+  const maxRetriesRestricted = restricted("maxRetries");
+  const maxConsecutiveFailuresRestricted = restricted("maxConsecutiveFailures");
+
+  const urlInvalid =
+    !urlRestricted && !!draft && (!draft.url.trim() || !isValidWebhookUrl(draft.url));
   const nameTooLong = !!draft && draft.name.trim().length > 100;
   const descriptionTooLong = !!draft && draft.description.length > 500;
-  const eventsEmpty = !!draft && draft.events.length === 0;
+  const eventsEmpty = !eventsRestricted && !!draft && draft.events.length === 0;
   const retriesNum = draft ? parseIntStrict(draft.maxRetries) : null;
-  const maxRetriesInvalid = !!draft && (retriesNum === null || retriesNum < 0 || retriesNum > 10);
+  const maxRetriesInvalid =
+    !maxRetriesRestricted && !!draft && (retriesNum === null || retriesNum < 0 || retriesNum > 10);
   const thresholdNum = draft ? parseIntStrict(draft.maxConsecutiveFailures) : null;
   const maxConsecutiveFailuresInvalid =
-    !!draft && (thresholdNum === null || thresholdNum < 1 || thresholdNum > 100);
+    !maxConsecutiveFailuresRestricted &&
+    !!draft &&
+    (thresholdNum === null || thresholdNum < 1 || thresholdNum > 100);
   const hasValidationErrors =
     urlInvalid ||
     nameTooLong ||
@@ -231,7 +241,7 @@ export function useWebhookEditViewModel(
   const save = (): boolean => {
     if (!webhook || !baseline || !draft || !isDirty || hasValidationErrors) return false;
     const patch: UpdateWebhookRequest = {};
-    if (draft.url.trim() !== baseline.url.trim()) patch.url = draft.url.trim();
+    if (!urlRestricted && draft.url.trim() !== baseline.url.trim()) patch.url = draft.url.trim();
     if (draft.name.trim() !== baseline.name.trim()) patch.name = draft.name.trim();
     if (draft.description !== baseline.description) patch.description = draft.description;
     if (draft.scope !== baseline.scope) patch.scope = draft.scope;
@@ -239,11 +249,17 @@ export function useWebhookEditViewModel(
     if (draft.useCase !== baseline.useCase) patch.useCase = draft.useCase ?? "";
     if (draft.iconKey !== baseline.iconKey) patch.iconKey = draft.iconKey ?? "";
     if (draft.iconColor !== baseline.iconColor) patch.iconColor = draft.iconColor ?? "";
-    if (!sameEvents(draft.events, baseline.events)) patch.events = [...draft.events];
-    if (draft.maxRetries !== baseline.maxRetries && retriesNum !== null) {
+    if (!eventsRestricted && !sameEvents(draft.events, baseline.events)) {
+      patch.events = [...draft.events];
+    }
+    if (!maxRetriesRestricted && draft.maxRetries !== baseline.maxRetries && retriesNum !== null) {
       patch.maxRetries = retriesNum;
     }
-    if (draft.maxConsecutiveFailures !== baseline.maxConsecutiveFailures && thresholdNum !== null) {
+    if (
+      !maxConsecutiveFailuresRestricted &&
+      draft.maxConsecutiveFailures !== baseline.maxConsecutiveFailures &&
+      thresholdNum !== null
+    ) {
       patch.maxConsecutiveFailures = thresholdNum;
     }
     if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId ?? "";

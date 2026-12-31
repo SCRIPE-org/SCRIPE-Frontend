@@ -195,6 +195,7 @@ export interface WebhookOwnerOptionJson {
 
 export interface WebhookDailyDeliveryTrendPointJson {
   date?: string | null;
+  total?: number | null;
   delivered?: number | null;
   failed?: number | null;
   avgLatencyMs?: number | null;
@@ -213,6 +214,7 @@ export interface WebhookTopEndpointItemJson {
   deliveredCount?: number | null;
   failedCount?: number | null;
   successRatePct?: number | null;
+  sharePct?: number | null;
   isAutoDisabled?: boolean | null;
 }
 

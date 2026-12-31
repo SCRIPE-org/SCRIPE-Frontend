@@ -35,6 +35,7 @@ describe("Webhook dashboard summary and owner options mapping", () => {
           deliveredCount: 590,
           failedCount: 10,
           successRatePct: 98.3,
+          sharePct: 50,
           isAutoDisabled: false,
           secret: "plain-secret-leak",
           previousSecret: "prev-secret-leak",
@@ -57,6 +58,13 @@ describe("Webhook dashboard summary and owner options mapping", () => {
     });
 
     expect(mapped.deltaPct).toBeNull();
+    expect(mapped.dailyTrend[0]).toEqual({
+      date: "2026-12-30",
+      total: 102,
+      delivered: 100,
+      failed: 2,
+      avgLatencyMs: 120,
+    });
     expect(mapped.autoDisabledIds).toEqual(["enc-wh-2"]);
     expect(mapped.topEndpoints[0]).toEqual({
       id: "enc-wh-1",
@@ -71,6 +79,7 @@ describe("Webhook dashboard summary and owner options mapping", () => {
       deliveredCount: 590,
       failedCount: 10,
       successRatePct: 98.3,
+      sharePct: 50,
       isAutoDisabled: false,
     });
     const serialized = JSON.stringify(mapped);

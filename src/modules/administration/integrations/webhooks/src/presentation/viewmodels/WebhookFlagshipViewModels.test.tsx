@@ -467,6 +467,86 @@ describe("Webhook flagship dashboard, owner options, and edit viewmodels", () =>
     ).toBe(true);
   });
 
+  it("handles FLS-redacted null url/events/retry fields without crashing or blocking metadata saves", async () => {
+    restrictSet.add("url");
+    restrictSet.add("events");
+    restrictSet.add("maxRetries");
+    restrictSet.add("maxConsecutiveFailures");
+    repo.getById.mockResolvedValueOnce(
+      makeSubscription({
+        url: null as never,
+        events: null as never,
+        maxRetries: null as never,
+        maxConsecutiveFailures: null as never,
+      }),
+    );
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useWebhookEditViewModel("wh-1"), { wrapper });
+    await waitFor(() => expect(result.current.draft?.name).toBe("Billing Hook"));
+
+    expect(result.current.draft?.url).toBe("");
+    expect(result.current.draft?.events).toEqual([]);
+    expect(result.current.validation.urlInvalid).toBe(false);
+    expect(result.current.validation.eventsEmpty).toBe(false);
+    expect(result.current.validation.maxRetriesInvalid).toBe(false);
+    expect(result.current.validation.maxConsecutiveFailuresInvalid).toBe(false);
+    expect(result.current.validation.hasValidationErrors).toBe(false);
+
+    act(() => {
+      result.current.updateField("name", "Renamed Hook");
+    });
+    act(() => {
+      expect(result.current.save()).toBe(true);
+    });
+    await waitFor(() => expect(repo.update).toHaveBeenCalledTimes(1));
+    expect(repo.update.mock.calls[0][1]).toEqual({ name: "Renamed Hook" });
+  });
+
+  it("evicts active-scope dashboard summary and owner-options caches on HTTP 403 refetch", async () => {
+    const dashClient = createWrapper();
+    const dashSibling = webhookDashboardKeys.scoped("scope-b", 30, "Production");
+    dashClient.client.setQueryData(dashSibling, { totalEndpoints: 99 });
+
+    const dashHook = renderHook(() => useWebhookDashboardSummary(30, "Production", true), {
+      wrapper: dashClient.wrapper,
+    });
+    await waitFor(() => expect(dashHook.result.current.summary?.totalEndpoints).toBe(4));
+
+    repo.getDashboardSummary.mockRejectedValueOnce({ status: 403, message: "forbidden" });
+    act(() => {
+      dashHook.result.current.refetch();
+    });
+    await waitFor(() => expect(dashHook.result.current.isDenied).toBe(true));
+    expect(dashHook.result.current.summary).toBeNull();
+    expect(
+      dashClient.client.getQueryData(webhookDashboardKeys.scoped("scope-a", 30, "Production")),
+    ).toBeUndefined();
+    expect(dashClient.client.getQueryData(dashSibling)).toEqual({ totalEndpoints: 99 });
+
+    const ownerClient = createWrapper();
+    const ownerSibling = webhookOwnerOptionsKeys.scoped("scope-b");
+    ownerClient.client.setQueryData(ownerSibling, [
+      { userId: "enc-keep", displayName: "Keep", initials: "KP" },
+    ]);
+    const ownerHook = renderHook(() => useWebhookOwnerOptions(true), {
+      wrapper: ownerClient.wrapper,
+    });
+    await waitFor(() => expect(ownerHook.result.current.options).toHaveLength(1));
+
+    repo.getOwnerOptions.mockRejectedValueOnce({ status: 401, message: "unauthorized" });
+    await act(async () => {
+      await ownerClient.client.refetchQueries({
+        queryKey: webhookOwnerOptionsKeys.scoped("scope-a"),
+      });
+    });
+    await waitFor(() => expect(ownerHook.result.current.isUnavailable).toBe(true));
+    expect(ownerHook.result.current.options).toEqual([]);
+    expect(
+      ownerClient.client.getQueryData(webhookOwnerOptionsKeys.scoped("scope-a")),
+    ).toBeUndefined();
+    expect(ownerClient.client.getQueryData(ownerSibling)).toHaveLength(1);
+  });
+
   it("maintains exact 1:1 EN/AR key and interpolation parity with zero fake X-SCRIPE-Signature labels", () => {
     expect(collectTokenSignatures(ar)).toEqual(collectTokenSignatures(en));
   });
