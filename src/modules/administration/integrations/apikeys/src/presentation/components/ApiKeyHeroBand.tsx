@@ -141,7 +141,7 @@ export function ApiKeyHeroBand({
               <h1
                 ref={headingRef}
                 tabIndex={-1}
-                className="min-w-0 text-2xl font-semibold leading-tight text-nx-ink outline-none focus:outline-none focus-visible:outline-none [overflow-wrap:anywhere]"
+                className="min-w-0 text-2xl font-semibold leading-tight text-nx-ink outline-none [--nx-focus:none] [--shadow-nx-focus:none] focus:outline-none focus-visible:outline-none [overflow-wrap:anywhere]"
               >
                 <bdi>
                   {isRestricted("name")
@@ -200,7 +200,7 @@ export function ApiKeyHeroBand({
         )}
       </div>
 
-      <dl className="mt-4 grid grid-cols-1 divide-y divide-nx-line rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:rtl:divide-x-reverse empty:hidden">
+      <dl className="mt-4 grid grid-cols-1 divide-y divide-nx-line rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 [&>div]:border-nx-line sm:[&>div:nth-child(even)]:border-s sm:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s empty:hidden">
         {prefix && (
           <div className="flex items-center gap-3 px-4 py-3">
             <KeyRound
@@ -223,7 +223,7 @@ export function ApiKeyHeroBand({
                   size="icon"
                   onClick={handleCopy}
                   aria-label={t("apikeys.copyPrefix")}
-                  className="size-7 shrink-0 p-0 text-nx-ink-3 hover:text-nx-ink"
+                  className="size-9 shrink-0 p-0 text-nx-ink-3 hover:text-nx-ink md:size-7"
                 >
                   {copied ? (
                     <Check className="size-3.5 text-success" aria-hidden="true" />

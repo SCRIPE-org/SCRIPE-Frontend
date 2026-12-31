@@ -227,7 +227,7 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                 <h2
                   ref={guide.heading}
                   tabIndex={-1}
-                  className="flex items-center gap-2 text-base font-semibold text-nx-ink outline-none focus:outline-none focus:shadow-none focus-visible:outline-none focus-visible:shadow-none"
+                  className="flex items-center gap-2 text-base font-semibold text-nx-ink outline-none [--nx-focus:none] [--shadow-nx-focus:none] focus:outline-none focus:shadow-none focus-visible:outline-none focus-visible:shadow-none"
                 >
                   <span className="sr-only">
                     {t("apikeys.guide.step", {
