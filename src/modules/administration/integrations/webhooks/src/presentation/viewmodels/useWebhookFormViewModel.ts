@@ -134,6 +134,7 @@ export function useWebhookFormViewModel({
     setIsSubmitting(true);
     try {
       let ownerId: string;
+      let createdRecord: WebhookSubscription | undefined;
       try {
         const details = {
           description: description || undefined,
@@ -148,6 +149,7 @@ export function useWebhookFormViewModel({
             events: selectedEvents,
           });
           if (!created) return;
+          createdRecord = created;
           ownerId = created.id;
         } else {
           if (!record) return;
@@ -194,10 +196,13 @@ export function useWebhookFormViewModel({
       if (!isCurrent()) return;
       if (mode === "edit") {
         success({ title: t("webhooks.updated"), description: t("webhooks.updatedDesc") });
+        onSuccess?.();
       } else {
         success({ title: t("webhooks.created"), description: t("webhooks.createdDesc") });
+        // Hand the one-time created record (including secret) directly to the caller's dialog.
+        // Never persist created.secret into QueryClient, storage, URLs, or form defaults.
+        onSuccess?.(createdRecord);
       }
-      onSuccess?.();
     } finally {
       if (isCurrent()) setIsSubmitting(false);
     }
