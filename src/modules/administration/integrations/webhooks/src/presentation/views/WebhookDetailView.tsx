@@ -63,6 +63,7 @@ import {
 } from "../webhookVisualMeta";
 import { WebhookStatusBadge } from "../components/WebhookStatusBadge";
 import { WebhookSecretPanel } from "../components/WebhookSecretPanel";
+import { WebhookVerificationKit } from "../components/WebhookVerificationKit";
 import { RotatedWebhookSecretDialog } from "../components/RotatedWebhookSecretDialog";
 import { WebhookAnalyticsChart } from "../components/WebhookAnalyticsChart";
 import { DeadLetterQueue } from "../components/DeadLetterQueue";
@@ -96,6 +97,7 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
   const isUrlRestricted = isFieldRestricted("url");
   const isNameRestricted = isFieldRestricted("name");
   const isDescriptionRestricted = isFieldRestricted("description");
+  const isEventsRestricted = isFieldRestricted("events");
   const isOwnerRestricted = isFieldRestricted("ownerName") || isFieldRestricted("ownerUserId");
   const isTotalRestricted = isFieldRestricted("totalDeliveries");
   const isFailedRestricted = isFieldRestricted("failedDeliveries");
@@ -550,6 +552,16 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           isRotating={vm.isRotating}
           canRotate={canUpdate}
           rotateButtonRef={rotateButtonRef}
+        />
+        <WebhookVerificationKit
+          context={{
+            environment,
+            endpointUrl: webhook.url,
+            events: webhook.events,
+            subscribeAllEvents: webhook.subscribeAllEvents,
+            isEventsRestricted,
+            isUrlRestricted,
+          }}
         />
         <WebhookPayloadInspector log={inspectedLog} className="rounded-2xl" />
       </TabsContent>

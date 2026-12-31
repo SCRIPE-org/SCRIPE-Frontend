@@ -962,6 +962,29 @@ export const ar = {
         attempts: "المحاولات",
         duration: "المدة",
       },
+      verifyKit: {
+        title: "التحقق من توقيع الويب هوك",
+        subtitle:
+          "انسخ شيفرة تحقق جاهزة للإنتاج بخوارزمية \u2066HMAC-SHA256\u2069 أو موجّه ذكاء اصطناعي باللغة الإنجليزية.",
+        tabsLabel: "لغات شيفرة التحقق",
+        copySnippet: "نسخ الشيفرة",
+        snippetCopied: "تم نسخ الشيفرة",
+        copyAiPrompt: "نسخ موجّه الذكاء الاصطناعي",
+        promptCopied: "تم نسخ الموجّه",
+        copyFailed: "تعذّر النسخ إلى الحافظة في هذا المتصفح.",
+        contractReplay: "نافذة إعادة حتى \u2067300 ث\u2069",
+        contractDualSig: "تدوير بتوقيع مزدوج",
+        securityNote:
+          "لا تلصق مفاتيح التوقيع الفعلية في المحادثات ولا ترفعها إلى مستودع الشيفرة. احفظ \u2066SCRIPE_WEBHOOK_SECRET\u2069 في بيئة الخادم فقط.",
+        tabs: {
+          node: "Node.js (TS)",
+          csharp: "C# (.NET)",
+          python: "Python",
+          go: "Go",
+          curl: "cURL (اختبار)",
+          prompt: "أخرى (موجّه AI)",
+        },
+      },
     },
   },
 };

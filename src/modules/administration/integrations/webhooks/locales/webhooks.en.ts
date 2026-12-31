@@ -969,6 +969,29 @@ export const en = {
         attempts: "Attempts",
         duration: "Duration",
       },
+      verifyKit: {
+        title: "Verify webhook signatures",
+        subtitle:
+          "Copy production-ready HMAC-SHA256 verification snippets or an English AI coding prompt.",
+        tabsLabel: "Verification snippet languages",
+        copySnippet: "Copy snippet",
+        snippetCopied: "Snippet copied",
+        copyAiPrompt: "Copy AI prompt",
+        promptCopied: "AI prompt copied",
+        copyFailed: "Clipboard copy is blocked in this browser context.",
+        contractReplay: "≤ 300s replay window",
+        contractDualSig: "Dual-sig rotation",
+        securityNote:
+          "Never paste live signing secrets into chat or commit them to source control. Store SCRIPE_WEBHOOK_SECRET in your server environment.",
+        tabs: {
+          node: "Node.js (TS)",
+          csharp: "C# (.NET)",
+          python: "Python",
+          go: "Go",
+          curl: "cURL (Test)",
+          prompt: "Other (AI Prompt)",
+        },
+      },
     },
   },
 };

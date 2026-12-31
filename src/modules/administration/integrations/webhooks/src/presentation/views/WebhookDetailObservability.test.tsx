@@ -32,6 +32,10 @@ vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
 }));
 
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ success: vi.fn(), error: vi.fn() }),
+}));
+
 vi.mock("@core/hooks/use-breadcrumb-override", () => ({
   useBreadcrumbOverride: () => {},
 }));
