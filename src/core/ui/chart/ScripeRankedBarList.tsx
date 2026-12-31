@@ -41,7 +41,7 @@ export interface ScripeRankedBarListProps {
 
 const BAR_FILL_TONE: Record<RankedBarTone, string> = {
   accent:
-    "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_65%,var(--nx-accent))] dark:bg-nx-accent-fill",
+    "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_72%,var(--nx-accent))] dark:bg-nx-accent-fill",
   success: "bg-nx-success",
   warning: "bg-nx-warning",
   danger: "bg-nx-danger",

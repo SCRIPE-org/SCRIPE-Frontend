@@ -68,4 +68,14 @@ describe("StatCard and StatGrid", () => {
     expect(safeLink).toHaveAttribute("href", "/hrms/employees");
     expect(screen.queryByRole("link", { name: "Blocked" })).not.toBeInTheDocument();
   });
+
+  it("wraps signed trend percentage in LTR bdi and keeps Arabic descender clearance on figures", () => {
+    render(<StatCard label="إجمالي الطلبات" value="4.9 مليون" trend={{ value: 12.1 }} />);
+    const valueEl = screen.getByText("4.9 مليون");
+    expect(valueEl.className).toContain("py-0.5");
+    expect(valueEl.parentElement?.className).toContain("leading-tight");
+    const deltaEl = screen.getByText("+12.1%");
+    expect(deltaEl.tagName).toBe("BDI");
+    expect(deltaEl).toHaveAttribute("dir", "ltr");
+  });
 });

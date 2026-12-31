@@ -252,8 +252,8 @@ export function StatCard({
             )}
           </div>
 
-          <p className="mt-1.5 flex items-baseline gap-1.5 text-3xl font-semibold tabular-nums leading-none ltr:tracking-tight text-nx-ink">
-            <span className="truncate">{value}</span>
+          <p className="mt-1.5 flex items-baseline gap-1.5 text-3xl font-semibold tabular-nums leading-tight ltr:tracking-tight text-nx-ink">
+            <span className="truncate py-0.5">{value}</span>
             {suffix && (
               <span className="shrink-0 text-base font-medium text-nx-ink-3">{suffix}</span>
             )}
@@ -269,8 +269,11 @@ export function StatCard({
                   )}
                 >
                   <TrendIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  {trendSign}
-                  {Math.abs(trend.value)}%{trend.label ? ` ${trend.label}` : ""}
+                  <bdi dir="ltr">
+                    {trendSign}
+                    {Math.abs(trend.value)}%
+                  </bdi>
+                  {trend.label ? <span>{trend.label}</span> : null}
                 </span>
               )}
               {subtitle && <span className="min-w-0 truncate text-nx-ink-3">{subtitle}</span>}

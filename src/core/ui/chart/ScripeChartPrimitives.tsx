@@ -189,10 +189,20 @@ function buildCartesianOption(
     xTickFormatter ? xTickFormatter(val, idx) : val,
   );
 
-  const resolvedMeta = series.map((spec) => ({
-    ...spec,
-    resolvedColor: ctx.resolveColor(spec.color, "#2a78d6"),
-  }));
+  const resolvedMeta = series.map((spec) => {
+    const trimmedColor = spec.color?.trim();
+    const isLimeGraphicToken =
+      trimmedColor === "var(--nx-accent-fill)" || trimmedColor === "var(--nx-accent-fill-border)";
+    return {
+      ...spec,
+      resolvedColor: isLimeGraphicToken
+        ? ctx.accentGraphic
+        : ctx.resolveColor(spec.color, "#2a78d6"),
+      resolvedAreaColor: isLimeGraphicToken
+        ? ctx.accentFill
+        : ctx.resolveColor(spec.color, "#2a78d6"),
+    };
+  });
 
   const echartsSeries = resolvedMeta.map((spec) => {
     const kind = spec.type ?? defaultSeriesType;
@@ -220,7 +230,7 @@ function buildCartesianOption(
     }
 
     const isArea = kind === "area";
-    const startAlpha = spec.areaOpacity ?? 0.25;
+    const startAlpha = spec.areaOpacity ?? 0.36;
     const endAlpha = spec.areaEndOpacity ?? 0.02;
     let lastFiniteIndex = -1;
     if (showLatestMarker) {
@@ -271,8 +281,8 @@ function buildCartesianOption(
         ? {
             areaStyle: {
               color: createVerticalAreaGradient(
-                withAlpha(spec.resolvedColor, startAlpha),
-                withAlpha(spec.resolvedColor, endAlpha),
+                withAlpha(spec.resolvedAreaColor, startAlpha),
+                withAlpha(spec.resolvedAreaColor, endAlpha),
               ),
             },
           }
@@ -327,7 +337,7 @@ function buildCartesianOption(
     animationDurationUpdate: ctx.reducedMotion ? 0 : 180,
     grid: {
       left: gridPadding?.left ?? (isHorizontal ? 16 : ctx.isRtl ? 16 : 8),
-      right: gridPadding?.right ?? (isHorizontal ? 16 : ctx.isRtl ? 8 : 16),
+      right: gridPadding?.right ?? (isHorizontal ? 16 : ctx.isRtl ? 20 : 16),
       top: gridPadding?.top ?? (showLegend ? 32 : 12),
       bottom: gridPadding?.bottom ?? 8,
       outerBoundsMode: "same" as const,

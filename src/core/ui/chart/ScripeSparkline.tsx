@@ -63,7 +63,7 @@ function resolveToneColor(ctx: ChartThemeContext, tone: ScripeSparklineTone): st
       return ctx.inkMuted;
     case "accent":
     default:
-      return ctx.accentFillBorder;
+      return ctx.accentGraphic;
   }
 }
 
@@ -100,7 +100,7 @@ export function ScripeSparkline({
   const buildOption = useCallback(
     (ctx: ChartThemeContext): EChartsCoreOption => {
       const stroke = color
-        ? ctx.resolveColor(color, ctx.accentFillBorder)
+        ? ctx.resolveColor(color, ctx.accentGraphic)
         : resolveToneColor(ctx, tone);
       const areaFill = color ? stroke : tone === "accent" ? ctx.accentFill : stroke;
       const cats = normalized.map((_, idx) => labels?.[idx] ?? String(idx + 1));
@@ -178,7 +178,7 @@ export function ScripeSparkline({
                   ? {
                       areaStyle: {
                         color: createVerticalAreaGradient(
-                          withAlpha(areaFill, tone === "accent" && !color ? 0.34 : 0.28),
+                          withAlpha(areaFill, tone === "accent" && !color ? 0.36 : 0.28),
                           withAlpha(areaFill, 0.02),
                         ),
                       },

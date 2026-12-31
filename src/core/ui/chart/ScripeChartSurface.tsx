@@ -26,6 +26,8 @@ export interface ChartThemeContext {
   readonly accent: string;
   readonly accentFill: string;
   readonly accentFillBorder: string;
+  /** Vibrant graphic lime token (`accentFill` in Dark; sRGB 72% `accentFill` / 28% `accent` mix in Light). */
+  readonly accentGraphic: string;
   readonly onFill: string;
   readonly success: string;
   readonly warning: string;
@@ -122,6 +124,18 @@ function readThemeContext(
       getComputedStyle(element ?? document.documentElement).fontFamily) ||
     "sans-serif";
 
+  const isDark =
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+  const accent = resolveColor("var(--nx-accent)", "#a8d122");
+  const accentFill = resolveColor("var(--nx-accent-fill)", "#b6e61d");
+  const accentFillBorder = resolveColor(
+    "var(--nx-accent-fill-border, var(--nx-accent-fill))",
+    "#8eb818",
+  );
+  const accentGraphic = isDark
+    ? accentFill
+    : resolveColor(`color-mix(in srgb, ${accentFill} 72%, ${accent})`, "#9bc800");
+
   return {
     isRtl: direction === "rtl",
     direction,
@@ -133,12 +147,10 @@ function readThemeContext(
     surface: resolveColor("var(--nx-surface)", "#ffffff"),
     raised: resolveColor("var(--nx-raised)", "#f1f5f9"),
     popover: resolveColor("var(--nx-popover)", "#ffffff"),
-    accent: resolveColor("var(--nx-accent)", "#a8d122"),
-    accentFill: resolveColor("var(--nx-accent-fill)", "#b6e61d"),
-    accentFillBorder: resolveColor(
-      "var(--nx-accent-fill-border, var(--nx-accent-fill))",
-      "#8eb818",
-    ),
+    accent,
+    accentFill,
+    accentFillBorder,
+    accentGraphic,
     onFill: resolveColor("var(--nx-on-fill)", "#0a0b0d"),
     success: resolveColor("var(--nx-success)", "#127d57"),
     warning: resolveColor("var(--nx-warning-strong)", "#c98500"),
@@ -323,6 +335,9 @@ export function ScripeChartSurface({
         <div className="relative w-full">
           <div
             ref={hostRef}
+            // Keep Canvas host in LTR so Chromium does not inherit `ctx.direction = "rtl"`,
+            // which misaligns ZRender right-axis tick measurement and clips Arabic-Indic labels.
+            dir="ltr"
             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Hosts an interactive ECharts Canvas instance.
             role="img"
             aria-label={ariaLabel}

@@ -110,6 +110,11 @@ describe("css-color-resolver and runtime guards", () => {
     expect(resolveCanvasColor("var(--unresolved)", null, "#abcdef")).toBe("#abcdef");
     expect(resolveCanvasColor("var(--poison)", null, "#abcdef")).toBe("#abcdef");
     expect(resolveCanvasColor("expression(alert(1))", null, "#abcdef")).toBe("#abcdef");
+    // Simple sRGB color-mix evaluation so Canvas 2D never silently falls back to #000000
+    expect(resolveCanvasColor("color-mix(in srgb, #c6ff00 72%, #4c6200)")).toBe("rgb(164, 211, 0)");
+    expect(resolveCanvasColor("color-mix(in srgb, #ffffff 50%, #000000)")).toBe(
+      "rgb(128, 128, 128)",
+    );
   });
 
   it("applies clamped alpha to hex, rgb, and hsl color strings", () => {
@@ -303,6 +308,8 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
 
     const img = screen.getByRole("img", { name: "Tenant growth" });
     expect(img).toHaveAttribute("data-chart-renderer", "canvas");
+    // Canvas host stays LTR so Chromium does not inherit ctx.direction = "rtl"
+    expect(img).toHaveAttribute("dir", "ltr");
     expect(img.parentElement?.parentElement).toHaveAttribute("dir", "rtl");
 
     const option = setOptionMock.mock.calls[0][0] as {

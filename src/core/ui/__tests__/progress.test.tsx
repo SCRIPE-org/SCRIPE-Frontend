@@ -11,7 +11,9 @@ describe("Progress", () => {
     const bar = screen.getByRole("progressbar", { name: "Upload progress" });
     const indicator = bar.firstElementChild as HTMLElement;
     expect(indicator).not.toBeNull();
-    expect(PROGRESS_VARIANTS.default).toBe("bg-nx-accent dark:bg-nx-accent-fill");
+    expect(PROGRESS_VARIANTS.default).toBe(
+      "bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_72%,var(--nx-accent))] dark:bg-nx-accent-fill",
+    );
     expect(indicator.className).toContain(PROGRESS_VARIANTS.default);
     expect(indicator.className).toContain("rtl:origin-right");
     expect(indicator.className).toContain("motion-reduce:transition-none");
