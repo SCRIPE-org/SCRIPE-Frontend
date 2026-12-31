@@ -64,7 +64,10 @@ export function ApiKeyIntelligenceDeck({
       leading: <EntityIconTile icon={Icon} tone={tone} size="sm" />,
       value: item.requestsInPeriod,
       formattedValue: formatCompactCount(item.requestsInPeriod, language),
-      shareLabel: `(${Math.round(item.sharePct)}%)`,
+      shareLabel:
+        item.requestsInPeriod > 0 && Math.round(item.sharePct) === 0
+          ? "(<1%)"
+          : `(${Math.round(item.sharePct)}%)`,
       tone: item.isNearLimit ? "warning" : "accent",
       href: `/integrations/apikeys/${item.id}`,
     };
@@ -110,6 +113,7 @@ export function ApiKeyIntelligenceDeck({
                 height={210}
                 showLegend={false}
                 showLatestMarker
+                yTickFormatter={(value) => formatCompactCount(value, language)}
                 xTickFormatter={(value) => {
                   try {
                     return formatUtc(value, "MMM d");
@@ -185,10 +189,10 @@ export function ApiKeyIntelligenceDeck({
               <span className="flex min-w-0 items-center gap-2.5">
                 <EntityIconTile icon={Plus} tone="lime" size="sm" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-nx-ink">
+                  <span className="block line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                     {t("apikeys.flagship.intelligence.createAction")}
                   </span>
-                  <span className="block truncate text-xs font-normal text-nx-ink-3">
+                  <span className="block line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
                     {t("apikeys.flagship.intelligence.createActionHint")}
                   </span>
                 </span>
@@ -206,10 +210,10 @@ export function ApiKeyIntelligenceDeck({
             <span className="flex min-w-0 items-center gap-2.5">
               <EntityIconTile icon={AlertTriangle} tone="amber" size="sm" />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium text-nx-ink">
+                <span className="block line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                   {t("apikeys.flagship.intelligence.nearLimitAction")}
                 </span>
-                <span className="block truncate text-xs font-normal text-nx-ink-3">
+                <span className="block line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
                   {t("apikeys.flagship.intelligence.nearLimitActionHint")}
                 </span>
               </span>
@@ -227,10 +231,10 @@ export function ApiKeyIntelligenceDeck({
                 <span className="flex min-w-0 items-center gap-2.5">
                   <EntityIconTile icon={BookOpen} tone="sky" size="sm" />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-nx-ink">
+                    <span className="block line-clamp-2 whitespace-normal text-sm font-medium leading-snug text-nx-ink">
                       {t("apikeys.flagship.intelligence.docsAction")}
                     </span>
-                    <span className="block truncate text-xs font-normal text-nx-ink-3">
+                    <span className="block line-clamp-2 whitespace-normal text-xs font-normal leading-snug text-nx-ink-3">
                       {t("apikeys.flagship.intelligence.docsActionHint")}
                     </span>
                   </span>

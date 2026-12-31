@@ -583,6 +583,12 @@ export const en = {
         restricted: "Restricted",
         configured: "Configured",
         notConfigured: "Not configured",
+        details: {
+          daysRemaining: "{{count}} days remaining",
+          ipCount: "{{count}} IPs",
+          scopeCount: "{{count}} scopes",
+          daysOld: "{{count}} days old",
+        },
         recommendationsTitle: "Recommendations",
         fixAction: "Fix in edit",
         grades: {
@@ -590,6 +596,15 @@ export const en = {
           good: "Good",
           fair: "Fair",
           weak: "Weak",
+        },
+        auditActions: {
+          created: "Created",
+          updated: "Updated",
+          rotated: "Rotated",
+          revoked: "Revoked",
+          deleted: "Deleted",
+          scopes_updated: "Scopes updated",
+          owner_transferred: "Owner transferred",
         },
         severity: {
           high: "High",

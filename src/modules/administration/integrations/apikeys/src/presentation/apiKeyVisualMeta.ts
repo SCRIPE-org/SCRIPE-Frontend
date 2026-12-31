@@ -147,6 +147,21 @@ export function mapPostureToCardProps(
           ? t("apikeys.flagship.posture.configured")
           : t("apikeys.flagship.posture.notConfigured");
     } else if (
+      check.detailValue !== null &&
+      check.detailValue !== undefined &&
+      Number.isFinite(Number(check.detailValue))
+    ) {
+      const count = Math.max(0, Math.round(Number(check.detailValue)));
+      if (check.id === "expiration_bounded") {
+        detail = t("apikeys.flagship.posture.details.daysRemaining", { count });
+      } else if (check.id === "ip_allowlist") {
+        detail = t("apikeys.flagship.posture.details.ipCount", { count });
+      } else if (check.id === "least_privilege_scopes") {
+        detail = t("apikeys.flagship.posture.details.scopeCount", { count });
+      } else if (check.id === "rotation_freshness") {
+        detail = t("apikeys.flagship.posture.details.daysOld", { count });
+      }
+    } else if (
       check.id !== "rate_limit_configured" &&
       check.id !== "monthly_quota_configured" &&
       check.detailValue !== null &&

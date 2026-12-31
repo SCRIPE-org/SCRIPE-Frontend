@@ -81,7 +81,6 @@ export function ApiKeyPageSummary({
         value: activeSharePct,
         max: 100,
         variant: "default",
-        label: t("apikeys.flagship.kpi.activeKeys"),
       },
     },
     {

@@ -569,6 +569,12 @@ export const ar = {
         restricted: "مقيّد",
         configured: "مُعدّ",
         notConfigured: "غير مُعدّ",
+        details: {
+          daysRemaining: "متبقٍ {{count}} يوم",
+          ipCount: "{{count}} عنوان IP",
+          scopeCount: "{{count}} نطاق",
+          daysOld: "عمره {{count}} يوم",
+        },
         recommendationsTitle: "التوصيات",
         fixAction: "إصلاح في التعديل",
         grades: {
@@ -576,6 +582,15 @@ export const ar = {
           good: "جيد",
           fair: "متوسط",
           weak: "ضعيف",
+        },
+        auditActions: {
+          created: "إنشاء",
+          updated: "تحديث",
+          rotated: "تدوير",
+          revoked: "إلغاء",
+          deleted: "حذف",
+          scopes_updated: "تحديث النطاقات",
+          owner_transferred: "نقل المسؤول",
         },
         severity: {
           high: "مرتفع",

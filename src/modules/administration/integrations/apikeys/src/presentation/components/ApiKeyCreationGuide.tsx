@@ -544,39 +544,41 @@ export function ApiKeyCreationGuide(props: CreationProps) {
                             {label("additional")}
                           </h3>
                         )}
-                        {step === "security" && "rateLimitPerMinute" in values && (
-                          <div className="col-span-full space-y-1.5">
-                            <Label htmlFor="rateLimitProfile">{t("apikeys.stats.rateLimit")}</Label>
-                            <Select
-                              value={activeRateProfileId}
-                              disabled={busy || locked}
-                              onValueChange={(next) => {
-                                if (next === "custom") return;
-                                const profile = API_KEY_RATE_LIMIT_PROFILES.find(
-                                  (p) => p.id === next,
-                                );
-                                if (!profile) return;
-                                guide.change("rateLimitPerMinute", profile.requestsPerMinute);
-                              }}
-                            >
-                              <SelectTrigger id="rateLimitProfile" className="bg-nx-surface">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {API_KEY_RATE_LIMIT_PROFILES.map((profile) => (
-                                  <SelectItem key={profile.id} value={profile.id}>
-                                    {t(`apikeys.flagship.rateLimitProfiles.${profile.id}`)}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        )}
                         {editableFields.map((field) => (
                           <div
                             key={field.name}
                             className={`min-w-0 ${field.name === "expiryDays" ? "col-span-full" : ""}`}
                           >
+                            {step === "security" && field.name === "rateLimitPerMinute" && (
+                              <div className="mb-3 space-y-1.5">
+                                <Label htmlFor="rateLimitProfile">
+                                  {t("apikeys.stats.rateLimit")}
+                                </Label>
+                                <Select
+                                  value={activeRateProfileId}
+                                  disabled={busy || locked}
+                                  onValueChange={(next) => {
+                                    if (next === "custom") return;
+                                    const profile = API_KEY_RATE_LIMIT_PROFILES.find(
+                                      (p) => p.id === next,
+                                    );
+                                    if (!profile) return;
+                                    guide.change("rateLimitPerMinute", profile.requestsPerMinute);
+                                  }}
+                                >
+                                  <SelectTrigger id="rateLimitProfile" className="bg-nx-surface">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {API_KEY_RATE_LIMIT_PROFILES.map((profile) => (
+                                      <SelectItem key={profile.id} value={profile.id}>
+                                        {t(`apikeys.flagship.rateLimitProfiles.${profile.id}`)}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            )}
                             {field.name === "expiryDays" ? (
                               <div data-field-name="expiryDays" className="min-w-0 space-y-2">
                                 <div className="flex items-center justify-between gap-2">

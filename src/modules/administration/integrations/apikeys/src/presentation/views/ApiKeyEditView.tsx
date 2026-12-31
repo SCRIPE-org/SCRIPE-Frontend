@@ -350,7 +350,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
               <VisualOptionCardGrid
                 options={useCaseCards}
                 value={draft.useCase ?? "custom"}
-                columns={4}
+                columns={3}
                 ariaLabel={t("apikeys.flagship.wizard.useCaseStepLabel")}
                 onChange={(uc) => vm.selectUseCase(uc)}
               />
@@ -539,7 +539,7 @@ function ApiKeyEditSession({ id }: { id: string }) {
           >
             {!restricted("rateLimitPerMinute") && (
               <div className="space-y-1.5">
-                <Label htmlFor="edit-rate-profile">{t("apikeys.settings.rateLimit")}</Label>
+                <Label htmlFor="edit-rate-profile">{t("apikeys.stats.rateLimit")}</Label>
                 <Select
                   value={vm.rateLimitProfileId}
                   disabled={disabled}

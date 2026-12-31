@@ -267,9 +267,17 @@ function KeyDetail({
   const auditItems: AuditTimelineListItem[] = (insights?.auditTimeline ?? []).map((event) => {
     const style = resolveAuditIcon(event.action);
     const relative = formatRelativeAge(event.occurredAtUtc, language);
+    const normalizedAction = event.action
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_");
+    const actionKey = `apikeys.flagship.posture.auditActions.${normalizedAction}`;
+    const localizedAction = t(actionKey);
+    const badgeLabel =
+      localizedAction && localizedAction !== actionKey ? localizedAction : event.action;
     return {
       id: event.encryptedEventId,
-      badgeLabel: event.action,
+      badgeLabel,
       badgeTone:
         style.dotTone === "danger"
           ? "danger"
@@ -591,6 +599,7 @@ function KeyDetail({
                         height={180}
                         showLegend={false}
                         showLatestMarker
+                        yTickFormatter={(val) => formatCompactCount(val, language)}
                         xTickFormatter={(val) => {
                           try {
                             return formatUtc(val, "MMM d");
@@ -645,17 +654,23 @@ function KeyDetail({
           )}
 
           {showInsightsWidgets && (
-            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+            <div className="grid min-w-0 gap-4 lg:grid-cols-12">
               {showActivity && (
-                <ApiKeyRecentActivityCard
-                  items={insights.recentActivity}
-                  isLoading={insightsVm.isLoading}
-                  onViewAll={() =>
-                    activityLogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-                  }
-                />
+                <div className="min-w-0 lg:col-span-7">
+                  <ApiKeyRecentActivityCard
+                    items={insights.recentActivity}
+                    isLoading={insightsVm.isLoading}
+                    onViewAll={() =>
+                      activityLogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    }
+                  />
+                </div>
               )}
-              <Card className="min-w-0 gap-0">
+              <Card
+                className={
+                  showActivity ? "min-w-0 gap-0 lg:col-span-5" : "min-w-0 gap-0 lg:col-span-12"
+                }
+              >
                 <CardHeader className="border-b border-nx-line px-4 py-3 sm:px-5">
                   <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
                     <History
