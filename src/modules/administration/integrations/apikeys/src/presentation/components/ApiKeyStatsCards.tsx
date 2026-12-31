@@ -16,28 +16,24 @@ interface ApiKeyStatsCardsProps {
 
 function Metric({
   icon: Icon,
-  tint,
   label,
   value,
   children,
 }: {
   icon: LucideIcon;
-  tint: string;
   label: string;
   value: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0 rounded-nx-lg border border-nx-line bg-nx-surface p-3 [overflow-wrap:anywhere] md:p-4">
-      <dt className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
-        <span className={`grid size-8 shrink-0 place-items-center rounded-nx-md ${tint}`}>
-          <Icon className="size-4.5" aria-hidden="true" />
-        </span>
-        {label}
+    <div className="min-w-0 rounded-nx-lg border border-nx-line bg-nx-surface p-4 transition-colors duration-nx-micro hover:border-nx-line-hi [overflow-wrap:anywhere]">
+      <dt className="flex items-center justify-between gap-2 text-xs font-medium text-nx-ink-2">
+        <span className="min-w-0">{label}</span>
+        <Icon className="size-4 shrink-0 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
       </dt>
-      <dd className="mt-1 space-y-1.5 tabular-nums">
-        <div className="text-xl font-bold leading-tight text-nx-ink md:text-2xl">{value}</div>
-        {children && <div className="text-xs leading-relaxed text-nx-ink-2">{children}</div>}
+      <dd className="mt-2 space-y-1 tabular-nums">
+        <div className="text-2xl font-semibold leading-tight text-nx-ink">{value}</div>
+        {children && <div className="text-xs leading-relaxed text-nx-ink-3">{children}</div>}
       </dd>
     </div>
   );
@@ -125,12 +121,7 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
   return (
     <dl className={`grid min-w-0 gap-3 ${columns}`}>
       {showTotal && (
-        <Metric
-          icon={Activity}
-          tint="bg-nx-accent-wash text-nx-accent"
-          label={t("apikeys.stats.totalHits")}
-          value={number.format(total)}
-        >
+        <Metric icon={Activity} label={t("apikeys.stats.totalHits")} value={number.format(total)}>
           {usage.state === "unconfirmed" && (
             <div className="text-nx-warning-strong">
               {t("apikeys.stats.successRateUnconfirmed")}
@@ -146,7 +137,6 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
       {showSuccess && (
         <Metric
           icon={CircleCheck}
-          tint="bg-success/10 text-success"
           label={t("apikeys.stats.successRate")}
           value={
             <bdi className={successTone}>
@@ -172,7 +162,6 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
       {showQuota && (
         <Metric
           icon={Gauge}
-          tint="bg-nx-info/10 text-nx-info"
           label={t(quota == null ? "apikeys.stats.monthRequests" : "apikeys.stats.monthlyQuota")}
           value={
             quota == null ? (
@@ -208,23 +197,24 @@ export function ApiKeyStatsCards({ stats, isLoading }: ApiKeyStatsCardsProps) {
       {showLatency && (
         <Metric
           icon={Timer}
-          tint="bg-nx-warning/10 text-nx-warning-strong"
           label={t("apikeys.stats.avgResponse")}
           value={
             <>
               <bdi>{decimal.format(avgResponseTimeMs)}</bdi>{" "}
-              <span className="text-sm font-medium">{t("apikeys.stats.milliseconds")}</span>
+              <span className="text-sm font-medium text-nx-ink-2">
+                {t("apikeys.stats.milliseconds")}
+              </span>
             </>
           }
         >
           {showRate && (
-            <>
-              {t("apikeys.stats.rateLimit")}{" "}
+            <span className="inline-flex flex-wrap items-center gap-1">
+              <span>{t("apikeys.stats.rateLimit")}</span>
               <bdi dir="ltr">
                 {number.format(currentMinuteHits)} / {number.format(effectiveRateLimitPerMinute)}
               </bdi>
-              {t("apikeys.stats.perMin")}
-            </>
+              <span>{t("apikeys.stats.perMin")}</span>
+            </span>
           )}
         </Metric>
       )}

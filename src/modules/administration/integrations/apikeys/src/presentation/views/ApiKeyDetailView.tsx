@@ -168,7 +168,7 @@ function KeyDetail({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-3.5 bg-nx-ground pb-4">
+    <div className="flex min-w-0 flex-1 flex-col gap-4 bg-nx-ground pb-4">
       <ApiKeyHeroBand
         detail={detail}
         isRotating={vm.isRotating}

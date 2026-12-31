@@ -125,23 +125,23 @@ export function ApiKeyHeroBand({
         variant="ghost"
         size="sm"
         onClick={() => router.push("/integrations/apikeys")}
-        className="-ms-3 gap-2 text-nx-ink-2"
+        className="-ms-2 h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-3 hover:text-nx-ink"
       >
-        <BackIcon className="h-4 w-4" aria-hidden="true" />
+        <BackIcon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
         {t("apikeys.backToList")}
       </Button>
 
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
-          <span className="shrink-0 rounded-nx-lg border border-nx-line bg-nx-accent-fill/20 p-2.5 text-nx-accent sm:p-3">
-            <KeyRound aria-hidden="true" className="size-6" />
+          <span className="grid size-11 shrink-0 place-items-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink">
+            <KeyRound aria-hidden="true" className="size-5" strokeWidth={1.75} />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1
                 ref={headingRef}
                 tabIndex={-1}
-                className="min-w-0 text-xl font-bold leading-tight text-nx-ink [overflow-wrap:anywhere] md:text-3xl ltr:tracking-tight"
+                className="min-w-0 text-2xl font-semibold leading-tight text-nx-ink outline-none focus:outline-none focus-visible:outline-none [overflow-wrap:anywhere]"
               >
                 <bdi>
                   {isRestricted("name")
@@ -160,7 +160,7 @@ export function ApiKeyHeroBand({
               )}
             </div>
             {!isRestricted("description") && detail.description && (
-              <p className="mt-1 text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
+              <p className="mt-0.5 text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
                 <bdi>{detail.description}</bdi>
               </p>
             )}
@@ -175,9 +175,11 @@ export function ApiKeyHeroBand({
                 onClick={onRotate}
                 disabled={actionsDisabled || rotationUnconfirmed}
                 loading={isRotating}
-                className="min-h-11 grow gap-2 md:min-h-9"
+                className="min-h-9 grow gap-2 font-medium"
               >
-                {!isRotating && <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+                {!isRotating && (
+                  <RotateCcw className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                )}
                 {t("apikeys.rotateKey")}
               </Button>
             )}
@@ -188,9 +190,9 @@ export function ApiKeyHeroBand({
                 onClick={onRevoke}
                 disabled={actionsDisabled}
                 loading={isRevoking}
-                className="min-h-11 grow gap-2 border-destructive/40 bg-destructive/5 text-destructive hover:border-destructive hover:bg-destructive/10 md:min-h-9"
+                className="min-h-9 grow gap-2 border-destructive/40 bg-destructive/5 font-medium text-destructive hover:border-destructive hover:bg-destructive/10"
               >
-                {!isRevoking && <Ban className="h-3.5 w-3.5" aria-hidden="true" />}
+                {!isRevoking && <Ban className="size-3.5" strokeWidth={1.75} aria-hidden="true" />}
                 {t("apikeys.revoke")}
               </Button>
             )}
@@ -198,42 +200,55 @@ export function ApiKeyHeroBand({
         )}
       </div>
 
-      <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-y-3 rounded-nx-lg border border-nx-line bg-nx-surface py-3 empty:hidden">
+      <dl className="mt-4 grid grid-cols-1 divide-y divide-nx-line rounded-nx-lg border border-nx-line bg-nx-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:rtl:divide-x-reverse empty:hidden">
         {prefix && (
-          <div className="relative ms-4 w-fit pe-12">
-            <dt className="text-xs font-medium text-nx-ink-2">{t("apikeys.prefix")}</dt>
-            <dd className="mt-1 text-sm font-medium text-nx-ink">
-              <code dir="ltr">{prefix}…</code>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleCopy}
-                aria-label={t("apikeys.copyPrefix")}
-                className="absolute end-0 top-1/2 h-11 w-11 -translate-y-1/2 p-0 text-nx-ink-2 md:h-9 md:w-9"
-              >
-                {copied ? (
-                  <Check className="h-4 w-4 text-success" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                )}
-              </Button>
-            </dd>
+          <div className="flex items-center gap-3 px-4 py-3">
+            <KeyRound
+              aria-hidden="true"
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0 flex-1">
+              <dt className="text-xs text-nx-ink-3">{t("apikeys.prefix")}</dt>
+              <dd className="mt-0.5 flex items-center gap-1.5">
+                <code
+                  dir="ltr"
+                  className="truncate rounded-nx-sm bg-nx-raised px-1.5 py-0.5 font-mono text-xs font-medium text-nx-ink"
+                >
+                  {prefix}…
+                </code>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleCopy}
+                  aria-label={t("apikeys.copyPrefix")}
+                  className="size-7 shrink-0 p-0 text-nx-ink-3 hover:text-nx-ink"
+                >
+                  {copied ? (
+                    <Check className="size-3.5 text-success" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </Button>
+              </dd>
+            </div>
           </div>
         )}
         {dates.map(({ field, label, value, fallback, icon: Icon }) =>
           !isRestricted(field) && (value || fallback) ? (
-            <div
-              key={field}
-              className="grid grid-cols-[auto_1fr] items-center gap-x-3 border-nx-line px-4 sm:border-s sm:first:border-s-0"
-            >
-              <dt className="col-span-2 grid grid-cols-subgrid text-xs font-medium text-nx-ink-2">
-                <Icon aria-hidden="true" className="size-6 translate-y-3 text-nx-accent" />
-                {label}
-              </dt>
-              <dd className="col-start-2 text-sm font-medium tabular-nums text-nx-ink">
-                {value ? <ApiKeyTimestamp value={value} format={timeFormat} /> : fallback}
-              </dd>
+            <div key={field} className="flex items-center gap-3 px-4 py-3">
+              <Icon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-nx-ink-3"
+                strokeWidth={1.75}
+              />
+              <div className="min-w-0 flex-1">
+                <dt className="text-xs text-nx-ink-3">{label}</dt>
+                <dd className="mt-0.5 text-sm font-medium tabular-nums text-nx-ink">
+                  {value ? <ApiKeyTimestamp value={value} format={timeFormat} /> : fallback}
+                </dd>
+              </div>
             </div>
           ) : null,
         )}
