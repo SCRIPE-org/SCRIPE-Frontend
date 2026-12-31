@@ -5,6 +5,12 @@
  */
 
 import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
+import type {
+  ApiKeyEnvironment,
+  ApiKeyIconColor,
+  ApiKeyIconKey,
+  ApiKeyUseCase,
+} from "./ApiKeyMetadata";
 
 /** Match grants case-insensitively, retaining the first spelling for display and edits. */
 export function indexApiKeyScopes(codes: readonly string[]) {
@@ -20,9 +26,21 @@ export function indexApiKeyScopes(codes: readonly string[]) {
 export interface ApiKeyData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
+  description?: string;
   prefix: string;
   scopes?: string;
   createdAt: string | undefined;
+  lastUsedAt?: string | null;
+  environment?: ApiKeyEnvironment;
+  useCase?: ApiKeyUseCase;
+  iconKey?: ApiKeyIconKey;
+  iconColor?: ApiKeyIconColor;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
 }
 
 /**
@@ -36,6 +54,9 @@ export class ApiKey {
   }
   get name(): string {
     return this.data.name;
+  }
+  get description(): string | undefined {
+    return this.data.description;
   }
   get prefix(): string {
     return this.data.prefix;
@@ -54,6 +75,39 @@ export class ApiKey {
   }
   get createdAt(): string | undefined {
     return this.data.createdAt;
+  }
+  get lastUsedAt(): string | null | undefined {
+    return this.data.lastUsedAt;
+  }
+  get environment(): ApiKeyEnvironment | undefined {
+    return this.data.environment;
+  }
+  get useCase(): ApiKeyUseCase | undefined {
+    return this.data.useCase;
+  }
+  get iconKey(): ApiKeyIconKey | undefined {
+    return this.data.iconKey;
+  }
+  get iconColor(): ApiKeyIconColor | undefined {
+    return this.data.iconColor;
+  }
+  get ownerUserId(): string | null | undefined {
+    return this.data.ownerUserId;
+  }
+  get ownerName(): string | null | undefined {
+    return this.data.ownerName;
+  }
+  get ownerEmail(): string | null | undefined {
+    return this.data.ownerEmail;
+  }
+  get ownerInitials(): string | null | undefined {
+    return this.data.ownerInitials;
+  }
+  get notifyOnExpiry(): boolean | undefined {
+    return this.data.notifyOnExpiry;
+  }
+  get notifyOnUnusualActivity(): boolean | undefined {
+    return this.data.notifyOnUnusualActivity;
   }
 
   // Computed properties aligned with apiKeyStatus so omitted/unknown lifecycle fields stay false.
@@ -90,9 +144,17 @@ export interface CreateApiKeyRequest {
   scopes: string;
   expiryDays: number | null;
   description?: string;
+  environment?: ApiKeyEnvironment;
+  useCase?: ApiKeyUseCase | null;
+  iconKey?: ApiKeyIconKey | null;
+  iconColor?: ApiKeyIconColor | null;
   rateLimitPerMinute?: number | null;
   monthlyQuota?: number | null;
   ipWhitelist?: string;
+  allowedOrigins?: string | null;
+  ownerUserId?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
 }
 
 /**

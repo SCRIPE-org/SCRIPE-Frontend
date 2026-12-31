@@ -8,6 +8,12 @@ import type { ApiKeyDetailData } from "../../domain/entities/ApiKeyDetail";
 import type { ApiKeyStatsData } from "../../domain/entities/ApiKeyStats";
 import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
+import {
+  mapApiKeyEnvironment,
+  mapApiKeyIconColor,
+  mapApiKeyIconKey,
+  mapApiKeyUseCase,
+} from "./ApiKeyInsightsMapper";
 
 function measurement(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
@@ -53,6 +59,29 @@ export class ApiKeyDetailMapper {
         dto.ipWhitelist === null || typeof dto.ipWhitelist === "string"
           ? dto.ipWhitelist
           : undefined,
+      allowedOrigins:
+        dto.allowedOrigins === null || typeof dto.allowedOrigins === "string"
+          ? dto.allowedOrigins
+          : undefined,
+      environment: mapApiKeyEnvironment(dto.environment),
+      useCase: dto.useCase === null ? null : mapApiKeyUseCase(dto.useCase),
+      iconKey: dto.iconKey === null ? null : mapApiKeyIconKey(dto.iconKey),
+      iconColor: dto.iconColor === null ? null : mapApiKeyIconColor(dto.iconColor),
+      ownerUserId:
+        dto.ownerUserId === null || typeof dto.ownerUserId === "string"
+          ? dto.ownerUserId
+          : undefined,
+      ownerName:
+        dto.ownerName === null || typeof dto.ownerName === "string" ? dto.ownerName : undefined,
+      ownerEmail:
+        dto.ownerEmail === null || typeof dto.ownerEmail === "string" ? dto.ownerEmail : undefined,
+      ownerInitials:
+        dto.ownerInitials === null || typeof dto.ownerInitials === "string"
+          ? dto.ownerInitials
+          : undefined,
+      notifyOnExpiry: typeof dto.notifyOnExpiry === "boolean" ? dto.notifyOnExpiry : undefined,
+      notifyOnUnusualActivity:
+        typeof dto.notifyOnUnusualActivity === "boolean" ? dto.notifyOnUnusualActivity : undefined,
       // Omitted fields are not proof of an empty audit history.
       scopeChanges: Array.isArray(dto.scopeChanges)
         ? dto.scopeChanges

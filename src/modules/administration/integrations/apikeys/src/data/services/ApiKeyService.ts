@@ -2,8 +2,19 @@ import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import type { IApiKeyService } from "../../domain/interfaces/IApiKeyService";
 import type { ApiKeyDto } from "../models/ApiKeyDto";
+import type { ApiKeyDashboardSummaryDto } from "../models/ApiKeyInsightsDto";
 import type { CreateApiKeyRequest, CreateApiKeyResult } from "../../domain/entities/ApiKey";
+import type {
+  ApiKeyDashboardSummary,
+  ApiKeyDashboardSummaryParams,
+} from "../../domain/entities/ApiKeyInsights";
+import { ApiKeyInsightsMapper } from "../mappers/ApiKeyInsightsMapper";
 import { API_KEYS_ENDPOINTS } from "./apikeys.endpoints";
+
+function clampDays(days?: number): number {
+  if (typeof days !== "number" || !Number.isFinite(days)) return 30;
+  return Math.min(90, Math.max(1, Math.round(days)));
+}
 
 /**
  * Documentation for module export
@@ -33,5 +44,16 @@ export class ApiKeyService implements IApiKeyService {
     await this.api.delete(API_KEYS_ENDPOINTS.REVOKE(id), undefined, {
       idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID(),
     });
+  }
+
+  async getDashboardSummary(
+    params?: ApiKeyDashboardSummaryParams,
+  ): Promise<ApiKeyDashboardSummary> {
+    const url = buildUrl(API_KEYS_ENDPOINTS.DASHBOARD_SUMMARY, {
+      days: clampDays(params?.days),
+      environment: params?.environment,
+    });
+    const dto = await this.api.get<ApiKeyDashboardSummaryDto>(url);
+    return ApiKeyInsightsMapper.toDashboardSummary(dto);
   }
 }

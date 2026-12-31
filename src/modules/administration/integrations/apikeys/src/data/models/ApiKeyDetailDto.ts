@@ -31,6 +31,17 @@ export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
   ipWhitelist?: string | null;
+  allowedOrigins?: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
   scopeChanges?: ApiKeyScopeChangeDto[];
 }
 

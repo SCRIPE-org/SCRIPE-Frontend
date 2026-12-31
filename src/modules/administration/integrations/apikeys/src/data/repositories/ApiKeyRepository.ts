@@ -1,6 +1,10 @@
 import type { IApiKeyRepository } from "../../domain/interfaces/IApiKeyRepository";
 import type { IApiKeyService } from "../../domain/interfaces/IApiKeyService";
 import type { CreateApiKeyRequest, CreateApiKeyResult } from "../../domain/entities/ApiKey";
+import type {
+  ApiKeyDashboardSummary,
+  ApiKeyDashboardSummaryParams,
+} from "../../domain/entities/ApiKeyInsights";
 import { ApiKey } from "../../domain/entities/ApiKey";
 import { ApiKeyMapper } from "../mappers/ApiKeyMapper";
 
@@ -28,5 +32,11 @@ export class ApiKeyRepository implements IApiKeyRepository {
 
   async revoke(id: string, idempotencyKey?: string): Promise<void> {
     await this.service.revoke(id, idempotencyKey);
+  }
+
+  async getDashboardSummary(
+    params?: ApiKeyDashboardSummaryParams,
+  ): Promise<ApiKeyDashboardSummary> {
+    return this.service.getDashboardSummary(params);
   }
 }

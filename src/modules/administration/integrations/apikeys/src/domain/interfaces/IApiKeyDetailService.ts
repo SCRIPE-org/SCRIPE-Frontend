@@ -2,6 +2,7 @@ import type { ApiKeyDetailData, UpdateApiKeyDetailRequest } from "../entities/Ap
 import type { ApiKeyStatsData } from "../entities/ApiKeyStats";
 import type { ApiKeyChartDataPoint } from "../entities/ApiKeyChartData";
 import type { ApiKeyActivityEntry } from "../entities/ApiKeyActivity";
+import type { ApiKeyInsights, ApiKeyInsightsParams } from "../entities/ApiKeyInsights";
 import type { CreateApiKeyResult } from "../entities/ApiKey";
 
 /**
@@ -43,5 +44,6 @@ export interface IApiKeyDetailService {
     id: string,
     params: ActivityParams,
   ): Promise<{ items: ApiKeyActivityEntry[]; totalCount: number }>;
+  getInsights(id: string, params?: ApiKeyInsightsParams): Promise<ApiKeyInsights>;
   deletePermanently(id: string, idempotencyKey?: string): Promise<void>;
 }
