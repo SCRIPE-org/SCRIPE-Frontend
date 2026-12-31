@@ -102,6 +102,40 @@ export function formatCompactCount(value: number, language: string): string {
   return /[\u0590-\u08FF]/.test(formatted) ? `\u2067${formatted}\u2069` : formatted;
 }
 
+function chartDateLocale(language: string): string {
+  return language.toLowerCase().startsWith("ar") ? "ar-EG-u-nu-latn" : "en-US";
+}
+
+export function formatLocalizedChartDate(isoDate: string, language: string): string {
+  const parsed = Date.parse(isoDate);
+  if (!Number.isFinite(parsed)) return isoDate;
+  return new Intl.DateTimeFormat(chartDateLocale(language), {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(parsed));
+}
+
+export function formatLocalizedChartTooltipDate(isoDate: string, language: string): string {
+  const parsed = Date.parse(isoDate);
+  if (!Number.isFinite(parsed)) return isoDate;
+  return new Intl.DateTimeFormat(chartDateLocale(language), {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(parsed));
+}
+
+export function formatShortHumanDate(date: Date, language: string): string {
+  return new Intl.DateTimeFormat(chartDateLocale(language), {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 export function formatFullCount(value: number, language: string): string {
   if (!Number.isFinite(value)) return "—";
   return new Intl.NumberFormat(resolveIntlLocale(language)).format(Math.round(value));

@@ -19,8 +19,8 @@ function Scope({
       dir="ltr"
       className={
         inline
-          ? "min-w-0 max-w-full shrink whitespace-nowrap rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-1.5 py-0.5 font-mono text-[11px] font-medium leading-tight text-nx-ink-2"
-          : "min-w-0 max-w-full whitespace-normal rounded-md border border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-raised/70 px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
+          ? "min-w-0 max-w-full shrink whitespace-nowrap rounded-md border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-1.5 py-0.5 font-mono text-[11px] font-normal leading-tight text-nx-ink-2"
+          : "min-w-0 max-w-full whitespace-normal rounded-md border-transparent bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,var(--nx-surface))] px-2 py-0.5 font-mono text-xs font-normal text-nx-ink-2 [overflow-wrap:anywhere]"
       }
     >
       {preview ? (

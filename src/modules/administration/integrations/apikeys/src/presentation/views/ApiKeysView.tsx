@@ -33,12 +33,11 @@ import { Button } from "@core/ui/button";
 import { CopyIdInline } from "@core/ui/copy-id-inline";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { ApiKeyScopeFilter } from "../components/ApiKeyScopeFilter";
-import { KeyRound, Plus, RefreshCw, X } from "lucide-react";
+import { Ban, KeyRound, Plus, RefreshCw, X } from "lucide-react";
 import {
   formatCompactCount,
   resolveApiKeyEnvironmentBadgeVariant,
   resolveApiKeyIcon,
-  resolveApiKeyIconTone,
 } from "../apiKeyVisualMeta";
 
 // Keep scope and environment filters visible beside search on desktop and below search on phones.
@@ -125,6 +124,7 @@ export function ApiKeysView() {
     generatedKey,
     clearGeneratedKey,
     revoke,
+    revokeMany,
     revokeBlocked,
     hideStatus,
     hideName,
@@ -132,6 +132,11 @@ export function ApiKeysView() {
     scopeCodes,
     selectedScope,
     selectScope,
+    ownerOptions,
+    selectedOwner,
+    selectOwner,
+    selectedIds,
+    setSelectedIds,
     pageItems,
     selectedStatus,
     selectStatus,
@@ -150,7 +155,11 @@ export function ApiKeysView() {
 
   const canSearch = canView && !hideName;
   const canRevokeRow = canRevoke && !hideStatus;
-  const searching = !!vm.searchValue.trim() || selectedScope !== null || selectedEnv !== null;
+  const searching =
+    !!vm.searchValue.trim() ||
+    selectedScope !== null ||
+    selectedEnv !== null ||
+    selectedOwner !== null;
   const { inlineFilters, attachTrigger, restoreAfterClose, rememberHiddenTrigger } =
     useScopePlacement();
 
@@ -191,6 +200,28 @@ export function ApiKeysView() {
     </Select>
   );
 
+  const ownerFilter = canView && (
+    <Select
+      value={selectedOwner ?? "all"}
+      onValueChange={(value) => selectOwner(value === "all" ? null : value)}
+    >
+      <SelectTrigger
+        aria-label={t("apikeys.flagship.table.ownerFilter")}
+        className="h-9 w-[144px] bg-nx-surface text-xs"
+      >
+        <SelectValue placeholder={t("apikeys.flagship.table.allOwners")} />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{t("apikeys.flagship.table.allOwners")}</SelectItem>
+        {ownerOptions.map((owner) => (
+          <SelectItem key={owner.userId} value={owner.userId}>
+            {owner.displayName}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
   const scopeFilter = canView && scopeCodes.length > 0 && (
     <ApiKeyScopeFilter
       triggerRef={attachTrigger}
@@ -218,6 +249,24 @@ export function ApiKeysView() {
       onDensityChange: undefined,
       searchValue: canSearch ? vm.searchValue : "",
       restrictedFields: hideStatus ? [...integrationFields, "status"] : integrationFields,
+      selectable: canRevokeRow,
+      selectedIds,
+      onSelectionChange: setSelectedIds,
+      onClearSelection: () => setSelectedIds([]),
+      bulkActions: canRevokeRow
+        ? [
+            {
+              label: t("apikeys.flagship.table.bulkRevoke"),
+              variant: "destructive",
+              icon: <Ban className="size-3.5" aria-hidden="true" />,
+              confirmTitle: t("apikeys.flagship.table.bulkRevokeTitle"),
+              confirmDescription: t("apikeys.flagship.table.bulkRevokeDesc"),
+              onClick: async (ids: string[]) => {
+                await revokeMany(ids);
+              },
+            },
+          ]
+        : undefined,
     },
     clientSideSorting: true,
     searchConfig: {
@@ -229,6 +278,7 @@ export function ApiKeysView() {
     toolbarFilters: inlineFilters && (
       <div className="flex items-center gap-2">
         {envFilter}
+        {ownerFilter}
         {scopeFilter}
       </div>
     ),
@@ -238,11 +288,25 @@ export function ApiKeysView() {
         nearLimitOnly ||
         selectedScope ||
         selectedEnv ||
-        (!inlineFilters && (scopeFilter || envFilter))
+        selectedOwner ||
+        (!inlineFilters && (scopeFilter || envFilter || ownerFilter))
       ) && (
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
           {!inlineFilters && envFilter}
+          {!inlineFilters && ownerFilter}
           {!inlineFilters && scopeFilter}
+          {selectedOwner && (
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              className="gap-2"
+              onClick={() => selectOwner(null)}
+            >
+              {ownerOptions.find((o) => o.userId === selectedOwner)?.displayName ?? selectedOwner}
+              <X className="size-4" aria-hidden="true" />
+            </Button>
+          )}
           {nearLimitOnly && (
             <Button
               size="sm"
@@ -369,26 +433,21 @@ export function ApiKeysView() {
         label: t("apikeys.flagship.table.name"),
         sortable: true,
         priority: "core",
-        width: "226px",
-        minWidth: 220,
-        maxWidth: 240,
+        width: "198px",
+        minWidth: 194,
+        maxWidth: 232,
         className: "overflow-hidden",
         render: (_val: unknown, item: ApiKey) => {
           const icon = resolveApiKeyIcon(item.iconKey, item.useCase);
-          const iconTone = resolveApiKeyIconTone(
-            item.iconColor,
-            item.useCase,
-            hideStatus ? "unknown" : item.status,
-          );
           return (
             <CellIdentity
               icon={icon}
-              iconTone={iconTone}
+              iconAppearance="plain"
               primary={<bdi>{item.name || t("apikeys.untitled")}</bdi>}
               secondary={item.description}
               href={canView ? `/integrations/apikeys/${item.id}` : undefined}
               title={item.name || undefined}
-              className="max-w-[202px]"
+              className="max-w-[182px]"
             />
           );
         },
@@ -397,9 +456,9 @@ export function ApiKeysView() {
         key: "prefix",
         label: t("apikeys.flagship.table.prefix"),
         priority: "core",
-        width: "164px",
-        minWidth: 158,
-        maxWidth: 176,
+        width: "150px",
+        minWidth: 146,
+        maxWidth: 170,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
           if (!item.prefix || isPrefixRestricted) {
@@ -421,8 +480,8 @@ export function ApiKeysView() {
         key: "environment",
         label: t("apikeys.flagship.table.environment"),
         priority: "core",
-        width: "92px",
-        minWidth: 88,
+        width: "90px",
+        minWidth: 86,
         maxWidth: 108,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
@@ -441,8 +500,8 @@ export function ApiKeysView() {
         key: "scopes",
         label: t("apikeys.flagship.table.scopes"),
         priority: "core",
-        width: "146px",
-        minWidth: 142,
+        width: "142px",
+        minWidth: 138,
         maxWidth: 168,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => <ApiKeyScopesCell scopes={item.scopesList} />,
@@ -451,8 +510,8 @@ export function ApiKeysView() {
         key: "usage30d",
         label: t("apikeys.flagship.table.usage30d"),
         priority: "core",
-        width: "108px",
-        minWidth: 104,
+        width: "106px",
+        minWidth: 102,
         maxWidth: 124,
         render: (_val: unknown, item: ApiKey) => {
           const usage = dashboard.usageByKeyId.get(item.id);
@@ -490,8 +549,8 @@ export function ApiKeysView() {
         key: "status",
         label: t("apikeys.flagship.table.status"),
         priority: "core",
-        width: "96px",
-        minWidth: 92,
+        width: "94px",
+        minWidth: 90,
         maxWidth: 112,
         className: "whitespace-nowrap",
         render: (_val: unknown, item: ApiKey) => {
@@ -516,8 +575,8 @@ export function ApiKeysView() {
         key: "expiresAt",
         label: t("apikeys.flagship.table.expiresAt"),
         priority: "secondary",
-        width: "86px",
-        minWidth: 82,
+        width: "84px",
+        minWidth: 80,
         maxWidth: 100,
         className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>
@@ -538,8 +597,8 @@ export function ApiKeysView() {
         key: "createdAt",
         label: t("apikeys.flagship.table.created"),
         priority: "secondary",
-        width: "86px",
-        minWidth: 82,
+        width: "84px",
+        minWidth: 80,
         maxWidth: 100,
         className: "whitespace-nowrap px-2",
         render: (_val: unknown, item: ApiKey) =>

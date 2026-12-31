@@ -2,13 +2,13 @@
 
 import { Activity, AlertTriangle, KeyRound, ShieldOff, Zap } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatUtc, resolveIntlLocale } from "@core/common/utils";
+import { resolveIntlLocale } from "@core/common/utils";
 import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
 import { StatusPillTabs, type StatusPillTabItem } from "@core/ui/status-pill-tabs";
 import { ScripeSparkline } from "@core/ui/chart";
 import type { ApiKey } from "../../domain/entities/ApiKey";
 import type { ApiKeyDashboardSummary } from "../../domain/entities/ApiKeyInsights";
-import { formatCompactCount } from "../apiKeyVisualMeta";
+import { formatCompactCount, formatLocalizedChartDate } from "../apiKeyVisualMeta";
 
 type Status = ApiKey["status"];
 export type ApiKeyFilterTab = "all" | "active" | "near_limit" | "expired" | "revoked" | "unknown";
@@ -51,13 +51,9 @@ export function ApiKeyPageSummary({
   const endedCount = expiredKeys + revokedKeys;
 
   const sparklineValues = (summary?.dailyTrend ?? []).map((point) => point.requests);
-  const sparklineLabels = (summary?.dailyTrend ?? []).map((point) => {
-    try {
-      return formatUtc(point.date, "MMM d");
-    } catch {
-      return point.date;
-    }
-  });
+  const sparklineLabels = (summary?.dailyTrend ?? []).map((point) =>
+    formatLocalizedChartDate(point.date, language),
+  );
 
   const kpis: StatGridItem[] = [
     {
