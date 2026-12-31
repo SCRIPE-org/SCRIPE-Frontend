@@ -57,7 +57,11 @@ interface RotatedSecretReveal {
  * Manages TanStack Query hooks, transient rotated secret custody, fail-closed cache clearing,
  * and repository mutations.
  */
-export function useWebhookDetailViewModel(webhookId: string, enabled = true) {
+export function useWebhookDetailViewModel(
+  webhookId: string,
+  enabled = true,
+  loadOverviewAnalytics = true,
+) {
   const { webhookRepository } = integrationsContainer;
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -197,7 +201,9 @@ export function useWebhookDetailViewModel(webhookId: string, enabled = true) {
   const { data: analytics, isLoading: isLoadingAnalytics } = useQuery({
     queryKey: [...webhookKeys.detail(webhookId), "analytics", tenantScope],
     queryFn: () => webhookRepository.getAnalytics(webhookId, 30),
-    enabled: subQueriesEnabled && (activeTab === "overview" || activeTab === "analytics"),
+    enabled:
+      subQueriesEnabled &&
+      ((loadOverviewAnalytics && activeTab === "overview") || activeTab === "analytics"),
   });
 
   // Dead letters (lazy, fetched when DLQ tab is active)

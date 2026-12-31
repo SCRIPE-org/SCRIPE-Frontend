@@ -106,7 +106,7 @@ export function useWebhookEditViewModel(
   webhookId: string,
   options: UseWebhookEditViewModelOptions = {},
 ) {
-  const detailVm = useWebhookDetailViewModel(webhookId, options.enabled ?? true);
+  const detailVm = useWebhookDetailViewModel(webhookId, options.enabled ?? true, false);
   const queryClient = useQueryClient();
   const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const restricted = useIsWebhookFieldRestricted();
