@@ -176,4 +176,74 @@ describe("Webhook deterministic 5-check security posture rubric", () => {
     expect(secure.checks.find((c) => c.id === "https_tls")?.status).toBe("restricted");
     expect(secure.checks.find((c) => c.id === "scoped_events")?.status).toBe("restricted");
   });
+
+  it.each(["maxRetries", "maxConsecutiveFailures"])(
+    "excludes retry_and_circuit_breaker when %s is FLS-restricted",
+    (restrictedField) => {
+      const healthy = computeWebhookSecurityPosture({
+        url: "https://hooks.example.com/events",
+        events: ["order.paid"],
+        maxRetries: 3,
+        maxConsecutiveFailures: 10,
+        isActive: true,
+        isFieldRestricted: (field) => field === restrictedField,
+      });
+      const failing = computeWebhookSecurityPosture({
+        url: "https://hooks.example.com/events",
+        events: ["order.paid"],
+        maxRetries: 0,
+        maxConsecutiveFailures: 99,
+        isActive: true,
+        isFieldRestricted: (field) => field === restrictedField,
+      });
+      expect(healthy).toEqual(failing);
+      expect(healthy.score).toBe(85);
+      expect(healthy.maxScore).toBe(85);
+      const check = healthy.checks.find((c) => c.id === "retry_and_circuit_breaker");
+      expect(check).toEqual({
+        id: "retry_and_circuit_breaker",
+        status: "restricted",
+        earnedPoints: 0,
+        weight: 0,
+      });
+    },
+  );
+
+  it.each(["isActive", "consecutiveFailures", "totalDeliveries", "successRate", "successRatePct"])(
+    "excludes delivery_health when %s is FLS-restricted",
+    (restrictedField) => {
+      const healthy = computeWebhookSecurityPosture({
+        url: "https://hooks.example.com/events",
+        events: ["order.paid"],
+        maxRetries: 3,
+        maxConsecutiveFailures: 10,
+        isActive: true,
+        consecutiveFailures: 0,
+        totalDeliveries: 100,
+        successRatePct: 99,
+        isFieldRestricted: (field) => field === restrictedField,
+      });
+      const failing = computeWebhookSecurityPosture({
+        url: "https://hooks.example.com/events",
+        events: ["order.paid"],
+        maxRetries: 3,
+        maxConsecutiveFailures: 10,
+        isActive: false,
+        consecutiveFailures: 10,
+        totalDeliveries: 100,
+        successRatePct: 10,
+        isFieldRestricted: (field) => field === restrictedField,
+      });
+      expect(healthy).toEqual(failing);
+      expect(healthy.score).toBe(85);
+      expect(healthy.maxScore).toBe(85);
+      const check = healthy.checks.find((c) => c.id === "delivery_health");
+      expect(check).toEqual({
+        id: "delivery_health",
+        status: "restricted",
+        earnedPoints: 0,
+        weight: 0,
+      });
+    },
+  );
 });

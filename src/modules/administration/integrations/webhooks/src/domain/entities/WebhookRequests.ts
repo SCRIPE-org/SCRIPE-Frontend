@@ -32,14 +32,16 @@ export interface CreateWebhookRequest {
 /**
  * Domain model representing a Update Webhook Request structure.
  * `environment` is strictly immutable after creation and intentionally omitted.
+ * Pass `""` (empty string) to clear `useCase`, `iconKey`, `iconColor`, or `ownerUserId`
+ * to `null` on the server; `null` or `undefined` leaves the existing value unchanged.
  */
 export interface UpdateWebhookRequest {
   url?: string;
   name?: string | null;
   description?: string;
-  useCase?: WebhookUseCase | null;
-  iconKey?: WebhookIconKey | null;
-  iconColor?: WebhookIconColor | null;
+  useCase?: WebhookUseCase | "" | null;
+  iconKey?: WebhookIconKey | "" | null;
+  iconColor?: WebhookIconColor | "" | null;
   ownerUserId?: string | null;
   events?: string[];
   scope?: string;

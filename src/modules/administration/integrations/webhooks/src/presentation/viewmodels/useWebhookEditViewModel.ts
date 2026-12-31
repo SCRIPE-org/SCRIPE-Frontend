@@ -147,13 +147,31 @@ export function useWebhookEditViewModel(
     const defaults = WEBHOOK_USE_CASE_DEFAULTS[useCase];
     setState((current) => {
       if (!current.draft) return current;
+      const prevDefaults = current.draft.useCase
+        ? WEBHOOK_USE_CASE_DEFAULTS[current.draft.useCase]
+        : null;
+      const shouldUpdateDefaults = useCase !== "custom";
+      const nextIconKey =
+        !current.draft.iconKey ||
+        (shouldUpdateDefaults &&
+          prevDefaults !== null &&
+          current.draft.iconKey === prevDefaults.iconKey)
+          ? defaults.iconKey
+          : current.draft.iconKey;
+      const nextIconColor =
+        !current.draft.iconColor ||
+        (shouldUpdateDefaults &&
+          prevDefaults !== null &&
+          current.draft.iconColor === prevDefaults.iconColor)
+          ? defaults.iconColor
+          : current.draft.iconColor;
       return {
         ...current,
         draft: {
           ...current.draft,
           useCase,
-          iconKey: current.draft.iconKey ?? defaults.iconKey,
-          iconColor: current.draft.iconColor ?? defaults.iconColor,
+          iconKey: nextIconKey,
+          iconColor: nextIconColor,
         },
       };
     });
@@ -217,9 +235,10 @@ export function useWebhookEditViewModel(
     if (draft.name.trim() !== baseline.name.trim()) patch.name = draft.name.trim();
     if (draft.description !== baseline.description) patch.description = draft.description;
     if (draft.scope !== baseline.scope) patch.scope = draft.scope;
-    if (draft.useCase !== baseline.useCase) patch.useCase = draft.useCase;
-    if (draft.iconKey !== baseline.iconKey) patch.iconKey = draft.iconKey;
-    if (draft.iconColor !== baseline.iconColor) patch.iconColor = draft.iconColor;
+    // Emit "" when clearing optional fields from a non-null baseline (null omits on C# PATCH).
+    if (draft.useCase !== baseline.useCase) patch.useCase = draft.useCase ?? "";
+    if (draft.iconKey !== baseline.iconKey) patch.iconKey = draft.iconKey ?? "";
+    if (draft.iconColor !== baseline.iconColor) patch.iconColor = draft.iconColor ?? "";
     if (!sameEvents(draft.events, baseline.events)) patch.events = [...draft.events];
     if (draft.maxRetries !== baseline.maxRetries && retriesNum !== null) {
       patch.maxRetries = retriesNum;
@@ -227,7 +246,7 @@ export function useWebhookEditViewModel(
     if (draft.maxConsecutiveFailures !== baseline.maxConsecutiveFailures && thresholdNum !== null) {
       patch.maxConsecutiveFailures = thresholdNum;
     }
-    if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId;
+    if (draft.ownerUserId !== baseline.ownerUserId) patch.ownerUserId = draft.ownerUserId ?? "";
     if ("environment" in patch || Object.keys(patch).length === 0) return false;
     detailVm.update(patch);
     return true;

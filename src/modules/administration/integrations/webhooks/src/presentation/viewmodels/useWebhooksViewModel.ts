@@ -111,6 +111,9 @@ export function useWebhooksViewModel(canView: boolean = true) {
         return sanitized as unknown as WebhookSubscriptionListItem;
       },
       update: async (id: string, data: UpdateWebhookRequest) => {
+        if ("environment" in data) {
+          throw new Error("Webhook environment cannot be changed after creation.");
+        }
         await webhookRepository.update(id, data);
         void queryClient.invalidateQueries({
           queryKey: webhookDashboardKeys.all,

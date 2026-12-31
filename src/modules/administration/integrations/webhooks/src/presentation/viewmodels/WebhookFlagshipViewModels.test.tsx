@@ -321,6 +321,8 @@ describe("Webhook flagship dashboard, owner options, and edit viewmodels", () =>
       name: "Analytics Hook",
       url: "https://analytics.example.com/hook",
       useCase: "analytics",
+      iconKey: "bar-chart-3",
+      iconColor: "amber",
     });
     expect(sentPatch).not.toHaveProperty("environment");
 
@@ -329,6 +331,102 @@ describe("Webhook flagship dashboard, owner options, and edit viewmodels", () =>
       result.current.detailVm.update({ name: "Bad", environment: "Development" } as never);
     });
     expect(repo.update).toHaveBeenCalledTimes(1);
+  });
+
+  it("emits empty string clear tokens for cleared optional fields and preserves custom icons on use case changes", async () => {
+    repo.getById.mockResolvedValueOnce(
+      makeSubscription({
+        useCase: "system_integration",
+        iconKey: "shield",
+        iconColor: "rose",
+        ownerUserId: "enc-owner",
+      }),
+    );
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useWebhookEditViewModel("wh-1"), { wrapper });
+    await waitFor(() => expect(result.current.draft?.iconKey).toBe("shield"));
+
+    // Custom icon/color are preserved when switching between non-custom use cases.
+    act(() => {
+      result.current.selectUseCase("analytics");
+    });
+    expect(result.current.draft?.useCase).toBe("analytics");
+    expect(result.current.draft?.iconKey).toBe("shield");
+    expect(result.current.draft?.iconColor).toBe("rose");
+
+    // Switching to "custom" also preserves existing icon/color.
+    act(() => {
+      result.current.selectUseCase("custom");
+    });
+    expect(result.current.draft?.iconKey).toBe("shield");
+    expect(result.current.draft?.iconColor).toBe("rose");
+
+    // Clearing previously set optional fields emits "" rather than null (C# PATCH clear semantics).
+    act(() => {
+      result.current.updateField("ownerUserId", null);
+      result.current.updateField("useCase", null);
+      result.current.updateField("iconKey", null);
+      result.current.updateField("iconColor", null);
+    });
+    act(() => {
+      expect(result.current.save()).toBe(true);
+    });
+    await waitFor(() => expect(repo.update).toHaveBeenCalledTimes(1));
+    expect(repo.update.mock.calls[0][1]).toEqual({
+      ownerUserId: "",
+      useCase: "",
+      iconKey: "",
+      iconColor: "",
+    });
+  });
+
+  it("refuses environment mutations in useWebhooksViewModel and invalidates dashboard after test ping", async () => {
+    repo.test.mockResolvedValueOnce({
+      isSuccess: true,
+      statusCode: 200,
+      latencyMs: 42,
+      responsePreview: "ok",
+      errorMessage: null,
+    });
+    const { client, wrapper } = createWrapper();
+    const ownDashboard = webhookDashboardKeys.scoped("scope-a", 30);
+    const otherDashboard = webhookDashboardKeys.scoped("scope-b", 30);
+    const invalidateSpy = vi.spyOn(client, "invalidateQueries");
+
+    const listHook = renderHook(() => useWebhooksViewModel(true), { wrapper });
+    await waitFor(() => expect(repo.getAll).toHaveBeenCalledTimes(1));
+    await expect(
+      listHook.result.current.vm.updateItem("wh-1", {
+        name: "Tampered",
+        environment: "Development",
+      } as never),
+    ).rejects.toThrow("Webhook environment cannot be changed after creation.");
+    expect(repo.update).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+
+    const editHook = renderHook(() => useWebhookEditViewModel("wh-1"), { wrapper });
+    await waitFor(() => expect(editHook.result.current.webhook?.id).toBe("wh-1"));
+    invalidateSpy.mockClear();
+
+    act(() => {
+      editHook.result.current.detailVm.testPing();
+    });
+    await waitFor(() => expect(repo.test).toHaveBeenCalledWith("wh-1"));
+    await waitFor(() =>
+      expect(
+        invalidateSpy.mock.calls.some(([arg]) => {
+          const filters = arg as {
+            queryKey?: readonly unknown[];
+            predicate?: (q: { queryKey: readonly unknown[] }) => boolean;
+          };
+          return (
+            filters.queryKey === webhookDashboardKeys.all &&
+            filters.predicate?.({ queryKey: ownDashboard }) === true &&
+            filters.predicate?.({ queryKey: otherDashboard }) === false
+          );
+        }),
+      ).toBe(true),
+    );
   });
 
   it("invalidates scoped webhook dashboard summary on create while keeping signing secret out of MutationCache", async () => {

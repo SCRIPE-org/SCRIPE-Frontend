@@ -161,46 +161,61 @@ export function computeWebhookSecurityPosture(
   }
 
   // 4. retry_and_circuit_breaker (15)
-  const maxRetries = input.maxRetries ?? 3;
-  const maxConsecutiveFailures = input.maxConsecutiveFailures ?? 10;
-  if (maxRetries >= 1 && maxConsecutiveFailures >= 1 && maxConsecutiveFailures <= 25) {
+  if (restricted("maxRetries") || restricted("maxConsecutiveFailures")) {
     checks.push({
       id: "retry_and_circuit_breaker",
-      status: "pass",
-      earnedPoints: 15,
-      weight: 15,
-      detailValue: `${maxRetries}/${maxConsecutiveFailures}`,
-    });
-  } else if (maxRetries >= 1 && maxConsecutiveFailures <= 50) {
-    checks.push({
-      id: "retry_and_circuit_breaker",
-      status: "warn",
-      earnedPoints: 8,
-      weight: 15,
-      detailValue: `${maxRetries}/${maxConsecutiveFailures}`,
-    });
-    recommendations.push({
-      code: "TUNE_RETRIES",
-      severity: "low",
-      actionTarget: "retries",
+      status: "restricted",
+      earnedPoints: 0,
+      weight: 0,
     });
   } else {
-    checks.push({
-      id: "retry_and_circuit_breaker",
-      status: "fail",
-      earnedPoints: 0,
-      weight: 15,
-      detailValue: `${maxRetries}/${maxConsecutiveFailures}`,
-    });
-    recommendations.push({
-      code: "TUNE_RETRIES",
-      severity: "medium",
-      actionTarget: "retries",
-    });
+    const maxRetries = input.maxRetries ?? 3;
+    const maxConsecutiveFailures = input.maxConsecutiveFailures ?? 10;
+    if (maxRetries >= 1 && maxConsecutiveFailures >= 1 && maxConsecutiveFailures <= 25) {
+      checks.push({
+        id: "retry_and_circuit_breaker",
+        status: "pass",
+        earnedPoints: 15,
+        weight: 15,
+        detailValue: `${maxRetries}/${maxConsecutiveFailures}`,
+      });
+    } else if (maxRetries >= 1 && maxConsecutiveFailures <= 50) {
+      checks.push({
+        id: "retry_and_circuit_breaker",
+        status: "warn",
+        earnedPoints: 8,
+        weight: 15,
+        detailValue: `${maxRetries}/${maxConsecutiveFailures}`,
+      });
+      recommendations.push({
+        code: "TUNE_RETRIES",
+        severity: "low",
+        actionTarget: "retries",
+      });
+    } else {
+      checks.push({
+        id: "retry_and_circuit_breaker",
+        status: "fail",
+        earnedPoints: 0,
+        weight: 15,
+        detailValue: `${maxRetries}/${maxConsecutiveFailures}`,
+      });
+      recommendations.push({
+        code: "TUNE_RETRIES",
+        severity: "medium",
+        actionTarget: "retries",
+      });
+    }
   }
 
   // 5. delivery_health (15)
-  if (restricted("isActive")) {
+  if (
+    restricted("isActive") ||
+    restricted("consecutiveFailures") ||
+    restricted("totalDeliveries") ||
+    restricted("successRate") ||
+    restricted("successRatePct")
+  ) {
     checks.push({ id: "delivery_health", status: "restricted", earnedPoints: 0, weight: 0 });
   } else {
     const active = input.isActive ?? true;

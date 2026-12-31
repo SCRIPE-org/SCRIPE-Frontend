@@ -266,6 +266,8 @@ export interface CreateWebhookJson {
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for update webhook json.
+ * Pass `""` (empty string) to clear optional fields (`useCase`, `iconKey`, `iconColor`, `ownerUserId`)
+ * to `null` on the server; `null` or `undefined` omits/leaves unchanged.
  */
 export interface UpdateWebhookJson {
   url?: string;

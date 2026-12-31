@@ -315,6 +315,7 @@ export function useWebhookDetailViewModel(webhookId: string) {
       queryClient.invalidateQueries({
         queryKey: webhookKeys.deliveries(webhookId),
       });
+      invalidateDashboard();
       if (result.isSuccess) {
         success({
           title: t("webhooks.testSuccess"),
