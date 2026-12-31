@@ -14,42 +14,48 @@ import type { WebhookFormViewModel } from "../viewmodels/useWebhookFormViewModel
 
 interface WebhookFormEventsSectionProps {
   vm: WebhookFormViewModel;
+  hideHeader?: boolean;
 }
 
 /**
  * Presentation UI component rendering the webhook form events section.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
-export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) {
+export function WebhookFormEventsSection({
+  vm,
+  hideHeader = false,
+}: WebhookFormEventsSectionProps) {
   const { t } = useI18n();
   const controlId = useId();
 
   return (
-    <section className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-nx-md bg-warning/10 text-warning">
-            <Zap className="h-4 w-4" aria-hidden="true" />
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {!hideHeader ? (
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
+              <Zap className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="text-sm font-semibold text-nx-ink">
+                {t("webhooks.form.eventsSection")} <span className="text-destructive">*</span>
+              </h3>
+              <p className="text-xs text-nx-ink-2">{t("webhooks.form.eventsSectionDesc")}</p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-nx-ink">
-              {t("webhooks.form.eventsSection")}
-              <span className="ms-0.5 text-destructive">*</span>
-            </h3>
-            <p className="text-xs text-nx-ink-2">{t("webhooks.form.eventsSectionDesc")}</p>
-          </div>
-        </div>
+        ) : (
+          <span className="text-xs font-medium text-nx-ink-2">
+            {t("webhooks.form.eventsSectionDesc")}
+          </span>
+        )}
         <div className="flex items-center gap-2">
-          <Badge
-            variant={vm.selectedCount > 0 ? "default" : "secondary"}
-            className="text-xs tabular-nums"
-          >
+          <Badge variant="secondary" className="text-xs font-medium tabular-nums">
             <bdi dir="ltr">
               {vm.selectedCount} / {vm.availableEvents.length}
             </bdi>{" "}
             {t("webhooks.selected")}
           </Badge>
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             className="h-7 px-2.5 text-xs"
@@ -62,7 +68,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
       </div>
 
       {vm.retainedEvents.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-nx-md border border-nx-line bg-nx-raised/60 p-3">
           <p className="text-xs text-nx-ink-2">{t("webhooks.retainedEvents")}</p>
           {vm.retainedEvents.map((key) => (
             <label
@@ -75,9 +81,9 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                 checked={vm.selectedEvents.includes(key)}
                 onCheckedChange={() => vm.toggleEvent(key)}
               />
-              <span className="break-all font-mono" dir="ltr">
+              <bdi dir="ltr" className="break-all font-mono text-xs">
                 {key}
-              </span>
+              </bdi>
             </label>
           ))}
         </div>
@@ -86,7 +92,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
       {/* Event search filter */}
       <div className="relative">
         <Search
-          className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nx-ink-3"
+          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-nx-ink-3"
           aria-hidden="true"
         />
         <Input
@@ -105,7 +111,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
         </div>
       ) : Object.keys(vm.eventsByCategory).length === 0 && vm.eventSearchTerm.trim() ? (
         <div className="py-8 text-center text-sm text-nx-ink-2">
-          <Search className="mx-auto mb-2 h-8 w-8 text-nx-ink-3" aria-hidden="true" />
+          <Search className="mx-auto mb-2 size-6 text-nx-ink-3" aria-hidden="true" />
           <p>{t("webhooks.form.noEventsFound")}</p>
         </div>
       ) : (
@@ -115,6 +121,7 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
               const allSelected = events.every((e) => vm.selectedEvents.includes(e.key));
               const someSelected = events.some((e) => vm.selectedEvents.includes(e.key));
               const selectedCount = events.filter((e) => vm.selectedEvents.includes(e.key)).length;
+              const checkState = allSelected ? true : someSelected ? "indeterminate" : false;
 
               return (
                 <AccordionItem
@@ -124,20 +131,16 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                 >
                   <div className="flex items-center gap-2.5 pe-3 transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none">
                     <Checkbox
-                      checked={allSelected}
-                      className={`ms-4 ${
-                        someSelected && !allSelected
-                          ? "data-[state=unchecked]:bg-nx-accent-wash"
-                          : ""
-                      }`}
+                      checked={checkState}
+                      className="ms-4"
                       onCheckedChange={() => vm.selectAllInCategory(category)}
                     />
                     <AccordionTrigger className="flex-1 px-1 py-3 text-sm hover:bg-transparent hover:no-underline">
                       <div className="flex w-full items-center gap-2 text-start">
                         <span className="font-medium capitalize text-nx-ink">{category}</span>
                         <Badge
-                          variant={selectedCount > 0 ? "default" : "outline"}
-                          className="me-1 ms-auto text-xs tabular-nums"
+                          variant={selectedCount > 0 ? "secondary" : "outline"}
+                          className="me-1 ms-auto text-xs font-medium tabular-nums"
                         >
                           <bdi dir="ltr">
                             {selectedCount} / {events.length}
@@ -147,17 +150,17 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                     </AccordionTrigger>
                   </div>
                   <AccordionContent className="pb-2 pt-0">
-                    <div className="space-y-0.5 px-4 ps-10">
+                    <div className="space-y-1 px-4 ps-10">
                       {events.map((event) => {
                         const isSelected = vm.selectedEvents.includes(event.key);
                         return (
                           <label
                             key={event.key}
                             htmlFor={`${controlId}-catalog-${event.key}`}
-                            className={`flex cursor-pointer items-start gap-3 rounded-nx-md p-2.5 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none ${
+                            className={`flex cursor-pointer items-start gap-3 rounded-nx-md border p-2.5 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none ${
                               isSelected
-                                ? "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
-                                : "border border-transparent hover:bg-nx-hover"
+                                ? "border-nx-accent-fill-border/60 bg-nx-accent-wash"
+                                : "border-transparent hover:bg-nx-hover"
                             }`}
                           >
                             <Checkbox
@@ -170,9 +173,12 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
                               <p className="text-sm font-medium leading-tight text-nx-ink">
                                 {webhookEventLabel(t, event.key, event.description)}
                               </p>
-                              <p className="mt-0.5 font-mono text-[10px] leading-relaxed text-nx-ink-3">
+                              <bdi
+                                dir="ltr"
+                                className="mt-0.5 block font-mono text-xs leading-relaxed text-nx-ink-3"
+                              >
                                 {event.key}
-                              </p>
+                              </bdi>
                             </div>
                           </label>
                         );
@@ -187,8 +193,8 @@ export function WebhookFormEventsSection({ vm }: WebhookFormEventsSectionProps) 
       )}
 
       {vm.eventsError && (
-        <p className="flex items-center gap-1.5 text-xs text-destructive">
-          <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
+          <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
           {vm.eventsError}
         </p>
       )}

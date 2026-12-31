@@ -22,9 +22,9 @@ export function WebhookFormCustomFieldsSection({ vm }: WebhookFormCustomFieldsSe
   return (
     <section className="space-y-5">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
-          <Sliders className="h-4 w-4" aria-hidden="true" />
-        </div>
+        <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
+          <Sliders className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        </span>
         <div>
           <h3 className="text-sm font-semibold text-nx-ink">
             {t("webhooks.form.customFieldsSection")}

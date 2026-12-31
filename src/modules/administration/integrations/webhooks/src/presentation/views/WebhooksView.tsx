@@ -22,7 +22,9 @@ import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
 import { Eye, Plus, RefreshCw, ToggleLeft, Trash2, Webhook as WebhookIcon } from "lucide-react";
 import { useRouter } from "@core/routing/navigation";
-import { WebhookForm } from "../components/WebhookForm";
+import { useModuleQueryScope } from "@core/cache";
+import { WebhookCreationGuide } from "../components/WebhookCreationGuide";
+import { GeneratedWebhookSecretDialog } from "../components/GeneratedWebhookSecretDialog";
 import { WebhookHealthDashboard } from "../components/WebhookHealthDashboard";
 import { WebhookSetupGuideLink } from "../components/WebhookSetupGuideLink";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
@@ -71,7 +73,18 @@ export function WebhooksView() {
   } = useWebhooksViewModel(canView);
   const configBase = getConfigBase();
 
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const { tenantScope, epoch } = useModuleQueryScope({ requireAuth: true });
+  const scopeKey = JSON.stringify([tenantScope, epoch]);
+  const [showCreateGuide, setShowCreateGuide] = useState(false);
+  const [createdReveal, setCreatedReveal] = useState<{
+    scopeKey: string;
+    id: string;
+    secret: string;
+  } | null>(null);
+  if (createdReveal !== null && createdReveal.scopeKey !== scopeKey) {
+    setCreatedReveal(null);
+  }
+  const activeReveal = createdReveal?.scopeKey === scopeKey ? createdReveal : null;
 
   const config: CrudConfig<WebhookSubscriptionListItem> = {
     titleKey: "webhooks.title",
@@ -122,7 +135,7 @@ export function WebhooksView() {
                 type="button"
                 size="default"
                 className="gap-2 px-4 font-semibold"
-                onClick={() => setCreateDialogOpen(true)}
+                onClick={() => setShowCreateGuide(true)}
               >
                 <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
                 {t("webhooks.create")}
@@ -312,7 +325,7 @@ export function WebhooksView() {
     getItemDisplayName: configBase.getItemDisplayName,
     deleteService: configBase.deleteService,
     permissions: configBase.permissions,
-    onCreateClick: () => setCreateDialogOpen(true),
+    onCreateClick: () => setShowCreateGuide(true),
     getActions: (
       _vmInstance: unknown,
       tFn: (key: string) => string,
@@ -348,16 +361,33 @@ export function WebhooksView() {
 
   return (
     <div className="space-y-4">
-      <GenericCrudView viewModel={vm} config={config} />
+      {showCreateGuide ? (
+        <WebhookCreationGuide
+          onCancel={() => setShowCreateGuide(false)}
+          onSuccess={(created) => {
+            setShowCreateGuide(false);
+            vm.refreshItems();
+            if (created?.secret) {
+              setCreatedReveal({ scopeKey, id: created.id, secret: created.secret });
+            }
+          }}
+        />
+      ) : (
+        <GenericCrudView viewModel={vm} config={config} />
+      )}
 
-      <WebhookForm
-        mode="create"
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        onSuccess={() => {
-          setCreateDialogOpen(false);
-          vm.refreshItems();
-        }}
+      <GeneratedWebhookSecretDialog
+        secret={activeReveal?.secret ?? null}
+        onClose={() => setCreatedReveal(null)}
+        onViewWebhook={
+          activeReveal
+            ? () => {
+                const id = activeReveal.id;
+                setCreatedReveal(null);
+                router.push(`/integrations/webhooks/${id}`);
+              }
+            : undefined
+        }
       />
     </div>
   );
