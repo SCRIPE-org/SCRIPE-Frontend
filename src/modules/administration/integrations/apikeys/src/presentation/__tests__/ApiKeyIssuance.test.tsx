@@ -130,7 +130,7 @@ function setup() {
 
 function mountCreate() {
   const { wrapper, checkCaches } = setup();
-  const { result, rerender } = renderHook(useApiKeysViewModel, { wrapper });
+  const { result, rerender } = renderHook(() => useApiKeysViewModel(true), { wrapper });
   act(() => result.current.vm.setIsCreateModalOpen(true));
   const refetch = vi.fn();
   function submit(label: string, fields: Record<string, unknown> = {}) {
@@ -1307,7 +1307,7 @@ describe("API key issuance", () => {
   it("does not issue or rotate without grants", async () => {
     scope.allowed = false;
     const { result, wrapper } = await mountDetail();
-    const list = renderHook(useApiKeysViewModel, { wrapper });
+    const list = renderHook(() => useApiKeysViewModel(false), { wrapper });
     await act(async () => {
       await result.current.rotate();
       await expect(list.result.current.vm.createItem(request)).rejects.toThrow();
