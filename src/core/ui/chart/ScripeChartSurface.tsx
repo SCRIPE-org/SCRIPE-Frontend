@@ -5,6 +5,7 @@ import { cn } from "@core/common/utils";
 import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
 import { useI18n } from "@core/providers/i18n-provider";
 import { QueryUiStateFrame, type QueryUiFrameStateInput } from "@core/ui/loading-region";
+import { Skeleton } from "@core/ui/skeleton";
 import { ChartCardSkeleton } from "@core/ui/skeleton-composites";
 import type { ResolvedQueryUiState } from "@core/query/queryUiStateTypes";
 import { observeChartThemeChanges, resolveCanvasColor } from "./css-color-resolver";
@@ -20,7 +21,15 @@ export interface ChartThemeContext {
   readonly line: string;
   readonly lineStrong: string;
   readonly surface: string;
+  readonly raised: string;
   readonly popover: string;
+  readonly accent: string;
+  readonly accentFill: string;
+  readonly onFill: string;
+  readonly success: string;
+  readonly warning: string;
+  readonly danger: string;
+  readonly info: string;
   readonly fontFamily: string;
   readonly resolveColor: (raw: string | undefined, fallback?: string) => string;
 }
@@ -43,6 +52,8 @@ export interface ScripeChartSurfaceProps {
   reducedMotion?: boolean;
   /** Container height in px or CSS length (defaults to `240`). */
   height?: number | string;
+  /** Compact mode for inline micro-charts/sparklines: uses a height-matched skeleton instead of `ChartCardSkeleton`'s 120px floor. */
+  compact?: boolean;
   /** Optional semantic async lifecycle state (`ready` when omitted). */
   state?:
     | QueryUiFrameStateInput
@@ -119,7 +130,15 @@ function readThemeContext(
     line: resolveColor("var(--nx-line)", "#e2e8f0"),
     lineStrong: resolveColor("var(--nx-line-hi)", "#cbd5e1"),
     surface: resolveColor("var(--nx-surface)", "#ffffff"),
+    raised: resolveColor("var(--nx-raised)", "#f1f5f9"),
     popover: resolveColor("var(--nx-popover)", "#ffffff"),
+    accent: resolveColor("var(--nx-accent)", "#a8d122"),
+    accentFill: resolveColor("var(--nx-accent-fill)", "#b6e61d"),
+    onFill: resolveColor("var(--nx-on-fill)", "#0a0b0d"),
+    success: resolveColor("var(--nx-success)", "#127d57"),
+    warning: resolveColor("var(--nx-warning-strong)", "#c98500"),
+    danger: resolveColor("var(--nx-danger)", "#e34948"),
+    info: resolveColor("var(--nx-info)", "#2a78d6"),
     fontFamily,
     resolveColor,
   };
@@ -136,6 +155,7 @@ export function ScripeChartSurface({
   direction,
   reducedMotion,
   height = 240,
+  compact = false,
   state,
   onRetry,
   emptyTitle,
@@ -272,7 +292,13 @@ export function ScripeChartSurface({
   return (
     <QueryUiStateFrame
       state={frameState}
-      skeleton={<ChartCardSkeleton bare height={Math.max(120, numericHeight)} />}
+      skeleton={
+        compact ? (
+          <Skeleton shape="block" style={resolvedHeightStyle} className="w-full rounded-nx-sm" />
+        ) : (
+          <ChartCardSkeleton bare height={Math.max(120, numericHeight)} />
+        )
+      }
       onRetry={onRetry}
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}

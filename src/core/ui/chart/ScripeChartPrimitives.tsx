@@ -146,6 +146,10 @@ interface CommonCartesianProps extends Omit<
   readonly showGrid?: boolean;
   readonly hideTooltipLabel?: boolean;
   readonly xColumnLabel?: string;
+  /** Highlights the latest finite data point on line/area charts with a crisp ring marker. */
+  readonly showLatestMarker?: boolean;
+  /** Minimizes axis tick clutter (hides Y-axis labels/grid & trims padding) for compact rail bar charts. */
+  readonly compactAxes?: boolean;
 }
 
 function buildCartesianOption(
@@ -175,6 +179,8 @@ function buildCartesianOption(
     showLegend = false,
     showGrid = true,
     hideTooltipLabel = false,
+    showLatestMarker = false,
+    compactAxes = false,
   } = props;
 
   const isHorizontal = orientation === "horizontal";
@@ -216,14 +222,40 @@ function buildCartesianOption(
     const isArea = kind === "area";
     const startAlpha = spec.areaOpacity ?? 0.25;
     const endAlpha = spec.areaEndOpacity ?? 0.02;
+    let lastFiniteIndex = -1;
+    if (showLatestMarker) {
+      for (let i = values.length - 1; i >= 0; i--) {
+        if (values[i] !== null) {
+          lastFiniteIndex = i;
+          break;
+        }
+      }
+    }
 
     return {
       name: spec.label,
       type: "line" as const,
-      data: values,
+      data:
+        showLatestMarker && lastFiniteIndex >= 0
+          ? values.map((val, idx) =>
+              idx === lastFiniteIndex
+                ? {
+                    value: val,
+                    symbol: "circle",
+                    symbolSize: 8,
+                    itemStyle: {
+                      color: spec.resolvedColor,
+                      borderColor: ctx.surface,
+                      borderWidth: 2,
+                    },
+                  }
+                : val,
+            )
+          : values,
       stack: spec.stack,
       smooth: spec.smooth ?? true,
-      showSymbol: spec.showSymbol ?? false,
+      showSymbol: showLatestMarker ? true : (spec.showSymbol ?? false),
+      symbol: showLatestMarker ? "none" : "circle",
       symbolSize: 5,
       lineStyle: {
         width: spec.lineWidth ?? 2,
@@ -266,7 +298,7 @@ function buildCartesianOption(
 
   const valueAxis = {
     type: "value" as const,
-    show: showValueAxis,
+    show: compactAxes ? false : showValueAxis,
     minInterval: allowDecimals ? undefined : 1,
     inverse: isHorizontal && ctx.isRtl,
     position: isHorizontal
@@ -277,7 +309,7 @@ function buildCartesianOption(
     axisLine: { show: false },
     axisTick: { show: false },
     splitLine: {
-      show: showGrid,
+      show: compactAxes ? false : showGrid,
       lineStyle: { color: ctx.line, type: "dashed" as const },
     },
     axisLabel: {
@@ -391,6 +423,8 @@ function ScripeCartesianChart({
   showGrid,
   hideTooltipLabel,
   xColumnLabel,
+  showLatestMarker,
+  compactAxes,
   ariaLabel,
   state,
   ...rest
@@ -415,6 +449,8 @@ function ScripeCartesianChart({
         showLegend,
         showGrid,
         hideTooltipLabel,
+        showLatestMarker,
+        compactAxes,
       }),
     [
       data,
@@ -433,6 +469,8 @@ function ScripeCartesianChart({
       showLegend,
       showGrid,
       hideTooltipLabel,
+      showLatestMarker,
+      compactAxes,
     ],
   );
   const accessibleTable = useMemo(

@@ -1,13 +1,13 @@
 /**
  * Tree-shaken Apache ECharts 6.1.0 runtime registration.
  *
- * Strictly registers ONLY the approved Canvas renderer and the 3 chart families
+ * Strictly registers ONLY the approved Canvas renderer and the chart families
  * + 3 components needed by active SCRIPE-Frontend consumers (`SCRIPE-1107` /
- * `SCRIPE-1110`): ZERO `echarts-gl`, ZERO `SVGRenderer` default.
+ * `SCRIPE-1110` / `SCRIPE-897`): ZERO `echarts-gl`, ZERO `SVGRenderer` default.
  */
 
 import * as echarts from "echarts/core";
-import { BarChart, LineChart, PieChart } from "echarts/charts";
+import { BarChart, GaugeChart, LineChart, PieChart } from "echarts/charts";
 import { GridComponent, LegendComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsCoreOption, EChartsType } from "echarts/core";
@@ -17,6 +17,7 @@ echarts.use([
   LineChart,
   BarChart,
   PieChart,
+  GaugeChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
