@@ -270,6 +270,14 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
     });
   });
 
+  it("uses localized unavailable copy without exposing the server error", async () => {
+    const error = Object.assign(new Error("entities.webhook not found"), { status: 404 });
+    Object.assign(mockDetailVm, { error, detailDenied: true, webhook: null });
+    renderWithClient(<WebhookDetailView webhookId="wh-unavailable" />);
+    expect(await screen.findByText("webhooks.notFoundDesc")).toBeInTheDocument();
+    expect(screen.queryByText(error.message)).not.toBeInTheDocument();
+  });
+
   it("renders CN-VR-29 observability sections, p95 KPI, stacked chart, audit timeline, and hides GET secret", async () => {
     const { container } = renderWithClient(<WebhookDetailView webhookId="wh-1" />);
 
