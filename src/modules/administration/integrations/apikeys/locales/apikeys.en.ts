@@ -413,7 +413,7 @@ export const en = {
     endpoints: {
       title: "Unlocked endpoints",
       subtitle: "Routes reachable with this key's granted scopes and environment",
-      searchPlaceholder: "Filter by method, path, module, or scope",
+      searchPlaceholder: "Search method, path, or scope...",
       baseUrlLabel: "Canonical API base URL",
       whoamiLabel: "Quick key verification",
       openApiLabel: "OpenAPI spec",
