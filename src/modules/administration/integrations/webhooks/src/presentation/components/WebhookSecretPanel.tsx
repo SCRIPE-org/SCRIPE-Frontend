@@ -25,7 +25,6 @@ import {
 } from "@core/ui/alert-dialog";
 import { Clock, Info, Lock, RefreshCw, Shield } from "lucide-react";
 import { resolveIntlLocale } from "@core/common/utils";
-import { WebhookSetupGuideLink } from "./WebhookSetupGuideLink";
 
 const MASKED_SENTINEL = "••••••••••••••••";
 
@@ -106,28 +105,6 @@ export function WebhookSecretPanel({
           <div className="flex items-start gap-2 text-xs leading-relaxed text-nx-ink-3">
             <Info className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <p>{t("webhooks.secretMaskedNote")}</p>
-          </div>
-
-          {/* HMAC-SHA256 verification contract */}
-          <div className="space-y-1.5 rounded-xl border border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_50%,var(--nx-surface))] p-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-nx-ink-2">
-                {t("webhooks.signatureHeaderLabel")}
-              </span>
-              <bdi dir="ltr" className="font-mono text-xs font-semibold text-nx-ink">
-                X-Webhook-Signature
-              </bdi>
-              <WebhookSetupGuideLink hash="payload" className="ms-auto h-7 gap-1 px-2 text-xs" />
-            </div>
-            <code
-              dir="ltr"
-              className="block font-mono text-xs leading-relaxed text-nx-ink-2 [overflow-wrap:anywhere]"
-            >
-              {t("webhooks.signatureFormula")}
-            </code>
-            <p className="text-xs leading-relaxed text-nx-ink-3">
-              {t("webhooks.dualSignatureNote")}
-            </p>
           </div>
 
           {/* Previous secret 24-hour grace period */}

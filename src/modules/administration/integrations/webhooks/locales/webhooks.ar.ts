@@ -119,13 +119,7 @@ export const ar = {
       oneTimeWarning: "احفظ هذا المفتاح في بيئة الخادم الآن. لا يمكن استرجاعه بعد إغلاق هذه النافذة.",
       graceWindowNote:
         "يبقى المفتاح السابق مقبولاً حتى {{expiresAt}} (UTC) عبر ترويسة \u2066X-Webhook-Signature\u2069 المزدوجة.",
-      verifyHeaderHint:
-        "يُعرض هذا المفتاح مرة واحدة فقط. تحقّق من الطلبات باستخدام عقد التوقيع أدناه.",
-      signingContractTitle: "عقد التوقيع",
-      contractHeaderLabel: "الترويسة",
-      contractTimestampLabel: "الطابع الزمني",
-      contractFormatLabel: "الصيغة",
-      contractFormatValue: 'HMAC-SHA256("<timestamp>.<raw_body>")',
+      verifyHeaderHint: "يُعرض هذا المفتاح مرة واحدة فقط. انسخه واحفظه قبل إغلاق النافذة.",
       done: "تم",
       viewWebhook: "عرض الويب هوك",
     },

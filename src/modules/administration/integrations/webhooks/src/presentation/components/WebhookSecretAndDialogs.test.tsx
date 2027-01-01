@@ -53,8 +53,8 @@ describe("WebhookSecretPanel (GET read custody)", () => {
     expect(sentinel).toHaveTextContent("••••••••••••••••");
     expect(sentinel).toHaveClass("select-none");
     expect(screen.getByText("webhooks.secretNotExposed")).toBeInTheDocument();
-    expect(screen.getByText("webhooks.dualSignatureNote")).toBeInTheDocument();
-    expect(screen.getByText("X-Webhook-Signature")).toBeInTheDocument();
+    expect(screen.queryByText("webhooks.dualSignatureNote")).not.toBeInTheDocument();
+    expect(screen.queryByText("X-Webhook-Signature")).not.toBeInTheDocument();
 
     expect(
       screen.queryByRole("button", { name: /reveal|show|hide|copy/i }),
@@ -128,10 +128,11 @@ describe("One-time webhook secret dialogs", () => {
     expect(code).toHaveTextContent("••••••••••••••••••••••••••••••••");
     expect(code).toHaveClass("select-none");
 
-    expect(screen.getByText("webhooks.secretDialog.signingContractTitle")).toBeInTheDocument();
-    expect(screen.getByText("X-Webhook-Signature")).toHaveClass("whitespace-nowrap");
-    expect(screen.getByText("X-Webhook-Timestamp")).toHaveClass("whitespace-nowrap");
-    expect(screen.getByText("webhooks.secretDialog.contractFormatValue")).toBeInTheDocument();
+    expect(
+      screen.queryByText("webhooks.secretDialog.signingContractTitle"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("X-Webhook-Signature")).not.toBeInTheDocument();
+    expect(screen.queryByText("X-Webhook-Timestamp")).not.toBeInTheDocument();
 
     const showBtn = screen.getByRole("button", { name: "webhooks.secretDialog.showSecret" });
     expect(showBtn).toHaveAttribute("aria-pressed", "false");

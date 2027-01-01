@@ -15,6 +15,22 @@ vi.mock("@core/hooks/use-enhanced-toast", () => ({
   useEnhancedToast: () => ({ success: vi.fn(), error: mockToastError }),
 }));
 
+vi.mock("@core/routing/docs", () => ({
+  portalLink: (path: string) => new URL(`https://docs.example.test${path}`),
+}));
+
+vi.mock("@core/routing/link", () => ({
+  default: ({
+    href,
+    children,
+    ...rest
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
 import {
   WEBHOOK_VERIFICATION_PLACEHOLDER_SECRET,
   WEBHOOK_VERIFICATION_TABS,

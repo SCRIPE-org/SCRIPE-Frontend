@@ -20,8 +20,8 @@ import {
   FileCode2,
   Gem,
   Hexagon,
+  MessageSquareCode,
   ShieldCheck,
-  Sparkles,
   Terminal,
   type LucideIcon,
 } from "lucide-react";
@@ -42,6 +42,7 @@ import {
   type WebhookVerificationTab,
 } from "../webhookVerificationSnippets";
 import { buildWebhookVerificationAiPrompt } from "../webhookVerificationPrompts";
+import { WebhookSetupGuideLink } from "./WebhookSetupGuideLink";
 
 interface WebhookVerificationKitProps {
   context?: WebhookVerificationContext;
@@ -71,7 +72,7 @@ const TAB_ICONS: Record<WebhookVerificationTab, LucideIcon> = {
   php: CodeXml,
   ruby: Gem,
   curl: Terminal,
-  prompt: Sparkles,
+  prompt: MessageSquareCode,
 };
 
 function isVerificationTab(value: string): value is WebhookVerificationTab {
@@ -169,7 +170,7 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
               {copiedTarget === "prompt" ? (
                 <Check className="size-3.5" aria-hidden="true" />
               ) : (
-                <Sparkles className="size-3.5" aria-hidden="true" />
+                <MessageSquareCode className="size-3.5" aria-hidden="true" />
               )}
               {t(
                 copiedTarget === "prompt"
@@ -197,6 +198,7 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
           <Badge variant="secondary" className="text-xs">
             {t("webhooks.flagship.verifyKit.contractDualSig")}
           </Badge>
+          <WebhookSetupGuideLink hash="payload" className="ms-auto h-7 gap-1 px-2 text-xs" />
         </div>
       </CardHeader>
 

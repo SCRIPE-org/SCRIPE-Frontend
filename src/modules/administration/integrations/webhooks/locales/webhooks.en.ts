@@ -120,13 +120,7 @@ export const en = {
         "Store this signing secret in your server environment now. It cannot be retrieved after closing this dialog.",
       graceWindowNote:
         "The previous secret remains accepted until {{expiresAt}} (UTC) via dual X-Webhook-Signature headers.",
-      verifyHeaderHint:
-        "This secret is displayed once. Verify deliveries with the signing contract below.",
-      signingContractTitle: "Signing contract",
-      contractHeaderLabel: "Header",
-      contractTimestampLabel: "Timestamp",
-      contractFormatLabel: "Format",
-      contractFormatValue: 'HMAC-SHA256 of "<timestamp>.<raw_body>"',
+      verifyHeaderHint: "This secret is displayed once. Copy and store it before closing.",
       done: "Done",
       viewWebhook: "View webhook",
     },

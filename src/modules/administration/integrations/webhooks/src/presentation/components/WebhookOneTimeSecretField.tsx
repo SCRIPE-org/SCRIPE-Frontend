@@ -5,10 +5,6 @@ import { Check, Copy, Eye, EyeOff } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import {
-  WEBHOOK_SIGNATURE_HEADER,
-  WEBHOOK_TIMESTAMP_HEADER,
-} from "../../domain/entities/WebhookMetadata";
 
 const MASKED_SECRET_PLACEHOLDER = "••••••••••••••••••••••••••••••••";
 
@@ -131,38 +127,6 @@ export function WebhookOneTimeSecretField({ secret }: WebhookOneTimeSecretFieldP
       <p className="text-xs leading-relaxed text-nx-ink-3">
         {t("webhooks.secretDialog.oneTimeWarning")}
       </p>
-
-      <div className="rounded-nx-lg border border-nx-line bg-nx-surface px-3 py-2.5">
-        <p className="mb-2 text-xs font-medium text-nx-ink-2">
-          {t("webhooks.secretDialog.signingContractTitle")}
-        </p>
-        <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
-          <dt className="text-nx-ink-3">{t("webhooks.secretDialog.contractHeaderLabel")}</dt>
-          <dd className="min-w-0">
-            <bdi
-              dir="ltr"
-              className="whitespace-nowrap font-mono text-nx-ink [overflow-wrap:anywhere]"
-            >
-              {WEBHOOK_SIGNATURE_HEADER}
-            </bdi>
-          </dd>
-          <dt className="text-nx-ink-3">{t("webhooks.secretDialog.contractTimestampLabel")}</dt>
-          <dd className="min-w-0">
-            <bdi
-              dir="ltr"
-              className="whitespace-nowrap font-mono text-nx-ink [overflow-wrap:anywhere]"
-            >
-              {WEBHOOK_TIMESTAMP_HEADER}
-            </bdi>
-          </dd>
-          <dt className="text-nx-ink-3">{t("webhooks.secretDialog.contractFormatLabel")}</dt>
-          <dd className="min-w-0">
-            <bdi dir="ltr" className="font-mono text-nx-ink [overflow-wrap:anywhere]">
-              {t("webhooks.secretDialog.contractFormatValue")}
-            </bdi>
-          </dd>
-        </dl>
-      </div>
     </div>
   );
 }
