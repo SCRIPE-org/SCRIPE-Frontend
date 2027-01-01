@@ -91,8 +91,11 @@ export class WebhookRepository implements IWebhookRepository {
     return WebhookMapper.fromJsonToEntity(json);
   }
 
-  async test(id: string): Promise<WebhookTestResult> {
-    const json = await this.service.test(id);
+  async test(id: string, eventType?: string): Promise<WebhookTestResult> {
+    const json =
+      eventType !== undefined
+        ? await this.service.test(id, eventType)
+        : await this.service.test(id);
     return WebhookMapper.toTestResultEntity(json);
   }
 

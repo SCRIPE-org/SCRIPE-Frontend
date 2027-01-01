@@ -80,8 +80,9 @@ export class WebhookService implements IWebhookService {
     return this.api.post(WEBHOOKS_ENDPOINTS.ROTATE_SECRET(id), {});
   }
 
-  async test(id: string): Promise<WebhookTestResultJson> {
-    return this.api.post(WEBHOOKS_ENDPOINTS.TEST(id), {});
+  async test(id: string, eventType?: string): Promise<WebhookTestResultJson> {
+    const trimmed = eventType?.trim();
+    return this.api.post(WEBHOOKS_ENDPOINTS.TEST(id), trimmed ? { eventType: trimmed } : {});
   }
 
   // ─── Delivery Logs ────────────────────────────────

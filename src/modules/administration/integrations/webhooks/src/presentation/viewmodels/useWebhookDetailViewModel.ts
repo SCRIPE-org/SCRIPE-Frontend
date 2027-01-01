@@ -46,6 +46,7 @@ function isDeniedOrMissingStatus(status: number | undefined): boolean {
 interface ActionIntent {
   capturedScope: string;
   capturedEpoch: number;
+  eventType?: string;
 }
 
 interface RotatedSecretReveal {
@@ -88,6 +89,7 @@ export function useWebhookDetailViewModel(
   const [testResultState, setTestResultState] = useState<{
     scopeKey: string;
     result: WebhookTestResult;
+    eventType: string | null;
   } | null>(null);
 
   if (rotationReveal !== null && rotationReveal.scopeKey !== scopeKey) {
@@ -318,17 +320,20 @@ export function useWebhookDetailViewModel(
     t,
   ]);
 
-  // Test ping (captures intent synchronously)
+  // Test ping or sample event delivery (captures intent synchronously)
   const testMutation = useMutation({
     mutationFn: async (intent: ActionIntent) => {
-      const result = await webhookRepository.test(webhookId);
+      const result =
+        intent.eventType !== undefined
+          ? await webhookRepository.test(webhookId, intent.eventType)
+          : await webhookRepository.test(webhookId);
       return { result, ...intent };
     },
-    onSuccess: ({ result, capturedScope, capturedEpoch }) => {
+    onSuccess: ({ result, capturedScope, capturedEpoch, eventType }) => {
       if (liveScopeRef.current?.scopeKey !== capturedScope || isContextEpochStale(capturedEpoch)) {
         return;
       }
-      setTestResultState({ scopeKey: capturedScope, result });
+      setTestResultState({ scopeKey: capturedScope, result, eventType: eventType ?? null });
       queryClient.invalidateQueries({
         queryKey: webhookKeys.deliveries(webhookId),
       });
@@ -476,9 +481,17 @@ export function useWebhookDetailViewModel(
       if (detailDenied || !isScopeReady) return;
       testMutation.mutate({ capturedScope: scopeKey, capturedEpoch: epoch });
     },
+    testSampleEvent: (eventType: string) => {
+      const trimmed = eventType.trim();
+      if (!trimmed || detailDenied || !isScopeReady) return;
+      testMutation.mutate({ capturedScope: scopeKey, capturedEpoch: epoch, eventType: trimmed });
+    },
     isTesting: testMutation.isPending,
+    testingEventType: testMutation.isPending ? (testMutation.variables?.eventType ?? null) : null,
     testResult:
       !detailDenied && testResultState?.scopeKey === scopeKey ? testResultState.result : null,
+    lastTestedEventType:
+      !detailDenied && testResultState?.scopeKey === scopeKey ? testResultState.eventType : null,
     clearTestResult: () => setTestResultState(null),
 
     // Delivery logs

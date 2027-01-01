@@ -1000,6 +1000,20 @@ export const ar = {
           prompt: "أخرى (موجّه \u2066AI\u2069)",
         },
       },
+      explorer: {
+        title: "دليل الأحداث واختبار العينات",
+        subtitle:
+          "استعرض مخططات حمولات \u2066JSON\u2069 النموذجية وأرسل حدثاً تجريبياً موقّعاً إلى نقطة النهاية.",
+        filterLabel: "تصفية دليل الأحداث",
+        filterAll: "الكل ({{count}})",
+        filterSubscribed: "المشترك بها ({{count}})",
+        subscribedBadge: "مشترك",
+        empty: "لا توجد أحداث مطابقة للتصفية.",
+        copyJson: "نسخ \u2066JSON\u2069",
+        jsonCopied: "تم نسخ \u2066JSON\u2069",
+        sendSample: "إرسال حدث تجريبي",
+        inactiveHint: "فعّل هذا الويب هوك لإرسال أحداث تجريبية مباشرة.",
+      },
     },
   },
 };

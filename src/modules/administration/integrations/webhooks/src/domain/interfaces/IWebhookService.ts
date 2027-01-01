@@ -81,7 +81,7 @@ export interface IWebhookService {
   remove(id: string): Promise<void>;
   toggle(id: string): Promise<void>;
   rotateSecret(id: string): Promise<WebhookSubscriptionJson>;
-  test(id: string): Promise<WebhookTestResultJson>;
+  test(id: string, eventType?: string): Promise<WebhookTestResultJson>;
 
   // ─── Delivery Logs ────────────────────────────────
   getDeliveryLogs(params: ServiceDeliveryLogParams): Promise<WebhookDeliveryLogListResponseJson>;

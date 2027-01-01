@@ -54,6 +54,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { INTEGRATIONS_PERMISSIONS } from "@modules/integrations/permission-constants";
 import { useWebhookDetailViewModel } from "../viewmodels/useWebhookDetailViewModel";
 import { useWebhookAuditTimeline } from "../viewmodels/useWebhookAuditTimeline";
+import { useWebhookEvents } from "../viewmodels/useWebhookEvents";
 import {
   formatChartDayTick,
   formatLatencyDisplay,
@@ -64,6 +65,7 @@ import {
 import { WebhookStatusBadge } from "../components/WebhookStatusBadge";
 import { WebhookSecretPanel } from "../components/WebhookSecretPanel";
 import { WebhookVerificationKit } from "../components/WebhookVerificationKit";
+import { WebhookEventExplorerPanel } from "../components/WebhookEventExplorerPanel";
 import { RotatedWebhookSecretDialog } from "../components/RotatedWebhookSecretDialog";
 import { WebhookAnalyticsChart } from "../components/WebhookAnalyticsChart";
 import { DeadLetterQueue } from "../components/DeadLetterQueue";
@@ -87,6 +89,12 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
     webhookId,
     20,
     !vm.detailDenied && Boolean(vm.webhook),
+  );
+  const { availableEvents, isLoadingEvents } = useWebhookEvents(
+    [],
+    () => {},
+    [],
+    !vm.detailDenied && Boolean(vm.webhook) && vm.activeTab === "security",
   );
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
 
@@ -563,6 +571,21 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
             isEventsRestricted,
             isUrlRestricted,
           }}
+        />
+        <WebhookEventExplorerPanel
+          events={availableEvents ?? []}
+          isLoading={isLoadingEvents}
+          subscribedEvents={isEventsRestricted ? [] : webhook.events}
+          subscribeAllEvents={!isSubscribeAllRestricted && Boolean(webhook.subscribeAllEvents)}
+          isEventsRestricted={isEventsRestricted}
+          isSubscribeAllRestricted={isSubscribeAllRestricted}
+          canTest={canUpdate}
+          isWebhookActive={webhook.isActive}
+          isTesting={vm.isTesting}
+          testingEventType={vm.testingEventType}
+          testResult={vm.testResult}
+          lastTestedEventType={vm.lastTestedEventType}
+          onSendSample={vm.testSampleEvent}
         />
         <WebhookPayloadInspector log={inspectedLog} className="rounded-2xl" />
       </TabsContent>

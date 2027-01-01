@@ -11,14 +11,19 @@ import {
   type WebhookAuditEventItem,
 } from "../../domain/entities/Webhook";
 
-const { mockPush, mockGetAuditTimeline, mockReplayAll, detailRestrictedFields } = vi.hoisted(
-  () => ({
-    mockPush: vi.fn(),
-    mockGetAuditTimeline: vi.fn(),
-    mockReplayAll: vi.fn(),
-    detailRestrictedFields: new Set<string>(),
-  }),
-);
+const {
+  mockPush,
+  mockGetAuditTimeline,
+  mockGetAvailableEvents,
+  mockReplayAll,
+  detailRestrictedFields,
+} = vi.hoisted(() => ({
+  mockPush: vi.fn(),
+  mockGetAuditTimeline: vi.fn(),
+  mockGetAvailableEvents: vi.fn(),
+  mockReplayAll: vi.fn(),
+  detailRestrictedFields: new Set<string>(),
+}));
 
 const canarySecret = "f".repeat(64);
 
@@ -89,6 +94,7 @@ vi.mock("@modules/integrations/di", () => ({
   integrationsContainer: {
     webhookRepository: {
       getAuditTimeline: mockGetAuditTimeline,
+      getAvailableEvents: mockGetAvailableEvents,
     },
   },
 }));
@@ -163,6 +169,7 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
       },
     ];
     mockGetAuditTimeline.mockReset().mockResolvedValue(auditItems);
+    mockGetAvailableEvents.mockReset().mockResolvedValue([]);
 
     Object.assign(mockDetailVm, {
       webhook: buildWebhook(),
@@ -177,8 +184,11 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
       rotateSecret: vi.fn(),
       isRotating: false,
       testPing: vi.fn(),
+      testSampleEvent: vi.fn(),
       isTesting: false,
+      testingEventType: null,
       testResult: null,
+      lastTestedEventType: null,
       clearTestResult: vi.fn(),
       deliveryLogs: [
         new WebhookDeliveryLog({

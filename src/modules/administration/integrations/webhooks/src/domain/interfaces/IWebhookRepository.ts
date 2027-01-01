@@ -45,7 +45,7 @@ export interface IWebhookRepository {
 
   rotateSecret(id: string): Promise<WebhookSubscription>;
 
-  test(id: string): Promise<WebhookTestResult>;
+  test(id: string, eventType?: string): Promise<WebhookTestResult>;
 
   // ─── Delivery Logs ─────────────────────────────────────────
   getDeliveryLogs(params: {
