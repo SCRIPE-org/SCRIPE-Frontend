@@ -129,8 +129,8 @@ describe("One-time webhook secret dialogs", () => {
     expect(code).toHaveClass("select-none");
 
     expect(screen.getByText("webhooks.secretDialog.signingContractTitle")).toBeInTheDocument();
-    expect(screen.getByText("X-Webhook-Signature")).toBeInTheDocument();
-    expect(screen.getByText("X-Webhook-Timestamp")).toBeInTheDocument();
+    expect(screen.getByText("X-Webhook-Signature")).toHaveClass("whitespace-nowrap");
+    expect(screen.getByText("X-Webhook-Timestamp")).toHaveClass("whitespace-nowrap");
     expect(screen.getByText("webhooks.secretDialog.contractFormatValue")).toBeInTheDocument();
 
     const showBtn = screen.getByRole("button", { name: "webhooks.secretDialog.showSecret" });

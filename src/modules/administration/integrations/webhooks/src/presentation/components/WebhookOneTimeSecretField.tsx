@@ -62,9 +62,7 @@ export function WebhookOneTimeSecretField({ secret }: WebhookOneTimeSecretFieldP
           <span className="text-xs font-medium text-nx-ink-2">
             {t("webhooks.secretDialog.plainSecretLabel")}
           </span>
-          <span className="font-mono text-xs text-nx-ink-3">
-            {t("webhooks.secretDialog.shownOnce")}
-          </span>
+          <span className="text-xs text-nx-ink-3">{t("webhooks.secretDialog.shownOnce")}</span>
         </div>
 
         <div className="flex items-center gap-1.5 px-3 py-2">
@@ -141,13 +139,19 @@ export function WebhookOneTimeSecretField({ secret }: WebhookOneTimeSecretFieldP
         <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
           <dt className="text-nx-ink-3">{t("webhooks.secretDialog.contractHeaderLabel")}</dt>
           <dd className="min-w-0">
-            <bdi dir="ltr" className="font-mono text-nx-ink [overflow-wrap:anywhere]">
+            <bdi
+              dir="ltr"
+              className="whitespace-nowrap font-mono text-nx-ink [overflow-wrap:anywhere]"
+            >
               {WEBHOOK_SIGNATURE_HEADER}
             </bdi>
           </dd>
           <dt className="text-nx-ink-3">{t("webhooks.secretDialog.contractTimestampLabel")}</dt>
           <dd className="min-w-0">
-            <bdi dir="ltr" className="font-mono text-nx-ink [overflow-wrap:anywhere]">
+            <bdi
+              dir="ltr"
+              className="whitespace-nowrap font-mono text-nx-ink [overflow-wrap:anywhere]"
+            >
               {WEBHOOK_TIMESTAMP_HEADER}
             </bdi>
           </dd>

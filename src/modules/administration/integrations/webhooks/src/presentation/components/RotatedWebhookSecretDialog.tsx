@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@core/ui/dialog";
+import { WEBHOOK_SIGNATURE_HEADER } from "../../domain/entities/WebhookMetadata";
 import { WebhookOneTimeSecretField } from "./WebhookOneTimeSecretField";
 
 interface RotatedWebhookSecretDialogProps {
@@ -34,6 +35,20 @@ function formatGraceExpiry(iso: string, language: string | undefined): string {
     minute: "2-digit",
     timeZone: "UTC",
   }).format(parsed);
+}
+
+function renderGraceWindowNote(note: string) {
+  const parts = note.split(WEBHOOK_SIGNATURE_HEADER);
+  if (parts.length !== 2) return note;
+  return (
+    <>
+      {parts[0]}
+      <bdi dir="ltr" className="whitespace-nowrap font-mono text-nx-ink">
+        {WEBHOOK_SIGNATURE_HEADER}
+      </bdi>
+      {parts[1]}
+    </>
+  );
 }
 
 /**
@@ -71,9 +86,11 @@ export function RotatedWebhookSecretDialog({
               aria-hidden="true"
             />
             <p>
-              {t("webhooks.secretDialog.graceWindowNote", {
-                expiresAt: formatGraceExpiry(previousSecretExpiresAt, language),
-              })}
+              {renderGraceWindowNote(
+                t("webhooks.secretDialog.graceWindowNote", {
+                  expiresAt: formatGraceExpiry(previousSecretExpiresAt, language),
+                }),
+              )}
             </p>
           </div>
         )}
