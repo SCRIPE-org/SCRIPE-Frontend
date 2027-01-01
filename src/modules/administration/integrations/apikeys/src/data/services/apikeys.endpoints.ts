@@ -16,5 +16,6 @@ export const API_KEYS_ENDPOINTS = {
   CHART_DATA: (id: string) => `${V1}/integrations/apikeys/${id}/chart-data`,
   ACTIVITY: (id: string) => `${V1}/integrations/apikeys/${id}/activity`,
   INSIGHTS: (id: string) => `${V1}/integrations/apikeys/${id}/insights`,
+  ENDPOINTS: (id: string) => `${V1}/integrations/apikeys/${id}/endpoints`,
   DELETE_PERMANENT: (id: string) => `${V1}/integrations/apikeys/${id}/permanent`,
 } as const;

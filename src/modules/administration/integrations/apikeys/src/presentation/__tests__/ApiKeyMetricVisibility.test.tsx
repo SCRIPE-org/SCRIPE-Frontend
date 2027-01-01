@@ -34,6 +34,15 @@ vi.mock("../viewmodels/useApiKeyInsights", () => ({
     refetch: vi.fn(),
   }),
 }));
+vi.mock("../viewmodels/useApiKeyUnlockedEndpoints", () => ({
+  useApiKeyUnlockedEndpoints: () => ({
+    data: null,
+    isLoading: false,
+    isUnavailable: true,
+    isDenied: false,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("../components/ApiKeyHeroBand", () => ({ ApiKeyHeroBand: () => null }));
 vi.mock("../components/ApiKeySettingsPanel", () => ({ ApiKeySettingsPanel: () => null }));
 vi.mock("../components/ApiKeyScopesPanel", () => ({ ApiKeyScopesPanel: () => null }));

@@ -3,6 +3,13 @@
  * Uses only `SCRIPE_API_KEY` env reads + `REPLACE_WITH_YOUR_SCRIPE_API_KEY`, rejects
  * non-HTTPS/credentialed URLs, and omits FLS-restricted scopes and environment.
  */
+import {
+  API_KEY_DEFAULT_OPENAPI_PATH,
+  API_KEY_FALLBACK_BASE_URL,
+  buildApiKeyTargetUrl,
+  resolveSafeApiBaseUrl,
+  resolveSafeApiRelativePath,
+} from "../../domain/entities/ApiKeyEndpoints";
 import { isApiKeyEnvironment, type ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
 import {
   BASE_LANGUAGE_GUIDANCE,
@@ -26,29 +33,15 @@ export type ApiKeyIntegrationTab = (typeof API_KEY_INTEGRATION_TABS)[number];
 export type ApiKeyLanguageTab = Exclude<ApiKeyIntegrationTab, "other">;
 export interface ApiKeyIntegrationContext {
   readonly baseUrl?: string | null;
+  readonly whoamiPath?: string | null;
+  readonly openApiSpecPath?: string | null;
   readonly environment?: ApiKeyEnvironment;
   readonly scopes?: readonly string[];
   readonly isScopesRestricted?: boolean;
   readonly isEnvironmentRestricted?: boolean;
 }
 export const API_KEY_ENV_PLACEHOLDER = "REPLACE_WITH_YOUR_SCRIPE_API_KEY";
-export const API_KEY_FALLBACK_BASE_URL = "https://api.your-scripe-host.example/api";
-
-/** Resolves a safe HTTPS API base URL stripped of userinfo, query, and hash. */
-export function resolveSafeApiBaseUrl(raw?: string | null): string {
-  const trimmed = raw?.trim();
-  if (!trimmed) return API_KEY_FALLBACK_BASE_URL;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
-      return API_KEY_FALLBACK_BASE_URL;
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, "");
-    return `${parsed.origin}${cleanPath || "/api"}`;
-  } catch {
-    return API_KEY_FALLBACK_BASE_URL;
-  }
-}
+export { API_KEY_FALLBACK_BASE_URL, buildApiKeyTargetUrl, resolveSafeApiBaseUrl };
 
 /** Resolves an allowlisted environment, returning null when restricted or invalid. */
 export function resolveSafeApiKeyEnvironment(
@@ -66,11 +59,11 @@ function safeScopes(ctx: ApiKeyIntegrationContext): readonly string[] {
 }
 
 function contextHeaderLines(ctx: ApiKeyIntegrationContext, prefix: string): string[] {
-  const baseUrl = resolveSafeApiBaseUrl(ctx.baseUrl);
+  const targetUrl = buildApiKeyTargetUrl(ctx.baseUrl, ctx.whoamiPath);
   const env = resolveSafeApiKeyEnvironment(ctx.environment, ctx.isEnvironmentRestricted);
   const scopes = safeScopes(ctx);
   const lines = [
-    `${prefix} .env.example: SCRIPE_API_URL=${baseUrl}/v1/YOUR_RESOURCE`,
+    `${prefix} .env.example: SCRIPE_API_URL=${targetUrl}`,
     `${prefix} .env.example: SCRIPE_API_KEY=${API_KEY_ENV_PLACEHOLDER}`,
     env ? `${prefix} Environment: ${env} | Header: X-API-Key` : `${prefix} Header: X-API-Key`,
   ];
@@ -239,6 +232,8 @@ export function buildApiKeyAiPrompt(
   ctx: ApiKeyIntegrationContext = {},
 ): string {
   const baseUrl = resolveSafeApiBaseUrl(ctx.baseUrl);
+  const targetUrl = buildApiKeyTargetUrl(ctx.baseUrl, ctx.whoamiPath);
+  const openApiPath = resolveSafeApiRelativePath(ctx.openApiSpecPath, API_KEY_DEFAULT_OPENAPI_PATH);
   const env = resolveSafeApiKeyEnvironment(ctx.environment, ctx.isEnvironmentRestricted);
   const scopes = safeScopes(ctx);
   const scopeLine =
@@ -246,7 +241,8 @@ export function buildApiKeyAiPrompt(
       ? `- Granted scopes on this key: ${scopes.join(", ")}`
       : "- Granted scopes: omit or confirm required scopes with the tenant admin (never request broad wildcards)";
   const contextLines = [
-    `- API Base URL: ${baseUrl} (confirm the exact versioned HTTPS endpoint path in SCRIPE docs; set SCRIPE_API_URL in server env)`,
+    `- API Base URL: ${baseUrl} (verify connectivity first against ${targetUrl}; set SCRIPE_API_URL in server env)`,
+    `- OpenAPI Spec: ${new URL(baseUrl).origin}${openApiPath}`,
     ...(env ? [`- Environment: ${env}`] : []),
     "- Auth Header: X-API-Key: <value from SCRIPE_API_KEY env var>",
     scopeLine,

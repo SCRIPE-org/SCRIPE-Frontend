@@ -49,6 +49,7 @@ import { ApiKeyChartSection } from "../components/ApiKeyChartSection";
 import { ApiKeyDangerZone } from "../components/ApiKeyDangerZone";
 import { ApiKeyHeroBand } from "../components/ApiKeyHeroBand";
 import { ApiKeyQuickStart } from "../components/ApiKeyQuickStart";
+import { ApiKeyUnlockedEndpointsPanel } from "../components/ApiKeyUnlockedEndpointsPanel";
 import { ApiKeyRecentActivityCard } from "../components/ApiKeyRecentActivityCard";
 import { ApiKeyScopeHistory } from "../components/ApiKeyScopeHistory";
 import { ApiKeyScopesPanel, type ScopeDraft } from "../components/ApiKeyScopesPanel";
@@ -60,6 +61,7 @@ import { RotateKeyDialog } from "../components/RotateKeyDialog";
 import { apiKeyUsageSummary } from "../viewmodels/apiKeyUsageSummary";
 import { useApiKeyDetailViewModel } from "../viewmodels/useApiKeyDetailViewModel";
 import { useApiKeyInsights, type ApiKeyInsightsDays } from "../viewmodels/useApiKeyInsights";
+import { useApiKeyUnlockedEndpoints } from "../viewmodels/useApiKeyUnlockedEndpoints";
 import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
 
 type DetailModel = ReturnType<typeof useApiKeyDetailViewModel>;
@@ -185,6 +187,10 @@ function KeyDetail({
   const [renderedAtMs] = useState(() => Date.now());
 
   const insightsVm = useApiKeyInsights(id, insightsDays, !vm.detailError && !vm.detailPaused);
+  const endpointsVm = useApiKeyUnlockedEndpoints(
+    id,
+    vm.lifecycleStatus === "active" && !vm.verifyingDetail && !vm.detailError && !vm.detailPaused,
+  );
 
   // A refresh can replace an active credential without changing the record ID.
   // Retire only the confirmation on a new snapshot, leaving both editors intact.
@@ -878,11 +884,23 @@ function KeyDetail({
 
         <TabsContent value="access" className="mt-0 min-w-0 space-y-4 focus-visible:outline-none">
           {active && !vm.verifyingDetail && !vm.detailError && (
-            <ApiKeyQuickStart
-              firstUse={unused && showChart && !vm.chartFailed}
-              environment={detail.environment}
-              scopes={detail.scopesList}
-            />
+            <>
+              <ApiKeyQuickStart
+                firstUse={unused && showChart && !vm.chartFailed}
+                environment={detail.environment}
+                scopes={detail.scopesList}
+                canonicalApiBaseUrl={endpointsVm.data?.canonicalApiBaseUrl}
+                whoamiPath={endpointsVm.data?.whoamiPath}
+                openApiSpecPath={endpointsVm.data?.openApiSpecPath}
+              />
+              <ApiKeyUnlockedEndpointsPanel
+                data={endpointsVm.data}
+                isLoading={endpointsVm.isLoading}
+                isUnavailable={endpointsVm.isUnavailable}
+                isDenied={endpointsVm.isDenied}
+                isScopesRestricted={restricted("scopes")}
+              />
+            </>
           )}
 
           <ApiKeySettingsPanel

@@ -17,6 +17,15 @@ vi.mock("../viewmodels/useApiKeyInsights", () => ({
     refetch: vi.fn(),
   }),
 }));
+vi.mock("../viewmodels/useApiKeyUnlockedEndpoints", () => ({
+  useApiKeyUnlockedEndpoints: () => ({
+    data: null,
+    isLoading: false,
+    isUnavailable: true,
+    isDenied: false,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("@core/routing/navigation", () => ({
   useParams: () => ({ id: "record" }),
   useRouter: () => ({}),

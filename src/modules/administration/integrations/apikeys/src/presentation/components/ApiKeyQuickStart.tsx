@@ -58,10 +58,20 @@ export interface ApiKeyQuickStartProps {
   readonly firstUse: boolean;
   readonly environment?: ApiKeyEnvironment;
   readonly scopes?: readonly string[];
+  readonly canonicalApiBaseUrl?: string | null;
+  readonly whoamiPath?: string | null;
+  readonly openApiSpecPath?: string | null;
 }
 
 /** Zero-secret 11-tab Integration Kit with dual Copy controls and FLS omission. */
-export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickStartProps) {
+export function ApiKeyQuickStart({
+  firstUse,
+  environment,
+  scopes,
+  canonicalApiBaseUrl,
+  whoamiPath,
+  openApiSpecPath,
+}: ApiKeyQuickStartProps) {
   const { t, language = "en", direction } = useI18n();
   const restricted = useIsApiKeyFieldRestricted();
   const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
@@ -72,7 +82,9 @@ export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickS
   const isEnvironmentRestricted = restricted("environment");
   const safeEnv = resolveSafeApiKeyEnvironment(environment, isEnvironmentRestricted);
   const ctx = {
-    baseUrl: resolveSafeApiBaseUrl(import.meta.env?.VITE_API_URL),
+    baseUrl: resolveSafeApiBaseUrl(canonicalApiBaseUrl || import.meta.env?.VITE_API_URL),
+    whoamiPath,
+    openApiSpecPath,
     environment: safeEnv ?? undefined,
     scopes: isScopesRestricted ? undefined : scopes,
     isScopesRestricted,
