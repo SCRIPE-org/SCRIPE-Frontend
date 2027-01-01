@@ -133,6 +133,17 @@ describe("WebhookEditView (flagship dedicated edit screen)", () => {
     expect(screen.queryByText(error.message)).not.toBeInTheDocument();
   });
 
+  it("shows localized retry guidance on a server failure without exposing its message", async () => {
+    const error = Object.assign(new Error("raw upstream failure"), { status: 500 });
+    repo.getById.mockRejectedValue(error);
+    renderWithClient(<WebhookEditView webhookId="wh-unavailable" />);
+    expect(
+      await screen.findByText("webhooks.loadFailedDesc", {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("webhooks.loadFailed")).toBeInTheDocument();
+    expect(screen.queryByText(error.message)).not.toBeInTheDocument();
+  });
+
   it("renders secret-unavailable banner, immutable environment, real X-Webhook-Signature, and saves dirty patches", async () => {
     const { container } = renderWithClient(<WebhookEditView webhookId="wh-edit-1" />);
 

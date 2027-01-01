@@ -278,6 +278,17 @@ describe("WebhookDetailView (CN-VR-29 observability dashboard)", () => {
     expect(screen.queryByText(error.message)).not.toBeInTheDocument();
   });
 
+  it("shows localized retry guidance on a server failure without exposing its message", async () => {
+    const error = Object.assign(new Error("raw upstream failure"), { status: 500 });
+    Object.assign(mockDetailVm, { error, detailDenied: false, webhook: null });
+    renderWithClient(<WebhookDetailView webhookId="wh-unavailable" />);
+    expect(
+      await screen.findByText("webhooks.loadFailedDesc", {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("webhooks.loadFailed")).toBeInTheDocument();
+    expect(screen.queryByText(error.message)).not.toBeInTheDocument();
+  });
+
   it("renders CN-VR-29 observability sections, p95 KPI, stacked chart, audit timeline, and hides GET secret", async () => {
     const { container } = renderWithClient(<WebhookDetailView webhookId="wh-1" />);
 
