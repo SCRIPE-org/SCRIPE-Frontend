@@ -52,11 +52,7 @@ export function RotateKeyDialog({ rotatedKey, onClose, restoreFocus }: RotateKey
         />
 
         <DialogFooter className="flex items-center justify-end gap-2 border-t border-nx-line pt-4">
-          <Button
-            type="button"
-            onClick={onClose}
-            className="bg-nx-lime text-nx-on-fill hover:opacity-90"
-          >
+          <Button type="button" onClick={onClose}>
             {t("common.done")}
           </Button>
         </DialogFooter>

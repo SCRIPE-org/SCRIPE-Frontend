@@ -88,11 +88,7 @@ export function GeneratedKeyDialog({
         />
 
         <DialogFooter className="flex items-center justify-end gap-2 border-t border-nx-line pt-4">
-          <Button
-            type="button"
-            className="bg-nx-lime text-nx-on-fill hover:opacity-90"
-            onClick={onClose}
-          >
+          <Button type="button" onClick={onClose}>
             {t("apikeys.close")}
           </Button>
         </DialogFooter>
