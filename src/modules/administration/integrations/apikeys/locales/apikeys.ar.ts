@@ -169,6 +169,7 @@ export const ar = {
     backToList: "مفاتيح API",
     lastUsed: "آخر استخدام",
     lastUsedAt: "آخر استخدام {{time}} (UTC)",
+    copied: "تم النسخ",
     copyPrefix: "نسخ بادئة المفتاح",
     rotateKey: "تدوير المفتاح",
     expiration: "مدة الصلاحية",

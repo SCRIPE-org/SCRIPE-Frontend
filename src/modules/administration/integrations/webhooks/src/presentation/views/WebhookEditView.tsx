@@ -211,8 +211,14 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
           bare
           size="lg"
           icon={Shield}
-          title={t("webhooks.notFound")}
-          description={detailVm.error?.message || t("webhooks.notFoundDesc")}
+          title={t(
+            detailVm.error && !detailVm.detailDenied ? "webhooks.loadFailed" : "webhooks.notFound",
+          )}
+          description={t(
+            detailVm.error && !detailVm.detailDenied
+              ? "webhooks.loadFailedDesc"
+              : "webhooks.notFoundDesc",
+          )}
           action={
             <Button variant="outline" onClick={() => router.push("/integrations/webhooks")}>
               <BackIcon className="me-2 size-4" aria-hidden="true" />
