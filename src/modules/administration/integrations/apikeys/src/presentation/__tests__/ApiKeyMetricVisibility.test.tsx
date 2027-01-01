@@ -34,6 +34,15 @@ vi.mock("../viewmodels/useApiKeyInsights", () => ({
     refetch: vi.fn(),
   }),
 }));
+vi.mock("../viewmodels/useApiKeyUnlockedEndpoints", () => ({
+  useApiKeyUnlockedEndpoints: () => ({
+    data: null,
+    isLoading: false,
+    isUnavailable: true,
+    isDenied: false,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("../components/ApiKeyHeroBand", () => ({ ApiKeyHeroBand: () => null }));
 vi.mock("../components/ApiKeySettingsPanel", () => ({ ApiKeySettingsPanel: () => null }));
 vi.mock("../components/ApiKeyScopesPanel", () => ({ ApiKeyScopesPanel: () => null }));
@@ -288,9 +297,12 @@ describe("API key metric visibility", () => {
       );
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
       expect(link).toHaveAttribute("target", "_blank");
-      expect(view.getByText("apikeys.quickstart.url")).toBeVisible();
-      expect(view.getByText("apikeys.quickstart.secret")).toBeVisible();
-      expect(view.getByText("apikeys.quickstart.run")).toBeVisible();
+      expect(view.getByText("apikeys.quickstart.contextEnv")).toBeVisible();
+      expect(view.getByText("apikeys.quickstart.envPlaceholderNote")).toBeVisible();
+      expect(view.queryByText("apikeys.quickstart.url")).toBeNull();
+      expect(view.queryByText("apikeys.quickstart.secret")).toBeNull();
+      expect(view.queryByText("apikeys.quickstart.run")).toBeNull();
+      expect(view.queryByText("apikeys.quickstart.result")).toBeNull();
       const quickPanel = () => view.getAllByRole("tabpanel").at(-1)!;
       expect(quickPanel()).toHaveTextContent("REPLACE_WITH_YOUR_SCRIPE_API_KEY");
       const nodeTab = view.getAllByRole("tab").find((el) => /node/i.test(el.textContent ?? ""))!;
@@ -349,7 +361,7 @@ describe("API key metric visibility", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(trigger);
     const tabs = view.getAllByRole("tab").slice(3);
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(11);
     for (const tab of tabs) {
       fireEvent.mouseDown(tab, { button: 0 });
       fireEvent.click(tab);

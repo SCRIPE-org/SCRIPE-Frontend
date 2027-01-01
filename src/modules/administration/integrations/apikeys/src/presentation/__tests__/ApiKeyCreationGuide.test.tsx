@@ -689,7 +689,10 @@ describe("API key creation guide", () => {
       expect.stringMatching(/\S/),
     );
     await act(async () => response.resolve({ id: "record", plainTextKey: secret }));
-    expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toHaveTextContent(secret);
+    const revealedField = await screen.findByLabelText(en.apikeys.plainKeyLabel);
+    expect(revealedField).not.toHaveTextContent(secret);
+    fireEvent.click(screen.getByRole("button", { name: en.apikeys.vault.show }));
+    expect(revealedField).toHaveTextContent(secret);
     fireEvent.click(screen.getByText(en.apikeys.close, { selector: "button" }));
     await waitFor(() => expect(screen.queryByText(secret)).not.toBeInTheDocument());
     expect(create).toHaveBeenCalledTimes(1);
@@ -779,7 +782,10 @@ describe("API key creation guide", () => {
     const field = () => screen.getByRole("textbox", { name: "Cost center" });
     fireEvent.change(field(), { target: { value: "wrong" } });
     fireEvent.click(submit);
-    expect(await screen.findByLabelText(en.apikeys.plainKeyLabel)).toHaveTextContent(secret);
+    const retryRevealedField = await screen.findByLabelText(en.apikeys.plainKeyLabel);
+    expect(retryRevealedField).not.toHaveTextContent(secret);
+    fireEvent.click(screen.getByRole("button", { name: en.apikeys.vault.show }));
+    expect(retryRevealedField).toHaveTextContent(secret);
     fireEvent.click(screen.getByText(en.apikeys.close, { selector: "button" }));
     expect(await screen.findByText(en.apikeys.guide.issued)).toBeVisible();
     expect(saveValues).toHaveBeenCalledExactlyOnceWith("integrations.api-key", "issued-record", {
