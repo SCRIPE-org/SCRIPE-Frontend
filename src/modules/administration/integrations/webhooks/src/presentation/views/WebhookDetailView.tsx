@@ -178,8 +178,10 @@ export function WebhookDetailView({ webhookId }: WebhookDetailViewProps) {
           bare
           size="lg"
           icon={AlertTriangle}
-          title={t("webhooks.notFound")}
-          description={vm.error?.message || t("webhooks.notFoundDesc")}
+          title={t(vm.error && !vm.detailDenied ? "webhooks.loadFailed" : "webhooks.notFound")}
+          description={t(
+            vm.error && !vm.detailDenied ? "webhooks.loadFailedDesc" : "webhooks.notFoundDesc",
+          )}
           action={
             <Button variant="outline" onClick={() => router.push("/integrations/webhooks")}>
               <BackIcon className="me-2 size-4" aria-hidden="true" />

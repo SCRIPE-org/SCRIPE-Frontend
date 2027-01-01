@@ -171,6 +171,7 @@ export const en = {
     backToList: "API Keys",
     lastUsed: "Last used",
     lastUsedAt: "Last used {{time}} (UTC)",
+    copied: "Copied",
     copyPrefix: "Copy key prefix",
     rotateKey: "Rotate Key",
     expiration: "Expiration",

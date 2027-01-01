@@ -68,6 +68,8 @@ export const en = {
     deleteConfirmTitle: "Delete Webhook",
     deleteConfirmDesc:
       "This disables the webhook subscription and its delivery logs immediately. They are permanently removed after 30 days.",
+    loadFailed: "Unable to load webhook",
+    loadFailedDesc: "Please try again in a moment.",
     notFound: "Webhook Not Found",
     notFoundDesc: "The requested webhook could not be found.",
     secret: "Signing Secret",
