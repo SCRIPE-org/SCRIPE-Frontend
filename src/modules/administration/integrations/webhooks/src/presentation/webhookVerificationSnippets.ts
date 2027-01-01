@@ -18,6 +18,12 @@ import {
   buildGoSnippet,
   buildPythonSnippet,
 } from "./webhookVerificationRuntimeSnippets";
+import {
+  buildJavaSnippet,
+  buildPhpSnippet,
+  buildRubySnippet,
+  buildRustSnippet,
+} from "./webhookVerificationExtendedSnippets";
 
 export const WEBHOOK_VERIFICATION_ENV_VAR = "SCRIPE_WEBHOOK_SECRET";
 export const WEBHOOK_VERIFICATION_PLACEHOLDER_SECRET = "REPLACE_WITH_YOUR_SCRIPE_WEBHOOK_SECRET";
@@ -29,6 +35,10 @@ export const WEBHOOK_VERIFICATION_TABS = [
   "csharp",
   "python",
   "go",
+  "rust",
+  "java",
+  "php",
+  "ruby",
   "curl",
   "prompt",
 ] as const;
@@ -199,6 +209,14 @@ export function buildWebhookVerificationSnippet(
       return buildPythonSnippet(targetUrl);
     case "go":
       return buildGoSnippet(targetUrl);
+    case "rust":
+      return buildRustSnippet(targetUrl);
+    case "java":
+      return buildJavaSnippet(targetUrl);
+    case "php":
+      return buildPhpSnippet(targetUrl);
+    case "ruby":
+      return buildRubySnippet(targetUrl);
     case "curl":
       return buildCurlSnippet(targetUrl);
   }

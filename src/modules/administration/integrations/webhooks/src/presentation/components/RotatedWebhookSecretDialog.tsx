@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Clock, Lock } from "lucide-react";
+import { Clock } from "lucide-react";
+import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatUtc } from "@core/common/utils";
 import { Button } from "@core/ui/button";
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@core/ui/dialog";
+import { WebhookOneTimeSecretField } from "./WebhookOneTimeSecretField";
 
 interface RotatedWebhookSecretDialogProps {
   secret: string | null;
@@ -20,10 +21,25 @@ interface RotatedWebhookSecretDialogProps {
   onCloseAutoFocus?: (event: Event) => void;
 }
 
+function formatGraceExpiry(iso: string, language: string | undefined): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  const lang = language ?? "en";
+  const locale = lang.toLowerCase().startsWith("ar") ? "ar-EG-u-nu-latn" : resolveIntlLocale(lang);
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(parsed);
+}
+
 /**
- * One-time signing secret reveal dialog shown strictly after
+ * One-time signing secret dialog shown strictly after
  * POST /api/v1/webhooks/{id}/rotate-secret.
- * Enforces select-none + onCopy prevention with zero clipboard persistence.
+ * Secret starts masked; reveal and copy reset when closed or replaced.
  */
 export function RotatedWebhookSecretDialog({
   secret,
@@ -31,62 +47,38 @@ export function RotatedWebhookSecretDialog({
   onClose,
   onCloseAutoFocus,
 }: RotatedWebhookSecretDialogProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   return (
     <Dialog open={!!secret} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
-        <DialogHeader>
-          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink">
-            <Lock className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
-          <DialogTitle className="text-center">
+      <DialogContent className="gap-4 sm:max-w-lg" onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogHeader className="space-y-1 text-start">
+          <DialogTitle className="text-base font-medium text-nx-ink">
             {t("webhooks.secretDialog.rotateTitle")}
           </DialogTitle>
-          <DialogDescription className="text-center">
+          <DialogDescription className="text-xs leading-relaxed text-nx-ink-2">
             {t("webhooks.secretDialog.verifyHeaderHint")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="mt-2 flex gap-2.5 rounded-nx-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-nx-warning-strong">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold text-nx-ink">{t("webhooks.secretDialog.oneTimeWarning")}</p>
-            <p className="text-nx-ink-2">{t("webhooks.secretDialog.copyBlockedHint")}</p>
-          </div>
-        </div>
-
-        <code
-          dir="ltr"
-          aria-label={t("webhooks.secretDialog.plainSecretLabel")}
-          onCopy={(event) => event.preventDefault()}
-          className="block select-none break-all rounded-nx-md border border-nx-line bg-nx-raised p-3.5 font-mono text-xs leading-relaxed text-nx-ink"
-        >
-          {secret}
-        </code>
+        {secret && <WebhookOneTimeSecretField key={secret} secret={secret} />}
 
         {previousSecretExpiresAt && (
-          <div className="flex gap-2 rounded-nx-md border border-info/30 bg-info/10 p-3 text-xs leading-relaxed text-nx-ink-2">
+          <div className="flex items-start gap-2 rounded-nx-lg border border-nx-line bg-nx-raised px-3 py-2.5 text-xs leading-relaxed text-nx-ink-2">
             <Clock
-              className="mt-0.5 size-4 shrink-0 text-info"
+              className="mt-0.5 size-3.5 shrink-0 text-nx-ink-3"
               strokeWidth={1.75}
               aria-hidden="true"
             />
             <p>
               {t("webhooks.secretDialog.graceWindowNote", {
-                expiresAt: formatUtc(previousSecretExpiresAt, "MMM d, yyyy 'at' HH:mm"),
+                expiresAt: formatGraceExpiry(previousSecretExpiresAt, language),
               })}
             </p>
           </div>
         )}
 
-        <p className="text-xs text-nx-ink-3">
-          <bdi dir="ltr" className="font-mono text-nx-ink-2">
-            {t("webhooks.signatureFormula")}
-          </bdi>
-        </p>
-
-        <DialogFooter className="mt-2">
+        <DialogFooter className="flex items-center justify-end gap-2 border-t border-nx-line pt-4 sm:justify-end">
           <Button type="button" onClick={onClose}>
             {t("webhooks.secretDialog.done")}
           </Button>

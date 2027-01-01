@@ -46,6 +46,30 @@ const RUNTIME_GUIDANCE: Record<
       "Wrap r.Body with http.MaxBytesReader(w, r.Body, 64<<10) and read raw bytes with io.ReadAll before decoding JSON.",
     compareFn: "hmac.Equal",
   },
+  rust: {
+    stack: "Rust (Axum / Actix)",
+    rawBodyNote:
+      "Extract raw axum::body::Bytes (never axum::Json) and reject payloads exceeding 65536 bytes with HTTP 413 before parsing.",
+    compareFn: "subtle::ConstantTimeEq on equal-length UTF-8 byte slices",
+  },
+  java: {
+    stack: "Java (Spring Boot)",
+    rawBodyNote:
+      "Bind @RequestBody byte[] rawBody directly (never a DTO or Map) and reject payloads exceeding 65536 bytes with HTTP 413 before parsing.",
+    compareFn: "MessageDigest.isEqual on UTF-8 bytes",
+  },
+  php: {
+    stack: "PHP (plain PHP / Laravel)",
+    rawBodyNote:
+      "Read raw unparsed bytes via file_get_contents('php://input', false, null, 0, 65537) (or $request->getContent() in Laravel) and reject payloads > 65536 bytes before json_decode.",
+    compareFn: "hash_equals",
+  },
+  ruby: {
+    stack: "Ruby (Sinatra / Rails)",
+    rawBodyNote:
+      "Rewind and read request.body.read(65537) as raw unparsed bytes before calling JSON.parse, rejecting payloads > 65536 bytes with HTTP 413.",
+    compareFn: "OpenSSL.fixed_length_secure_compare guarded by bytesize equality",
+  },
   curl: {
     stack: "Shell / cURL test script + receiving endpoint",
     rawBodyNote:
@@ -104,14 +128,14 @@ export function buildWebhookVerificationAiPrompt(
   if (tab === "prompt") {
     return `You are helping me implement production-grade SCRIPE CONNECT webhook signature verification in this repository.
 
-First, inspect the repository manifests (\`package.json\`, \`*.csproj\`, \`pyproject.toml\`, \`go.mod\`, \`composer.json\`, \`Gemfile\`, \`pom.xml\`) to detect the language, web framework (Express, Next.js App Router, FastAPI, Django, ASP.NET Core, Laravel, Rails, Gin, Spring Boot, etc.), existing webhook route, queue/background worker pattern, and test runner. If the framework or idempotency store is ambiguous, discuss architecture trade-offs briefly before writing code.
+First, inspect the repository manifests (\`package.json\`, \`*.csproj\`, \`pyproject.toml\`, \`go.mod\`, \`Cargo.toml\`, \`pom.xml\`, \`build.gradle\`, \`composer.json\`, \`Gemfile\`) to detect the language, web framework (Express, Next.js App Router, FastAPI, Django, ASP.NET Core, Axum, Spring Boot, Laravel, Rails, Sinatra, Gin, etc.), existing webhook route, queue/background worker pattern, and test runner. If the framework or idempotency store is ambiguous, discuss architecture trade-offs briefly before writing code.
 
 Watch out for raw-body middleware pitfalls: global JSON parsers (\`express.json()\`, Next.js \`req.json()\`, ASP.NET Core model binding, DRF parsed \`request.data\`) mutate or re-serialize whitespace and break HMAC verification. Capture the exact raw bytes first.
 ${contextSection}
 Mandatory security contract:
 ${SHARED_SECURITY_RULES}
 
-Use the language's constant-time comparison primitive (\`crypto.timingSafeEqual\`, \`CryptographicOperations.FixedTimeEquals\`, \`hmac.compare_digest\`, \`hmac.Equal\`, \`hash_equals\`, \`ActiveSupport::SecurityUtils.secure_compare\`, \`MessageDigest.isEqual\`).
+Use the language's constant-time comparison primitive (\`crypto.timingSafeEqual\`, \`CryptographicOperations.FixedTimeEquals\`, \`hmac.compare_digest\`, \`hmac.Equal\`, \`subtle::ConstantTimeEq\`, \`MessageDigest.isEqual\`, \`hash_equals\`, \`OpenSSL.fixed_length_secure_compare\`).
 
 Add automated unit tests covering:
 ${REQUIRED_TESTS}`;

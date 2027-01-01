@@ -36,13 +36,30 @@ const BASE_CONTEXT: WebhookVerificationContext = {
 };
 
 describe("webhookVerificationSnippets & prompts (OWASP + dual-sig contract)", () => {
-  it("enforces all 5 security invariants across every language snippet and strips URL paths/queries", () => {
+  it("enforces all 5 security invariants across all 9 language snippets and strips URL paths/queries", () => {
     const langTabs = WEBHOOK_VERIFICATION_TABS.filter((t) => t !== "prompt");
+    expect(WEBHOOK_VERIFICATION_TABS).toEqual([
+      "node",
+      "csharp",
+      "python",
+      "go",
+      "rust",
+      "java",
+      "php",
+      "ruby",
+      "curl",
+      "prompt",
+    ]);
+
     const constantTimeCheck: Record<(typeof langTabs)[number], RegExp> = {
       node: /timingSafeEqual/,
       csharp: /FixedTimeEquals/,
       python: /compare_digest/,
       go: /hmac\.Equal/,
+      rust: /ct_eq/,
+      java: /MessageDigest\.isEqual/,
+      php: /hash_equals/,
+      ruby: /fixed_length_secure_compare/,
       curl: /constant time/i,
     };
 
@@ -71,9 +88,31 @@ describe("webhookVerificationSnippets & prompts (OWASP + dual-sig contract)", ()
     expect(csharpCode).toContain("NumberStyles.None");
     expect(csharpCode).toContain("ReadAsync(chunk)");
     expect(csharpCode).not.toContain("CopyToAsync");
+
+    const rustCode = buildWebhookVerificationSnippet("rust", BASE_CONTEXT);
+    expect(rustCode).toContain("is_ascii_digit");
+    expect(rustCode).toContain("abs_diff");
+    expect(rustCode).toContain("raw_body.len() > MAX_PAYLOAD_BYTES");
+
+    const javaCode = buildWebhookVerificationSnippet("java", BASE_CONTEXT);
+    expect(javaCode).toContain("@RequestBody byte[] rawBody");
+    expect(javaCode).toContain("HexFormat.of().formatHex");
+    expect(javaCode).toContain("NumberFormatException");
+
+    const phpCode = buildWebhookVerificationSnippet("php", BASE_CONTEXT);
+    expect(phpCode).toContain("preg_match('/\\A[0-9]+\\z/'");
+    expect(phpCode).toContain("FILTER_VALIDATE_INT");
+    expect(phpCode).toContain(
+      "file_get_contents('php://input', false, null, 0, MAX_PAYLOAD_BYTES + 1)",
+    );
+
+    const rubyCode = buildWebhookVerificationSnippet("ruby", BASE_CONTEXT);
+    expect(rubyCode).toContain("/\\A[0-9]+\\z/.match?");
+    expect(rubyCode).toContain("request.body.read(MAX_PAYLOAD_BYTES + 1)");
+    expect(rubyCode).toContain("candidate.bytesize == expected.bytesize");
   });
 
-  it("generates zero-secret English AI prompts for all 6 tabs and honors FLS event/URL restrictions", () => {
+  it("generates zero-secret English AI prompts for all 10 tabs and honors FLS event/URL restrictions", () => {
     for (const tab of WEBHOOK_VERIFICATION_TABS) {
       const prompt = buildWebhookVerificationAiPrompt(tab, BASE_CONTEXT);
       expect(prompt).toContain("X-Webhook-Signature");
@@ -104,6 +143,11 @@ describe("webhookVerificationSnippets & prompts (OWASP + dual-sig contract)", ()
     expect(autoDetect).toContain("*.csproj");
     expect(autoDetect).toContain("pyproject.toml");
     expect(autoDetect).toContain("go.mod");
+    expect(autoDetect).toContain("Cargo.toml");
+    expect(autoDetect).toContain("pom.xml");
+    expect(autoDetect).toContain("build.gradle");
+    expect(autoDetect).toContain("composer.json");
+    expect(autoDetect).toContain("Gemfile");
     expect(autoDetect).toContain("Tampered raw body");
     expect(autoDetect).toContain("previous (2nd) signature");
 
@@ -126,11 +170,12 @@ describe("WebhookVerificationKit component", () => {
     });
   });
 
-  it("renders all 6 tabs, supports dual Copy snippet + Copy AI prompt actions, and uses single CTA on Other tab", async () => {
+  it("renders all 10 wrapping tabs, supports dual Copy snippet + Copy AI prompt actions, and uses single CTA on Other tab", async () => {
     const { container } = render(<WebhookVerificationKit context={BASE_CONTEXT} />);
 
     expect(container.textContent).not.toMatch(/X-SCRIPE-Signature/i);
-    expect(screen.getAllByRole("tab")).toHaveLength(6);
+    expect(screen.getAllByRole("tab")).toHaveLength(10);
+    expect(screen.getByRole("tablist")).toHaveClass("flex-wrap");
 
     const preview = container.querySelector("pre");
     expect(preview).toHaveAttribute("dir", "ltr");

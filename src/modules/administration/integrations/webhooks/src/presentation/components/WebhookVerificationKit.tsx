@@ -13,8 +13,12 @@ import {
   Braces,
   Check,
   Code2,
+  CodeXml,
+  Coffee,
   Copy,
+  Cpu,
   FileCode2,
+  Gem,
   Hexagon,
   ShieldCheck,
   Sparkles,
@@ -49,6 +53,10 @@ const TAB_LABEL_KEYS: Record<WebhookVerificationTab, string> = {
   csharp: "webhooks.flagship.verifyKit.tabs.csharp",
   python: "webhooks.flagship.verifyKit.tabs.python",
   go: "webhooks.flagship.verifyKit.tabs.go",
+  rust: "webhooks.flagship.verifyKit.tabs.rust",
+  java: "webhooks.flagship.verifyKit.tabs.java",
+  php: "webhooks.flagship.verifyKit.tabs.php",
+  ruby: "webhooks.flagship.verifyKit.tabs.ruby",
   curl: "webhooks.flagship.verifyKit.tabs.curl",
   prompt: "webhooks.flagship.verifyKit.tabs.prompt",
 };
@@ -58,6 +66,10 @@ const TAB_ICONS: Record<WebhookVerificationTab, LucideIcon> = {
   csharp: Braces,
   python: FileCode2,
   go: Code2,
+  rust: Cpu,
+  java: Coffee,
+  php: CodeXml,
+  ruby: Gem,
   curl: Terminal,
   prompt: Sparkles,
 };
@@ -67,7 +79,7 @@ function isVerificationTab(value: string): value is WebhookVerificationTab {
 }
 
 /**
- * Renders the 6-tab webhook signature verification kit with Supabase-style
+ * Renders the 10-tab webhook signature verification kit with Supabase-style
  * `Copy snippet` and `Copy AI prompt` dual actions.
  */
 export function WebhookVerificationKit({ context, className }: WebhookVerificationKitProps) {
@@ -151,7 +163,7 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
               type="button"
               variant="default"
               size="sm"
-              className="gap-1.5 text-xs font-semibold"
+              className="gap-1.5 text-xs font-medium"
               onClick={() => copyText(activePrompt, "prompt")}
             >
               {copiedTarget === "prompt" ? (
@@ -202,7 +214,7 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
           <TabsList
             variant="pill"
             aria-label={t("webhooks.flagship.verifyKit.tabsLabel")}
-            className="flex w-full max-w-full min-w-0 justify-start overflow-x-auto scroll-px-2"
+            className="flex h-auto w-full max-w-full min-w-0 flex-wrap justify-start gap-1"
           >
             {WEBHOOK_VERIFICATION_TABS.map((tab) => {
               const TabIcon = TAB_ICONS[tab];

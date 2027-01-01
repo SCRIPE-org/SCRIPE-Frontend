@@ -106,19 +106,29 @@ export const en = {
     testResultMeta: "HTTP {{statusCode}} · {{latencyMs}}ms",
     testHttpStatus: "HTTP {{statusCode}}",
     secretDialog: {
-      createTitle: "Webhook Created — Save Signing Secret",
-      rotateTitle: "Signing Secret Rotated",
-      plainSecretLabel: "One-time signing secret",
+      createTitle: "Save signing secret",
+      rotateTitle: "Signing secret rotated",
+      plainSecretLabel: "Signing secret",
+      shownOnce: "Shown once",
+      showSecret: "Show signing secret",
+      hideSecret: "Hide signing secret",
+      copySecret: "Copy signing secret",
+      copied: "Copied",
+      copyFailed:
+        "Clipboard copy is blocked in this browser. Reveal the secret to save it manually.",
       oneTimeWarning:
-        "Store this signing secret securely now. It will never be displayed again after closing this window.",
+        "Store this signing secret in your server environment now. It cannot be retrieved after closing this dialog.",
       graceWindowNote:
         "The previous secret remains accepted until {{expiresAt}} (UTC) via dual X-Webhook-Signature headers.",
       verifyHeaderHint:
-        "Verify X-Webhook-Signature against X-Webhook-Timestamp and the raw request body.",
-      copyBlockedHint:
-        "Direct copying is disabled here. Record this secret securely in your secret manager.",
+        "This secret is displayed once. Verify deliveries with the signing contract below.",
+      signingContractTitle: "Signing contract",
+      contractHeaderLabel: "Header",
+      contractTimestampLabel: "Timestamp",
+      contractFormatLabel: "Format",
+      contractFormatValue: 'HMAC-SHA256 of "<timestamp>.<raw_body>"',
       done: "Done",
-      viewWebhook: "View Webhook",
+      viewWebhook: "View webhook",
     },
     wizard: {
       title: "Create Webhook",
@@ -988,6 +998,10 @@ export const en = {
           csharp: "C# (.NET)",
           python: "Python",
           go: "Go",
+          rust: "Rust",
+          java: "Java",
+          php: "PHP",
+          ruby: "Ruby",
           curl: "cURL (Test)",
           prompt: "Other (AI Prompt)",
         },

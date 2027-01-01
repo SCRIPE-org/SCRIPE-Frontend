@@ -1,6 +1,5 @@
 "use client";
 
-import { AlertTriangle, Lock } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import {
@@ -11,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@core/ui/dialog";
+import { WebhookOneTimeSecretField } from "./WebhookOneTimeSecretField";
 
 interface GeneratedWebhookSecretDialogProps {
   secret: string | null;
@@ -20,8 +20,8 @@ interface GeneratedWebhookSecretDialogProps {
 }
 
 /**
- * One-time signing secret reveal dialog shown strictly after POST /api/v1/webhooks.
- * Enforces select-none + onCopy prevention with zero clipboard persistence.
+ * One-time signing secret dialog shown strictly after POST /api/v1/webhooks.
+ * Secret starts masked; reveal and copy reset when closed or replaced.
  */
 export function GeneratedWebhookSecretDialog({
   secret,
@@ -33,43 +33,19 @@ export function GeneratedWebhookSecretDialog({
 
   return (
     <Dialog open={!!secret} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
-        <DialogHeader>
-          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-nx-lg border border-nx-line bg-nx-raised text-nx-ink">
-            <Lock className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
-          <DialogTitle className="text-center">
+      <DialogContent className="gap-4 sm:max-w-lg" onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogHeader className="space-y-1 text-start">
+          <DialogTitle className="text-base font-medium text-nx-ink">
             {t("webhooks.secretDialog.createTitle")}
           </DialogTitle>
-          <DialogDescription className="text-center">
+          <DialogDescription className="text-xs leading-relaxed text-nx-ink-2">
             {t("webhooks.secretDialog.verifyHeaderHint")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="mt-2 flex gap-2.5 rounded-nx-md border border-warning/30 bg-warning/10 p-3 text-xs leading-relaxed text-nx-warning-strong">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold text-nx-ink">{t("webhooks.secretDialog.oneTimeWarning")}</p>
-            <p className="text-nx-ink-2">{t("webhooks.secretDialog.copyBlockedHint")}</p>
-          </div>
-        </div>
+        {secret && <WebhookOneTimeSecretField key={secret} secret={secret} />}
 
-        <code
-          dir="ltr"
-          aria-label={t("webhooks.secretDialog.plainSecretLabel")}
-          onCopy={(event) => event.preventDefault()}
-          className="block select-none break-all rounded-nx-md border border-nx-line bg-nx-raised p-3.5 font-mono text-xs leading-relaxed text-nx-ink"
-        >
-          {secret}
-        </code>
-
-        <p className="text-xs text-nx-ink-3">
-          <bdi dir="ltr" className="font-mono text-nx-ink-2">
-            {t("webhooks.signatureFormula")}
-          </bdi>
-        </p>
-
-        <DialogFooter className="mt-2 gap-2">
+        <DialogFooter className="flex items-center justify-end gap-2 border-t border-nx-line pt-4 sm:justify-end">
           {onViewWebhook && (
             <Button type="button" variant="outline" onClick={onViewWebhook}>
               {t("webhooks.secretDialog.viewWebhook")}
