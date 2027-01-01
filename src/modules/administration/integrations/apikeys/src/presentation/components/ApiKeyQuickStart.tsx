@@ -12,7 +12,6 @@ import {
   FileCode2,
   Gem,
   Hexagon,
-  LockKeyhole,
   Sparkles,
   SquareTerminal,
   Terminal,
@@ -128,60 +127,29 @@ export function ApiKeyQuickStart({
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="grid min-w-0 gap-3.5 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-4 sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-xs text-nx-ink-2 sm:text-sm">
-                <LockKeyhole
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-nx-ink-3"
-                  strokeWidth={1.75}
-                />
-                {t("apikeys.quickstart.server")}
-              </p>
+          <div className="grid min-w-0 gap-3 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3.5 sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                {safeEnv && (
+                  <Badge variant="secondary" className="font-normal">
+                    {t("apikeys.quickstart.contextEnv", {
+                      env: t(`apikeys.flagship.environments.${safeEnv}`),
+                    })}
+                  </Badge>
+                )}
+                <Badge variant="secondary" className="font-normal">
+                  {isScopesRestricted
+                    ? t("apikeys.quickstart.contextScopesRedacted")
+                    : t("apikeys.quickstart.contextScopes", {
+                        count: numbers.format(scopes?.length ?? 0),
+                      })}
+                </Badge>
+                <span className="text-[11px] text-nx-ink-3">
+                  {t("apikeys.quickstart.envPlaceholderNote")}
+                </span>
+              </div>
               <ApiKeySetupGuideLink />
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {safeEnv && (
-                <Badge variant="secondary" className="font-normal">
-                  {t("apikeys.quickstart.contextEnv", {
-                    env: t(`apikeys.flagship.environments.${safeEnv}`),
-                  })}
-                </Badge>
-              )}
-              <Badge variant="secondary" className="font-normal">
-                {isScopesRestricted
-                  ? t("apikeys.quickstart.contextScopesRedacted")
-                  : t("apikeys.quickstart.contextScopes", {
-                      count: numbers.format(scopes?.length ?? 0),
-                    })}
-              </Badge>
-              <span className="text-[11px] text-nx-ink-3">
-                {t("apikeys.quickstart.envPlaceholderNote")}
-              </span>
-            </div>
-
-            <ol className="grid min-w-0 gap-2 text-xs sm:grid-cols-3">
-              {(["url", "secret", "run"] as const).map((step, index) => (
-                <li
-                  key={step}
-                  className="flex items-start gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_35%,var(--nx-surface))] p-2.5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="grid size-5 shrink-0 place-items-center rounded-full border border-nx-line bg-nx-surface text-[11px] font-semibold tabular-nums text-nx-ink"
-                  >
-                    {numbers.format(index + 1)}
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="font-semibold text-nx-ink">
-                      {t(`apikeys.quickstart.${step}Title`)}
-                    </div>
-                    <p className="leading-snug text-nx-ink-2">{t(`apikeys.quickstart.${step}`)}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
 
             <Tabs
               dir={direction}
@@ -216,10 +184,6 @@ export function ApiKeyQuickStart({
                 </TabsContent>
               ))}
             </Tabs>
-
-            <p className="text-xs leading-relaxed text-nx-ink-3">
-              {t("apikeys.quickstart.result")}
-            </p>
           </div>
         </CollapsibleContent>
       </Collapsible>
