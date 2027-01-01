@@ -85,8 +85,8 @@ export function ApiKeyUnlockedEndpointsPanel({
 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 sm:px-5">
-        <div className="min-w-0 space-y-0.5">
+      <CardHeader className="flex flex-col gap-3 border-b border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3 text-start sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="min-w-0 space-y-0.5 text-start">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
             <Server
               className="size-4 shrink-0 text-nx-ink-3"
@@ -103,7 +103,7 @@ export function ApiKeyUnlockedEndpointsPanel({
           <p className="text-xs text-nx-ink-3">{t("apikeys.endpoints.subtitle")}</p>
         </div>
         {!restricted && allEndpoints.length > 0 && (
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full shrink-0 sm:w-72">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-nx-ink-3"

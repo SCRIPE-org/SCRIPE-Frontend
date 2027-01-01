@@ -410,7 +410,7 @@ export const ar = {
     endpoints: {
       title: "نقاط النهاية المتاحة",
       subtitle: "المسارات المتاحة وفق نطاقات هذا المفتاح وبيئته",
-      searchPlaceholder: "تصفية حسب الطريقة أو المسار أو الوحدة أو النطاق",
+      searchPlaceholder: "ابحث في المسارات أو النطاقات...",
       baseUrlLabel: "رابط \u2066API\u2069 الأساسي المعتمد",
       whoamiLabel: "فحص سريع للمفتاح",
       openApiLabel: "مواصفات \u2066OpenAPI\u2069",
