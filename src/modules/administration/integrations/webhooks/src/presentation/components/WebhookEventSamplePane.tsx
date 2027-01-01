@@ -165,7 +165,7 @@ export function WebhookEventSamplePane({
 
       <pre
         dir="ltr"
-        className="max-h-80 overflow-auto whitespace-pre-wrap rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+        className="nexus-custom-scrollbar overscroll-contain max-h-80 overflow-auto whitespace-pre-wrap rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
       >
         <code>{sampleJson}</code>
       </pre>

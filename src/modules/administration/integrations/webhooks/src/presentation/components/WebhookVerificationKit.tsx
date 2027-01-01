@@ -246,8 +246,8 @@ export function WebhookVerificationKit({ context, className }: WebhookVerificati
                   dir="ltr"
                   className={
                     tab === "prompt"
-                      ? "max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
-                      : "max-h-96 overflow-auto rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+                      ? "nexus-custom-scrollbar overscroll-contain max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+                      : "nexus-custom-scrollbar overscroll-contain max-h-96 overflow-auto rounded-xl border border-nx-line bg-[#0f1419] p-4 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
                   }
                 >
                   <code>{content}</code>

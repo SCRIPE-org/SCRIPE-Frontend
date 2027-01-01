@@ -174,7 +174,7 @@ export function WebhookEventExplorerPanel({
           </p>
         ) : (
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-            <div className="max-h-96 space-y-1.5 overflow-y-auto pe-1 lg:col-span-5">
+            <div className="nexus-custom-scrollbar overscroll-contain max-h-96 space-y-1.5 overflow-y-auto pe-1 lg:col-span-5">
               {filtered.map((evt) => {
                 const isSelected = activeEvent?.key === evt.key;
                 const subscribed = isEventSubscribed(evt.key);

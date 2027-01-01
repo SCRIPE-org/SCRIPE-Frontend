@@ -106,7 +106,7 @@ export function WebhookPayloadInspector({ log, className }: WebhookPayloadInspec
             {log.payloadJson ? (
               <pre
                 dir="ltr"
-                className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                className="nexus-custom-scrollbar overscroll-contain max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
               >
                 {formatJsonOrRaw(log.payloadJson)}
               </pre>
@@ -121,7 +121,7 @@ export function WebhookPayloadInspector({ log, className }: WebhookPayloadInspec
             {log.requestHeaders ? (
               <pre
                 dir="ltr"
-                className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                className="nexus-custom-scrollbar overscroll-contain max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
               >
                 {formatJsonOrRaw(log.requestHeaders)}
               </pre>
@@ -174,7 +174,7 @@ export function WebhookPayloadInspector({ log, className }: WebhookPayloadInspec
             {log.errorMessage && (
               <pre
                 dir="ltr"
-                className="max-h-32 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-destructive/30 bg-destructive/10 p-3 text-left font-mono text-xs text-destructive"
+                className="nexus-custom-scrollbar overscroll-contain max-h-32 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-destructive/30 bg-destructive/10 p-3 text-left font-mono text-xs text-destructive"
               >
                 {log.errorMessage}
               </pre>
@@ -182,7 +182,7 @@ export function WebhookPayloadInspector({ log, className }: WebhookPayloadInspec
             {log.responseBody ? (
               <pre
                 dir="ltr"
-                className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                className="nexus-custom-scrollbar overscroll-contain max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
               >
                 {log.responseBody}
               </pre>
