@@ -85,7 +85,7 @@ export const ar = {
       "لأسباب أمنية، يتم عرض المفتاح الكامل فقط عند الإنشاء لأول مرة أو بعد التدوير. استخدم 'تدوير المفتاح' لإنشاء وعرض مفتاح جديد.",
     secretNotExposed: "غير مكشوف",
     signatureHeaderLabel: "ترويسة التوقيع",
-    signatureFormula: 'sha256=HMAC-SHA256(secret, "{timestamp}.{body}")',
+    signatureFormula: 'sha256=HMAC-SHA256(secret, "<timestamp>.<raw_body>")',
     dualSignatureNote:
       "خلال فترة السماح البالغة 24 ساعة بعد التدوير، تُرسل ترويسة \u2066X-Webhook-Signature\u2069 التوقيعين معاً: \u2066sha256=<current>,sha256=<previous>\u2069.",
     setupGuideLink: "فتح دليل الإعداد",
@@ -155,7 +155,7 @@ export const ar = {
       notesTitle: "ملاحظات التسليم والأمان",
       noteHttps: "يُسمح فقط بروابط \u2066HTTPS\u2069 العامة (حماية \u2066SSRF\u2069 مفعّلة).",
       noteSignature:
-        "تحقق من \u2066X-Webhook-Signature\u2069 باستخدام \u2066HMAC-SHA256\u2069 على \u2066{timestamp}.{body}\u2069.",
+        "تحقق من \u2066X-Webhook-Signature\u2069 باستخدام \u2066HMAC-SHA256\u2069 على \u2066<timestamp>.<raw_body>\u2069.",
       noteRotation: "دوّر المفاتيح دون توقف باستخدام فترة سماح 24 ساعة وتوقيع مزدوج.",
       editSection: "تعديل {{section}}",
       leave: "العودة إلى الويب هوك",
@@ -664,7 +664,7 @@ export const ar = {
         metadataAndAlertingHint: "تُثبّت البيئة بعد الإنشاء. اضبط المسؤول والوسوم وتنبيهات الإخفاق.",
         signatureSummaryTitle: "توقيع \u2066HMAC-SHA256\u2069",
         signatureSummaryBody:
-          "يحمل كل تسليم ترويستي \u2066X-Webhook-Signature\u2069 و \u2066X-Webhook-Timestamp\u2069 المحسوبتين على \u2066{timestamp}.{rawBody}\u2069. يُعرض السر مرة واحدة فقط بعد الإنشاء.",
+          "يحمل كل تسليم ترويستي \u2066X-Webhook-Signature\u2069 و \u2066X-Webhook-Timestamp\u2069 المحسوبتين على \u2066<timestamp>.<raw_body>\u2069. يُعرض السر مرة واحدة فقط بعد الإنشاء.",
       },
       posture: {
         eyebrow: "الأمان وأفضل الممارسات",

@@ -85,7 +85,7 @@ export const en = {
       "For security, the full secret is only shown when first created or after rotation. Use 'Rotate Secret' to generate and reveal a new secret.",
     secretNotExposed: "Not exposed",
     signatureHeaderLabel: "Signature Header",
-    signatureFormula: 'sha256=HMAC-SHA256(secret, "{timestamp}.{body}")',
+    signatureFormula: 'sha256=HMAC-SHA256(secret, "<timestamp>.<raw_body>")',
     dualSignatureNote:
       "During the 24-hour rotation grace window, X-Webhook-Signature sends both signatures: sha256=<current>,sha256=<previous>.",
     setupGuideLink: "Open setup guide",
@@ -156,7 +156,7 @@ export const en = {
         "An HMAC-SHA256 signing secret is generated on creation and shown once after saving.",
       notesTitle: "Delivery & Security Notes",
       noteHttps: "Only public HTTPS destinations are allowed (SSRF protection active).",
-      noteSignature: "Verify X-Webhook-Signature using HMAC-SHA256 over {timestamp}.{body}.",
+      noteSignature: "Verify X-Webhook-Signature using HMAC-SHA256 over <timestamp>.<raw_body>.",
       noteRotation:
         "Rotate secrets without downtime using the 24-hour dual-signature grace period.",
       editSection: "Edit {{section}}",
@@ -670,7 +670,7 @@ export const en = {
           "Environment is fixed after creation. Configure stewardship, tags, and failure alerting.",
         signatureSummaryTitle: "HMAC-SHA256 signing",
         signatureSummaryBody:
-          "Every delivery carries X-Webhook-Signature and X-Webhook-Timestamp computed over {timestamp}.{rawBody}. Full signing secret is shown once after creation.",
+          "Every delivery carries X-Webhook-Signature and X-Webhook-Timestamp computed over <timestamp>.<raw_body>. Full signing secret is shown once after creation.",
       },
       posture: {
         eyebrow: "Security & best practices",
