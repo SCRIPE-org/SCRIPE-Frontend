@@ -13,19 +13,31 @@ import type {
   ServiceWebhookListParams,
   ServiceDeliveryLogParams,
   ServiceDeadLetterParams,
+  ServiceRecentDeliveriesParams,
+  ServiceWebhookDashboardParams,
 } from "../../domain/interfaces/IWebhookService";
 import type {
   WebhookSubscriptionJson,
   WebhookListResponseJson,
   WebhookDeliveryLogListResponseJson,
+  WebhookRecentDeliveryJson,
+  WebhookRecentDeliveryListResponseJson,
+  WebhookAuditEventJson,
   WebhookEventTypeJson,
   WebhookTestResultJson,
   WebhookAnalyticsJson,
   WebhookHealthSummaryJson,
+  WebhookDashboardSummaryJson,
+  WebhookOwnerOptionJson,
   CreateWebhookJson,
   UpdateWebhookJson,
 } from "../models/WebhookModel";
 import { WEBHOOKS_ENDPOINTS } from "./webhooks.endpoints";
+
+function clampDays(days?: number): number {
+  if (typeof days !== "number" || !Number.isFinite(days)) return 30;
+  return Math.min(90, Math.max(1, Math.round(days)));
+}
 
 /**
  * Http API network service for webhook.
@@ -68,8 +80,9 @@ export class WebhookService implements IWebhookService {
     return this.api.post(WEBHOOKS_ENDPOINTS.ROTATE_SECRET(id), {});
   }
 
-  async test(id: string): Promise<WebhookTestResultJson> {
-    return this.api.post(WEBHOOKS_ENDPOINTS.TEST(id), {});
+  async test(id: string, eventType?: string): Promise<WebhookTestResultJson> {
+    const trimmed = eventType?.trim();
+    return this.api.post(WEBHOOKS_ENDPOINTS.TEST(id), trimmed ? { eventType: trimmed } : {});
   }
 
   // ─── Delivery Logs ────────────────────────────────
@@ -79,6 +92,29 @@ export class WebhookService implements IWebhookService {
   ): Promise<WebhookDeliveryLogListResponseJson> {
     const { subscriptionId, ...rest } = params;
     const url = buildUrl(WEBHOOKS_ENDPOINTS.DELIVERY_LOGS(subscriptionId), rest);
+    return this.api.get(url);
+  }
+
+  async getRecentDeliveries(
+    params?: ServiceRecentDeliveriesParams,
+  ): Promise<WebhookRecentDeliveryListResponseJson | WebhookRecentDeliveryJson[]> {
+    const limit =
+      typeof params?.limit === "number" && Number.isFinite(params.limit)
+        ? Math.min(50, Math.max(1, Math.round(params.limit)))
+        : 20;
+    const url = buildUrl(WEBHOOKS_ENDPOINTS.RECENT_DELIVERIES, {
+      status: params?.status ?? "all",
+      limit,
+    });
+    return this.api.get(url);
+  }
+
+  async getAuditTimeline(
+    subscriptionId: string,
+    limit: number = 20,
+  ): Promise<WebhookAuditEventJson[]> {
+    const safeLimit = Number.isFinite(limit) ? Math.min(50, Math.max(1, Math.round(limit))) : 20;
+    const url = buildUrl(WEBHOOKS_ENDPOINTS.AUDIT(subscriptionId), { limit: safeLimit });
     return this.api.get(url);
   }
 
@@ -115,6 +151,20 @@ export class WebhookService implements IWebhookService {
 
   async getHealthSummary(): Promise<WebhookHealthSummaryJson> {
     return this.api.get(WEBHOOKS_ENDPOINTS.HEALTH);
+  }
+
+  async getDashboardSummary(
+    params?: ServiceWebhookDashboardParams,
+  ): Promise<WebhookDashboardSummaryJson> {
+    const url = buildUrl(WEBHOOKS_ENDPOINTS.DASHBOARD_SUMMARY, {
+      days: clampDays(params?.days),
+      environment: params?.environment,
+    });
+    return this.api.get(url);
+  }
+
+  async getOwnerOptions(): Promise<WebhookOwnerOptionJson[]> {
+    return this.api.get(WEBHOOKS_ENDPOINTS.OWNER_OPTIONS);
   }
 
   // ─── Dead Letter Queue ────────────────────────────

@@ -3,12 +3,13 @@
  * DeliveryLogTable
  *
  * Paginated table for webhook delivery attempt history.
- * Shows event type, status, HTTP code, latency, timestamp, and expandable payload.
+ * Shows event type, status, HTTP code, latency, timestamp, and expandable
+ * payload, request headers, and response inspector.
  */
 "use client";
 
+import { useState, Fragment } from "react";
 import { webhookEventLabel } from "../webhookEventLabel";
-import { useCallback, useState, Fragment } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -17,7 +18,7 @@ import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import type { WebhookDeliveryLog, DeliveryStatus } from "../../domain/entities/Webhook";
-import { ChevronDown, ChevronUp, Clock, Zap, Filter } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -34,7 +35,16 @@ const DELIVERY_STATUS_META: Record<DeliveryStatus, { labelKey: string; tone: Cel
     Delivered: { labelKey: "webhooks.deliveryStatus.delivered", tone: "success" },
     Retrying: { labelKey: "webhooks.deliveryStatus.retrying", tone: "warning" },
     DeadLettered: { labelKey: "webhooks.deliveryStatus.deadLettered", tone: "danger" },
+    Failed: { labelKey: "webhooks.status.failed", tone: "danger" },
   };
+
+function formatJsonOrRaw(raw: string): string {
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
 
 interface DeliveryLogTableProps {
   logs: WebhookDeliveryLog[];
@@ -48,8 +58,7 @@ interface DeliveryLogTableProps {
 }
 
 /**
- * Presentation UI component rendering the delivery log table.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Presentation UI component rendering the delivery log table and attempt inspector.
  */
 export function DeliveryLogTable({
   logs,
@@ -67,54 +76,58 @@ export function DeliveryLogTable({
 
   const toggleExpand = (id: string) => setExpandedId((prev) => (prev === id ? null : id));
 
-  // The row itself stays keyboard-activatable (Enter/Space expand the same
-  // detail a pointer click does) — TableRow's `clickable` prop wires the
-  // pointer cursor and focus ring but never invents key handling on its own.
-  const handleRowKeyDown = useCallback((e: React.KeyboardEvent, id: string) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleExpand(id);
-    }
-  }, []);
-
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-4">
         <CardTitle className="text-base">
           {t("webhooks.deliveryLog")}
           {totalCount > 0 && (
-            <span className="ms-2 text-sm font-normal text-nx-ink-2">({totalCount})</span>
+            <span className="ms-2 text-sm font-normal tabular-nums text-nx-ink-2">
+              ({totalCount})
+            </span>
           )}
         </CardTitle>
 
-        {/* Filter pills */}
-        <div className="flex items-center gap-1.5">
-          <Filter className="me-1 h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
-          {(["all", "success", "failed"] as const).map((f) => (
-            <Button
-              key={f}
-              variant={filter === f ? "default" : "ghost"}
-              size="sm"
-              className="h-7 px-2.5 text-xs"
-              onClick={() => {
-                onFilterChange(f);
-                onPageChange(1); // Reset to page 1 on filter change
-              }}
-            >
-              {f === "all"
-                ? t("common.all")
-                : f === "success"
-                  ? t("webhooks.status.success")
-                  : t("webhooks.status.failed")}
-            </Button>
-          ))}
-        </div>
+        {/* Neutral Nexus segmented filter control */}
+        <fieldset
+          aria-label={t("webhooks.filterByStatus")}
+          className="inline-flex min-w-0 items-center gap-0.5 rounded-nx-md border border-nx-line bg-nx-ground p-0.5"
+        >
+          {(["all", "success", "failed"] as const).map((f) => {
+            const active = filter === f;
+            return (
+              <Button
+                key={f}
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-pressed={active}
+                className={cn(
+                  "h-7 px-2.5 text-xs",
+                  active
+                    ? "border border-nx-line-hi bg-nx-raised font-semibold text-nx-ink"
+                    : "border border-transparent text-nx-ink-2 hover:text-nx-ink",
+                )}
+                onClick={() => {
+                  onFilterChange(f);
+                  onPageChange(1);
+                }}
+              >
+                {f === "all"
+                  ? t("common.all")
+                  : f === "success"
+                    ? t("webhooks.status.success")
+                    : t("webhooks.status.failed")}
+              </Button>
+            );
+          })}
+        </fieldset>
       </CardHeader>
 
       <CardContent className="p-0">
         {/* Loading state */}
         {isLoading && (
-          <div className="space-y-3 p-6">
+          <div className="space-y-3 border-t border-nx-line p-6">
             {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton key={i} className="h-14 w-full rounded-nx-md" />
             ))}
@@ -123,21 +136,23 @@ export function DeliveryLogTable({
 
         {/* Empty state */}
         {!isLoading && logs.length === 0 && (
-          <EmptyState
-            bare
-            icon={Clock}
-            title={t("webhooks.noDeliveries")}
-            description={t("webhooks.noDeliveriesDesc")}
-          />
+          <div className="border-t border-nx-line px-6 py-10">
+            <EmptyState
+              bare
+              icon={Clock}
+              title={t("webhooks.noDeliveries")}
+              description={t("webhooks.noDeliveriesDesc")}
+            />
+          </div>
         )}
 
-        {/* Table */}
+        {/* Flush table */}
         {!isLoading && logs.length > 0 && (
-          <div className="overflow-hidden rounded-nx-lg border border-nx-line">
+          <div className="overflow-x-auto border-t border-nx-line">
             <Table>
-              <TableHeader className="bg-nx-raised">
-                <TableRow className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised">
-                  <TableHead className="w-8" />
+              <TableHeader className="bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))]">
+                <TableRow className="border-b border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))] hover:bg-[color:color-mix(in_srgb,var(--nx-raised)_60%,var(--nx-surface))]">
+                  <TableHead className="w-10" />
                   <TableHead>{t("webhooks.eventType")}</TableHead>
                   <TableHead>{t("webhooks.statusLabel")}</TableHead>
                   <TableHead variant="numeric">{t("webhooks.httpCode")}</TableHead>
@@ -147,174 +162,226 @@ export function DeliveryLogTable({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {logs.map((log) => (
-                  <Fragment key={log.id}>
-                    <TableRow
-                      clickable
-                      role="button"
-                      aria-expanded={expandedId === log.id}
-                      onClick={() => toggleExpand(log.id)}
-                      onKeyDown={(e) => handleRowKeyDown(e, log.id)}
-                      className="border-b border-nx-line last:border-b-0"
-                    >
-                      <TableCell>
-                        {expandedId === log.id ? (
-                          <ChevronUp className="h-4 w-4 text-nx-ink-3" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-nx-ink-3" aria-hidden="true" />
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          <Zap className="h-3 w-3 shrink-0 text-warning" aria-hidden="true" />
-                          <span className="text-sm font-medium text-nx-ink">
-                            {webhookEventLabel(t, log.eventType)}
-                          </span>
-                        </div>
-                        <span className="font-mono text-xs text-nx-ink-3">{log.eventType}</span>
-                      </TableCell>
-                      <TableCell>
-                        {log.status ? (
-                          <CellStatusDot
-                            label={t(
-                              (DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending)
-                                .labelKey,
+                {logs.map((log) => {
+                  const isExpanded = expandedId === log.id;
+                  const eventLabel = webhookEventLabel(t, log.eventType);
+                  const statusMeta = log.status
+                    ? (DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending)
+                    : null;
+
+                  return (
+                    <Fragment key={log.id}>
+                      <TableRow className="border-b border-nx-line last:border-b-0">
+                        <TableCell className="w-10 pe-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-expanded={isExpanded}
+                            aria-label={`${eventLabel} (${log.httpStatusCode})`}
+                            onClick={() => toggleExpand(log.id)}
+                            className="size-8"
+                          >
+                            {isExpanded ? (
+                              <ChevronUp
+                                className="size-4 text-nx-ink-3"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ChevronDown
+                                className="size-4 text-nx-ink-3"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
                             )}
-                            tone={
-                              (DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending)
-                                .tone
-                            }
-                          />
-                        ) : log.isSuccess ? (
-                          <CellStatusDot label={t("webhooks.status.success")} tone="success" />
-                        ) : (
-                          <CellStatusDot label={t("webhooks.status.failed")} tone="danger" />
-                        )}
-                      </TableCell>
-                      <TableCell variant="numeric">
-                        <Badge
-                          variant="outline"
-                          className={`font-mono text-xs tabular-nums ${
-                            log.httpStatusCode >= 200 && log.httpStatusCode < 300
-                              ? "text-success"
-                              : log.httpStatusCode >= 400
-                                ? "text-destructive"
-                                : "text-warning"
-                          }`}
-                        >
-                          {log.httpStatusCode}
-                        </Badge>
-                      </TableCell>
-                      <TableCell variant="numeric" className="text-nx-ink-2">
-                        {log.attemptNumber}
-                        {log.maxAttempts ? `/${log.maxAttempts}` : ""}
-                      </TableCell>
-                      <TableCell variant="numeric">
-                        <CellNumeric
-                          value={Math.round(log.latencyMs)}
-                          suffix="ms"
-                          tone={
-                            log.latencyMs < 500
-                              ? "positive"
-                              : log.latencyMs < 2000
-                                ? "default"
-                                : "negative"
-                          }
-                        />
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <CellDate value={log.createdAt} format="datetime" muted />
-                      </TableCell>
-                    </TableRow>
-
-                    {/* Expanded details */}
-                    {expandedId === log.id && (
-                      <TableRow className="border-b border-nx-line bg-nx-hover hover:bg-nx-hover">
-                        <TableCell colSpan={7} className="p-0">
-                          <div className="space-y-3 border-t border-nx-line p-6">
-                            {/* Delivery metadata */}
-                            <div className="flex flex-wrap items-center gap-4 text-xs text-nx-ink-3">
-                              {log.eventDeliveryId && (
-                                <div className="flex items-center gap-1">
-                                  <span className="font-medium">{t("webhooks.deliveryId")}:</span>
-                                  <code className="rounded-nx-sm bg-nx-raised px-1.5 py-0.5 font-mono text-xs">
-                                    {log.eventDeliveryId}
-                                  </code>
-                                </div>
-                              )}
-                              {log.nextRetryAt && (
-                                <div className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3" aria-hidden="true" />
-                                  <span>{t("webhooks.nextRetry")}:</span>
-                                  <CellDate value={log.nextRetryAt} format="datetime" muted />
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Error message */}
-                            {log.errorMessage && (
-                              <div>
-                                <p className="mb-1 text-xs font-medium text-destructive">
-                                  {t("webhooks.errorMessage")}
-                                </p>
-                                <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap break-all rounded-nx-md border border-destructive/30 bg-destructive/10 p-3 text-xs">
-                                  {log.errorMessage}
-                                </pre>
-                              </div>
+                          </Button>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm font-medium text-nx-ink">{eventLabel}</div>
+                          <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+                            {log.eventType}
+                          </bdi>
+                        </TableCell>
+                        <TableCell>
+                          {statusMeta ? (
+                            <CellStatusDot
+                              label={t(statusMeta.labelKey)}
+                              tone={statusMeta.tone}
+                              className="leading-normal [&>span:last-child]:py-0.5"
+                            />
+                          ) : log.isSuccess ? (
+                            <CellStatusDot
+                              label={t("webhooks.status.success")}
+                              tone="success"
+                              className="leading-normal [&>span:last-child]:py-0.5"
+                            />
+                          ) : (
+                            <CellStatusDot
+                              label={t("webhooks.status.failed")}
+                              tone="danger"
+                              className="leading-normal [&>span:last-child]:py-0.5"
+                            />
+                          )}
+                        </TableCell>
+                        <TableCell variant="numeric">
+                          <Badge
+                            variant="outline"
+                            dir="ltr"
+                            className={cn(
+                              "py-0.5 font-mono text-xs tabular-nums leading-normal",
+                              log.httpStatusCode >= 200 && log.httpStatusCode < 300
+                                ? "text-success"
+                                : log.httpStatusCode >= 400
+                                  ? "text-destructive"
+                                  : "text-warning",
                             )}
-
-                            {/* Request URL */}
-                            <div>
-                              <p className="mb-1 text-xs font-medium text-nx-ink-3">
-                                {t("webhooks.requestUrl")}
-                              </p>
-                              <code className="rounded-nx-sm bg-nx-raised px-2 py-1 text-xs">
-                                {log.requestUrl}
-                              </code>
-                            </div>
-
-                            {/* Payload */}
-                            {log.payloadJson && (
-                              <div>
-                                <p className="mb-1 text-xs font-medium text-nx-ink-3">
-                                  {t("webhooks.payload")}
-                                </p>
-                                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-xs">
-                                  {(() => {
-                                    try {
-                                      return JSON.stringify(JSON.parse(log.payloadJson), null, 2);
-                                    } catch {
-                                      return log.payloadJson;
-                                    }
-                                  })()}
-                                </pre>
-                              </div>
-                            )}
-
-                            {/* Response body */}
-                            {log.responseBody && (
-                              <div>
-                                <p className="mb-1 text-xs font-medium text-nx-ink-3">
-                                  {t("webhooks.responseBody")}
-                                </p>
-                                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-xs">
-                                  {log.responseBody}
-                                </pre>
-                              </div>
-                            )}
-                          </div>
+                          >
+                            {log.httpStatusCode}
+                          </Badge>
+                        </TableCell>
+                        <TableCell variant="numeric" className="tabular-nums text-nx-ink-2">
+                          <bdi dir="ltr">
+                            {log.attemptNumber}
+                            {log.maxAttempts ? `/${log.maxAttempts}` : ""}
+                          </bdi>
+                        </TableCell>
+                        <TableCell variant="numeric">
+                          <bdi dir="ltr">
+                            <CellNumeric
+                              value={Math.round(log.latencyMs)}
+                              suffix="ms"
+                              tone={
+                                log.latencyMs < 500
+                                  ? "positive"
+                                  : log.latencyMs < 2000
+                                    ? "default"
+                                    : "negative"
+                              }
+                            />
+                          </bdi>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <CellDate value={log.createdAt} format="datetime" muted />
                         </TableCell>
                       </TableRow>
-                    )}
-                  </Fragment>
-                ))}
+
+                      {/* Expanded attempt inspector */}
+                      {isExpanded && (
+                        <TableRow className="border-b border-nx-line bg-nx-hover hover:bg-nx-hover">
+                          <TableCell colSpan={7} className="p-0">
+                            <div className="space-y-4 border-t border-nx-line p-5">
+                              {/* Delivery metadata */}
+                              <div className="flex flex-wrap items-center gap-4 text-xs text-nx-ink-3">
+                                {log.eventDeliveryId && (
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-medium">{t("webhooks.deliveryId")}:</span>
+                                    <code
+                                      dir="ltr"
+                                      className="rounded-nx-sm border border-nx-line bg-nx-raised px-1.5 py-0.5 font-mono text-xs text-nx-ink"
+                                    >
+                                      {log.eventDeliveryId}
+                                    </code>
+                                  </div>
+                                )}
+                                {log.nextRetryAt && (
+                                  <div className="flex items-center gap-1.5">
+                                    <Clock
+                                      className="size-3.5"
+                                      strokeWidth={1.75}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{t("webhooks.nextRetry")}:</span>
+                                    <CellDate value={log.nextRetryAt} format="datetime" muted />
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Error message */}
+                              {log.errorMessage && (
+                                <div>
+                                  <p className="mb-1 text-xs font-medium text-destructive">
+                                    {t("webhooks.errorMessage")}
+                                  </p>
+                                  <pre
+                                    dir="ltr"
+                                    className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-destructive/30 bg-destructive/10 p-3 text-left font-mono text-xs text-destructive"
+                                  >
+                                    {log.errorMessage}
+                                  </pre>
+                                </div>
+                              )}
+
+                              {/* Request URL */}
+                              <div>
+                                <p className="mb-1 text-xs font-medium text-nx-ink-3">
+                                  {t("webhooks.requestUrl")}
+                                </p>
+                                <code
+                                  dir="ltr"
+                                  className="block break-all rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-left font-mono text-xs text-nx-ink"
+                                >
+                                  {log.requestUrl}
+                                </code>
+                              </div>
+
+                              {/* Request Headers */}
+                              {log.requestHeaders && (
+                                <div>
+                                  <p className="mb-1 text-xs font-medium text-nx-ink-3">
+                                    {t("webhooks.requestHeaders")}
+                                  </p>
+                                  <pre
+                                    dir="ltr"
+                                    className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                                  >
+                                    {formatJsonOrRaw(log.requestHeaders)}
+                                  </pre>
+                                </div>
+                              )}
+
+                              {/* Payload */}
+                              {log.payloadJson && (
+                                <div>
+                                  <p className="mb-1 text-xs font-medium text-nx-ink-3">
+                                    {t("webhooks.payload")}
+                                  </p>
+                                  <pre
+                                    dir="ltr"
+                                    className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                                  >
+                                    {formatJsonOrRaw(log.payloadJson)}
+                                  </pre>
+                                </div>
+                              )}
+
+                              {/* Response body */}
+                              {log.responseBody && (
+                                <div>
+                                  <p className="mb-1 text-xs font-medium text-nx-ink-3">
+                                    {t("webhooks.responseBody")}
+                                  </p>
+                                  <pre
+                                    dir="ltr"
+                                    className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-nx-md border border-nx-line bg-nx-raised p-3 text-left font-mono text-xs text-nx-ink"
+                                  >
+                                    {log.responseBody}
+                                  </pre>
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
         )}
 
-        {/* Pagination — composed from the core pagination primitives, which
-            already flip their chevrons for RTL */}
+        {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between border-t border-nx-line px-4 py-3">
             <p className="text-xs tabular-nums text-nx-ink-3">

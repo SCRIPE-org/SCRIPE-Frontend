@@ -4,10 +4,19 @@ import type {
   WebhookDeliveryLog,
   WebhookDeliveryStats,
   WebhookEventType,
+  WebhookRecentDeliveryItem,
+  WebhookAuditEventItem,
   WebhookTestResult,
   WebhookAnalytics,
   WebhookHealthSummary,
 } from "../entities/Webhook";
+import type { RecentDeliveryStatusFilter } from "./IWebhookService";
+import type {
+  WebhookDashboardSummary,
+  WebhookDashboardSummaryParams,
+  WebhookOwnerOption,
+} from "../entities/WebhookDashboard";
+import type { WebhookEnvironment } from "../entities/WebhookMetadata";
 import type { CreateWebhookRequest, UpdateWebhookRequest } from "../entities/WebhookRequests";
 
 /**
@@ -21,6 +30,7 @@ export interface IWebhookRepository {
     pageSize: number;
     search?: string;
     isActive?: boolean;
+    environment?: WebhookEnvironment;
   }): Promise<{ items: WebhookSubscriptionListItem[]; totalCount: number }>;
 
   getById(id: string): Promise<WebhookSubscription>;
@@ -35,7 +45,7 @@ export interface IWebhookRepository {
 
   rotateSecret(id: string): Promise<WebhookSubscription>;
 
-  test(id: string): Promise<WebhookTestResult>;
+  test(id: string, eventType?: string): Promise<WebhookTestResult>;
 
   // ─── Delivery Logs ─────────────────────────────────────────
   getDeliveryLogs(params: {
@@ -46,6 +56,13 @@ export interface IWebhookRepository {
     status?: string;
   }): Promise<{ items: WebhookDeliveryLog[]; totalCount: number }>;
 
+  getRecentDeliveries(params?: {
+    status?: RecentDeliveryStatusFilter;
+    limit?: number;
+  }): Promise<{ items: WebhookRecentDeliveryItem[]; totalCount: number }>;
+
+  getAuditTimeline(subscriptionId: string, limit?: number): Promise<WebhookAuditEventItem[]>;
+
   // ─── Event Catalog ─────────────────────────────────────────
   getAvailableEvents(): Promise<WebhookEventType[]>;
 
@@ -55,6 +72,8 @@ export interface IWebhookRepository {
   // ─── Analytics & Health ────────────────────────────────────
   getAnalytics(subscriptionId: string, days?: number): Promise<WebhookAnalytics>;
   getHealthSummary(): Promise<WebhookHealthSummary>;
+  getDashboardSummary(params?: WebhookDashboardSummaryParams): Promise<WebhookDashboardSummary>;
+  getOwnerOptions(): Promise<WebhookOwnerOption[]>;
 
   // ─── Dead Letter Queue ─────────────────────────────────────
   getDeadLetters(params: {

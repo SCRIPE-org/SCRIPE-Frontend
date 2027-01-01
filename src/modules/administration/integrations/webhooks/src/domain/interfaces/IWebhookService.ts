@@ -12,12 +12,18 @@ import type {
   WebhookListResponseJson,
   WebhookDeliveryLogListResponseJson,
   WebhookEventTypeJson,
+  WebhookRecentDeliveryJson,
+  WebhookRecentDeliveryListResponseJson,
+  WebhookAuditEventJson,
   WebhookTestResultJson,
   WebhookAnalyticsJson,
   WebhookHealthSummaryJson,
+  WebhookDashboardSummaryJson,
+  WebhookOwnerOptionJson,
   CreateWebhookJson,
   UpdateWebhookJson,
 } from "../types/WebhookTypes";
+import type { WebhookEnvironment } from "../entities/WebhookMetadata";
 
 /**
  * Webhook list query parameters
@@ -27,6 +33,7 @@ export interface ServiceWebhookListParams {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  environment?: WebhookEnvironment;
 }
 
 /**
@@ -49,6 +56,18 @@ export interface ServiceDeadLetterParams {
   pageSize: number;
 }
 
+export interface ServiceWebhookDashboardParams {
+  days?: number;
+  environment?: string;
+}
+
+export type RecentDeliveryStatusFilter = "all" | "failed" | "retrying";
+
+export interface ServiceRecentDeliveriesParams {
+  status?: RecentDeliveryStatusFilter;
+  limit?: number;
+}
+
 /**
  * Http API network service for i webhook.
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
@@ -62,10 +81,14 @@ export interface IWebhookService {
   remove(id: string): Promise<void>;
   toggle(id: string): Promise<void>;
   rotateSecret(id: string): Promise<WebhookSubscriptionJson>;
-  test(id: string): Promise<WebhookTestResultJson>;
+  test(id: string, eventType?: string): Promise<WebhookTestResultJson>;
 
   // ─── Delivery Logs ────────────────────────────────
   getDeliveryLogs(params: ServiceDeliveryLogParams): Promise<WebhookDeliveryLogListResponseJson>;
+  getRecentDeliveries(
+    params?: ServiceRecentDeliveriesParams,
+  ): Promise<WebhookRecentDeliveryListResponseJson | WebhookRecentDeliveryJson[]>;
+  getAuditTimeline(subscriptionId: string, limit?: number): Promise<WebhookAuditEventJson[]>;
   getAvailableEvents(): Promise<WebhookEventTypeJson[]>;
   getDeliveryStats(subscriptionId: string): Promise<{
     totalDeliveries: number;
@@ -78,6 +101,8 @@ export interface IWebhookService {
   // ─── Analytics & Health ───────────────────────────
   getAnalytics(subscriptionId: string, days?: number): Promise<WebhookAnalyticsJson>;
   getHealthSummary(): Promise<WebhookHealthSummaryJson>;
+  getDashboardSummary(params?: ServiceWebhookDashboardParams): Promise<WebhookDashboardSummaryJson>;
+  getOwnerOptions(): Promise<WebhookOwnerOptionJson[]>;
 
   // ─── Dead Letter Queue ────────────────────────────
   getDeadLetters(params: ServiceDeadLetterParams): Promise<WebhookDeliveryLogListResponseJson>;
