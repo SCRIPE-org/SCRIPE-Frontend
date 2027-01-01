@@ -292,16 +292,17 @@ describe("API key metric visibility", () => {
       expect(view.getByText("apikeys.quickstart.secret")).toBeVisible();
       expect(view.getByText("apikeys.quickstart.run")).toBeVisible();
       const quickPanel = () => view.getAllByRole("tabpanel").at(-1)!;
-      expect(quickPanel()).toHaveTextContent("Read-Host");
-      const cmdTab = view.getAllByRole("tab").find((el) => /cmd/i.test(el.textContent ?? ""))!;
-      fireEvent.mouseDown(cmdTab, { button: 0 });
-      expect(quickPanel()).toHaveTextContent('set /p "SCRIPE_API_URL=');
+      expect(quickPanel()).toHaveTextContent("REPLACE_WITH_YOUR_SCRIPE_API_KEY");
+      const nodeTab = view.getAllByRole("tab").find((el) => /node/i.test(el.textContent ?? ""))!;
+      fireEvent.mouseDown(nodeTab, { button: 0 });
+      fireEvent.click(nodeTab);
+      expect(quickPanel()).toHaveTextContent("process.env.SCRIPE_API_KEY");
     } finally {
       vi.unstubAllEnvs();
     }
   });
 
-  it("copies each static step separately, in execution order, and recovers from clipboard denial", async () => {
+  it("copies snippet and AI prompt separately and recovers from clipboard denial", async () => {
     const writeText = vi
       .fn()
       .mockRejectedValueOnce(new Error("denied"))
@@ -315,28 +316,24 @@ describe("API key metric visibility", () => {
       fireEvent.click(view.getByRole("button", { name: /apikeys.quickstart.guide/ }));
       const copy = (label: string) =>
         fireEvent.click(view.getByRole("button", { name: "apikeys.quickstart." + label }));
-      copy("copySetup");
+      copy("copySnippet");
       expect(await view.findByText("apikeys.quickstart.failed")).toBeVisible();
-      copy("copySetup");
-      expect(await view.findByText("apikeys.quickstart.copied")).toBeVisible();
+      copy("copySnippet");
+      expect(await view.findByText("apikeys.quickstart.copiedSnippet")).toBeVisible();
       expect(view.queryByText("apikeys.quickstart.failed")).toBeNull();
-      expect(writeText).toHaveBeenLastCalledWith(
-        "$env:SCRIPE_API_URL = $null; $env:SCRIPE_API_URL = Read-Host 'SCRIPE_API_URL'",
+      expect(writeText.mock.lastCall![0]).toContain("X-API-Key");
+      expect(writeText.mock.lastCall![0]).toContain("SCRIPE_API_KEY");
+      copy("copyAiPrompt");
+      expect(await view.findByText("apikeys.quickstart.copiedAiPrompt")).toBeVisible();
+      expect(writeText.mock.lastCall![0]).toContain(
+        "NEVER ask me to paste my live API key into chat",
       );
-      copy("copy");
-      const request = writeText.mock.lastCall![0];
-      expect(request).toMatch(/^& \{\n  \$ErrorActionPreference = 'Stop'/);
-      expect(request).toMatch(/\n\}$/);
-      expect(request).not.toContain("\n\n");
-      const cmdTab = view.getAllByRole("tab").find((el) => /cmd/i.test(el.textContent ?? ""))!;
-      fireEvent.mouseDown(cmdTab, { button: 0 });
-      for (const label of ["copySetup", "copyConfig", "copyRun"]) copy(label);
-      expect(writeText.mock.calls.slice(-3).map(([code]) => code)).toEqual([
-        'set "SCRIPE_API_URL="\nset /p "SCRIPE_API_URL=SCRIPE_API_URL: "',
-        expect.stringContaining('expand-header = "X-API-Key: {{SCRIPE_API_KEY}}"'),
-        "if not defined SCRIPE_API_URL (echo 000) else if not defined SCRIPE_API_KEY (echo 000) else (curl.exe -q --config scripe.curl)",
-      ]);
-      await view.findAllByText("apikeys.quickstart.copied");
+      const otherTab = view.getAllByRole("tab").find((el) => /other/i.test(el.textContent ?? ""))!;
+      fireEvent.mouseDown(otherTab, { button: 0 });
+      fireEvent.click(otherTab);
+      expect(view.queryByRole("button", { name: "apikeys.quickstart.copySnippet" })).toBeNull();
+      copy("copyAiPrompt");
+      expect(writeText.mock.lastCall![0]).toContain("package.json");
     } finally {
       vi.unstubAllGlobals();
     }
@@ -352,17 +349,17 @@ describe("API key metric visibility", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(trigger);
     const tabs = view.getAllByRole("tab").slice(3);
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(6);
     for (const tab of tabs) {
       fireEvent.mouseDown(tab, { button: 0 });
-      const code = view.getAllByRole("tabpanel").at(-1)!.querySelectorAll("pre code")[
-        tab === tabs[0] || tab === tabs[1] ? 1 : 0
-      ]!;
+      fireEvent.click(tab);
+      const code = view.getAllByRole("tabpanel").at(-1)!.querySelector("pre code")!;
       expect(code).toHaveAttribute("dir", "ltr");
       expect(code.textContent).toContain("SCRIPE_API_URL");
       expect(code.textContent).toContain("SCRIPE_API_KEY");
       expect(code.textContent).toContain("X-API-Key");
-      expect(code.textContent).not.toMatch(/https?:\/\/|console\.log\(.*API_KEY|%SCRIPE_API_KEY%/);
+      expect(code.textContent).toContain("REPLACE_WITH_YOUR_SCRIPE_API_KEY");
+      expect(code.textContent).not.toMatch(/http:\/\/|console\.log\(.*API_KEY|%SCRIPE_API_KEY%/);
     }
     fireEvent.click(trigger);
     expect(view.getAllByRole("tabpanel")).toHaveLength(1);
