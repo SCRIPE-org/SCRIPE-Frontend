@@ -86,7 +86,7 @@ export function ApiKeyIntegrationPane({ tab, snippet, prompt }: ApiKeyIntegratio
 
       <pre
         dir="ltr"
-        className="m-0 max-h-80 overflow-auto whitespace-pre-wrap bg-[#0f1419] p-3.5 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
+        className="nexus-custom-scrollbar overscroll-contain m-0 max-h-80 overflow-auto whitespace-pre-wrap bg-[#0f1419] p-3.5 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
       >
         <code dir="ltr">{snippet ?? prompt}</code>
       </pre>
