@@ -1542,23 +1542,70 @@ describe("API key issuance", () => {
     screen.unmount();
   });
 
-  it.each(["create", "rotate"])("shows the %s value without a clipboard action", (operation) => {
-    const close = vi.fn();
-    const screen = render(
-      operation === "create" ? (
-        <GeneratedKeyDialog generatedKey={value} onClose={close} />
-      ) : (
-        <RotateKeyDialog rotatedKey={value} onClose={close} restoreFocus={vi.fn()} />
-      ),
-    );
-    const secret = screen.getByText(value);
-    expect(secret.getAttribute("dir")).toBe("ltr");
-    expect(fireEvent.copy(secret)).toBe(false);
-    expect(screen.queryByRole("button", { name: /copy/i })).toBeNull();
-    fireEvent.click(screen.getByText(operation === "create" ? "apikeys.close" : "common.done"));
-    expect(close).toHaveBeenCalledOnce();
-    screen.unmount();
-  });
+  it.each(["create", "rotate"])(
+    "masks the %s value by default, toggles reveal, copies with fallback, and resets on change",
+    async (operation) => {
+      const close = vi.fn();
+      const writeText = vi
+        .fn()
+        .mockRejectedValueOnce(new Error("blocked"))
+        .mockResolvedValue(undefined);
+      const prevClipboard = navigator.clipboard;
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText },
+        configurable: true,
+      });
+      try {
+        const renderDialog = (keyVal: string) =>
+          operation === "create" ? (
+            <GeneratedKeyDialog generatedKey={keyVal} onClose={close} />
+          ) : (
+            <RotateKeyDialog rotatedKey={keyVal} onClose={close} restoreFocus={vi.fn()} />
+          );
+        const screen = render(renderDialog(value));
+        const secret = screen.getByLabelText("apikeys.plainKeyLabel");
+        expect(secret.getAttribute("dir")).toBe("ltr");
+        expect(secret.getAttribute("data-revealed")).toBe("false");
+        expect(secret.textContent).not.toContain(value);
+
+        const toggle = screen.getByRole("button", { name: "apikeys.vault.show" });
+        expect(toggle.getAttribute("aria-pressed")).toBe("false");
+        fireEvent.click(toggle);
+        expect(secret.getAttribute("data-revealed")).toBe("true");
+        expect(secret.textContent).toBe(value);
+
+        fireEvent.click(screen.getByRole("button", { name: "apikeys.vault.hide" }));
+        expect(secret.getAttribute("data-revealed")).toBe("false");
+        expect(secret.textContent).not.toContain(value);
+
+        const copyButton = screen.getByRole("button", { name: "apikeys.vault.copy" });
+        fireEvent.click(copyButton);
+        await waitFor(() => expect(screen.getByText("apikeys.vault.failed")).toBeTruthy());
+        fireEvent.click(copyButton);
+        await waitFor(() =>
+          expect(screen.getByRole("button", { name: "apikeys.vault.copied" })).toBeTruthy(),
+        );
+        expect(writeText).toHaveBeenCalledWith(value);
+
+        // Changing/re-issuing the secret resets reveal and copy state.
+        fireEvent.click(screen.getByRole("button", { name: "apikeys.vault.show" }));
+        screen.rerender(renderDialog(`${value}-next`));
+        expect(screen.getByLabelText("apikeys.plainKeyLabel").getAttribute("data-revealed")).toBe(
+          "false",
+        );
+        expect(screen.getByRole("button", { name: "apikeys.vault.copy" })).toBeTruthy();
+
+        fireEvent.click(screen.getByText(operation === "create" ? "apikeys.close" : "common.done"));
+        expect(close).toHaveBeenCalledOnce();
+        screen.unmount();
+      } finally {
+        Object.defineProperty(navigator, "clipboard", {
+          value: prevClipboard,
+          configurable: true,
+        });
+      }
+    },
+  );
   it("keeps a successful rotation distinct from an unknown outcome after a failed detail read", async () => {
     const { result, checkCaches } = await mountDetail();
     getById.mockRejectedValueOnce(Object.assign(new Error("Unavailable"), { status: 503 }));

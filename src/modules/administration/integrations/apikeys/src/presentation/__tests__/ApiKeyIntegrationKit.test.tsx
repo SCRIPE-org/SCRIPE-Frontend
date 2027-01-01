@@ -88,6 +88,15 @@ describe("API key OWASP integration kit", () => {
     expect(buildApiKeySnippet("powershell", ctx)).toContain("[uri]::TryCreate(");
     expect(buildApiKeySnippet("powershell", ctx)).toContain(".TotalSeconds -gt 0");
     expect(buildApiKeySnippet("dotnet", ctx)).toContain("delta > TimeSpan.Zero");
+    expect(buildApiKeySnippet("go", ctx)).toContain("http.ErrUseLastResponse");
+    expect(buildApiKeySnippet("rust", ctx)).toContain("Policy::none()");
+    expect(buildApiKeySnippet("java", ctx)).toContain("HttpClient.Redirect.NEVER");
+    expect(buildApiKeySnippet("java", ctx)).toContain("[0-9]{1,9}");
+    expect(buildApiKeySnippet("php", ctx)).toContain("CURLOPT_FOLLOWLOCATION => false");
+    expect(buildApiKeySnippet("php", ctx)).toContain("CURLPROTO_HTTPS");
+    expect(buildApiKeySnippet("ruby", ctx)).toContain("OpenSSL::SSL::VERIFY_PEER");
+    expect(buildApiKeySnippet("ruby", ctx)).toContain("Net::HTTP.new");
+    expect(API_KEY_INTEGRATION_TABS).toHaveLength(11);
 
     const universal = buildApiKeyAiPrompt("other", ctx);
     for (const marker of [

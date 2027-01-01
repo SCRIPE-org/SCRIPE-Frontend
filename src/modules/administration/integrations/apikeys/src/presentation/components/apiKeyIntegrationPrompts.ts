@@ -4,11 +4,21 @@
  * non-HTTPS/credentialed URLs, and omits FLS-restricted scopes and environment.
  */
 import { isApiKeyEnvironment, type ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
+import {
+  BASE_LANGUAGE_GUIDANCE,
+  buildExtendedApiKeySnippet,
+  EXTENDED_LANGUAGE_GUIDANCE,
+} from "./apiKeyIntegrationExtendedSnippets";
 export const API_KEY_INTEGRATION_TABS = [
   "curl",
   "node",
   "python",
   "dotnet",
+  "go",
+  "rust",
+  "java",
+  "php",
+  "ruby",
   "powershell",
   "other",
 ] as const;
@@ -206,43 +216,18 @@ public static async Task<HttpStatusCode> CallScripeApiAsync(CancellationToken ct
 }`;
 
     case "powershell":
-      return `${hashHeader}
-# PowerShell 7+ server-side automation — never echo $env:SCRIPE_API_KEY.
-$ErrorActionPreference = 'Stop'
-[uri]$uri = $null
-$key = $env:SCRIPE_API_KEY
-if (-not [uri]::TryCreate($env:SCRIPE_API_URL, [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -ne 'https' -or [string]::IsNullOrWhiteSpace($key) -or $key -match '[\\r\\n]') {
-  throw 'HTTPS SCRIPE_API_URL and valid SCRIPE_API_KEY are required.'
-}
-$handler = [System.Net.Http.HttpClientHandler]::new()
-$handler.AllowAutoRedirect = $false
-$handler.UseCookies = $false
-$http = [System.Net.Http.HttpClient]::new($handler)
-$http.Timeout = [TimeSpan]::FromSeconds(15)
-$http.DefaultRequestHeaders.Add('X-API-Key', $key)
-try {
-  for ($attempt = 0; $attempt -lt 3; $attempt++) {
-    $res = $http.GetAsync($uri, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
-    try {
-      $code = [int]$res.StatusCode
-      if ($code -notin 429, 503 -or $attempt -eq 2) { return $code }
-      $wait = if ($res.Headers.RetryAfter -and $res.Headers.RetryAfter.Delta -and $res.Headers.RetryAfter.Delta.TotalSeconds -gt 0) { [Math]::Min($res.Headers.RetryAfter.Delta.TotalSeconds, 30) } else { [Math]::Min(0.5 * [Math]::Pow(2, $attempt), 8) }
-      Start-Sleep -Milliseconds ([int]($wait * 1000))
-    } finally { $res.Dispose() }
-  }
-} finally { $http.Dispose() }`;
+    case "go":
+    case "rust":
+    case "java":
+    case "php":
+    case "ruby":
+      return buildExtendedApiKeySnippet(tab, slashHeader, hashHeader);
   }
 }
 
 const LANGUAGE_GUIDANCE: Record<ApiKeyLanguageTab, string> = {
-  curl: "Implement a Bash helper script (bash / curl 8.3+) that reads SCRIPE_API_KEY from the environment via process substitution (never argv), rejects CR/LF keys, enforces --proto '=https', sets --max-time 15, retries 429/503 with bounded backoff, and never prints secrets or raw auth headers.",
-  node: "Implement a typed server-side Node.js 22+ / TypeScript client using native fetch, AbortSignal.timeout(15_000), redirect: 'manual', bounded exponential backoff honoring Retry-After on 429/503, and unit tests using your repo's test runner.",
-  python:
-    "Implement a typed server-side Python 3.11+ client (using the project's existing HTTP library such as httpx/requests, or stdlib urllib if none exists), 15s timeout, redirect disabled, bounded Retry-After/503 backoff, and pytest unit tests.",
-  dotnet:
-    "Implement a typed C# / .NET 10 client registered via IHttpClientFactory (AllowAutoRedirect = false, UseCookies = false, Timeout = 15s), reading SCRIPE_API_KEY from configuration/env, bounded 429/503 backoff, and xUnit unit tests.",
-  powershell:
-    "Implement a PowerShell 7+ module/script using HttpClient (AllowAutoRedirect = false, UseCookies = false, Timeout = 15s), reading $env:SCRIPE_API_KEY securely without echoing secrets, bounded 429/503 backoff, and Pester unit tests.",
+  ...BASE_LANGUAGE_GUIDANCE,
+  ...EXTENDED_LANGUAGE_GUIDANCE,
 };
 
 /**

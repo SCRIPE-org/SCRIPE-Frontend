@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { resolveIntlLocale } from "@core/common/utils";
 import {
+  Boxes,
   Braces,
-  Check,
   ChevronDown,
-  Copy,
+  Code2,
+  Coffee,
+  Cog,
   FileCode2,
+  Gem,
   Hexagon,
   LockKeyhole,
   Sparkles,
@@ -31,6 +34,7 @@ import {
   resolveSafeApiKeyEnvironment,
   type ApiKeyIntegrationTab,
 } from "./apiKeyIntegrationPrompts";
+import { ApiKeyIntegrationPane } from "./ApiKeyIntegrationPane";
 import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
 
 const INTEGRATION_TABS: readonly {
@@ -41,6 +45,11 @@ const INTEGRATION_TABS: readonly {
   { id: "node", icon: Hexagon },
   { id: "python", icon: FileCode2 },
   { id: "dotnet", icon: Braces },
+  { id: "go", icon: Boxes },
+  { id: "rust", icon: Cog },
+  { id: "java", icon: Coffee },
+  { id: "php", icon: Code2 },
+  { id: "ruby", icon: Gem },
   { id: "powershell", icon: SquareTerminal },
   { id: "other", icon: Sparkles },
 ];
@@ -51,98 +60,7 @@ export interface ApiKeyQuickStartProps {
   readonly scopes?: readonly string[];
 }
 
-type CopyNotice = "copiedSnippet" | "copiedAiPrompt" | "failed" | null;
-
-function IntegrationPane({
-  tab,
-  snippet,
-  prompt,
-}: {
-  readonly tab: ApiKeyIntegrationTab;
-  readonly snippet: string | null;
-  readonly prompt: string;
-}) {
-  const { t } = useI18n();
-  const [notice, setNotice] = useState<CopyNotice>(null);
-
-  async function copyText(value: string, okKey: "copiedSnippet" | "copiedAiPrompt") {
-    try {
-      await navigator.clipboard.writeText(value);
-      setNotice(okKey);
-    } catch {
-      setNotice("failed");
-    }
-  }
-
-  const displayed = snippet ?? prompt;
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-[color:color-mix(in_srgb,var(--nx-line)_75%,transparent)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_65%,var(--nx-surface))] px-3 py-2">
-        <span className="min-w-0 truncate text-xs font-medium text-nx-ink-2">
-          <bdi dir={tab === "other" ? undefined : "ltr"}>
-            {t(`apikeys.quickstart.${tab}Runtime`)}
-          </bdi>
-        </span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {snippet !== null && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 gap-1.5 bg-nx-surface px-2.5 text-xs"
-              onClick={() => void copyText(snippet, "copiedSnippet")}
-            >
-              {notice === "copiedSnippet" ? (
-                <Check
-                  aria-hidden="true"
-                  className="size-3.5 text-emerald-600 dark:text-emerald-400"
-                />
-              ) : (
-                <Copy aria-hidden="true" className="size-3.5" />
-              )}
-              {t("apikeys.quickstart.copySnippet")}
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant={snippet === null ? "default" : "secondary"}
-            size="sm"
-            className="h-7 gap-1.5 px-2.5 text-xs font-medium"
-            onClick={() => void copyText(prompt, "copiedAiPrompt")}
-          >
-            {notice === "copiedAiPrompt" ? (
-              <Check aria-hidden="true" className="size-3.5" />
-            ) : (
-              <Sparkles aria-hidden="true" className="size-3.5" />
-            )}
-            {t("apikeys.quickstart.copyAiPrompt")}
-          </Button>
-        </div>
-      </div>
-
-      <output
-        aria-live="polite"
-        className={
-          notice
-            ? "block border-b border-[color:color-mix(in_srgb,var(--nx-line)_55%,transparent)] bg-nx-surface px-3 py-1.5 text-xs text-nx-ink-2"
-            : "sr-only"
-        }
-      >
-        {notice ? t(`apikeys.quickstart.${notice}`) : ""}
-      </output>
-
-      <pre
-        dir="ltr"
-        className="m-0 max-h-80 overflow-auto whitespace-pre-wrap bg-[#0f1419] p-3.5 text-start font-mono text-xs leading-relaxed text-[#e6edf3] [overflow-wrap:anywhere]"
-      >
-        <code dir="ltr">{displayed}</code>
-      </pre>
-    </div>
-  );
-}
-
-/** Zero-secret 6-tab Integration Kit with dual Copy controls and FLS omission. */
+/** Zero-secret 11-tab Integration Kit with dual Copy controls and FLS omission. */
 export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickStartProps) {
   const { t, language = "en", direction } = useI18n();
   const restricted = useIsApiKeyFieldRestricted();
@@ -278,7 +196,7 @@ export function ApiKeyQuickStart({ firstUse, environment, scopes }: ApiKeyQuickS
               </TabsList>
               {INTEGRATION_TABS.map(({ id }) => (
                 <TabsContent key={id} value={id} className="mt-0 min-w-0">
-                  <IntegrationPane
+                  <ApiKeyIntegrationPane
                     tab={id}
                     snippet={id === "other" ? null : buildApiKeySnippet(id, ctx)}
                     prompt={buildApiKeyAiPrompt(id, ctx)}

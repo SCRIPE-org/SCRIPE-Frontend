@@ -349,7 +349,7 @@ describe("API key metric visibility", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(trigger);
     const tabs = view.getAllByRole("tab").slice(3);
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(11);
     for (const tab of tabs) {
       fireEvent.mouseDown(tab, { button: 0 });
       fireEvent.click(tab);
