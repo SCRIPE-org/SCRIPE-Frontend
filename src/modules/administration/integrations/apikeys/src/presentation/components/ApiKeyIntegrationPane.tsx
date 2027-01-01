@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy, MessageSquareCode } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import type { ApiKeyIntegrationTab } from "./apiKeyIntegrationPrompts";
@@ -66,7 +66,7 @@ export function ApiKeyIntegrationPane({ tab, snippet, prompt }: ApiKeyIntegratio
             {notice === "copiedAiPrompt" ? (
               <Check aria-hidden="true" className="size-3.5" />
             ) : (
-              <Sparkles aria-hidden="true" className="size-3.5" />
+              <MessageSquareCode aria-hidden="true" className="size-3.5" />
             )}
             {t("apikeys.quickstart.copyAiPrompt")}
           </Button>

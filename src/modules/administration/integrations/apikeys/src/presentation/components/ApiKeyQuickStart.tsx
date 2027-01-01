@@ -12,7 +12,7 @@ import {
   FileCode2,
   Gem,
   Hexagon,
-  Sparkles,
+  MessageSquareCode,
   SquareTerminal,
   Terminal,
   type LucideIcon,
@@ -50,7 +50,7 @@ const INTEGRATION_TABS: readonly {
   { id: "php", icon: Code2 },
   { id: "ruby", icon: Gem },
   { id: "powershell", icon: SquareTerminal },
-  { id: "other", icon: Sparkles },
+  { id: "other", icon: MessageSquareCode },
 ];
 
 export interface ApiKeyQuickStartProps {
