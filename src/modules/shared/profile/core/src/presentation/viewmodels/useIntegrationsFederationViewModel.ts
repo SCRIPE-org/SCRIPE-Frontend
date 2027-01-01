@@ -181,8 +181,10 @@ export function useIntegrationsFederationViewModel() {
     availableScopes,
     scopeCatalog,
     rateLimitTelemetry: integrations?.rateLimitTelemetry ?? null,
-    patQuota: integrations?.patQuota ?? null,
-    integrationsFeatureEnabled: integrations?.integrationsFeatureEnabled ?? true,
+    patQuota: isIntegrationsError ? null : (integrations?.patQuota ?? null),
+    integrationsFeatureEnabled:
+      integrations?.integrationsFeatureEnabled !== false &&
+      integrations?.patQuota?.isEnabled !== false,
     isLoadingIntegrations,
     isIntegrationsError,
     integrationsError,

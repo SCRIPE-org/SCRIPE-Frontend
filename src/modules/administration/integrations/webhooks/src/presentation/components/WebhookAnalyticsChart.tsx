@@ -1,20 +1,21 @@
 /**
  * WebhookAnalyticsChart
  *
- * Daily delivery stats chart with area/bar visualization.
- * Shows delivered vs failed deliveries and average latency over time.
- * Uses the governed Apache ECharts Canvas chart primitive.
+ * Daily delivery stats chart with area visualization.
+ * Shows delivered vs failed deliveries and latency summaries over the last 30 days.
+ * Uses the governed Apache ECharts Canvas chart primitive with Nexus theme tokens.
  */
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
+import { SectionState } from "@core/ui/section-state";
 import { Skeleton } from "@core/ui/skeleton";
-import { EmptyState } from "@core/ui/empty-state";
 import { ScripeAreaChart } from "@core/ui/chart";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import type { WebhookAnalytics } from "../../domain/entities/Webhook";
-import { BarChart3, TrendingUp, Clock, Skull, RefreshCw } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
+import { formatChartDayTick, formatChartFullDate, formatCompactCount } from "../webhookVisualMeta";
+import { AlertOctagon, BarChart3, Clock, RefreshCw, TrendingUp } from "lucide-react";
 
 interface WebhookAnalyticsChartProps {
   analytics: WebhookAnalytics | null;
@@ -22,32 +23,27 @@ interface WebhookAnalyticsChartProps {
 }
 
 /**
- * Presentation UI component rendering the webhook analytics chart.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Presentation UI component rendering the flat-matte webhook analytics summary and 30d trend.
  */
 export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalyticsChartProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
 
-  // Colour follows what the series actually represents: delivered is the
-  // measured success token, failed is the measured destructive token — not a
-  // categorical chart-N slot, since these two series ARE a status pair.
   const series = [
     {
       key: "delivered",
       label: t("webhooks.analytics.successfulDeliveries"),
-      color: "hsl(var(--success))",
-      stack: "1",
-      areaOpacity: 0.3,
+      color: "var(--nx-accent-fill-border)",
+      areaOpacity: 0.34,
       areaEndOpacity: 0.02,
       lineWidth: 2,
     },
     {
       key: "failed",
       label: t("webhooks.analytics.failedDeliveries"),
-      color: "hsl(var(--destructive))",
-      stack: "1",
-      areaOpacity: 0.3,
-      areaEndOpacity: 0.02,
+      color: "var(--nx-danger)",
+      areaOpacity: 0.16,
+      areaEndOpacity: 0.01,
       lineWidth: 2,
     },
   ];
@@ -57,7 +53,7 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-20 rounded-nx-lg" />
+            <Skeleton key={i} className="h-24 rounded-nx-lg" />
           ))}
         </div>
         <Skeleton className="h-[300px] rounded-nx-lg" />
@@ -75,69 +71,98 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
     avgLatencyMs: d.avgLatencyMs,
   }));
 
+  const rateClass =
+    analytics.totalEvents === 0
+      ? "text-nx-ink"
+      : analytics.successRate >= 95
+        ? "text-success"
+        : analytics.successRate >= 80
+          ? "text-warning"
+          : "text-destructive";
+
+  const msUnit = t("webhooks.flagship.kpi.msUnit");
+
   const summaryCards = [
     {
       label: t("webhooks.analytics.successRate"),
-      value: analytics.totalEvents > 0 ? `${analytics.successRate.toFixed(1)}%` : "—",
+      value:
+        analytics.totalEvents > 0 ? <bdi dir="ltr">{analytics.successRate.toFixed(1)}%</bdi> : "—",
       icon: TrendingUp,
-      color:
-        analytics.successRate >= 95
-          ? "text-success"
-          : analytics.successRate >= 80
-            ? "text-warning"
-            : "text-destructive",
-      bg:
-        analytics.successRate >= 95
-          ? "bg-success/10"
-          : analytics.successRate >= 80
-            ? "bg-warning/10"
-            : "bg-destructive/10",
+      valueClass: rateClass,
     },
     {
       label: t("webhooks.analytics.avgLatency"),
-      value: analytics.avgLatencyMs > 0 ? `${analytics.avgLatencyMs.toFixed(0)}ms` : "—",
+      value:
+        analytics.avgLatencyMs > 0 ? (
+          <>
+            <bdi dir="ltr">{numbers.format(Math.round(analytics.avgLatencyMs))}</bdi>{" "}
+            <span className="text-sm font-medium text-nx-ink-3">{msUnit}</span>
+          </>
+        ) : (
+          "—"
+        ),
       icon: Clock,
-      color: "text-info",
-      bg: "bg-info/10",
+      valueClass: "text-nx-ink",
     },
     {
       label: t("webhooks.analytics.p95Latency"),
-      value: analytics.p95LatencyMs > 0 ? `${analytics.p95LatencyMs.toFixed(0)}ms` : "—",
+      value:
+        analytics.p95LatencyMs > 0 ? (
+          <>
+            <bdi dir="ltr">{numbers.format(Math.round(analytics.p95LatencyMs))}</bdi>{" "}
+            <span className="text-sm font-medium text-nx-ink-3">{msUnit}</span>
+          </>
+        ) : (
+          "—"
+        ),
       icon: BarChart3,
-      color: "text-nx-accent",
-      bg: "bg-nx-accent-wash",
+      valueClass: "text-nx-ink",
     },
     {
       label: t("webhooks.analytics.deadLettered"),
-      value: analytics.deadLetteredCount.toLocaleString(),
-      sub: analytics.retryingCount > 0 ? `${analytics.retryingCount} retrying` : undefined,
-      icon: analytics.deadLetteredCount > 0 ? Skull : RefreshCw,
-      color: analytics.deadLetteredCount > 0 ? "text-destructive" : "text-nx-ink-3",
-      bg: analytics.deadLetteredCount > 0 ? "bg-destructive/10" : "bg-nx-raised",
+      value: numbers.format(analytics.deadLetteredCount),
+      sub:
+        analytics.retryingCount > 0
+          ? t("webhooks.analytics.retryingCount", { count: analytics.retryingCount })
+          : undefined,
+      icon: analytics.deadLetteredCount > 0 ? AlertOctagon : RefreshCw,
+      valueClass: analytics.deadLetteredCount > 0 ? "text-destructive" : "text-nx-ink",
     },
   ];
 
   return (
     <div className="space-y-4">
-      {/* Summary KPIs */}
+      {/* Flat-matte summary KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {summaryCards.map((card) => (
-          <Card key={card.label}>
-            <CardContent className="p-3.5">
-              <div className="flex items-center gap-3">
-                <div className={`rounded-nx-md p-2 ${card.bg} shrink-0`}>
-                  <card.icon className={`h-4 w-4 ${card.color}`} aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-lg font-bold tabular-nums leading-none tracking-tight">
-                    {card.value}
-                  </p>
-                  <p className="mt-0.5 truncate text-[11px] text-nx-ink-3">{card.label}</p>
-                </div>
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="flex flex-col justify-between gap-2.5 rounded-nx-lg border border-nx-line bg-nx-surface p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-xs font-medium text-nx-ink-2">{card.label}</span>
+                <Icon
+                  className="size-4 shrink-0 text-nx-ink-3"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </div>
-            </CardContent>
-          </Card>
-        ))}
+              <div className="space-y-1">
+                <p
+                  className={cn(
+                    "text-2xl font-semibold leading-tight tabular-nums",
+                    card.valueClass,
+                  )}
+                >
+                  {card.value}
+                </p>
+                {card.sub && <p className="text-xs tabular-nums text-nx-ink-3">{card.sub}</p>}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Chart */}
@@ -147,39 +172,27 @@ export function WebhookAnalyticsChart({ analytics, isLoading }: WebhookAnalytics
           <CardDescription>{t("webhooks.analytics.last30days")}</CardDescription>
         </CardHeader>
         <CardContent>
-          {chartData.length === 0 ? (
-            <div className="flex h-[250px] items-center justify-center">
-              <EmptyState
-                bare
-                size="sm"
-                icon={BarChart3}
-                title={t("webhooks.analytics.noData")}
-                description={t("webhooks.analytics.noDataDesc")}
-              />
-            </div>
-          ) : (
+          <SectionState
+            isLoading={false}
+            isEmpty={chartData.length === 0}
+            emptyMessage={t("webhooks.analytics.noData")}
+            emptyDescription={t("webhooks.analytics.noDataDesc")}
+            height={250}
+            skeletonType="chart"
+          >
             <ScripeAreaChart
               ariaLabel={t("webhooks.analytics.deliveryTrend")}
               data={chartData}
               xKey="date"
               height={250}
-              xTickFormatter={(value) => {
-                try {
-                  return formatUtc(value, "MMM d");
-                } catch {
-                  return value;
-                }
-              }}
-              tooltipLabelFormatter={(value) => {
-                try {
-                  return formatUtc(value, "MMM d, yyyy");
-                } catch {
-                  return value;
-                }
-              }}
+              showLegend
+              showLatestMarker
+              yTickFormatter={(value) => formatCompactCount(value, language)}
+              xTickFormatter={(value) => formatChartDayTick(value, language)}
+              tooltipLabelFormatter={(value) => formatChartFullDate(value, language)}
               series={series}
             />
-          )}
+          </SectionState>
         </CardContent>
       </Card>
     </div>

@@ -17,3 +17,4 @@ export type { IApiKeyService } from "./src/domain/interfaces/IApiKeyService";
 // Views (for TanStack routes)
 export { ApiKeysView } from "./src/presentation/views/ApiKeysView";
 export { default as ApiKeyDetailView } from "./src/presentation/views/ApiKeyDetailView";
+export { default as ApiKeyEditView } from "./src/presentation/views/ApiKeyEditView";

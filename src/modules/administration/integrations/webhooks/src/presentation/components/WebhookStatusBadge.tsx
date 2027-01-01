@@ -24,26 +24,26 @@ export function WebhookStatusBadge({ isActive, isAutoDisabled = false }: Webhook
 
   if (isAutoDisabled) {
     return (
-      <Badge variant="warning" className="gap-1">
-        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-        {t("webhooks.status.autoDisabled")}
+      <Badge variant="warning" className="gap-1 py-0.5 leading-normal">
+        <AlertTriangle className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span>{t("webhooks.status.autoDisabled")}</span>
       </Badge>
     );
   }
 
   if (isActive) {
     return (
-      <Badge variant="success" className="gap-1">
-        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-        {t("webhooks.status.active")}
+      <Badge variant="success" className="gap-1 py-0.5 leading-normal">
+        <CheckCircle2 className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span>{t("webhooks.status.active")}</span>
       </Badge>
     );
   }
 
   return (
-    <Badge variant="inactive" className="gap-1">
-      <XCircle className="h-3 w-3" aria-hidden="true" />
-      {t("webhooks.status.inactive")}
+    <Badge variant="inactive" className="gap-1 py-0.5 leading-normal">
+      <XCircle className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span>{t("webhooks.status.inactive")}</span>
     </Badge>
   );
 }

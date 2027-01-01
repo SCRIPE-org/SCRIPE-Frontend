@@ -590,7 +590,10 @@ export function DataGridToolbar<TItem>(props: DataGridToolbarProps<TItem>) {
           ""
         }
         description={
-          activePendingBulkConfirm?.action.confirmDescription ||
+          activePendingBulkConfirm?.action.confirmDescription?.replace(
+            /\{\{?count\}?\}/g,
+            String(activePendingBulkConfirm?.target.totalMatchingCount ?? 0),
+          ) ||
           t("crud.confirm.bulkAction", {
             action: (activePendingBulkConfirm?.action.label ?? "").toLowerCase(),
             count: activePendingBulkConfirm?.target.totalMatchingCount ?? 0,

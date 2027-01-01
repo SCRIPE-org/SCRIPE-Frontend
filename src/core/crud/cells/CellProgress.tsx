@@ -17,15 +17,24 @@ export interface CellProgressProps {
   showLabel?: boolean;
   /** Custom label renderer; defaults to `${Math.round(pct)}%` */
   formatLabel?: (value: number, max: number) => React.ReactNode;
-  /** Track width utility (default: `"w-16"`) */
+  /** Layout mode: `"inline"` (default, backwards-compatible) or `"stacked"` (metric row over bar). */
+  layout?: "inline" | "stacked";
+  /** Primary metric shown at inline-start in `"stacked"` mode (e.g. `"284.5K"`). */
+  primaryMetric?: React.ReactNode;
+  /** Secondary metric shown at inline-end in `"stacked"` mode (e.g. `"72%"`). */
+  secondaryMetric?: React.ReactNode;
+  /** Track width utility (default: `"w-16"` in inline mode, `"w-full min-w-[96px]"` in stacked mode). */
   barWidthClassName?: string;
+  /** Track height utility (default: `"h-2"`). */
+  barHeightClassName?: string;
   /** Fallback when `value` is nullish */
   fallback?: React.ReactNode;
   className?: string;
 }
 
 /**
- * Renders a compact inline progress meter paired with an optional tabular percentage label.
+ * Renders a compact inline progress meter — or stacked Usage Meter (`284.5K / 72%`
+ * over a hairline proportional bar) — paired with tabular numerals.
  */
 export function CellProgress({
   value,
@@ -33,7 +42,11 @@ export function CellProgress({
   variant = "default",
   showLabel = true,
   formatLabel,
-  barWidthClassName = "w-16",
+  layout = "inline",
+  primaryMetric,
+  secondaryMetric,
+  barWidthClassName,
+  barHeightClassName = "h-2",
   fallback = EMPTY_CELL_FALLBACK,
   className,
 }: CellProgressProps) {
@@ -45,6 +58,30 @@ export function CellProgress({
   const clamped = Math.min(safeMax, Math.max(0, value));
   const pct = Math.round((clamped / safeMax) * 100);
   const labelNode = formatLabel ? formatLabel(clamped, safeMax) : `${pct}%`;
+
+  if (layout === "stacked") {
+    return (
+      <div className={cn("flex w-full min-w-[96px] max-w-[180px] flex-col gap-1.5", className)}>
+        <div className="flex items-baseline justify-between gap-2 text-xs leading-none">
+          <bdi dir="ltr" className="font-semibold text-nx-ink tabular-nums">
+            {primaryMetric ?? labelNode}
+          </bdi>
+          {(secondaryMetric !== undefined || (showLabel && primaryMetric !== undefined)) && (
+            <bdi dir="ltr" className="text-[11px] font-medium text-nx-ink-3 tabular-nums">
+              {secondaryMetric ?? labelNode}
+            </bdi>
+          )}
+        </div>
+        <Progress
+          value={clamped}
+          max={safeMax}
+          variant={variant}
+          aria-label={typeof labelNode === "string" ? labelNode : `${pct}%`}
+          className={cn("w-full", barHeightClassName, barWidthClassName)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("inline-flex items-center gap-2.5", className)}>
@@ -58,8 +95,15 @@ export function CellProgress({
         max={safeMax}
         variant={variant}
         aria-label={typeof labelNode === "string" ? labelNode : `${pct}%`}
-        className={cn("h-1.5 shrink-0", barWidthClassName)}
+        className={cn("shrink-0", barHeightClassName, barWidthClassName ?? "w-16")}
       />
     </div>
   );
+}
+
+/** Semantic convenience alias for stacked table usage/quota meters. */
+export interface UsageMeterCellProps extends Omit<CellProgressProps, "layout"> {}
+
+export function UsageMeterCell(props: UsageMeterCellProps) {
+  return <CellProgress {...props} layout="stacked" />;
 }

@@ -40,6 +40,7 @@ const fieldVariants = cva(
     "aria-[invalid=true]:hover:border-nx-danger",
     "aria-[invalid=true]:focus-visible:border-nx-danger",
     "aria-[invalid=true]:focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
+    "aria-[invalid=true]:focus-visible:[--shadow-nx-focus:inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
     // inert by design — a filled slab, no hairline contrast, no focus ring;
     // inert outranks invalid, because a field nobody can fix must not shout
     "disabled:cursor-not-allowed disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3 disabled:shadow-none",
@@ -52,15 +53,15 @@ const fieldVariants = cva(
       // unless a caller opts into another skin through the `inputStyle` prop.
       inputStyle: {
         default:
-          "rounded-nx-control border border-nx-line-hi bg-nx-ground dark:bg-nx-header hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-nx-control border border-nx-line-hi bg-nx-ground dark:bg-nx-header hover:border-nx-ink-3 focus-visible:border-nx-accent-fill-border focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)] focus-visible:[--shadow-nx-focus:0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)]",
         rounded:
-          "rounded-full border border-nx-line-hi bg-nx-ground dark:bg-nx-header px-4 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-full border border-nx-line-hi bg-nx-ground dark:bg-nx-header px-4 hover:border-nx-ink-3 focus-visible:border-nx-accent-fill-border focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)] focus-visible:[--shadow-nx-focus:0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)]",
         // one edge carries everything: focus doubles the underline to 2px with
         // an inset line rather than growing the border (which would shift text)
         underlined:
-          "rounded-none border-0 border-b border-nx-line-hi bg-transparent px-0 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-[inset_0_-1px_0_0_var(--nx-accent)] disabled:bg-transparent",
+          "rounded-none border-0 border-b border-nx-line-hi bg-transparent px-0 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-[inset_0_-1px_0_0_var(--nx-accent)] focus-visible:[--shadow-nx-focus:inset_0_-1px_0_0_var(--nx-accent)] disabled:bg-transparent",
         filled:
-          "rounded-nx-control border border-nx-line-hi bg-nx-raised hover:bg-nx-raised-2 hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
+          "rounded-nx-control border border-nx-line-hi bg-nx-raised hover:bg-nx-raised-2 hover:border-nx-ink-3 focus-visible:border-nx-accent-fill-border focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)] focus-visible:[--shadow-nx-focus:0_0_0_2px_color-mix(in_srgb,var(--nx-accent-fill)_25%,transparent)]",
       },
     },
     defaultVariants: {

@@ -78,7 +78,7 @@ function buildTooltipBase(ctx: ChartThemeContext) {
       fontSize: 12,
     },
     extraCssText:
-      "border-radius:8px;box-shadow:var(--shadow-popover,0 6px 20px rgba(0,0,0,0.12));pointer-events:none;",
+      "border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.08);pointer-events:none;",
   };
 }
 
@@ -146,6 +146,12 @@ interface CommonCartesianProps extends Omit<
   readonly showGrid?: boolean;
   readonly hideTooltipLabel?: boolean;
   readonly xColumnLabel?: string;
+  /** Highlights the latest finite data point on line/area charts with a crisp ring marker. */
+  readonly showLatestMarker?: boolean;
+  /** Highlights the highest finite data point on line/area charts with a crisp ring marker. */
+  readonly showPeakMarker?: boolean;
+  /** Minimizes axis tick clutter (hides Y-axis labels/grid & trims padding) for compact rail bar charts. */
+  readonly compactAxes?: boolean;
 }
 
 function buildCartesianOption(
@@ -175,6 +181,9 @@ function buildCartesianOption(
     showLegend = false,
     showGrid = true,
     hideTooltipLabel = false,
+    showLatestMarker = false,
+    showPeakMarker = false,
+    compactAxes = false,
   } = props;
 
   const isHorizontal = orientation === "horizontal";
@@ -183,10 +192,20 @@ function buildCartesianOption(
     xTickFormatter ? xTickFormatter(val, idx) : val,
   );
 
-  const resolvedMeta = series.map((spec) => ({
-    ...spec,
-    resolvedColor: ctx.resolveColor(spec.color, "#2a78d6"),
-  }));
+  const resolvedMeta = series.map((spec) => {
+    const trimmedColor = spec.color?.trim();
+    const isLimeGraphicToken =
+      trimmedColor === "var(--nx-accent-fill)" || trimmedColor === "var(--nx-accent-fill-border)";
+    return {
+      ...spec,
+      resolvedColor: isLimeGraphicToken
+        ? ctx.accentGraphic
+        : ctx.resolveColor(spec.color, "#2a78d6"),
+      resolvedAreaColor: isLimeGraphicToken
+        ? ctx.accentFill
+        : ctx.resolveColor(spec.color, "#2a78d6"),
+    };
+  });
 
   const echartsSeries = resolvedMeta.map((spec) => {
     const kind = spec.type ?? defaultSeriesType;
@@ -214,16 +233,50 @@ function buildCartesianOption(
     }
 
     const isArea = kind === "area";
-    const startAlpha = spec.areaOpacity ?? 0.25;
+    const startAlpha = spec.areaOpacity ?? 0.42;
     const endAlpha = spec.areaEndOpacity ?? 0.02;
+    let lastFiniteIndex = -1;
+    let peakFiniteIndex = -1;
+    let peakValue = -Infinity;
+    if (showLatestMarker || showPeakMarker) {
+      for (let i = 0; i < values.length; i++) {
+        const val = values[i];
+        if (val === null) continue;
+        lastFiniteIndex = i;
+        if (showPeakMarker && val > peakValue) {
+          peakValue = val;
+          peakFiniteIndex = i;
+        }
+      }
+    }
+
+    const hasHighlightedPoint =
+      (showLatestMarker && lastFiniteIndex >= 0) || (showPeakMarker && peakFiniteIndex >= 0);
 
     return {
       name: spec.label,
       type: "line" as const,
-      data: values,
+      data: hasHighlightedPoint
+        ? values.map((val, idx) =>
+            (showLatestMarker && idx === lastFiniteIndex) ||
+            (showPeakMarker && idx === peakFiniteIndex)
+              ? {
+                  value: val,
+                  symbol: "circle",
+                  symbolSize: showPeakMarker && idx === peakFiniteIndex ? 9 : 8,
+                  itemStyle: {
+                    color: spec.resolvedColor,
+                    borderColor: ctx.surface,
+                    borderWidth: 2,
+                  },
+                }
+              : val,
+          )
+        : values,
       stack: spec.stack,
       smooth: spec.smooth ?? true,
-      showSymbol: spec.showSymbol ?? false,
+      showSymbol: hasHighlightedPoint ? true : (spec.showSymbol ?? false),
+      symbol: spec.showSymbol ? "circle" : hasHighlightedPoint ? "none" : "circle",
       symbolSize: 5,
       lineStyle: {
         width: spec.lineWidth ?? 2,
@@ -239,8 +292,8 @@ function buildCartesianOption(
         ? {
             areaStyle: {
               color: createVerticalAreaGradient(
-                withAlpha(spec.resolvedColor, startAlpha),
-                withAlpha(spec.resolvedColor, endAlpha),
+                withAlpha(spec.resolvedAreaColor, startAlpha),
+                withAlpha(spec.resolvedAreaColor, endAlpha),
               ),
             },
           }
@@ -266,7 +319,7 @@ function buildCartesianOption(
 
   const valueAxis = {
     type: "value" as const,
-    show: showValueAxis,
+    show: compactAxes ? false : showValueAxis,
     minInterval: allowDecimals ? undefined : 1,
     inverse: isHorizontal && ctx.isRtl,
     position: isHorizontal
@@ -277,8 +330,8 @@ function buildCartesianOption(
     axisLine: { show: false },
     axisTick: { show: false },
     splitLine: {
-      show: showGrid,
-      lineStyle: { color: ctx.line, type: "dashed" as const },
+      show: compactAxes ? false : showGrid,
+      lineStyle: { color: withAlpha(ctx.line, 0.72), type: "dashed" as const },
     },
     axisLabel: {
       color: ctx.inkMuted,
@@ -295,9 +348,9 @@ function buildCartesianOption(
     animationDurationUpdate: ctx.reducedMotion ? 0 : 180,
     grid: {
       left: gridPadding?.left ?? (isHorizontal ? 16 : ctx.isRtl ? 16 : 8),
-      right: gridPadding?.right ?? (isHorizontal ? 16 : ctx.isRtl ? 8 : 16),
+      right: gridPadding?.right ?? (isHorizontal ? 16 : ctx.isRtl ? 20 : 16),
       top: gridPadding?.top ?? (showLegend ? 32 : 12),
-      bottom: gridPadding?.bottom ?? 8,
+      bottom: gridPadding?.bottom ?? 6,
       outerBoundsMode: "same" as const,
       outerBoundsContain: "axisLabel" as const,
     },
@@ -391,6 +444,9 @@ function ScripeCartesianChart({
   showGrid,
   hideTooltipLabel,
   xColumnLabel,
+  showLatestMarker,
+  showPeakMarker,
+  compactAxes,
   ariaLabel,
   state,
   ...rest
@@ -415,6 +471,9 @@ function ScripeCartesianChart({
         showLegend,
         showGrid,
         hideTooltipLabel,
+        showLatestMarker,
+        showPeakMarker,
+        compactAxes,
       }),
     [
       data,
@@ -433,6 +492,9 @@ function ScripeCartesianChart({
       showLegend,
       showGrid,
       hideTooltipLabel,
+      showLatestMarker,
+      showPeakMarker,
+      compactAxes,
     ],
   );
   const accessibleTable = useMemo(

@@ -4,17 +4,18 @@
 "use client";
 
 import { useMemo } from "react";
+import { ApiKeyTimestamp, useApiKeyTimeFormat } from "./ApiKeyTimestamp";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import {
   TanStackCrudTable,
   CellStatusDot,
-  CellDate,
   CellNumeric,
   type CellStatusDotTone,
   type DataGridColumn,
 } from "@core/crud";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Logs } from "lucide-react";
+import type { ActivityParams } from "../../domain/interfaces/IApiKeyDetailService";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
 import { getStatusCodeGroup } from "../../domain/entities/ApiKeyActivity";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -28,14 +29,7 @@ export interface ApiKeyActivityLogProps {
   activity: { items: ApiKeyActivityEntry[]; totalCount: number } | undefined;
   /** Whether activity items are currently loading */
   isLoading: boolean;
-  /** Active page index (1-indexed) */
-  page: number;
-  /** Maximum records displayed per page */
-  pageSize: number;
-  /** Selected column sorting identifier */
-  sortBy: string | undefined;
-  /** Whether sort order is descending */
-  sortDesc: boolean;
+  params: ActivityParams;
   /** Callback fired when user selects a different page */
   onPageChange: (page: number) => void;
   /** Callback fired when filter criteria changes */
@@ -66,17 +60,16 @@ const STATUS_TONE: Record<ReturnType<typeof getStatusCodeGroup>, CellStatusDotTo
 export function ApiKeyActivityLog({
   activity,
   isLoading,
-  page,
-  pageSize,
-  sortBy,
-  sortDesc,
+  params,
   onPageChange,
   onFilterChange,
   onSortChange,
   onRefresh,
 }: ApiKeyActivityLogProps) {
   const { t } = useI18n();
+  const timeFormat = useApiKeyTimeFormat();
 
+  const { page, pageSize, sortBy, sortDesc = true } = params;
   const totalCount = activity?.totalCount ?? 0;
   const items = activity?.items ?? [];
 
@@ -89,7 +82,9 @@ export function ApiKeyActivityLog({
         priority: "core",
         width: "100px",
         render: (_val, log) => (
-          <span className="font-mono text-xs font-bold text-nx-ink">{log.method}</span>
+          <bdi dir="ltr" className="font-mono text-xs font-semibold text-nx-ink">
+            {log.method}
+          </bdi>
         ),
       },
       {
@@ -100,7 +95,8 @@ export function ApiKeyActivityLog({
         priority: "core",
         render: (_val, log) => (
           <span
-            className="block max-w-md select-all truncate font-mono text-xs text-nx-ink"
+            dir="ltr"
+            className="block max-w-md select-all truncate font-mono text-xs text-nx-ink rtl:text-right"
             title={log.endpoint}
           >
             {log.endpoint}
@@ -117,6 +113,7 @@ export function ApiKeyActivityLog({
           <CellStatusDot
             label={String(log.statusCode)}
             tone={STATUS_TONE[getStatusCodeGroup(log.statusCode)]}
+            className="leading-normal [&>span:last-child]:py-0.5"
           />
         ),
       },
@@ -130,7 +127,9 @@ export function ApiKeyActivityLog({
         render: (_val, log) => (
           <CellNumeric
             value={log.responseTimeMs}
-            suffix={<span className="text-xs text-nx-ink-3">ms</span>}
+            suffix={
+              <span className="text-xs text-nx-ink-2">{t("apikeys.stats.milliseconds")}</span>
+            }
           />
         ),
       },
@@ -140,7 +139,10 @@ export function ApiKeyActivityLog({
         priority: "secondary",
         width: "150px",
         render: (_val, log) => (
-          <span className="block select-all truncate font-mono text-xs text-nx-ink-2">
+          <span
+            dir="ltr"
+            className="block select-all truncate font-mono text-xs text-nx-ink-2 rtl:text-right"
+          >
             {log.ipAddress || "—"}
           </span>
         ),
@@ -151,22 +153,23 @@ export function ApiKeyActivityLog({
         sortable: true,
         priority: "core",
         width: "180px",
-        render: (_val, log) => <CellDate value={log.requestedAt} format="datetime" />,
+        render: (_val, log) => <ApiKeyTimestamp value={log.requestedAt} format={timeFormat} />,
       },
     ],
-    [t],
+    [t, timeFormat],
   );
 
   return (
-    <Card className="flex min-h-[220px] flex-col overflow-hidden border-nx-line bg-nx-surface">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-nx-line pb-3">
-        <CardTitle className="text-sm font-semibold text-nx-ink">
+    <Card className="flex min-h-[220px] min-w-0 flex-col gap-0 overflow-hidden border-nx-line bg-nx-surface">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-nx-line px-4 py-3 md:px-5">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
+          <Logs className="size-4 shrink-0 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
           {t("apikeys.activity.title")}
         </CardTitle>
         <Button
           variant="outline"
           size="icon"
-          className="h-8 w-8"
+          className="h-9 w-9"
           onClick={onRefresh}
           disabled={isLoading}
           loading={isLoading}
@@ -177,12 +180,17 @@ export function ApiKeyActivityLog({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col overflow-hidden p-0">
         {/* Filter Bar */}
-        <ApiKeyActivityFilterBar isLoading={isLoading} onFilterChange={onFilterChange} />
+        <ApiKeyActivityFilterBar
+          applied={params}
+          isLoading={isLoading}
+          onFilterChange={onFilterChange}
+        />
 
         {/* DataGrid Table + Pagination */}
-        <div className="flex-1 p-4">
+        <div className="min-w-0 flex-1">
           <TanStackCrudTable<ApiKeyActivityEntry>
             tableId="user.apikeys.activity"
+            className="gap-0 [&_[data-scripe-grid-surface]]:rounded-none [&_[data-scripe-grid-surface]]:border-0 [&_[data-scripe-grid-surface]]:bg-transparent [&_thead_th]:bg-nx-raised/60 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-nx-ink-3"
             data={items}
             columns={columns}
             loading={isLoading}

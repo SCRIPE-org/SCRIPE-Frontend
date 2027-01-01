@@ -22,11 +22,12 @@ import { ApiKeyDetailRepository } from "./apikeys/src/data/repositories/ApiKeyDe
 // Interfaces
 import type { IWebhookRepository } from "./webhooks/src/domain/interfaces/IWebhookRepository";
 import type { IApiKeyRepository } from "./apikeys/src/domain/interfaces/IApiKeyRepository";
+import type { IApiKeyDetailRepository } from "./apikeys/src/domain/interfaces/IApiKeyDetailRepository";
 
 export interface IntegrationsContainer {
   webhookRepository: IWebhookRepository;
   apiKeyRepository: IApiKeyRepository;
-  apiKeyDetailRepository: ApiKeyDetailRepository;
+  apiKeyDetailRepository: IApiKeyDetailRepository;
 }
 
 let _container: IntegrationsContainer | null = null;

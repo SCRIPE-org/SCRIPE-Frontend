@@ -91,21 +91,26 @@ function mapRateLimitTelemetry(raw: any): AccountIntegrationsRateLimitTelemetry 
   };
 }
 
-function mapPatQuota(raw: any, featureEnabled: boolean): AccountPatQuota | null {
+const MAX_INT32 = 2_147_483_647;
+
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_INT32;
+}
+
+function mapPatQuota(raw: any): AccountPatQuota | null {
   if (!raw || typeof raw !== "object") return null;
-  const maxLimit = numOrNull(raw.maxLimit) ?? -1;
-  const isUnlimited = typeof raw.isUnlimited === "boolean" ? raw.isUnlimited : maxLimit < 0;
-  const activeCount = numOrNull(raw.activeCount) ?? 0;
-  const remaining = isUnlimited
-    ? null
-    : (numOrNull(raw.remaining) ?? Math.max(0, maxLimit - activeCount));
-  return {
-    activeCount,
-    maxLimit,
-    isUnlimited,
-    remaining,
-    isEnabled: typeof raw.isEnabled === "boolean" ? raw.isEnabled : featureEnabled,
-  };
+  const { activeCount, maxLimit, isUnlimited, remaining, isEnabled } = raw;
+  if (!isCount(activeCount) || typeof isEnabled !== "boolean" || typeof isUnlimited !== "boolean") {
+    return null;
+  }
+  if (isUnlimited) {
+    if (maxLimit !== -1 || remaining != null) return null;
+    return { activeCount, maxLimit, isUnlimited, remaining: null, isEnabled };
+  }
+  // Personal PATs are only one contributor to the shared credential limit.
+  if (!isCount(maxLimit) || !isCount(remaining) || remaining > Math.max(0, maxLimit - activeCount))
+    return null;
+  return { activeCount, maxLimit, isUnlimited, remaining, isEnabled };
 }
 
 /**
@@ -113,11 +118,7 @@ function mapPatQuota(raw: any, featureEnabled: boolean): AccountPatQuota | null 
  */
 export function mapIntegrationsSlice(raw: any): SovereignIntegrationsSlice {
   const integrationsFeatureEnabled =
-    typeof raw?.integrationsFeatureEnabled === "boolean"
-      ? raw.integrationsFeatureEnabled
-      : typeof raw?.patQuota?.isEnabled === "boolean"
-        ? raw.patQuota.isEnabled
-        : true;
+    raw?.integrationsFeatureEnabled !== false && raw?.patQuota?.isEnabled !== false;
 
   const mappedCatalog: PatScopeOption[] = (Array.isArray(raw?.scopeCatalog) ? raw.scopeCatalog : [])
     .map(mapPatScopeOption)
@@ -165,7 +166,7 @@ export function mapIntegrationsSlice(raw: any): SovereignIntegrationsSlice {
     availableScopes,
     scopeCatalog: mappedCatalog,
     rateLimitTelemetry: mapRateLimitTelemetry(raw?.rateLimitTelemetry),
-    patQuota: mapPatQuota(raw?.patQuota, integrationsFeatureEnabled),
+    patQuota: mapPatQuota(raw?.patQuota),
     integrationsFeatureEnabled,
   };
 }

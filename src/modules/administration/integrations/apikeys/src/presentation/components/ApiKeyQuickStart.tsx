@@ -1,143 +1,192 @@
-/* eslint-disable unused-imports/no-unused-vars */
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
-import { Button } from "@core/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@core/ui/tabs";
+import { resolveIntlLocale } from "@core/common/utils";
+import {
+  Boxes,
+  Braces,
+  ChevronDown,
+  Code2,
+  Coffee,
+  Cog,
+  FileCode2,
+  Gem,
+  Hexagon,
+  MessageSquareCode,
+  SquareTerminal,
+  Terminal,
+  type LucideIcon,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Copy, Check, Terminal, Code2 } from "lucide-react";
-import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import { Card } from "@core/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@core/ui/collapsible";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
+import type { ApiKeyEnvironment } from "../../domain/entities/ApiKeyMetadata";
+import { useIsApiKeyFieldRestricted } from "../viewmodels/useApiKeyRestrictedFields";
+import {
+  API_KEY_INTEGRATION_TABS,
+  buildApiKeyAiPrompt,
+  buildApiKeySnippet,
+  resolveSafeApiBaseUrl,
+  resolveSafeApiKeyEnvironment,
+  type ApiKeyIntegrationTab,
+} from "./apiKeyIntegrationPrompts";
+import { ApiKeyIntegrationPane } from "./ApiKeyIntegrationPane";
+import { ApiKeySetupGuideLink } from "./ApiKeySetupGuideLink";
 
-interface ApiKeyQuickStartProps {
-  detail: ApiKeyDetail;
+const INTEGRATION_TABS: readonly {
+  readonly id: ApiKeyIntegrationTab;
+  readonly icon: LucideIcon;
+}[] = [
+  { id: "curl", icon: Terminal },
+  { id: "node", icon: Hexagon },
+  { id: "python", icon: FileCode2 },
+  { id: "dotnet", icon: Braces },
+  { id: "go", icon: Boxes },
+  { id: "rust", icon: Cog },
+  { id: "java", icon: Coffee },
+  { id: "php", icon: Code2 },
+  { id: "ruby", icon: Gem },
+  { id: "powershell", icon: SquareTerminal },
+  { id: "other", icon: MessageSquareCode },
+];
+
+export interface ApiKeyQuickStartProps {
+  readonly firstUse: boolean;
+  readonly environment?: ApiKeyEnvironment;
+  readonly scopes?: readonly string[];
+  readonly canonicalApiBaseUrl?: string | null;
+  readonly whoamiPath?: string | null;
+  readonly openApiSpecPath?: string | null;
 }
 
-/**
- * Documentation for module export
- */
-export function ApiKeyQuickStart({ detail }: ApiKeyQuickStartProps) {
-  const { t } = useI18n();
-  const [copiedTab, setCopiedTab] = useState<string | null>(null);
+/** Zero-secret 11-tab Integration Kit with dual Copy controls and FLS omission. */
+export function ApiKeyQuickStart({
+  firstUse,
+  environment,
+  scopes,
+  canonicalApiBaseUrl,
+  whoamiPath,
+  openApiSpecPath,
+}: ApiKeyQuickStartProps) {
+  const { t, language = "en", direction } = useI18n();
+  const restricted = useIsApiKeyFieldRestricted();
+  const numbers = new Intl.NumberFormat(resolveIntlLocale(language));
+  const [manualOpen, setManualOpen] = useState<boolean>();
+  const [activeTab, setActiveTab] = useState<ApiKeyIntegrationTab>("curl");
 
-  const curlCode = `curl -X GET "https://api.scripe.org/api/v1/overview" \\
-  -H "Authorization: Bearer sc_live_************************" \\
-  -H "Content-Type: application/json"`;
-
-  const nodeCode = `import { ScripeClient } from '@scripe/node';
-
-const scripe = new ScripeClient({
-  apiKey: 'sc_live_************************'
-});
-
-const overview = await scripe.overview.get();
-console.log(overview);`;
-
-  const dotnetCode = `using Scripe.Sdk;
-
-var client = new ScripeClient("sc_live_************************");
-var overview = await client.Overview.GetAsync();
-Console.WriteLine(overview.Status);`;
-
-  const handleCopy = (code: string, tab: string) => {
-    navigator.clipboard.writeText(code);
-    setCopiedTab(tab);
-    setTimeout(() => setCopiedTab(null), 2000);
+  const isScopesRestricted = restricted("scopes");
+  const isEnvironmentRestricted = restricted("environment");
+  const safeEnv = resolveSafeApiKeyEnvironment(environment, isEnvironmentRestricted);
+  const ctx = {
+    baseUrl: resolveSafeApiBaseUrl(canonicalApiBaseUrl || import.meta.env?.VITE_API_URL),
+    whoamiPath,
+    openApiSpecPath,
+    environment: safeEnv ?? undefined,
+    scopes: isScopesRestricted ? undefined : scopes,
+    isScopesRestricted,
+    isEnvironmentRestricted,
   };
 
   return (
-    <Card className="border border-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)] bg-gradient-to-br from-[color:color-mix(in_srgb,var(--nx-accent)_5%,transparent)] via-transparent to-transparent">
-      <CardHeader className="border-b border-nx-line pb-3">
-        <div className="flex items-center gap-2">
-          <Terminal className="h-5 w-5 text-nx-accent" />
-          <CardTitle className="text-sm font-semibold">{t("apikeys.quickstart.title")}</CardTitle>
-        </div>
-        <p className="mt-1 text-xs text-nx-ink-2">{t("apikeys.quickstart.desc")}</p>
-      </CardHeader>
-      <CardContent className="p-6">
-        <Tabs defaultValue="curl" className="w-full">
-          <TabsList className="mb-4 grid max-w-[400px] grid-cols-3 bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)]">
-            <TabsTrigger value="curl" className="text-xs font-medium">
-              cURL
-            </TabsTrigger>
-            <TabsTrigger value="node" className="text-xs font-medium">
-              Node.js
-            </TabsTrigger>
-            <TabsTrigger value="dotnet" className="text-xs font-medium">
-              .NET (C#)
-            </TabsTrigger>
-          </TabsList>
-
-          {/* cURL Content */}
-          <TabsContent value="curl" className="space-y-3">
-            <div className="relative">
-              <pre className="select-all overflow-x-auto rounded-nx-md border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
-                <code>{curlCode}</code>
-              </pre>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="absolute end-2.5 top-2.5 h-7 w-7 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
-                onClick={() => handleCopy(curlCode, "curl")}
-              >
-                {copiedTab === "curl" ? (
-                  <Check className="h-3.5 w-3.5 text-success" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
-            <p className="mt-2 flex items-center gap-1.5 font-sans text-[10px] text-nx-ink-3">
-              <Code2 className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                Replace the placeholder with the plaintext token generated during creation.
+    <Card className="min-w-0 gap-0 overflow-hidden rounded-2xl">
+      <Collapsible open={manualOpen ?? firstUse} onOpenChange={setManualOpen}>
+        <CollapsibleTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            className="group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-none px-4 py-3 text-start sm:px-5"
+          >
+            <SquareTerminal
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="text-sm font-semibold text-nx-ink">
+                {t("apikeys.quickstart.guide")}
               </span>
-            </p>
-          </TabsContent>
-
-          {/* Node.js Content */}
-          <TabsContent value="node" className="space-y-3">
-            <div className="relative">
-              <pre className="select-all overflow-x-auto rounded-nx-md border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
-                <code>{nodeCode}</code>
-              </pre>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="absolute end-2.5 top-2.5 h-7 w-7 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
-                onClick={() => handleCopy(nodeCode, "node")}
-              >
-                {copiedTab === "node" ? (
-                  <Check className="h-3.5 w-3.5 text-success" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
+              {firstUse && (
+                <span className="text-xs font-normal text-nx-ink-2">
+                  {t("apikeys.quickstart.title")}
+                </span>
+              )}
+            </span>
+            <code
+              dir="ltr"
+              className="hidden rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs text-nx-ink-2 sm:inline"
+            >
+              X-API-Key
+            </code>
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 shrink-0 text-nx-ink-3 group-data-[state=open]:rotate-180"
+            />
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="grid min-w-0 gap-3 border-t border-[color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] px-4 py-3.5 sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                {safeEnv && (
+                  <Badge variant="secondary" className="font-normal">
+                    {t("apikeys.quickstart.contextEnv", {
+                      env: t(`apikeys.flagship.environments.${safeEnv}`),
+                    })}
+                  </Badge>
                 )}
-              </Button>
+                <Badge variant="secondary" className="font-normal">
+                  {isScopesRestricted
+                    ? t("apikeys.quickstart.contextScopesRedacted")
+                    : t("apikeys.quickstart.contextScopes", {
+                        count: numbers.format(scopes?.length ?? 0),
+                      })}
+                </Badge>
+                <span className="text-[11px] text-nx-ink-3">
+                  {t("apikeys.quickstart.envPlaceholderNote")}
+                </span>
+              </div>
+              <ApiKeySetupGuideLink />
             </div>
-          </TabsContent>
 
-          {/* .NET Content */}
-          <TabsContent value="dotnet" className="space-y-3">
-            <div className="relative">
-              <pre className="select-all overflow-x-auto rounded-nx-md border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
-                <code>{dotnetCode}</code>
-              </pre>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="absolute end-2.5 top-2.5 h-7 w-7 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
-                onClick={() => handleCopy(dotnetCode, "dotnet")}
+            <Tabs
+              dir={direction}
+              value={activeTab}
+              onValueChange={(next) => {
+                if ((API_KEY_INTEGRATION_TABS as readonly string[]).includes(next))
+                  setActiveTab(next as ApiKeyIntegrationTab);
+              }}
+              className="min-w-0 space-y-2.5"
+            >
+              <TabsList
+                variant="pill"
+                aria-label={t("apikeys.quickstart.language")}
+                className="flex h-auto w-full flex-wrap justify-start gap-1"
               >
-                {copiedTab === "dotnet" ? (
-                  <Check className="h-3.5 w-3.5 text-success" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </CardContent>
+                {INTEGRATION_TABS.map(({ id, icon: Icon }) => (
+                  <TabsTrigger key={id} value={id} className="min-h-8 gap-1.5 px-2.5 text-xs">
+                    <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                    <bdi dir={id === "other" ? undefined : "ltr"}>
+                      {t(`apikeys.quickstart.${id}`)}
+                    </bdi>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              {INTEGRATION_TABS.map(({ id }) => (
+                <TabsContent key={id} value={id} className="mt-0 min-w-0">
+                  <ApiKeyIntegrationPane
+                    tab={id}
+                    snippet={id === "other" ? null : buildApiKeySnippet(id, ctx)}
+                    prompt={buildApiKeyAiPrompt(id, ctx)}
+                  />
+                </TabsContent>
+              ))}
+            </Tabs>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </Card>
   );
 }

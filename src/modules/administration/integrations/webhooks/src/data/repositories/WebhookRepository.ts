@@ -19,15 +19,25 @@ import type {
   WebhookDeliveryLog,
   WebhookDeliveryStats,
   WebhookEventType,
+  WebhookRecentDeliveryItem,
+  WebhookAuditEventItem,
   WebhookTestResult,
   WebhookAnalytics,
   WebhookHealthSummary,
 } from "../../domain/entities/Webhook";
+import type { RecentDeliveryStatusFilter } from "../../domain/interfaces/IWebhookService";
 import type {
   CreateWebhookRequest,
   UpdateWebhookRequest,
 } from "../../domain/entities/WebhookRequests";
+import type {
+  WebhookDashboardSummary,
+  WebhookDashboardSummaryParams,
+  WebhookOwnerOption,
+} from "../../domain/entities/WebhookDashboard";
+import type { WebhookEnvironment } from "../../domain/entities/WebhookMetadata";
 import { WebhookMapper } from "../mappers/WebhookMapper";
+import { WebhookDashboardMapper } from "../mappers/WebhookDashboardMapper";
 
 /**
  * Repository layer implementing client request queries for webhook.
@@ -43,6 +53,7 @@ export class WebhookRepository implements IWebhookRepository {
     pageSize: number;
     search?: string;
     isActive?: boolean;
+    environment?: WebhookEnvironment;
   }): Promise<{ items: WebhookSubscriptionListItem[]; totalCount: number }> {
     const result = await this.service.getAll(params);
     return {
@@ -80,8 +91,11 @@ export class WebhookRepository implements IWebhookRepository {
     return WebhookMapper.fromJsonToEntity(json);
   }
 
-  async test(id: string): Promise<WebhookTestResult> {
-    const json = await this.service.test(id);
+  async test(id: string, eventType?: string): Promise<WebhookTestResult> {
+    const json =
+      eventType !== undefined
+        ? await this.service.test(id, eventType)
+        : await this.service.test(id);
     return WebhookMapper.toTestResultEntity(json);
   }
 
@@ -99,6 +113,31 @@ export class WebhookRepository implements IWebhookRepository {
       items: result.items.map((json) => WebhookMapper.toDeliveryLogEntity(json)),
       totalCount: result.totalCount,
     };
+  }
+
+  async getRecentDeliveries(params?: {
+    status?: RecentDeliveryStatusFilter;
+    limit?: number;
+  }): Promise<{ items: WebhookRecentDeliveryItem[]; totalCount: number }> {
+    const result = await this.service.getRecentDeliveries(params);
+    const rawItems = Array.isArray(result)
+      ? result
+      : Array.isArray(result?.items)
+        ? result.items
+        : [];
+    const items = rawItems.map((json) => WebhookMapper.toRecentDeliveryEntity(json));
+    const totalCount =
+      !Array.isArray(result) && typeof result?.totalCount === "number"
+        ? result.totalCount
+        : items.length;
+    return { items, totalCount };
+  }
+
+  async getAuditTimeline(subscriptionId: string, limit = 20): Promise<WebhookAuditEventItem[]> {
+    const jsonList = await this.service.getAuditTimeline(subscriptionId, limit);
+    return Array.isArray(jsonList)
+      ? jsonList.map((json) => WebhookMapper.toAuditEventEntity(json))
+      : [];
   }
 
   // ─── Event Catalog ─────────────────────────────────────────
@@ -125,6 +164,18 @@ export class WebhookRepository implements IWebhookRepository {
   async getHealthSummary(): Promise<WebhookHealthSummary> {
     const json = await this.service.getHealthSummary();
     return WebhookMapper.toHealthSummaryEntity(json);
+  }
+
+  async getDashboardSummary(
+    params?: WebhookDashboardSummaryParams,
+  ): Promise<WebhookDashboardSummary> {
+    const json = await this.service.getDashboardSummary(params);
+    return WebhookDashboardMapper.toDashboardSummary(json);
+  }
+
+  async getOwnerOptions(): Promise<WebhookOwnerOption[]> {
+    const json = await this.service.getOwnerOptions();
+    return WebhookDashboardMapper.toOwnerOptions(json);
   }
 
   // ─── Dead Letter Queue ─────────────────────────────────────

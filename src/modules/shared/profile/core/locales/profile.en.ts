@@ -214,8 +214,7 @@ export const en = {
         modalTitle: "Pair Mobile App",
         modalDesc:
           "Follow these simple steps to link your mobile app and enable QR Code authentication.",
-        step1:
-          "Download and install the **SCRIPE Mobile Operator** application on your device.",
+        step1: "Download and install the **SCRIPE Mobile Operator** application on your device.",
         step2:
           "Launch the application and authenticate with your user credentials once to initialize the pairing handoff.",
         step3:
@@ -286,8 +285,7 @@ export const en = {
       ssoErrorAccessDenied: "Identity provider authorization was cancelled or denied.",
       ssoErrorEmailMismatch:
         "The email returned by the identity provider does not match your account policy.",
-      ssoErrorAlreadyLinked:
-        "This external identity is already linked to another user account.",
+      ssoErrorAlreadyLinked: "This external identity is already linked to another user account.",
       ssoErrorInvalidState:
         "The SSO linking session expired or failed CSRF state verification. Please try again.",
       ssoFeatureDisabledDesc: "Enterprise Single Sign-On is disabled for your organization tier.",
@@ -765,14 +763,18 @@ export const en = {
       rateLimitHourlyUsedValue: "{{count}} req / 1h",
       rateLimitActiveSummary:
         "{{pct}}% quota available • {{rpm}} rpm ceiling • {{dailyUsed}} req / 24h",
-      activePatsCountLabel: "Active Personal Access Tokens",
+      activePatsCountLabel: "Your active personal access tokens",
+      patCountUnavailable: "Unavailable",
+      patQuotaUnavailableHint:
+        "Shared quota unavailable. The server checks availability when you request a token.",
       patQuotaRemainingSummary:
-        "{{remaining}} of {{max}} slots remaining • {{cidrCount}} CIDR-restricted",
-      patQuotaExhaustedSummary: "Quota reached ({{max}} max) • {{cidrCount}} CIDR-restricted",
-      patQuotaUnlimitedSummary: "Unlimited plan quota • {{cidrCount}} CIDR-restricted",
-      quotaReachedBadge: "Quota Reached",
+        "{{remaining}} of {{max}} shared slots are available for API keys and personal access tokens.",
+      patQuotaExhaustedSummary:
+        "API keys and personal access tokens have reached their shared limit.",
+      patQuotaUnlimitedSummary: "No limit on personal access tokens.",
+      quotaReachedBadge: "Shared limit reached",
       quotaReachedHint:
-        "You have reached your plan limit of {{max}} Personal Access Tokens. Revoke an existing token to mint a new one.",
+        "API keys and personal access tokens share this limit. Contact your administrator to review availability.",
       lastCallerIpLabel: "Last Authenticated Caller IP",
       cidrPerimeterInactive: "No IP CIDR perimeter restrictions active",
       cidrPerimeterActiveSummary:
@@ -811,7 +813,6 @@ export const en = {
       idpAvailableBadge: "Available",
       availableScopesLabel: "Authorized PBAC Token Scopes",
       tenantScopeBadge: "Tenant Workspace Scope",
-      cidrRestrictedSummary: "{{count}} token(s) CIDR-restricted",
       createTokenBtn: "Create Token",
       emptyTokensTitle: "No Personal Access Tokens Issued",
       emptyTokensDesc:
@@ -918,6 +919,9 @@ export const en = {
       quickStartTitle: "API Quick-Start Integration Examples",
       quickStartDesc:
         "Pass this credential as an HTTP Bearer token on authorized SCRIPE REST endpoints.",
+      quickStartUrlHint:
+        "Set SCRIPE_API_URL to your approved HTTPS endpoint URL (for example, your tenant dossier route) and inject the full SCRIPE_PAT token from your secret manager at runtime.",
+      quickStartPrefixHint: "Token prefix",
     },
     tokens: {
       sectionTitle: "SHA-256 Personal Access Tokens (PAT)",

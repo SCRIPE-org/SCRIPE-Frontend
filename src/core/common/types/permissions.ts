@@ -401,7 +401,9 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/entitlements/tenant-feature-definitions/[id]/edit": [
     SYSTEM_PERMISSIONS.TENANT_FEATURE_DEFINITIONS_UPDATE,
   ],
-  "/entitlements/customer-account-subscriptions": [SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNT_SUBSCRIPTIONS_VIEW],
+  "/entitlements/customer-account-subscriptions": [
+    SYSTEM_PERMISSIONS.CUSTOMER_ACCOUNT_SUBSCRIPTIONS_VIEW,
+  ],
   "/my-subscription": [], // User self-service — any authenticated user in tenant context
   "/my-plan": [], // User self-service — tenant plan & quota details
   "/my-stripe-account": [SYSTEM_PERMISSIONS.TENANT_STRIPE_CONNECT_VIEW],
@@ -414,6 +416,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/communication/templates/[id]/edit": [SYSTEM_PERMISSIONS.MESSAGE_TEMPLATES_UPDATE],
   "/integrations/webhooks": [SYSTEM_PERMISSIONS.WEBHOOKS_VIEW],
   "/integrations/webhooks/[id]": [SYSTEM_PERMISSIONS.WEBHOOKS_VIEW],
+  "/integrations/webhooks/[id]/edit": [SYSTEM_PERMISSIONS.WEBHOOKS_UPDATE],
   "/integrations/apikeys": [SYSTEM_PERMISSIONS.API_KEYS_VIEW],
   "/media": [SYSTEM_PERMISSIONS.MEDIA_VIEW],
 
@@ -659,6 +662,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Dynamic Integrations details
   "/integrations/apikeys/[id]": [SYSTEM_PERMISSIONS.API_KEYS_VIEW],
+  "/integrations/apikeys/[id]/edit": [SYSTEM_PERMISSIONS.API_KEYS_UPDATE],
 
   // Billing & Entitlements Details
   "/entitlements/tenant-plans/[id]/edit": [SYSTEM_PERMISSIONS.TENANT_PLANS_UPDATE],

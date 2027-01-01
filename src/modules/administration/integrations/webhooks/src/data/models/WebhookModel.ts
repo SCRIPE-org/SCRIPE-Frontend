@@ -19,7 +19,16 @@ export interface WebhookSubscriptionJson {
   tenantId: string | null;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
   secret: string;
@@ -28,6 +37,16 @@ export interface WebhookSubscriptionJson {
   maxRetries: number;
   consecutiveFailures: number;
   maxConsecutiveFailures: number;
+  timeoutSeconds?: number | null;
+  retryBackoffStrategy?: string | number | null;
+  initialRetryDelaySeconds?: number | null;
+  maxRetryDelaySeconds?: number | null;
+  deadLetterEnabled?: boolean | null;
+  subscribeAllEvents?: boolean | null;
+  tags?: string[] | null;
+  alertingEnabled?: boolean | null;
+  alertFailureRatePercent?: number | null;
+  alertWindowMinutes?: number | null;
   lastDeliveryAt: string | null;
   lastDeliveryStatus: string | null;
   totalDeliveries: number;
@@ -46,9 +65,23 @@ export interface WebhookListItemJson {
   scope: string;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
+  maxRetries?: number | null;
+  retryBackoffStrategy?: string | number | null;
+  subscribeAllEvents?: boolean | null;
+  tags?: string[] | null;
+  consecutiveFailures?: number | null;
+  maxConsecutiveFailures?: number | null;
   lastDeliveryAt: string | null;
   lastDeliveryStatus: string | null;
   successRate: number;
@@ -113,6 +146,38 @@ export interface WebhookEventTypeJson {
   key: string;
   category: string;
   description: string;
+  samplePayloadJson?: string | null;
+}
+
+export interface WebhookRecentDeliveryJson {
+  id?: string | null;
+  subscriptionId?: string | null;
+  endpointName?: string | null;
+  endpointUrlHost?: string | null;
+  eventType?: string | null;
+  status?: string | null;
+  httpStatusCode?: number | null;
+  attemptNumber?: number | null;
+  maxAttempts?: number | null;
+  latencyMs?: number | null;
+  isSuccess?: boolean | null;
+  errorMessage?: string | null;
+  createdAt?: string | null;
+}
+
+export interface WebhookRecentDeliveryListResponseJson {
+  items?: WebhookRecentDeliveryJson[] | null;
+  totalCount?: number | null;
+}
+
+export interface WebhookAuditEventJson {
+  id?: string | null;
+  action?: string | null;
+  actorName?: string | null;
+  actorInitials?: string | null;
+  summary?: string | null;
+  occurredAt?: string | null;
+  details?: string | null;
 }
 
 /**
@@ -170,28 +235,127 @@ export interface WebhookHealthSummaryJson {
   avgLatencyMs: number;
 }
 
+export interface WebhookOwnerOptionJson {
+  userId?: string | null;
+  displayName?: string | null;
+  initials?: string | null;
+}
+
+export interface WebhookDailyDeliveryTrendPointJson {
+  date?: string | null;
+  total?: number | null;
+  delivered?: number | null;
+  failed?: number | null;
+  avgLatencyMs?: number | null;
+}
+
+export interface WebhookTopEndpointItemJson {
+  id?: string | null;
+  name?: string | null;
+  urlHost?: string | null;
+  description?: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  deliveriesInPeriod?: number | null;
+  deliveredCount?: number | null;
+  failedCount?: number | null;
+  successRatePct?: number | null;
+  sharePct?: number | null;
+  isAutoDisabled?: boolean | null;
+}
+
+export interface WebhookEndpointUsageItemJson {
+  subscriptionId?: string | null;
+  deliveriesInPeriod?: number | null;
+  successRatePct?: number | null;
+  failedCount?: number | null;
+  consecutiveFailures?: number | null;
+  isAutoDisabled?: boolean | null;
+}
+
+export interface WebhookDashboardSummaryJson {
+  days?: number | null;
+  totalEndpoints?: number | null;
+  activeEndpoints?: number | null;
+  disabledEndpoints?: number | null;
+  autoDisabledEndpoints?: number | null;
+  totalDeliveriesPeriod?: number | null;
+  previousPeriodDeliveries?: number | null;
+  deltaPct?: number | null;
+  deliveredCount?: number | null;
+  failedCount?: number | null;
+  deadLetteredCount?: number | null;
+  retryingCount?: number | null;
+  successRatePct?: number | null;
+  avgLatencyMs?: number | null;
+  totalEventSubscriptions?: number | null;
+  p95LatencyMs?: number | null;
+  successRateDeltaPp?: number | null;
+  failedDeltaPct?: number | null;
+  activeEndpointsDelta?: number | null;
+  dailyTrend?: WebhookDailyDeliveryTrendPointJson[] | null;
+  topEndpoints?: WebhookTopEndpointItemJson[] | null;
+  perEndpointUsage?: WebhookEndpointUsageItemJson[] | null;
+  autoDisabledIds?: string[] | null;
+}
+
 /**
  * Interface defining property specifications, keys types, and structural contract rules for create webhook json.
  */
 export interface CreateWebhookJson {
   url: string;
+  name?: string | null;
   description?: string;
+  environment?: string;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
   events: string[];
   scope?: string;
   maxRetries?: number;
   maxConsecutiveFailures?: number;
+  timeoutSeconds?: number;
+  retryBackoffStrategy?: string;
+  initialRetryDelaySeconds?: number;
+  maxRetryDelaySeconds?: number;
+  deadLetterEnabled?: boolean;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  alertingEnabled?: boolean;
+  alertFailureRatePercent?: number;
+  alertWindowMinutes?: number;
 }
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for update webhook json.
+ * Pass `""` (empty string) to clear optional fields (`useCase`, `iconKey`, `iconColor`, `ownerUserId`)
+ * to `null` on the server; `null` or `undefined` omits/leaves unchanged.
  */
 export interface UpdateWebhookJson {
   url?: string;
+  name?: string | null;
   description?: string;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
   events?: string[];
   scope?: string;
   maxRetries?: number;
   maxConsecutiveFailures?: number;
+  timeoutSeconds?: number;
+  retryBackoffStrategy?: string;
+  initialRetryDelaySeconds?: number;
+  maxRetryDelaySeconds?: number;
+  deadLetterEnabled?: boolean;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  alertingEnabled?: boolean;
+  alertFailureRatePercent?: number;
+  alertWindowMinutes?: number;
 }
 
 // ===== Model Classes =====
@@ -225,6 +389,25 @@ export class WebhookSubscriptionModel {
     public readonly successRate: number,
     public readonly createdAt: string,
     public readonly modifiedAt: string | null,
+    public readonly name?: string | null,
+    public readonly environment?: string | number | null,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
+    public readonly ownerName?: string | null,
+    public readonly ownerEmail?: string | null,
+    public readonly ownerInitials?: string | null,
+    public readonly timeoutSeconds?: number | null,
+    public readonly retryBackoffStrategy?: string | number | null,
+    public readonly initialRetryDelaySeconds?: number | null,
+    public readonly maxRetryDelaySeconds?: number | null,
+    public readonly deadLetterEnabled?: boolean | null,
+    public readonly subscribeAllEvents?: boolean | null,
+    public readonly tags?: string[] | null,
+    public readonly alertingEnabled?: boolean | null,
+    public readonly alertFailureRatePercent?: number | null,
+    public readonly alertWindowMinutes?: number | null,
   ) {}
 
   static fromJson(json: WebhookSubscriptionJson): WebhookSubscriptionModel {
@@ -251,6 +434,25 @@ export class WebhookSubscriptionModel {
       json.successRate,
       json.createdAt,
       json.modifiedAt,
+      json.name,
+      json.environment,
+      json.useCase,
+      json.iconKey,
+      json.iconColor,
+      json.ownerUserId,
+      json.ownerName,
+      json.ownerEmail,
+      json.ownerInitials,
+      json.timeoutSeconds,
+      json.retryBackoffStrategy,
+      json.initialRetryDelaySeconds,
+      json.maxRetryDelaySeconds,
+      json.deadLetterEnabled,
+      json.subscribeAllEvents,
+      json.tags,
+      json.alertingEnabled,
+      json.alertFailureRatePercent,
+      json.alertWindowMinutes,
     );
   }
 
@@ -261,7 +463,16 @@ export class WebhookSubscriptionModel {
       tenantId: this.tenantId,
       tenantName: this.tenantName,
       url: this.url,
+      name: this.name,
       description: this.description,
+      environment: this.environment,
+      useCase: this.useCase,
+      iconKey: this.iconKey,
+      iconColor: this.iconColor,
+      ownerUserId: this.ownerUserId,
+      ownerName: this.ownerName,
+      ownerEmail: this.ownerEmail,
+      ownerInitials: this.ownerInitials,
       events: this.events,
       isActive: this.isActive,
       secret: this.secret,
@@ -270,6 +481,16 @@ export class WebhookSubscriptionModel {
       maxRetries: this.maxRetries,
       consecutiveFailures: this.consecutiveFailures,
       maxConsecutiveFailures: this.maxConsecutiveFailures,
+      timeoutSeconds: this.timeoutSeconds,
+      retryBackoffStrategy: this.retryBackoffStrategy,
+      initialRetryDelaySeconds: this.initialRetryDelaySeconds,
+      maxRetryDelaySeconds: this.maxRetryDelaySeconds,
+      deadLetterEnabled: this.deadLetterEnabled,
+      subscribeAllEvents: this.subscribeAllEvents,
+      tags: this.tags,
+      alertingEnabled: this.alertingEnabled,
+      alertFailureRatePercent: this.alertFailureRatePercent,
+      alertWindowMinutes: this.alertWindowMinutes,
       lastDeliveryAt: this.lastDeliveryAt,
       lastDeliveryStatus: this.lastDeliveryStatus,
       totalDeliveries: this.totalDeliveries,
@@ -300,6 +521,20 @@ export class WebhookListItemModel {
     public readonly totalDeliveries: number,
     public readonly successfulDeliveries: number,
     public readonly failedDeliveries: number,
+    public readonly name?: string | null,
+    public readonly environment?: string | number | null,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
+    public readonly ownerName?: string | null,
+    public readonly ownerInitials?: string | null,
+    public readonly maxRetries?: number | null,
+    public readonly retryBackoffStrategy?: string | number | null,
+    public readonly subscribeAllEvents?: boolean | null,
+    public readonly tags?: string[] | null,
+    public readonly consecutiveFailures?: number | null,
+    public readonly maxConsecutiveFailures?: number | null,
   ) {}
 
   static fromJson(json: WebhookListItemJson): WebhookListItemModel {
@@ -317,6 +552,20 @@ export class WebhookListItemModel {
       json.totalDeliveries,
       json.successfulDeliveries,
       json.failedDeliveries,
+      json.name,
+      json.environment,
+      json.useCase,
+      json.iconKey,
+      json.iconColor,
+      json.ownerUserId,
+      json.ownerName,
+      json.ownerInitials,
+      json.maxRetries,
+      json.retryBackoffStrategy,
+      json.subscribeAllEvents,
+      json.tags,
+      json.consecutiveFailures,
+      json.maxConsecutiveFailures,
     );
   }
 }
@@ -332,16 +581,48 @@ export class CreateWebhookModel {
     public readonly scope?: string,
     public readonly maxRetries?: number,
     public readonly maxConsecutiveFailures?: number,
+    public readonly name?: string | null,
+    public readonly environment?: string,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
+    public readonly timeoutSeconds?: number,
+    public readonly retryBackoffStrategy?: string,
+    public readonly initialRetryDelaySeconds?: number,
+    public readonly maxRetryDelaySeconds?: number,
+    public readonly deadLetterEnabled?: boolean,
+    public readonly subscribeAllEvents?: boolean,
+    public readonly tags?: string[],
+    public readonly alertingEnabled?: boolean,
+    public readonly alertFailureRatePercent?: number,
+    public readonly alertWindowMinutes?: number,
   ) {}
 
   toJson(): CreateWebhookJson {
     return {
       url: this.url,
+      name: this.name,
       description: this.description,
+      environment: this.environment,
+      useCase: this.useCase,
+      iconKey: this.iconKey,
+      iconColor: this.iconColor,
+      ownerUserId: this.ownerUserId,
       events: this.events,
       scope: this.scope,
       maxRetries: this.maxRetries,
       maxConsecutiveFailures: this.maxConsecutiveFailures,
+      timeoutSeconds: this.timeoutSeconds,
+      retryBackoffStrategy: this.retryBackoffStrategy,
+      initialRetryDelaySeconds: this.initialRetryDelaySeconds,
+      maxRetryDelaySeconds: this.maxRetryDelaySeconds,
+      deadLetterEnabled: this.deadLetterEnabled,
+      subscribeAllEvents: this.subscribeAllEvents,
+      tags: this.tags,
+      alertingEnabled: this.alertingEnabled,
+      alertFailureRatePercent: this.alertFailureRatePercent,
+      alertWindowMinutes: this.alertWindowMinutes,
     };
   }
 }
@@ -357,16 +638,46 @@ export class UpdateWebhookModel {
     public readonly scope?: string,
     public readonly maxRetries?: number,
     public readonly maxConsecutiveFailures?: number,
+    public readonly name?: string | null,
+    public readonly useCase?: string | null,
+    public readonly iconKey?: string | null,
+    public readonly iconColor?: string | null,
+    public readonly ownerUserId?: string | null,
+    public readonly timeoutSeconds?: number,
+    public readonly retryBackoffStrategy?: string,
+    public readonly initialRetryDelaySeconds?: number,
+    public readonly maxRetryDelaySeconds?: number,
+    public readonly deadLetterEnabled?: boolean,
+    public readonly subscribeAllEvents?: boolean,
+    public readonly tags?: string[],
+    public readonly alertingEnabled?: boolean,
+    public readonly alertFailureRatePercent?: number,
+    public readonly alertWindowMinutes?: number,
   ) {}
 
   toJson(): UpdateWebhookJson {
     return {
       url: this.url,
+      name: this.name,
       description: this.description,
+      useCase: this.useCase,
+      iconKey: this.iconKey,
+      iconColor: this.iconColor,
+      ownerUserId: this.ownerUserId,
       events: this.events,
       scope: this.scope,
       maxRetries: this.maxRetries,
       maxConsecutiveFailures: this.maxConsecutiveFailures,
+      timeoutSeconds: this.timeoutSeconds,
+      retryBackoffStrategy: this.retryBackoffStrategy,
+      initialRetryDelaySeconds: this.initialRetryDelaySeconds,
+      maxRetryDelaySeconds: this.maxRetryDelaySeconds,
+      deadLetterEnabled: this.deadLetterEnabled,
+      subscribeAllEvents: this.subscribeAllEvents,
+      tags: this.tags,
+      alertingEnabled: this.alertingEnabled,
+      alertFailureRatePercent: this.alertFailureRatePercent,
+      alertWindowMinutes: this.alertWindowMinutes,
     };
   }
 }

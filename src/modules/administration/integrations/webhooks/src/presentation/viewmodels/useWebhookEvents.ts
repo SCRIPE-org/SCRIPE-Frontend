@@ -21,6 +21,7 @@ export function useWebhookEvents(
   selectedEvents: string[],
   setSelectedEvents: React.Dispatch<React.SetStateAction<string[]>>,
   savedEvents: readonly string[] = [],
+  enabled = true,
 ) {
   const { webhookRepository } = integrationsContainer;
   const { tenantScope, isScopeReady } = useModuleQueryScope();
@@ -28,7 +29,7 @@ export function useWebhookEvents(
   const { data: availableEvents, isLoading: isLoadingEvents } = useQuery({
     queryKey: [...webhookKeys.events, tenantScope],
     queryFn: () => webhookRepository.getAvailableEvents(),
-    enabled: isScopeReady,
+    enabled: enabled && isScopeReady,
     staleTime: 10 * 60 * 1000,
   });
 

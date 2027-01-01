@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-function readEffectiveReducedMotion(): boolean {
+/** Read once for imperative actions that do not need a persistent listener. */
+export function readEffectiveReducedMotion(): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") {
     return false;
   }

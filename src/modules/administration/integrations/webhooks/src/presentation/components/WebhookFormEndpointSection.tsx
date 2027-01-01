@@ -7,12 +7,12 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 import {
-  Globe,
   AlertCircle,
-  ShieldCheck,
-  CheckCircle2,
-  Server,
   Building2,
+  CheckCircle2,
+  Globe,
+  Server,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -20,6 +20,7 @@ import type { WebhookFormViewModel } from "../viewmodels/useWebhookFormViewModel
 
 interface WebhookFormEndpointSectionProps {
   vm: WebhookFormViewModel;
+  hideHeader?: boolean;
 }
 
 interface ScopeOption {
@@ -59,68 +60,72 @@ const TENANT_SCOPES: ScopeOption[] = [
   },
 ];
 
-// Accent tint on selection, hairline at rest — the tint's border needs a
-// color-mix, since --nx-accent holds a complete colour and Tailwind silently
-// drops slash-alpha on it (badge.tsx's own alpha rule).
 const scopeTileClass = (selected: boolean) =>
   selected
-    ? "border-[color:color-mix(in_srgb,var(--nx-accent)_45%,transparent)] bg-nx-accent-wash"
-    : "border-nx-line hover:border-nx-line-hi hover:bg-nx-hover";
-
-const scopeIconClass = (selected: boolean) =>
-  selected ? "bg-nx-accent-wash text-nx-accent" : "bg-nx-raised text-nx-ink-2";
+    ? "border-[color:color-mix(in_srgb,var(--nx-accent-fill)_58%,var(--nx-line))] bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_14%,var(--nx-surface))] dark:border-[color:color-mix(in_srgb,var(--nx-accent-fill)_38%,transparent)] dark:bg-nx-accent-wash"
+    : "border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover";
 
 /**
  * Presentation UI component rendering the webhook form endpoint section.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
-export function WebhookFormEndpointSection({ vm }: WebhookFormEndpointSectionProps) {
-  const { t } = useI18n();
+export function WebhookFormEndpointSection({
+  vm,
+  hideHeader = false,
+}: WebhookFormEndpointSectionProps) {
+  const { t, direction } = useI18n();
   const scopeOptions = vm.isPlatformScope ? PLATFORM_SCOPES : TENANT_SCOPES;
 
   return (
     <section className="space-y-5">
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-nx-md bg-info/10 text-info">
-          <Globe className="h-4 w-4" aria-hidden="true" />
+      {!hideHeader && (
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
+            <Globe className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-nx-ink">
+              {t("webhooks.form.endpointSection")}
+            </h3>
+            <p className="text-xs text-nx-ink-2">{t("webhooks.form.endpointSectionDesc")}</p>
+          </div>
         </div>
-        <div>
-          <h3 className="text-sm font-semibold text-nx-ink">
-            {t("webhooks.form.endpointSection")}
-          </h3>
-          <p className="text-xs text-nx-ink-2">{t("webhooks.form.endpointSectionDesc")}</p>
-        </div>
-      </div>
+      )}
 
       {/* Endpoint URL */}
       <div className="space-y-2">
-        <Label htmlFor="webhook-url" className="text-sm font-medium">
-          {t("webhooks.url")}
-          <span className="text-destructive">*</span>
+        <Label htmlFor="webhook-url" className="text-sm font-medium text-nx-ink">
+          {t("webhooks.url")} <span className="text-destructive">*</span>
         </Label>
         <div className="relative">
-          <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
-            <ShieldCheck className="h-4 w-4 text-nx-ink-3" aria-hidden="true" />
-          </div>
           <Input
             id="webhook-url"
+            dir="ltr"
             placeholder={t("webhooks.urlPlaceholder")}
             value={vm.url}
             onChange={(e) => vm.setUrl(e.target.value)}
             aria-invalid={!!vm.urlError}
-            className={`ps-9 font-mono text-sm ${
-              !vm.urlError && vm.url ? "border-success/50" : ""
-            }`}
+            aria-describedby={
+              vm.urlError ? "webhook-url-hint webhook-url-error" : "webhook-url-hint"
+            }
+            className="pr-9 font-mono text-sm"
           />
           {vm.url && !vm.urlError && (
-            <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3">
-              <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+              <CheckCircle2 className="size-4 text-success" strokeWidth={1.75} aria-hidden="true" />
             </div>
           )}
         </div>
+        <p id="webhook-url-hint" className="flex items-start gap-1.5 text-xs text-nx-ink-3">
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>{t("webhooks.urlSsrfHint")}</span>
+        </p>
         {vm.urlError && (
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-destructive">
-            <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <p
+            id="webhook-url-error"
+            role="alert"
+            className="flex items-center gap-1.5 text-xs text-destructive"
+          >
+            <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
             {vm.urlError}
           </p>
         )}
@@ -128,7 +133,7 @@ export function WebhookFormEndpointSection({ vm }: WebhookFormEndpointSectionPro
 
       {/* Description */}
       <div className="space-y-2">
-        <Label htmlFor="webhook-desc" className="text-sm font-medium">
+        <Label htmlFor="webhook-desc" className="text-sm font-medium text-nx-ink">
           {t("webhooks.description_field")}
         </Label>
         <Textarea
@@ -143,8 +148,9 @@ export function WebhookFormEndpointSection({ vm }: WebhookFormEndpointSectionPro
 
       {/* Scope Selection */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">{t("webhooks.scope.label")}</Label>
+        <Label className="text-sm font-medium text-nx-ink">{t("webhooks.scope.label")}</Label>
         <RadioGroup
+          dir={direction}
           value={vm.scope}
           onValueChange={(val) => vm.setScope(val as any)}
           className="grid grid-cols-1 gap-3 sm:grid-cols-2"
@@ -156,18 +162,20 @@ export function WebhookFormEndpointSection({ vm }: WebhookFormEndpointSectionPro
               <Label
                 key={option.value}
                 htmlFor={tileId}
-                className={`flex cursor-pointer flex-col items-stretch gap-3 rounded-nx-lg border-2 p-4 transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none ${scopeTileClass(selected)}`}
+                className={`flex cursor-pointer flex-col items-stretch gap-2 rounded-nx-md border p-3.5 transition-colors duration-nx-micro ${scopeTileClass(selected)}`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className={`rounded-nx-sm p-1.5 ${scopeIconClass(selected)}`}>
-                      <option.icon className="h-4 w-4" aria-hidden="true" />
-                    </div>
+                    <option.icon
+                      className="size-4 shrink-0 text-nx-ink-3"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <span className="text-sm font-semibold text-nx-ink">{t(option.labelKey)}</span>
                   </div>
                   <RadioGroupItem value={option.value} id={tileId} />
                 </div>
-                <p className="ms-8 text-xs leading-relaxed text-nx-ink-2">{t(option.descKey)}</p>
+                <p className="ps-6 text-xs leading-relaxed text-nx-ink-2">{t(option.descKey)}</p>
               </Label>
             );
           })}

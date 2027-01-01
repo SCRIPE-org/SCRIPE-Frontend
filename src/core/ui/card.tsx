@@ -28,7 +28,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       className={cn(
         CARD_BASE,
         CARD_MOTION,
-        "border border-nx-line bg-nx-surface",
+        "border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
         interactive && "hover:border-nx-line-hi",
         className,
       )}

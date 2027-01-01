@@ -64,9 +64,9 @@ export function CellStatusDot({
       data-tone={safeTone}
       data-variant={variant}
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium leading-none",
+        "inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium leading-normal",
         variant === "pill"
-          ? cn("rounded-full border px-2.5 py-1", PILL_TONE_CLASSES[safeTone])
+          ? cn("rounded-full border px-2.5 py-0.5", PILL_TONE_CLASSES[safeTone])
           : INLINE_TONE_CLASSES[safeTone],
         className,
       )}
@@ -76,7 +76,7 @@ export function CellStatusDot({
         className={cn("h-1.5 w-1.5 shrink-0 rounded-full", !dotColor && DOT_TONE_CLASSES[safeTone])}
         style={dotColor ? { backgroundColor: dotColor } : undefined}
       />
-      <span className="truncate">{label}</span>
+      <span className="truncate py-0.5 leading-normal">{label}</span>
     </span>
   );
 }

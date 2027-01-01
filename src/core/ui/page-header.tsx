@@ -151,7 +151,9 @@ export function PageHeader({
   );
 
   const headerContent = (
-    <header className={cn(compact ? "mb-3 space-y-2.5" : "mb-6 space-y-4", className)}>
+    <header
+      className={cn("overflow-x-clip", compact ? "mb-3 space-y-2.5" : "mb-6 space-y-4", className)}
+    >
       {eyebrow}
 
       <div
@@ -191,7 +193,7 @@ export function PageHeader({
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                <h1 className="min-w-0 break-words text-balance text-xl font-bold leading-tight tracking-tight text-nx-ink">
+                <h1 className="min-w-0 break-words text-balance text-xl font-bold leading-tight ltr:tracking-tight text-nx-ink">
                   {title}
                 </h1>
                 {badges}

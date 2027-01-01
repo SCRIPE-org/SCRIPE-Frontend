@@ -93,11 +93,7 @@ export function PatCreatePageView() {
     );
   }
 
-  const isQuotaReached = Boolean(
-    patQuota &&
-    !patQuota.isUnlimited &&
-    (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount)) <= 0,
-  );
+  const isQuotaReached = patQuota?.isUnlimited === false && patQuota.remaining === 0;
 
   const isPlatformUser = principalContext?.principalKind === "PlatformUser";
   const ownerScopeLabel = isPlatformUser
@@ -179,14 +175,15 @@ export function PatCreatePageView() {
         </Badge>
       </div>
 
+      {!patQuota && (
+        <p className="text-xs text-nx-ink-2">{t("profile.integrations.patQuotaUnavailableHint")}</p>
+      )}
       {isQuotaReached ? (
         <div className="rounded-xl border border-warning-strong/35 bg-warning/10 p-5 space-y-3">
           <p className="text-sm font-semibold text-nx-ink">
             {t("profile.integrations.quotaReachedBadge")}
           </p>
-          <p className="text-xs text-nx-ink-2">
-            {t("profile.integrations.quotaReachedHint", { max: patQuota?.maxLimit ?? 0 })}
-          </p>
+          <p className="text-xs text-nx-ink-2">{t("profile.integrations.quotaReachedHint")}</p>
           <Button type="button" variant="outline" size="sm" asChild className="text-xs">
             <Link href="/account/integrations">
               {t("profile.integrations.backToIntegrationsBtn")}
@@ -252,7 +249,7 @@ export function PatCreatePageView() {
       <PatReviewGenerateModal
         t={t}
         language={language}
-        open={reviewOpen}
+        open={reviewOpen && !isQuotaReached}
         tokenName={tokenName.trim()}
         description={description}
         ownerScopeLabel={ownerScopeLabel}

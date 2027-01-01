@@ -1,3 +1,4 @@
+import type { IApiKeyDetailRepository } from "../../domain/interfaces/IApiKeyDetailRepository";
 import type {
   IApiKeyDetailService,
   ChartParams,
@@ -8,13 +9,15 @@ import type { UpdateApiKeyDetailRequest } from "../../domain/entities/ApiKeyDeta
 import { ApiKeyStats } from "../../domain/entities/ApiKeyStats";
 import type { ApiKeyChartDataPoint } from "../../domain/entities/ApiKeyChartData";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
+import type { ApiKeyInsights, ApiKeyInsightsParams } from "../../domain/entities/ApiKeyInsights";
+import type { ApiKeyUnlockedEndpoints } from "../../domain/entities/ApiKeyEndpoints";
 import type { CreateApiKeyResult } from "../../domain/entities/ApiKey";
 import { ApiKeyDetailMapper } from "../mappers/ApiKeyDetailMapper";
 
 /**
  * Documentation for module export
  */
-export class ApiKeyDetailRepository {
+export class ApiKeyDetailRepository implements IApiKeyDetailRepository {
   constructor(private readonly service: IApiKeyDetailService) {}
 
   async getById(id: string): Promise<ApiKeyDetail> {
@@ -22,12 +25,16 @@ export class ApiKeyDetailRepository {
     return new ApiKeyDetail(ApiKeyDetailMapper.toDetailEntity(dto));
   }
 
-  async update(id: string, request: UpdateApiKeyDetailRequest): Promise<void> {
-    await this.service.update(id, request);
+  async update(
+    id: string,
+    request: UpdateApiKeyDetailRequest,
+    idempotencyKey?: string,
+  ): Promise<void> {
+    await this.service.update(id, request, idempotencyKey);
   }
 
-  async rotate(id: string): Promise<CreateApiKeyResult> {
-    return this.service.rotate(id);
+  async rotate(id: string, idempotencyKey?: string): Promise<CreateApiKeyResult> {
+    return this.service.rotate(id, idempotencyKey);
   }
 
   async getStats(id: string): Promise<ApiKeyStats> {
@@ -51,7 +58,15 @@ export class ApiKeyDetailRepository {
     };
   }
 
-  async deletePermanently(id: string): Promise<void> {
-    await this.service.deletePermanently(id);
+  async getInsights(id: string, params?: ApiKeyInsightsParams): Promise<ApiKeyInsights> {
+    return this.service.getInsights(id, params);
+  }
+
+  async getUnlockedEndpoints(id: string): Promise<ApiKeyUnlockedEndpoints> {
+    return this.service.getUnlockedEndpoints(id);
+  }
+
+  async deletePermanently(id: string, idempotencyKey?: string): Promise<void> {
+    await this.service.deletePermanently(id, idempotencyKey);
   }
 }

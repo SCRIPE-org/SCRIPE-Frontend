@@ -85,9 +85,93 @@ function normalizeBareChannels(value: string): string {
   return trimmed;
 }
 
+function parseRgbChannels(color: string): [number, number, number] | null {
+  const trimmed = color.trim();
+  if (SAFE_HEX_COLOR_RE.test(trimmed)) {
+    let hex = trimmed.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      hex = hex
+        .slice(0, 3)
+        .split("")
+        .map((c) => `${c}${c}`)
+        .join("");
+    }
+    return [
+      Number.parseInt(hex.slice(0, 2), 16),
+      Number.parseInt(hex.slice(2, 4), 16),
+      Number.parseInt(hex.slice(4, 6), 16),
+    ];
+  }
+  const rgbMatch = trimmed.match(
+    /^rgba?\(\s*(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)(?:[,/\s]+[\d.]+%?)?\s*\)$/i,
+  );
+  if (rgbMatch) {
+    return [
+      Math.min(255, Math.max(0, Number.parseFloat(rgbMatch[1]))),
+      Math.min(255, Math.max(0, Number.parseFloat(rgbMatch[2]))),
+      Math.min(255, Math.max(0, Number.parseFloat(rgbMatch[3]))),
+    ];
+  }
+  const hslMatch = trimmed.match(
+    /^hsla?\(\s*(\d+(?:\.\d+)?)(?:deg)?[,\s]+(\d+(?:\.\d+)?)%[,\s]+(\d+(?:\.\d+)?)%(?:[,/\s]+[\d.]+%?)?\s*\)$/i,
+  );
+  if (hslMatch) {
+    const h = (((Number.parseFloat(hslMatch[1]) % 360) + 360) % 360) / 360;
+    const s = Math.min(1, Math.max(0, Number.parseFloat(hslMatch[2]) / 100));
+    const l = Math.min(1, Math.max(0, Number.parseFloat(hslMatch[3]) / 100));
+    if (s === 0) {
+      const v = Math.round(l * 255);
+      return [v, v, v];
+    }
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hue2rgb = (t: number) => {
+      let x = t;
+      if (x < 0) x += 1;
+      if (x > 1) x -= 1;
+      if (x < 1 / 6) return p + (q - p) * 6 * x;
+      if (x < 1 / 2) return q;
+      if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+      return p;
+    };
+    return [
+      Math.round(hue2rgb(h + 1 / 3) * 255),
+      Math.round(hue2rgb(h) * 255),
+      Math.round(hue2rgb(h - 1 / 3) * 255),
+    ];
+  }
+  return null;
+}
+
+function resolveSimpleColorMix(expr: string): string | null {
+  const match = expr.match(
+    /^color-mix\(\s*in\s+srgb\s*,\s*([^,%]+?)(?:\s+(\d+(?:\.\d+)?)%)?\s*,\s*([^,%]+?)(?:\s+(\d+(?:\.\d+)?)%)?\s*\)$/i,
+  );
+  if (!match) return null;
+  const rgbA = parseRgbChannels(match[1]);
+  const rgbB = parseRgbChannels(match[3]);
+  if (!rgbA || !rgbB) return null;
+  const rawA = match[2] ? Number.parseFloat(match[2]) / 100 : null;
+  const rawB = match[4] ? Number.parseFloat(match[4]) / 100 : null;
+  const wA =
+    rawA !== null && rawB !== null
+      ? rawA / (rawA + rawB || 1)
+      : rawA !== null
+        ? Math.min(1, Math.max(0, rawA))
+        : rawB !== null
+          ? 1 - Math.min(1, Math.max(0, rawB))
+          : 0.5;
+  const wB = 1 - wA;
+  const r = Math.round(rgbA[0] * wA + rgbB[0] * wB);
+  const g = Math.round(rgbA[1] * wA + rgbB[1] * wB);
+  const b = Math.round(rgbA[2] * wA + rgbB[2] * wB);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 /**
  * Resolves any design-token color string into a Canvas 2D–safe literal color.
- * Never returns an unresolved `var(...)` expression.
+ * Evaluates simple `color-mix(in srgb, ...)` expressions because HTML5 Canvas
+ * 2D silently treats unparseable `color-mix(...)` as `#000000`.
  */
 export function resolveCanvasColor(
   raw: string | undefined | null,
@@ -141,6 +225,11 @@ export function resolveCanvasColor(
   // If `hsl(current-empty)` or `rgb()` ended up hollow, return fallback
   if (/^(?:rgba?|hsla?|oklch|oklab)\(\s*\)$/i.test(normalized)) {
     return fallback;
+  }
+
+  // Canvas 2D cannot parse `color-mix(...)` and silently falls back to `#000000`
+  if (/^color-mix\(/i.test(normalized)) {
+    return resolveSimpleColorMix(normalized) ?? fallback;
   }
 
   return normalized;

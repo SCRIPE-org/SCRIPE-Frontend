@@ -18,6 +18,7 @@ import {
   useAccountContextSliceViewModel,
   useAccountSecuritySliceViewModel,
 } from "../viewmodels/useSovereignAccountSlicesViewModel";
+import { usePatOneTimeSecretStore } from "../stores/patOneTimeSecretStore";
 import { useIntegrationsFederationViewModel } from "../viewmodels/useIntegrationsFederationViewModel";
 import type { IApiService } from "@core/interfaces/api.interface";
 import type { UserProfile } from "../../domain/entities/UserProfile";
@@ -432,6 +433,53 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     expect(clearCacheSpy).toHaveBeenCalledTimes(1);
     appLogoutSpy.mockRestore();
   });
+
+  it.each([true, false])(
+    "drops stale quota on failed refresh but keeps the gate (%s) and pending receipt",
+    async (isEnabled) => {
+      const patQuota = { activeCount: 2, maxLimit: 5, isUnlimited: false, remaining: 0, isEnabled };
+      const cached = {
+        personalAccessTokens: [],
+        availableScopes: ["venue:read"],
+        patQuota,
+        integrationsFeatureEnabled: isEnabled,
+      };
+      mockGetAccountIntegrations
+        .mockReset()
+        .mockResolvedValueOnce(cached)
+        .mockRejectedValueOnce(new Error("Refresh failed"))
+        .mockResolvedValueOnce(cached);
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const wrapper = ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+      );
+      const receipt = {
+        tokenId: "test",
+        tokenName: "test",
+        plainTextSecret: "synthetic",
+        fingerprintOrPrefix: "fixture",
+        isRotated: false,
+      };
+      usePatOneTimeSecretStore.getState().setPendingReceipt(receipt);
+      const { result, unmount } = renderHook(() => useIntegrationsFederationViewModel(), {
+        wrapper,
+      });
+      try {
+        await waitFor(() => expect(result.current.patQuota).toEqual(patQuota));
+        await result.current.refetchIntegrations();
+        await waitFor(() => expect(result.current.isIntegrationsError).toBe(true));
+        expect(result.current.patQuota).toBeNull();
+        expect(result.current.integrationsFeatureEnabled).toBe(isEnabled);
+        expect(result.current.pendingSecretReceipt).toBe(receipt);
+        await result.current.refetchIntegrations();
+        await waitFor(() => expect(result.current.patQuota).toEqual(patQuota));
+      } finally {
+        unmount();
+        usePatOneTimeSecretStore.getState().clearPendingReceipt();
+        qc.clear();
+      }
+    },
+  );
 
   it("exposes context featureFlags, security 2FA/SSO feature gates, and integrations patQuota through ViewModels", async () => {
     mockGetAccountContext.mockResolvedValue({

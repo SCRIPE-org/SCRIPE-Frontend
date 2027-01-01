@@ -730,14 +730,16 @@ export const ar = {
       rateLimitHourlyUsedValue: "{{count}} طلب / ساعة",
       rateLimitActiveSummary:
         "{{pct}}% من الحصة متاحة • سقف {{rpm}} طلب/دقيقة • {{dailyUsed}} طلب / 24 ساعة",
-      activePatsCountLabel: "رموز الوصول الشخصي النشطة",
+      activePatsCountLabel: "رموز الوصول الشخصي النشطة لديك",
+      patCountUnavailable: "غير متاح",
+      patQuotaUnavailableHint: "تعذّر عرض الحصة المشتركة. يتحقّق الخادم من توفّرها عند طلب إصدار رمز.",
       patQuotaRemainingSummary:
-        "متبقي {{remaining}} من أصل {{max}} • {{cidrCount}} مقيد بنطاق CIDR",
-      patQuotaExhaustedSummary: "تم بلوغ الحد ({{max}} كحد أقصى) • {{cidrCount}} مقيد بنطاق CIDR",
-      patQuotaUnlimitedSummary: "حصة باقة غير محدودة • {{cidrCount}} مقيد بنطاق CIDR",
-      quotaReachedBadge: "تم بلوغ الحد الأقصى",
+        "المتبقي من الحصة المشتركة لمفاتيح API ورموز الوصول الشخصي {{remaining}} من أصل {{max}}.",
+      patQuotaExhaustedSummary: "بلغت مفاتيح API ورموز الوصول الشخصي حدّها المشترك.",
+      patQuotaUnlimitedSummary: "لا يوجد حدّ لعدد رموز الوصول الشخصي.",
+      quotaReachedBadge: "تم بلوغ الحدّ المشترك",
       quotaReachedHint:
-        "لقد وصلت إلى الحد الأقصى لباقتك وهو {{max}} من رموز الوصول الشخصي. قم بإلغاء رمز حالي لإصدار رمز جديد.",
+        "تشترك مفاتيح API ورموز الوصول الشخصي في هذا الحدّ. تواصل مع المسؤول لمراجعة الحصة المتاحة.",
       lastCallerIpLabel: "آخر عنوان IP مصادق عليه",
       cidrPerimeterInactive: "لا توجد قيود نطاقات IP CIDR مفعّلة",
       cidrPerimeterActiveSummary:
@@ -772,7 +774,6 @@ export const ar = {
       idpAvailableBadge: "متاح",
       availableScopesLabel: "نطاقات صلاحيات PBAC المصرح بها",
       tenantScopeBadge: "نطاق بيئة العمل للمؤسسة",
-      cidrRestrictedSummary: "{{count}} رمز مقيد بنطاق CIDR",
       createTokenBtn: "إنشاء رمز",
       emptyTokensTitle: "لم يتم إصدار رموز وصول شخصي",
       emptyTokensDesc: "قم بإصدار رمز API محدد النطاق ومشفر بـ SHA-256 لأتمتة CI/CD وأدوات CLI.",
@@ -873,6 +874,9 @@ export const ar = {
       quickStartTitle: "أمثلة الربط البرمجي السريع (API Quick-Start)",
       quickStartDesc:
         "استخدم هذا الرمز في ترويسة HTTP Bearer لاستدعاء نقاط نهاية SCRIPE المصرح بها.",
+      quickStartUrlHint:
+        "اضبط SCRIPE_API_URL على رابط HTTPS المعتمد لنقطة النهاية المطلوبة ومرّر قيمة SCRIPE_PAT الكاملة من مدير الأسرار عند التشغيل.",
+      quickStartPrefixHint: "بادئة الرمز",
     },
     tokens: {
       sectionTitle: "رموز الوصول الشخصي المشفرة (SHA-256 PAT)",

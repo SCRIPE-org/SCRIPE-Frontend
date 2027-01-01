@@ -66,11 +66,7 @@ export function PatConsoleListSection({
   const catalogByCode = new Map<string, PatScopeOption>();
   for (const s of scopeCatalog) catalogByCode.set(s.code.toLowerCase(), s);
 
-  const remainingSlots =
-    patQuota && !patQuota.isUnlimited
-      ? (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount))
-      : null;
-  const isQuotaReached = Boolean(patQuota && !patQuota.isUnlimited && (remainingSlots ?? 1) <= 0);
+  const isQuotaReached = patQuota?.isUnlimited === false && patQuota.remaining === 0;
 
   const resolveScopeOption = (pat: PersonalAccessToken, code: string): PatScopeOption =>
     resolvePatScopeOption(code, catalogByCode, pat.scopeDetails);
@@ -126,13 +122,7 @@ export function PatConsoleListSection({
             size="sm"
             data-testid="open-create-pat-modal-btn"
             disabled={isQuotaReached}
-            title={
-              isQuotaReached
-                ? t("profile.integrations.quotaReachedHint", {
-                    max: patQuota?.maxLimit ?? personalTokens.length,
-                  })
-                : undefined
-            }
+            title={isQuotaReached ? t("profile.integrations.quotaReachedHint") : undefined}
             onClick={onOpenCreate}
             className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill gap-1.5 w-fit"
           >
@@ -148,9 +138,7 @@ export function PatConsoleListSection({
             data-testid="pat-quota-reached-hint"
             className="p-3 rounded-xl border border-warning-strong/30 bg-warning/10 text-xs text-nx-ink-2"
           >
-            {t("profile.integrations.quotaReachedHint", {
-              max: patQuota?.maxLimit ?? personalTokens.length,
-            })}
+            {t("profile.integrations.quotaReachedHint")}
           </div>
         )}
         {personalTokens.length === 0 ? (

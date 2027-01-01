@@ -104,6 +104,9 @@ describe("Utility Functions", () => {
       expect(formatDateUtc("2026-11-21T00:00:00Z", "en")).toBe("Nov 21");
       const arFormatted = formatDateUtc("2026-11-21T00:00:00Z", "ar");
       expect(arFormatted).not.toBe("Nov 21");
+      expect(arFormatted).toContain("21");
+      expect(arFormatted).not.toMatch(/[\u0660-\u0669]/);
+      expect(formatDateUtc("2026-11-20T23:30:00-02:00", "ar-EG-u-nu-latn")).toBe(arFormatted);
       expect(arFormatted).toMatch(/[\u0600-\u06FF]/);
     });
   });
