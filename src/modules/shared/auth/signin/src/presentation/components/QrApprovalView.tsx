@@ -132,7 +132,7 @@ export function QrApprovalView({
           </svg>
         </div>
         <h2 className="text-lg font-bold" style={{ color: "var(--sx-text)" }}>
-          {t("auth.qr.approvedTitle") || "Sign-in approved!"}
+          {t("auth.qr.approvedTitle") || "Sign-in approved"}
         </h2>
         <p className="text-sm" style={{ color: "var(--sx-text-mute)" }}>
           {t("auth.qr.approvedDesc") || "The other device is now signed in."}

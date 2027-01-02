@@ -2,7 +2,11 @@ import { isPlatformDomain } from "@core/common/origin-routing";
 import { getSafeRedirectPath, isSafeRedirectTarget } from "@core/common/redirect-safety";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import * as customDomainRelayClient from "@core/services/custom-domain-relay-client";
-import type { SsoCallbackResult, SsoProvider } from "../../domain/entities/SsoProvider";
+import type {
+  SsoCallbackResult,
+  SsoDiscoveryResult,
+  SsoProvider,
+} from "../../domain/entities/SsoProvider";
 import type {
   ISsoRepository,
   SsoInitiateLoginOptions,
@@ -73,6 +77,33 @@ export class SsoRepository implements ISsoRepository {
     return providers
       .map(SsoMapper.providerToDomain)
       .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+  }
+
+  async discoverByDomain(domainOrEmail: string): Promise<SsoDiscoveryResult> {
+    const trimmed = domainOrEmail.trim();
+    const fallbackDomain = trimmed.includes("@")
+      ? (trimmed.split("@").pop() ?? "").trim().toLowerCase()
+      : trimmed.toLowerCase();
+
+    const emptyResult: SsoDiscoveryResult = {
+      found: false,
+      enforced: false,
+      tenantId: null,
+      tenantName: null,
+      domain: fallbackDomain,
+      providers: [],
+    };
+
+    if (!fallbackDomain) {
+      return emptyResult;
+    }
+
+    try {
+      const dto = await this.service.discoverByDomain(trimmed);
+      return SsoMapper.discoveryResultToDomain(dto, fallbackDomain);
+    } catch {
+      return emptyResult;
+    }
   }
 
   async initiateLogin(

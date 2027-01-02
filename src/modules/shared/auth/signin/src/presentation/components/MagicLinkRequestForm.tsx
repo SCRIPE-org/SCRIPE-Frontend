@@ -2,11 +2,13 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { AuthSecurityNote } from "@modules/auth/core";
 
 interface MagicLinkRequestFormProps {
   isLoading: boolean;
@@ -14,11 +16,12 @@ interface MagicLinkRequestFormProps {
   onBack: () => void;
   onSubmit: (email: string) => void;
   isRTL: boolean;
+  initialEmail?: string;
+  placeholder?: string;
 }
 
 /**
- * Presentation UI component rendering the magic link request form.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus magic-link request view with frosted security notice.
  */
 export function MagicLinkRequestForm({
   isLoading,
@@ -26,9 +29,11 @@ export function MagicLinkRequestForm({
   onBack,
   onSubmit,
   isRTL,
+  initialEmail = "",
+  placeholder,
 }: MagicLinkRequestFormProps) {
   const { t } = useI18n();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,93 +43,59 @@ export function MagicLinkRequestForm({
   };
 
   return (
-    <div className="sx-screen-anim w-full space-y-5" dir={isRTL ? "rtl" : "ltr"}>
-      <div className="text-center">
-        <h1
-          className="text-lg font-bold"
-          style={{ color: "var(--sx-text, rgba(245,242,255,0.95))" }}
-        >
-          {t("auth.magicLink.title") || "Sign in with magic link"}
-        </h1>
-        <p className="mt-1 text-sm" style={{ color: "var(--sx-text-mute)" }}>
-          {t("auth.magicLink.description") ||
-            "Enter your email address and we will send you a sign-in link."}
-        </p>
-      </div>
+    <div className="login-state" data-state="magic" dir={isRTL ? "rtl" : "ltr"}>
+      <button type="button" className="state-back" onClick={onBack} disabled={isLoading}>
+        <ArrowLeft className="ic flip" aria-hidden="true" />
+        <span>{t("signinCampus.backToPassword")}</span>
+      </button>
 
-      {error && (
-        <div
-          className="sx-shake rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm"
-          role="alert"
-          aria-live="assertive"
-        >
-          <p className="text-[13px] font-medium text-destructive">
+      <div className="state-view">
+        <h1>{t("signinCampus.methods.magicTitle")}</h1>
+        <p className="state-sub">{t("signinCampus.methods.magicSub")}</p>
+
+        {error && (
+          <p className="msg err mb-3 mt-0" role="alert" aria-live="assertive">
             {error.startsWith("auth.") ? t(error as any) : error}
           </p>
-        </div>
-      )}
+        )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Email Address */}
-        <div className="space-y-2">
-          <Label
-            htmlFor="magic-link-email"
-            className="text-sm font-medium"
-            style={{ color: "var(--sx-text-mute)" }}
-          >
-            {t("auth.email") || "Email Address"}
+        <form onSubmit={handleSubmit} noValidate>
+          <Label htmlFor="magic-link-email" className="fl">
+            {t("signinCampus.methods.magicEmailLabel")}
           </Label>
-          <Input
-            id="magic-link-email"
-            type="email"
-            placeholder={t("auth.emailPlaceholder") || "you@example.com"}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-            disabled={isLoading}
-            className="h-11 rounded-lg border shadow-none"
-            style={{
-              background: "var(--sx-field-bg, transparent)",
-              borderColor: "var(--sx-field-border, hsl(var(--border)))",
-              boxShadow: "var(--sx-field-inner-hi, none)",
-              color: "var(--sx-text)",
-            }}
-          />
-        </div>
+          <div className={error ? "field field-error" : "field"}>
+            <Input
+              id="magic-link-email"
+              type="email"
+              dir="ltr"
+              placeholder={placeholder ?? t("signinCampus.emailPlaceholderPlatform")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+              disabled={isLoading}
+            />
+            <Mail className="ic fic" aria-hidden="true" />
+          </div>
 
-        {/* Submit */}
-        <Button
-          type="submit"
-          disabled={isLoading || !email.trim()}
-          className="relative w-full overflow-hidden rounded-lg py-3 text-sm font-semibold"
-          style={{
-            background: "var(--sx-cta-gradient)",
-            color: "var(--nx-on-fill)",
-            boxShadow: "var(--sx-cta-shadow)",
-          }}
-        >
-          {isLoading ? (
-            <span className="flex items-center justify-center gap-2">
-              <LoadingSpinner size="inline" showText={false} />
-              {t("common.loading") || "Sending…"}
-            </span>
-          ) : (
-            t("auth.magicLink.signInWithLink") || "Email me a sign-in link"
-          )}
-        </Button>
-      </form>
+          <Button
+            type="submit"
+            disabled={isLoading || !email.trim()}
+            className="auth-campus-btn-lime signin-btn"
+          >
+            {isLoading ? (
+              <span className="flex items-center justify-center gap-2">
+                <LoadingSpinner size="inline" showText={false} />
+                {t("common.loading") || "Sending…"}
+              </span>
+            ) : (
+              t("signinCampus.methods.magicSend")
+            )}
+          </Button>
+        </form>
 
-      {/* Back */}
-      <Button
-        variant="link"
-        onClick={onBack}
-        disabled={isLoading}
-        className="mx-auto block text-sm font-medium underline underline-offset-2"
-        style={{ color: "var(--sx-accent-text)" }}
-      >
-        {t("auth.passkey.otherMethods") || "Use another sign-in method"}
-      </Button>
+        <AuthSecurityNote>{t("signinCampus.methods.magicNote")}</AuthSecurityNote>
+      </div>
     </div>
   );
 }

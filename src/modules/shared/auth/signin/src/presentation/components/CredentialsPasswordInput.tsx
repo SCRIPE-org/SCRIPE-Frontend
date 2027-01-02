@@ -16,8 +16,7 @@ interface CredentialsPasswordInputProps {
 }
 
 /**
- * Presentation UI component rendering the credentials password input.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus password input with RTL-safe logical positioning and eye toggle.
  */
 export function CredentialsPasswordInput({
   value,
@@ -29,18 +28,11 @@ export function CredentialsPasswordInput({
   t,
 }: CredentialsPasswordInputProps) {
   return (
-    <div className="flex flex-col gap-[7px]">
-      <Label
-        htmlFor="password"
-        className="block text-[11px] font-medium uppercase tracking-[0.15em]"
-        style={{
-          color: "var(--sx-text-mute, hsl(var(--muted-foreground)))",
-          fontFamily: "var(--font-mono, ui-monospace, monospace)",
-        }}
-      >
+    <div>
+      <Label htmlFor="password" className="fl pw-fl">
         {t("auth.password")}
       </Label>
-      <div className="relative">
+      <div className={hasError ? "field field-error relative" : "field relative"}>
         <Input
           id="password"
           type={showPassword ? "text" : "password"}
@@ -49,13 +41,8 @@ export function CredentialsPasswordInput({
           required
           aria-invalid={hasError || undefined}
           aria-describedby={hasError ? "login-error" : undefined}
-          className="h-[var(--login-input-height,48px)] w-full rounded-xl border ps-4 pe-12 text-start text-[15px] shadow-none transition-all duration-150 focus-visible:ring-0 [&::-ms-reveal]:hidden"
-          style={{
-            textAlign: "start",
-            background: "var(--sx-field-bg, transparent)",
-            borderColor: "var(--sx-field-border, hsl(var(--border)))",
-            boxShadow: "var(--sx-field-inner-hi, none)",
-          }}
+          className="ps-4 pe-12 text-start [&::-ms-reveal]:hidden"
+          style={{ textAlign: "start" }}
           placeholder="••••••••••••"
           disabled={disabled}
           autoComplete="current-password"
@@ -63,23 +50,17 @@ export function CredentialsPasswordInput({
         <Button
           type="button"
           variant="ghost"
-          className="absolute top-0 end-1 flex items-center justify-center px-3 transition-colors hover:bg-transparent"
-          style={{
-            height: "var(--login-input-height,48px)",
-          }}
+          className="eye end-1"
           onClick={onToggleShowPassword}
           disabled={disabled}
-          // Reachable by keyboard: a sighted keyboard user and a screen-reader
-          // user both need to verify what they typed before submitting, and
-          // this is the only control that lets them (WCAG 2.1.1, Level A).
           aria-pressed={showPassword}
           aria-controls="password"
           aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
         >
           {showPassword ? (
-            <EyeOff className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
+            <EyeOff className="ic h-4 w-4" aria-hidden="true" />
           ) : (
-            <Eye className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
+            <Eye className="ic h-4 w-4" aria-hidden="true" />
           )}
         </Button>
       </div>

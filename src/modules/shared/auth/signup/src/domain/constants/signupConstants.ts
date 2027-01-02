@@ -45,6 +45,21 @@ export const FEATURE_CATEGORY_ORDER = [
   "General",
 ] as const;
 
+/** Default brand accent color (Signal Lime) used when no valid hex color is selected. */
+export const DEFAULT_PRIMARY_COLOR = "#b8e62e";
+
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+
+/** Validates a 6-digit hex brand color; returns `fallback` when absent or malformed. */
+export function sanitizePrimaryColor(
+  value: string | null | undefined,
+  fallback: string = DEFAULT_PRIMARY_COLOR,
+): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  return HEX_COLOR_RE.test(trimmed) ? trimmed : fallback;
+}
+
 // ─── Wizard defaults ──────────────────────────────────────────────────────────
 
 /**
@@ -81,4 +96,5 @@ export const INITIAL_WIZARD_DATA: SignupWizardData = {
   region: null,
   defaultLocale: "en",
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  primaryColor: "#b8e62e",
 };

@@ -8,9 +8,7 @@
 
 /**
  * ISO 4217 currency code → ISO 3166-1 alpha-2 country code.
- * Used to infer a tenant `region` from the display currency. The euro maps to a
- * representative member state (DE) for region purposes; the flag is special-cased
- * to 🇪🇺 in {@link currencyFlag}.
+ * Used to infer a tenant `region` from the display currency.
  */
 export const CURRENCY_TO_COUNTRY: Record<string, string> = {
   USD: "US",
@@ -50,23 +48,18 @@ export const CURRENCY_TO_COUNTRY: Record<string, string> = {
   COP: "CO",
 };
 
-/** ISO 3166-1 alpha-2 country code → flag emoji (regional indicator symbols). */
+/** Returns a normalized uppercase ISO region code without emoji glyphs. */
 export function countryToFlag(code: string): string {
-  try {
-    return code
-      .toUpperCase()
-      .replace(/./g, (char) => String.fromCodePoint(char.charCodeAt(0) + 127397));
-  } catch {
-    return "🌐";
-  }
+  const normalized = (code ?? "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(normalized) ? normalized : "";
 }
 
-/** Flag emoji for a currency code. Falls back to 🌐; the euro renders as 🇪🇺. */
+/** Returns a normalized ISO label for a currency code without emoji glyphs. */
 export function currencyFlag(currencyCode: string): string {
-  const code = currencyCode.toUpperCase();
-  if (code === "EUR") return "🇪🇺";
+  const code = (currencyCode ?? "").trim().toUpperCase();
+  if (code === "EUR") return "EU";
   const country = CURRENCY_TO_COUNTRY[code];
-  return country ? countryToFlag(country) : "🌐";
+  return country ? countryToFlag(country) : "";
 }
 
 /** ISO 3166-1 alpha-2 country code → default ISO 4217 billing currency code. */

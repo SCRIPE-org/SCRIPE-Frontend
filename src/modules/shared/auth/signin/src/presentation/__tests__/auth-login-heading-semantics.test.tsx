@@ -66,6 +66,26 @@ vi.mock("@core/routing/image", () => ({
   ),
 }));
 
+vi.mock("@core/providers/theme-provider", () => ({
+  useTheme: () => ({
+    theme: "dark",
+    resolvedTheme: "dark",
+    setTheme: vi.fn(),
+  }),
+}));
+
+vi.mock("@core/routing/link", () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 vi.mock("@core/ui/layout/common/language-switcher", () => ({
   LanguageSwitcher: () => <button type="button">Lang</button>,
 }));
@@ -119,19 +139,14 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
   it("exposes exactly one visible <h1> inside VaultLayout <main> in LTR and RTL without desktop/mobile duplicates", () => {
     const ltr = renderInVault(<CredentialsFormHeader t={(k) => k} />, "ltr");
     const ltrH1 = expectSingleVisibleH1WithoutSkips(ltr.container);
-    expect(ltrH1).toHaveTextContent("auth.signInHeading");
-    const hero = ltr.container.querySelector(".hidden.lg\\:flex p.vault-hero-headline");
-    expect(hero).toHaveTextContent("Hero Headline");
-    expect(hero).not.toHaveClass("login-heading");
-    expect(ltr.container.querySelector(".lg\\:hidden p.login-heading")).toHaveTextContent(
-      "SCRIPE Club",
-    );
+    expect(ltrH1).toHaveTextContent("signinCampus.welcomeBack");
+    expect(ltr.container.querySelector("[data-auth-campus]")).toHaveAttribute("dir", "ltr");
     ltr.unmount();
 
     const rtl = renderInVault(<CredentialsFormHeader t={(k) => k} />, "rtl");
     const rtlH1 = expectSingleVisibleH1WithoutSkips(rtl.container);
-    expect(rtlH1).toHaveTextContent("auth.signInHeading");
-    expect(rtl.container.querySelector(".vault-stage")).toHaveAttribute("dir", "rtl");
+    expect(rtlH1).toHaveTextContent("signinCampus.welcomeBack");
+    expect(rtl.container.querySelector("[data-auth-campus]")).toHaveAttribute("dir", "ltr");
   });
 
   it("promotes PostCredentialWorkspaceSelector heading to <h1> while preserving aria-labelledby", () => {
@@ -153,14 +168,16 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
     const req = renderInVault(
       <MagicLinkRequestForm isLoading={false} error="" onBack={vi.fn()} onSubmit={vi.fn()} isRTL={false} />,
     );
-    expect(expectSingleVisibleH1WithoutSkips(req.container)).toHaveTextContent("auth.magicLink.title");
+    expect(expectSingleVisibleH1WithoutSkips(req.container)).toHaveTextContent(
+      "signinCampus.methods.magicTitle",
+    );
     req.unmount();
 
     const sent = renderInVault(
       <MagicLinkSentScreen email="coach@ahly.eg" onBack={vi.fn()} onResend={vi.fn()} isRTL={false} />,
     );
     expect(expectSingleVisibleH1WithoutSkips(sent.container)).toHaveTextContent(
-      "auth.magicLink.sentTitle",
+      "signinCampus.methods.magicCheckInbox",
     );
   });
 
@@ -168,14 +185,14 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
     mockPhoneOtpVm.step = "phone";
     const phoneView = renderInVault(<PhoneOtpForm onSuccess={vi.fn()} onBack={vi.fn()} isRTL={false} />);
     expect(expectSingleVisibleH1WithoutSkips(phoneView.container)).toHaveTextContent(
-      "auth.phoneOtp.title",
+      "signinCampus.methods.phoneTitle",
     );
     phoneView.unmount();
 
     mockPhoneOtpVm.step = "code";
     const codeView = renderInVault(<PhoneOtpForm onSuccess={vi.fn()} onBack={vi.fn()} isRTL={false} />);
     expect(expectSingleVisibleH1WithoutSkips(codeView.container)).toHaveTextContent(
-      "auth.phoneOtp.verifyTitle",
+      "signinCampus.methods.phoneEnterCode",
     );
     codeView.unmount();
 
@@ -193,7 +210,7 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
       <PasskeyPrompt onSuccess={vi.fn()} onBack={vi.fn()} isRTL={false} />,
     );
     expect(expectSingleVisibleH1WithoutSkips(supported.container)).toHaveTextContent(
-      "auth.passkey.title",
+      "signinCampus.methods.passkeyTitle",
     );
     supported.unmount();
 
@@ -209,7 +226,9 @@ describe("Login heading semantics across breakpoints and auth steps (SCRIPE-1121
 
   it("promotes QrSignInView and TwoFactorForm headings to <h1>", () => {
     const qr = renderInVault(<QrSignInView onSuccess={vi.fn()} onBack={vi.fn()} isRTL={false} />);
-    expect(expectSingleVisibleH1WithoutSkips(qr.container)).toHaveTextContent("auth.qr.title");
+    expect(expectSingleVisibleH1WithoutSkips(qr.container)).toHaveTextContent(
+      "signinCampus.methods.qrTitle",
+    );
     qr.unmount();
 
     const tfa = renderInVault(

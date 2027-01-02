@@ -1,10 +1,8 @@
-// FILE-EXCEPTION: file length
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSignupTheme } from "@core/providers/signup-theme";
 import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { PhoneInput, isValidPhoneNumber, type Country } from "@core/ui/phone-input";
@@ -12,20 +10,6 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import type { SignupWizardViewModel } from "../../viewmodels/useSignupWizard";
 
-// ═══════════════════════════════════════════════════════════════════════════
-// ContactSalesStep — the Enterprise lead branch (F8). A clean form pre-filled
-// from the account fields (name/email) and the discovery profile (company/size),
-// plus a phone field and an optional note. Client validation guards the obvious
-// gaps; the backend sanitizes + validates server-side. On success it swaps to a
-// calm "our team will reach out" panel.
-//
-// Product-register calm: solid-ink heading (no gradient text), restrained
-// surfaces, accent reserved for the single primary action. Reduced-motion safe;
-// RTL-aware. Dumb UI — the submit goes through the wizard's submitContactSalesLead
-// (which composes the reused provisioning hook + injects the discovery context).
-// ═══════════════════════════════════════════════════════════════════════════
-
-// Keep in sync with the backend MaxMessageLength to avoid silent truncation.
 const NOTE_MAX_LENGTH = 2000;
 
 interface ContactSalesStepProps {
@@ -33,13 +17,10 @@ interface ContactSalesStepProps {
 }
 
 /**
- * Presentation UI component rendering the contact sales step.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus Enterprise Contact Sales branch styled on frosted split glass.
  */
 export function ContactSalesStep({ wizard }: ContactSalesStepProps) {
   const { t, direction } = useI18n();
-  const { tokens } = useSignupTheme();
-
   const { wizardData, selectedPlan } = wizard;
 
   const [fullName, setFullName] = useState(wizardData.fullName ?? "");
@@ -52,19 +33,13 @@ export function ContactSalesStep({ wizard }: ContactSalesStepProps) {
     Partial<Record<"fullName" | "email" | "company" | "phone", string>>
   >({});
 
-  const inputStyle = {
-    background: tokens.surfaceRaised,
-    borderColor: tokens.border,
-    color: tokens.ink,
-  } as const;
-  const errorTextStyle = { color: tokens.error } as const;
-
   const validate = (): boolean => {
     const next: Partial<Record<"fullName" | "email" | "company" | "phone", string>> = {};
     if (!fullName.trim()) next.fullName = t("signup.errors.fullNameRequired");
     if (!email.trim()) next.email = t("signup.errors.emailRequired");
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = t("signup.errors.emailInvalid");
+    }
     if (!company.trim()) next.company = t("signup.contactSales.companyRequired");
     if (phone.trim() && !isValidPhoneNumber(phone)) {
       next.phone = t("signup.errors.phoneInvalid");
@@ -81,301 +56,234 @@ export function ContactSalesStep({ wizard }: ContactSalesStepProps) {
       email: email.trim().toLowerCase(),
       company: company.trim(),
       phone: phone.trim() || null,
-      // Company size comes from the discovery profile — no need to re-ask.
       companySize: wizardData.teamSize ?? null,
       note: note.trim() || null,
     });
     if (ok) setSubmitted(true);
   };
 
-  // ── Success panel ──────────────────────────────────────────────────────────
   if (submitted) {
     return (
-      <div
-        className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-5 py-14 text-center sm:px-8"
-        dir={direction}
-      >
-        <div
-          className="mb-6 flex h-14 w-14 items-center justify-center rounded-full"
-          style={{ background: `${tokens.success}1f`, border: `1px solid ${tokens.success}55` }}
-        >
-          <Check className="h-7 w-7" aria-hidden="true" style={{ color: tokens.success }} />
-        </div>
-        <h1
-          className="text-[1.375rem] font-semibold"
-          style={{ color: tokens.ink, letterSpacing: "-0.02em" }}
-        >
-          {t("signup.contactSales.successTitle")}
-        </h1>
-        <p className="mt-2 text-[0.9375rem] leading-relaxed" style={{ color: tokens.inkMuted }}>
-          {t("signup.contactSales.successSubtitle")}
-        </p>
-
-        <div
-          className="mt-6 w-full rounded-xl p-4 text-start"
-          style={{ background: tokens.surfaceRaised, border: tokens.borderCard }}
-        >
-          <p className="mb-3 text-[0.75rem] font-semibold" style={{ color: tokens.inkMuted }}>
-            {t("signup.contactSales.whatsNext")}
+      <div className="success-wrap" dir={direction}>
+        <div className="panel success-card">
+          <span className="big-ck">
+            <Check className="h-8 w-8" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <h2>{t("signup.contactSales.successTitle")}</h2>
+          <p className="mt-2 text-sm text-[var(--ink2)]">
+            {t("signup.contactSales.successSubtitle")}
           </p>
-          {[
-            t("signup.contactSales.next1"),
-            t("signup.contactSales.next2"),
-            t("signup.contactSales.next3"),
-          ].map((item) => (
-            <div key={item} className="flex items-center gap-2 py-1">
-              <Check
-                className="h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-                style={{ color: tokens.cyan }}
-              />
-              <span className="text-[0.8125rem]" style={{ color: tokens.inkMuted }}>
-                {item}
-              </span>
+
+          <div className="summary mt-6 text-start">
+            <div className="px-5 py-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--ink3)]">
+                {t("signup.contactSales.whatsNext")}
+              </p>
+              {[
+                t("signup.contactSales.next1"),
+                t("signup.contactSales.next2"),
+                t("signup.contactSales.next3"),
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-2 py-1 text-sm text-[var(--ink2)]">
+                  <Check className="h-4 w-4 shrink-0 text-[var(--lime-text)]" aria-hidden="true" />
+                  <span>{item}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={wizard.editPlan}
+            className="campus-ghost-btn mt-6 h-11 w-full text-sm"
+          >
+            {t("signup.contactSales.backToPlans")}
+          </Button>
         </div>
       </div>
     );
   }
 
-  // ── Form ─────────────────────────────────────────────────────────────────
   return (
-    <div className="mx-auto w-full max-w-md flex-1 px-5 py-10 sm:px-8 sm:py-14" dir={direction}>
-      <header className="mb-7 flex flex-col gap-2">
-        <h1
-          className="font-semibold"
-          style={{
-            color: tokens.ink,
-            fontSize: "clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)",
-            lineHeight: 1.15,
-            letterSpacing: "-0.02em",
-          }}
-        >
+    <div className="split" dir={direction}>
+      <div className="split-left">
+        <span className="step-chip">{t("signup.shell.enterprise")}</span>
+        <h1 className="headline">
           {t("signup.contactSales.title")}
+          <span className="dot">.</span>
         </h1>
-        <p className="text-[0.9375rem] leading-relaxed" style={{ color: tokens.inkMuted }}>
+        <p className="ssub">
           {selectedPlan?.name
             ? `${t("signup.contactSales.interested")} ${selectedPlan.name}`
             : t("signup.contactSales.subtitle")}
         </p>
-      </header>
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-        {/* ── Full name ── */}
-        <div className="flex flex-col gap-1.5">
-          <Label
-            htmlFor="cs-fullname"
-            className="text-[0.8125rem] font-medium"
-            style={{ color: tokens.inkMuted }}
-          >
-            {t("signup.account.fullName")}
-          </Label>
-          <Input
-            id="cs-fullname"
-            type="text"
-            autoComplete="name"
-            autoFocus
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
-              if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: undefined }));
-            }}
-            placeholder={t("signup.account.fullNamePlaceholder")}
-            aria-invalid={!!fieldErrors.fullName}
-            maxLength={100}
-            className="h-11"
-            style={inputStyle}
-          />
-          {fieldErrors.fullName && (
-            <p role="alert" className="text-[0.75rem] font-medium" style={errorTextStyle}>
-              {fieldErrors.fullName}
-            </p>
-          )}
-        </div>
-
-        {/* ── Work email ── */}
-        <div className="flex flex-col gap-1.5">
-          <Label
-            htmlFor="cs-email"
-            className="text-[0.8125rem] font-medium"
-            style={{ color: tokens.inkMuted }}
-          >
-            {t("signup.account.workEmail")}
-          </Label>
-          <Input
-            id="cs-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
-            }}
-            placeholder={t("signup.account.emailPlaceholder")}
-            aria-invalid={!!fieldErrors.email}
-            className="h-11"
-            style={inputStyle}
-          />
-          {fieldErrors.email && (
-            <p role="alert" className="text-[0.75rem] font-medium" style={errorTextStyle}>
-              {fieldErrors.email}
-            </p>
-          )}
-        </div>
-
-        {/* ── Company ── */}
-        <div className="flex flex-col gap-1.5">
-          <Label
-            htmlFor="cs-company"
-            className="text-[0.8125rem] font-medium"
-            style={{ color: tokens.inkMuted }}
-          >
-            {t("signup.contactSales.company")}
-          </Label>
-          <Input
-            id="cs-company"
-            type="text"
-            autoComplete="organization"
-            value={company}
-            onChange={(e) => {
-              setCompany(e.target.value);
-              if (fieldErrors.company) setFieldErrors((p) => ({ ...p, company: undefined }));
-            }}
-            placeholder={t("signup.contactSales.companyPlaceholder")}
-            aria-invalid={!!fieldErrors.company}
-            maxLength={200}
-            className="h-11"
-            style={inputStyle}
-          />
-          {fieldErrors.company && (
-            <p role="alert" className="text-[0.75rem] font-medium" style={errorTextStyle}>
-              {fieldErrors.company}
-            </p>
-          )}
-        </div>
-
-        {/* ── Phone (optional) ── */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <Label
-              htmlFor="cs-phone"
-              className="text-[0.8125rem] font-medium"
-              style={{ color: tokens.inkMuted }}
-            >
-              {t("signup.contactSales.phone")}
-            </Label>
-            <span className="text-[0.6875rem]" style={{ color: tokens.inkFaint }}>
-              {t("signup.common.optional")}
+        <div className="feat-rows">
+          <div className="fr">
+            <span className="fic2" aria-hidden="true">
+              <ShieldCheck className="h-5 w-5" />
             </span>
+            <div>
+              <div className="ft">{t("signup.contactSales.next1")}</div>
+              <div className="fd">{t("signup.contactSales.next3")}</div>
+            </div>
           </div>
-          <PhoneInput
-            id="cs-phone"
-            value={phone}
-            onChange={setPhone}
-            className="h-11"
-            style={inputStyle}
-            error={fieldErrors.phone}
-            defaultCountry={(wizardData.region as Country) || undefined}
-          />
-          {fieldErrors.phone && (
-            <p role="alert" className="text-[0.75rem] font-medium" style={errorTextStyle}>
-              {fieldErrors.phone}
-            </p>
-          )}
         </div>
+      </div>
 
-        {/* ── Note (optional) ── */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <Label
-              htmlFor="cs-note"
-              className="text-[0.8125rem] font-medium"
-              style={{ color: tokens.inkMuted }}
-            >
-              {t("signup.contactSales.noteLabel")}
+      <div className="panel split-panel">
+        <h2 className="text-2xl font-bold text-[var(--ink)]">{t("signup.contactSales.title")}</h2>
+        <p className="mt-1 text-sm text-[var(--ink2)]">{t("signup.contactSales.subtitle")}</p>
+
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="cs-fullname" className="text-[13px] font-medium text-[var(--ink2)]">
+              {t("signup.account.fullName")}
             </Label>
-            <span className="text-[0.6875rem]" style={{ color: tokens.inkFaint }}>
-              {t("signup.common.optional")}
-            </span>
+            <Input
+              id="cs-fullname"
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: undefined }));
+              }}
+              placeholder={t("signup.account.fullNamePlaceholder")}
+              aria-invalid={!!fieldErrors.fullName}
+              maxLength={100}
+              className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] text-[var(--ink)]"
+            />
+            {fieldErrors.fullName && (
+              <p role="alert" className="text-xs font-medium text-[var(--err)]">
+                {fieldErrors.fullName}
+              </p>
+            )}
           </div>
-          <Textarea
-            id="cs-note"
-            rows={3}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={NOTE_MAX_LENGTH}
-            placeholder={t("signup.contactSales.notePlaceholder")}
-            aria-describedby="cs-note-count"
-            className="resize-none"
-            style={inputStyle}
-          />
-          <p
-            id="cs-note-count"
-            aria-live="polite"
-            className="text-end text-[0.6875rem]"
-            style={{ color: note.length > NOTE_MAX_LENGTH * 0.9 ? tokens.error : tokens.inkFaint }}
-          >
-            {note.length}/{NOTE_MAX_LENGTH}
-          </p>
-        </div>
 
-        {/* ── Flow error ── */}
-        {wizard.error && (
-          <div
-            role="alert"
-            className="rounded-lg px-3 py-2.5 text-[0.8125rem] font-medium"
-            style={{
-              background: `${tokens.error}1a`,
-              border: `1px solid ${tokens.error}40`,
-              color: tokens.error,
-            }}
-          >
-            {wizard.error}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="cs-email" className="text-[13px] font-medium text-[var(--ink2)]">
+              {t("signup.account.workEmail")}
+            </Label>
+            <Input
+              id="cs-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+              }}
+              placeholder={t("signup.account.emailPlaceholder")}
+              aria-invalid={!!fieldErrors.email}
+              className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] text-[var(--ink)]"
+            />
+            {fieldErrors.email && (
+              <p role="alert" className="text-xs font-medium text-[var(--err)]">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
-        )}
 
-        {/* ── Primary CTA ── */}
-        <Button
-          type="submit"
-          variant="ghost"
-          disabled={wizard.isSubmitting}
-          aria-busy={wizard.isSubmitting}
-          className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[0.9375rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 hover:bg-transparent disabled:opacity-60 motion-reduce:transform-none"
-          style={{
-            background: tokens.gradientCta,
-            color: tokens.accentContrast,
-          }}
-        >
-          {wizard.isSubmitting ? (
-            <>
-              <Loader2
-                className="h-4 w-4 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              <span className="sr-only">{t("signup.common.loading")}</span>
-            </>
-          ) : (
-            <>
-              {t("signup.contactSales.cta")}
-              <ArrowRight className="h-4 w-4 rtl:scale-x-[-1]" aria-hidden="true" />
-            </>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="cs-company" className="text-[13px] font-medium text-[var(--ink2)]">
+              {t("signup.contactSales.company")}
+            </Label>
+            <Input
+              id="cs-company"
+              type="text"
+              autoComplete="organization"
+              value={company}
+              onChange={(e) => {
+                setCompany(e.target.value);
+                if (fieldErrors.company) setFieldErrors((p) => ({ ...p, company: undefined }));
+              }}
+              placeholder={t("signup.contactSales.companyPlaceholder")}
+              aria-invalid={!!fieldErrors.company}
+              maxLength={200}
+              className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] text-[var(--ink)]"
+            />
+            {fieldErrors.company && (
+              <p role="alert" className="text-xs font-medium text-[var(--err)]">
+                {fieldErrors.company}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="cs-phone" className="text-[13px] font-medium text-[var(--ink2)]">
+                {t("signup.contactSales.phone")}
+              </Label>
+              <span className="text-[11px] text-[var(--ink3)]">{t("signup.common.optional")}</span>
+            </div>
+            <PhoneInput
+              id="cs-phone"
+              value={phone}
+              onChange={setPhone}
+              className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] text-[var(--ink)]"
+              error={fieldErrors.phone}
+              defaultCountry={(wizardData.region as Country) || undefined}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="cs-note" className="text-[13px] font-medium text-[var(--ink2)]">
+                {t("signup.contactSales.noteLabel")}
+              </Label>
+              <span className="text-[11px] text-[var(--ink3)]">{t("signup.common.optional")}</span>
+            </div>
+            <Textarea
+              id="cs-note"
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={NOTE_MAX_LENGTH}
+              placeholder={t("signup.contactSales.notePlaceholder")}
+              className="resize-none rounded-[14px] border-[var(--line2)] bg-[var(--field)] text-[var(--ink)]"
+            />
+          </div>
+
+          {wizard.error && (
+            <div
+              role="alert"
+              className="rounded-xl px-3.5 py-2.5 text-xs font-medium"
+              style={{ background: "var(--err-bg)", color: "var(--err)" }}
+            >
+              {wizard.error}
+            </div>
           )}
-        </Button>
 
-        {/* ── Back ── */}
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={wizard.editPlan}
-          disabled={wizard.isSubmitting}
-          className="mx-auto inline-flex h-auto items-center gap-1.5 p-0 text-[0.8125rem] font-medium transition-opacity duration-200 hover:bg-transparent hover:opacity-80 disabled:opacity-50"
-          style={{ color: tokens.inkMuted }}
-        >
-          <ArrowLeft className="h-3.5 w-3.5 rtl:scale-x-[-1]" aria-hidden="true" />
-          {t("signup.common.back")}
-        </Button>
-      </form>
+          <Button
+            type="submit"
+            variant="ghost"
+            disabled={wizard.isSubmitting}
+            aria-busy={wizard.isSubmitting}
+            className="campus-lime-btn inline-flex h-12 w-full items-center justify-center gap-2 text-[15px] disabled:opacity-60"
+          >
+            {wizard.isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <>
+                <span>{t("signup.contactSales.cta")}</span>
+                <ArrowRight className="h-4 w-4 flip" aria-hidden="true" />
+              </>
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={wizard.editPlan}
+            disabled={wizard.isSubmitting}
+            className="campus-ghost-btn inline-flex h-11 w-full items-center justify-center gap-2 text-sm"
+          >
+            <ArrowLeft className="h-4 w-4 flip" aria-hidden="true" />
+            <span>{t("signup.common.back")}</span>
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

@@ -22,29 +22,32 @@ vi.mock("@core/providers/theme-provider", () => ({
   }),
 }));
 
-vi.mock("@core/ui/otp-input-field", () => ({
-  OtpInputField: ({
-    id,
+vi.mock("@modules/auth/core", () => ({
+  AuthOtpInput: ({
+    idPrefix,
     value,
     onChange,
-    variant,
+    length = 6,
   }: {
-    id?: string;
+    idPrefix?: string;
     value: string;
     onChange: (v: string) => void;
-    variant?: string;
+    length?: number;
   }) => (
     <input
-      data-testid={`otp-field-${id}`}
-      data-variant={variant}
+      data-testid={`auth-otp-${idPrefix ?? "otp"}`}
+      data-length={String(length)}
       value={value}
       onChange={(e) => onChange(e.target.value)}
     />
   ),
+  AuthSecurityNote: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="auth-security-note">{children}</div>
+  ),
 }));
 
-describe("Signup VerificationStep OTP standardization", () => {
-  it("renders VerificationStep OTP input via OtpInputField variant=nexus for light/dark theme contrast", () => {
+describe("Signup VerificationStep Auth Campus OTP integration", () => {
+  it("renders unified AuthOtpInput (6 digits) with security note and zero demo bypass hint", () => {
     const setOtpCode = vi.fn();
     const mockWizard = {
       otpCode: "",
@@ -64,9 +67,12 @@ describe("Signup VerificationStep OTP standardization", () => {
       </SignupThemeProvider>,
     );
 
-    const input = screen.getByTestId("otp-field-signup-otp");
-    expect(input).toHaveAttribute("data-variant", "nexus");
+    const input = screen.getByTestId("auth-otp-signup-otp");
+    expect(input).toHaveAttribute("data-length", "6");
     fireEvent.change(input, { target: { value: "111222" } });
     expect(setOtpCode).toHaveBeenCalledWith("111222");
+
+    expect(screen.getByTestId("auth-security-note")).toBeInTheDocument();
+    expect(screen.queryByText(/000000/)).not.toBeInTheDocument();
   });
 });

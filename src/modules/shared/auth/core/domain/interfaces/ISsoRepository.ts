@@ -1,4 +1,4 @@
-import type { SsoCallbackResult, SsoProvider } from "../entities/SsoProvider";
+import type { SsoCallbackResult, SsoDiscoveryResult, SsoProvider } from "../entities/SsoProvider";
 
 export interface SsoInitiateLoginOptions {
   returnPath?: string | null;
@@ -11,6 +11,7 @@ export interface SsoInitiateLoginOptions {
 
 export interface ISsoRepository {
   getProviders(params: { tenantId?: string | null; mode?: string | null }): Promise<SsoProvider[]>;
+  discoverByDomain(domainOrEmail: string): Promise<SsoDiscoveryResult>;
   initiateLogin(
     providerId: string,
     protocol?: string,

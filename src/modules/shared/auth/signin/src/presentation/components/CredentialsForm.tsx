@@ -1,13 +1,19 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, unused-imports/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { CheckCircle2, ChevronRight, ShieldCheck } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import { Mail, Fingerprint, Smartphone, QrCode, CheckCircle2 } from "lucide-react";
+import { BrandIcon } from "@core/ui/brand-icons";
+import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
+import type {
+  SsoDiscoveryResult,
+  SsoProvider,
+} from "@modules/auth/core/domain/entities/SsoProvider";
 import type { LoginFormData } from "../viewmodels/use-login-viewmodel";
+import { useIdentifierHrd } from "../viewmodels/useSsoDiscovery";
 import { CredentialsFormHeader } from "./CredentialsFormHeader";
-import { MethodChipsSection } from "./MethodChipsSection";
 import { IdentifierInput } from "./IdentifierInput";
 import { CredentialsPasswordInput } from "./CredentialsPasswordInput";
 import { FormOptions } from "./FormOptions";
@@ -23,13 +29,19 @@ interface CredentialsFormProps {
   shakeKey: number;
   isRTL: boolean;
   isPlatformMode?: boolean;
+  verifiedDomain?: string | null;
+  allowOwnerBreakGlassLocalLogin?: boolean;
+  primaryProviders?: SsoProvider[];
+  ssoLoading?: boolean;
+  ssoError?: string | null;
+  onProviderClick?: (providerId: string, protocol?: string) => void;
+  onOpenMoreWays?: () => void;
+  moreWaysOpen?: boolean;
+  moreWaysTriggerRef?: React.RefObject<HTMLButtonElement | null>;
+  onEnterDetectedSso?: (discovery: SsoDiscoveryResult, email: string) => void;
   updateField: (field: keyof LoginFormData, value: any) => void;
   togglePasswordVisibility: () => void;
   handleLogin: () => void;
-  onMagicLinkRequest?: (identifier: string) => void;
-  onSwitchToPasskey?: () => void;
-  onSwitchToPhoneOtp?: () => void;
-  onSwitchToQrLogin?: () => void;
   errorAnnounce?: boolean;
   isAccountNotActivated?: boolean;
   accountNotActivatedMessage?: string;
@@ -39,8 +51,57 @@ interface CredentialsFormProps {
   forgotPasswordHref?: string;
 }
 
+function PrimarySocialButton({
+  provider,
+  disabled,
+  onClick,
+}: {
+  provider: SsoProvider;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const resolvedIconUrl = useResolvedFileUrl(provider.iconUrl);
+  const label = resolveShortProviderName(provider);
+  return (
+    <button
+      type="button"
+      className="social-btn"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={provider.buttonLabel || provider.name}
+    >
+      {provider.iconUrl && resolvedIconUrl ? (
+        <img
+          src={resolvedIconUrl}
+          alt=""
+          className="h-[18px] w-[18px] object-contain"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      ) : (
+        <BrandIcon slug={provider.slug} name={provider.name} protocol={provider.protocol} />
+      )}
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
+
+function resolveShortProviderName(provider: SsoProvider): string {
+  const lower = `${provider.name} ${provider.slug}`.toLowerCase();
+  if (lower.includes("google")) return "Google";
+  if (lower.includes("microsoft") || lower.includes("entra") || lower.includes("azure")) {
+    return "Microsoft";
+  }
+  if (lower.includes("apple")) return "Apple";
+  if (lower.includes("github")) return "GitHub";
+  return provider.name;
+}
+
 /**
- * Presentation UI component rendering the credentials form using @core/ui/* design system.
+ * Auth Campus credentials form with debounced identifier-first SSO detection
+ * (via `useIdentifierHrd`), Signal Lime CTA, up to 2 configured primary OIDC buttons,
+ * and the `More ways to sign in` trigger.
  */
 export function CredentialsForm({
   formData,
@@ -49,15 +110,19 @@ export function CredentialsForm({
   isFormValid,
   error,
   shakeKey,
-  isRTL,
   isPlatformMode = false,
+  verifiedDomain = null,
+  allowOwnerBreakGlassLocalLogin = true,
+  primaryProviders = [],
+  ssoError = null,
+  onProviderClick,
+  onOpenMoreWays,
+  moreWaysOpen = false,
+  moreWaysTriggerRef,
+  onEnterDetectedSso,
   updateField,
   togglePasswordVisibility,
   handleLogin,
-  onMagicLinkRequest,
-  onSwitchToPasskey,
-  onSwitchToPhoneOtp,
-  onSwitchToQrLogin,
   errorAnnounce = true,
   isAccountNotActivated = false,
   accountNotActivatedMessage = "",
@@ -67,166 +132,195 @@ export function CredentialsForm({
   forgotPasswordHref,
 }: CredentialsFormProps) {
   const { t } = useI18n();
-  const arrow = isRTL ? "←" : "→";
+  const canOverrideSso = isPlatformMode || allowOwnerBreakGlassLocalLogin;
+  const { activeSsoDetection, overrideWithPassword } = useIdentifierHrd({
+    identifier: formData.identifier,
+    isPlatformMode,
+    verifiedDomain,
+  });
 
-  /* ── Method chip data ─────────────────────────────── */
-  const methodChips = [
-    onMagicLinkRequest && {
-      key: "magic",
-      icon: <Mail className="h-[13px] w-[13px]" aria-hidden="true" />,
-      label: t("auth.magicLink.chip") || "Magic link",
-      onClick: () => onMagicLinkRequest(formData.identifier),
-    },
-    onSwitchToPasskey && {
-      key: "passkey",
-      testId: "login-passkey-chip",
-      icon: <Fingerprint className="h-[13px] w-[13px]" aria-hidden="true" />,
-      label: t("auth.passkey.chip") || "Passkey",
-      onClick: onSwitchToPasskey,
-    },
-    onSwitchToPhoneOtp && {
-      key: "phone",
-      icon: <Smartphone className="h-[13px] w-[13px]" aria-hidden="true" />,
-      label: t("auth.phoneOtp.chip") || "Phone OTP",
-      onClick: onSwitchToPhoneOtp,
-    },
-    onSwitchToQrLogin && {
-      key: "qr",
-      icon: <QrCode className="h-[13px] w-[13px]" aria-hidden="true" />,
-      label: t("auth.qr.chip") || "QR code",
-      onClick: onSwitchToQrLogin,
-    },
-  ].filter(Boolean) as Array<{
-    key: string;
-    testId?: string;
-    icon: React.ReactNode;
-    label: string;
-    onClick: () => void;
-  }>;
+  const placeholder =
+    !isPlatformMode && verifiedDomain
+      ? t("signinCampus.emailPlaceholderTenant", { domain: verifiedDomain })
+      : t("signinCampus.emailPlaceholderPlatform");
+
+  const visibleProviders = primaryProviders.slice(0, 2);
+
+  const detectedCtaLabel = activeSsoDetection
+    ? activeSsoDetection.providers.length === 1
+      ? t("signinCampus.ssoDetect.continueWith", {
+          provider: resolveShortProviderName(activeSsoDetection.providers[0]),
+        })
+      : t("signinCampus.ssoDetect.continueSso")
+    : t("signinCampus.signIn");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isLoading) return;
+    if (activeSsoDetection) {
+      onEnterDetectedSso?.(activeSsoDetection, formData.identifier.trim());
+      return;
+    }
+    if (isFormValid) handleLogin();
+  };
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!isLoading && isFormValid) handleLogin();
-      }}
-      className="flex flex-col gap-[var(--login-gap,16px)]"
-
-      aria-label={t("auth.loginFormAriaLabel")}
-      noValidate
-    >
-      {/* ── Heading: eyebrow + title + subtitle ────────── */}
+    <div className="login-state on" data-state="password">
       <CredentialsFormHeader t={t} />
 
-      {/* ── Alerts ───────── */}
-      {isPasswordResetSuccess && !error && !isAccountNotActivated && (
-        <div
-          data-testid="login-reset-success-banner"
-          role="status"
-          aria-live="polite"
-          className="flex items-start gap-2.5 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-start"
-        >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-nx-success" aria-hidden="true" />
-          <div className="space-y-0.5">
-            <p className="text-[13px] font-semibold" style={{ color: "var(--sx-text)" }}>
-              {t("auth.resetPasswordBannerTitle")}
-            </p>
-            <p className="text-[12px]" style={{ color: "var(--sx-text-mute)" }}>
-              {t("auth.resetPasswordBannerDesc")}
-            </p>
-          </div>
-        </div>
-      )}
-      {isAccountNotActivated ? (
-        <UnactivatedAccountAlert
-          t={t}
-          accountNotActivatedMessage={accountNotActivatedMessage}
-          cooldownSeconds={cooldownSeconds}
-          isLoading={isLoading}
-          onResendSetupEmail={onResendSetupEmail}
-        />
-      ) : error ? (
-        <CredentialsErrorAlert
-          error={error}
-          shakeKey={shakeKey}
-          errorAnnounce={errorAnnounce}
-          t={t}
-        />
-      ) : null}
-
-      {/* ── Identifier ─────────────────────────────────── */}
-      <IdentifierInput
-        value={formData.identifier}
-        onChange={(val) => updateField("identifier", val)}
-        disabled={isLoading}
-        hasError={!!error}
-        t={t}
-      />
-
-      {/* ── Password ───────────────────────────────────── */}
-      <CredentialsPasswordInput
-        value={formData.password}
-        onChange={(val) => updateField("password", val)}
-        showPassword={showPassword}
-        onToggleShowPassword={togglePasswordVisibility}
-        disabled={isLoading}
-        hasError={!!error}
-        t={t}
-      />
-
-      {/* ── Stay signed in + Forgot password (same row) ── */}
-      <FormOptions
-        staySignedIn={formData.staySignedIn}
-        onStaySignedInChange={(val) => updateField("staySignedIn", val)}
-        disabled={isLoading}
-        forgotPasswordHref={forgotPasswordHref}
-        t={t}
-      />
-
-      {/* ── Primary CTA with inner shine ──────────────── */}
-      <Button
-        type="submit"
-        disabled={!isFormValid || isLoading}
-        className="relative mt-1 flex h-[var(--login-input-height,48px)] w-full items-center justify-center gap-2 overflow-hidden rounded-xl text-[15px] font-semibold shadow-none transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-100"
-        style={
-          !isFormValid || isLoading
-            ? {
-                background: "var(--nx-raised)",
-                color: "var(--nx-ink-2)",
-                border: "1px solid var(--nx-line-hi)",
-                boxShadow: "none",
-              }
-            : {
-                background: "var(--sx-cta-gradient, hsl(var(--primary)))",
-                color: "var(--nx-on-fill)",
-                boxShadow: "var(--sx-cta-shadow, none)",
-                border: 0,
-              }
-        }
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col"
+        aria-label={t("auth.loginFormAriaLabel")}
+        noValidate
       >
-        {/* Inner shine overlay */}
-        <span
-          className="pointer-events-none absolute inset-0"
-          style={{ background: "var(--sx-cta-shine)" }}
-          aria-hidden="true"
+        {isPasswordResetSuccess && !error && !isAccountNotActivated && (
+          <output
+            data-testid="login-reset-success-banner"
+            aria-live="polite"
+            className="msg good mb-3 mt-0 flex items-start gap-2.5"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <p className="text-[13px] font-semibold">{t("auth.resetPasswordBannerTitle")}</p>
+              <p className="text-[12px] opacity-90">{t("auth.resetPasswordBannerDesc")}</p>
+            </div>
+          </output>
+        )}
+
+        {isAccountNotActivated ? (
+          <div className="mb-3">
+            <UnactivatedAccountAlert
+              t={t}
+              accountNotActivatedMessage={accountNotActivatedMessage}
+              cooldownSeconds={cooldownSeconds}
+              isLoading={isLoading}
+              onResendSetupEmail={onResendSetupEmail}
+            />
+          </div>
+        ) : error ? (
+          <div className="mb-3">
+            <CredentialsErrorAlert
+              error={error}
+              shakeKey={shakeKey}
+              errorAnnounce={errorAnnounce}
+              t={t}
+            />
+          </div>
+        ) : null}
+
+        <IdentifierInput
+          value={formData.identifier}
+          onChange={(val) => updateField("identifier", val)}
+          disabled={isLoading}
+          hasError={!!error}
+          placeholder={placeholder}
+          t={t}
         />
-        <span className="relative z-[1] inline-flex items-center justify-center gap-2">
+
+        {!activeSsoDetection ? (
+          <div id="pw-block">
+            <CredentialsPasswordInput
+              value={formData.password}
+              onChange={(val) => updateField("password", val)}
+              showPassword={showPassword}
+              onToggleShowPassword={togglePasswordVisibility}
+              disabled={isLoading}
+              hasError={!!error}
+              t={t}
+            />
+            <FormOptions
+              staySignedIn={formData.staySignedIn}
+              onStaySignedInChange={(val) => updateField("staySignedIn", val)}
+              disabled={isLoading}
+              forgotPasswordHref={forgotPasswordHref}
+              t={t}
+            />
+          </div>
+        ) : (
+          <output className="sso-detect" data-testid="sso-detect-banner">
+            <ShieldCheck className="fic-inline" aria-hidden="true" />
+            <p>
+              {t("signinCampus.ssoDetect.enforced", { domain: activeSsoDetection.domain })}
+            </p>
+            {canOverrideSso && (
+              <button
+                type="button"
+                data-testid="sso-detect-use-password"
+                onClick={overrideWithPassword}
+              >
+                {t("signinCampus.ssoDetect.usePasswordInstead")}
+              </button>
+            )}
+          </output>
+        )}
+
+        <Button
+          type="submit"
+          disabled={isLoading || (!activeSsoDetection && !isFormValid)}
+          className="auth-campus-btn-lime signin-btn"
+          data-testid="login-submit-btn"
+        >
           {isLoading ? (
             <>
               <LoadingSpinner size="inline" showText={false} />
-              {t("auth.signingIn")}
+              <span>{t("signinCampus.signingIn")}</span>
             </>
           ) : (
-            <>
-              {t("auth.loginButton")}
-              <span className="opacity-85">{arrow}</span>
-            </>
+            <span>{detectedCtaLabel}</span>
           )}
-        </span>
-      </Button>
+        </Button>
 
-      {/* ── Method chips (pills, directly below CTA) ──── */}
-      <MethodChipsSection methodChips={methodChips} isLoading={isLoading} t={t} />
-    </form>
+        {ssoError && (
+          <p className="msg err" role="alert">
+            {ssoError.startsWith("auth.") ? t(ssoError) : ssoError}
+          </p>
+        )}
+      </form>
+
+      <div className="ls-spacer" />
+
+      {visibleProviders.length > 0 && (
+        <>
+          <div className="divider">
+            <span>{t("signinCampus.orContinueWith")}</span>
+          </div>
+          <div
+            className="social-row"
+            style={
+              visibleProviders.length === 1
+                ? { gridTemplateColumns: "minmax(0, 1fr)" }
+                : undefined
+            }
+          >
+            {visibleProviders.map((provider) => (
+              <PrimarySocialButton
+                key={provider.id}
+                provider={provider}
+                disabled={isLoading}
+                onClick={() => onProviderClick?.(provider.id, provider.protocol)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      {onOpenMoreWays && (
+        <button
+          ref={moreWaysTriggerRef}
+          type="button"
+          className="more-ways"
+          data-testid="more-ways-trigger"
+          aria-expanded={moreWaysOpen}
+          aria-haspopup="dialog"
+          onClick={onOpenMoreWays}
+        >
+          <span>{t("signinCampus.moreWays.trigger")}</span>
+          <ChevronRight className="ic more-chev" aria-hidden="true" />
+        </button>
+      )}
+
+      <div className="ls-spacer ls-spacer-2" />
+    </div>
   );
 }

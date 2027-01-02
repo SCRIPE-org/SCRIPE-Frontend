@@ -159,6 +159,8 @@ export interface SignupWizardData {
   region: string | null;
   defaultLocale: "en" | "ar";
   timezone: string;
+  /** Optional primary brand hex color chosen during workspace setup (e.g. "#b8e62e"). */
+  primaryColor?: string | null;
 }
 
 // ─── Rich feature value for a specific edition ─────────────────────────────

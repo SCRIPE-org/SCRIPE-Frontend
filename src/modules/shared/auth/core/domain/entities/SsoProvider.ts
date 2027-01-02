@@ -115,3 +115,13 @@ export interface SsoNoLinkedAccountError {
   providerKey: string;
   identityProviderId: string;
 }
+
+/** Domain result returned by identifier-first SSO domain discovery. */
+export interface SsoDiscoveryResult {
+  found: boolean;
+  enforced: boolean;
+  tenantId: string | null;
+  tenantName: string | null;
+  domain: string;
+  providers: SsoProvider[];
+}

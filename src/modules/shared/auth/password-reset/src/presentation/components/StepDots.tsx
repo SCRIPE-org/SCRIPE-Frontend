@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@core/common/utils";
 
 interface StepDotsProps {
   current: number;
@@ -8,25 +9,19 @@ interface StepDotsProps {
 }
 
 /**
- * Presentation UI component rendering the step dots.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Compact Auth Campus progress dots tracking recovery journey stage.
  */
 export function StepDots({ current, total }: StepDotsProps) {
   return (
-    <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
+    <div className="recovery-dots" aria-hidden="true">
       {Array.from({ length: total }).map((_, i) => (
         <span
           key={i}
-          className="h-1.5 rounded-full transition-all duration-300"
-          style={{
-            width: i === current - 1 ? "1.5rem" : "0.375rem",
-            background:
-              i === current - 1
-                ? "var(--sx-accent-text)"
-                : i < current - 1
-                  ? "var(--sx-accent-soft)"
-                  : "var(--sx-chip-bg)",
-          }}
+          className={cn(
+            "recovery-dot",
+            i === current - 1 && "active",
+            i < current - 1 && "done",
+          )}
         />
       ))}
     </div>

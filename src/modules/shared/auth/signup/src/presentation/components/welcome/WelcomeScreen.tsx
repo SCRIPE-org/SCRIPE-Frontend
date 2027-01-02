@@ -1,71 +1,38 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import Link from "@core/routing/link";
+import { ArrowRight, Check } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSignupTheme } from "@core/providers/signup-theme";
 import { Button } from "@core/ui/button";
 import type { WelcomeContent } from "../../../domain/entities/OnboardingEntities";
 import { TrustRow } from "./TrustRow";
 import { LogoMarquee } from "./LogoMarquee";
-
-// ═══════════════════════════════════════════════════════════════════════════
-// WelcomeScreen — the branded entry to the new (Elevate) signup flow.
-//
-// Pure UI. The viewmodel owns the fetch and passes content + states + the CTA
-// handler in. Layout is an ASYMMETRIC two-column split on desktop (editorial
-// lede on the leading column, trust content on the trailing column), collapsing
-// to a single column on mobile — never a centered hero.
-//
-// Honors "Elevate": solid-ink editorial headline (no gradient text), accent
-// reserved for the single primary action, depth shadow (no purple glow), one
-// font family, restrained staggered entrance with a reduced-motion fallback.
-// ═══════════════════════════════════════════════════════════════════════════
-
-// Restrained staggered entrance. Reduced-motion → everything instant + visible.
-function getWelcomeVariants(shouldReduce: boolean) {
-  return {
-    container: {
-      hidden: {},
-      show: {
-        transition: shouldReduce ? {} : { staggerChildren: 0.06, delayChildren: 0.04 },
-      },
-    },
-    item: shouldReduce
-      ? { hidden: { opacity: 1, y: 0 }, show: { opacity: 1, y: 0 } }
-      : {
-          hidden: { opacity: 0, y: 12 },
-          show: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const },
-          },
-        },
-  };
-}
 
 interface WelcomeScreenProps {
   content: WelcomeContent | undefined;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
-  /** Primary CTA → enter the flow (viewmodel.goToDiscovery). */
+  /** Primary CTA -> enter the discovery flow (viewmodel.goToDiscovery). */
   onGetStarted: () => void;
 }
 
+const PREVIEW_STEPS = [
+  { num: "01", labelKey: "signup.steps.plan" },
+  { num: "02", labelKey: "signup.steps.account" },
+  { num: "03", labelKey: "signup.steps.verify" },
+  { num: "04", labelKey: "signup.steps.workspace" },
+  { num: "05", labelKey: "signup.steps.review" },
+] as const;
+
 /**
- * Presentation UI component rendering the welcome screen.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus Landing screen (`scene="landing"`).
+ * Renders the editorial headline, Signal Lime primary CTA, Sign-in ghost button,
+ * trust pill row, 5-step preview rail, and live API trust marks when present.
  */
 export function WelcomeScreen({ content, isError, onRetry, onGetStarted }: WelcomeScreenProps) {
   const { t } = useI18n();
-  const { tokens } = useSignupTheme();
-  const shouldReduceMotion = Boolean(useReducedMotion());
-  const { container, item } = getWelcomeVariants(shouldReduceMotion);
 
-  // Resolve copy: live content first, localized fallbacks so the screen never
-  // blanks out or stalls behind a skeleton when the content endpoint is slow/offline.
-  const headline = content?.headline?.trim() || t("signup.welcome.headlineFallback");
   const subcopy = content?.subcopy?.trim() || t("signup.welcome.subcopyFallback");
   const ctaLabel = content?.ctaLabel?.trim() || t("signup.welcome.ctaFallback");
 
@@ -76,115 +43,90 @@ export function WelcomeScreen({ content, isError, onRetry, onGetStarted }: Welco
       (content.trustedByCount > 0 && content.trustedByLabel.trim() !== ""));
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16"
-      >
-        {/* ── Leading column: editorial lede + primary action ── */}
-        <div className="flex flex-col gap-7">
-          <motion.h1
-            variants={item}
-            className="text-balance font-semibold"
-            style={{
-              color: tokens.ink,
-              fontSize: "clamp(2.1rem, 1.4rem + 3.2vw, 3rem)",
-              lineHeight: 1.05,
-              letterSpacing: "-0.04em",
-            }}
+    <div className="landing-wrap">
+      <div className="landing-powered" aria-hidden="true">
+        {t("signup.shell.poweredBy")}
+      </div>
+
+      <div className="eyebrow">{t("signup.welcome.eyebrow")}</div>
+
+      <h1 className="headline">
+        <span>{t("signup.welcome.headlineLine1")}</span>
+        <br />
+        <span>{t("signup.welcome.headlineLine2")}</span>
+        <span className="dot">.</span>
+      </h1>
+
+      <p className="lsub">{subcopy}</p>
+
+      <div className="landing-cta">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onGetStarted}
+          className="campus-lime-btn auth-campus-btn-lime inline-flex h-[52px] items-center justify-between gap-3 px-6 text-[16px]"
+        >
+          <span>{ctaLabel}</span>
+          <ArrowRight className="h-[18px] w-[18px] flip" aria-hidden="true" />
+        </Button>
+
+        <Link
+          href="/login"
+          className="campus-ghost-btn btn-ghost inline-flex h-[52px] items-center justify-center px-6 text-[16px] no-underline"
+        >
+          {t("signup.welcome.signIn")}
+        </Link>
+      </div>
+
+      {isError && (
+        <div className="welcome-error-pill" role="alert">
+          <span>{t("signup.welcome.loadError")}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onRetry}
+            className="h-auto p-0 font-semibold text-[var(--lime-text)] underline underline-offset-4 hover:bg-transparent"
           >
-            {headline}
-          </motion.h1>
-
-          <motion.p
-            variants={item}
-            className="max-w-[46ch] text-pretty"
-            style={{
-              color: tokens.inkMuted,
-              fontSize: "clamp(1rem, 0.95rem + 0.3vw, 1.15rem)",
-              lineHeight: 1.6,
-            }}
-          >
-            {subcopy}
-          </motion.p>
-
-          <motion.div variants={item} className="flex flex-col gap-3.5 pt-1">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={onGetStarted}
-                className="group inline-flex h-auto items-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-semibold transition-transform duration-200 hover:-translate-y-0.5 hover:bg-transparent motion-reduce:transform-none"
-                style={{
-                  background: tokens.gradientCta,
-                  color: tokens.accentContrast,
-                }}
-              >
-                {ctaLabel}
-                <ArrowRight
-                  size={18}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                />
-              </Button>
-
-              {/* Inline error recovery — never replaces the whole screen. */}
-              {isError && (
-                <span className="inline-flex items-center gap-2 text-[13px]">
-                  <span style={{ color: tokens.inkFaint }}>{t("signup.welcome.loadError")}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={onRetry}
-                    className="h-auto p-0 font-semibold underline-offset-2 hover:bg-transparent hover:underline"
-                    style={{ color: tokens.accent }}
-                  >
-                    {t("signup.welcome.retry")}
-                  </Button>
-                </span>
-              )}
-            </div>
-
-            <p className="text-[13px]" style={{ color: tokens.inkFaint }}>
-              {t("signup.welcome.reassurance")}
-            </p>
-          </motion.div>
+            {t("signup.welcome.retry")}
+          </Button>
         </div>
+      )}
 
-        {/* ── Trailing column: trust panel (only when there's content to show) ── */}
-        {hasTrustContent && content && (
-          <motion.aside
-            variants={item}
-            className="flex flex-col gap-7 rounded-2xl p-7 sm:p-8"
-            style={{
-              background: tokens.surfaceCard,
-              border: tokens.borderCard,
-            }}
-          >
-            <div className="flex flex-col gap-5">
-              <h2 className="text-[15px] font-semibold leading-snug" style={{ color: tokens.ink }}>
-                {t("signup.welcome.proofTitle")}
-              </h2>
-              <TrustRow
-                trustMarks={content.trustMarks}
-                trustedByCount={content.trustedByCount}
-                trustedByLabel={content.trustedByLabel}
+      <div className="landing-check">
+        <Check className="h-4 w-4 text-[var(--lime-text)]" aria-hidden="true" />
+        <span>{t("signup.welcome.freeExplore")}</span>
+        <span aria-hidden="true">·</span>
+        <span>{t("signup.welcome.setupMinutes")}</span>
+        <span aria-hidden="true">·</span>
+        <span>{t("signup.welcome.cancelAnytime")}</span>
+      </div>
+
+      {hasTrustContent && content && (
+        <aside className="mt-6 max-w-xl rounded-2xl border border-[var(--line)] bg-[rgba(10,15,20,0.46)] p-4 backdrop-blur-md">
+          <TrustRow
+            trustMarks={content.trustMarks}
+            trustedByCount={content.trustedByCount}
+            trustedByLabel={content.trustedByLabel}
+          />
+          {content.customerLogos.length > 0 && (
+            <div className="mt-3 border-t border-[var(--line)] pt-3">
+              <LogoMarquee
+                logos={content.customerLogos}
+                caption={t("signup.welcome.logosTitle")}
               />
             </div>
+          )}
+        </aside>
+      )}
 
-            {content.customerLogos.length > 0 && (
-              <div className="border-t pt-6" style={{ borderColor: tokens.border }}>
-                <LogoMarquee
-                  logos={content.customerLogos}
-                  caption={t("signup.welcome.logosTitle")}
-                />
-              </div>
-            )}
-          </motion.aside>
-        )}
-      </motion.div>
+      <ol className="landing-steps" aria-label={t("signup.stepper.label")}>
+        {PREVIEW_STEPS.map((step) => (
+          <li key={step.num} className="ls">
+            <div className="num">{step.num}</div>
+            <div className="nm">{t(step.labelKey)}</div>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

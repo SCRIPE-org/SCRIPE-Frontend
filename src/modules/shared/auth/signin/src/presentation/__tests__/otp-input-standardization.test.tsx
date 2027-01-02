@@ -21,27 +21,6 @@ vi.mock("@core/providers/theme-provider", () => ({
   }),
 }));
 
-vi.mock("@core/ui/otp-input-field", () => ({
-  OtpInputField: ({
-    id,
-    value,
-    onChange,
-    variant,
-  }: {
-    id?: string;
-    value: string;
-    onChange: (v: string) => void;
-    variant?: string;
-  }) => (
-    <input
-      data-testid={`otp-field-${id}`}
-      data-variant={variant}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  ),
-}));
-
 const mockSetCode = vi.fn();
 vi.mock("../viewmodels/usePhoneOtpViewModel", () => ({
   usePhoneOtpViewModel: () => ({
@@ -63,14 +42,14 @@ vi.mock("../viewmodels/usePhoneOtpViewModel", () => ({
   }),
 }));
 
-describe("OTP input standardization onto @core/ui/otp-input-field", () => {
+describe("OTP input standardization onto AuthOtpInput (3+3 grouped cells)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("renders TwoFactorForm TOTP input via OtpInputField variant=vault", () => {
+  it("renders TwoFactorForm TOTP input via AuthOtpInput with 6 LTR numeric cells", () => {
     const setTwoFactorCode = vi.fn();
-    render(
+    const { container } = render(
       <TwoFactorForm
         twoFactorCode="123"
         setTwoFactorCode={setTwoFactorCode}
@@ -78,24 +57,30 @@ describe("OTP input standardization onto @core/ui/otp-input-field", () => {
         useBackupCode={false}
         toggleBackupCode={vi.fn()}
         error=""
-        isRTL={false}
+        isRTL={true}
         handleVerify2FA={vi.fn()}
         goBackToCredentials={vi.fn()}
       />,
     );
 
-    const input = screen.getByTestId("otp-field-two-factor-code");
-    expect(input).toHaveAttribute("data-variant", "vault");
-    fireEvent.change(input, { target: { value: "123456" } });
-    expect(setTwoFactorCode).toHaveBeenCalledWith("123456");
+    const group = container.querySelector("fieldset.otp.otp-sm");
+    expect(group).toHaveAttribute("dir", "ltr");
+    const cells = container.querySelectorAll("fieldset.otp input");
+    expect(cells).toHaveLength(6);
+    fireEvent.change(cells[3], { target: { value: "4" } });
+    expect(setTwoFactorCode).toHaveBeenCalledWith("1234");
   });
 
-  it("renders PhoneOtpForm verification input via OtpInputField variant=vault", () => {
-    render(<PhoneOtpForm onSuccess={vi.fn()} onBack={vi.fn()} isRTL={false} />);
+  it("renders PhoneOtpForm verification input via AuthOtpInput with 6 LTR numeric cells", () => {
+    const { container } = render(
+      <PhoneOtpForm onSuccess={vi.fn()} onBack={vi.fn()} isRTL={true} />,
+    );
 
-    const input = screen.getByTestId("otp-field-phone-otp-code");
-    expect(input).toHaveAttribute("data-variant", "vault");
-    fireEvent.change(input, { target: { value: "654321" } });
-    expect(mockSetCode).toHaveBeenCalledWith("654321");
+    const group = container.querySelector("fieldset.otp.otp-sm");
+    expect(group).toHaveAttribute("dir", "ltr");
+    const cells = container.querySelectorAll("fieldset.otp input");
+    expect(cells).toHaveLength(6);
+    fireEvent.change(cells[0], { target: { value: "6" } });
+    expect(mockSetCode).toHaveBeenCalledWith("6");
   });
 });

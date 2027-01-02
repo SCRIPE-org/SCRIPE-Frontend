@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { Building2 } from "lucide-react";
 import { StepDots } from "./StepDots";
 import { WorkspaceCheckCard } from "./WorkspaceCheckCard";
 import type { UsePasswordRecoveryViewModelReturn } from "../viewmodels/usePasswordRecoveryViewModel";
@@ -21,50 +20,27 @@ export function WorkspacesStep({ vm, totalSteps = 5, showStepDots = true }: Work
   const { t } = useI18n();
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="text-center">
-        <div
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
-          style={{
-            background: "var(--sx-accent-soft)",
-            border: "1px solid var(--sx-accent-soft-border)",
-          }}
-        >
-          <Building2
-            className="h-6 w-6"
-            style={{ color: "var(--sx-accent-text)" }}
-            aria-hidden="true"
-          />
-        </div>
-        <h1
-          className="text-[22px] font-semibold leading-tight tracking-[-0.025em]"
-          style={{ color: "var(--sx-text)" }}
-        >
-          {t("auth.forgotPickWorkspaceTitle")}
-        </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--sx-text-mute)" }}>
-          {t("auth.forgotPickWorkspaceSubtitle")}
-        </p>
-      </div>
+    <div className="flex flex-1 flex-col">
+      <h1>{t("auth.forgotPickWorkspaceTitle")}</h1>
+      <p className="sub">{t("auth.forgotPickWorkspaceSubtitle")}</p>
 
       {showStepDots && <StepDots current={4} total={totalSteps} />}
 
-      <div className="flex items-center justify-between">
-        <span className="text-[12px]" style={{ color: "var(--sx-text-mute)" }}>
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <span className="text-[12.5px] text-[var(--ink3)]">
           {vm.selectedWorkspaces.length} / {vm.workspaces.length} {t("auth.workspacesSelected")}
         </span>
         <Button
           type="button"
           variant="ghost"
           onClick={vm.allSelected ? vm.deselectAllWorkspaces : vm.selectAllWorkspaces}
-          className="h-auto p-0 text-[12px] font-semibold transition-opacity hover:bg-transparent hover:opacity-70"
-          style={{ color: "var(--sx-accent-text)" }}
+          className="h-auto p-0 text-[12.5px] font-semibold text-[var(--lime-text)] hover:bg-transparent hover:opacity-80"
         >
           {vm.allSelected ? t("auth.deselectAll") : t("auth.selectAll")}
         </Button>
       </div>
 
-      <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+      <div className="recovery-ws-list mt-3">
         {vm.workspaces.map((w) => (
           <WorkspaceCheckCard
             key={w.tenantId}
@@ -75,12 +51,14 @@ export function WorkspacesStep({ vm, totalSteps = 5, showStepDots = true }: Work
         ))}
       </div>
 
+      <div className="recovery-spacer" />
+
       <Button
         type="button"
         onClick={vm.confirmWorkspaceSelection}
         disabled={!vm.canConfirmWorkspaces || vm.isLoading}
         loading={vm.isLoading}
-        className="flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-nx-on-fill transition-all active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50"
+        className="btn-lime"
       >
         {vm.selectedWorkspaces.length === vm.workspaces.length
           ? t("auth.resetAllWorkspaces")

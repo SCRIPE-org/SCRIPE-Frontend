@@ -1,10 +1,11 @@
 /**
- * LoginView — 5-Layout Customizable Login Page
- * Renders tenant-branded login using the Login Rendering Engine.
+ * LoginView — Auth Campus Login Portal.
+ * Supports Platform and Tenant modes with BAM-04 fail-closed tenant resolution,
+ * identifier-first SSO detection, More Ways sheet, and governed theme/language defaults.
  */
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useTheme } from "@core/providers/theme-provider";
@@ -18,30 +19,33 @@ import {
   resolveEffectiveAuthDarkMode,
   selectBrandingLogoCandidate,
 } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
-
-import { useLoginViewModel } from "../viewmodels/use-login-viewmodel";
-import { useSsoProviders } from "../viewmodels/useSsoProviders";
-import { useTenantResolution, isPlatformDomain } from "../viewmodels/useTenantResolution";
-import { useLoginBrandingTokens } from "../viewmodels/useLoginBrandingTokens";
+import type { SsoDiscoveryResult } from "@modules/auth/core/domain/entities/SsoProvider";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import {
   readSafeStorageItem,
   resolveTenantDisplayDefaults,
 } from "@core/common/dashboard-theme-prefs";
-import { usePreviewMode } from "../viewmodels/usePreviewMode";
 
-import { SlotRenderer } from "../components/SlotRenderer";
+import { useLoginViewModel } from "../viewmodels/use-login-viewmodel";
+import { useSsoProviders } from "../viewmodels/useSsoProviders";
+import { useTenantResolution, isPlatformDomain } from "../viewmodels/useTenantResolution";
+import { useLoginBrandingTokens } from "../viewmodels/useLoginBrandingTokens";
+import { usePreviewMode } from "../viewmodels/usePreviewMode";
+import {
+  readLastAuthMethod,
+  saveLastAuthMethod,
+  type RememberedAuthMethod,
+} from "../utils/authMethodStorage";
+
 import { LoginFormRouter } from "../components/LoginFormRouter";
 import { LoginLayoutRouter } from "../components/LoginLayoutRouter";
 import { LoginTopActions } from "../components/LoginTopActions";
-import { formatBidiCompanyName } from "../components/layouts/layout-shared";
+import { MoreWaysSheet } from "../components/MoreWaysSheet";
 import {
   TenantSuspendedView,
   TenantNotFoundView,
   TenantResolutionErrorView,
 } from "./TenantStatusView";
-
-const CURRENT_YEAR = new Date().getFullYear();
 
 /**
  * LoginView represents the main customizable portal for tenant-scoped and platform authentication.
@@ -53,6 +57,16 @@ export function LoginView() {
   const { resolvedTheme } = useTheme();
   const isRTL = language === "ar";
   const hasCheckedAuth = useRef(false);
+  const moreWaysTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const [moreWaysOpen, setMoreWaysOpen] = useState(false);
+  const [lastUsedMethod, setLastUsedMethod] = useState<RememberedAuthMethod | null>(() =>
+    readLastAuthMethod(),
+  );
+  const [detectedSsoContext, setDetectedSsoContext] = useState<{
+    discovery: SsoDiscoveryResult;
+    email: string;
+  } | null>(null);
 
   // Pre-auth domain resolution for white-label branding
   const {
@@ -97,13 +111,13 @@ export function LoginView() {
       root.style.colorScheme = prevColorScheme;
     };
   }, [governedThemeMode, isPreviewMode, resolvedTheme]);
+
   const { layout, slotConfig, a11y } = useLoginBrandingTokens({
     loginBrandingJson: previewOverrides?.loginBrandingJson ?? branding?.loginBrandingJson ?? null,
     isSafeMode: branding?.isSafeMode ?? false,
   });
 
   // BAM-04 fail-closed: only query SSO providers once tenant resolution completes cleanly
-  // (never leak platform SSO providers while a tenant domain or `?_tenant=` is resolving or failed).
   const sso = useSsoProviders({
     tenantId,
     mode: branding?.identityProviderMode ?? "inherit",
@@ -167,8 +181,7 @@ export function LoginView() {
             {[0, 150, 300].map((delay) => (
               <div
                 key={delay}
-                className="h-2 w-2 animate-pulse rounded-full bg-nx-ink-3 motion-reduce:animate-none"
-                style={{ animationDelay: `${delay}ms` }}
+                className="h-2 w-2 rounded-full bg-nx-ink-3 opacity-60"
               />
             ))}
           </div>
@@ -182,9 +195,7 @@ export function LoginView() {
     return <TenantSuspendedView branding={branding} />;
   }
 
-  // BAM-04 fail-closed: when a tenant domain (`*.localhost`, custom domain) or `?_tenant=`
-  // was requested and resolution failed (404 / inactive / error), render TenantNotFoundView
-  // and NEVER fall back to the platform login or platform SSO list.
+  // BAM-04 fail-closed: never fall back to platform login or platform SSO list
   if (!isPreviewMode && !isTenantLoading && !isResolved && typeof window !== "undefined") {
     const hostname = window.location.hostname;
     const devCode = new URLSearchParams(window.location.search).get("_tenant");
@@ -198,16 +209,30 @@ export function LoginView() {
   }
 
   const safeModeActive = branding?.isSafeMode === true;
-
-  // Platform mode = no tenant resolved (we're on the root platform surface).
-  // Tenant mode = a specific workspace is resolved (scoped login, no create-workspace).
   const isPlatformMode = !tenantId;
+  const overflowProviders = sso.providers.slice(2);
+
+  const selectMethod = (method: RememberedAuthMethod, step: Parameters<typeof vm.setLoginStep>[0]) => {
+    saveLastAuthMethod(method);
+    setLastUsedMethod(method);
+    vm.setLoginStep(step);
+  };
+
+  const handleEnterDetectedSso = (discovery: SsoDiscoveryResult, email: string) => {
+    saveLastAuthMethod("sso");
+    setLastUsedMethod("sso");
+    setDetectedSsoContext({ discovery, email });
+    vm.setLoginStep("enterprise-sso");
+  };
 
   const formContent = (
     <LoginFormRouter
       vm={vm}
       sso={sso}
       tenantId={tenantId}
+      companyName={companyName}
+      logoSrc={logoSrc}
+      verifiedDomain={branding?.verifiedDomain ?? null}
       slotConfig={slotConfig}
       a11y={a11y}
       isRTL={isRTL}
@@ -217,6 +242,13 @@ export function LoginView() {
       allowOwnerBreakGlassLocalLogin={branding?.allowOwnerBreakGlassLocalLogin ?? true}
       termsOfServiceUrl={branding?.termsOfServiceUrl ?? null}
       privacyPolicyUrl={branding?.privacyPolicyUrl ?? null}
+      moreWaysOpen={moreWaysOpen}
+      onOpenMoreWays={() => setMoreWaysOpen(true)}
+      moreWaysTriggerRef={moreWaysTriggerRef}
+      initialSsoDiscovery={detectedSsoContext?.discovery ?? null}
+      initialSsoLoginHint={detectedSsoContext?.email ?? ""}
+      onEnterDetectedSso={handleEnterDetectedSso}
+      onClearDetectedSso={() => setDetectedSsoContext(null)}
     />
   );
 
@@ -224,16 +256,26 @@ export function LoginView() {
     <LoginTopActions skipLinkEnabled={a11y.skipLinkEnabled} ariaLandmarks={a11y.ariaLandmarks} />
   );
 
-  const footer = (
-    <div className="mt-12 text-center lg:hidden">
-      <p className="text-[11px] font-medium text-nx-ink-3">
-        © {CURRENT_YEAR} {formatBidiCompanyName(companyName)} — {t("auth.branding.copyright")}
-      </p>
-    </div>
-  );
-
-  const footerSlot = (
-    <SlotRenderer slotId="login.footer" slotConfig={slotConfig} className="mt-6" />
+  const overlay = (
+    <MoreWaysSheet
+      open={moreWaysOpen}
+      onClose={() => setMoreWaysOpen(false)}
+      triggerRef={moreWaysTriggerRef}
+      isPlatformMode={isPlatformMode}
+      companyName={companyName}
+      logoSrc={logoSrc}
+      overflowProviders={overflowProviders}
+      lastUsedMethod={lastUsedMethod}
+      onSelectProvider={(id, protocol) => void sso.initiateSsoLogin(id, protocol)}
+      onSelectPasskey={() => selectMethod("passkey", "passkey")}
+      onSelectMagicLink={() => selectMethod("magic", "magic-link-request")}
+      onSelectPhoneOtp={() => selectMethod("phone", "phone-otp")}
+      onSelectQrLogin={() => selectMethod("qr", "qr-login")}
+      onSelectEnterpriseSso={() => {
+        setDetectedSsoContext(null);
+        selectMethod("sso", "enterprise-sso");
+      }}
+    />
   );
 
   return (
@@ -244,13 +286,18 @@ export function LoginView() {
       branding={branding}
       formContent={formContent}
       topActions={topActions}
-      footer={footer}
-      footerSlot={footerSlot}
+      footer={null}
+      footerSlot={null}
       logoSrc={logoSrc}
       logoAlt={logoAlt}
       companyName={companyName}
       direction={direction}
       loginStep={vm.loginStep}
+      isPlatformMode={isPlatformMode}
+      termsOfServiceUrl={branding?.termsOfServiceUrl ?? null}
+      privacyPolicyUrl={branding?.privacyPolicyUrl ?? null}
+      compact={vm.loginStep !== "credentials"}
+      overlay={overlay}
       t={t}
     />
   );

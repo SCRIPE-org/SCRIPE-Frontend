@@ -12,6 +12,7 @@ export const entryRoutes: readonly AppRouteManifestEntry[] = [
   { pattern: "/signup/finalize", binding: "public" },
   { pattern: "/terms", binding: "public" },
   { pattern: "/privacy", binding: "public" },
+  { pattern: "/security-policy", binding: "public" },
   { pattern: "/not-authorized", binding: "public" },
   { pattern: "/magic-link", binding: "public" },
   { pattern: "/qr-approve", binding: "shell_authenticated" },

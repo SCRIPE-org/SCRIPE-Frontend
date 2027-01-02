@@ -23,7 +23,7 @@ import type {
   SignupRecommendationRequest,
   WelcomeContent,
 } from "../../domain/entities/OnboardingEntities";
-import { INITIAL_WIZARD_DATA } from "../../domain/constants/signupConstants";
+import { INITIAL_WIZARD_DATA, sanitizePrimaryColor } from "../../domain/constants/signupConstants";
 import type { PasswordPolicyModel } from "@core/common/password-policy";
 import { calcPasswordStrengthScore } from "../helpers/accountLogic";
 import { useSignupOtp } from "./hooks/useSignupOtp";
@@ -201,6 +201,16 @@ export interface SignupWizardViewModel {
   isCheckingSubdomain: boolean;
   /** Confirm the workspace; on a valid subdomain + token advances to `review`. */
   submitWorkspace: () => void;
+  /** Client-side logo preview object/data URL for Workspace + Review sign (never persisted to sessionStorage). */
+  logoPreviewUrl?: string | null;
+  /** Display filename for the selected local logo preview. */
+  logoFileName?: string | null;
+  /** Display size label for the selected local logo preview. */
+  logoFileSizeLabel?: string | null;
+  /** Update the local logo preview (uploaded post-signup inside workspace settings). */
+  setLogoPreview?: (url: string, fileName: string, sizeLabel: string) => void;
+  /** Clear the local logo preview. */
+  clearLogoPreview?: () => void;
 
   // ── Review phase (F8) ──────────────────────────────────────────────────────
   /**
@@ -331,6 +341,21 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
   }));
   const [error, setError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [logoFileName, setLogoFileName] = useState<string | null>(null);
+  const [logoFileSizeLabel, setLogoFileSizeLabel] = useState<string | null>(null);
+
+  const setLogoPreview = useCallback((url: string, fileName: string, sizeLabel: string) => {
+    setLogoPreviewUrl(url);
+    setLogoFileName(fileName);
+    setLogoFileSizeLabel(sizeLabel);
+  }, []);
+
+  const clearLogoPreview = useCallback(() => {
+    setLogoPreviewUrl(null);
+    setLogoFileName(null);
+    setLogoFileSizeLabel(null);
+  }, []);
 
   const updateField = useCallback(
     <K extends keyof SignupWizardData>(field: K, value: SignupWizardData[K]) => {
@@ -517,7 +542,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       queueMicrotask(() => {
         const persisted = signupRepository.readPersistedWizardState();
         if (persisted?.wizardData?.emailVerificationToken) {
-          setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+          setWizardData((prev) => ({
+            ...prev,
+            ...persisted.wizardData,
+            primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+          }));
           if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
           setPhase("review");
         }
@@ -531,7 +560,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       queueMicrotask(() => {
         const persisted = signupRepository.readPersistedWizardState();
         if (persisted?.wizardData) {
-          setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+          setWizardData((prev) => ({
+            ...prev,
+            ...persisted.wizardData,
+            primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+          }));
           if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
         }
         setPhase("plan");
@@ -555,7 +588,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
     setShowResumeModal(false);
     const persisted = signupRepository.readPersistedWizardState();
     if (persisted?.wizardData) {
-      setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+      setWizardData((prev) => ({
+        ...prev,
+        ...persisted.wizardData,
+        primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+      }));
       if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
       setNavigationDirection(1);
       setPhase("review");
@@ -566,7 +603,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
     setShowResumeModal(false);
     const persisted = signupRepository.readPersistedWizardState();
     if (persisted?.wizardData) {
-      setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+      setWizardData((prev) => ({
+        ...prev,
+        ...persisted.wizardData,
+        primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+      }));
       if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
     }
     setNavigationDirection(-1);
@@ -774,6 +815,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       subdomainResult: subdomain.subdomainResult,
       isCheckingSubdomain: subdomain.isCheckingSubdomain,
       submitWorkspace: subdomain.submitWorkspace,
+      logoPreviewUrl,
+      logoFileName,
+      logoFileSizeLabel,
+      setLogoPreview,
+      clearLogoPreview,
       // Review / provisioning / contact-sales / resume (F8–F10)
       checkoutMode: selectedPlan?.checkoutMode ?? "free",
       submitRegister,
@@ -824,6 +870,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       otp,
       changeEmail,
       subdomain,
+      logoPreviewUrl,
+      logoFileName,
+      logoFileSizeLabel,
+      setLogoPreview,
+      clearLogoPreview,
       submitRegister,
       editPlan,
       checkoutCanceled,

@@ -2,40 +2,51 @@
 
 import { useMemo } from "react";
 import Link from "@core/routing/link";
-import { ArrowRight, Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffectiveReducedMotion } from "@core/hooks/use-effective-reduced-motion";
+import { ChevronDown, ChevronRight, Moon, Sun } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useTheme } from "@core/providers/theme-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { Button } from "@core/ui/button";
 import { BRAND } from "@core/config/branding";
+import { AuthCampusBackdrop, type AuthCampusScene } from "@modules/auth/core";
+import type { SignupPhase } from "../../viewmodels/useSignupWizard";
+import "../../styles/signup-campus.css";
 
-// ═══════════════════════════════════════════════════════════════════════════
-// SignupShell — chrome shell for the Relay vNext signup wizard.
-//
-// `backdrop-blur` is used ONLY on the sticky header (and its progress band),
-// per DESIGN.md — never on cards/panels. Semantic z-index tokens (`z-header` >
-// `z-sticky` > `z-0`). Shell surface colors resolve via `--nx-*` CSS tokens
-// immediately on first paint (preventing SSR Dark→Light hydration flash).
-// ═══════════════════════════════════════════════════════════════════════════
+const SCRIPE_MARK_SRC = "/images/auth/scripe-mark-3d.webp";
 
-const CURRENT_YEAR = new Date().getFullYear();
+const STEPPER_PHASES = ["plan", "account", "verification", "workspace", "review"] as const;
+const STEPPER_LABELS: Record<(typeof STEPPER_PHASES)[number], string> = {
+  plan: "signup.steps.plan",
+  account: "signup.steps.account",
+  verification: "signup.steps.verify",
+  workspace: "signup.steps.workspace",
+  review: "signup.steps.review",
+};
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function getBandVariants(shouldReduce: boolean): Record<string, any> {
-  return {
-    hidden: { opacity: 0, height: 0 },
-    visible: {
-      opacity: 1,
-      height: "auto",
-      transition: shouldReduce ? { duration: 0 } : { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
-    },
-    exit: {
-      opacity: 0,
-      height: 0,
-      transition: shouldReduce ? { duration: 0 } : { duration: 0.18, ease: [0.4, 0, 1, 1] },
-    },
-  };
+/** Maps every signup wizard phase onto the corresponding Auth Campus backdrop scene. */
+export function getSceneForSignupPhase(phase?: SignupPhase): AuthCampusScene {
+  switch (phase) {
+    case "welcome":
+      return "landing";
+    case "discovery":
+      return "discovery";
+    case "plan":
+      return "plans";
+    case "account":
+    case "contact-sales":
+      return "account";
+    case "verification":
+      return "verify";
+    case "workspace":
+      return "workspace";
+    case "review":
+      return "review";
+    case "provisioning":
+    case "complete":
+      return "success";
+    default:
+      return "landing";
+  }
 }
 
 /**
@@ -44,139 +55,242 @@ function getBandVariants(shouldReduce: boolean): Record<string, any> {
 export interface SignupShellProps {
   /** Main stage content (the current phase). */
   children: React.ReactNode;
+  /** Current wizard phase — drives backdrop scene and topbar chrome. */
+  phase?: SignupPhase;
+  /** Explicit backdrop scene override (used by domain restriction or finalize screens). */
+  sceneOverride?: AuthCampusScene;
+  /** Optional discovery progress indicator (1-based index & total questions). */
+  discoveryProgress?: { current: number; total: number };
   /**
-   * Optional progress UI rendered in the sticky band beneath the header.
-   * Supplied only on phases that show a stepper (account → review). When
-   * omitted the band collapses to zero height. Placeholder slot for now.
+   * Optional progress UI slot preserved for compatibility with tests and callers.
+   * When phase is "plan", the centered campus pill stepper renders automatically in the topbar.
    */
   progressSlot?: React.ReactNode;
-  /**
-   * Optional human-readable phase label, surfaced to assistive tech on the
-   * progress band region. Falls back to a generic label.
-   */
+  /** Optional human-readable phase label surfaced to assistive tech. */
   phaseLabel?: string;
+  /** Hide topbar (used on Review which renders its own header inside the right panel, or Success). */
+  hideTopbar?: boolean;
 }
 
 /**
- * Presentation UI component rendering the signup shell.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus chrome shell for the SCRIPE institution signup flow.
+ * Wraps every signup phase in `[data-auth-campus]`, night/day photographic backdrop,
+ * phase-matched topbar, and uniform 44px bilingual + theme controls.
  */
-export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellProps) {
-  const { theme, toggleTheme, mounted } = useSignupTheme();
-  const { t, direction } = useI18n();
-  const shouldReduceMotion = useEffectiveReducedMotion();
+export function SignupShell({
+  children,
+  phase = "welcome",
+  sceneOverride,
+  discoveryProgress,
+  progressSlot,
+  phaseLabel,
+  hideTopbar = false,
+}: SignupShellProps) {
+  const { toggleTheme, mounted } = useSignupTheme();
+  const { resolvedTheme } = useTheme();
+  const { t, language, setLanguage, direction } = useI18n();
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
+  const isArabic = language === "ar";
+  const scene = sceneOverride ?? getSceneForSignupPhase(phase);
 
   const themeLabel = useMemo(
     () => (isDark ? t("signup.shell.themeToLight") : t("signup.shell.themeToDark")),
     [isDark, t],
   );
 
+  const handleToggleLanguage = () => {
+    setLanguage(isArabic ? "en" : "ar");
+  };
+
+  const showLandingBrandSplit = phase === "welcome";
+  const showEnterpriseBrand =
+    phase === "account" || phase === "verification" || phase === "contact-sales";
+  const showWorkspaceBrand = phase === "workspace";
+  const showDiscoveryTop = phase === "discovery";
+  const showPlansTop = phase === "plan";
+
+  const activeDiscoveryStep = discoveryProgress?.current ?? 1;
+  const totalDiscoverySteps = discoveryProgress?.total ?? 3;
+
   return (
     <div
-      className="signup-shell relative flex min-h-[100dvh] flex-col bg-nx-ground text-nx-ink"
+      data-auth-campus=""
+      data-auth-mode="platform"
+      data-theme={resolvedTheme}
       dir={direction}
+      className="screen auth-campus-scroll relative flex min-h-[100dvh] flex-col"
     >
+      <AuthCampusBackdrop scene={scene} />
+
       <a
         href="#signup-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-toast focus:rounded-nx-md focus:border focus:border-nx-accent focus:bg-nx-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-nx-ink focus:shadow-nx-modal focus:outline-none focus:shadow-nx-focus"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-toast focus:rounded-xl focus:border focus:border-nx-accent focus:bg-nx-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-nx-ink focus:shadow-nx-modal focus:outline-none"
       >
         {t("nav.skipToContent", { defaultValue: "Skip to content" })}
       </a>
-      {/* ═══ Ambient background — CSS-token radial wash (frame-0 Light/Dark accurate). ═══ */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(60% 50% at 80% 0%, color-mix(in srgb, var(--nx-accent) 6%, transparent) 0%, transparent 60%), radial-gradient(50% 45% at 0% 100%, color-mix(in srgb, var(--nx-info) 4%, transparent) 0%, transparent 55%)",
-        }}
-      />
 
-      {/* ════════════════════════════════════════════════════════════════════
-          HEADER — sticky, fixed 56px height.
-      ════════════════════════════════════════════════════════════════════ */}
-      <header className="sticky top-0 z-header flex h-14 items-center justify-between border-b border-nx-line bg-[color:color-mix(in_srgb,var(--nx-surface)_85%,transparent)] px-5 backdrop-blur-xl sm:px-8">
-        {/* ── Logo + wordmark ── */}
-        <Link
-          href="/"
-          aria-label={BRAND.name}
-          className="flex select-none items-center gap-2.5 rounded-nx-sm transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:shadow-nx-focus"
+      {!hideTopbar && !showPlansTop && (
+        <header
+          className={`topbar h-14 ${showDiscoveryTop ? "disc-top" : ""}`}
+          style={{ zIndex: 20 }}
+          aria-label={phaseLabel ?? t("signup.stepper.label")}
         >
-          <img
-            src="/brand/app-logo.svg"
-            alt={BRAND.name}
-            className="h-7 w-7 shrink-0"
-            width={28}
-            height={28}
-          />
-          <span className="text-[15px] font-semibold tracking-tight text-nx-ink">{BRAND.name}</span>
-        </Link>
-
-        {/* ── Trailing: theme toggle + sign-in ── */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={themeLabel}
-            title={themeLabel}
-            className="h-9 w-9 rounded-full border-nx-line bg-nx-raised text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink"
+          <Link
+            href="/"
+            aria-label={BRAND.name}
+            className="brand rounded-lg focus-visible:outline-none focus-visible:ring-2"
           >
-            {mounted ? (
-              isDark ? (
-                <Sun size={15} aria-hidden="true" />
-              ) : (
-                <Moon size={15} aria-hidden="true" />
-              )
+            <img src={SCRIPE_MARK_SRC} alt={BRAND.name} width={40} height={40} />
+            {showLandingBrandSplit ? (
+              <>
+                <div className="bname">{BRAND.name.toUpperCase()}</div>
+                <span className="inst-sep" aria-hidden="true" />
+                <div className="inst-lbl">{t("signup.shell.institutions")}</div>
+              </>
+            ) : showEnterpriseBrand ? (
+              <div>
+                <div className="bname">{BRAND.name.toUpperCase()}</div>
+                <div className="bsub">{t("signup.shell.enterprise")}</div>
+              </div>
+            ) : showWorkspaceBrand ? (
+              <>
+                <div className="bname">{BRAND.name.toUpperCase()}</div>
+                <span className="inst-sep" aria-hidden="true" />
+                <div className="inst-lbl">{t("signup.shell.enterpriseWorkspace")}</div>
+              </>
             ) : (
-              <span className="h-[15px] w-[15px]" aria-hidden="true" />
+              <div className="bname">{BRAND.name.toUpperCase()}</div>
             )}
-          </Button>
+          </Link>
 
-          <div className="flex items-center gap-1.5 text-[13px] text-nx-ink-3">
-            <span className="hidden sm:inline">{t("signup.header.haveAccount")}</span>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1 rounded-nx-sm font-semibold text-nx-accent transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:shadow-nx-focus"
+          {showDiscoveryTop && (
+            <div className="step-progress hidden sm:flex" aria-live="polite">
+              <span>
+                {t("signup.shell.stepOfTotal", {
+                  current: String(activeDiscoveryStep),
+                  total: String(totalDiscoverySteps),
+                })}
+              </span>
+              <span className="seg" aria-hidden="true">
+                {Array.from({ length: totalDiscoverySteps }, (_, i) => (
+                  <i key={i} className={i < activeDiscoveryStep ? "on" : undefined} />
+                ))}
+              </span>
+            </div>
+          )}
+
+          <div className="tools flex items-center gap-2.5">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleToggleLanguage}
+              aria-label={t("signup.shell.switchLanguage")}
+              className="pill-btn lang-btn h-11 min-h-[44px] px-3.5"
             >
-              <span>{t("signup.header.signIn")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+              <span>{isArabic ? t("signup.shell.langAr") : t("signup.shell.langEn")}</span>
+              <ChevronDown className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={themeLabel}
+              title={themeLabel}
+              className="circle-btn theme-btn h-11 min-h-[44px] w-11 min-w-[44px]"
+            >
+              {mounted ? (
+                isDark ? (
+                  <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+                )
+              ) : (
+                <Sun className="h-[18px] w-[18px] opacity-0" aria-hidden="true" />
+              )}
+            </Button>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
-      {/* ════════════════════════════════════════════════════════════════════
-          PROGRESS BAND — sticky beneath the header, animated height collapse.
-      ════════════════════════════════════════════════════════════════════ */}
-      <AnimatePresence initial={false}>
-        {progressSlot && (
-          <motion.section
-            key="signup-progress-band"
-            variants={getBandVariants(shouldReduceMotion)}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            aria-label={phaseLabel ?? t("signup.stepper.label")}
-            className="sticky top-14 z-sticky overflow-hidden border-b border-nx-line bg-[color:color-mix(in_srgb,var(--nx-raised)_85%,transparent)] backdrop-blur-xl"
-          >
-            {progressSlot}
-          </motion.section>
-        )}
-      </AnimatePresence>
+      {!hideTopbar && showPlansTop && (
+        <header
+          className="plans-top relative z-20 h-14 px-5 pt-6 sm:px-10"
+          aria-label={phaseLabel ?? t("signup.stepper.label")}
+        >
+          <Link href="/" aria-label={BRAND.name} className="brand">
+            <img src={SCRIPE_MARK_SRC} alt={BRAND.name} width={44} height={44} />
+          </Link>
 
-      {/* ═══ Stage ═══ */}
-      <main id="signup-content" className="relative z-0 flex flex-1 flex-col">
+          <nav className="steps-pill" aria-label={t("signup.stepper.label")}>
+            {STEPPER_PHASES.map((stepKey, idx) => {
+              const isCurrent = stepKey === "plan";
+              return (
+                <span key={stepKey} className="inline-flex items-center gap-2.5">
+                  {idx > 0 && (
+                    <ChevronRight className="chev flip" aria-hidden="true" />
+                  )}
+                  <span className={`sp ${isCurrent ? "cur" : ""}`}>
+                    <span className="n">{idx + 1}</span>
+                    <span className="t">{t(STEPPER_LABELS[stepKey])}</span>
+                  </span>
+                </span>
+              );
+            })}
+          </nav>
+
+          <div className="steps-pill-mobile" aria-live="polite">
+            <span className="n">1</span>
+            <span>
+              {t("signup.shell.stepOfTotal", { current: "1", total: "5" })}
+            </span>
+          </div>
+
+          <div className="tools flex items-center gap-2.5">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleToggleLanguage}
+              aria-label={t("signup.shell.switchLanguage")}
+              className="pill-btn lang-btn h-11 min-h-[44px] px-3.5"
+            >
+              <span>{isArabic ? t("signup.shell.langAr") : t("signup.shell.langEn")}</span>
+              <ChevronDown className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={themeLabel}
+              title={themeLabel}
+              className="circle-btn theme-btn h-11 min-h-[44px] w-11 min-w-[44px]"
+            >
+              {mounted ? (
+                isDark ? (
+                  <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+                )
+              ) : (
+                <Sun className="h-[18px] w-[18px] opacity-0" aria-hidden="true" />
+              )}
+            </Button>
+          </div>
+        </header>
+      )}
+
+      {/* Optional caller-supplied progressSlot when outside plans topbar */}
+      {progressSlot && !showPlansTop && (
+        <div className="relative z-10 w-full">{progressSlot}</div>
+      )}
+
+      <main id="signup-content" className="relative z-10 flex flex-1 flex-col">
         {children}
       </main>
-
-      {/* ═══ Footer ═══ */}
-      <footer className="relative z-0 py-6 text-center text-[11px] text-nx-ink-3">
-        © {CURRENT_YEAR} {BRAND.name} — {t("signup.copyright")}
-      </footer>
     </div>
   );
 }

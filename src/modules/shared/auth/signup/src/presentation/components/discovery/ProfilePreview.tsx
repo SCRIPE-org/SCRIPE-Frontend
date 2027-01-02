@@ -1,39 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Star } from "lucide-react";
-import { useSignupTheme } from "@core/providers/signup-theme";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check, Star } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { OnboardingQuestion } from "../../../domain/entities/OnboardingEntities";
 
-// ═══════════════════════════════════════════════════════════════════════════
-// ProfilePreview — the live "we're building your profile" panel.
-//
-// Reflects the user's answers back as human-readable chips, updating with each
-// pick. It reads the question label + the SELECTED option labels (both already
-// localized from the backend) and groups them per answered question, so the
-// reader literally watches their profile take shape. The first multi-select
-// pick wears a subtle "top" star, mirroring the option grid.
-//
-// Tone is calm and on-brand — a single restrained surface (NOT a glass card,
-// NOT a glow). It teases that a tailored recommendation is coming once they
-// finish; before any answer it shows a quiet, confident placeholder.
-//
-// Layout: a sidebar on desktop (trailing column of the stage), a compact inline
-// summary on mobile (the stage drops `variant="inline"`).
-//
-// Pure UI — questions + answers come from the viewmodel via props.
-// ═══════════════════════════════════════════════════════════════════════════
-
-function getChipTransition(shouldReduce: boolean) {
-  return shouldReduce ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const };
-}
+const SCRIPE_MARK_SRC = "/images/auth/scripe-mark-3d.webp";
 
 interface ProfileLine {
   questionKey: string;
   questionLabel: string;
-  /** Resolved option labels in selection order; first = top priority for multi. */
   values: { value: string; label: string }[];
   isMulti: boolean;
 }
@@ -41,23 +18,19 @@ interface ProfileLine {
 interface ProfilePreviewProps {
   /** Visible questions (ordered) — used to resolve labels + grouping. */
   questions: OnboardingQuestion[];
-  /** questionKey → selected option values. */
+  /** questionKey -> selected option values. */
   answers: Record<string, string[]>;
-  /** "sidebar" (desktop trailing column) or "inline" (mobile compact summary). */
+  /** Kept for compatibility with callers. */
   variant?: "sidebar" | "inline";
 }
 
 /**
- * Presentation UI component rendering the profile preview.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Right-rail `YOUR PROFILE` live summary card inside the Discovery campus panel.
  */
 export function ProfilePreview({ questions, answers }: ProfilePreviewProps) {
-  const { tokens } = useSignupTheme();
   const { t } = useI18n();
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const chipTransition = getChipTransition(prefersReducedMotion);
 
-  // Resolve each answered question into labelled chips, preserving pick order.
   const lines = useMemo<ProfileLine[]>(() => {
     return questions
       .map((q) => {
@@ -78,75 +51,67 @@ export function ProfilePreview({ questions, answers }: ProfilePreviewProps) {
       .filter((l): l is ProfileLine => l !== null);
   }, [questions, answers]);
 
-  const hasAnswers = lines.length > 0;
+  const primaryPick = lines[0]?.values[0]?.label ?? null;
 
   return (
-    <aside
-      aria-label={t("signup.discovery.stage.profileTitle")}
-      className="flex flex-col rounded-2xl p-6 sm:p-7"
-      style={{
-        background: tokens.surfaceCard,
-        border: tokens.borderCard,
-      }}
-    >
-      <div className="flex flex-col gap-1.5">
-        <h3 className="text-[0.9375rem] font-semibold" style={{ color: tokens.ink }}>
-          {t("signup.discovery.stage.profileTitle")}
-        </h3>
-        <p className="text-[0.8125rem] leading-relaxed" style={{ color: tokens.inkMuted }}>
-          {hasAnswers
-            ? t("signup.discovery.stage.profileBuilding")
-            : t("signup.discovery.stage.profileEmpty")}
-        </p>
+    <div aria-live="polite">
+      <div className="profile-card">
+        <img src={SCRIPE_MARK_SRC} alt="" width={34} height={34} />
+        <div className="min-w-0">
+          <div className="pn truncate">
+            {primaryPick ?? t("signup.discovery.stage.profileEmpty")}
+          </div>
+          {primaryPick && (
+            <div className="ps">{t("signup.discovery.stage.selected")}</div>
+          )}
+        </div>
+        {primaryPick && (
+          <span className="pt" aria-hidden="true">
+            <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+          </span>
+        )}
       </div>
 
-      <div className="mt-5 flex flex-col gap-4" aria-live="polite">
-        <AnimatePresence initial={false}>
-          {lines.map((line) => (
-            <motion.div
-              key={line.questionKey}
-              layout={!prefersReducedMotion}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={chipTransition}
-              className="flex flex-col gap-2"
-            >
-              <span className="text-[0.75rem] font-medium" style={{ color: tokens.inkFaint }}>
-                {line.questionLabel}
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {line.values.map((v, i) => {
-                  const isTop = line.isMulti && i === 0;
-                  return (
-                    <span
-                      key={v.value}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.8125rem] font-medium"
-                      style={{
-                        background: isTop ? `${tokens.accent}1f` : tokens.surfaceRaised,
-                        border: isTop ? tokens.borderActive : `1px solid ${tokens.border}`,
-                        color: isTop ? tokens.accent : tokens.ink,
-                      }}
-                    >
-                      {isTop && <Star size={11} strokeWidth={2.5} aria-hidden />}
-                      {v.label}
-                    </span>
-                  );
-                })}
-              </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-
-      {/* Tease the recommendation — a quiet promise, not a hero metric. */}
-      <div
-        className="mt-6 border-t pt-5 text-[0.8125rem] leading-relaxed"
-        style={{ borderColor: tokens.border, color: tokens.inkMuted }}
-      >
-        {t("signup.discovery.stage.profileTease")}
-      </div>
-    </aside>
+      {lines.length > 1 && (
+        <div className="mt-4 flex flex-col gap-3">
+          <AnimatePresence initial={false}>
+            {lines.slice(1).map((line) => (
+              <motion.div
+                key={line.questionKey}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                className="flex flex-col gap-1.5"
+              >
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink3)]">
+                  {line.questionLabel}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {line.values.map((v, i) => {
+                    const isTop = line.isMulti && i === 0;
+                    return (
+                      <span
+                        key={v.value}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--line2)] bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--ink)]"
+                      >
+                        {isTop && (
+                          <Star
+                            size={10}
+                            className="text-[var(--lime-text)]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {v.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+    </div>
   );
 }
 

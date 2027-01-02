@@ -39,14 +39,17 @@ export function buildA11yFocusCss(
   if (tokens["a11y.skipLink.enabled"] !== "false") {
     css.push(`/* ═══ Accessibility: Skip Link ═══ */
 .login-skip-link {
-  position: absolute; top: -100px; left: 16px; z-index: 9999;
+  position: fixed; top: -100px; inset-inline-start: 16px; z-index: 9999;
+  width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   padding: 12px 24px; background: ${safeFocusColor}; color: hsl(var(--primary-foreground));
   font-size: 14px; font-weight: 600; border-radius: 0 0 8px 8px;
   text-decoration: none; transition: top 0.15s ease-in-out;
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
-.login-skip-link:focus { top: 0 !important; outline: 2px solid currentColor; outline-offset: 2px; }
-[dir="rtl"] .login-skip-link { left: auto; right: 16px; }`);
+.login-skip-link:focus {
+  top: 0 !important; width: auto; height: auto; overflow: visible; clip-path: none;
+  outline: 2px solid currentColor; outline-offset: 2px;
+}`);
   }
 
   // 10. Highlight Focus/Hover
