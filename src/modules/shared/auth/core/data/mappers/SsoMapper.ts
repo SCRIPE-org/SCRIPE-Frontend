@@ -1,6 +1,14 @@
-import type { SsoCallbackResult, SsoProvider } from "../../domain/entities/SsoProvider";
+import type {
+  SsoCallbackResult,
+  SsoDiscoveryResult,
+  SsoProvider,
+} from "../../domain/entities/SsoProvider";
 import { SsoProvider as SsoProviderEntity } from "../../domain/entities/SsoProvider";
-import type { SsoCallbackResultDto, SsoProviderDto } from "../models/SsoModels";
+import type {
+  SsoCallbackResultDto,
+  SsoDiscoveryResultDto,
+  SsoProviderDto,
+} from "../models/SsoModels";
 
 export class SsoMapper {
   /** Maps an API provider DTO to the domain `SsoProvider` entity. */
@@ -49,6 +57,37 @@ export class SsoMapper {
       token: dto.token,
       providerKey: dto.providerKey,
       identityProviderId: dto.identityProviderId,
+    };
+  }
+
+  /** Maps a domain discovery DTO to `SsoDiscoveryResult`, sorting providers by `displayOrder`. */
+  static discoveryResultToDomain(
+    dto: SsoDiscoveryResultDto | null | undefined,
+    fallbackDomain: string,
+  ): SsoDiscoveryResult {
+    const normalizedFallback = fallbackDomain.trim().toLowerCase();
+    if (!dto || !dto.found) {
+      return {
+        found: false,
+        enforced: false,
+        tenantId: null,
+        tenantName: null,
+        domain: (dto?.domain ?? normalizedFallback).trim().toLowerCase(),
+        providers: [],
+      };
+    }
+
+    const providers = (dto.providers ?? [])
+      .map(SsoMapper.providerToDomain)
+      .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+
+    return {
+      found: providers.length > 0,
+      enforced: Boolean(dto.enforced) && providers.length > 0,
+      tenantId: dto.tenantId ?? null,
+      tenantName: dto.tenantName ?? null,
+      domain: (dto.domain ?? normalizedFallback).trim().toLowerCase(),
+      providers,
     };
   }
 }

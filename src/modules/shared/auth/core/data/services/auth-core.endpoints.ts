@@ -31,6 +31,7 @@ export const AUTH_CORE_ENDPOINTS = {
   },
   OIDC: {
     USER_PROVIDERS: `${V1}/auth/oidc/providers/user`,
+    DISCOVER: `${V1}/auth/oidc/discover`,
     START: `${V1}/auth/oidc/start`,
     CHALLENGE: `${V1}/auth/oidc/challenge`,
     CALLBACK: `${V1}/auth/oidc/callback`,

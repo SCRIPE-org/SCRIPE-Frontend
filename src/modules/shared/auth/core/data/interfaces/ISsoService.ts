@@ -1,4 +1,9 @@
-import type { SsoCallbackResultDto, SsoChallengeDto, SsoProviderDto } from "../models/SsoModels";
+import type {
+  SsoCallbackResultDto,
+  SsoChallengeDto,
+  SsoDiscoveryResultDto,
+  SsoProviderDto,
+} from "../models/SsoModels";
 
 export interface OidcChallengeParams {
   providerId: string;
@@ -27,6 +32,7 @@ export interface ISsoService {
     tenantId?: string | null;
     mode?: string | null;
   }): Promise<SsoProviderDto[]>;
+  discoverByDomain(domainOrEmail: string): Promise<SsoDiscoveryResultDto>;
   initiateOidcChallenge(params: OidcChallengeParams): Promise<SsoChallengeDto>;
   buildOidcStartUrl?(params: OidcChallengeParams): string;
   redeemHandoff?(params: {

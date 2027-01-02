@@ -66,3 +66,15 @@ export interface SsoCallbackResultDto {
   providerKey?: string;
   identityProviderId?: string;
 }
+
+/**
+ * Raw API DTO returned by `POST /api/v1/auth/oidc/discover`.
+ */
+export interface SsoDiscoveryResultDto {
+  found?: boolean | null;
+  enforced?: boolean | null;
+  tenantId?: string | null;
+  tenantName?: string | null;
+  domain?: string | null;
+  providers?: SsoProviderDto[] | null;
+}

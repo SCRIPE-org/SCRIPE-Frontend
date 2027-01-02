@@ -8,7 +8,12 @@ import type {
   SamlLoginUrlParams,
 } from "../interfaces/ISsoService";
 import type { IPublicApiService } from "@core/interfaces/public-api.interface";
-import type { SsoCallbackResultDto, SsoChallengeDto, SsoProviderDto } from "../models/SsoModels";
+import type {
+  SsoCallbackResultDto,
+  SsoChallengeDto,
+  SsoDiscoveryResultDto,
+  SsoProviderDto,
+} from "../models/SsoModels";
 import { AUTH_CORE_ENDPOINTS } from "./auth-core.endpoints";
 
 async function resolveConsumedSsoBrowserNonce(options?: {
@@ -53,6 +58,13 @@ export class SsoService implements ISsoService {
     });
     const providers = await this.api.get<SsoProviderDto[]>(url);
     return providers ?? [];
+  }
+
+  async discoverByDomain(domainOrEmail: string): Promise<SsoDiscoveryResultDto> {
+    const trimmed = domainOrEmail.trim();
+    return this.api.post<SsoDiscoveryResultDto>(AUTH_CORE_ENDPOINTS.OIDC.DISCOVER, {
+      domain: trimmed,
+    });
   }
 
   initiateOidcChallenge(params: OidcChallengeParams): Promise<SsoChallengeDto> {
