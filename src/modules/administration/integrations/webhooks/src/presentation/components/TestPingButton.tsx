@@ -79,7 +79,8 @@ export function TestPingButton({ onTest, isTesting, testResult, onDismiss }: Tes
                   variant="outline"
                   dir={testResult.statusCode ? "ltr" : undefined}
                   className={cn(
-                    "mt-0.5 py-0.5 font-mono text-xs tabular-nums leading-normal",
+                    "mt-0.5 py-0.5 text-xs leading-normal",
+                    testResult.statusCode > 0 && "font-mono tabular-nums",
                     testResult.statusCode >= 200 && testResult.statusCode < 300
                       ? "text-success"
                       : "text-destructive",
