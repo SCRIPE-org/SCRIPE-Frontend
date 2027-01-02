@@ -5,6 +5,7 @@ import { History } from "lucide-react";
 import { Card } from "@core/ui/card";
 import { LifecycleTimeline, type LifecycleTimelineItem } from "@core/ui/lifecycle-timeline";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import {
   localizeLifecycleNotes,
   localizeLifecycleReason,
@@ -18,7 +19,7 @@ interface EmployeeHistoryTabProps {
   dateLocale: string;
 }
 
-export function EmployeeHistoryTab({ vm, dateLocale }: EmployeeHistoryTabProps) {
+export function EmployeeHistoryTab({ vm, dateLocale: _dateLocale }: EmployeeHistoryTabProps) {
   const { t, language } = useI18n();
 
   const timelineItems: LifecycleTimelineItem[] = useMemo(
@@ -29,15 +30,15 @@ export function EmployeeHistoryTab({ vm, dateLocale }: EmployeeHistoryTabProps) 
           id: item.id,
           badgeLabel: badge.label,
           badgeTone: badge.tone,
-          effectiveDateLabel: new Date(item.effectiveDate).toLocaleDateString(dateLocale),
-          recordedDateLabel: new Date(item.createdAt).toLocaleDateString(dateLocale),
+          effectiveDateLabel: formatHrmsDate(item.effectiveDate, language),
+          recordedDateLabel: formatHrmsDate(item.createdAt, language),
           reason: localizeLifecycleReason(item.reason, t),
           notes: localizeLifecycleNotes(item.notes, t),
           previousSummary: localizeLifecycleSummary(item, "prev", language, t),
           newSummary: localizeLifecycleSummary(item, "new", language, t),
         };
       }),
-    [dateLocale, language, t, vm.history],
+    [language, t, vm.history],
   );
 
   return (

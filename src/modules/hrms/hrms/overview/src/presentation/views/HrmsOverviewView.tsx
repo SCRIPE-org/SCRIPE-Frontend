@@ -2,14 +2,13 @@
 
 import React from "react";
 import { Button } from "@core/ui/button";
-import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Skeleton } from "@core/ui/skeleton";
 import {
   RefreshCw,
   FileSpreadsheet,
   Building2,
-  Calendar,
   AlertCircle,
   LayoutDashboard,
 } from "lucide-react";
@@ -20,11 +19,12 @@ import { AttendanceSnapshotCard } from "../components/AttendanceSnapshotCard";
 import { CompensationOverviewCard } from "../components/CompensationOverviewCard";
 import { OperationalReportsModal } from "../components/OperationalReportsModal";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsTime, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
 export function HrmsOverviewView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const canViewReports = usePermission(HRMS_PERMISSIONS.HRMS_REPORT_VIEW);
   const vm = useHrmsOverviewViewModel();
 
@@ -46,7 +46,7 @@ export function HrmsOverviewView() {
             </p>
             {vm.lastUpdated && (
               <span className="inline-block mt-0.5 text-[11px] font-mono text-nx-ink-3">
-                {t("hrms.overview.lastUpdated") || "Updated"}: {vm.lastUpdated.toLocaleTimeString()}
+                {t("hrms.overview.lastUpdated") || "Updated"}: {formatHrmsTime(vm.lastUpdated, language)}
               </span>
             )}
           </div>
@@ -78,13 +78,14 @@ export function HrmsOverviewView() {
           </div>
 
           {/* As-Of Date Picker */}
-          <div className="relative">
-            <Calendar className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-nx-ink-3 pointer-events-none" />
-            <Input
-              type="date"
-              className="h-9 ps-8 pe-3 text-xs border-nx-line bg-nx-surface text-nx-ink font-mono"
+          <div className="w-[170px]">
+            <DatePicker
+              id="hrms-overview-as-of-date"
               value={vm.asOfDate}
-              onChange={(e) => vm.setAsOfDate(e.target.value)}
+              onChange={vm.setAsOfDate}
+              locale={getHrmsDateLocale(language)}
+              className="h-9 text-xs"
+              aria-label={t("hrms.overview.asOfDate")}
             />
           </div>
 

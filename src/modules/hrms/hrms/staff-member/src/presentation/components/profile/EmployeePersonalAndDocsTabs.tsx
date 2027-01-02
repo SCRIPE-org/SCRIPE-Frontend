@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -41,10 +41,12 @@ import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { Checkbox } from "@core/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import { renderEmployeeStatusBadge, type EmployeeProfileVm } from "./profile-types";
 
 interface Props {
@@ -52,7 +54,8 @@ interface Props {
 }
 
 export function EmployeePersonalAndDocsTabs({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [docToDelete, setDocToDelete] = useState<string | null>(null);
   return (
     <>
       {vm.activeTab === "personal" && (
@@ -104,7 +107,7 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     <span className="text-nx-ink-3">{t("staffMember.profile.dateOfBirth")}</span>
                     <span className="font-medium text-nx-ink">
                       {vm.personalRecord?.dateOfBirth
-                        ? new Date(vm.personalRecord.dateOfBirth).toLocaleDateString()
+                        ? formatHrmsDate(vm.personalRecord.dateOfBirth, language)
                         : "—"}
                     </span>
                   </div>
@@ -308,9 +311,10 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     </span>
                     <span className="font-medium text-nx-ink">
                       {vm.personalRecord?.medicalCertificateExpiryDate
-                        ? new Date(
+                        ? formatHrmsDate(
                             vm.personalRecord.medicalCertificateExpiryDate,
-                          ).toLocaleDateString()
+                            language,
+                          )
                         : t("staffMember.profile.noCertRecorded")}
                     </span>
                   </div>
@@ -420,13 +424,13 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                         {doc.issueDate && (
                           <span>
                             • {t("staffMember.documentsSection.issuedLabel")}:{" "}
-                            {new Date(doc.issueDate).toLocaleDateString()}
+                            {formatHrmsDate(doc.issueDate, language)}
                           </span>
                         )}
                         {doc.expiryDate && (
                           <span>
                             • {t("staffMember.documentsSection.expiresLabel")}:{" "}
-                            {new Date(doc.expiryDate).toLocaleDateString()}
+                            {formatHrmsDate(doc.expiryDate, language)}
                           </span>
                         )}
                       </div>
@@ -446,9 +450,10 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => vm.handleDeleteDocument(doc.id)}
+                        onClick={() => setDocToDelete(doc.id)}
                         className="h-8 px-2 text-destructive hover:bg-nx-raised"
                         title={t("staffMember.documentsSection.delete")}
+                        aria-label={t("staffMember.documentsSection.delete")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -458,6 +463,22 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
               </div>
             </Card>
           )}
+          <ConfirmationDialog
+            open={!!docToDelete}
+            onOpenChange={(open) => {
+              if (!open) setDocToDelete(null);
+            }}
+            title={t("staffMember.documentsSection.deleteConfirmTitle")}
+            description={t("staffMember.documentsSection.deleteConfirmPrompt")}
+            confirmText={t("staffMember.documentsSection.delete")}
+            cancelText={t("staffMember.documentsSection.cancelButton")}
+            variant="destructive"
+            onConfirm={() => {
+              if (!docToDelete) return;
+              void vm.handleDeleteDocument(docToDelete);
+              setDocToDelete(null);
+            }}
+          />
         </div>
       )}
     </>

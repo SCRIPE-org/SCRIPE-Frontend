@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Checkbox } from "@core/ui/checkbox";
@@ -29,13 +29,35 @@ export function FinalizeRunModal({
   const { t } = useI18n();
   const [notes, setNotes] = useState("");
   const [forceOverride, setForceOverride] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setNotes("");
+      setForceOverride(false);
+      setErrorMsg(null);
+      setIsSubmitting(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
+  const busy = isLoading || isSubmitting;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onConfirm(notes.trim() || undefined, forceOverride);
-    onClose();
+    if (busy) return;
+    setIsSubmitting(true);
+    setErrorMsg(null);
+    try {
+      await onConfirm(notes.trim() || undefined, forceOverride);
+      onClose();
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : t("hrms.payroll.finalizeError"));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -57,6 +79,11 @@ export function FinalizeRunModal({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          {errorMsg && (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              {errorMsg}
+            </div>
+          )}
           <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{t("hrms.payroll.finalizeWarning")}</span>
@@ -105,17 +132,17 @@ export function FinalizeRunModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              disabled={isLoading}
+              disabled={busy}
               className="border-nx-line text-nx-ink hover:bg-nx-raised"
             >
               {t("hrms.payroll.cancel")}
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || (needsReviewCount > 0 && !forceOverride)}
+              disabled={busy || (needsReviewCount > 0 && !forceOverride)}
               className="font-medium"
             >
-              {isLoading ? t("hrms.payroll.finalizing") : t("hrms.payroll.finalize")}
+              {busy ? t("hrms.payroll.finalizing") : t("hrms.payroll.finalize")}
             </Button>
           </DialogFooter>
         </form>

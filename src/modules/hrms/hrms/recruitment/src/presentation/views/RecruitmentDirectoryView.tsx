@@ -20,7 +20,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
   CellAvatar,
-  CellDate,
   CrudDetailDrawer,
   CrudStatusTabs,
   GenericWorkflowKanban,
@@ -32,8 +31,8 @@ import {
   type WorkflowKanbanConfig,
   type WorkflowKanbanStageConfig,
 } from "@core/crud";
-import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
@@ -55,7 +54,6 @@ const KANBAN_STAGE_CATEGORIES: Record<string, WorkflowKanbanStageConfig["categor
 export function RecruitmentDirectoryView() {
   const router = useRouter();
   const { t, language, direction } = useI18n();
-  const locale = resolveIntlLocale(language);
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const vm = useRecruitmentDirectoryViewModel();
 
@@ -199,15 +197,16 @@ export function RecruitmentDirectoryView() {
         sortable: true,
         priority: "detail",
         render: (_v, candidate) => (
-          <CellDate
-            value={candidate.applicationDate ?? undefined}
-            format="medium"
-            locale={locale}
-          />
+          <time
+            dateTime={candidate.applicationDate ?? undefined}
+            className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2"
+          >
+            {formatHrmsDate(candidate.applicationDate, language)}
+          </time>
         ),
       },
     ],
-    [language, locale, router, t],
+    [language, router, t],
   );
 
   const toolbarFilters = (
@@ -554,11 +553,12 @@ export function RecruitmentDirectoryView() {
                 <span className="text-xs text-nx-ink-3 block">
                   {t("recruitment.columns.appliedAt")}
                 </span>
-                <CellDate
-                  value={inspectingCandidate.applicationDate ?? undefined}
-                  format="medium"
-                  locale={locale}
-                />
+                <time
+                  dateTime={inspectingCandidate.applicationDate ?? undefined}
+                  className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2"
+                >
+                  {formatHrmsDate(inspectingCandidate.applicationDate, language)}
+                </time>
               </div>
             </div>
             <Button

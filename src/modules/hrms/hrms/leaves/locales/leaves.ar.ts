@@ -14,6 +14,13 @@ export const ar = {
       openingExample: "مثال، رصيد افتتاحي مُراجع من نظام الرواتب السابق",
       nationalHoliday: "اترك الحقل فارغًا للعطلة الوطنية",
       days: "أيام",
+      dayCount: "{count} يوم",
+      dayCount_zero: "0 يوم",
+      dayCount_one: "يوم واحد",
+      dayCount_two: "يومان",
+      dayCount_few: "{count} أيام",
+      dayCount_many: "{count} يوماً",
+      dayCount_other: "{count} يوم",
     },
     tabs: {
       balances: "الأرصدة السنوية",
@@ -50,6 +57,13 @@ export const ar = {
     },
     balances: {
       days: "أيام",
+      dayCount: "{count} يوم",
+      dayCount_zero: "0 يوم",
+      dayCount_one: "يوم واحد",
+      dayCount_two: "يومان",
+      dayCount_few: "{count} أيام",
+      dayCount_many: "{count} يوماً",
+      dayCount_other: "{count} يوم",
       noBalances: "لا توجد أرصدة إجازات مسجلة لهذه السنة المحددة.",
       columns: {
         employee: "الموظف",
@@ -127,12 +141,21 @@ export const ar = {
         actions: "الإجراءات",
       },
       allBranches: "وطنية (كافة الفروع)",
+      selectedBranch: "الفرع المحدد",
+      deleteTitle: "حذف العطلة الرسمية",
+      deleteConfirm: "هل أنت متأكد من حذف العطلة \"{name}\"؟",
       empty: "لا توجد عطلات رسمية مسجلة لهذه السنة الميلادية.",
     },
     scheduleAware: {
       calculating: "جارٍ احتساب أيام العمل استناداً إلى جدول العمل والعطلات الرسمية...",
       breakdownTitle: "تفصيل أيام العمل المحتسبة وفق الجدول",
-      chargeableDays: "{count} أيام خاضعة للخصم",
+      chargeableDays: "{count} يوم خاضع للخصم",
+      chargeableDays_zero: "0 يوم خاضع للخصم",
+      chargeableDays_one: "يوم واحد خاضع للخصم",
+      chargeableDays_two: "يومان خاضعان للخصم",
+      chargeableDays_few: "{count} أيام خاضعة للخصم",
+      chargeableDays_many: "{count} يوماً خاضعاً للخصم",
+      chargeableDays_other: "{count} يوم خاضع للخصم",
       calendarDays: "الأيام التقويمية",
       restDays: "أيام الراحة المستبعدة",
       holidays: "العطلات المستبعدة",
@@ -224,6 +247,13 @@ export const ar = {
         endDate: "تاريخ الانتهاء",
         totalDays: "إجمالي الأيام",
         calculated: "المحسوب: {days} أيام",
+        calculatedCount: "المحسوب: {count} يوم",
+        calculatedCount_zero: "المحسوب: 0 يوم",
+        calculatedCount_one: "المحسوب: يوم واحد",
+        calculatedCount_two: "المحسوب: يومان",
+        calculatedCount_few: "المحسوب: {count} أيام",
+        calculatedCount_many: "المحسوب: {count} يوماً",
+        calculatedCount_other: "المحسوب: {count} يوم",
         reason: "السبب / المبرر",
         reasonPlaceholder: "وضح سبب طلب الإجازة...",
         attachment: "المستند الداعم",
@@ -242,7 +272,35 @@ export const ar = {
         cancelDescription: "إلغاء طلب الإجازة. سيتم رد أي أيام مخصومة مسبقاً إلى رصيد الموظف السنوي.",
         balanceDebitWarning:
           "الموافقة ستؤدي تلقائياً إلى خصم {days} يوماً من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount:
+          "الموافقة ستؤدي تلقائياً إلى خصم {count} يوم من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount_zero:
+          "الموافقة ستؤدي تلقائياً إلى خصم 0 يوم من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount_one:
+          "الموافقة ستؤدي تلقائياً إلى خصم يوم واحد من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount_two:
+          "الموافقة ستؤدي تلقائياً إلى خصم يومين من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount_few:
+          "الموافقة ستؤدي تلقائياً إلى خصم {count} أيام من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount_many:
+          "الموافقة ستؤدي تلقائياً إلى خصم {count} يوماً من رصيد الإجازات السنوية للموظف.",
+        balanceDebitWarningCount_other:
+          "الموافقة ستؤدي تلقائياً إلى خصم {count} يوم من رصيد الإجازات السنوية للموظف.",
         balanceRefundNotice: "الإلغاء سيؤدي إلى رد {days} يوماً إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount:
+          "الإلغاء سيؤدي إلى رد {count} يوم إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount_zero:
+          "الإلغاء سيؤدي إلى رد 0 يوم إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount_one:
+          "الإلغاء سيؤدي إلى رد يوم واحد إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount_two:
+          "الإلغاء سيؤدي إلى رد يومين إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount_few:
+          "الإلغاء سيؤدي إلى رد {count} أيام إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount_many:
+          "الإلغاء سيؤدي إلى رد {count} يوماً إلى رصيد الإجازات السنوية للموظف.",
+        balanceRefundNoticeCount_other:
+          "الإلغاء سيؤدي إلى رد {count} يوم إلى رصيد الإجازات السنوية للموظف.",
         notesOptional: "ملاحظات الاعتماد (اختياري)",
         reasonRequired: "السبب (إلزامي)",
         approvalNotesPlaceholder: "أضف أي ملاحظات أو شروط خاصة للاعتماد...",
@@ -265,6 +323,13 @@ export const ar = {
         nonMonetaryFact: "حقيقة إدارية غير مالية",
         daysToSettle: "الأيام المراد تسويتها / خصمها",
         maxAllowed: "الحد الأقصى المسموح: {max} يوماً متبقياً",
+        maxAllowedCount: "الحد الأقصى المسموح: {count} يوم متبقٍ",
+        maxAllowedCount_zero: "الحد الأقصى المسموح: 0 يوم متبقٍ",
+        maxAllowedCount_one: "الحد الأقصى المسموح: يوم واحد متبقٍ",
+        maxAllowedCount_two: "الحد الأقصى المسموح: يومان متبقيان",
+        maxAllowedCount_few: "الحد الأقصى المسموح: {count} أيام متبقية",
+        maxAllowedCount_many: "الحد الأقصى المسموح: {count} يوماً متبقياً",
+        maxAllowedCount_other: "الحد الأقصى المسموح: {count} يوم متبقٍ",
         notes: "سبب / مرجع التسوية",
         notesPlaceholder: "توثيق مخالصة نهاية الخدمة أو تسوية ترك العمل أو رقم التذكرة...",
         invariantTitle: "قيد الامتثال المؤسسي",

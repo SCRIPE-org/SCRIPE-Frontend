@@ -212,6 +212,8 @@ export function CustomCalendar({
       onKeyDown={(event) => {
         if (event.defaultPrevented || event.key !== "Escape") return;
         event.preventDefault();
+        event.stopPropagation();
+        event.nativeEvent.stopImmediatePropagation();
         if (viewMode !== "calendar") setViewMode("calendar");
         else onClose?.();
       }}

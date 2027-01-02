@@ -1,5 +1,6 @@
 import type { IApiService } from "@core/interfaces/api.interface";
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import {
   LeaveTypeModel,
   PublicHolidayModel,
@@ -373,8 +374,8 @@ export class LeaveService implements ILeaveService {
     const horizon = daysAhead && daysAhead > 0 ? daysAhead : 30;
     const today = new Date();
     const end = new Date(today.getTime() + horizon * 24 * 60 * 60 * 1000);
-    const fromDate = today.toISOString().split("T")[0];
-    const toDate = end.toISOString().split("T")[0];
+    const fromDate = toLocalDateInputValue(today);
+    const toDate = toLocalDateInputValue(end);
     const url = buildUrl(LEAVE_ENDPOINTS.REPORTS_UPCOMING, {
       fromDate,
       toDate,

@@ -3,6 +3,7 @@ import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/cru
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
 import type { LeavePanelProps } from "./LeavePanelProps";
@@ -99,8 +100,9 @@ export function LeaveRequests({ vm }: LeavePanelProps) {
               key: "startDate",
               label: t("leaves.requests.columns.dates"),
               render: (_v, item) => (
-                <span className="text-nx-ink-2 font-mono" dir="ltr">
-                  {item.startDate} → {item.endDate}
+                <span className="text-nx-ink-2 font-mono tabular-nums" dir="ltr">
+                  {formatHrmsDate(item.startDate, language)} →{" "}
+                  {formatHrmsDate(item.endDate, language)}
                 </span>
               ),
             },
@@ -110,7 +112,7 @@ export function LeaveRequests({ vm }: LeavePanelProps) {
               align: "center",
               render: (_v, item) => (
                 <span className="font-mono font-bold text-sm text-nx-ink">
-                  {item.totalDays} {t("leaves.common.days")}
+                  {t("leaves.common.dayCount", { count: item.totalDays })}
                 </span>
               ),
             },

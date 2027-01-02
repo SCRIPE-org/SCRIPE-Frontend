@@ -67,6 +67,8 @@ export class PayrollMapper {
         paymentMethod: m.paymentMethod,
         paymentReportedAtUtc: m.paymentReportedAtUtc,
         notes: m.notes,
+        isRedacted: Boolean(m.isRedacted),
+        currency: m.currency,
       },
       employees,
     );

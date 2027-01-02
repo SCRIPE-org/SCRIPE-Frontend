@@ -1,11 +1,13 @@
 "use client";
 import { AlertCircle, FileText } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../../shared/utils/hrmsDateFormat";
 import type { EmployeeProfileVm } from "./profile-types";
 type Props = {
   vm: Pick<
@@ -20,7 +22,7 @@ type Props = {
   >;
 };
 export function CreateEmployeeContractDialog({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <Dialog open={vm.isCreateContractOpen} onOpenChange={vm.setIsCreateContractOpen}>
       <DialogContent className="max-w-2xl border-nx-line bg-nx-surface text-nx-ink">
@@ -103,16 +105,23 @@ export function CreateEmployeeContractDialog({ vm }: Props) {
               <Label htmlFor="contract-start" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.contracts.fields.startDate")} *
               </Label>
-              <Input
-                id="contract-start"
-                type="date"
-                value={vm.createContractForm.startDate}
-                onChange={(e) =>
-                  vm.setCreateContractForm((prev) => ({ ...prev, startDate: e.target.value }))
-                }
-                required
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="contract-start"
+                  value={vm.createContractForm.startDate}
+                  onChange={(val) =>
+                    vm.setCreateContractForm((prev) => ({ ...prev, startDate: val }))
+                  }
+                  maxDate={
+                    vm.createContractForm.contractType !== "IndefiniteTerm"
+                      ? vm.createContractForm.endDate || undefined
+                      : undefined
+                  }
+                  locale={getHrmsDateLocale(language)}
+                  required
+                  aria-label={t("staffMember.contracts.fields.startDate")}
+                />
+              </div>
             </div>
 
             <div>
@@ -120,31 +129,36 @@ export function CreateEmployeeContractDialog({ vm }: Props) {
                 {t("staffMember.contracts.fields.endDate")}{" "}
                 {vm.createContractForm.contractType === "IndefiniteTerm" ? "(N/A)" : "*"}
               </Label>
-              <Input
-                id="contract-end"
-                type="date"
-                value={vm.createContractForm.endDate}
-                disabled={vm.createContractForm.contractType === "IndefiniteTerm"}
-                onChange={(e) =>
-                  vm.setCreateContractForm((prev) => ({ ...prev, endDate: e.target.value }))
-                }
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="contract-end"
+                  value={vm.createContractForm.endDate}
+                  disabled={vm.createContractForm.contractType === "IndefiniteTerm"}
+                  onChange={(val) =>
+                    vm.setCreateContractForm((prev) => ({ ...prev, endDate: val }))
+                  }
+                  minDate={vm.createContractForm.startDate || undefined}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.contracts.fields.endDate")}
+                />
+              </div>
             </div>
 
             <div>
               <Label htmlFor="contract-signed" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.contracts.fields.signedDate")}
               </Label>
-              <Input
-                id="contract-signed"
-                type="date"
-                value={vm.createContractForm.signedDate}
-                onChange={(e) =>
-                  vm.setCreateContractForm((prev) => ({ ...prev, signedDate: e.target.value }))
-                }
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="contract-signed"
+                  value={vm.createContractForm.signedDate}
+                  onChange={(val) =>
+                    vm.setCreateContractForm((prev) => ({ ...prev, signedDate: val }))
+                  }
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.contracts.fields.signedDate")}
+                />
+              </div>
             </div>
           </div>
 
@@ -155,7 +169,7 @@ export function CreateEmployeeContractDialog({ vm }: Props) {
               </Label>
               <Input
                 id="contract-employer"
-                placeholder="e.g. SCRIPE Sports Academy LLC"
+                placeholder="e.g. Acme Contracting LLC"
                 value={vm.createContractForm.legalEmployerName}
                 onChange={(e) =>
                   vm.setCreateContractForm((prev) => ({
@@ -173,7 +187,7 @@ export function CreateEmployeeContractDialog({ vm }: Props) {
               </Label>
               <Input
                 id="contract-role"
-                placeholder="e.g. Senior Football Coach"
+                placeholder="e.g. Senior Site Engineer"
                 value={vm.createContractForm.jobTitle}
                 onChange={(e) =>
                   vm.setCreateContractForm((prev) => ({ ...prev, jobTitle: e.target.value }))

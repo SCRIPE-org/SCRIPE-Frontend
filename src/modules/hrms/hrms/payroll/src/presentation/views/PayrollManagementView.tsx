@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Card } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -8,6 +8,7 @@ import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate, formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { PayrollEmployeeSummary } from "../../domain/entities/PayrollEntities";
@@ -21,6 +22,7 @@ import {
   PayslipModal,
   EmployeeBreakdownDrawer,
 } from "../components";
+import { PayrollBankFilesDialog } from "../components/PayrollBankFilesDialog";
 import {
   Calendar,
   DollarSign,
@@ -34,16 +36,20 @@ import {
   FileSpreadsheet,
   Lock,
   CreditCard,
+  Landmark,
   Printer,
   ShieldCheck,
 } from "lucide-react";
 
 export function PayrollManagementView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const vm = usePayrollViewModel();
   const canCalculate = usePermission(HRMS_PERMISSIONS.PAYROLL_CALCULATE);
   const canApprove = usePermission(HRMS_PERMISSIONS.PAYROLL_APPROVE);
   const canViewSensitive = usePermission(HRMS_PERMISSIONS.PAYROLL_VIEW_SENSITIVE);
+  const canViewBankFiles = usePermission(HRMS_PERMISSIONS.PAYROLL_BANK_FILE_VIEW);
+  const canExportBankFiles = usePermission(HRMS_PERMISSIONS.PAYROLL_BANK_FILE_EXPORT);
+  const [isBankFilesOpen, setIsBankFilesOpen] = useState(false);
 
   const localizeStatus = useCallback(
     (status: string) => {
@@ -145,7 +151,7 @@ export function PayrollManagementView() {
             </Button>
           )}
 
-          {canCalculate && currentPeriod && (
+          {canCalculate && currentPeriod && currentPeriod.isOpen && !vm.selectedRun && (
             <Button size="sm" onClick={() => vm.setIsGenerateRunOpen(true)} className="font-medium">
               <RotateCw className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.generateDraft")}
@@ -155,15 +161,31 @@ export function PayrollManagementView() {
           {canApprove && vm.selectedRun && vm.selectedRun.isDraft && (
             <Button
               size="sm"
+              variant="outline"
               onClick={() => vm.setIsFinalizeOpen(true)}
-              className="bg-warning text-nx-on-fill hover:bg-warning/90 font-medium"
+              className="border-warning/40 bg-warning/10 text-warning hover:bg-warning/20 font-medium"
             >
               <Lock className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.finalize")}
             </Button>
           )}
 
-          {canApprove && vm.selectedRun && vm.selectedRun.isFinalized && (
+          {(canViewBankFiles || canExportBankFiles) && vm.selectedRun && vm.selectedRun.isFinalized && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsBankFilesOpen(true)}
+              className="border-nx-line text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+            >
+              <Landmark className="me-1.5 h-3.5 w-3.5" />
+              {t("hrms.payrollBankFiles.button")}
+            </Button>
+          )}
+
+          {canApprove &&
+            vm.selectedRun &&
+            vm.selectedRun.isFinalized &&
+            vm.selectedRun.paymentStatus !== "Reconciled" && (
             <Button
               size="sm"
               onClick={() => vm.setIsRecordPaymentOpen(true)}
@@ -196,7 +218,8 @@ export function PayrollManagementView() {
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                   {vm.periods.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.periodName} ({p.startDate} - {p.endDate})
+                      {p.periodName} ({formatHrmsDate(p.startDate, language)} -{" "}
+                      {formatHrmsDate(p.endDate, language)})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -208,11 +231,15 @@ export function PayrollManagementView() {
             <div className="flex items-center gap-4 text-xs text-nx-ink-2">
               <div>
                 <span className="text-nx-ink-3">{t("hrms.payroll.startDate")}: </span>
-                <span className="font-mono font-medium">{currentPeriod.startDate}</span>
+                <span className="font-mono font-medium" dir="ltr">
+                  {formatHrmsDate(currentPeriod.startDate, language)}
+                </span>
               </div>
               <div>
                 <span className="text-nx-ink-3">{t("hrms.payroll.endDate")}: </span>
-                <span className="font-mono font-medium">{currentPeriod.endDate}</span>
+                <span className="font-mono font-medium" dir="ltr">
+                  {formatHrmsDate(currentPeriod.endDate, language)}
+                </span>
               </div>
               <Badge
                 variant="outline"
@@ -245,38 +272,56 @@ export function PayrollManagementView() {
             ) : (
               <FileSpreadsheet className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             )}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div
-                className={`font-semibold uppercase tracking-wide ${
+                className={`font-semibold uppercase tracking-wide break-words ${
                   vm.selectedRun.isFinalized ? "text-success" : "text-primary"
                 }`}
               >
                 {vm.selectedRun.isFinalized
                   ? `${t("hrms.payroll.finalizedSnapshotTitle")}${
                       vm.selectedRun.finalizedAtUtc
-                        ? ` (${new Date(vm.selectedRun.finalizedAtUtc).toLocaleString()})`
+                        ? ` (${formatHrmsDateTime(vm.selectedRun.finalizedAtUtc, language)})`
                         : ""
                     }`
                   : t("hrms.payroll.notYetStatutorilyFinal")}
               </div>
-              <p className="mt-0.5 text-nx-ink-2">
+              <p className="mt-0.5 text-nx-ink-2 break-words">
                 {vm.selectedRun.isFinalized
                   ? t("hrms.payroll.finalizedSnapshotDesc", {
                       by: vm.selectedRun.finalizedBy || t("hrms.payroll.authorizedOperator"),
                     })
                   : t("hrms.payroll.draftNotice")}
               </p>
-              {vm.selectedRun.paymentReference && (
-                <div className="mt-2 flex items-center gap-2">
-                  <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
-                    {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
-                    {vm.selectedRun.paymentReference}
-                  </Badge>
-                  <span className="text-[11px] text-nx-ink-3">
-                    ({t("hrms.payroll.unverifiedNotice")})
-                  </span>
-                </div>
-              )}
+              {vm.selectedRun.paymentReference &&
+                (vm.selectedRun.paymentStatus === "Reconciled" ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="border-success/30 bg-success/10 text-success max-w-full whitespace-normal break-all text-start"
+                    >
+                      <CheckCircle2 className="me-1 h-3 w-3 inline" />
+                      {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
+                      {vm.selectedRun.paymentReference}
+                    </Badge>
+                    <span className="text-[11px] text-success">
+                      ({t("hrms.payroll.reconciledNotice")})
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="border-info/30 bg-info/10 text-info max-w-full whitespace-normal break-all text-start"
+                    >
+                      {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
+                      {vm.selectedRun.paymentReference}
+                    </Badge>
+                    <span className="text-[11px] text-nx-ink-3">
+                      ({t("hrms.payroll.unverifiedNotice")})
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
 
@@ -312,11 +357,12 @@ export function PayrollManagementView() {
               </div>
               <div className="mt-2">
                 <span className="font-mono text-xl font-bold text-nx-ink">
-                  EGP{" "}
-                  {vm.selectedRun.totalGrossEarnings.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {canViewSensitive && !vm.selectedRun.isRedacted
+                    ? `${vm.selectedRun.currency ?? "EGP"} ${vm.selectedRun.totalGrossEarnings.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
+                    : "••••••"}
                 </span>
                 <p className="text-[11px] text-nx-ink-3 mt-0.5">
                   {t("hrms.payroll.acrossStaffCount", { count: vm.selectedRun.totalStaffCount })}
@@ -335,11 +381,12 @@ export function PayrollManagementView() {
               </div>
               <div className="mt-2">
                 <span className="font-mono text-xl font-bold text-nx-ink">
-                  EGP{" "}
-                  {vm.selectedRun.totalNetPay.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {canViewSensitive && !vm.selectedRun.isRedacted
+                    ? `${vm.selectedRun.currency ?? "EGP"} ${vm.selectedRun.totalNetPay.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
+                    : "••••••"}
                 </span>
                 <p className="text-[11px] text-nx-ink-3 mt-0.5">
                   {t("hrms.payroll.netPayableAfterWithholdings")}
@@ -394,7 +441,7 @@ export function PayrollManagementView() {
                 onClick={() => vm.setFilterReviewOnly(!vm.filterReviewOnly)}
                 className={
                   vm.filterReviewOnly
-                    ? "bg-warning text-nx-on-fill hover:bg-warning/90 text-xs"
+                    ? "border-warning/50 bg-warning/15 text-warning hover:bg-warning/25 text-xs font-medium"
                     : "border-nx-line text-nx-ink hover:bg-nx-raised text-xs"
                 }
               >
@@ -622,6 +669,15 @@ export function PayrollManagementView() {
         isLoading={false}
         runNumber={vm.selectedRun?.runNumber}
       />
+
+      {isBankFilesOpen && (
+        <PayrollBankFilesDialog
+          open={isBankFilesOpen}
+          onOpenChange={setIsBankFilesOpen}
+          payrollRunId={vm.selectedRun?.id}
+          runNumber={vm.selectedRun?.runNumber}
+        />
+      )}
 
       <PayslipModal
         payslip={vm.selectedPayslip}

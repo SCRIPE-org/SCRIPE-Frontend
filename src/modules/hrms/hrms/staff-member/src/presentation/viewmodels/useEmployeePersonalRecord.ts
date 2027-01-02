@@ -22,7 +22,7 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
   const [editPersonalForm, setEditPersonalForm] = useState({
     dateOfBirth: "",
     gender: "",
-    nationality: "Egyptian",
+    nationality: "",
     maritalStatus: "Single",
     militaryStatus: "NotApplicable",
     nationalId: "",
@@ -64,7 +64,7 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
     setEditPersonalForm({
       dateOfBirth: personalRecord?.dateOfBirth ? personalRecord.dateOfBirth.split("T")[0] : "",
       gender: personalRecord?.gender || "",
-      nationality: personalRecord?.nationality || "Egyptian",
+      nationality: personalRecord?.nationality || "",
       maritalStatus: personalRecord?.maritalStatus || "Single",
       militaryStatus: personalRecord?.militaryStatus || "NotApplicable",
       nationalId: masked ? "" : personalRecord?.nationalId || "",
@@ -123,7 +123,9 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
 
     setIsSavingPersonal(true);
     try {
-      const updated = await personalRecordRepo.upsert(id, {
+      const isMasked = Boolean(personalRecord?.isMasked);
+      const clearFields: string[] = [];
+      const payload: Parameters<typeof personalRecordRepo.upsert>[1] = {
         dateOfBirth: editPersonalForm.dateOfBirth
           ? new Date(editPersonalForm.dateOfBirth).toISOString()
           : null,
@@ -131,16 +133,11 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
         nationality: editPersonalForm.nationality.trim() || null,
         maritalStatus: editPersonalForm.maritalStatus.trim() || null,
         militaryStatus: editPersonalForm.militaryStatus,
-        nationalId: nidValidation.normalized ?? null,
-        socialInsuranceNumber: editPersonalForm.socialInsuranceNumber.trim() || null,
-        taxId: editPersonalForm.taxId.trim() || null,
         emergencyContactName: editPersonalForm.emergencyContactName.trim() || null,
         emergencyContactRelationship: editPersonalForm.emergencyContactRelationship.trim() || null,
         emergencyContactPhone: emergencyPhoneValidation.normalized ?? null,
         dependentsCount: Number(editPersonalForm.dependentsCount) || 0,
         bankName: editPersonalForm.bankName.trim() || null,
-        bankAccountNumber: editPersonalForm.bankAccountNumber.trim() || null,
-        iban: editPersonalForm.iban.trim() || null,
         swiftCode: editPersonalForm.swiftCode.trim() || null,
         medicalFitnessStatus: editPersonalForm.medicalFitnessStatus,
         medicalCertificateExpiryDate: editPersonalForm.medicalCertificateExpiryDate
@@ -148,7 +145,46 @@ export function useEmployeePersonalRecord(id: string, isCurrent: () => boolean) 
           : null,
         medicalRestrictions: editPersonalForm.medicalRestrictions.trim() || null,
         notes: editPersonalForm.notes.trim() || null,
-      });
+      };
+
+      const applySensitiveField = (
+        field: "nationalId" | "socialInsuranceNumber" | "taxId" | "bankAccountNumber" | "iban",
+        submitted: string | null | undefined,
+        existingValue: string | null | undefined,
+      ) => {
+        const cleaned = submitted?.trim() ? submitted.trim() : null;
+        if (cleaned !== null) {
+          payload[field] = cleaned;
+          return;
+        }
+        // Masked records leave blank inputs untouched -> omit field so backend preserves stored value.
+        if (isMasked) return;
+        // Unmasked records: only emit explicit clear when a previously stored value was cleared by the user.
+        if (existingValue && existingValue.trim().length > 0) {
+          payload[field] = null;
+          clearFields.push(field);
+        }
+      };
+
+      applySensitiveField("nationalId", nidValidation.normalized, personalRecord?.nationalId);
+      applySensitiveField(
+        "socialInsuranceNumber",
+        editPersonalForm.socialInsuranceNumber,
+        personalRecord?.socialInsuranceNumber,
+      );
+      applySensitiveField("taxId", editPersonalForm.taxId, personalRecord?.taxId);
+      applySensitiveField(
+        "bankAccountNumber",
+        editPersonalForm.bankAccountNumber,
+        personalRecord?.bankAccountNumber,
+      );
+      applySensitiveField("iban", editPersonalForm.iban, personalRecord?.iban);
+
+      if (clearFields.length > 0) {
+        payload.clearFields = clearFields;
+      }
+
+      const updated = await personalRecordRepo.upsert(id, payload);
       setPersonalRecord(updated);
       setIsEditPersonalOpen(false);
     } catch (err: unknown) {

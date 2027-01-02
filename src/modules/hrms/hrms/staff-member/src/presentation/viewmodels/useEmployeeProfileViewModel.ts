@@ -4,6 +4,7 @@ import { useRouter } from "@core/routing/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { fromDateInputValue } from "@core/common/utils";
 import { hrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import type { EmploymentLifecycleChange } from "../../domain/entities/EmploymentLifecycleChange";
@@ -165,11 +166,13 @@ export function useEmployeeProfileViewModel(id: string) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Options
+  // Options (loaded lazily when an edit or lifecycle dialog opens)
   const [branches, setBranches] = useState<OptionItem[]>([]);
   const [jobDefinitions, setJobDefinitions] = useState<OptionItem[]>([]);
   const [jobGrades, setJobGrades] = useState<OptionItem[]>([]);
   const [managers, setManagers] = useState<OptionItem[]>([]);
+  const optionsLoadedForTenantRef = useRef<string | null>(null);
+  const [needsLookupOptions, setNeedsLookupOptions] = useState(false);
 
   // Edit Form
   const [formData, setFormData] = useState<EditEmployeeFormData>({
@@ -196,7 +199,7 @@ export function useEmployeeProfileViewModel(id: string) {
     };
   }, []);
   const isCurrent = useCallback(() => mounted.current, []);
-  const departments = useEmployeeDepartments(formData.homeBranchId);
+  const departments = useEmployeeDepartments(isEditOpen ? formData.homeBranchId : "");
   const latestProfileRequest = useRef(0);
   const requestEmployee = useCallback(async () => {
     if (!id || !isCurrent()) return;
@@ -234,8 +237,13 @@ export function useEmployeeProfileViewModel(id: string) {
   useEffect(() => {
     fetchProfile();
   }, [id, tenantId]);
-  // Load common lookup options
+  // Load lookup options lazily when an edit or lifecycle modal needs them (avoids 5 eager requests on view).
   useEffect(() => {
+    if (!needsLookupOptions) return;
+    const scopeKey = `${tenantScope}:${id}`;
+    if (optionsLoadedForTenantRef.current === scopeKey) return;
+    optionsLoadedForTenantRef.current = scopeKey;
+
     const loadOptions = async () => {
       try {
         const [branchList, jobDefList, jobGradeList, mgrList] = await Promise.all([
@@ -244,17 +252,19 @@ export function useEmployeeProfileViewModel(id: string) {
           repo.getJobGradeOptions(),
           repo.getManagerOptions(),
         ]);
+        if (!isCurrent()) return;
         setBranches(branchList);
         setJobDefinitions(jobDefList);
         setJobGrades(jobGradeList);
         setManagers(mgrList.filter((m: OptionItem) => m.id !== id));
       } catch (err) {
+        optionsLoadedForTenantRef.current = null;
         console.error("Failed to load options:", err);
       }
     };
 
-    loadOptions();
-  }, [id, repo]);
+    void loadOptions();
+  }, [needsLookupOptions, tenantScope, id, repo, isCurrent]);
 
   const employee = resolveProfileNames(
     record,
@@ -311,12 +321,32 @@ export function useEmployeeProfileViewModel(id: string) {
 
     try {
       const updatedFullName = formData.fullName.trim() || null;
-      const updatedFirstName = formData.firstName.trim() || updatedFullName || null;
-      const updatedLastName = formData.lastName.trim() || null;
+      const initialFullName = (
+        employee.fullName ||
+        `${employee.firstName ?? ""} ${employee.lastName ?? ""}`.trim()
+      ).trim();
+      const fullNameChanged = (updatedFullName ?? "") !== initialFullName;
+      let updatedFirstName = formData.firstName.trim() || updatedFullName || null;
+      let updatedLastName = formData.lastName.trim() || null;
+      if (fullNameChanged && updatedFullName) {
+        const splitIdx = updatedFullName.indexOf(" ");
+        updatedFirstName = splitIdx > 0 ? updatedFullName.slice(0, splitIdx).trim() : updatedFullName;
+        updatedLastName = splitIdx > 0 ? updatedFullName.slice(splitIdx + 1).trim() : "";
+      }
 
       const filteredAdditionalDepartmentIds = formData.additionalDepartmentIds.filter(
         (deptId) => deptId !== formData.primaryDepartmentId,
       );
+
+      const initialHireDate = employee.hireDate ? employee.hireDate.split("T")[0] : "";
+      const hireDateChanged = formData.hireDate !== initialHireDate;
+      const nextHireDateIso = hireDateChanged
+        ? formData.hireDate
+          ? fromDateInputValue(formData.hireDate)
+          : null
+        : employee.hireDate;
+
+      const nextIsActive = !["Inactive", "Ended", "Terminated"].includes(formData.status);
 
       await repo.update(employee.id, {
         fullName: updatedFullName,
@@ -324,7 +354,7 @@ export function useEmployeeProfileViewModel(id: string) {
         lastName: updatedLastName,
         email: formData.email.trim() || null,
         phone: formData.phone.trim() ? (phoneValidation.normalized ?? "") : "",
-        hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : null,
+        ...(hireDateChanged ? { hireDate: nextHireDateIso } : {}),
         homeBranchId: formData.homeBranchId || "",
         primaryDepartmentId: formData.primaryDepartmentId || "",
         additionalDepartmentIds: filteredAdditionalDepartmentIds,
@@ -332,7 +362,7 @@ export function useEmployeeProfileViewModel(id: string) {
         jobGradeId: formData.jobGradeId || "",
         directManagerId: formData.directManagerId || "",
         status: formData.status,
-        isActive: formData.status === "Active",
+        isActive: nextIsActive,
         rowVersion: employee.rowVersion ?? null,
       });
 
@@ -362,8 +392,10 @@ export function useEmployeeProfileViewModel(id: string) {
                     firstName: updatedFirstName,
                     lastName: updatedLastName,
                     email: formData.email.trim() || null,
-                    phone: formData.phone.trim() || null,
-                    hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : null,
+                    phone: formData.phone.trim()
+                      ? (phoneValidation.normalized ?? formData.phone.trim())
+                      : null,
+                    hireDate: nextHireDateIso,
                     homeBranchId: formData.homeBranchId || null,
                     homeBranchName: formData.homeBranchId
                       ? (selectedBranch?.name ?? item.homeBranchName)
@@ -434,7 +466,24 @@ export function useEmployeeProfileViewModel(id: string) {
     activeTab === "history" ? loadHistory : undefined,
     isCurrent,
   );
-  const transferDepartments = useEmployeeDepartments(lifecycle.transferForm.newHomeBranchId);
+  useEffect(() => {
+    if (
+      isEditOpen ||
+      lifecycle.isTransferOpen ||
+      lifecycle.isJobChangeOpen ||
+      lifecycle.isManagerChangeOpen
+    ) {
+      setNeedsLookupOptions(true);
+    }
+  }, [
+    isEditOpen,
+    lifecycle.isTransferOpen,
+    lifecycle.isJobChangeOpen,
+    lifecycle.isManagerChangeOpen,
+  ]);
+  const transferDepartments = useEmployeeDepartments(
+    lifecycle.isTransferOpen ? lifecycle.transferForm.newHomeBranchId : "",
+  );
   const contracts = useEmployeeContracts(id, isCurrent, employee);
   const personal = useEmployeePersonalRecord(id, isCurrent);
   const documents = useEmployeeDocuments(id, isCurrent);
@@ -455,6 +504,7 @@ export function useEmployeeProfileViewModel(id: string) {
         void leaves.loadLeaves();
         break;
       case "compensation":
+        void contracts.loadContracts();
         void pay.loadCompensation();
         void pay.loadCompensationComponents();
         break;

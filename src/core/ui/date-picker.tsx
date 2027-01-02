@@ -51,6 +51,8 @@ interface DatePickerProps {
   isDateDisabled?: (date: Date) => boolean;
   /** Optional visual variant override (defaults to "default"). */
   variant?: DatePickerVariant;
+  /** Explicit BCP-47 locale override for display formatting; defaults to `resolveIntlLocale(language)`. */
+  locale?: string;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-label"?: string;
   "aria-describedby"?: string;
@@ -143,6 +145,7 @@ export function DatePicker({
   maxDate,
   isDateDisabled,
   variant: variantProp,
+  locale: localeProp,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabelProp,
   "aria-describedby": ariaDescribedByProp,
@@ -259,7 +262,7 @@ export function DatePicker({
       }
 
       try {
-        const locale = resolveIntlLocale(language);
+        const locale = localeProp ?? resolveIntlLocale(language);
         const options: Intl.DateTimeFormatOptions = {
           day: "2-digit",
           month: "2-digit",
@@ -276,7 +279,7 @@ export function DatePicker({
         return t("common.invalidDate");
       }
     },
-    [language, type, t],
+    [language, localeProp, type, t],
   );
 
   const calendarId = `calendar-${id || "datepicker"}`;
@@ -373,7 +376,18 @@ export function DatePicker({
 
       if (event.key === "Escape") {
         if (event.defaultPrevented) return;
+        // Let CustomCalendar handle Escape inside its month/year listbox subview first.
+        const target = event.target as Node | null;
+        if (
+          target &&
+          calendarRef.current?.contains(target) &&
+          calendarRef.current.querySelector('[role="listbox"]')
+        ) {
+          return;
+        }
         event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
         setAnimateOpen(false);
         setShowCalendar(false);
         triggerRef.current?.focus();
@@ -414,12 +428,12 @@ export function DatePicker({
 
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("scroll", handleWindowScroll, true);
-    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("scroll", handleWindowScroll, true);
-      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [showCalendar]);
 

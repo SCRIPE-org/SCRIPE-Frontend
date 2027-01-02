@@ -9,6 +9,7 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../shared/utils/hrmsDateFormat";
 import {
   CANDIDATE_DOCUMENT_TYPES,
   type CandidateDocument,
@@ -80,16 +81,7 @@ export function CandidateDocumentsTab({
     }
   };
 
-  const formatDate = (iso?: string | null) => {
-    if (!iso) return "—";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString(language === "ar" ? "ar-EG" : "en-GB", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const formatDate = (iso?: string | null) => formatHrmsDate(iso, language);
 
   return (
     <div className="space-y-6">

@@ -118,6 +118,36 @@ export const workforceRoutes: readonly AppRouteManifestEntry[] = [
     requiresTenantContext: true,
   },
   {
+    pattern: "/hrms/projects",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/projects",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/daily-wages",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/daily-wages",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/project-costs",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/project-costs",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/employee-operations",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/employee-operations",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/statutory-compliance",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/statutory-compliance",
+    requiresTenantContext: true,
+  },
+  {
     pattern: "/organization/departments",
     binding: "menu_bound",
     menuRouteKey: "/organization/departments",

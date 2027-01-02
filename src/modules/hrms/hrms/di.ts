@@ -133,6 +133,18 @@ import { RecruitmentRepository } from "./recruitment/src/data/repositories/Recru
 import type { IRecruitmentService } from "./recruitment/src/domain/interfaces/IRecruitmentService";
 import type { IRecruitmentRepository } from "./recruitment/src/domain/interfaces/IRecruitmentRepository";
 
+// Contracting Operations (Projects, Sites, GPS, Daily Wages, Project Costs, Ops, Statutory, Bank Files)
+import {
+  ProjectsService,
+  ProjectsRepository,
+  type IProjectsRepository,
+} from "./projects/src/data/ProjectsData";
+import {
+  ContractingFinanceOpsService,
+  ContractingFinanceOpsRepository,
+  type IContractingFinanceOpsRepository,
+} from "./projects/src/data/ContractingFinanceOpsData";
+
 export interface HrmsContainer {
   // StaffMember
   staffMemberService: IStaffMemberService;
@@ -196,6 +208,9 @@ export interface HrmsContainer {
   // Recruitment & Interviews
   recruitmentService: IRecruitmentService;
   recruitmentRepository: IRecruitmentRepository;
+  // Contracting Operations
+  projectsRepository: IProjectsRepository;
+  contractingFinanceOpsRepository: IContractingFinanceOpsRepository;
 }
 
 let _container: HrmsContainer | null = null;
@@ -229,6 +244,8 @@ export function getHrmsContainer(): HrmsContainer {
     const hrmsOverviewService = new HrmsOverviewService(apiService);
     const payrollService = new PayrollService(apiService);
     const recruitmentService = new RecruitmentService(apiService);
+    const projectsService = new ProjectsService(apiService);
+    const contractingFinanceOpsService = new ContractingFinanceOpsService(apiService);
 
     _container = {
       // StaffMember
@@ -295,6 +312,11 @@ export function getHrmsContainer(): HrmsContainer {
       // Recruitment & Interviews
       recruitmentService,
       recruitmentRepository: new RecruitmentRepository(recruitmentService),
+      // Contracting Operations
+      projectsRepository: new ProjectsRepository(projectsService),
+      contractingFinanceOpsRepository: new ContractingFinanceOpsRepository(
+        contractingFinanceOpsService,
+      ),
     };
   }
 
@@ -387,5 +409,12 @@ export const hrmsContainer = {
   // Recruitment & Interviews
   get recruitmentRepository() {
     return getHrmsContainer().recruitmentRepository;
+  },
+  // Contracting Operations
+  get projectsRepository() {
+    return getHrmsContainer().projectsRepository;
+  },
+  get contractingFinanceOpsRepository() {
+    return getHrmsContainer().contractingFinanceOpsRepository;
   },
 };

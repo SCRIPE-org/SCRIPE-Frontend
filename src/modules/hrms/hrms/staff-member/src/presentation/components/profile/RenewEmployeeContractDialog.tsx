@@ -1,11 +1,13 @@
 "use client";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate, getHrmsDateLocale } from "../../../../../shared/utils/hrmsDateFormat";
 import type { EmployeeProfileVm } from "./profile-types";
 type Props = {
   vm: Pick<
@@ -21,7 +23,7 @@ type Props = {
   >;
 };
 export function RenewEmployeeContractDialog({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <Dialog open={vm.isRenewContractOpen} onOpenChange={vm.setIsRenewContractOpen}>
       <DialogContent className="max-w-2xl border-nx-line bg-nx-surface text-nx-ink">
@@ -55,7 +57,7 @@ export function RenewEmployeeContractDialog({ vm }: Props) {
               <span>
                 {t("staffMember.contracts.priorEnd")}:{" "}
                 {vm.selectedContract.endDate
-                  ? new Date(vm.selectedContract.endDate).toLocaleDateString()
+                  ? formatHrmsDate(vm.selectedContract.endDate, language)
                   : t("staffMember.contracts.indefinite")}
               </span>
             </div>
@@ -140,16 +142,23 @@ export function RenewEmployeeContractDialog({ vm }: Props) {
               <Label htmlFor="renew-start" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.contracts.fields.startDate")} *
               </Label>
-              <Input
-                id="renew-start"
-                type="date"
-                value={vm.renewContractForm.startDate}
-                onChange={(e) =>
-                  vm.setRenewContractForm((prev) => ({ ...prev, startDate: e.target.value }))
-                }
-                required
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="renew-start"
+                  value={vm.renewContractForm.startDate}
+                  onChange={(val) =>
+                    vm.setRenewContractForm((prev) => ({ ...prev, startDate: val }))
+                  }
+                  maxDate={
+                    vm.renewContractForm.contractType !== "IndefiniteTerm"
+                      ? vm.renewContractForm.endDate || undefined
+                      : undefined
+                  }
+                  locale={getHrmsDateLocale(language)}
+                  required
+                  aria-label={t("staffMember.contracts.fields.startDate")}
+                />
+              </div>
             </div>
 
             <div>
@@ -157,31 +166,36 @@ export function RenewEmployeeContractDialog({ vm }: Props) {
                 {t("staffMember.contracts.fields.endDate")}{" "}
                 {vm.renewContractForm.contractType === "IndefiniteTerm" ? "(N/A)" : "*"}
               </Label>
-              <Input
-                id="renew-end"
-                type="date"
-                value={vm.renewContractForm.endDate}
-                disabled={vm.renewContractForm.contractType === "IndefiniteTerm"}
-                onChange={(e) =>
-                  vm.setRenewContractForm((prev) => ({ ...prev, endDate: e.target.value }))
-                }
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="renew-end"
+                  value={vm.renewContractForm.endDate}
+                  disabled={vm.renewContractForm.contractType === "IndefiniteTerm"}
+                  onChange={(val) =>
+                    vm.setRenewContractForm((prev) => ({ ...prev, endDate: val }))
+                  }
+                  minDate={vm.renewContractForm.startDate || undefined}
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.contracts.fields.endDate")}
+                />
+              </div>
             </div>
 
             <div>
               <Label htmlFor="renew-signed" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.contracts.fields.signedDate")}
               </Label>
-              <Input
-                id="renew-signed"
-                type="date"
-                value={vm.renewContractForm.signedDate}
-                onChange={(e) =>
-                  vm.setRenewContractForm((prev) => ({ ...prev, signedDate: e.target.value }))
-                }
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="renew-signed"
+                  value={vm.renewContractForm.signedDate}
+                  onChange={(val) =>
+                    vm.setRenewContractForm((prev) => ({ ...prev, signedDate: val }))
+                  }
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.contracts.fields.signedDate")}
+                />
+              </div>
             </div>
           </div>
 

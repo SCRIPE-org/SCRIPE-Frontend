@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { EmployeeContractsAndPersonalDialogs } from "../components/profile/EmployeeContractsAndPersonalDialogs";
+import { EmployeeLifecycleDialogs } from "../components/profile/EmployeeLifecycleDialogs";
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,11 +10,17 @@ import { useEmployeeProfileViewModel } from "./useEmployeeProfileViewModel";
 import { en } from "../../../locales/staff-member.en";
 import { ar } from "../../../locales/staff-member.ar";
 
+const toastSuccess = vi.hoisted(() => vi.fn());
 const repo = vi.hoisted(() => ({
   upsert: vi.fn(),
   getHistory: vi.fn().mockResolvedValue([{ id: "change" }]),
   getById: vi.fn(),
   update: vi.fn(),
+  transfer: vi.fn(),
+  changeJob: vi.fn(),
+  changeManager: vi.fn(),
+  evaluateProbation: vi.fn(),
+  terminate: vi.fn(),
   getBranchOptions: vi.fn().mockResolvedValue([]),
   getJobDefinitionOptions: vi.fn().mockResolvedValue([]),
   getJobGradeOptions: vi.fn().mockResolvedValue([]),
@@ -50,7 +57,9 @@ vi.mock("@core/providers/tenant-context-provider", () => ({
   useCurrentTenantId: () => "tenant-a",
 }));
 vi.mock("@core/routing/navigation", () => ({ useRouter: () => ({}) }));
-vi.mock("@core/hooks/use-enhanced-toast", () => ({ useEnhancedToast: () => ({}) }));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({ success: toastSuccess }),
+}));
 let language: "ar" | "en" = "en";
 function translate(key: string) {
   return key
@@ -60,7 +69,19 @@ function translate(key: string) {
       language === "en" ? en : ar,
     );
 }
-vi.mock("@core/providers/i18n-provider", () => ({ useI18n: () => ({ language, t: translate }) }));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ language, direction: language === "ar" ? "rtl" : "ltr", t: translate }),
+}));
+vi.mock("@core/providers/settings-provider", () => ({
+  useSettings: () => ({
+    calendarStyle: "default",
+    datePickerStyle: "default",
+    borderRadius: "default",
+    inputStyle: "default",
+    buttonStyle: "default",
+    animationLevel: "default",
+  }),
+}));
 function staff(fullName: string) {
   return new StaffMember({ id: "shared", isActive: true, createdAt: "2025-01-01", fullName });
 }
@@ -102,7 +123,10 @@ describe("employee profile", () => {
           }),
       )
       .mockResolvedValueOnce([{ id: "new", name: "New" }]);
-    act(() => result.current.handleBranchChange("old"));
+    act(() => {
+      result.current.setIsEditOpen(true);
+      result.current.handleBranchChange("old");
+    });
     act(() => result.current.handleBranchChange("new"));
     await waitFor(() => expect(result.current.departments[0]?.id).toBe("new"));
     await act(async () => resolveOld([{ id: "old", name: "Old" }]));
@@ -241,4 +265,266 @@ describe("employee profile", () => {
       }
     },
   );
+
+  it("omits hireDate when editing only fullName and sends UTC-midnight ISO when explicitly changed", async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    const originalHireDate = "2026-12-26T00:00:00.000Z";
+    repo.getById.mockResolvedValue(
+      new StaffMember({
+        id: "emp-11",
+        isActive: true,
+        createdAt: "2026-12-26T00:00:00.000Z",
+        fullName: "Ahmed HRMS Test Updated",
+        hireDate: originalHireDate,
+      }),
+    );
+    repo.update.mockResolvedValue(undefined);
+
+    const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.employee?.hireDate).toBe(originalHireDate));
+
+    // Name-only edit omits hireDate so backend preserves persisted value
+    act(() => result.current.setFormData((form) => ({ ...form, fullName: "Ahmed Renamed" })));
+    await act(() => result.current.handleSave());
+    const nameOnlyPayload = repo.update.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(nameOnlyPayload.fullName).toBe("Ahmed Renamed");
+    expect(Object.prototype.hasOwnProperty.call(nameOnlyPayload, "hireDate")).toBe(false);
+
+    // Explicit hire date change sends UTC-midnight ISO via fromDateInputValue
+    act(() => result.current.setFormData((form) => ({ ...form, hireDate: "2026-12-28" })));
+    await act(() => result.current.handleSave());
+    const dateChangedPayload = repo.update.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(dateChangedPayload.hireDate).toBe("2026-12-28T00:00:00.000Z");
+  });
+
+  it.each([
+    ["en", "26/12/2026"],
+    ["ar", new Intl.DateTimeFormat("ar-EG", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(2026, 11, 26))],
+  ] as const)(
+    "renders Edit Employee hire date with localized DatePicker (%s -> %s)",
+    async (locale, expected) => {
+      language = locale;
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+      });
+      repo.getById.mockResolvedValue(
+        new StaffMember({
+          id: "emp-11",
+          isActive: true,
+          createdAt: "2026-12-26T00:00:00.000Z",
+          fullName: "Ahmed HRMS Test Updated",
+          hireDate: "2026-12-26T00:00:00.000Z",
+        }),
+      );
+      const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      try {
+        await waitFor(() => expect(result.current.employee).toBeTruthy());
+        act(() => result.current.openEditModal());
+        render(<EmployeeLifecycleDialogs vm={result.current} />);
+        const trigger = document.getElementById("edit-hire-date")!;
+        expect(trigger).toBeTruthy();
+        expect(trigger.getAttribute("role")).toBe("combobox");
+        expect(trigger.textContent).toContain(expected);
+        expect(trigger.textContent).not.toMatch(/Dec/i);
+      } finally {
+        language = "en";
+      }
+    },
+  );
+
+  it.each(["en", "ar"] as const)(
+    "renders all five lifecycle dialogs localized in %s with DD/MM/YYYY DatePickers and zero English leaks in Arabic",
+    async (locale) => {
+      language = locale;
+      const dict = (locale === "ar" ? ar : en).staffMember.profile;
+      const expectedDate =
+        locale === "ar"
+          ? new Intl.DateTimeFormat("ar-EG", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+            }).format(new Date(2026, 11, 26))
+          : "26/12/2026";
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+      });
+      repo.getById.mockResolvedValue(
+        new StaffMember({
+          id: "emp-11",
+          isActive: true,
+          createdAt: "2026-12-26T00:00:00.000Z",
+          fullName: "Ahmed HRMS Test Updated",
+          hireDate: "2026-12-26T00:00:00.000Z",
+        }),
+      );
+      const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      try {
+        await waitFor(() => expect(result.current.employee).toBeTruthy());
+        act(() => {
+          result.current.setTransferForm((f) => ({ ...f, effectiveDate: "2026-12-26" }));
+          result.current.setJobChangeForm((f) => ({ ...f, effectiveDate: "2026-12-26" }));
+          result.current.setManagerChangeForm((f) => ({ ...f, effectiveDate: "2026-12-26" }));
+          result.current.setProbationForm((f) => ({
+            ...f,
+            outcome: "Extended",
+            newProbationEndDate: "2026-12-26",
+          }));
+          result.current.setTerminateForm((f) => ({ ...f, endDate: "2026-12-26" }));
+        });
+
+        const ui = render(<EmployeeLifecycleDialogs vm={result.current} />);
+        const dialogs = [
+          [result.current.setIsTransferOpen, dict.transferModalTitle, "transfer-effective-date"],
+          [result.current.setIsJobChangeOpen, dict.jobChangeModalTitle, "job-effective-date"],
+          [result.current.setIsManagerChangeOpen, dict.managerChangeModalTitle, "mgr-effective-date"],
+          [result.current.setIsProbationOpen, dict.probationModalTitle, "probation-extended-date"],
+          [result.current.setIsTerminateOpen, dict.terminateModalTitle, "terminate-date"],
+        ] as const;
+
+        for (const [toggle, title, dateId] of dialogs) {
+          act(() => toggle(true));
+          ui.rerender(<EmployeeLifecycleDialogs vm={result.current} />);
+          const dialog = screen.getByRole("dialog", { name: title });
+          expect(dialog).toBeTruthy();
+
+          const dateTrigger = document.getElementById(dateId)!;
+          expect(dateTrigger).toBeTruthy();
+          expect(dateTrigger.getAttribute("role")).toBe("combobox");
+          expect(dateTrigger.textContent).toContain(expectedDate);
+          expect(dateTrigger.textContent).not.toMatch(/Dec/i);
+
+          if (locale === "ar") {
+            const text = dialog.textContent ?? "";
+            for (const leaked of [
+              "Change Job Definition",
+              "Classify as Official Promotion",
+              "Change Direct Manager",
+              "Evaluate Probation Outcome",
+              "Terminate Employment",
+              "Processing...",
+              "Update Position",
+              "Assign Manager",
+              "Save Evaluation",
+              "Confirm Termination",
+              "Select Job",
+              "Select Grade",
+              "Select Outcome",
+              "Select Reason",
+            ]) {
+              expect(text).not.toContain(leaked);
+            }
+          }
+
+          act(() => toggle(false));
+          ui.rerender(<EmployeeLifecycleDialogs vm={result.current} />);
+        }
+      } finally {
+        language = "en";
+      }
+    },
+  );
+
+  it("validates effective date, sends UTC-midnight ISO payloads, and fires localized success toasts", async () => {
+    toastSuccess.mockClear();
+    language = "ar";
+    repo.transfer.mockResolvedValue(undefined);
+    repo.changeJob.mockResolvedValue(undefined);
+    repo.changeManager.mockResolvedValue(undefined);
+    repo.evaluateProbation.mockResolvedValue(undefined);
+    repo.terminate.mockResolvedValue(undefined);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    repo.getById.mockResolvedValue(
+      new StaffMember({
+        id: "emp-11",
+        isActive: true,
+        createdAt: "2026-12-26T00:00:00.000Z",
+        fullName: "Ahmed HRMS Test Updated",
+        hireDate: "2026-12-26T00:00:00.000Z",
+      }),
+    );
+    const { result } = renderHook(() => useEmployeeProfileViewModel("emp-11"), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    try {
+      await waitFor(() => expect(result.current.employee).toBeTruthy());
+
+      // 1. Missing effectiveDate blocked on Change Job
+      act(() => result.current.setJobChangeForm((f) => ({ ...f, effectiveDate: "" })));
+      await act(() => result.current.handleExecuteJobChange());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.effectiveDateRequired);
+      expect(repo.changeJob).not.toHaveBeenCalled();
+
+      // 2. Missing effectiveDate blocked on Change Manager
+      act(() => result.current.setManagerChangeForm((f) => ({ ...f, effectiveDate: "" })));
+      await act(() => result.current.handleExecuteManagerChange());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.effectiveDateRequired);
+      expect(repo.changeManager).not.toHaveBeenCalled();
+
+      // 3. Missing effectiveDate blocked on Transfer
+      act(() =>
+        result.current.setTransferForm((f) => ({
+          ...f,
+          newHomeBranchId: "branch-1",
+          effectiveDate: "",
+        })),
+      );
+      await act(() => result.current.handleExecuteTransfer());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.effectiveDateRequired);
+      expect(repo.transfer).not.toHaveBeenCalled();
+
+      // 4. Probation Extended without end date blocked
+      act(() =>
+        result.current.setProbationForm({
+          outcome: "Extended",
+          newProbationEndDate: "",
+          notes: "",
+        }),
+      );
+      await act(() => result.current.handleExecuteProbation());
+      expect(result.current.actionError).toBe(ar.staffMember.profileErrors.probationEnd);
+      expect(repo.evaluateProbation).not.toHaveBeenCalled();
+
+      // 5. Valid Change Job submits UTC-midnight ISO and triggers Arabic success toast
+      act(() =>
+        result.current.setJobChangeForm((f) => ({
+          ...f,
+          newJobTitle: "Lead Engineer",
+          effectiveDate: "2026-12-28",
+          isPromotion: true,
+        })),
+      );
+      await act(() => result.current.handleExecuteJobChange());
+      expect(repo.changeJob).toHaveBeenCalledWith(
+        "emp-11",
+        expect.objectContaining({
+          newJobTitle: "Lead Engineer",
+          effectiveDate: "2026-12-28T00:00:00.000Z",
+          isPromotion: true,
+        }),
+      );
+      expect(toastSuccess).toHaveBeenCalledWith(ar.staffMember.profile.jobChangeSuccess);
+    } finally {
+      language = "en";
+    }
+  });
 });

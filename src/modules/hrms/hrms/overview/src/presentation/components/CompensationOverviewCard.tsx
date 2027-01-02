@@ -64,7 +64,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-primary/30 text-primary text-xs font-mono">
-              {assignedCount} Assigned
+              {t("hrms.overview.compAssignedBadge", { count: assignedCount })}
             </Badge>
             <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-xs font-mono">
               {compensation.currency}
@@ -79,16 +79,20 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
             <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
               <span>{t("hrms.overview.monthlySalaried") || "Monthly Salaried"}</span>
               <Badge className="border-primary/20 bg-primary/10 text-primary text-[10px] py-0 px-1.5 font-mono">
-                {compensation.monthlyHeadcount ?? 0} staff
+                {t("hrms.overview.compMonthlyBadge", { count: compensation.monthlyHeadcount ?? 0 })}
               </Badge>
             </div>
             <div className="mt-2 flex items-baseline gap-1">
               <span className="font-mono text-xl font-bold text-nx-ink">
                 {(compensation.totalMonthlyComparableBaseRate ?? 0).toLocaleString()}
               </span>
-              <span className="text-xs text-nx-ink-3">{compensation.currency} / mo</span>
+              <span className="text-xs text-nx-ink-3">
+                {t("hrms.overview.compPerMonth", { currency: compensation.currency })}
+              </span>
             </div>
-            <p className="text-[10px] text-nx-ink-3 mt-1">Aggregated Monthly Baseline</p>
+            <p className="text-[10px] text-nx-ink-3 mt-1">
+              {t("hrms.overview.compAggregatedMonthlySub")}
+            </p>
           </div>
 
           {/* Daily Wage Basis */}
@@ -105,7 +109,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
                 {t("hrms.overview.headcount") || "employees"}
               </span>
             </div>
-            <p className="text-[10px] text-nx-ink-3 mt-1">Paid on daily rate</p>
+            <p className="text-[10px] text-nx-ink-3 mt-1">{t("hrms.overview.compDailySub")}</p>
           </div>
 
           {/* Hourly Wage Basis */}
@@ -122,31 +126,35 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
                 {t("hrms.overview.headcount") || "employees"}
               </span>
             </div>
-            <p className="text-[10px] text-nx-ink-3 mt-1">Paid on hourly rate</p>
+            <p className="text-[10px] text-nx-ink-3 mt-1">{t("hrms.overview.compHourlySub")}</p>
           </div>
 
           {/* Unassigned Headcount — Clickable Link */}
           <Link
             href="/hrms/employees"
             className="rounded-lg border border-nx-line bg-nx-raised p-3 hover:border-warning/40 hover:bg-nx-raised-2 transition-all cursor-pointer group"
-            title="Open Directory to register compensation rates"
+            title={t("hrms.overview.compOpenDirTitle")}
           >
             <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
               <span className="group-hover:text-warning transition-colors">
-                {t("hrms.overview.unassignedBasis") || "Unassigned Basis"}
+                {t("hrms.overview.unassignedBasis")}
               </span>
-              <span className="text-[10px] text-warning font-mono">Pending</span>
+              <span className="text-[10px] text-warning font-mono">
+                {t("hrms.overview.compPendingBadge")}
+              </span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="font-mono text-2xl font-bold text-warning">
                 {compensation.unassignedHeadcount ?? 0}
               </span>
               <span className="text-xs text-nx-ink-3">
-                {t("hrms.overview.headcount") || "employees"}
+                {t("hrms.overview.headcount")}
               </span>
               <ChevronRight className="h-3.5 w-3.5 text-nx-ink-3 group-hover:text-warning transition-colors ms-auto rtl:rotate-180" aria-hidden="true" />
             </div>
-            <p className="text-[10px] text-nx-ink-3 mt-1">Requires rate registration</p>
+            <p className="text-[10px] text-nx-ink-3 mt-1">
+              {t("hrms.overview.compRequiresRateSub")}
+            </p>
           </Link>
         </div>
       </div>

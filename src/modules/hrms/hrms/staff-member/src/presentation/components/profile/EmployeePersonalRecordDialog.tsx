@@ -1,14 +1,34 @@
 "use client";
 import { AlertCircle, User } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Label } from "@core/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { isEgyptianNationality } from "@core/common/egypt-validation";
+import { isEgyptianNationality, validateEgyptNationalId } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../../shared/utils/hrmsDateFormat";
 import type { EmployeeProfileVm } from "./profile-types";
+
+function parseEgyptianNationalIdMeta(
+  nid: string,
+): { dateOfBirth: string; gender: "Male" | "Female" } | null {
+  const trimmed = nid.trim();
+  if (!validateEgyptNationalId(trimmed, "Egyptian").isValid || trimmed.length !== 14) {
+    return null;
+  }
+  const century = trimmed[0] === "2" ? 1900 : 2000;
+  const year = century + Number(trimmed.slice(1, 3));
+  const month = trimmed.slice(3, 5);
+  const day = trimmed.slice(5, 7);
+  const genderDigit = Number(trimmed[12]);
+  return {
+    dateOfBirth: `${year}-${month}-${day}`,
+    gender: genderDigit % 2 === 1 ? "Male" : "Female",
+  };
+}
 type Props = {
   vm: Pick<
     EmployeeProfileVm,
@@ -23,7 +43,7 @@ type Props = {
   >;
 };
 export function EmployeePersonalRecordDialog({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <Dialog open={vm.isEditPersonalOpen} onOpenChange={vm.setIsEditPersonalOpen}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto border-nx-line bg-nx-surface text-nx-ink">
@@ -51,15 +71,17 @@ export function EmployeePersonalRecordDialog({ vm }: Props) {
               <Label htmlFor="pers-dob" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.profile.dateOfBirth")}
               </Label>
-              <Input
-                id="pers-dob"
-                type="date"
-                value={vm.editPersonalForm.dateOfBirth}
-                onChange={(e) =>
-                  vm.setEditPersonalForm((p) => ({ ...p, dateOfBirth: e.target.value }))
-                }
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="pers-dob"
+                  value={vm.editPersonalForm.dateOfBirth}
+                  onChange={(val) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, dateOfBirth: val }))
+                  }
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.profile.dateOfBirth")}
+                />
+              </div>
             </div>
             <div>
               <Label htmlFor="pers-gender" className="text-xs font-medium text-nx-ink-2">
@@ -92,6 +114,7 @@ export function EmployeePersonalRecordDialog({ vm }: Props) {
               <Input
                 id="pers-nationality"
                 value={vm.editPersonalForm.nationality}
+                placeholder={t("staffMember.profile.nationalityPlaceholder")}
                 onChange={(e) =>
                   vm.setEditPersonalForm((p) => ({ ...p, nationality: e.target.value }))
                 }
@@ -176,9 +199,20 @@ export function EmployeePersonalRecordDialog({ vm }: Props) {
                     : "2900101..."
                 }
                 value={vm.editPersonalForm.nationalId}
-                onChange={(e) =>
-                  vm.setEditPersonalForm((p) => ({ ...p, nationalId: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextNid = e.target.value;
+                  vm.setEditPersonalForm((p) => {
+                    const updated = { ...p, nationalId: nextNid };
+                    if (isEgyptianNationality(p.nationality)) {
+                      const meta = parseEgyptianNationalIdMeta(nextNid);
+                      if (meta) {
+                        if (!p.dateOfBirth) updated.dateOfBirth = meta.dateOfBirth;
+                        if (!p.gender) updated.gender = meta.gender;
+                      }
+                    }
+                    return updated;
+                  });
+                }}
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono text-start"
               />
               {vm.personalRecord?.isMasked && vm.personalRecord.nationalId && (
@@ -404,18 +438,20 @@ export function EmployeePersonalRecordDialog({ vm }: Props) {
               <Label htmlFor="pers-cert-exp" className="text-xs font-medium text-nx-ink-2">
                 {t("staffMember.profile.fitnessCertExpiry")}
               </Label>
-              <Input
-                id="pers-cert-exp"
-                type="date"
-                value={vm.editPersonalForm.medicalCertificateExpiryDate}
-                onChange={(e) =>
-                  vm.setEditPersonalForm((p) => ({
-                    ...p,
-                    medicalCertificateExpiryDate: e.target.value,
-                  }))
-                }
-                className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-              />
+              <div className="mt-1">
+                <DatePicker
+                  id="pers-cert-exp"
+                  value={vm.editPersonalForm.medicalCertificateExpiryDate}
+                  onChange={(val) =>
+                    vm.setEditPersonalForm((p) => ({
+                      ...p,
+                      medicalCertificateExpiryDate: val,
+                    }))
+                  }
+                  locale={getHrmsDateLocale(language)}
+                  aria-label={t("staffMember.profile.fitnessCertExpiry")}
+                />
+              </div>
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="pers-restrictions" className="text-xs font-medium text-nx-ink-2">

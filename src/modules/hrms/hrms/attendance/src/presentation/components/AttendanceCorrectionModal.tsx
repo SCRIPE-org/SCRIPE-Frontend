@@ -4,11 +4,12 @@ import React, { useState } from "react";
 import { History, AlertCircle, Clock, CheckCircle2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
-import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate, formatHrmsDateTime, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import type {
   AttendanceRecord,
   AttendanceCorrectionHistory,
@@ -36,7 +37,7 @@ export function AttendanceCorrectionModal({
   isSubmitting,
   error,
 }: AttendanceCorrectionModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [newCheckInTime, setNewCheckInTime] = useState("");
   const [newCheckOutTime, setNewCheckOutTime] = useState("");
   const [reason, setReason] = useState("");
@@ -111,7 +112,8 @@ export function AttendanceCorrectionModal({
           <p className="text-xs text-nx-ink-2">
             {t("attendance.employee")}:{" "}
             <span className="font-semibold text-nx-ink">{record.staffMemberName}</span> (
-            {record.employeeCode}) • {t("attendance.date")}: {record.date}
+            {record.employeeCode}) • {t("attendance.date")}:{" "}
+            {formatHrmsDate(record.date, language)}
           </p>
         </DialogHeader>
 
@@ -157,22 +159,26 @@ export function AttendanceCorrectionModal({
               <Label className="text-xs text-nx-ink-2">
                 {t("attendance.correctionModal.newCheckIn")}
               </Label>
-              <Input
+              <DatePicker
                 type="datetime-local"
                 value={newCheckInTime}
-                onChange={(e) => setNewCheckInTime(e.target.value)}
-                className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono"
+                onChange={setNewCheckInTime}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("attendance.correctionModal.newCheckIn")}
+                className="text-xs"
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-nx-ink-2">
                 {t("attendance.correctionModal.newCheckOut")}
               </Label>
-              <Input
+              <DatePicker
                 type="datetime-local"
                 value={newCheckOutTime}
-                onChange={(e) => setNewCheckOutTime(e.target.value)}
-                className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono"
+                onChange={setNewCheckOutTime}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("attendance.correctionModal.newCheckOut")}
+                className="text-xs"
               />
             </div>
           </div>
@@ -229,7 +235,7 @@ export function AttendanceCorrectionModal({
                           {item.correctedByUserName ?? "Operator"}
                         </span>
                       </span>
-                      <span>{new Date(item.createdAt).toLocaleString()}</span>
+                      <span>{formatHrmsDateTime(item.createdAt, language)}</span>
                     </div>
                     <p className="text-nx-ink">
                       <span className="text-nx-ink-3">

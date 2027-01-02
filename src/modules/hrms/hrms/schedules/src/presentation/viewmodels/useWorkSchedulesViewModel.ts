@@ -74,10 +74,18 @@ export function useWorkSchedulesViewModel() {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (item: WorkSchedule) => {
+  const openEditModal = async (item: WorkSchedule) => {
     setEditingItem(item);
     setSaveError(null);
     setIsModalOpen(true);
+    try {
+      const full = await repo.getById(item.id);
+      if (full) {
+        setEditingItem(full);
+      }
+    } catch {
+      // Keep the hydrated list item if detail fetch fails
+    }
   };
 
   const handleSave = async (formData: WorkScheduleFormData) => {

@@ -15,6 +15,9 @@ import {
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
+import { formatDateLocal } from "@core/ui/calendar-dates";
+import { fromDateInputValue } from "@core/common/utils";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -22,6 +25,7 @@ import { Switch } from "@core/ui/switch";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { OptionItem } from "../../domain/interfaces/IStaffMemberService";
+import { getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import {
   validateHrmsPhone,
   getValidationErrorText,
@@ -65,11 +69,39 @@ export function QuickAddEmployeeModal({
   const [jobDefinitionId, setJobDefinitionId] = useState("");
   const [jobGradeId, setJobGradeId] = useState("");
   const [directManagerId, setDirectManagerId] = useState("");
-  const [hireDate, setHireDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [hireDate, setHireDate] = useState(() => formatDateLocal(new Date()));
   const [isActive, setIsActive] = useState(true);
+  const [showContracting, setShowContracting] = useState(false);
+  const [workerCategory, setWorkerCategory] = useState("0");
+  const [tradeSpecialty, setTradeSpecialty] = useState("");
+  const [subcontractorName, setSubcontractorName] = useState("");
+  const [subcontractReference, setSubcontractReference] = useState("");
+  const [isSubjectToSocialInsurance, setIsSubjectToSocialInsurance] = useState(true);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    setFullName("");
+    setEmail("");
+    setPhone("");
+    setHomeBranchId("");
+    setPrimaryDepartmentId("");
+    setJobDefinitionId("");
+    setJobGradeId("");
+    setDirectManagerId("");
+    setHireDate(formatDateLocal(new Date()));
+    setIsActive(true);
+    setShowContracting(false);
+    setWorkerCategory("0");
+    setTradeSpecialty("");
+    setSubcontractorName("");
+    setSubcontractReference("");
+    setIsSubjectToSocialInsurance(true);
+    setErrorMessage(null);
+    setIsSubmitting(false);
+  }, [isOpen]);
 
   const tenantScope = useCurrentTenantId() ?? "platform";
   const branchDepartmentsQuery = useQuery<OptionItem[]>({
@@ -122,12 +154,17 @@ export function QuickAddEmployeeModal({
         jobDefinitionId: jobDefinitionId || null,
         jobGradeId: jobGradeId || null,
         directManagerId: directManagerId || null,
-        hireDate: new Date(hireDate).toISOString(),
+        hireDate: fromDateInputValue(hireDate),
         isActive,
+        workerCategory: Number(workerCategory),
+        tradeSpecialty: tradeSpecialty.trim() || null,
+        subcontractorName: workerCategory === "2" ? subcontractorName.trim() || null : null,
+        subcontractReference: workerCategory === "2" ? subcontractReference.trim() || null : null,
+        isSubjectToSocialInsurance,
       };
 
       if (!onCreateEmployee) {
-        throw new Error("Employee creation handler is unavailable.");
+        throw new Error(t("staffMember.quickAdd.createError"));
       }
 
       const newId = await onCreateEmployee(payload);
@@ -136,9 +173,7 @@ export function QuickAddEmployeeModal({
       router.push(`/hrms/employees/${newId}`);
     } catch (err: unknown) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Failed to create employee profile. Please check requirements.";
+        err instanceof Error ? err.message : t("staffMember.quickAdd.createError");
       setErrorMessage(message);
     } finally {
       setIsSubmitting(false);
@@ -314,15 +349,16 @@ export function QuickAddEmployeeModal({
 
               {/* Hire Date */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-nx-ink-2">
+                <Label htmlFor="quick-add-hire-date" className="text-xs font-medium text-nx-ink-2">
                   {t("staffMember.quickAdd.hireDate")} <span className="text-destructive">*</span>
                 </Label>
-                <Input
-                  type="date"
+                <DatePicker
+                  id="quick-add-hire-date"
                   value={hireDate}
-                  onChange={(e) => setHireDate(e.target.value)}
+                  onChange={setHireDate}
+                  locale={getHrmsDateLocale(language)}
                   required
-                  className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
+                  aria-label={t("staffMember.quickAdd.hireDate")}
                 />
               </div>
 
@@ -337,6 +373,96 @@ export function QuickAddEmployeeModal({
                   </p>
                 </div>
                 <Switch checked={isActive} onCheckedChange={setIsActive} />
+              </div>
+
+              {/* Optional Collapsible Contracting Classification */}
+              <div className="sm:col-span-2 rounded-lg border border-nx-line">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowContracting((v) => !v)}
+                  className="flex h-auto w-full items-center justify-between rounded-lg px-3 py-2.5 text-start text-xs font-medium text-nx-ink hover:bg-nx-raised"
+                >
+                  <span>{t("staffMember.quickAdd.contractingSection")}</span>
+                  <span className="text-nx-ink-3">{showContracting ? "−" : "+"}</span>
+                </Button>
+                {showContracting && (
+                  <div className="grid grid-cols-1 gap-3 border-t border-nx-line p-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-nx-ink-2">
+                        {t("staffMember.quickAdd.workerCategory")}
+                      </Label>
+                      <Select value={workerCategory} onValueChange={setWorkerCategory}>
+                        <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                          <SelectItem value="0">
+                            {t("staffMember.quickAdd.workerCategories.regular")}
+                          </SelectItem>
+                          <SelectItem value="1">
+                            {t("staffMember.quickAdd.workerCategories.dailyWage")}
+                          </SelectItem>
+                          <SelectItem value="2">
+                            {t("staffMember.quickAdd.workerCategories.contractor")}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-nx-ink-2">
+                        {t("staffMember.quickAdd.tradeSpecialty")}
+                      </Label>
+                      <Input
+                        value={tradeSpecialty}
+                        onChange={(e) => setTradeSpecialty(e.target.value)}
+                        placeholder={t("staffMember.quickAdd.tradeSpecialtyPlaceholder")}
+                        dir="auto"
+                        maxLength={120}
+                        className="border-nx-line bg-nx-surface text-nx-ink"
+                      />
+                    </div>
+                    {workerCategory === "2" && (
+                      <>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-nx-ink-2">
+                            {t("staffMember.quickAdd.subcontractorName")}
+                          </Label>
+                          <Input
+                            value={subcontractorName}
+                            onChange={(e) => setSubcontractorName(e.target.value)}
+                            placeholder={t("staffMember.quickAdd.subcontractorNamePlaceholder")}
+                            dir="auto"
+                            maxLength={150}
+                            className="border-nx-line bg-nx-surface text-nx-ink"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-nx-ink-2">
+                            {t("staffMember.quickAdd.subcontractReference")}
+                          </Label>
+                          <Input
+                            value={subcontractReference}
+                            onChange={(e) => setSubcontractReference(e.target.value)}
+                            placeholder={t("staffMember.quickAdd.subcontractReferencePlaceholder")}
+                            dir="ltr"
+                            maxLength={80}
+                            className="border-nx-line bg-nx-surface text-nx-ink"
+                          />
+                        </div>
+                      </>
+                    )}
+                    <div className="sm:col-span-2 flex items-center justify-between rounded border border-nx-line px-3 py-2">
+                      <span className="text-xs text-nx-ink">
+                        {t("staffMember.quickAdd.subjectToSocialInsurance")}
+                      </span>
+                      <Switch
+                        checked={isSubjectToSocialInsurance}
+                        onCheckedChange={setIsSubjectToSocialInsurance}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

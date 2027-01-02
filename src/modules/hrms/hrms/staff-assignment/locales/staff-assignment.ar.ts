@@ -16,11 +16,16 @@ export const ar = {
       validTo: "ساري حتى",
     },
     placeholders: {
-      staffMemberId: "أدخل معرف الموظف",
-      organizationUnitId: "أدخل معرف الوحدة التنظيمية",
+      staffMemberId: "اختر الموظف...",
+      organizationUnitId: "ابحث واختر الفرع أو القسم",
       assignmentType: "مثال: أساسي، مؤقت، بالإنابة",
       validFrom: "اختر تاريخ البدء",
       validTo: "اختر تاريخ الانتهاء",
+    },
+    unitLabels: {
+      branchTag: "فرع",
+      departmentTag: "قسم",
+      unknownUnit: "وحدة تنظيمية",
     },
   },
 };

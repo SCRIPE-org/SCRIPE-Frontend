@@ -1,10 +1,12 @@
 "use client";
 import { AlertCircle, XCircle } from "lucide-react";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../../shared/utils/hrmsDateFormat";
 import type { EmployeeProfileVm } from "./profile-types";
 type Props = {
   vm: Pick<
@@ -20,7 +22,7 @@ type Props = {
   >;
 };
 export function TerminateEmployeeContractDialog({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <Dialog open={vm.isTerminateContractOpen} onOpenChange={vm.setIsTerminateContractOpen}>
       <DialogContent className="max-w-md border-nx-line bg-nx-surface text-nx-ink">
@@ -52,19 +54,26 @@ export function TerminateEmployeeContractDialog({ vm }: Props) {
             <Label htmlFor="contract-term-date" className="text-xs font-medium text-nx-ink-2">
               {t("staffMember.contracts.fields.terminationDate")} *
             </Label>
-            <Input
-              id="contract-term-date"
-              type="date"
-              value={vm.terminateContractForm.terminationDate}
-              onChange={(e) =>
-                vm.setTerminateContractForm((prev) => ({
-                  ...prev,
-                  terminationDate: e.target.value,
-                }))
-              }
-              required
-              className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
-            />
+            <div className="mt-1">
+              <DatePicker
+                id="contract-term-date"
+                minDate={
+                  vm.selectedContract?.startDate
+                    ? vm.selectedContract.startDate.split("T")[0]
+                    : undefined
+                }
+                value={vm.terminateContractForm.terminationDate}
+                onChange={(val) =>
+                  vm.setTerminateContractForm((prev) => ({
+                    ...prev,
+                    terminationDate: val,
+                  }))
+                }
+                locale={getHrmsDateLocale(language)}
+                required
+                aria-label={t("staffMember.contracts.fields.terminationDate")}
+              />
+            </div>
           </div>
 
           <div>

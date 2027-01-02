@@ -5,6 +5,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate, formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import type { EmployeePayslip } from "../../domain/entities/PayrollEntities";
 import { Printer, ShieldCheck, Building2, CheckCircle2 } from "lucide-react";
 
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   if (!isOpen) return null;
 
@@ -69,7 +70,8 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
                 <span className="text-xs text-nx-ink-3">{t("hrms.payroll.runNumber")}</span>
                 <p className="font-mono text-sm font-bold text-nx-ink">{payslip.runNumber}</p>
                 <span className="text-xs text-nx-ink-3">
-                  {payslip.periodName} ({payslip.startDate} - {payslip.endDate})
+                  {payslip.periodName} ({formatHrmsDate(payslip.startDate, language)} -{" "}
+                  {formatHrmsDate(payslip.endDate, language)})
                 </span>
               </div>
             </div>
@@ -84,14 +86,39 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
                     : "border-warning/30 bg-warning/10 text-warning"
                 }
               >
-                {payslip.runStatus}
+                {payslip.runStatus === "Finalized"
+                  ? t("hrms.payroll.statusFinalized")
+                  : payslip.runStatus === "NeedsReview"
+                    ? t("hrms.payroll.statusNeedsReview")
+                    : payslip.runStatus === "Draft"
+                      ? t("hrms.payroll.statusDraft")
+                      : payslip.runStatus}
               </Badge>
 
               {payslip.paymentReference && (
-                <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
+                <Badge
+                  variant="outline"
+                  className={
+                    payslip.paymentStatus === "Reconciled"
+                      ? "border-success/30 bg-success/10 text-success"
+                      : "border-info/30 bg-info/10 text-info"
+                  }
+                >
                   <CheckCircle2 className="me-1 h-3 w-3 inline" />
-                  {payslip.paymentMethod}: {payslip.paymentReference} (
-                  {t("hrms.payroll.unverifiedStatusLabel")})
+                  {payslip.paymentMethod === "BankTransfer"
+                    ? t("hrms.payroll.paymentMethodBankTransfer")
+                    : payslip.paymentMethod === "Cheque"
+                      ? t("hrms.payroll.paymentMethodCheque")
+                      : payslip.paymentMethod === "Cash"
+                        ? t("hrms.payroll.paymentMethodCash")
+                        : payslip.paymentMethod === "InstaPay"
+                          ? t("hrms.payroll.paymentMethodInstaPay")
+                          : payslip.paymentMethod}
+                  : {payslip.paymentReference} (
+                  {payslip.paymentStatus === "Reconciled"
+                    ? t("hrms.payroll.reconciledStatusLabel")
+                    : t("hrms.payroll.unverifiedStatusLabel")}
+                  )
                 </Badge>
               )}
             </div>
@@ -275,7 +302,7 @@ export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
             {/* Disclaimer & Footer */}
             <div className="border-t border-nx-line pt-4 text-center text-[11px] text-nx-ink-3">
               {t("hrms.payroll.generatedSecurelyFooter", {
-                date: new Date(payslip.generatedAtUtc).toLocaleString(),
+                date: formatHrmsDateTime(payslip.generatedAtUtc, language),
               })}
             </div>
 

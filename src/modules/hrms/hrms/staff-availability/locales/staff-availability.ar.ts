@@ -16,7 +16,7 @@ export const ar = {
       isAvailable: "متاح",
     },
     placeholders: {
-      staffMemberId: "أدخل معرف الموظف",
+      staffMemberId: "اختر الموظف...",
       dayOfWeek: "من 0 (الأحد) إلى 6 (السبت)",
       startTime: "مثال: 09:00",
       endTime: "مثال: 17:00",

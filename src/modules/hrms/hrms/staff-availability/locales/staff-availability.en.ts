@@ -16,7 +16,7 @@ export const en = {
       isAvailable: "Available",
     },
     placeholders: {
-      staffMemberId: "Enter the staff member's ID",
+      staffMemberId: "Select employee...",
       dayOfWeek: "0 (Sunday) to 6 (Saturday)",
       startTime: "e.g. 09:00",
       endTime: "e.g. 17:00",

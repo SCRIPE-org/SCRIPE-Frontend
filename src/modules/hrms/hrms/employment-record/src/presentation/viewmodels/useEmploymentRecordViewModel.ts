@@ -32,10 +32,14 @@ export function useEmploymentRecordViewModel() {
         label: staff.employeeCode
           ? `${staff.employeeCode} — ${staff.displayName}`
           : staff.displayName,
+        isActive: staff.isActive,
       }));
     },
     staleTime: 60 * 1000,
   });
+
+  const allStaffOptions = staffOptionsQuery.data ?? [];
+  const activeStaffOptions = allStaffOptions.filter((opt) => opt.isActive);
 
   const vm = useCrudViewModel(
     ["employmentRecord", tenantScope],
@@ -75,6 +79,7 @@ export function useEmploymentRecordViewModel() {
 
   return {
     vm,
-    staffOptions: staffOptionsQuery.data ?? [],
+    staffOptions: allStaffOptions,
+    activeStaffOptions,
   };
 }

@@ -233,6 +233,28 @@ describe("DatePicker dialog focus trap and Escape restoration", () => {
     expect(trigger).toHaveFocus();
   });
 
+  it("stops Escape propagation so an open calendar does not dismiss a parent dialog (DEF-QA-012)", () => {
+    const parentEscape = vi.fn();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") parentEscape(e);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    try {
+      render(<DatePicker id="d" value="2026-03-15" onChange={vi.fn()} />);
+      openByKeyboard();
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toBeInTheDocument();
+      expect(dialog.querySelector('[role="listbox"]')).toBeNull();
+
+      fireEvent.keyDown(tabStops()[0], { key: "Escape" });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(parentEscape).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener("keydown", onKeyDown);
+    }
+  });
+
   it("backs out of month view on first Escape before closing on second Escape", () => {
     render(<DatePicker id="d" value="2026-03-15" onChange={vi.fn()} />);
     const trigger = openByKeyboard();
@@ -405,5 +427,30 @@ describe("Calendar view and date constraints", () => {
         String(today.getDate()).padStart(2, "0"),
       ].join("-"),
     );
+  });
+});
+
+describe("DatePicker locale override formatting", () => {
+  it("formats DD/MM/YYYY when locale='en-GB' is provided", () => {
+    mockDirection = "ltr";
+    render(<DatePicker id="d" value="2026-12-25" locale="en-GB" onChange={vi.fn()} />);
+    expect(screen.getByRole("combobox")).toHaveTextContent("25/12/2026");
+  });
+
+  it("formats Arabic DD/MM/YYYY when locale='ar-EG' is provided", () => {
+    mockDirection = "rtl";
+    render(<DatePicker id="d" value="2026-12-25" locale="ar-EG" onChange={vi.fn()} />);
+    const expected = new Intl.DateTimeFormat("ar-EG", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date(2026, 11, 25));
+    expect(screen.getByRole("combobox")).toHaveTextContent(expected);
+  });
+
+  it("preserves default resolveIntlLocale(language) formatting when locale is omitted", () => {
+    mockDirection = "ltr";
+    render(<DatePicker id="d" value="2026-12-25" onChange={vi.fn()} />);
+    expect(screen.getByRole("combobox")).toHaveTextContent("12/25/2026");
   });
 });

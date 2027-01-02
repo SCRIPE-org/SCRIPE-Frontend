@@ -45,6 +45,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate } from "../../../../../shared/utils/hrmsDateFormat";
 import { renderEmployeeStatusBadge, type EmployeeProfileVm } from "./profile-types";
 
 interface Props {
@@ -52,7 +53,7 @@ interface Props {
 }
 
 export function EmployeeContractsTab({ vm }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   return (
     <>
       {vm.activeTab === "contracts" && (
@@ -204,7 +205,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                         <span className="font-medium">
                           {t("staffMember.contracts.expiringSoonPrefix")}{" "}
                           {activeContract.endDate
-                            ? new Date(activeContract.endDate).toLocaleDateString()
+                            ? formatHrmsDate(activeContract.endDate, language)
                             : "—"}{" "}
                           {t("staffMember.contracts.expiringSoonSuffix")}
                         </span>
@@ -217,7 +218,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                         <span className="font-medium">
                           {t("staffMember.contracts.expiredPrefix")}
                           {activeContract.endDate
-                            ? new Date(activeContract.endDate).toLocaleDateString()
+                            ? formatHrmsDate(activeContract.endDate, language)
                             : "—"}
                           {t("staffMember.contracts.expiredSuffix")}
                         </span>
@@ -231,16 +232,16 @@ export function EmployeeContractsTab({ vm }: Props) {
                           {t("staffMember.contracts.effectivePeriod")}
                         </span>
                         <span className="font-medium text-nx-ink text-sm">
-                          {new Date(activeContract.startDate).toLocaleDateString()}
+                          {formatHrmsDate(activeContract.startDate, language)}
                           {" → "}
                           {activeContract.endDate
-                            ? new Date(activeContract.endDate).toLocaleDateString()
+                            ? formatHrmsDate(activeContract.endDate, language)
                             : t("staffMember.contracts.indefinite")}
                         </span>
                         {activeContract.signedDate && (
                           <span className="block text-[11px] text-nx-ink-3 mt-1">
                             {t("staffMember.contracts.signed")}:{" "}
-                            {new Date(activeContract.signedDate).toLocaleDateString()}
+                            {formatHrmsDate(activeContract.signedDate, language)}
                           </span>
                         )}
                       </div>
@@ -254,10 +255,9 @@ export function EmployeeContractsTab({ vm }: Props) {
                           {t("staffMember.contracts.hrsPerWeek").replace("{count}", "").trim()}
                         </span>
                         <span className="block text-[11px] text-nx-ink-3 mt-1">
-                          {t("staffMember.contracts.noticeDays").replace(
-                            "{days}",
-                            String(activeContract.noticePeriodDays ?? 30),
-                          )}
+                          {t("staffMember.contracts.noticeDaysCount", {
+                            count: activeContract.noticePeriodDays ?? 30,
+                          })}
                         </span>
                       </div>
 
@@ -405,9 +405,9 @@ export function EmployeeContractsTab({ vm }: Props) {
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-nx-ink-3">
                               <span>
                                 {t("staffMember.contracts.period")}:{" "}
-                                {new Date(c.startDate).toLocaleDateString()} →{" "}
+                                {formatHrmsDate(c.startDate, language)} →{" "}
                                 {c.endDate
-                                  ? new Date(c.endDate).toLocaleDateString()
+                                  ? formatHrmsDate(c.endDate, language)
                                   : t("staffMember.contracts.indefinite")}
                               </span>
                               {c.legalEmployerName && (
@@ -444,7 +444,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                               )}
                               <span className="text-[10px] text-nx-ink-3">
                                 {t("staffMember.contracts.recorded")}{" "}
-                                {new Date(c.createdAt).toLocaleDateString()}
+                                {formatHrmsDate(c.createdAt, language)}
                               </span>
                             </div>
 

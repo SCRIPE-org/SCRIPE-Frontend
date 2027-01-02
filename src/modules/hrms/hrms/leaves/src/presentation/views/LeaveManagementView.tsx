@@ -28,13 +28,17 @@ function LeaveWorkspace({ access }: { access: ReturnType<typeof useLeaveAccess> 
       ) : (
         <>
           <LeaveToolbar vm={vm} />
-          <div className="flex border-b border-nx-line gap-2 pb-px overflow-x-auto">
+          <div
+            role="tablist"
+            className="flex border-b border-nx-line gap-2 pb-px overflow-x-auto"
+          >
             {leaveTabs
               .filter((tab) => vm.tabs[tab])
               .map((tab) => (
                 <Button
                   key={tab}
-                  aria-pressed={vm.activeTab === tab}
+                  role="tab"
+                  aria-selected={vm.activeTab === tab}
                   variant={vm.activeTab === tab ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => vm.setActiveTab(tab)}

@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { downloadBlobFile } from "@core/common/file-download";
+import { toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import { hrmsContainer } from "../../../../di";
 import type { StaffDocument } from "../../domain/entities/StaffDocument";
 
@@ -24,7 +25,7 @@ export function useEmployeeDocuments(id: string, isCurrent: () => boolean) {
     fileName: "",
     fileSize: 1024000,
     mimeType: "application/pdf",
-    issueDate: new Date().toISOString().split("T")[0],
+    issueDate: toLocalDateInputValue(),
     expiryDate: "",
     isConfidential: true,
     notes: "",
@@ -55,7 +56,7 @@ export function useEmployeeDocuments(id: string, isCurrent: () => boolean) {
       fileName: "",
       fileSize: 1024000,
       mimeType: "application/pdf",
-      issueDate: new Date().toISOString().split("T")[0],
+      issueDate: toLocalDateInputValue(),
       expiryDate: "",
       isConfidential: true,
       notes: "",
@@ -100,7 +101,7 @@ export function useEmployeeDocuments(id: string, isCurrent: () => boolean) {
       await documentRepo.delete(docId);
       await loadDocuments();
     } catch (err: unknown) {
-      console.error("Failed to delete document:", err);
+      toastError(err instanceof Error ? err.message : t("staffMember.documentsSection.deleteFailed"));
     }
   };
 

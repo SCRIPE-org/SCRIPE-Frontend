@@ -15,6 +15,12 @@ import { EmployeeBreakdownDrawer } from "./components/EmployeeBreakdownDrawer";
 
 let currentLocale: "en" | "ar" = "ar";
 let mockVmState: Record<string, unknown> = {};
+let mockHasPermission = false;
+
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => mockHasPermission,
+  usePermissions: () => ({ has: () => mockHasPermission }),
+}));
 
 function translateKey(key: string, params?: Record<string, unknown>): string {
   const dict = currentLocale === "ar" ? payrollAr : payrollEn;
@@ -174,6 +180,114 @@ describe("Payroll Localization Regression", () => {
     expect(text).not.toContain(">Ready<");
   });
 
+  it("shows Add Payment Reference and unverified notice when PaymentReported, and switches to reconciled notice when Reconciled", () => {
+    mockHasPermission = true;
+    try {
+      const baseRun = buildMockRun(0, "Finalized");
+
+      for (const locale of ["ar", "en"] as const) {
+        currentLocale = locale;
+        const dict = locale === "ar" ? payrollAr : payrollEn;
+
+        const reportedVm = buildVm(0, "Finalized");
+        reportedVm.selectedRun = new PayrollRun(
+          {
+            ...(baseRun as unknown as { data: Record<string, unknown> }).data,
+            paymentStatus: "PaymentReported",
+          } as never,
+          baseRun.employees,
+        );
+        mockVmState = reportedVm;
+
+        const reportedView = render(<PayrollManagementView />);
+        const reportedText = reportedView.container.textContent ?? "";
+        expect(reportedText).toContain(dict.addPaymentReference);
+        expect(reportedText).toContain(dict.unverifiedNotice);
+        expect(reportedText).not.toContain(dict.reconciledNotice);
+        reportedView.unmount();
+
+        const reconciledVm = buildVm(0, "Finalized");
+        reconciledVm.selectedRun = new PayrollRun(
+          {
+            ...(baseRun as unknown as { data: Record<string, unknown> }).data,
+            paymentStatus: "Reconciled",
+            paymentReference: "FIN-WIRE-999",
+          } as never,
+          baseRun.employees,
+        );
+        mockVmState = reconciledVm;
+
+        const reconciledView = render(<PayrollManagementView />);
+        const reconciledText = reconciledView.container.textContent ?? "";
+        expect(reconciledText).not.toContain(dict.addPaymentReference);
+        expect(reconciledText).not.toContain(dict.unverifiedNotice);
+        expect(reconciledText).toContain(dict.reconciledNotice);
+        reconciledView.unmount();
+      }
+    } finally {
+      mockHasPermission = false;
+    }
+  });
+
+  it("renders unverified vs reconciled payment status label on PayslipModal in AR and EN", () => {
+    const basePayslip = {
+      employeeResultId: "res-pay-status",
+      payrollRunId: "run-1",
+      runNumber: "PR-2026-11-01",
+      periodName: "CL November 2026 Payroll",
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      staffMemberId: "staff-1",
+      employeeCode: "EMP-000002",
+      employeeName: "Sara Mohamed",
+      wageBasis: "Monthly",
+      grossEarnings: 21750,
+      employeeSocialInsurance: 1837,
+      incomeTaxWithholding: 2824.61,
+      martyrsFund: 10.88,
+      authorizedDeductions: 500,
+      totalEmployeeWithholdings: 5172.49,
+      netPayable: 16577.51,
+      employerSocialInsurance: 3131.25,
+      runStatus: "Finalized",
+      paymentMethod: "BankTransfer",
+      paymentReference: "FIN-WIRE-999",
+      generatedAtUtc: "2026-11-28T13:44:50Z",
+      lineItems: [],
+    };
+
+    for (const locale of ["ar", "en"] as const) {
+      currentLocale = locale;
+      const dict = locale === "ar" ? payrollAr : payrollEn;
+
+      const reportedSlip = render(
+        <PayslipModal
+          payslip={new EmployeePayslip({ ...basePayslip, paymentStatus: "PaymentReported" })}
+          isOpen={true}
+          onClose={vi.fn()}
+          isLoading={false}
+        />,
+      );
+      const reportedText = reportedSlip.baseElement.textContent ?? "";
+      expect(reportedText).toContain(`(${dict.unverifiedStatusLabel})`);
+      expect(reportedText).not.toContain(`(${dict.reconciledStatusLabel})`);
+      reportedSlip.unmount();
+
+      const reconciledSlip = render(
+        <PayslipModal
+          payslip={new EmployeePayslip({ ...basePayslip, paymentStatus: "Reconciled" })}
+          isOpen={true}
+          onClose={vi.fn()}
+          isLoading={false}
+        />,
+      );
+      const reconciledText = reconciledSlip.baseElement.textContent ?? "";
+      expect(reconciledText).not.toContain(`(${dict.unverifiedStatusLabel})`);
+      expect(reconciledText).toContain(`(${dict.reconciledStatusLabel})`);
+      reconciledSlip.unmount();
+    }
+  });
+
   it("preserves English KPI sub-captions cleanly when locale is EN", () => {
     currentLocale = "en";
     const { container } = render(<PayrollManagementView />);
@@ -240,5 +354,99 @@ describe("Payroll Localization Regression", () => {
     );
     expect(screen.getByText("الصافي")).toBeInTheDocument();
     expect(screen.getAllByText("لم يتم احتساب أي بنود.").length).toBeGreaterThan(0);
+  });
+
+  it("formats payroll period and payslip dates with HRMS locale formatter (DEF-QA-010)", () => {
+    currentLocale = "en";
+    mockVmState = buildVm(0, "Draft");
+    const { container, unmount } = render(<PayrollManagementView />);
+    const text = container.textContent ?? "";
+    expect(text).toContain("CL November 2026 Payroll (01/11/2026 - 30/11/2026)");
+    expect(text).toContain("Start Date: 01/11/2026");
+    expect(text).toContain("End Date: 30/11/2026");
+    // Strip the run number identifier (PR-2026-11-01) so we assert zero raw ISO dates are rendered
+    const textWithoutRunNo = text.replace(/PR-2026-11-01/g, "");
+    expect(textWithoutRunNo).not.toContain("2026-11-01");
+    expect(textWithoutRunNo).not.toContain("2026-11-30");
+    unmount();
+
+    const payslip = new EmployeePayslip({
+      employeeResultId: "res-2",
+      payrollRunId: "run-1",
+      runNumber: "PR-2026-11-01",
+      periodName: "CL November 2026 Payroll",
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      staffMemberId: "staff-1",
+      employeeCode: "EMP-000002",
+      employeeName: "Sara Mohamed",
+      wageBasis: "Monthly",
+      grossEarnings: 21750,
+      employeeSocialInsurance: 1837,
+      incomeTaxWithholding: 2824.61,
+      martyrsFund: 10.88,
+      authorizedDeductions: 500,
+      totalEmployeeWithholdings: 5172.49,
+      netPayable: 16577.51,
+      employerSocialInsurance: 3131.25,
+      runStatus: "Finalized",
+      generatedAtUtc: "2026-11-28T13:44:50Z",
+      lineItems: [],
+    });
+
+    // Dialog portals to document.body, so query screen/document.body
+    const slip = render(
+      <PayslipModal payslip={payslip} isOpen={true} onClose={vi.fn()} isLoading={false} />,
+    );
+    const slipEnText = (slip.baseElement.textContent ?? "").replace(/PR-2026-11-01/g, "");
+    expect(slipEnText).toContain("01/11/2026");
+    expect(slipEnText).toContain("30/11/2026");
+    expect(slipEnText).not.toContain("2026-11-01");
+    expect(slipEnText).not.toContain("2026-11-30");
+    slip.unmount();
+
+    // Verify NeedsReview & payment method badges are localized in Arabic (DEF-QA-014)
+    currentLocale = "ar";
+    const needsReviewSlip = new EmployeePayslip({
+      employeeResultId: "res-3",
+      payrollRunId: "run-1",
+      runNumber: "PR-2026-11-01",
+      periodName: "CL November 2026 Payroll",
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      staffMemberId: "staff-1",
+      employeeCode: "EMP-000002",
+      employeeName: "سارة محمد إبراهيم",
+      wageBasis: "Monthly",
+      grossEarnings: 21750,
+      employeeSocialInsurance: 1837,
+      incomeTaxWithholding: 2824.61,
+      martyrsFund: 10.88,
+      authorizedDeductions: 500,
+      totalEmployeeWithholdings: 5172.49,
+      netPayable: 16577.51,
+      employerSocialInsurance: 3131.25,
+      runStatus: "NeedsReview",
+      paymentMethod: "BankTransfer",
+      paymentReference: "REF-123",
+      generatedAtUtc: "2026-11-28T13:44:50Z",
+      lineItems: [],
+    });
+    const slipAr = render(
+      <PayslipModal payslip={needsReviewSlip} isOpen={true} onClose={vi.fn()} isLoading={false} />,
+    );
+    const slipArText = slipAr.baseElement.textContent ?? "";
+    expect(slipArText).not.toContain("NeedsReview");
+    expect(slipArText).not.toContain("BankTransfer");
+    slipAr.unmount();
+
+    currentLocale = "ar";
+    const { container: arView, unmount: unmountAr } = render(<PayrollManagementView />);
+    const arText = (arView.textContent ?? "").replace(/PR-2026-11-01/g, "").replace(/\u200f/g, "");
+    expect(arText).not.toContain("2026-11-01");
+    expect(arText).not.toContain("2026-11-30");
+    expect(arText).toContain("٠١/١١/٢٠٢٦");
+    expect(arText).toContain("٣٠/١١/٢٠٢٦");
+    unmountAr();
   });
 });

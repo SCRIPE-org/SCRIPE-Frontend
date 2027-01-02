@@ -30,6 +30,8 @@ export interface PendingLeaveSummaryDto {
   staffMemberId: string;
   staffName: string;
   leaveTypeName: string;
+  leaveTypeNameAr?: string | null;
+  leaveTypeCode?: string | null;
   startDate: string;
   endDate: string;
   totalDays: number;

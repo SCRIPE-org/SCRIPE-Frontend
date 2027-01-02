@@ -11,6 +11,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { resolveDefaultAttendanceTimezone } from "../../../../shared/utils/attendanceTimezone";
 import type {
   CsvPreviewResult,
   CsvImportExecutionResult,
@@ -90,14 +91,13 @@ function CsvPreviewWorkbench({ rows }: { rows: CsvPreviewResult["rows"] }) {
   );
 
   return (
-    <div className="max-h-60 overflow-y-auto rounded-lg border border-nx-line bg-nx-ground">
+    <div className="max-h-60 overflow-auto rounded-lg border border-nx-line bg-nx-ground">
       <TanStackCrudTable<CsvPreviewTableRow>
         tableId="hrms.attendance.csv-preview"
         data={data}
         columns={columns}
         hideToolbar
         hidePagination
-        enableResponsiveColumns
         emptyMessage={t("attendance.noRecords")}
       />
     </div>
@@ -136,9 +136,9 @@ export function CsvImportModal({
   result,
   error,
 }: CsvImportModalProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [csvContent, setCsvContent] = useState(SAMPLE_CSV);
-  const [timezone, setTimezone] = useState("UTC");
+  const [timezone, setTimezone] = useState(() => resolveDefaultAttendanceTimezone(language));
   const [overwrite, setOverwrite] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -211,11 +211,20 @@ export function CsvImportModal({
                   </div>
                 </div>
               </div>
+              {result.errors && result.errors.length > 0 && (
+                <div className="max-h-40 overflow-y-auto rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-start">
+                  <ul className="list-disc ps-4 space-y-1 text-xs text-destructive">
+                    {result.errors.map((err, idx) => (
+                      <li key={idx}>{err}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
             <>
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1">
                   <Label className="text-xs font-medium text-nx-ink-2">
                     {t("attendance.csvModal.pasteLabel")}
                   </Label>
@@ -234,7 +243,7 @@ export function CsvImportModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center gap-2">
                     <Checkbox
                       id="overwrite-cb"
@@ -246,7 +255,7 @@ export function CsvImportModal({
                     </Label>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="tz-input" className="text-xs text-nx-ink-3">
+                    <Label htmlFor="tz-input" className="text-xs text-nx-ink-3 shrink-0">
                       {t("attendance.csvModal.tzLabel")}
                     </Label>
                     <Input
@@ -254,7 +263,7 @@ export function CsvImportModal({
                       dir="ltr"
                       value={timezone}
                       onChange={(e) => setTimezone(e.target.value)}
-                      className="h-7 w-20 rounded border border-nx-line bg-nx-ground px-1.5 text-xs text-nx-ink font-mono"
+                      className="h-7 w-44 min-w-[10.5rem] max-w-full rounded border border-nx-line bg-nx-ground px-2 text-xs text-nx-ink font-mono text-start"
                     />
                   </div>
                 </div>

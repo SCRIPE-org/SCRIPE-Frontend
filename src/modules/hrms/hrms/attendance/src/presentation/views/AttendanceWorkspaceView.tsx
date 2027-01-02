@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Clock,
   Plus,
+  MapPin,
   FileSpreadsheet,
   CalendarCheck,
   CheckCircle2,
@@ -19,7 +20,7 @@ import {
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import { Input } from "@core/ui/input";
+import { DatePicker } from "@core/ui/date-picker";
 import {
   CellStatusDot,
   TanStackCrudTable,
@@ -29,9 +30,11 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import { formatHrmsDate, getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import { useAttendanceWorkspaceViewModel } from "../viewmodels/useAttendanceWorkspaceViewModel";
 import { ManualPunchModal } from "../components/ManualPunchModal";
+import { GpsPunchModal } from "../components/GpsPunchModal";
 import { CsvImportModal } from "../components/CsvImportModal";
 import { ScheduleAssignmentModal } from "../components/ScheduleAssignmentModal";
 import { AttendanceCorrectionModal } from "../components/AttendanceCorrectionModal";
@@ -50,7 +53,7 @@ function formatTime(isoString?: string | null): string {
 }
 
 export function AttendanceWorkspaceView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const vm = useAttendanceWorkspaceViewModel();
   const canCreatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CREATE);
   const canUpdatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_UPDATE);
@@ -59,6 +62,7 @@ export function AttendanceWorkspaceView() {
   const canApproveOvertime = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_APPROVE_OVERTIME);
   const canConfirmAbsence = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CONFIRM_ABSENCE);
   const canAssignSchedule = usePermission(HRMS_PERMISSIONS.SCHEDULE_ASSIGNMENT_CREATE);
+  const [isGpsModalOpen, setIsGpsModalOpen] = useState(false);
 
   const columns = useMemo<DataGridColumn<AttendanceRecord>[]>(
     () => [
@@ -79,7 +83,11 @@ export function AttendanceWorkspaceView() {
         key: "date",
         label: t("attendance.date"),
         sortable: true,
-        render: (_v, r) => <span className="font-mono text-nx-ink-2">{r.date}</span>,
+        render: (_v, r) => (
+          <span className="font-mono text-nx-ink-2 tabular-nums">
+            {formatHrmsDate(r.date, language)}
+          </span>
+        ),
       },
       {
         key: "checkInTime",
@@ -256,7 +264,7 @@ export function AttendanceWorkspaceView() {
         ),
       },
     ],
-    [canApproveOvertime, t, vm],
+    [canApproveOvertime, language, t, vm],
   );
 
   return (
@@ -305,10 +313,20 @@ export function AttendanceWorkspaceView() {
           )}
 
           {canCreatePunch && (
-            <Button onClick={vm.openCreatePunch} className="font-medium">
-              <Plus className="me-1.5 h-4 w-4" />
-              {t("attendance.recordPunch")}
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                onClick={() => setIsGpsModalOpen(true)}
+                className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+              >
+                <MapPin className="me-1.5 h-4 w-4 text-primary" />
+                {t("attendance.gps.button")}
+              </Button>
+              <Button onClick={vm.openCreatePunch} className="font-medium">
+                <Plus className="me-1.5 h-4 w-4" />
+                {t("attendance.recordPunch")}
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -467,21 +485,29 @@ export function AttendanceWorkspaceView() {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-nx-ink-3">{t("attendance.from")}</span>
-                  <Input
-                    type="date"
-                    value={vm.startDate}
-                    onChange={(e) => vm.setStartDate(e.target.value)}
-                    className="h-8 w-36 border-nx-line bg-nx-ground text-xs text-nx-ink font-mono"
-                  />
+                  <div className="w-40">
+                    <DatePicker
+                      value={vm.startDate}
+                      onChange={vm.setStartDate}
+                      maxDate={vm.endDate || undefined}
+                      locale={getHrmsDateLocale(language)}
+                      aria-label={t("attendance.from")}
+                      className="text-xs"
+                    />
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-nx-ink-3">{t("attendance.to")}</span>
-                  <Input
-                    type="date"
-                    value={vm.endDate}
-                    onChange={(e) => vm.setEndDate(e.target.value)}
-                    className="h-8 w-36 border-nx-line bg-nx-ground text-xs text-nx-ink font-mono"
-                  />
+                  <div className="w-40">
+                    <DatePicker
+                      value={vm.endDate}
+                      onChange={vm.setEndDate}
+                      minDate={vm.startDate || undefined}
+                      locale={getHrmsDateLocale(language)}
+                      aria-label={t("attendance.to")}
+                      className="text-xs"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -572,6 +598,12 @@ export function AttendanceWorkspaceView() {
         onSave={vm.savePunch}
         isSaving={vm.isSavingPunch}
         error={vm.punchError}
+      />
+
+      <GpsPunchModal
+        open={isGpsModalOpen}
+        onOpenChange={setIsGpsModalOpen}
+        onSuccess={vm.refresh}
       />
 
       <CsvImportModal

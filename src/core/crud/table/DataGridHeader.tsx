@@ -66,9 +66,11 @@ export function DataGridHeader<T extends Record<string, unknown>>({
   const headCheckDensityClass =
     effectiveDensity === "compact" ? "h-9" : effectiveDensity === "default" ? "h-10" : "h-11";
   return (
+    // z-20 places <thead> above sticky body cells (z-raised = 10) so pinned columns
+    // and row action icons scroll underneath the sticky header instead of overlapping it.
     <TableHeader
       sticky
-      className="sticky top-0 z-10 border-b border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] [&_th]:bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))]"
+      className="sticky top-0 z-20 border-b border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] [&_th]:bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))]"
     >
       {headerGroups.map((headerGroup) => {
         let headColIdx = 1;

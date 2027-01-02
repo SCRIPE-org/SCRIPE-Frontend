@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
   CellAvatar,
-  CellDate,
   CellStatusDot,
   CrudDetailDrawer,
   CrudStatusTabs,
@@ -18,12 +17,13 @@ import {
   type CrudStatusTabItem,
   type DataGridColumn,
 } from "@core/crud";
-import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDate, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import { usePermission } from "@core/hooks/use-permission";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useCustomFieldColumns } from "@core/crud/customFieldsExtension";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import { useEmployeeDirectoryViewModel } from "../viewmodels/useEmployeeDirectoryViewModel";
@@ -87,7 +87,6 @@ function mapColumnKeyToServerSort(columnKey: string): string {
 export function EmployeeDirectoryView() {
   const router = useRouter();
   const { t, language, direction } = useI18n();
-  const locale = resolveIntlLocale(language);
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const canCreate = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_CREATE);
   const canDelete = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_DELETE);
@@ -210,8 +209,29 @@ export function EmployeeDirectoryView() {
         sortable: true,
         priority: "core",
         render: (_value, emp) => {
-          const tone = EMPLOYEE_STATUS_TONES[emp.status?.toLowerCase() ?? ""] ?? "neutral";
-          return <CellStatusDot label={resolveStatusLabel(emp.status, t)} tone={tone} />;
+          const statusLower = emp.status?.toLowerCase() ?? "";
+          const tone = EMPLOYEE_STATUS_TONES[statusLower] ?? "neutral";
+          const todayIso = toLocalDateInputValue();
+          const endIso = emp.endDate ? emp.endDate.split("T")[0] : null;
+          const probEnd = emp.probationEndDate ? emp.probationEndDate.split("T")[0] : null;
+          const isInProbation =
+            emp.isActive &&
+            statusLower !== "probation" &&
+            statusLower !== "ended" &&
+            statusLower !== "terminated" &&
+            (!endIso || endIso > todayIso) &&
+            probEnd !== null &&
+            probEnd >= todayIso &&
+            emp.probationOutcome !== "Passed" &&
+            emp.probationOutcome !== "Failed";
+          return (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <CellStatusDot label={resolveStatusLabel(emp.status, t)} tone={tone} />
+              {isInProbation && (
+                <CellStatusDot label={t("hrms.overview.statusProbation")} tone="warning" />
+              )}
+            </div>
+          );
         },
       },
       {
@@ -220,11 +240,16 @@ export function EmployeeDirectoryView() {
         sortable: true,
         priority: "detail",
         render: (_value, emp) => (
-          <CellDate value={emp.hireDate ?? undefined} format="medium" locale={locale} muted />
+          <time
+            dateTime={emp.hireDate ?? undefined}
+            className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3"
+          >
+            {formatHrmsDate(emp.hireDate, language)}
+          </time>
         ),
       },
     ],
-    [isFieldRestricted, language, locale, t],
+    [isFieldRestricted, language, t],
   );
 
   const columns: DataGridColumn<StaffMember>[] = useMemo(() => {
@@ -308,8 +333,9 @@ export function EmployeeDirectoryView() {
         setInspectingEmployee(null);
       }
       toastSuccess(t("staffMember.directory.deleteSuccess"));
-    } catch {
-      toastError(t("staffMember.directory.deleteFailed"));
+    } catch (err: unknown) {
+      const detail = err instanceof Error && err.message.trim() ? err.message : null;
+      toastError(detail ?? t("staffMember.directory.deleteFailed"));
     }
   };
 
@@ -322,8 +348,14 @@ export function EmployeeDirectoryView() {
           </h1>
           <p className="mt-1 text-sm text-nx-ink-3">{t("staffMember.directory.description")}</p>
         </div>
-        {canCreate && (
-          <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DataExchangeToolbarActions
+            entityKey="hrms.staff-members"
+            enableMultiSheetMigration={false}
+            activeSearch={vm.search || undefined}
+            onImportComplete={() => void vm.refetch()}
+          />
+          {canCreate && (
             <Button
               onClick={() => vm.setIsQuickAddOpen(true)}
               className="w-full sm:w-auto font-medium gap-2"
@@ -331,8 +363,8 @@ export function EmployeeDirectoryView() {
               <UserPlus className="h-4 w-4" />
               {t("staffMember.directory.addEmployee")}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <KpiCompactStrip items={kpiItems} collapsible defaultCollapsed={false} />
@@ -497,11 +529,12 @@ export function EmployeeDirectoryView() {
                 <span className="text-xs text-nx-ink-3 block">
                   {t("staffMember.fields.hireDate")}
                 </span>
-                <CellDate
-                  value={inspectingEmployee.hireDate ?? undefined}
-                  format="medium"
-                  locale={locale}
-                />
+                <time
+                  dateTime={inspectingEmployee.hireDate ?? undefined}
+                  className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2"
+                >
+                  {formatHrmsDate(inspectingEmployee.hireDate, language)}
+                </time>
               </div>
             </div>
             {inspectingEmployee.email && !isFieldRestricted("email") && (

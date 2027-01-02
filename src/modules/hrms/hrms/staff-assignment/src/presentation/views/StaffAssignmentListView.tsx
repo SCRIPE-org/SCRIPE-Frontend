@@ -7,7 +7,7 @@
 "use client";
 
 import React from "react";
-import { CellDate, CellStatusDot } from "@core/crud/cells";
+import { CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { DataGridColumn } from "@core/crud/table";
@@ -16,8 +16,10 @@ import { useStaffAssignmentViewModel } from "../viewmodels/useStaffAssignmentVie
 import type { StaffAssignment } from "../../domain/entities/StaffAssignment";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { resolveIntlLocale } from "@core/common/utils";
+import { formatHrmsDate, toDateInputSlice } from "../../../../shared/utils/hrmsDateFormat";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import { searchStaffFieldOptions } from "../../../../shared/components/staffLookupOptions";
+import { useStaffDirectoryLookup } from "../../../../shared/components/StaffMemberSearchPicker";
 
 // P5.4: React.memo prevents unnecessary re-renders
 /**
@@ -25,9 +27,10 @@ import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
  */
 export const StaffAssignmentListView = React.memo(function StaffAssignmentListView() {
   useModuleLocales(() => import("../../../locales"), "hrms-staff-assignment");
-  const { vm } = useStaffAssignmentViewModel();
+  const { vm, orgUnitOptions, searchOrgUnitOptions, formatOrgUnitLabel } =
+    useStaffAssignmentViewModel();
   const { t, language } = useI18n();
-  const locale = resolveIntlLocale(language);
+  const { staffOptions, formatStaffLabel } = useStaffDirectoryLookup();
 
   const columns: DataGridColumn<StaffAssignment>[] = [
     {
@@ -36,12 +39,18 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       sortable: true,
       locked: true,
       priority: "core",
+      render: (value: string) => (
+        <span className="font-medium text-nx-ink">{formatStaffLabel(value)}</span>
+      ),
     },
     {
       key: "organizationUnitId",
       label: t("staffAssignment.fields.organizationUnitId"),
       sortable: true,
       priority: "secondary",
+      render: (value: string) => (
+        <span className="font-medium text-nx-ink">{formatOrgUnitLabel(value)}</span>
+      ),
     },
     {
       key: "assignmentType",
@@ -54,21 +63,33 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       key: "validFrom",
       label: t("staffAssignment.fields.validFrom"),
       priority: "core",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
       sortable: true,
     },
     {
       key: "validTo",
       label: t("staffAssignment.fields.validTo"),
       priority: "secondary",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-2">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
       sortable: true,
     },
     {
       key: "createdAt",
       label: t("common.createdAt"),
       priority: "detail",
-      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+      render: (value: string) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-nx-ink-3">
+          {formatHrmsDate(value, language)}
+        </span>
+      ),
     },
   ];
 
@@ -90,14 +111,22 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       {
         name: "staffMemberId",
         label: t("staffAssignment.fields.staffMemberId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: staffOptions,
+        onServerSearch: searchStaffFieldOptions,
+        debounceMs: 250,
         placeholder: t("staffAssignment.placeholders.staffMemberId"),
         required: true,
       },
       {
         name: "organizationUnitId",
         label: t("staffAssignment.fields.organizationUnitId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: orgUnitOptions,
+        onServerSearch: searchOrgUnitOptions,
+        debounceMs: 200,
         placeholder: t("staffAssignment.placeholders.organizationUnitId"),
         required: true,
       },
@@ -127,14 +156,22 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       {
         name: "staffMemberId",
         label: t("staffAssignment.fields.staffMemberId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: staffOptions,
+        onServerSearch: searchStaffFieldOptions,
+        debounceMs: 250,
         placeholder: t("staffAssignment.placeholders.staffMemberId"),
         required: true,
       },
       {
         name: "organizationUnitId",
         label: t("staffAssignment.fields.organizationUnitId"),
-        type: "text" as const,
+        type: "server-select" as const,
+        searchType: "server" as const,
+        options: orgUnitOptions,
+        onServerSearch: searchOrgUnitOptions,
+        debounceMs: 200,
         placeholder: t("staffAssignment.placeholders.organizationUnitId"),
         required: true,
       },
@@ -171,13 +208,14 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
       staffMemberId: item.staffMemberId,
       organizationUnitId: item.organizationUnitId,
       assignmentType: item.assignmentType,
-      validFrom: item.validFrom,
-      validTo: item.validTo,
+      validFrom: toDateInputSlice(item.validFrom),
+      validTo: toDateInputSlice(item.validTo),
     }),
     // StaffAssignment is a pure join between a staff member and an org unit —
     // it has no name-shaped field of its own, so the FK remains the most
     // identifying value available.
-    getItemDisplayName: (item: StaffAssignment) => item.staffMemberId,
+    getItemDisplayName: (item: StaffAssignment) =>
+      `${formatStaffLabel(item.staffMemberId)} — ${formatOrgUnitLabel(item.organizationUnitId)}`,
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<StaffAssignment>[] => [
       {

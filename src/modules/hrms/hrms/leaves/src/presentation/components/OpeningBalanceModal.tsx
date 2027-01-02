@@ -6,33 +6,48 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { useI18n } from "@core/providers/i18n-provider";
+import { StaffMemberSearchPicker } from "../../../../shared/components/StaffMemberSearchPicker";
 import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { SetOpeningBalancePayload } from "../../domain/interfaces/ILeaveService";
 
 interface Props {
   staffBalance: LeaveBalance | null;
+  year?: number;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (payload: SetOpeningBalancePayload) => void;
+  onSubmit: (payload: SetOpeningBalancePayload, staffMemberId?: string) => void;
   isLoading: boolean;
 }
 
-export function OpeningBalanceModal({ staffBalance, isOpen, onClose, onSubmit, isLoading }: Props) {
+export function OpeningBalanceModal({
+  staffBalance,
+  year,
+  isOpen,
+  onClose,
+  onSubmit,
+  isLoading,
+}: Props) {
   const { t } = useI18n();
+  const [selectedStaffId, setSelectedStaffId] = useState<string>(
+    staffBalance?.staffMemberId ?? "",
+  );
   const [days, setDays] = useState<string>("0");
   const [reason, setReason] = useState<string>("Imported baseline");
 
-  if (!staffBalance) return null;
+  const resolvedStaffId = staffBalance?.staffMemberId ?? selectedStaffId;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedDays = parseFloat(days);
-    if (isNaN(parsedDays) || parsedDays < 0 || !reason.trim()) return;
+    if (!resolvedStaffId || isNaN(parsedDays) || parsedDays < 0 || !reason.trim()) return;
 
-    onSubmit({
-      openingBalanceDays: parsedDays,
-      reason: reason.trim(),
-    });
+    onSubmit(
+      {
+        openingBalanceDays: parsedDays,
+        reason: reason.trim(),
+      },
+      resolvedStaffId,
+    );
   };
 
   return (
@@ -43,15 +58,38 @@ export function OpeningBalanceModal({ staffBalance, isOpen, onClose, onSubmit, i
             {t("leaves.modals.opening.title")}
           </DialogTitle>
           <p className="text-xs text-nx-ink-3">{t("leaves.modals.opening.description")}</p>
-          <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
-            <span className="font-mono text-xs text-primary font-bold">
-              {staffBalance.employeeCode}
-            </span>{" "}
-            <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
-          </div>
+          {staffBalance ? (
+            <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
+              <span className="font-mono text-xs text-primary font-bold">
+                {staffBalance.employeeCode}
+              </span>{" "}
+              <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
+            </div>
+          ) : (
+            year !== undefined && (
+              <p className="text-[11px] font-mono text-nx-ink-3">
+                {t("leaves.year")}: {year}
+              </p>
+            )
+          )}
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          {!staffBalance && (
+            <div className="space-y-1">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.staffMember")}
+              </Label>
+              <StaffMemberSearchPicker
+                value={selectedStaffId}
+                onChange={setSelectedStaffId}
+                activeOnly
+                aria-label={t("leaves.modals.submitRequest.staffMember")}
+                placeholder={t("leaves.modals.submitRequest.selectStaff")}
+              />
+            </div>
+          )}
+
           <div className="space-y-1">
             <Label htmlFor="open-days" className="text-xs text-nx-ink-2">
               {t("leaves.modals.opening.days")}
@@ -94,7 +132,7 @@ export function OpeningBalanceModal({ staffBalance, isOpen, onClose, onSubmit, i
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !reason.trim() || parseFloat(days) < 0}
+              disabled={isLoading || !resolvedStaffId || !reason.trim() || parseFloat(days) < 0}
               className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.save")}

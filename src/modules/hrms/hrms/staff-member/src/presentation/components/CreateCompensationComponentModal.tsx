@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale, toLocalDateInputValue } from "../../../../shared/utils/hrmsDateFormat";
 import type {
   CompensationComponent,
   CompensationComponentCategory,
@@ -38,11 +40,13 @@ interface CreateCompensationComponentModalProps {
 }
 
 function getSuggestedRevisionDate(priorEffectiveFrom?: string | null): string {
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = toLocalDateInputValue();
   if (!priorEffectiveFrom || todayStr > priorEffectiveFrom) {
     return todayStr;
   }
-  const base = new Date(`${priorEffectiveFrom}T00:00:00Z`);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(priorEffectiveFrom);
+  if (!dateOnly) return todayStr;
+  const base = new Date(Date.UTC(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3])));
   if (Number.isNaN(base.getTime())) return todayStr;
   base.setUTCDate(base.getUTCDate() + 1);
   return base.toISOString().split("T")[0];
@@ -68,7 +72,7 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
   const [code, setCode] = useState("");
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("EGP");
-  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().split("T")[0]);
+  const [effectiveFrom, setEffectiveFrom] = useState(() => toLocalDateInputValue());
   const [effectiveTo, setEffectiveTo] = useState("");
   const [isTaxable, setIsTaxable] = useState(false);
   const [isSubjectToSocialInsurance, setIsSubjectToSocialInsurance] = useState(false);
@@ -104,7 +108,7 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
       setCode("");
       setAmount("");
       setCurrency("EGP");
-      setEffectiveFrom(new Date().toISOString().split("T")[0]);
+      setEffectiveFrom(toLocalDateInputValue());
       setEffectiveTo("");
       setIsTaxable(false);
       setIsSubjectToSocialInsurance(false);
@@ -368,12 +372,13 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
               <Label className="text-xs font-semibold text-nx-ink-2">
                 {t("staffMember.components.effectiveFromLabel") || "Effective Start"} *
               </Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={effectiveFrom}
-                onChange={(e) => setEffectiveFrom(e.target.value)}
-                className="border-nx-line bg-nx-ground text-nx-ink"
+                onChange={setEffectiveFrom}
+                maxDate={effectiveTo || undefined}
+                locale={getHrmsDateLocale(language)}
                 required
+                aria-label={t("staffMember.components.effectiveFromLabel") || "Effective Start"}
               />
             </div>
 
@@ -381,11 +386,12 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
               <Label className="text-xs font-semibold text-nx-ink-2">
                 {t("staffMember.components.effectiveToLabel") || "Effective End (Optional)"}
               </Label>
-              <Input
-                type="date"
+              <DatePicker
                 value={effectiveTo}
-                onChange={(e) => setEffectiveTo(e.target.value)}
-                className="border-nx-line bg-nx-ground text-nx-ink"
+                onChange={setEffectiveTo}
+                minDate={effectiveFrom || undefined}
+                locale={getHrmsDateLocale(language)}
+                aria-label={t("staffMember.components.effectiveToLabel") || "Effective End (Optional)"}
               />
             </div>
           </div>

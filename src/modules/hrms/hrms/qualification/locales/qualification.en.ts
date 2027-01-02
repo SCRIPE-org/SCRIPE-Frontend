@@ -15,8 +15,8 @@ export const en = {
       awardedOn: "Awarded On",
     },
     placeholders: {
-      staffMemberId: "Enter the staff member's ID",
-      title: "e.g. Bachelor of Science in Sports Science",
+      staffMemberId: "Select employee...",
+      title: "e.g. Bachelor of Engineering in Civil Engineering",
       institution: "e.g. University of London",
       awardedOn: "Select the award date",
     },

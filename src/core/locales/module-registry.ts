@@ -195,6 +195,20 @@ import {
   en as hrmsRecruitmentEn,
   ar as hrmsRecruitmentAr,
 } from "@modules/hrms/recruitment/locales";
+import { en as hrmsProjectsEn, ar as hrmsProjectsAr } from "@modules/hrms/projects/locales";
+import { en as hrmsDailyWagesEn, ar as hrmsDailyWagesAr } from "@modules/hrms/daily-wages/locales";
+import {
+  en as hrmsProjectCostsEn,
+  ar as hrmsProjectCostsAr,
+} from "@modules/hrms/project-costs/locales";
+import {
+  en as hrmsEmployeeOpsEn,
+  ar as hrmsEmployeeOpsAr,
+} from "@modules/hrms/employee-operations/locales";
+import {
+  en as hrmsStatutoryEn,
+  ar as hrmsStatutoryAr,
+} from "@modules/hrms/statutory-compliance/locales";
 
 // ─── Marketplace (6 sub-modules, each owning their slice of the "marketplace" key) ──
 import {
@@ -472,6 +486,11 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   hrmsAttendanceEn,
   hrmsSchedulesEn,
   hrmsRecruitmentEn,
+  hrmsProjectsEn,
+  hrmsDailyWagesEn,
+  hrmsProjectCostsEn,
+  hrmsEmployeeOpsEn,
+  hrmsStatutoryEn,
   // Marketplace (6 sub-modules, all merge into "marketplace" key)
   mktListingsEn,
   mktCategoriesEn,
@@ -632,6 +651,11 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   hrmsAttendanceAr,
   hrmsSchedulesAr,
   hrmsRecruitmentAr,
+  hrmsProjectsAr,
+  hrmsDailyWagesAr,
+  hrmsProjectCostsAr,
+  hrmsEmployeeOpsAr,
+  hrmsStatutoryAr,
   // Marketplace (6 sub-modules, all merge into "marketplace" key)
   mktListingsAr,
   mktCategoriesAr,

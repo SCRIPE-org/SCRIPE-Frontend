@@ -10,11 +10,13 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
+import { DatePicker } from "@core/ui/date-picker";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
+import { getHrmsDateLocale } from "../../../../shared/utils/hrmsDateFormat";
 import {
   INTERVIEW_TYPES,
   type CandidateInterview,
@@ -57,7 +59,7 @@ function ScheduleInterviewFormInner({
   onReschedule,
   isSubmitting,
 }: Omit<ScheduleInterviewDialogProps, "isOpen">) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const isReschedule = Boolean(reschedulingInterview);
   const initialStart = reschedulingInterview
     ? toLocalDateTimeInput(reschedulingInterview.scheduledStartAt)
@@ -169,13 +171,13 @@ function ScheduleInterviewFormInner({
               {t("recruitment.profile.interviews.startDateTime")}{" "}
               <span className="text-destructive">*</span>
             </Label>
-            <Input
+            <DatePicker
               type="datetime-local"
               value={startAt}
-              onChange={(e) => setStartAt(e.target.value)}
+              onChange={setStartAt}
+              locale={getHrmsDateLocale(language)}
               required
-              dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
+              aria-label={t("recruitment.profile.interviews.startDateTime")}
             />
           </div>
 
@@ -183,12 +185,12 @@ function ScheduleInterviewFormInner({
             <Label className="text-xs font-medium text-nx-ink-2">
               {t("recruitment.profile.interviews.endDateTime")}
             </Label>
-            <Input
+            <DatePicker
               type="datetime-local"
               value={endAt}
-              onChange={(e) => setEndAt(e.target.value)}
-              dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
+              onChange={setEndAt}
+              locale={getHrmsDateLocale(language)}
+              aria-label={t("recruitment.profile.interviews.endDateTime")}
             />
           </div>
         </div>
@@ -318,7 +320,7 @@ export function ScheduleInterviewDialog({
   onReschedule,
   isSubmitting = false,
 }: ScheduleInterviewDialogProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const isReschedule = Boolean(reschedulingInterview);
 
   return (

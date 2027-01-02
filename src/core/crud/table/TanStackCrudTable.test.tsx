@@ -717,6 +717,34 @@ describe("TanStackCrudTable", () => {
       restoreLayout();
     }
   });
+
+  it("stacks sticky thead above sticky body action cells inside an isolated container", () => {
+    const { container } = render(
+      <TanStackCrudTable
+        data={mockData}
+        columns={mockColumns}
+        stickyActions
+        renderRowActionButtons={(row) => (
+          <button type="button" data-testid={`action-${row.id}`}>
+            View
+          </button>
+        )}
+      />,
+    );
+
+    const table = screen.getByRole("table");
+    const thead = table.querySelector("thead")!;
+    const actionsHeader = within(table).getByText("Actions").closest("th")!;
+    const firstActionsCell = within(table).getByTestId("action-1").closest("td")!;
+    const desktopContainer = container.querySelector(".isolate")!;
+
+    expect(desktopContainer).toBeInTheDocument();
+    expect(desktopContainer.contains(table)).toBe(true);
+    expect(thead).toHaveClass("sticky", "top-0", "z-20");
+    expect(thead).not.toHaveClass("z-10");
+    expect(actionsHeader).toHaveClass("sticky", "end-0", "z-20");
+    expect(firstActionsCell).toHaveClass("sticky", "end-0", "z-raised");
+  });
 });
 
 function mockGridLayout() {

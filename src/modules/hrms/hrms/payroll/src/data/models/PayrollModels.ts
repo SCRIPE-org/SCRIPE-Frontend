@@ -82,6 +82,8 @@ export interface PayrollRunModel {
   paymentMethod?: string;
   paymentReportedAtUtc?: string;
   notes?: string;
+  isRedacted?: boolean;
+  currency?: string;
 }
 
 export interface PayrollLineItemModel {

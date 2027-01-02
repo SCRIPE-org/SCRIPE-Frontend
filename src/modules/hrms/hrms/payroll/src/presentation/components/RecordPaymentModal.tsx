@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -22,14 +22,36 @@ export function RecordPaymentModal({ isOpen, onClose, onSubmit, isLoading, runNu
   const [referenceNumber, setReferenceNumber] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("BankTransfer");
   const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setReferenceNumber("");
+      setPaymentMethod("BankTransfer");
+      setNotes("");
+      setErrorMsg(null);
+      setIsSubmitting(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
+  const busy = isLoading || isSubmitting;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!referenceNumber.trim()) return;
-    await onSubmit(referenceNumber.trim(), paymentMethod, notes.trim() || undefined);
-    onClose();
+    if (!referenceNumber.trim() || busy) return;
+    setIsSubmitting(true);
+    setErrorMsg(null);
+    try {
+      await onSubmit(referenceNumber.trim(), paymentMethod, notes.trim() || undefined);
+      onClose();
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : t("hrms.payroll.paymentError"));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -44,12 +66,17 @@ export function RecordPaymentModal({ isOpen, onClose, onSubmit, isLoading, runNu
           </div>
           {runNumber && (
             <p className="text-xs text-nx-ink-3">
-              Recording payment reference for finalized run {runNumber}
+              {t("hrms.payroll.recordingPaymentForRun", { runNumber })}
             </p>
           )}
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          {errorMsg && (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              {errorMsg}
+            </div>
+          )}
           {/* Fact Banner */}
           <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning flex items-start gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -107,17 +134,17 @@ export function RecordPaymentModal({ isOpen, onClose, onSubmit, isLoading, runNu
               type="button"
               variant="outline"
               onClick={onClose}
-              disabled={isLoading}
+              disabled={busy}
               className="border-nx-line text-nx-ink hover:bg-nx-raised"
             >
               {t("hrms.payroll.cancel")}
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !referenceNumber.trim()}
+              disabled={busy || !referenceNumber.trim()}
               className="font-medium"
             >
-              {isLoading ? "Saving..." : t("hrms.payroll.save")}
+              {busy ? t("hrms.payroll.saving") : t("hrms.payroll.save")}
             </Button>
           </DialogFooter>
         </form>

@@ -16,6 +16,65 @@ import {
 import { AttentionPulse } from "../../domain/entities/HrmsOverview";
 import { useI18n } from "@core/providers/i18n-provider";
 
+const SYSTEM_LEAVE_TYPE_CODES = new Set([
+  "ANNUAL",
+  "SICK",
+  "EMERGENCY",
+  "CASUAL",
+  "MATERNITY",
+  "PATERNITY",
+  "UNPAID",
+  "HAJJ",
+  "BEREAVEMENT",
+  "MARRIAGE",
+  "STUDY",
+]);
+
+function resolveLeaveTypeLabel(
+  item: {
+    leaveTypeName: string;
+    leaveTypeNameAr?: string | null;
+    leaveTypeCode?: string | null;
+  },
+  language: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  const nameEn = item.leaveTypeName?.trim() || "";
+  const nameAr = item.leaveTypeNameAr?.trim() || "";
+  if (language === "ar") {
+    if (nameAr) return nameAr;
+    const normalizedCode = item.leaveTypeCode?.trim().toUpperCase();
+    if (normalizedCode && SYSTEM_LEAVE_TYPE_CODES.has(normalizedCode)) {
+      const key = `hrms.overview.systemLeaveType${normalizedCode}`;
+      const translated = t(key);
+      if (translated && translated !== key) {
+        return translated;
+      }
+    }
+    return nameEn || "—";
+  }
+  return nameEn || nameAr || "—";
+}
+
+function formatLeaveDayCount(
+  days: number,
+  language: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  const abs = Math.abs(days);
+  const isWhole = Number.isInteger(days);
+  const count = isWhole ? String(days) : String(Number(days.toFixed(2)));
+  if (language === "ar") {
+    if (days === 1) return t("hrms.overview.leaveDaysOne", { count });
+    if (days === 2) return t("hrms.overview.leaveDaysTwo", { count });
+    if (isWhole && abs >= 3 && abs <= 10) return t("hrms.overview.leaveDaysFew", { count });
+    return t("hrms.overview.leaveDaysMany", { count });
+  }
+  if (days === 1) return t("hrms.overview.leaveDaysOne", { count });
+  if (days === 2) return t("hrms.overview.leaveDaysTwo", { count });
+  return t("hrms.overview.leaveDaysMany", { count });
+}
+
 interface AttentionPulseSectionProps {
   attention: AttentionPulse;
   onOpenContractsReport?: () => void;
@@ -25,7 +84,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
   attention,
   onOpenContractsReport,
 }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   return (
     <Card className="border-nx-line bg-nx-surface p-5 text-nx-ink">
@@ -51,7 +110,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               : "border-success/30 bg-success/15 text-success"
           }`}
         >
-          {attention.totalAttentionItems} {t("hrms.overview.actionItems") || "Action Items"}
+          {t("hrms.overview.actionItemsCount", { count: attention.totalAttentionItems })}
         </Badge>
       </div>
 
@@ -65,13 +124,13 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 <span>{t("hrms.overview.expiringContracts") || "Expiring Contracts"}</span>
               </div>
               <Badge className="border-warning/20 bg-warning/10 text-warning text-xs font-mono">
-                {attention.contractsExpiring30DaysCount} in 30d
+                {t("hrms.overview.attIn30d", { count: attention.contractsExpiring30DaysCount })}
               </Badge>
             </div>
             <p className="mt-2 text-xs text-nx-ink-3">
-              {attention.contractsExpiring60DaysCount}{" "}
-              {t("hrms.overview.contractsWithin60") ||
-                "contracts approaching termination within 60 days."}
+              {t("hrms.overview.contractsWithin60Count", {
+                count: attention.contractsExpiring60DaysCount,
+              })}
             </p>
 
             {attention.expiringContracts.length > 0 ? (
@@ -85,7 +144,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                       {c.staffName}
                     </span>
                     <span className="font-mono text-warning text-[11px] font-semibold">
-                      {c.daysRemaining}d left
+                      {t("hrms.overview.attDaysLeft", { count: c.daysRemaining })}
                     </span>
                   </div>
                 ))}
@@ -106,7 +165,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
                 onClick={onOpenContractsReport}
               >
-                <span>{t("hrms.overview.viewReport") || "Full Report"}</span>
+                <span>{t("hrms.overview.viewReport")}</span>
                 <ArrowRight className="h-3 w-3 ms-1 rtl:rotate-180" aria-hidden="true" />
               </Button>
             )}
@@ -148,13 +207,15 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                       <p className="font-medium text-nx-ink truncate max-w-[140px]">
                         {l.staffName}
                       </p>
-                      <p className="text-[10px] text-nx-ink-3">{l.leaveTypeName}</p>
+                      <p className="text-[10px] text-nx-ink-3">
+                        {resolveLeaveTypeLabel(l, language, t)}
+                      </p>
                     </div>
                     <Badge
                       variant="outline"
-                      className="text-[10px] border-info/30 text-info font-mono"
+                      className="text-[10px] border-info/30 text-info font-mono whitespace-nowrap"
                     >
-                      {l.totalDays}d
+                      {formatLeaveDayCount(l.totalDays, language, t)}
                     </Badge>
                   </div>
                 ))}
@@ -209,9 +270,9 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 <div className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span className="text-[11px] leading-tight">
-                    {attention.unassignedCompensationCount}{" "}
-                    {t("hrms.overview.staffNeedRate") ||
-                      "active employees need rate baseline registered."}
+                    {t("hrms.overview.staffNeedRateCount", {
+                      count: attention.unassignedCompensationCount,
+                    })}
                   </span>
                 </div>
               ) : (

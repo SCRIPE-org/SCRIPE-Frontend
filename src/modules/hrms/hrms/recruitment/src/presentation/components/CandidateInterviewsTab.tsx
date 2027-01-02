@@ -6,6 +6,7 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
+import { formatHrmsDateTime } from "../../../../shared/utils/hrmsDateFormat";
 import type { CandidateInterview } from "../../domain/entities/Candidate";
 import { InterviewRecommendationBadge, InterviewStatusBadge } from "./CandidateStatusBadges";
 
@@ -29,20 +30,8 @@ export function CandidateInterviewsTab({
   onEvaluate,
 }: CandidateInterviewsTabProps) {
   const { t, language } = useI18n();
-  const locale = language === "ar" ? "ar-EG" : "en-GB";
 
-  const formatDateTime = (iso?: string | null) => {
-    if (!iso) return "—";
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return iso;
-    return date.toLocaleString(locale, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const formatDateTime = (iso?: string | null) => formatHrmsDateTime(iso, language);
 
   return (
     <div className="space-y-4">
