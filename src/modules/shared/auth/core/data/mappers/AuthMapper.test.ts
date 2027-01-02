@@ -185,4 +185,66 @@ describe("AuthMapper", () => {
     });
     expect(defaultModel.requireMfaEnrollment).toBe(false);
   });
+
+  it("maps impersonation metadata into SessionPrincipal and rejects malformed or customer flags", () => {
+    const impersonated = AuthMapper.userFromJson({
+      ...samplePrincipalJson,
+      isImpersonating: true,
+      impersonatorUserId: "  enc-admin-1  ",
+      impersonatorUsername: "admin",
+      impersonationExpiresAtUtc: "2027-01-02T12:00:00Z",
+    });
+    expect(impersonated.isImpersonating).toBe(true);
+    expect(impersonated.impersonatorUserId).toBe("enc-admin-1");
+    expect(impersonated.impersonatorUsername).toBe("admin");
+    expect(impersonated.impersonationExpiresAtUtc).toBe("2027-01-02T12:00:00Z");
+
+    const fromDoubleSerialized = AuthMapper.userFromUnknown(
+      JSON.stringify({
+        ...samplePrincipalJson,
+        isImpersonating: true,
+        impersonatorUserId: "enc-admin-2",
+        impersonatorUsername: " ",
+        impersonationExpiresAtUtc: "2027-01-02T13:00:00Z",
+      }),
+    );
+    expect(fromDoubleSerialized?.isImpersonating).toBe(true);
+    expect(fromDoubleSerialized?.impersonatorUserId).toBe("enc-admin-2");
+    expect(fromDoubleSerialized?.impersonatorUsername).toBeNull();
+    expect(fromDoubleSerialized?.impersonationExpiresAtUtc).toBe("2027-01-02T13:00:00Z");
+
+    for (const malformed of [undefined, false, "true", "false", 1, null]) {
+      const parsed = AuthMapper.userFromJson({
+        ...samplePrincipalJson,
+        isImpersonating: malformed as never,
+        impersonatorUserId: "enc-should-clear",
+        impersonatorUsername: "should-clear",
+        impersonationExpiresAtUtc: "2027-01-02T12:00:00Z",
+      });
+      expect(parsed.isImpersonating).toBe(false);
+      expect(parsed.impersonatorUserId).toBeNull();
+      expect(parsed.impersonatorUsername).toBeNull();
+      expect(parsed.impersonationExpiresAtUtc).toBeNull();
+    }
+
+    const customerPayload = {
+      id: "cust-1",
+      username: "member",
+      tenantId: "org",
+      isActive: true,
+      isEmailVerified: true,
+      isPhoneVerified: false,
+    };
+    for (const extra of [
+      { isImpersonating: true },
+      { isImpersonating: false },
+      { impersonatorUserId: "enc-admin-1" },
+      { impersonatorUsername: "admin" },
+      { impersonationExpiresAtUtc: "2027-01-02T12:00:00Z" },
+    ]) {
+      expect(() => AuthMapper.customerAccountFromJson({ ...customerPayload, ...extra })).toThrow(
+        "invalid_customer_account_profile",
+      );
+    }
+  });
 });

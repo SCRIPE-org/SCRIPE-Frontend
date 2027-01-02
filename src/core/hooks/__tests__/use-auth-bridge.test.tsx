@@ -310,4 +310,63 @@ describe("use-auth-bridge (FE-039 decoupled hooks)", () => {
       secureTokenService.clearTokens();
     }
   });
+
+  it("hydrates impersonation state from server principal in a fresh tab with empty sessionStorage and resets on logout", () => {
+    sessionStorage.clear();
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: {
+        id: "target-user-1",
+        username: "target",
+        firstName: "Target",
+        lastName: "User",
+        phoneNumber: "",
+        userTypeName: "User",
+        fullName: "Target User",
+        displayName: "Target User",
+        principalType: "user",
+        isOperationalUser: true,
+        isImpersonating: true,
+        impersonatorUserId: "enc-admin-1",
+        impersonatorUsername: "admin",
+        impersonationExpiresAtUtc: "2027-01-02T12:00:00Z",
+      },
+    });
+
+    const { result } = renderHook(() => useCoreImpersonation(), { wrapper: createWrapper() });
+    expect(result.current.isImpersonating).toBe(true);
+    expect(result.current.impersonatorUsername).toBe("admin");
+    expect(result.current.impersonationExpiresAtUtc).toBe("2027-01-02T12:00:00Z");
+
+    act(() => {
+      useAppStore.getState().logout();
+    });
+
+    expect(result.current.isImpersonating).toBe(false);
+    expect(result.current.impersonatorUsername).toBeNull();
+  });
+
+  it("treats server user.isImpersonating === false as authoritative and clears stale sessionStorage flag", () => {
+    sessionStorage.setItem("scr_impersonating", "true");
+    useAppStore.setState({
+      isAuthenticated: true,
+      user: {
+        id: "user-1",
+        username: "admin",
+        firstName: "Super",
+        lastName: "Admin",
+        phoneNumber: "",
+        userTypeName: "SuperUser",
+        fullName: "Super Admin",
+        displayName: "Super Admin",
+        principalType: "user",
+        isOperationalUser: true,
+        isImpersonating: false,
+      },
+    });
+
+    const { result } = renderHook(() => useCoreImpersonation(), { wrapper: createWrapper() });
+    expect(result.current.isImpersonating).toBe(false);
+    expect(sessionStorage.getItem("scr_impersonating")).toBeNull();
+  });
 });
