@@ -1,0 +1,133 @@
+/* Scoped Auth Campus extensions for full legal & trust document pages
+   (/terms, /privacy, /security-policy). Strictly scoped under [data-auth-campus]. */
+
+[data-auth-campus] .legal-meta a {
+  color: var(--lime-text);
+  text-decoration: none;
+  font-weight: 650;
+}
+
+[data-auth-campus] .legal-meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-auth-campus] .legal-note svg {
+  color: var(--gold);
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+}
+
+html.light [data-auth-campus] .legal-note svg,
+[data-auth-campus][data-theme="light"] .legal-note svg {
+  color: #8f6b1c;
+}
+
+[data-auth-campus] .legal-note b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+[data-auth-campus] .legal-note p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+
+[data-auth-campus] .legal-toc a.active {
+  background: rgba(198, 255, 0, 0.11);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+html.light [data-auth-campus] .legal-toc a.active,
+[data-auth-campus][data-theme="light"] .legal-toc a.active {
+  background: rgba(111, 154, 6, 0.14);
+}
+
+[data-auth-campus] .legal-cross h3 {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+[data-auth-campus] .legal-cross p {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+
+[data-auth-campus] .legal-foot .foot-legal {
+  background: transparent;
+  border: none;
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+[data-auth-campus] .legal-foot .foot-legal:hover,
+[data-auth-campus] .legal-foot .foot-legal.current {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+[dir="rtl"] [data-auth-campus] .legal-cross h3,
+[data-auth-campus][dir="rtl"] .legal-cross h3 {
+  font-family: "Amiri", "IBM Plex Sans Arabic", serif;
+  font-style: normal;
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] [data-auth-campus] .legal-doc h2,
+[data-auth-campus][dir="rtl"] .legal-doc h2 {
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] [data-auth-campus] .legal-toc a,
+[data-auth-campus][dir="rtl"] .legal-toc a,
+[dir="rtl"] [data-auth-campus] .legal-back,
+[data-auth-campus][dir="rtl"] .legal-back,
+[dir="rtl"] [data-auth-campus] .legal-meta > span,
+[data-auth-campus][dir="rtl"] .legal-meta > span {
+  letter-spacing: 0 !important;
+}
+
+@media (max-width: 900px) {
+  [data-auth-campus] .legal-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  [data-auth-campus] .legal-toc {
+    position: static;
+  }
+
+  [data-auth-campus] .legal-toc nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  [data-auth-campus] .legal-cross {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  [data-auth-campus] .legal-cross .btn-lime {
+    margin-inline-start: 0;
+    width: 100%;
+  }
+}
