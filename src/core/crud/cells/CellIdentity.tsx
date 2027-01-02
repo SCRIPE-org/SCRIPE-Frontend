@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import type { LucideIcon } from "lucide-react";
 import Link from "@core/routing/link";
 import { Button } from "@core/ui/button";
+import { EntityIconTile, type EntityIconTone } from "@core/ui/entity-icon-tile";
 import { cn } from "@core/common/utils";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 
@@ -17,6 +19,12 @@ export interface CellIdentityProps {
   secondary?: React.ReactNode;
   /** Optional leading slot (24px-32px Avatar, monochrome icon badge, etc.) */
   leading?: React.ReactNode;
+  /** Convenience Lucide icon rendered inside a governed {@link EntityIconTile} (or plain line icon) when `leading` is omitted. */
+  icon?: LucideIcon;
+  /** Icon presentation style: `"tile"` (default bordered tile) or `"plain"` (quiet 18px line icon, stroke 1.5). */
+  iconAppearance?: "tile" | "plain";
+  /** Closed Nexus token tone for the optional {@link EntityIconTile}. */
+  iconTone?: EntityIconTone;
   /** Optional trailing inline adornment (quiet tag, pin, verified mark) */
   trailing?: React.ReactNode;
   /** Optional navigation destination; renders accessible `<Link>` on primary line */
@@ -35,6 +43,9 @@ export function CellIdentity({
   primary,
   secondary,
   leading,
+  icon,
+  iconAppearance = "tile",
+  iconTone = "neutral",
   trailing,
   href,
   onClick,
@@ -76,9 +87,22 @@ export function CellIdentity({
     </span>
   );
 
+  const PlainIcon = iconAppearance === "plain" ? icon : undefined;
+  const resolvedLeading =
+    leading ??
+    (PlainIcon ? (
+      <PlainIcon
+        className="h-[18px] w-[18px] shrink-0 text-nx-ink-3"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+    ) : icon ? (
+      <EntityIconTile icon={icon} tone={iconTone} size="sm" />
+    ) : null);
+
   return (
     <div className={cn("flex min-w-0 items-center gap-2.5", className)}>
-      {leading && <div className="shrink-0">{leading}</div>}
+      {resolvedLeading && <div className="shrink-0">{resolvedLeading}</div>}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
           {primaryNode}

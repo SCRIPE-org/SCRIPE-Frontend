@@ -1,4 +1,9 @@
 import type { ApiKey, CreateApiKeyRequest, CreateApiKeyResult } from "../entities/ApiKey";
+import type {
+  ApiKeyDashboardSummary,
+  ApiKeyDashboardSummaryParams,
+  ApiKeyOwnerOption,
+} from "../entities/ApiKeyInsights";
 
 /**
  * Documentation for module export
@@ -10,7 +15,11 @@ export interface IApiKeyRepository {
     search?: string;
   }): Promise<{ items: ApiKey[]; totalCount: number }>;
 
-  create(request: CreateApiKeyRequest): Promise<CreateApiKeyResult>;
+  create(request: CreateApiKeyRequest, idempotencyKey?: string): Promise<CreateApiKeyResult>;
 
-  revoke(id: string): Promise<void>;
+  revoke(id: string, idempotencyKey?: string): Promise<void>;
+
+  getDashboardSummary(params?: ApiKeyDashboardSummaryParams): Promise<ApiKeyDashboardSummary>;
+
+  getOwnerOptions(): Promise<ApiKeyOwnerOption[]>;
 }

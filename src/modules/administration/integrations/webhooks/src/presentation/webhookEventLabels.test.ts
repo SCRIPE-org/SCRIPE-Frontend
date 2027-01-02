@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { webhookEventLabel } from "./webhookEventLabel";
+import { webhookEventCategoryLabel, webhookEventLabel } from "./webhookEventLabel";
 import { ar } from "../../locales/webhooks.ar";
 import { en } from "../../locales/webhooks.en";
 
@@ -38,4 +38,18 @@ it("uses the catalog description only if the translated label is missing", () =>
   expect(webhookEventLabel(() => "Translated", "custom.created", "Custom event")).toBe(
     "Translated",
   );
+});
+
+it("localizes event categories in both EN and AR with raw fallback", () => {
+  expect(Object.keys(en.webhooks.eventCategories).sort()).toEqual(
+    Object.keys(ar.webhooks.eventCategories).sort(),
+  );
+  expect(
+    webhookEventCategoryLabel(
+      (key) =>
+        key === "webhooks.eventCategories.tenant" ? ar.webhooks.eventCategories.tenant : key,
+      "Tenant",
+    ),
+  ).toBe("المستأجر");
+  expect(webhookEventCategoryLabel((key) => key, "Custom Group")).toBe("Custom Group");
 });

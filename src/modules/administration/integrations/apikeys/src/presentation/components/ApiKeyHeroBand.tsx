@@ -1,141 +1,323 @@
 "use client";
 
-import { Badge, type BadgeProps } from "@core/ui/badge";
-import { Button } from "@core/ui/button";
-import { ArrowLeft, ArrowRight, RotateCcw, Ban, Copy, Check } from "lucide-react";
-import { useState } from "react";
-import { useRouter } from "@core/routing/navigation";
+import { type Ref } from "react";
+import {
+  Ban,
+  CalendarClock,
+  CalendarDays,
+  Clock,
+  KeyRound,
+  Pencil,
+  RotateCcw,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+import { parseUtcDate } from "@core/common/utils";
+import { CellStatusDot, type CellStatusDotTone } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatDateTimeUtc, cn } from "@core/common/utils";
+import { useRouter } from "@core/routing/navigation";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import { CopyIdInline } from "@core/ui/copy-id-inline";
+import { EntityIconTile } from "@core/ui/entity-icon-tile";
 import type { ApiKeyDetail } from "../../domain/entities/ApiKeyDetail";
+import {
+  formatApiKeyDisplayPrefix,
+  resolveApiKeyOwnerInitials,
+} from "../../domain/entities/ApiKeyMetadata";
+import {
+  formatRelativeAge,
+  formatShortHumanDate,
+  resolveApiKeyEnvironmentBadgeVariant,
+  resolveApiKeyIcon,
+} from "../apiKeyVisualMeta";
+import {
+  isApiKeyLifecycleRestricted,
+  useIsApiKeyFieldRestricted,
+} from "../viewmodels/useApiKeyRestrictedFields";
+import { ApiKeyTimestamp, useApiKeyTimeFormat } from "./ApiKeyTimestamp";
 
 interface ApiKeyHeroBandProps {
   detail: ApiKeyDetail;
   isRotating: boolean;
+  isRevoking?: boolean;
+  busy?: boolean;
+  verifying?: boolean;
+  rotationUnconfirmed: boolean;
+  headingRef: Ref<HTMLHeadingElement>;
   onRotate: () => void;
   onRevoke: () => void;
-  /** Gates the Rotate button — mirrors the backend's apikeys.update requirement. */
+  onEdit?: () => void;
+  /** Gates the Rotate & Edit buttons — mirrors the backend's apikeys.update requirement. */
   canRotate: boolean;
-  /** Gates the Revoke button — mirrors the backend's apikeys.delete requirement (Revoke is a DELETE-verb endpoint). */
+  /** Gates the Edit button explicitly (defaults to `canRotate`). */
+  canEdit?: boolean;
+  /** Gates the Revoke button — mirrors the backend's apikeys.delete requirement (DELETE verb). */
   canRevoke: boolean;
+  ownerDisplayName?: string | null;
+  ownerInitials?: string | null;
 }
 
-const STATUS_BADGE_VARIANT: Record<ApiKeyDetail["status"], BadgeProps["variant"]> = {
+const STATUS_DOT_TONE: Record<ApiKeyDetail["status"], CellStatusDotTone> = {
   active: "success",
-  revoked: "destructive",
+  revoked: "danger",
   expired: "warning",
-};
-
-const STATUS_DOT: Record<ApiKeyDetail["status"], string> = {
-  active: "bg-success",
-  revoked: "bg-destructive",
-  expired: "bg-warning",
+  unknown: "neutral",
 };
 
 /**
- * Documentation for ApiKeyHeroBand
+ * Executive Detail Hero Band with curated icon tile, Edit / Rotate / Revoke actions,
+ * copyable public prefix (FLS-guarded, zero secrets), and unified 5-cell metadata strip.
  */
 export function ApiKeyHeroBand({
   detail,
   isRotating,
+  isRevoking = false,
+  busy = false,
+  verifying = false,
+  rotationUnconfirmed,
+  headingRef,
   onRotate,
   onRevoke,
+  onEdit,
   canRotate,
+  canEdit,
   canRevoke,
+  ownerDisplayName,
+  ownerInitials,
 }: ApiKeyHeroBandProps) {
   const router = useRouter();
-  const { t, direction } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const { t, language = "en" } = useI18n();
+  const timeFormat = useApiKeyTimeFormat();
+  const isRestricted = useIsApiKeyFieldRestricted();
+  const rawPrefix = verifying || isRestricted("prefix") ? null : detail.prefix;
+  const displayPrefix = rawPrefix ? formatApiKeyDisplayPrefix(rawPrefix, detail.environment) : null;
 
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(detail.prefix);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const hideLifecycle = isApiKeyLifecycleRestricted(isRestricted);
+  const status = hideLifecycle || verifying ? "unknown" : detail.status;
+  const actionsDisabled = busy || isRotating || isRevoking || status !== "active";
+  const allowEdit = (canEdit ?? canRotate) && !hideLifecycle;
 
-  const status = detail.status;
-  const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
+  const HeroIcon = resolveApiKeyIcon(detail.iconKey, detail.useCase);
+  const heroTone = status === "revoked" ? "rose" : "slate";
+  const environment = detail.environment ?? "Production";
+  const resolvedOwnerName = ownerDisplayName ?? detail.ownerName ?? null;
+  const resolvedOwnerInitials =
+    ownerInitials || detail.ownerInitials || resolveApiKeyOwnerInitials(resolvedOwnerName);
+  const createdDate = parseUtcDate(detail.createdAt);
+  const lastUsedDate = parseUtcDate(detail.lastUsedAt);
+  const lastUsedRelative = formatRelativeAge(detail.lastUsedAt, language);
+  const expiresDate = parseUtcDate(detail.expiresAt);
+  const handleEdit = onEdit ?? (() => router.push(`/integrations/apikeys/${detail.id}/edit`));
 
   return (
-    <div className="sticky -top-3 z-sticky -mx-[var(--adaptive-canvas-pad,24px)] -mt-3 border-b border-nx-line bg-nx-surface lg:-top-4 lg:-mt-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-[var(--adaptive-canvas-pad,24px)] py-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/integrations/apikeys")}
-          className="gap-1.5"
-        >
-          <BackIcon className="h-4 w-4" aria-hidden="true" />
-          {t("apikeys.backToList")}
-        </Button>
-
-        <div className="h-4 w-px bg-nx-line" />
-
-        <div className="flex flex-1 items-center gap-3">
-          <h1 className="max-w-xs truncate text-base font-semibold text-nx-ink">{detail.name}</h1>
-
-          <div className="flex items-center gap-1.5 rounded-nx-sm border border-nx-line bg-nx-raised ps-2.5 pe-0.5 py-0.5 font-mono text-xs">
-            <code className="text-nx-ink-2">sc_live_</code>
-            <code className="font-semibold text-nx-ink">{detail.prefix}</code>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={handleCopy}
-              aria-label={t("apikeys.copyPrefix")}
-              className="ms-1 h-11 w-11 shrink-0 p-0 text-nx-ink-3 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink motion-reduce:transition-none md:h-9 md:w-9"
-            >
-              {copied ? (
-                <Check className="h-3 w-3 text-success" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3 w-3" aria-hidden="true" />
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
+          <EntityIconTile icon={HeroIcon} tone={heroTone} size="lg" />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="min-w-0 text-2xl font-semibold leading-tight text-nx-ink outline-none [--nx-focus:none] [--shadow-nx-focus:none] focus:outline-none focus-visible:outline-none [overflow-wrap:anywhere]"
+              >
+                <bdi>
+                  {isRestricted("name")
+                    ? t("apikeys.detailTitle")
+                    : detail.name || t("apikeys.untitled")}
+                </bdi>
+              </h1>
+              {displayPrefix && (
+                <>
+                  <span className="sr-only">{t("apikeys.prefix")}</span>
+                  <CopyIdInline
+                    value={displayPrefix}
+                    displayValue={displayPrefix}
+                    ellipsis
+                    copyLabel={t("apikeys.copyPrefix")}
+                    copiedLabel={t("apikeys.copied")}
+                  />
+                </>
               )}
-            </Button>
+            </div>
+            {!isRestricted("description") && detail.description && (
+              <p className="text-sm text-nx-ink-2 [overflow-wrap:anywhere]">
+                <bdi>{detail.description}</bdi>
+              </p>
+            )}
           </div>
-
-          <Badge variant={STATUS_BADGE_VARIANT[status]} className="gap-1.5">
-            <span
-              className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])}
-              aria-hidden="true"
-            />
-            {t(`apikeys.status.${status}`)}
-          </Badge>
-
-          {detail.lastUsedAt && (
-            <span className="hidden text-xs text-nx-ink-2 md:block">
-              {t("apikeys.lastUsedAt", { time: formatDateTimeUtc(detail.lastUsedAt) })}
-            </span>
-          )}
         </div>
 
-        <div className="flex items-center gap-2">
-          {canRotate && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onRotate}
-              disabled={isRotating || !detail.isActive}
-              loading={isRotating}
-              className="gap-1.5"
-            >
-              {!isRotating && <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
-              {t("apikeys.rotateKey")}
-            </Button>
-          )}
-          {canRevoke && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={onRevoke}
-              disabled={!detail.isActive}
-              className="gap-1.5"
-            >
-              <Ban className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("apikeys.revoke")}
-            </Button>
-          )}
-        </div>
+        {(allowEdit || (!hideLifecycle && (canRotate || canRevoke))) && (
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            {!hideLifecycle && canRotate && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onRotate}
+                disabled={actionsDisabled || rotationUnconfirmed}
+                loading={isRotating}
+                className="min-h-9 grow gap-2 font-medium sm:grow-0"
+              >
+                {!isRotating && (
+                  <RotateCcw className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                )}
+                {t("apikeys.rotateKey")}
+              </Button>
+            )}
+            {!hideLifecycle && canRevoke && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onRevoke}
+                disabled={actionsDisabled}
+                loading={isRevoking}
+                className="min-h-9 grow gap-2 border-rose-200/80 bg-rose-50/80 font-medium text-rose-600 hover:border-rose-300 hover:bg-rose-100/70 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50 sm:grow-0"
+              >
+                {!isRevoking && <Ban className="size-3.5" strokeWidth={1.75} aria-hidden="true" />}
+                {t("apikeys.revoke")}
+              </Button>
+            )}
+            {allowEdit && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleEdit}
+                disabled={busy || isRotating || isRevoking || status !== "active"}
+                className="min-h-9 grow gap-2 bg-nx-surface font-medium sm:grow-0"
+              >
+                <Pencil className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                {t("apikeys.flagship.detail.editKey")}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Unified 5-Cell Hairline Metadata Strip */}
+      <dl className="mt-4 grid grid-cols-1 divide-y divide-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] rounded-2xl border border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] bg-nx-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 [&>div]:border-[color:color-mix(in_srgb,var(--nx-line)_65%,transparent)] sm:max-lg:[&>div:nth-child(even)]:border-s sm:max-lg:[&>div:nth-child(n+3)]:border-t lg:[&>div]:border-t-0 lg:[&>div:not(:first-child)]:border-s empty:hidden">
+        {!isRestricted("status") && (
+          <div className="flex items-center gap-3 px-4 py-3">
+            <ShieldCheck
+              aria-hidden="true"
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0 flex-1">
+              <dt className="text-xs text-nx-ink-3">{t("apikeys.flagship.table.status")}</dt>
+              <dd className="mt-1">
+                <CellStatusDot
+                  label={t(`apikeys.status.${status}`)}
+                  tone={STATUS_DOT_TONE[status]}
+                />
+              </dd>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center gap-3 px-4 py-3">
+          <KeyRound
+            aria-hidden="true"
+            className="size-4 shrink-0 text-nx-ink-3"
+            strokeWidth={1.75}
+          />
+          <div className="min-w-0 flex-1">
+            <dt className="text-xs text-nx-ink-3">{t("apikeys.flagship.table.environment")}</dt>
+            <dd className="mt-1">
+              <Badge
+                variant={resolveApiKeyEnvironmentBadgeVariant(environment)}
+                className="py-0.5 text-xs leading-normal"
+              >
+                {t(`apikeys.flagship.environments.${environment}`)}
+              </Badge>
+            </dd>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 px-4 py-3">
+          <UserRound
+            aria-hidden="true"
+            className="size-4 shrink-0 text-nx-ink-3"
+            strokeWidth={1.75}
+          />
+          <div className="min-w-0 flex-1">
+            <dt className="text-xs text-nx-ink-3">{t("apikeys.flagship.owner.label")}</dt>
+            <dd className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-medium text-nx-ink">
+              {resolvedOwnerName ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-5 shrink-0 place-items-center rounded-full border border-nx-line bg-nx-raised text-xs font-semibold text-nx-ink-2"
+                  >
+                    {resolvedOwnerInitials.slice(0, 1)}
+                  </span>
+                  <span className="truncate">{resolvedOwnerName}</span>
+                </>
+              ) : (
+                <span className="text-xs font-normal text-nx-ink-3">
+                  {t("apikeys.flagship.owner.unassigned")}
+                </span>
+              )}
+            </dd>
+          </div>
+        </div>
+
+        {!isRestricted("createdAt") && createdDate && (
+          <div className="flex items-center gap-3 px-4 py-3">
+            <CalendarDays
+              aria-hidden="true"
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0 flex-1">
+              <dt className="text-xs text-nx-ink-3">{t("apikeys.createdAt")}</dt>
+              <dd className="mt-0.5 text-sm font-medium tabular-nums text-nx-ink">
+                <time
+                  dateTime={createdDate.toISOString()}
+                  title={`${timeFormat.timeZone} · ${createdDate.toISOString()}`}
+                >
+                  {formatShortHumanDate(createdDate, language)}
+                </time>
+              </dd>
+            </div>
+          </div>
+        )}
+
+        {!isRestricted("lastUsedAt") && (
+          <div className="flex items-center gap-3 px-4 py-3">
+            <Clock
+              aria-hidden="true"
+              className="size-4 shrink-0 text-nx-ink-3"
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0 flex-1">
+              <dt className="text-xs text-nx-ink-3">{t("apikeys.lastUsed")}</dt>
+              <dd className="mt-0.5 text-sm font-medium tabular-nums text-nx-ink">
+                {lastUsedDate ? (
+                  <span>
+                    {lastUsedRelative ?? (
+                      <ApiKeyTimestamp value={lastUsedDate} format={timeFormat} />
+                    )}
+                  </span>
+                ) : !isRestricted("expiresAt") && expiresDate ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-normal text-nx-ink-2">
+                    <CalendarClock className="size-3.5" aria-hidden="true" />
+                    <ApiKeyTimestamp value={expiresDate} format={timeFormat} />
+                  </span>
+                ) : (
+                  <span className="text-xs font-normal text-nx-ink-3">
+                    {t("apikeys.flagship.table.neverUsed")}
+                  </span>
+                )}
+              </dd>
+            </div>
+          </div>
+        )}
+      </dl>
     </div>
   );
 }

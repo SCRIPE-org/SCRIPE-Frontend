@@ -10,21 +10,29 @@ import {
 
 interface WebhookFormCustomFieldsSectionProps {
   vm: WebhookFormViewModel;
+  hideWhenEmpty?: boolean;
 }
 
 /**
  * Presentation UI component rendering the webhook form custom fields section.
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
-export function WebhookFormCustomFieldsSection({ vm }: WebhookFormCustomFieldsSectionProps) {
+export function WebhookFormCustomFieldsSection({
+  vm,
+  hideWhenEmpty = false,
+}: WebhookFormCustomFieldsSectionProps) {
   const { t } = useI18n();
+
+  if (hideWhenEmpty && !vm.customFieldsLoading && vm.customFieldConfigs.length === 0) {
+    return null;
+  }
 
   return (
     <section className="space-y-5">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-nx-md bg-nx-accent-wash text-nx-accent">
-          <Sliders className="h-4 w-4" aria-hidden="true" />
-        </div>
+        <span className="grid size-8 shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-raised text-nx-ink-2">
+          <Sliders className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        </span>
         <div>
           <h3 className="text-sm font-semibold text-nx-ink">
             {t("webhooks.form.customFieldsSection")}

@@ -34,7 +34,7 @@ interface WebhookFormProps {
   webhook?: WebhookSubscription | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
+  onSuccess: (created?: WebhookSubscription) => void;
 }
 
 /**

@@ -9,12 +9,19 @@
  */
 
 // ─── Delivery Status Type ──────────────────────────────────────
+import type {
+  WebhookEnvironment,
+  WebhookIconColor,
+  WebhookIconKey,
+  WebhookRetryBackoffStrategy,
+  WebhookUseCase,
+} from "./WebhookMetadata";
 
 /**
  * Domain model representing a Delivery Status structure.
  * Bundles read-only attributes, computed properties, and copy builders for safe mutation state transfers.
  */
-export type DeliveryStatus = "Pending" | "Delivered" | "Retrying" | "DeadLettered";
+export type DeliveryStatus = "Pending" | "Delivered" | "Retrying" | "DeadLettered" | "Failed";
 
 // ─── Subscription Data ─────────────────────────────────────────
 
@@ -28,7 +35,16 @@ export interface WebhookSubscriptionData {
   tenantId: string | null;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: WebhookEnvironment;
+  useCase?: WebhookUseCase | null;
+  iconKey?: WebhookIconKey | null;
+  iconColor?: WebhookIconColor | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
   secret: string;
@@ -37,6 +53,16 @@ export interface WebhookSubscriptionData {
   maxRetries: number;
   consecutiveFailures: number;
   maxConsecutiveFailures: number;
+  timeoutSeconds?: number;
+  retryBackoffStrategy?: WebhookRetryBackoffStrategy;
+  initialRetryDelaySeconds?: number;
+  maxRetryDelaySeconds?: number;
+  deadLetterEnabled?: boolean;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  alertingEnabled?: boolean;
+  alertFailureRatePercent?: number;
+  alertWindowMinutes?: number;
   lastDeliveryAt: string | null;
   lastDeliveryStatus: string | null;
   totalDeliveries: number;
@@ -68,8 +94,35 @@ export class WebhookSubscription {
   get url(): string {
     return this.data.url;
   }
+  get name(): string | null | undefined {
+    return this.data.name;
+  }
   get description(): string | null {
     return this.data.description;
+  }
+  get environment(): WebhookEnvironment | undefined {
+    return this.data.environment;
+  }
+  get useCase(): WebhookUseCase | null | undefined {
+    return this.data.useCase;
+  }
+  get iconKey(): WebhookIconKey | null | undefined {
+    return this.data.iconKey;
+  }
+  get iconColor(): WebhookIconColor | null | undefined {
+    return this.data.iconColor;
+  }
+  get ownerUserId(): string | null | undefined {
+    return this.data.ownerUserId;
+  }
+  get ownerName(): string | null | undefined {
+    return this.data.ownerName;
+  }
+  get ownerEmail(): string | null | undefined {
+    return this.data.ownerEmail;
+  }
+  get ownerInitials(): string | null | undefined {
+    return this.data.ownerInitials;
   }
   get events(): string[] {
     return this.data.events;
@@ -94,6 +147,36 @@ export class WebhookSubscription {
   }
   get maxConsecutiveFailures(): number {
     return this.data.maxConsecutiveFailures;
+  }
+  get timeoutSeconds(): number {
+    return this.data.timeoutSeconds ?? 30;
+  }
+  get retryBackoffStrategy(): WebhookRetryBackoffStrategy {
+    return this.data.retryBackoffStrategy ?? "Exponential";
+  }
+  get initialRetryDelaySeconds(): number {
+    return this.data.initialRetryDelaySeconds ?? 10;
+  }
+  get maxRetryDelaySeconds(): number {
+    return this.data.maxRetryDelaySeconds ?? 1800;
+  }
+  get deadLetterEnabled(): boolean {
+    return this.data.deadLetterEnabled ?? true;
+  }
+  get subscribeAllEvents(): boolean {
+    return this.data.subscribeAllEvents ?? false;
+  }
+  get tags(): string[] {
+    return this.data.tags ?? [];
+  }
+  get alertingEnabled(): boolean {
+    return this.data.alertingEnabled ?? false;
+  }
+  get alertFailureRatePercent(): number {
+    return this.data.alertFailureRatePercent ?? 5;
+  }
+  get alertWindowMinutes(): number {
+    return this.data.alertWindowMinutes ?? 15;
   }
   get lastDeliveryAt(): string | null {
     return this.data.lastDeliveryAt;
@@ -127,9 +210,9 @@ export class WebhookSubscription {
     return this.consecutiveFailures >= this.maxConsecutiveFailures;
   }
 
-  /** Display name: description if present, otherwise the URL */
+  /** Display name: explicit name, else description if present, otherwise the URL */
   get displayName(): string {
-    return this.description || this.url;
+    return this.data.name || this.description || this.url;
   }
 
   /** Number of subscribed events */
@@ -177,9 +260,23 @@ export interface WebhookSubscriptionListItemData {
   scope: string;
   tenantName: string | null;
   url: string;
+  name?: string | null;
   description: string | null;
+  environment?: WebhookEnvironment;
+  useCase?: WebhookUseCase | null;
+  iconKey?: WebhookIconKey | null;
+  iconColor?: WebhookIconColor | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerInitials?: string | null;
   events: string[];
   isActive: boolean;
+  maxRetries?: number;
+  retryBackoffStrategy?: WebhookRetryBackoffStrategy;
+  subscribeAllEvents?: boolean;
+  tags?: string[];
+  consecutiveFailures?: number;
+  maxConsecutiveFailures?: number;
   lastDeliveryAt: string | null;
   lastDeliveryStatus: string | null;
   successRate: number;
@@ -206,14 +303,56 @@ export class WebhookSubscriptionListItem {
   get url(): string {
     return this.data.url;
   }
+  get name(): string | null | undefined {
+    return this.data.name;
+  }
   get description(): string | null {
     return this.data.description;
+  }
+  get environment(): WebhookEnvironment | undefined {
+    return this.data.environment;
+  }
+  get useCase(): WebhookUseCase | null | undefined {
+    return this.data.useCase;
+  }
+  get iconKey(): WebhookIconKey | null | undefined {
+    return this.data.iconKey;
+  }
+  get iconColor(): WebhookIconColor | null | undefined {
+    return this.data.iconColor;
+  }
+  get ownerUserId(): string | null | undefined {
+    return this.data.ownerUserId;
+  }
+  get ownerName(): string | null | undefined {
+    return this.data.ownerName;
+  }
+  get ownerInitials(): string | null | undefined {
+    return this.data.ownerInitials;
   }
   get events(): string[] {
     return this.data.events;
   }
   get isActive(): boolean {
     return this.data.isActive;
+  }
+  get maxRetries(): number {
+    return this.data.maxRetries ?? 3;
+  }
+  get retryBackoffStrategy(): WebhookRetryBackoffStrategy {
+    return this.data.retryBackoffStrategy ?? "Exponential";
+  }
+  get subscribeAllEvents(): boolean {
+    return this.data.subscribeAllEvents ?? false;
+  }
+  get tags(): string[] {
+    return this.data.tags ?? [];
+  }
+  get consecutiveFailures(): number {
+    return this.data.consecutiveFailures ?? 0;
+  }
+  get maxConsecutiveFailures(): number {
+    return this.data.maxConsecutiveFailures ?? 10;
   }
   get lastDeliveryAt(): string | null {
     return this.data.lastDeliveryAt;
@@ -237,7 +376,7 @@ export class WebhookSubscriptionListItem {
   // ===== Domain Logic =====
 
   get displayName(): string {
-    return this.description || this.url;
+    return this.data.name || this.description || this.url;
   }
 
   get isAutoDisabled(): boolean {
@@ -366,6 +505,7 @@ export class WebhookDeliveryLog {
       case "Retrying":
         return "warning";
       case "DeadLettered":
+      case "Failed":
         return "error";
       default:
         return "default";
@@ -530,7 +670,40 @@ export class WebhookEventType {
     public readonly key: string,
     public readonly category: string,
     public readonly description: string,
+    public readonly samplePayloadJson?: string | null,
   ) {}
+}
+
+/**
+ * Cross-endpoint recent delivery record (zero signing secrets or raw headers).
+ */
+export interface WebhookRecentDeliveryItem {
+  readonly id: string;
+  readonly subscriptionId: string;
+  readonly endpointName: string | null;
+  readonly endpointUrlHost: string;
+  readonly eventType: string;
+  readonly status: DeliveryStatus;
+  readonly httpStatusCode: number;
+  readonly attemptNumber: number;
+  readonly maxAttempts: number;
+  readonly latencyMs: number;
+  readonly isSuccess: boolean;
+  readonly errorMessage: string | null;
+  readonly createdAt: string;
+}
+
+/**
+ * Tenant-scoped webhook lifecycle audit timeline record.
+ */
+export interface WebhookAuditEventItem {
+  readonly id: string;
+  readonly action: string;
+  readonly actorName: string | null;
+  readonly actorInitials: string | null;
+  readonly summary: string;
+  readonly occurredAt: string;
+  readonly details: string | null;
 }
 
 // ─── Test Result ───────────────────────────────────────────────

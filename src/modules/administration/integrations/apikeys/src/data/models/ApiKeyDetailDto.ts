@@ -1,3 +1,5 @@
+import type { ApiKeyLifecycleFields } from "../../domain/entities/ApiKeyLifecycle";
+
 /**
  * Documentation for module export
  */
@@ -11,48 +13,56 @@ export interface ApiKeyScopeChangeDto {
 /**
  * Documentation for module export
  */
-export interface ApiKeyDetailDto {
+export interface ApiKeyDetailDto extends ApiKeyLifecycleFields {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   prefix: string;
-  scopes: string;
-  expiresAt: string | null;
-  revokedAt: string | null;
-  isActive: boolean;
+  scopes?: string;
   createdAt: string;
-  rateLimitPerMinute: number | null;
-  burstAllowancePercent: number | null;
-  monthlyQuota: number | null;
-  quotaResetDay: number;
-  alertThresholdPercent: number;
-  totalHits: number;
-  totalSuccessHits: number;
-  totalFailureHits: number;
+  rateLimitPerMinute?: number | null;
+  burstAllowancePercent?: number | null;
+  monthlyQuota?: number | null;
+  quotaResetDay?: number;
+  alertThresholdPercent?: number;
+  totalHits?: number | null;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
-  ipWhitelist: string | null;
-  scopeChanges: ApiKeyScopeChangeDto[];
+  ipWhitelist?: string | null;
+  allowedOrigins?: string | null;
+  environment?: string | number | null;
+  useCase?: string | null;
+  iconKey?: string | null;
+  iconColor?: string | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
+  scopeChanges?: ApiKeyScopeChangeDto[];
 }
 
 /**
  * Documentation for module export
  */
 export interface ApiKeyStatsDto {
-  totalHits: number;
-  totalSuccessHits: number;
-  totalFailureHits: number;
-  blockedHits: number;
-  successRatePercent: number;
-  avgResponseTimeMs: number;
+  totalHits?: number | null;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
+  blockedHits?: number | null;
+  successRatePercent?: number | null;
+  avgResponseTimeMs?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
-  currentMonthHits: number;
-  monthlyQuota: number | null;
-  monthlyQuotaUsedPercent: number;
-  currentMinuteHits: number;
-  effectiveRateLimitPerMinute: number;
-  rateLimitUsedPercent: number;
+  currentMonthHits?: number | null;
+  monthlyQuota?: number | null;
+  monthlyQuotaUsedPercent?: number | null;
+  currentMinuteHits?: number | null;
+  effectiveRateLimitPerMinute?: number | null;
+  rateLimitUsedPercent?: number | null;
 }
 
 /**

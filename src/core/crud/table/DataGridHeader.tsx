@@ -1,6 +1,6 @@
 "use client";
 import { flexRender } from "@tanstack/react-table";
-import { ChevronUp, ChevronsUpDown } from "lucide-react";
+import { ChevronUp, ChevronsUpDown, MoreHorizontal } from "lucide-react";
 import { TableHeader, TableRow, TableHead } from "@core/ui/table";
 import { Checkbox } from "@core/ui/checkbox";
 import type { useDataGridSorting } from "./useDataGridSorting";
@@ -59,9 +59,9 @@ export function DataGridHeader<T extends Record<string, unknown>>({
   const { pinLayout, layoutFor } = layout;
   const headDensityClass =
     effectiveDensity === "compact"
-      ? "h-9 px-3"
+      ? "h-9 px-2.5"
       : effectiveDensity === "default"
-        ? "h-10 px-3.5"
+        ? "h-10 px-2.5"
         : "h-11 px-4";
   const headCheckDensityClass =
     effectiveDensity === "compact" ? "h-9" : effectiveDensity === "default" ? "h-10" : "h-11";
@@ -70,7 +70,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
     // and row action icons scroll underneath the sticky header instead of overlapping it.
     <TableHeader
       sticky
-      className="sticky top-0 z-20 border-b border-nx-line bg-nx-header [&_th]:bg-nx-header"
+      className="sticky top-0 z-20 border-b border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] [&_th]:bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))]"
     >
       {headerGroups.map((headerGroup) => {
         let headColIdx = 1;
@@ -78,7 +78,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
           <TableRow
             key={headerGroup.id}
             aria-rowindex={1}
-            className="border-b border-nx-line bg-nx-header hover:bg-nx-header"
+            className="border-b border-[color:color-mix(in_srgb,var(--nx-line)_70%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))] hover:bg-[color:color-mix(in_srgb,var(--nx-raised)_45%,var(--nx-surface))]"
           >
             {hasSelection && (
               <TableHead
@@ -180,7 +180,7 @@ export function DataGridHeader<T extends Record<string, unknown>>({
                       : undefined
                   }
                   className={cn(
-                    "relative whitespace-nowrap text-[13px] font-medium text-nx-ink-2",
+                    "relative whitespace-nowrap text-xs font-medium text-nx-ink-3",
                     headDensityClass,
                     alignClass,
                     canSort && "group",
@@ -242,13 +242,16 @@ export function DataGridHeader<T extends Record<string, unknown>>({
                     : undefined
                 }
                 className={cn(
-                  "whitespace-nowrap text-end text-[13px] font-medium text-nx-ink-2",
+                  "whitespace-nowrap text-end text-xs font-medium text-nx-ink-3",
                   headDensityClass,
-                  hasCustomActions ? "w-auto" : "w-16",
+                  hasCustomActions ? "w-12" : "w-11",
                   stickyActions && stickyHeaderClasses,
                 )}
               >
-                {t("table.actions", { defaultValue: "Actions" })}
+                <span className="inline-flex w-full items-center justify-end">
+                  <MoreHorizontal className="h-4 w-4 text-nx-ink-3" aria-hidden="true" />
+                  <span className="sr-only">{t("table.actions", { defaultValue: "Actions" })}</span>
+                </span>
               </TableHead>
             )}
           </TableRow>

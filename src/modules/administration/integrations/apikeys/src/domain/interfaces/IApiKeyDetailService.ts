@@ -2,6 +2,8 @@ import type { ApiKeyDetailData, UpdateApiKeyDetailRequest } from "../entities/Ap
 import type { ApiKeyStatsData } from "../entities/ApiKeyStats";
 import type { ApiKeyChartDataPoint } from "../entities/ApiKeyChartData";
 import type { ApiKeyActivityEntry } from "../entities/ApiKeyActivity";
+import type { ApiKeyInsights, ApiKeyInsightsParams } from "../entities/ApiKeyInsights";
+import type { ApiKeyUnlockedEndpoints } from "../entities/ApiKeyEndpoints";
 import type { CreateApiKeyResult } from "../entities/ApiKey";
 
 /**
@@ -35,13 +37,15 @@ export interface ActivityParams {
  */
 export interface IApiKeyDetailService {
   getById(id: string): Promise<ApiKeyDetailData>;
-  update(id: string, request: UpdateApiKeyDetailRequest): Promise<void>;
-  rotate(id: string): Promise<CreateApiKeyResult>;
+  update(id: string, request: UpdateApiKeyDetailRequest, idempotencyKey?: string): Promise<void>;
+  rotate(id: string, idempotencyKey?: string): Promise<CreateApiKeyResult>;
   getStats(id: string): Promise<ApiKeyStatsData>;
   getChartData(id: string, params: ChartParams): Promise<ApiKeyChartDataPoint[]>;
   getActivity(
     id: string,
     params: ActivityParams,
   ): Promise<{ items: ApiKeyActivityEntry[]; totalCount: number }>;
-  deletePermanently(id: string): Promise<void>;
+  getInsights(id: string, params?: ApiKeyInsightsParams): Promise<ApiKeyInsights>;
+  getUnlockedEndpoints(id: string): Promise<ApiKeyUnlockedEndpoints>;
+  deletePermanently(id: string, idempotencyKey?: string): Promise<void>;
 }

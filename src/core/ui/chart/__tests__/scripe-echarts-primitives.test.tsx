@@ -31,6 +31,7 @@ vi.mock("echarts/core", () => ({
 
 vi.mock("echarts/charts", () => ({
   BarChart: "BarChart",
+  GaugeChart: "GaugeChart",
   LineChart: "LineChart",
   PieChart: "PieChart",
 }));
@@ -65,6 +66,9 @@ import {
   ScripeComposedChart,
   ScripeLineChart,
   ScripePieChart,
+  ScripeRadialGauge,
+  ScripeRankedBarList,
+  ScripeSparkline,
   escapeTooltipHtml,
   observeChartThemeChanges,
   resolveCanvasColor,
@@ -106,6 +110,11 @@ describe("css-color-resolver and runtime guards", () => {
     expect(resolveCanvasColor("var(--unresolved)", null, "#abcdef")).toBe("#abcdef");
     expect(resolveCanvasColor("var(--poison)", null, "#abcdef")).toBe("#abcdef");
     expect(resolveCanvasColor("expression(alert(1))", null, "#abcdef")).toBe("#abcdef");
+    // Simple sRGB color-mix evaluation so Canvas 2D never silently falls back to #000000
+    expect(resolveCanvasColor("color-mix(in srgb, #c6ff00 72%, #4c6200)")).toBe("rgb(164, 211, 0)");
+    expect(resolveCanvasColor("color-mix(in srgb, #ffffff 50%, #000000)")).toBe(
+      "rgb(128, 128, 128)",
+    );
   });
 
   it("applies clamped alpha to hex, rgb, and hsl color strings", () => {
@@ -202,6 +211,7 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
           "LineChart",
           "BarChart",
           "PieChart",
+          "GaugeChart",
           "GridComponent",
           "TooltipComponent",
           "LegendComponent",
@@ -298,6 +308,8 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
 
     const img = screen.getByRole("img", { name: "Tenant growth" });
     expect(img).toHaveAttribute("data-chart-renderer", "canvas");
+    // Canvas host stays LTR so Chromium does not inherit ctx.direction = "rtl"
+    expect(img).toHaveAttribute("dir", "ltr");
     expect(img.parentElement?.parentElement).toHaveAttribute("dir", "rtl");
 
     const option = setOptionMock.mock.calls[0][0] as {
@@ -466,5 +478,122 @@ describe("ScripeChartSurface and ECharts Canvas primitives", () => {
     expect(innerHost).toHaveClass("relative");
     expect(overlay?.parentElement).toBe(innerHost);
     expect(badge.parentElement).not.toBe(innerHost);
+  });
+
+  it("renders compact ScripeSparkline without axes, keeps height-matched skeleton, and draws empty baseline", () => {
+    const { rerender } = render(
+      <ScripeSparkline
+        ariaLabel="30d request trend"
+        values={[10, null, 25, 40]}
+        labels={["D1", "D2", "D3", "D4"]}
+        periodColumnLabel="اليوم"
+        valueColumnLabel="الطلبات"
+        variant="area"
+        tone="accent"
+        height={36}
+        testId="kpi-spark"
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "اليوم" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "الطلبات" })).toBeInTheDocument();
+
+    const opt = setOptionMock.mock.calls[0][0] as {
+      xAxis: { show: boolean };
+      yAxis: { show: boolean };
+      series: Array<{ type: string; data: Array<number | null>; areaStyle?: unknown }>;
+    };
+    expect(opt.xAxis.show).toBe(false);
+    expect(opt.yAxis.show).toBe(false);
+    expect(opt.series[0].type).toBe("line");
+    expect(opt.series[0].data).toEqual([10, null, 25, 40]);
+    expect(opt.series[0].areaStyle).toBeDefined();
+
+    rerender(
+      <ScripeSparkline ariaLabel="30d request trend" values={[]} height={36} testId="kpi-spark" />,
+    );
+    expect(screen.getByTestId("kpi-spark")).toHaveStyle({ height: "36px" });
+
+    rerender(
+      <ScripeSparkline
+        ariaLabel="30d request trend"
+        values={[10, 20]}
+        isLoading
+        height={40}
+        testId="kpi-spark"
+      />,
+    );
+    expect(screen.getByTestId("kpi-spark-skeleton")).toHaveStyle({ height: "40px" });
+  });
+
+  it("renders ScripeRadialGauge with GaugeChart Canvas arc and DOM center overlay", () => {
+    render(
+      <ScripeRadialGauge
+        ariaLabel="Security posture score"
+        value={85}
+        max={100}
+        tone="success"
+        centerValue="85"
+        centerLabel="Strong"
+        valueColumnLabel="Posture"
+      />,
+    );
+
+    const opt = setOptionMock.mock.calls[0][0] as {
+      series: Array<{ type: string; data: Array<{ value: number }>; progress: { show: boolean } }>;
+    };
+    expect(opt.series[0].type).toBe("gauge");
+    expect(opt.series[0].data[0].value).toBe(85);
+    expect(opt.series[0].progress.show).toBe(true);
+    expect(screen.getByText("85")).toBeInTheDocument();
+    expect(screen.getByText("Strong")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Posture" })).toBeInTheDocument();
+  });
+
+  it("renders ScripeRankedBarList with safe links, RTL scaleX bars, loading and empty states", () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <ScripeRankedBarList
+        ariaLabel="Top API keys"
+        showRank
+        items={[
+          {
+            id: "1",
+            label: "Production Mobile",
+            subtitle: "mobile_app",
+            value: 500,
+            formattedValue: "500",
+            shareLabel: "50%",
+            onClick,
+          },
+          {
+            id: "2",
+            label: "Safe Link Key",
+            value: 250,
+            href: "/integrations/apikeys/2",
+          },
+          {
+            id: "3",
+            label: "Blocked Link Key",
+            value: 100,
+            href: ["java", "script:alert(1)"].join(""),
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Production Mobile/ }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: /Safe Link Key/ })).toHaveAttribute(
+      "href",
+      "/integrations/apikeys/2",
+    );
+    expect(screen.queryByRole("link", { name: /Blocked Link Key/ })).not.toBeInTheDocument();
+
+    rerender(<ScripeRankedBarList items={[]} emptyMessage="No usage yet" testId="ranked" />);
+    expect(screen.getByTestId("ranked-empty")).toHaveTextContent("No usage yet");
+
+    rerender(<ScripeRankedBarList items={[]} isLoading skeletonRows={3} testId="ranked" />);
+    expect(screen.getByTestId("ranked-loading")).toBeInTheDocument();
   });
 });

@@ -1,3 +1,11 @@
+import { apiKeyStatus, type ApiKeyLifecycleFields } from "./ApiKeyLifecycle";
+import type {
+  ApiKeyEnvironment,
+  ApiKeyIconColor,
+  ApiKeyIconKey,
+  ApiKeyUseCase,
+} from "./ApiKeyMetadata";
+
 /**
  * Documentation for module export
  */
@@ -11,33 +19,42 @@ export interface ApiKeyScopeChangeData {
 /**
  * Documentation for module export
  */
-export interface ApiKeyDetailData {
+export interface ApiKeyDetailData extends ApiKeyLifecycleFields {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   prefix: string;
-  scopes: string;
-  expiresAt: string | null;
-  revokedAt: string | null;
-  isActive: boolean;
+  scopes?: string;
   createdAt: string;
   // Rate Limiting
-  rateLimitPerMinute: number | null;
-  burstAllowancePercent: number | null;
+  rateLimitPerMinute?: number | null;
+  burstAllowancePercent?: number | null;
   // Quota
-  monthlyQuota: number | null;
-  quotaResetDay: number;
-  alertThresholdPercent: number;
+  monthlyQuota?: number | null;
+  quotaResetDay?: number;
+  alertThresholdPercent?: number;
   // Usage
-  totalHits: number;
-  totalSuccessHits: number;
-  totalFailureHits: number;
+  totalHits?: number | null;
+  totalSuccessHits?: number | null;
+  totalFailureHits?: number | null;
   lastUsedAt: string | null;
   lastUsedFromIp: string | null;
   // Security
-  ipWhitelist: string | null;
+  ipWhitelist?: string | null;
+  allowedOrigins?: string | null;
+  // Flagship identity & governance metadata
+  environment?: ApiKeyEnvironment;
+  useCase?: ApiKeyUseCase | null;
+  iconKey?: ApiKeyIconKey | null;
+  iconColor?: ApiKeyIconColor | null;
+  ownerUserId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerInitials?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
   // Audit
-  scopeChanges: ApiKeyScopeChangeData[];
+  scopeChanges?: ApiKeyScopeChangeData[];
 }
 
 /**
@@ -106,6 +123,39 @@ export class ApiKeyDetail {
   get ipWhitelist() {
     return this.data.ipWhitelist;
   }
+  get allowedOrigins() {
+    return this.data.allowedOrigins;
+  }
+  get environment() {
+    return this.data.environment;
+  }
+  get useCase() {
+    return this.data.useCase;
+  }
+  get iconKey() {
+    return this.data.iconKey;
+  }
+  get iconColor() {
+    return this.data.iconColor;
+  }
+  get ownerUserId() {
+    return this.data.ownerUserId;
+  }
+  get ownerName() {
+    return this.data.ownerName;
+  }
+  get ownerEmail() {
+    return this.data.ownerEmail;
+  }
+  get ownerInitials() {
+    return this.data.ownerInitials;
+  }
+  get notifyOnExpiry() {
+    return this.data.notifyOnExpiry;
+  }
+  get notifyOnUnusualActivity() {
+    return this.data.notifyOnUnusualActivity;
+  }
   get scopeChanges() {
     return this.data.scopeChanges;
   }
@@ -120,19 +170,17 @@ export class ApiKeyDetail {
   }
 
   get isExpired(): boolean {
-    if (!this.data.expiresAt) return false;
-    return new Date(this.data.expiresAt) < new Date();
+    return this.status === "expired";
   }
   get isRevoked(): boolean {
-    return !!this.data.revokedAt;
+    return this.status === "revoked";
   }
-  get status(): "active" | "revoked" | "expired" {
-    if (this.isRevoked) return "revoked";
-    if (this.isExpired) return "expired";
-    return this.data.isActive ? "active" : "revoked";
+  get status() {
+    return apiKeyStatus(this.data);
   }
 
-  get successRate(): number {
+  get successRate(): number | null {
+    if (this.data.totalHits == null || this.data.totalSuccessHits == null) return null;
     if (this.data.totalHits === 0) return 0;
     return Math.round((this.data.totalSuccessHits / this.data.totalHits) * 100 * 10) / 10;
   }
@@ -140,6 +188,15 @@ export class ApiKeyDetail {
   get ipWhitelistArray(): string[] {
     return this.data.ipWhitelist
       ? this.data.ipWhitelist
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+  }
+
+  get allowedOriginsArray(): string[] {
+    return this.data.allowedOrigins
+      ? this.data.allowedOrigins
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean)
@@ -158,10 +215,19 @@ export interface UpdateApiKeyDetailRequest {
   name?: string;
   description?: string;
   scopes?: string;
+  useCase?: ApiKeyUseCase | "" | null;
+  iconKey?: ApiKeyIconKey | "" | null;
+  iconColor?: ApiKeyIconColor | "" | null;
   rateLimitPerMinute?: number | null;
   burstAllowancePercent?: number | null;
   monthlyQuota?: number | null;
   quotaResetDay?: number;
   alertThresholdPercent?: number;
   ipWhitelist?: string | null;
+  allowedOrigins?: string | null;
+  ownerUserId?: string | null;
+  notifyOnExpiry?: boolean;
+  notifyOnUnusualActivity?: boolean;
+  expiresAt?: string | null;
+  clearExpiration?: boolean;
 }

@@ -43,6 +43,45 @@ describe("useFormErrorFocus", () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ["OS", true, false, "instant"],
+    ["in-app", false, true, "instant"],
+    ["default", false, false, "smooth"],
+  ] as const)("uses the %s motion preference when focus runs", (_, os, app, behavior) => {
+    let triggerFocus: ((name: string) => void) | undefined;
+    const root = document.documentElement;
+    const previous = root.dataset.reducedMotion;
+    const scroll = vi.fn();
+    try {
+      render(
+        <LazyFormHarness
+          showLazyControl={true}
+          onReady={(fn) => {
+            triggerFocus = fn;
+          }}
+        />,
+      );
+      const field = screen.getByRole("textbox", { name: "Phone" });
+      const anchor = field.closest<HTMLElement>("[data-field-name]")!;
+      anchor.scrollIntoView = scroll;
+      act(() => {
+        triggerFocus?.("phone");
+        // Preferences can change during the delay before the field is focused.
+        vi.stubGlobal("matchMedia", (query: string) => ({
+          matches: os && query === "(prefers-reduced-motion: reduce)",
+        }));
+        root.dataset.reducedMotion = String(app);
+        vi.advanceTimersByTime(50);
+      });
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ behavior, block: "center" });
+      expect(field).toHaveFocus();
+    } finally {
+      if (previous === undefined) delete root.dataset.reducedMotion;
+      else root.dataset.reducedMotion = previous;
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("focuses an eager control after the initial delay without starting an observer", () => {
     const observeSpy = vi.spyOn(MutationObserver.prototype, "observe");
     let triggerFocus: ((name: string) => void) | undefined;

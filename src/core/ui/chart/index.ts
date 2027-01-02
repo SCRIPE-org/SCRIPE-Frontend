@@ -31,6 +31,23 @@ export {
   type ScripePieChartProps,
 } from "./ScripeChartPrimitives";
 export {
+  ScripeSparkline,
+  type ScripeSparklineProps,
+  type ScripeSparklineTone,
+  type ScripeSparklineVariant,
+} from "./ScripeSparkline";
+export {
+  ScripeRadialGauge,
+  type ScripeRadialGaugeProps,
+  type ScripeRadialGaugeTone,
+} from "./ScripeRadialGauge";
+export {
+  ScripeRankedBarList,
+  type RankedBarItem,
+  type RankedBarTone,
+  type ScripeRankedBarListProps,
+} from "./ScripeRankedBarList";
+export {
   ChartInteractionProvider,
   createScopeKey,
   resolveLinkedGroupPropagation,

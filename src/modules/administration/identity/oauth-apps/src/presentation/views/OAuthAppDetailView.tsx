@@ -142,8 +142,6 @@ export function OAuthAppDetailView({ appId }: Props) {
       {vm.generatedSecret && (
         <GeneratedSecretAlert
           generatedSecret={vm.generatedSecret}
-          copiedField={copiedField}
-          copyToClipboard={copyToClipboard}
           isCreateMode={vm.isCreateMode}
           onClear={vm.clearGeneratedSecret}
         />

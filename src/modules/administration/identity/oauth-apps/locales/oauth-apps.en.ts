@@ -74,9 +74,7 @@ export const en = {
     clientSecretHidden: "The secret is never displayed for security. Regenerate to get a new one.",
     regenerate: "Regenerate",
     newSecretGenerated: "New Secret Generated",
-    secretCopyWarning: "Copy this secret now - it will not be shown again!",
     copyClientId: "Copy client ID",
-    copySecret: "Copy client secret",
     // Compact chip labels
     clientTypeConfidential: "Confidential",
     clientTypePublic: "Public",
@@ -96,12 +94,14 @@ export const en = {
     deleted: "Application Deleted",
     deletedDesc: "OAuth application deleted.",
     secretRegenerated: "Secret Regenerated",
-    secretRegeneratedDesc: "Copy the new secret now - it won't be shown again.",
+    secretRegeneratedDesc: "The previous secret is no longer valid.",
     // Actions
     regenerateSecret: "Regenerate Secret",
     // Secret dialog
     newSecret: "New Client Secret",
-    secretWarning: "Copy this secret now. It will NOT be shown again.",
+    secretWarning: "Store this secret securely before closing. You won’t see it again.",
+    issuanceUnconfirmed:
+      "We couldn’t confirm the result. Check the application before trying again.",
     // Confirmations
     regenerateConfirmTitle: "Regenerate Client Secret",
     regenerateConfirmDesc:

@@ -54,7 +54,10 @@ export function NewSecretDialog({
                 {t("oauthApps.clientId")}
               </label>
               <div className="mt-1 flex items-center gap-2">
-                <code className="flex-1 truncate rounded-nx-sm border border-nx-line bg-nx-raised p-2 font-mono text-xs text-nx-ink">
+                <code
+                  dir="ltr"
+                  className="flex-1 truncate rounded-nx-sm border border-nx-line bg-nx-raised p-2 font-mono text-xs text-nx-ink"
+                >
                   {generatedSecret.clientId}
                 </code>
                 <Button
@@ -77,22 +80,12 @@ export function NewSecretDialog({
                 {t("oauthApps.clientSecret")}
               </label>
               <div className="mt-1 flex items-center gap-2">
-                <code className="flex-1 break-all rounded-nx-sm border border-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)] bg-nx-accent-wash p-2.5 font-mono text-xs text-nx-accent">
+                <code
+                  dir="ltr"
+                  className="flex-1 break-all rounded-nx-sm border border-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)] bg-nx-accent-wash p-2.5 font-mono text-xs text-nx-accent"
+                >
                   {generatedSecret.secret}
                 </code>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 w-9 shrink-0 p-0"
-                  aria-label={t("oauthApps.copySecret")}
-                  onClick={() => copyToClipboard(generatedSecret.secret, "dialog-secret")}
-                >
-                  {copiedField === "dialog-secret" ? (
-                    <Check className="h-4 w-4 text-success" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </Button>
               </div>
             </div>
           </div>

@@ -21,14 +21,15 @@ export interface PermissionCatalogItem {
   platformOnly?: boolean;
 }
 
-export function usePermissionCatalog() {
+export function usePermissionCatalog(options?: { enabled?: boolean }) {
   const { tenantScope, isScopeReady } = useModuleQueryScope({ requireAuth: true });
   const userTenantId = useAppStore((s) => s.user?.tenantId);
   const { isPlatformSuperUser, has: hasPerm } = usePermissions();
   const { currentTenant, isInTenantWorld } = useTenantContext();
   const isSystemCatalogMode = !userTenantId && !isInTenantWorld;
   const effectiveTenantId = isInTenantWorld ? currentTenant?.id : userTenantId;
-  const catalogReady = isScopeReady && (isSystemCatalogMode || !!effectiveTenantId);
+  const catalogReady =
+    (options?.enabled ?? true) && isScopeReady && (isSystemCatalogMode || !!effectiveTenantId);
   const useCrossTenantEndpoint = Boolean(
     !isSystemCatalogMode &&
     effectiveTenantId &&

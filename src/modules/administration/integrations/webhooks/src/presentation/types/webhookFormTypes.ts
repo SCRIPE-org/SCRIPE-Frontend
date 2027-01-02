@@ -17,8 +17,8 @@ export interface UseWebhookFormViewModelOptions {
   mode: "create" | "edit";
   /** Optional existing subscription entity when updating */
   webhook?: WebhookSubscription | null;
-  /** Callback fired upon successful creation or modification */
-  onSuccess?: () => void;
+  /** Callback fired upon successful creation or modification; receives the created record once in create mode. */
+  onSuccess?: (created?: WebhookSubscription) => void;
 }
 
 /**

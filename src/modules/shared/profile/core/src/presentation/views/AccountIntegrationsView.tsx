@@ -168,7 +168,6 @@ export function AccountIntegrationsView() {
         t={t}
         rateLimitTelemetry={rateLimitTelemetry}
         patQuota={patQuota}
-        activeTokensCount={personalTokens.length}
         cidrEnforcedCount={cidrEnforcedCount}
         trustedCidrsCount={security?.trustedCidrs?.length ?? 0}
         currentClientIp={security?.currentClientIp}

@@ -805,6 +805,7 @@ describe("Identity Providers User CRUD, Diagnostics & Callback URLs", () => {
   });
 
   it("suppresses false error toasts on Sudo cancellation across useUserOperations, useTenantIdentityProvidersViewModel, and OAuth App ViewModels", async () => {
+    useAppStore.setState({ isAuthenticated: true, principalType: "user" });
     const cancelErr = new Error("Sudo verification was cancelled.");
     mockUserTransferProtection.mockRejectedValue(cancelErr);
     mockUserSetActive.mockRejectedValue(cancelErr);
@@ -864,8 +865,7 @@ describe("Identity Providers User CRUD, Diagnostics & Callback URLs", () => {
     );
     await waitFor(() => expect(mockUserTransferProtection).toHaveBeenCalledTimes(1));
     expect(
-      client.getQueryData<{ items: Array<{ isActive: boolean }> }>(userListKey)?.items[0]
-        ?.isActive,
+      client.getQueryData<{ items: Array<{ isActive: boolean }> }>(userListKey)?.items[0]?.isActive,
     ).toBe(true);
 
     await expect(
