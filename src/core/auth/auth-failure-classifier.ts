@@ -9,12 +9,16 @@
 import { ERROR_CODES } from "@core/common/error-handler";
 
 /** Machine-readable failure disposition governing session termination vs recovery. */
-export type AuthSessionFailureKind = "terminal_revoked" | "transient";
+export type AuthSessionFailureKind =
+  | "terminal_revoked"
+  | "transient"
+  | "tenant_context_rejected";
 
 /** Detailed failure cause for telemetry and SessionRecoveryView UX hints. */
 export type AuthSessionFailureReason =
   | "unauthorized"
   | "revoked"
+  | "tenant_context_rejected"
   | "rate_limited"
   | "server_error"
   | "offline"
@@ -49,6 +53,14 @@ const TERMINAL_AUTH_CODES = new Set<string>([
   "REFRESH_TOKEN_REVOKED",
   "ACCOUNT_DISABLED",
   "ACCOUNT_LOCKED",
+]);
+
+const TENANT_CONTEXT_REJECTED_CODES = new Set<string>([
+  "TENANT_CONTEXT_FORBIDDEN",
+  "TENANT_CONTEXT_INVALID",
+  "TENANT_CONTEXT_OUT_OF_SCOPE",
+  "TENANT_CONTEXT_AUTH_METHOD_FORBIDDEN",
+  "MFA_ENROLLMENT_REQUIRED",
 ]);
 
 const TRANSIENT_STATUS_CODES = new Set<number>([
@@ -200,6 +212,17 @@ export function classifyAuthSessionFailure(error: unknown): AuthFailureClassific
       "terminal_revoked",
       "unauthorized",
       status ?? 401,
+      code,
+      null,
+      browserOffline,
+    );
+  }
+
+  if (code && TENANT_CONTEXT_REJECTED_CODES.has(code)) {
+    return makeClassification(
+      "tenant_context_rejected",
+      "tenant_context_rejected",
+      status,
       code,
       null,
       browserOffline,

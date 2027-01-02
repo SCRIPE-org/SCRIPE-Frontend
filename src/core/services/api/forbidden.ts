@@ -19,20 +19,28 @@ export async function handleForbidden(
 
   // Case 1: Drill-down tenant-context checks (TenantContextMiddleware on the
   // backend) — always resolved by silently clearing the bad context, never a
-  // hard redirect. TENANT_CONTEXT_FORBIDDEN/INVALID/OUT_OF_SCOPE are the three
-  // codes that middleware can emit (see TenantContextMiddleware.cs).
+  // hard redirect. TENANT_CONTEXT_FORBIDDEN/INVALID/OUT_OF_SCOPE/AUTH_METHOD_FORBIDDEN
+  // are emitted by TenantContextMiddleware.cs.
   const tenantContextCodes = new Set([
     "TENANT_CONTEXT_FORBIDDEN",
     "TENANT_CONTEXT_INVALID",
     "TENANT_CONTEXT_OUT_OF_SCOPE",
+    "TENANT_CONTEXT_AUTH_METHOD_FORBIDDEN",
   ]);
-  if (data.error && tenantContextCodes.has(data.error)) {
-    appLogger.warn(`Tenant context rejected (${data.error}) - clearing context`);
+  const rejectedContextCode =
+    (data.error && tenantContextCodes.has(data.error) ? data.error : null) ??
+    (data.errorCode && tenantContextCodes.has(data.errorCode) ? data.errorCode : null);
+  if (rejectedContextCode) {
+    appLogger.warn(`Tenant context rejected (${rejectedContextCode}) - clearing context`);
     clearTenant();
     notifyTenantContextRejected();
-    return Promise.reject(
-      new Error(data.message || translateCore("errors.auth.tenantContextForbidden")),
-    );
+    const ctxError = new Error(
+      data.message || translateCore("errors.auth.tenantContextForbidden"),
+    ) as Error & { details?: unknown; status?: number; code?: string };
+    ctxError.details = error.response?.data ?? data;
+    ctxError.status = 403;
+    ctxError.code = rejectedContextCode;
+    return Promise.reject(ctxError);
   }
 
   // Case 1b: Database / write-guard tenant isolation violation (TENANT_ISOLATION_VIOLATION).
@@ -108,12 +116,13 @@ export async function handleForbidden(
 
   if (data.errorCode) {
     appLogger.warn(`Business-rule 403 (${data.errorCode}) — surfacing inline, not redirecting`);
-    // Preserve the structured details for callers that classify business failures.
+    // Preserve the structured details and code for callers that classify business failures.
     const businessError = new Error(
       data.message || translateCore("errors.auth.forbidden"),
-    ) as Error & { details?: unknown; status?: number };
+    ) as Error & { details?: unknown; status?: number; code?: string };
     businessError.details = error.response?.data ?? data;
     businessError.status = 403;
+    businessError.code = data.errorCode;
     return Promise.reject(businessError);
   }
 

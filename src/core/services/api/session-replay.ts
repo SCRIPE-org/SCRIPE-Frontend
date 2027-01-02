@@ -3,9 +3,11 @@ import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { getActivePrincipalKey } from "@core/common/active-principal";
 import {
+  classifyAuthSessionFailure,
   isTransientAuthFailure,
   toTransientAuthRefreshError,
 } from "@core/auth/auth-failure-classifier";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
 import {
   getLastCoordinatedRefreshToken,
   getLastRefreshOutcome,
@@ -167,8 +169,22 @@ export class SessionReplay {
         return client(originalRequest);
       }
 
+      const lastOutcome = getLastRefreshOutcome();
+      if (lastOutcome?.kind === "tenant_context_rejected") {
+        const contextErr =
+          lastOutcome.error instanceof Error
+            ? lastOutcome.error
+            : new Error("Tenant context rejected");
+        appLogger.warn(
+          "Token refresh returned tenant_context_rejected; resetting tenant context and preserving session",
+        );
+        notifyTenantContextRejected();
+        rejectFlightQueue(contextErr);
+        return Promise.reject(contextErr);
+      }
+
       if (isLastRefreshFailureTransient() || siblingPolicyPending) {
-        const outcome = getLastRefreshOutcome();
+        const outcome = lastOutcome;
         const transientSource =
           outcome?.kind === "transient" && outcome.error !== undefined
             ? outcome.error
@@ -209,12 +225,31 @@ export class SessionReplay {
         return client(originalRequest);
       }
 
+      const lastOutcome = getLastRefreshOutcome();
+      if (
+        classifyAuthSessionFailure(refreshError).kind === "tenant_context_rejected" ||
+        lastOutcome?.kind === "tenant_context_rejected"
+      ) {
+        const contextErr =
+          refreshError instanceof Error
+            ? refreshError
+            : lastOutcome?.error instanceof Error
+              ? lastOutcome.error
+              : new Error("Tenant context rejected");
+        appLogger.warn(
+          "Token refresh threw tenant_context_rejected; resetting tenant context and preserving session",
+        );
+        notifyTenantContextRejected();
+        rejectFlightQueue(contextErr);
+        return Promise.reject(contextErr);
+      }
+
       if (
         isTransientAuthFailure(refreshError) ||
         isLastRefreshFailureTransient() ||
         siblingPolicyPending
       ) {
-        const outcome = getLastRefreshOutcome();
+        const outcome = lastOutcome;
         const transientSource = isTransientAuthFailure(refreshError)
           ? refreshError
           : outcome?.kind === "transient" && outcome.error !== undefined

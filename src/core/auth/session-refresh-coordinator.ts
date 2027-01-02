@@ -20,7 +20,10 @@ import { isPrincipalType } from "@core/common/principal-type";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
-import type { AuthFailureClassification } from "./auth-failure-classifier";
+import type {
+  AuthFailureClassification,
+  AuthSessionFailureKind,
+} from "./auth-failure-classifier";
 import {
   acquireExclusiveRefreshLock,
   clearRefreshLockAndEpochStorage,
@@ -87,7 +90,7 @@ function claimsDiffer(
 
 /** Recorded outcome of the latest refresh attempt for downstream 401/DI guards. */
 export interface SessionRefreshOutcomeSnapshot {
-  readonly kind: "ok" | "transient" | "terminal_revoked";
+  readonly kind: "ok" | AuthSessionFailureKind;
   readonly classification?: AuthFailureClassification;
   readonly error?: unknown;
   readonly timestamp: number;

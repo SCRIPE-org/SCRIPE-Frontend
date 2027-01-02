@@ -67,6 +67,20 @@ export function requestLanguage(): "en" | "ar" {
   }
 }
 
+const TENANT_CONTEXT_EXEMPT_PATH_FRAGMENTS = [
+  "/auth/user/login",
+  "/auth/user/logout",
+  "/auth/user/refresh",
+  "/auth/user/stop-impersonation",
+  "/api/auth/session/",
+] as const;
+
+function shouldAttachTenantContextHeader(url?: string): boolean {
+  if (!url) return true;
+  const normalized = url.toLowerCase();
+  return !TENANT_CONTEXT_EXEMPT_PATH_FRAGMENTS.some((fragment) => normalized.includes(fragment));
+}
+
 /**
  * Builds runtime security and context headers shared by Axios interceptors
  * and keepalive fetch calls (e.g., beforeunload user-settings flush).
@@ -80,7 +94,7 @@ export function buildRequestSecurityHeaders(options?: {
     "Accept-Language": requestLanguage(),
   };
 
-  if (options?.tenantContextId) {
+  if (options?.tenantContextId && shouldAttachTenantContextHeader(options?.url)) {
     headers["X-Tenant-Context"] = options.tenantContextId;
   }
 
