@@ -542,7 +542,7 @@ export const en = {
       noteLabel: "Anything you'd like to share?",
       notePlaceholder: "Timeline, specific requirements, integrations you need\u2026",
       cta: "Request a demo",
-      successTitle: "We'll be in touch!",
+      successTitle: "We'll be in touch.",
       successSubtitle: "Our sales team will reach out within 1\u20132 business days.",
       fallback: "Or email us directly at {{email}}",
       backToPlans: "Back to plans",
@@ -559,7 +559,7 @@ export const en = {
     // Step 5 — Review (replaces Payment)
     review: {
       // free branch — ZERO payment language
-      freeTitle: "You're all set!",
+      freeTitle: "You're all set.",
       freeSubtitle: "Review your details and create your workspace.",
       createWorkspace: "Create your workspace",
       // trial branch — card collected on Stripe's secure page
@@ -605,9 +605,9 @@ export const en = {
       processing: "Setting up your workspace…",
       waiting: "Confirming your payment with our payment provider.",
       slow: "This usually completes within 15 minutes — we'll email your access link.",
-      paymentConfirmed: "Payment confirmed!",
+      paymentConfirmed: "Payment confirmed.",
       opening: "Opening your workspace…",
-      successTitle: "Your workspace is ready!",
+      successTitle: "Your workspace is ready.",
       redirecting: "Taking you to your dashboard…",
       directSuccessTitle: "Payment confirmed",
       directSuccessSubtitle:

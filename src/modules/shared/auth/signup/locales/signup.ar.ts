@@ -536,7 +536,7 @@ export const ar = {
       noteLabel: "هل هناك ما تود مشاركته؟",
       notePlaceholder: "الجدول الزمني، المتطلبات المحددة، التكاملات التي تحتاجها…",
       cta: "طلب عرض توضيحي",
-      successTitle: "سنتواصل معك قريباً!",
+      successTitle: "سنتواصل معك قريباً.",
       successSubtitle: "سيتواصل معك فريق المبيعات خلال ١–٢ أيام عمل.",
       fallback: "أو راسلنا على {{email}}",
       backToPlans: "رجوع إلى الخطط",
@@ -552,7 +552,7 @@ export const ar = {
 
     // الخطوة 5 — المراجعة
     review: {
-      freeTitle: "أنت جاهز!",
+      freeTitle: "أنت جاهز.",
       freeSubtitle: "راجع تفاصيلك وأنشئ مساحة عملك.",
       createWorkspace: "أنشئ مساحة عملك",
       trialTitle: "ابدأ تجربتك المجانية لمدة {{days}} يوم",
@@ -594,9 +594,9 @@ export const ar = {
       processing: "جارٍ إعداد مساحة عملك…",
       waiting: "جارٍ تأكيد الدفع مع مزود الدفع.",
       slow: "يكتمل هذا عادةً خلال 15 دقيقة - سنرسل لك رابط الوصول بالبريد.",
-      paymentConfirmed: "تم تأكيد الدفع!",
+      paymentConfirmed: "تم تأكيد الدفع.",
       opening: "جارٍ فتح مساحة عملك…",
-      successTitle: "مساحة عملك جاهزة!",
+      successTitle: "مساحة عملك جاهزة.",
       redirecting: "جارٍ نقلك إلى لوحة التحكم…",
       directSuccessTitle: "تم تأكيد الدفع",
       directSuccessSubtitle:

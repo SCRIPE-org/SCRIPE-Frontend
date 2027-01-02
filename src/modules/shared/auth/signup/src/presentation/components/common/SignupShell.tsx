@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "@core/routing/link";
-import { ChevronDown, ChevronRight, Check, Moon, Sun } from "lucide-react";
+import { ChevronDown, ChevronRight, Moon, Sun } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useTheme } from "@core/providers/theme-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
@@ -133,6 +133,7 @@ export function SignupShell({
       {!hideTopbar && !showPlansTop && (
         <header
           className={`topbar h-14 ${showDiscoveryTop ? "disc-top" : ""}`}
+          style={{ zIndex: 20 }}
           aria-label={phaseLabel ?? t("signup.stepper.label")}
         >
           <Link
@@ -216,7 +217,7 @@ export function SignupShell({
 
       {!hideTopbar && showPlansTop && (
         <header
-          className="plans-top relative z-10 h-14 px-6 pt-6 sm:px-10"
+          className="plans-top relative z-20 h-14 px-5 pt-6 sm:px-10"
           aria-label={phaseLabel ?? t("signup.stepper.label")}
         >
           <Link href="/" aria-label={BRAND.name} className="brand">
@@ -226,22 +227,26 @@ export function SignupShell({
           <nav className="steps-pill" aria-label={t("signup.stepper.label")}>
             {STEPPER_PHASES.map((stepKey, idx) => {
               const isCurrent = stepKey === "plan";
-              const isDone = idx < 0;
               return (
                 <span key={stepKey} className="inline-flex items-center gap-2.5">
                   {idx > 0 && (
                     <ChevronRight className="chev flip" aria-hidden="true" />
                   )}
-                  <span className={`sp ${isCurrent ? "cur" : ""} ${isDone ? "done" : ""}`}>
-                    <span className="n">
-                      {isDone ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : idx + 1}
-                    </span>
+                  <span className={`sp ${isCurrent ? "cur" : ""}`}>
+                    <span className="n">{idx + 1}</span>
                     <span className="t">{t(STEPPER_LABELS[stepKey])}</span>
                   </span>
                 </span>
               );
             })}
           </nav>
+
+          <div className="steps-pill-mobile" aria-live="polite">
+            <span className="n">1</span>
+            <span>
+              {t("signup.shell.stepOfTotal", { current: "1", total: "5" })}
+            </span>
+          </div>
 
           <div className="tools flex items-center gap-2.5">
             <Button

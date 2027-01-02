@@ -62,7 +62,7 @@ export function PlansStage({ wizard }: PlansStageProps) {
       {vm.isLoading ? (
         <div className="plan-grid">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="pcard h-[24rem] animate-pulse" />
+            <div key={i} className="pcard h-[24rem]" />
           ))}
         </div>
       ) : vm.isError ? (

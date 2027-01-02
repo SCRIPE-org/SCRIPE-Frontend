@@ -14,6 +14,7 @@ import {
   Pencil,
   ShieldCheck,
   TicketPercent,
+  X,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
@@ -111,9 +112,9 @@ export function ReviewStep({ wizard }: ReviewStepProps) {
               variant="ghost"
               onClick={wizard.dismissCheckoutCanceled}
               aria-label={t("signup.review.dismiss")}
-              className="h-auto p-0 text-xs font-semibold text-[var(--ink3)] hover:bg-transparent hover:text-[var(--ink)]"
+              className="inline-flex h-6 w-6 items-center justify-center p-0 text-[var(--ink3)] hover:bg-transparent hover:text-[var(--ink)]"
             >
-              ×
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           </div>
         )}

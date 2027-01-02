@@ -76,21 +76,21 @@ export function WelcomeScreen({ content, isError, onRetry, onGetStarted }: Welco
         >
           {t("signup.welcome.signIn")}
         </Link>
-
-        {isError && (
-          <div className="flex items-center gap-2 self-center text-[13px] text-[var(--ink2)]">
-            <span>{t("signup.welcome.loadError")}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onRetry}
-              className="h-auto p-0 font-semibold text-[var(--lime-text)] underline-offset-4 hover:bg-transparent hover:underline"
-            >
-              {t("signup.welcome.retry")}
-            </Button>
-          </div>
-        )}
       </div>
+
+      {isError && (
+        <div className="welcome-error-pill" role="alert">
+          <span>{t("signup.welcome.loadError")}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onRetry}
+            className="h-auto p-0 font-semibold text-[var(--lime-text)] underline underline-offset-4 hover:bg-transparent"
+          >
+            {t("signup.welcome.retry")}
+          </Button>
+        </div>
+      )}
 
       <div className="landing-check">
         <Check className="h-4 w-4 text-[var(--lime-text)]" aria-hidden="true" />

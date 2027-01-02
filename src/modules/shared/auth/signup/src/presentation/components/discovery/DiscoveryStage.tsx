@@ -240,12 +240,12 @@ function DiscoverySkeleton() {
   return (
     <div className="disc-wrap">
       <div className="disc-main">
-        <div className="h-4 w-32 animate-pulse rounded bg-white/10" />
-        <div className="mt-5 h-12 w-3/4 animate-pulse rounded-xl bg-white/10" />
-        <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-white/10" />
+        <div className="h-4 w-32 rounded bg-white/10" />
+        <div className="mt-5 h-12 w-3/4 rounded-xl bg-white/10" />
+        <div className="mt-4 h-5 w-1/2 rounded bg-white/10" />
         <div className="disc-cards">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="dcard animate-pulse">
+            <div key={i} className="dcard">
               <div className="h-14 w-14 rounded-2xl bg-white/10" />
               <div className="mt-8 h-7 w-2/3 rounded bg-white/10" />
               <div className="mt-4 h-4 w-full rounded bg-white/10" />
@@ -253,7 +253,7 @@ function DiscoverySkeleton() {
           ))}
         </div>
       </div>
-      <div className="panel disc-rail hidden animate-pulse lg:flex">
+      <div className="panel disc-rail hidden lg:flex">
         <div className="h-4 w-28 rounded bg-white/10" />
         <div className="mt-5 h-16 w-full rounded-xl bg-white/10" />
         <div className="mt-auto h-12 w-full rounded-xl bg-white/10" />
