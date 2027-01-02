@@ -21,6 +21,8 @@ import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { broadcastTenantContext } from "@core/services/api-factory";
 import { subscribeTenantContextRejected } from "@core/services/tenant-context-reset";
+import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
+import { authBroadcast } from "@core/common/broadcast-auth";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
 import {
@@ -176,6 +178,8 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
   const queryClient = useQueryClient();
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const hasHydrated = useAppStore((s) => s._hasHydrated);
+  const user = useAppStore((s) => s.user);
+  const isAuthTransitioning = useAppStore((s) => s.isAuthTransitioning);
 
   // Context state — hydrate from sessionStorage on first render
   const [storedTenant, setCurrentTenant] = useState<TenantInfo | null>(() => readStoredTenant());
@@ -201,9 +205,16 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
   }, [storedTenant, canSwitchMembership, canEnterTenantWorld]);
 
   const currentTenant =
-    hasHydrated && isAuthenticated && storedTenant !== null && !isStoredTenantPermitted
+    hasHydrated && !isAuthenticated
       ? null
-      : storedTenant;
+      : hasHydrated &&
+          isAuthenticated &&
+          user !== null &&
+          !isAuthTransitioning &&
+          storedTenant !== null &&
+          !isStoredTenantPermitted
+        ? null
+        : storedTenant;
   const breadcrumbs = currentTenant ? storedBreadcrumbs : EMPTY_BREADCRUMBS;
 
   const isInTenantWorld = currentTenant !== null;
@@ -211,7 +222,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
 
   // Synchronize external storage, caches, and internal state in effect when stale context lacks permissions
   useEffect(() => {
-    if (!hasHydrated || !isAuthenticated) return;
+    if (!hasHydrated || !isAuthenticated || !user || isAuthTransitioning) return;
 
     const stored = readStoredTenant();
     const active = storedTenant ?? stored;
@@ -260,12 +271,68 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
   }, [
     hasHydrated,
     isAuthenticated,
+    user,
+    isAuthTransitioning,
     storedTenant,
     canEnterTenantWorld,
     canSwitchMembership,
     apiService,
     queryClient,
   ]);
+
+  // Clear persisted storage and broadcasted API headers without invoking React setters directly in effects
+  const clearExternalTenantContext = useCallback(() => {
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+        sessionStorage.removeItem(TENANT_BREADCRUMBS_STORAGE_KEY);
+      } catch {
+        /* ignore restricted storage errors */
+      }
+    }
+    apiService.setTenantContext(null);
+    broadcastTenantContext(null);
+  }, [apiService]);
+
+  // Atomically reset in-memory, storage, and broadcasted tenant context without invoking logout/cleanup recursion
+  const resetTenantContext = useCallback(() => {
+    clearExternalTenantContext();
+    setCurrentTenant((prev) => (prev === null ? prev : null));
+    setBreadcrumbs((prev) => (prev.length === 0 ? prev : EMPTY_BREADCRUMBS));
+  }, [clearExternalTenantContext]);
+
+  // Clear stale drill-down state on logout, auth transitions, cross-tab logout, or impersonation swaps
+  useEffect(() => {
+    if (!hasHydrated || isAuthenticated) return;
+    clearExternalTenantContext();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setCurrentTenant((prev) => (prev === null ? prev : null));
+      setBreadcrumbs((prev) => (prev.length === 0 ? prev : EMPTY_BREADCRUMBS));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasHydrated, isAuthenticated, clearExternalTenantContext]);
+
+  useEffect(() => {
+    const unregisterCleanup = registerSessionCleanupCallback(resetTenantContext);
+    const unsubLogoutBroadcast = authBroadcast.onLogout(resetTenantContext);
+    const unsubImpersonationBroadcast = authBroadcast.onImpersonation(resetTenantContext);
+    const handleLogoutEvent = () => resetTenantContext();
+    if (typeof window !== "undefined") {
+      window.addEventListener("scripe:auth-logout", handleLogoutEvent);
+    }
+    return () => {
+      unregisterCleanup();
+      unsubLogoutBroadcast();
+      unsubImpersonationBroadcast();
+      if (typeof window !== "undefined") {
+        window.removeEventListener("scripe:auth-logout", handleLogoutEvent);
+      }
+    };
+  }, [resetTenantContext]);
 
   // Sync tenant context with base + all module ApiService instances
   useEffect(() => {

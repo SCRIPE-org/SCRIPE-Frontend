@@ -49,12 +49,18 @@ export interface TenantContextBannerProps {
 export function TenantContextBanner({ impersonation }: TenantContextBannerProps = {}) {
   const { t } = useI18n();
   const { currentTenant, exitTenantWorld } = useTenantContext();
-  const { activeTenantId, activeTenantName, isImpersonating: isTenantOverride } = useUserContext();
+  const {
+    activeTenantId,
+    activeTenantName,
+    isTenantContextOverride,
+    isImpersonating: legacyOverride,
+  } = useUserContext();
   const bridgeImpersonation = useCoreImpersonation();
   const { isImpersonating, stopImpersonation } = impersonation ?? bridgeImpersonation;
   const bannerRef = useRef<HTMLDivElement>(null);
 
-  const hasDrilldownBanner = Boolean(activeTenantId && currentTenant && isTenantOverride);
+  const isDrilldownOverride = isTenantContextOverride ?? legacyOverride;
+  const hasDrilldownBanner = Boolean(activeTenantId && currentTenant && isDrilldownOverride);
   const isActive = isImpersonating || hasDrilldownBanner;
 
   // Sync the banner height → CSS variable on <html>

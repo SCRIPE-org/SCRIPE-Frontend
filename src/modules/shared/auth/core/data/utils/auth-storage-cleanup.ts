@@ -24,6 +24,7 @@ import { appLogger } from "@core/common/logger";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
+import { broadcastTenantContext } from "@core/services/api-factory";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
 import { clearNavigationCaches } from "@core/navigation/utils/navigation-storage-cleanup";
@@ -36,10 +37,7 @@ import { clearNavigationCaches } from "@core/navigation/utils/navigation-storage
 export { clearNavigationCaches };
 
 /**
- * Clear all authentication data from localStorage / sessionStorage.
- *
- * NEVER calls sessionStorage.clear() — that would wipe tenant_context
- * (drill-down state) which must survive auth events.
+ * Clear all authentication and drill-down tenant context data from localStorage / sessionStorage.
  */
 export function clearAllLocalStorage(): void {
   if (typeof window === "undefined") return;
@@ -72,6 +70,7 @@ export function clearAllLocalStorage(): void {
   // Clear tenant drill-down context so subsequent logins start un-scoped
   sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
   sessionStorage.removeItem("scr_tenant_breadcrumbs");
+  broadcastTenantContext(null);
 
   // Purge Data Exchange entity/descriptor caches, scoped jobs, module memory caches, and SW dynamic caches
   clearAllDataExchangeCaches();
@@ -104,6 +103,7 @@ export function clearSessionOnLoginMount(): void {
   sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);
   sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
   sessionStorage.removeItem("scr_tenant_breadcrumbs");
+  broadcastTenantContext(null);
 
   // Clear in-memory tokens, sudo elevation, and PAT secrets immediately — prevents RouteGuard Case 1 redirect
   // (hasToken && isAuthenticated → redirect to dashboard)

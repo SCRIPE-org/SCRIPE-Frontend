@@ -5,6 +5,8 @@ import { ALL_AUTH_PAGES } from "./route-access";
 import { removeSignedOutAppRecord } from "@core/common/active-principal";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { broadcastTenantContext } from "@core/services/api-factory";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { appLogger } from "@core/common/logger";
 import { isSafeRedirectTarget } from "@core/common/redirect-safety";
 import { resetSessionRefreshCoordinator } from "@core/auth/session-refresh-coordinator";
@@ -12,6 +14,16 @@ import { resetSessionRefreshCoordinator } from "@core/auth/session-refresh-coord
 export function forceLogout() {
   resetSessionRefreshCoordinator();
   secureTokenService.clearTokens();
+  broadcastTenantContext(null);
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+      window.sessionStorage.removeItem("scr_tenant_breadcrumbs");
+      window.sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+  }
   useNavigationStore.getState().reset();
   useSudoStore.getState().reset();
   usePatOneTimeSecretStore.getState().clearPendingReceipt();
