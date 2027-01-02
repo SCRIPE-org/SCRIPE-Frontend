@@ -4,10 +4,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom";
 import { LIGHT_THEME } from "@core/ui/tokens/brand";
 import { SignupThemeProvider } from "@core/providers/signup-theme";
-import { SignupShell } from "../common/SignupShell";
+import { SignupShell, getSceneForSignupPhase } from "../common/SignupShell";
 import { OptionGrid } from "../discovery/OptionGrid";
 
 const setThemeMock = vi.fn();
+const setLanguageMock = vi.fn();
 let currentResolvedTheme: "light" | "dark" = "light";
 
 vi.mock("@core/providers/theme-provider", () => ({
@@ -35,6 +36,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
     direction: "ltr" as const,
     language: "en" as const,
     isRtl: false,
+    setLanguage: setLanguageMock,
   }),
 }));
 
@@ -46,12 +48,13 @@ vi.mock("@core/providers/settings-provider", () => ({
   }),
 }));
 
-describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia safety & contrast", () => {
+describe("SignupThemeProvider, SignupShell, and OptionGrid — Auth Campus parity & contrast", () => {
   const originalMatchMedia = window.matchMedia;
 
   beforeEach(() => {
     currentResolvedTheme = "light";
     setThemeMock.mockClear();
+    setLanguageMock.mockClear();
   });
 
   afterEach(() => {
@@ -62,7 +65,20 @@ describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia sa
     });
   });
 
-  it("renders SignupShell safely when window.matchMedia is undefined and exposes single main + h-14 header", () => {
+  it("maps every signup wizard phase to its expected Auth Campus scene", () => {
+    expect(getSceneForSignupPhase("welcome")).toBe("landing");
+    expect(getSceneForSignupPhase("discovery")).toBe("discovery");
+    expect(getSceneForSignupPhase("plan")).toBe("plans");
+    expect(getSceneForSignupPhase("account")).toBe("account");
+    expect(getSceneForSignupPhase("contact-sales")).toBe("account");
+    expect(getSceneForSignupPhase("verification")).toBe("verify");
+    expect(getSceneForSignupPhase("workspace")).toBe("workspace");
+    expect(getSceneForSignupPhase("review")).toBe("review");
+    expect(getSceneForSignupPhase("provisioning")).toBe("success");
+    expect(getSceneForSignupPhase("complete")).toBe("success");
+  });
+
+  it("renders SignupShell safely when window.matchMedia is undefined and exposes campus root + single main + h-14 header", () => {
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       configurable: true,
@@ -71,11 +87,15 @@ describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia sa
 
     const { container } = render(
       <SignupThemeProvider>
-        <SignupShell phaseLabel="Discovery">
+        <SignupShell phase="discovery" phaseLabel="Discovery">
           <div>Wizard step content</div>
         </SignupShell>
       </SignupThemeProvider>,
     );
+
+    const campusRoot = container.querySelector("[data-auth-campus]");
+    expect(campusRoot).not.toBeNull();
+    expect(campusRoot).toHaveAttribute("data-theme", "light");
 
     const mains = container.querySelectorAll("main");
     expect(mains).toHaveLength(1);
@@ -87,6 +107,10 @@ describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia sa
     const themeButton = screen.getByRole("button", { name: "signup.shell.themeToDark" });
     fireEvent.click(themeButton);
     expect(setThemeMock).toHaveBeenCalledWith("dark");
+
+    const langButton = screen.getByRole("button", { name: "signup.shell.switchLanguage" });
+    fireEvent.click(langButton);
+    expect(setLanguageMock).toHaveBeenCalledWith("ar");
   });
 
   it("pairs selected OptionGrid indicator with Signal Lime gradientCta and Ink foreground in Light mode", () => {
@@ -128,8 +152,6 @@ describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia sa
     const selectedBtn = screen.getByRole("button", { name: /Football Club/i });
     expect(selectedBtn).toHaveAttribute("aria-pressed", "true");
 
-    // Verify Light-mode selected check badge does NOT pair #4C6200 accent fill with #0B0D10 ink.
-    // Instead it uses gradientCta (Signal Lime #C6FF00) paired with accentContrast (#0B0D10 Ink).
     const checkCircle = selectedBtn.querySelector("span[aria-hidden='true']");
     expect(checkCircle).not.toBeNull();
     expect(LIGHT_THEME.gradientCta).toContain("#C6FF00");
