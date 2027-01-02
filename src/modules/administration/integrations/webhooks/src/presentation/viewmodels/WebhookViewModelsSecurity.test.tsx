@@ -467,6 +467,32 @@ describe("Webhook ViewModels security and transient secret custody", () => {
     });
   });
 
+  it.each([
+    ["URL blocked: private/internal addresses are not allowed.", "webhooks.testBlocked"],
+    ["Request timed out (15s)", "webhooks.testTimeout"],
+    ["Signing secret unavailable or failed custody verification.", "webhooks.testSigning"],
+    ["Webhook environment does not match this host environment.", "webhooks.testEnvironment"],
+    ["internal failure at https://example.invalid/private", "webhooks.testUnreachable"],
+  ])(
+    "uses a localized failure for a ping without HTTP response (%s)",
+    async (errorMessage, description) => {
+      repo.test.mockResolvedValueOnce({
+        isSuccess: false,
+        statusCode: 0,
+        latencyMs: 0,
+        responsePreview: null,
+        errorMessage,
+      });
+      const { wrapper } = createWrapper();
+      const { result } = renderHook(() => useWebhookDetailViewModel("wh-1"), { wrapper });
+      await waitFor(() => expect(result.current.webhook).not.toBeNull());
+      await act(async () => result.current.testPing());
+      await waitFor(() =>
+        expect(toastError).toHaveBeenCalledWith({ title: "webhooks.testFailed", description }),
+      );
+    },
+  );
+
   it("maintains exact 1:1 EN/AR key parity across webhooks locales", () => {
     expect(collectLeafKeys(ar)).toEqual(collectLeafKeys(en));
   });

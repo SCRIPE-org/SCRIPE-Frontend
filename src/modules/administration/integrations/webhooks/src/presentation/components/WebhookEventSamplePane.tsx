@@ -143,11 +143,13 @@ export function WebhookEventSamplePane({
             variant={activeResult.isSuccess ? "success" : "danger"}
             className="font-mono text-xs tabular-nums"
           >
-            <bdi dir="ltr">
-              {t("webhooks.testResultMeta", {
-                statusCode: activeResult.statusCode,
-                latencyMs: Math.round(activeResult.latencyMs),
-              })}
+            <bdi>
+              {!activeResult.statusCode
+                ? t("webhooks.testNoResponse")
+                : t("webhooks.testResultMeta", {
+                    statusCode: activeResult.statusCode,
+                    latencyMs: Math.round(activeResult.latencyMs),
+                  })}
             </bdi>
           </Badge>
         )}
