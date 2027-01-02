@@ -1,8 +1,8 @@
 /**
- * TenantStatusView — Displays tenant suspension/cancellation/not-found status pages.
+ * TenantStatusView — Displays tenant suspension/cancellation/not-found/error status pages.
  *
- * Branded page showing the tenant logo and a clear message about why access is blocked.
- * Follows industry standards (Shopify, Vercel, Slack).
+ * Restyled onto the Auth Campus backdrop and frosted lifecycle panel while
+ * preserving BAM-04 fail-closed semantics, `data-testid` hooks, and ARIA roles.
  */
 "use client";
 
@@ -13,7 +13,9 @@ import { BRAND } from "@core/config/branding";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
 import { AlertTriangle, XCircle, SearchX, RefreshCw } from "lucide-react";
 import Link from "@core/routing/link";
+import Image from "@core/routing/image";
 import { Button } from "@core/ui/button";
+import { AuthCampusBackdrop } from "@modules/auth/core";
 import type { TenantBranding } from "@modules/auth/core/domain/entities/TenantBranding";
 import {
   finalizeBrandingLogoSrc,
@@ -21,7 +23,9 @@ import {
   resolveEffectiveAuthDarkMode,
   selectBrandingLogoCandidate,
 } from "@modules/auth/core/src/presentation/viewmodels/branding/resolveBrandingDisplay";
-import Image from "@core/routing/image";
+import "../styles/signin-campus.css";
+
+const SCRIPE_MARK_SRC = "/images/auth/scripe-mark-3d.webp";
 
 // ─── Suspended / Canceled View ────────────────────────────
 
@@ -30,8 +34,7 @@ interface TenantSuspendedViewProps {
 }
 
 /**
- * Presentation UI component rendering the tenant suspended view.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Branded fail-closed screen when a resolved tenant is suspended or canceled.
  */
 export function TenantSuspendedView({ branding }: TenantSuspendedViewProps) {
   useModuleLocales(() => import("../../../locales"), "signin");
@@ -45,98 +48,23 @@ export function TenantSuspendedView({ branding }: TenantSuspendedViewProps) {
   const logoSrc = finalizeBrandingLogoSrc(rawLogoCandidate, resolvedLogoSrc);
 
   return (
-    <main
-      className="flex min-h-[100dvh] items-center justify-center bg-nx-ground px-4 text-nx-ink"
+    <div
+      data-auth-campus=""
+      data-auth-mode="tenant"
+      data-theme={resolvedTheme}
       dir={direction}
+      className="screen auth-campus-fixed items-center justify-center px-4"
     >
-      <div className="mx-auto w-full max-w-md text-center">
-        {/* Tenant Logo */}
-        <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-nx-line bg-nx-surface">
+      <AuthCampusBackdrop scene="lifecycle" />
+      <main className="auth-campus-panel lifecycle-panel" role="alert">
+        <div className="tenant-status-logo">
           <Image
             src={logoSrc}
             alt={companyName}
-            width={80}
-            height={80}
+            width={68}
+            height={68}
             priority
             unoptimized
-            className="h-full w-full object-cover"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        </div>
-
-        {/* Status Icon */}
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-          {isCanceled ? (
-            <XCircle className="h-8 w-8 text-nx-danger" />
-          ) : (
-            <AlertTriangle className="h-8 w-8 text-nx-warning-strong" />
-          )}
-        </div>
-
-        {/* Title */}
-        <h1 className="mb-3 text-2xl font-bold text-nx-ink">
-          {isCanceled
-            ? t("tenantStatus.canceledTitle") || "Organization Canceled"
-            : t("tenantStatus.suspendedTitle") || "Organization Suspended"}
-        </h1>
-
-        {/* Description */}
-        <p className="mb-4 text-nx-ink-2">
-          {isCanceled
-            ? t("tenantStatus.canceledDescription") ||
-              `The organization "${companyName}" has been canceled. Contact support to reactivate your subscription.`
-            : t("tenantStatus.suspendedDescription") ||
-              `The organization "${companyName}" has been temporarily suspended. Please contact your operator.`}
-        </p>
-
-        {/* Reason (if provided) */}
-        {branding.statusReason && (
-          <div className="mb-6 rounded-lg border border-nx-line bg-nx-raised px-4 py-3 text-sm text-nx-ink-2">
-            <span className="font-medium text-nx-ink">
-              {t("tenantStatus.reason") || "Reason"}:{" "}
-            </span>
-            {branding.statusReason}
-          </div>
-        )}
-
-        {/* Contact Support Link */}
-        <a
-          href={`mailto:support@${BRAND.domain || "scripe.org"}`}
-          className="inline-flex items-center gap-2 rounded-lg bg-nx-accent-fill px-6 py-2.5 text-sm font-semibold text-nx-on-fill transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:shadow-nx-focus"
-        >
-          {t("tenantStatus.contactSupport") || "Contact Support"}
-        </a>
-      </div>
-    </main>
-  );
-}
-
-// ─── Not Found View ───────────────────────────────────────
-
-/**
- * Presentation UI component rendering the tenant not found view.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
- */
-export function TenantNotFoundView() {
-  useModuleLocales(() => import("../../../locales"), "signin");
-  const { t, direction } = useI18n();
-
-  return (
-    <main
-      className="flex min-h-[100dvh] items-center justify-center bg-nx-ground px-4 text-nx-ink"
-      dir={direction}
-    >
-      <div className="mx-auto w-full max-w-md text-center">
-        {/* Platform Logo */}
-        <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-nx-line bg-nx-surface">
-          <Image
-            src="/brand/app-logo.svg"
-            alt={BRAND.name}
-            width={80}
-            height={80}
-            priority
             className="h-full w-full object-contain p-2"
             onError={(e) => {
               e.currentTarget.style.display = "none";
@@ -144,31 +72,94 @@ export function TenantNotFoundView() {
           />
         </div>
 
-        {/* Icon */}
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-nx-line bg-nx-raised">
-          <SearchX className="h-8 w-8 text-nx-ink-2" />
+        <div className="status-ring">
+          {isCanceled ? (
+            <XCircle className="h-7 w-7 text-nx-danger" aria-hidden="true" />
+          ) : (
+            <AlertTriangle className="h-7 w-7 text-nx-warning-strong" aria-hidden="true" />
+          )}
         </div>
 
-        {/* Title */}
-        <h1 className="mb-3 text-2xl font-bold text-nx-ink">
-          {t("tenantStatus.notFoundTitle") || "Organization Not Found"}
+        <h1>
+          {isCanceled
+            ? t("tenantStatus.canceledTitle") || "Organization Canceled"
+            : t("tenantStatus.suspendedTitle") || "Organization Suspended"}
         </h1>
 
-        {/* Description */}
-        <p className="mb-8 text-nx-ink-2">
-          {t("tenantStatus.notFoundDescription") ||
-            "This organization doesn\u2019t exist on our platform. Please check the URL and try again."}
+        <p className="mb-5 text-[14.5px] leading-relaxed" style={{ color: "var(--ink2)" }}>
+          {isCanceled
+            ? t("tenantStatus.canceledDescription") ||
+              `The organization "${companyName}" has been canceled. Contact support to reactivate your subscription.`
+            : t("tenantStatus.suspendedDescription") ||
+              `The organization "${companyName}" has been temporarily suspended. Please contact your operator.`}
         </p>
 
-        {/* Go to Platform */}
-        <Link
-          href="/"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-nx-accent-fill px-6 py-2.5 text-sm font-semibold text-nx-on-fill transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:shadow-nx-focus"
-        >
-          {t("tenantStatus.visitPlatform") || `Visit ${BRAND.name}`}
-        </Link>
-      </div>
-    </main>
+        {branding.statusReason && (
+          <div
+            className="mb-6 rounded-xl border px-4 py-3 text-[13.5px]"
+            style={{
+              borderColor: "var(--line)",
+              background: "rgba(255,255,255,0.035)",
+              color: "var(--ink2)",
+            }}
+          >
+            <span className="font-semibold" style={{ color: "var(--ink)" }}>
+              {t("tenantStatus.reason") || "Reason"}:{" "}
+            </span>
+            {branding.statusReason}
+          </div>
+        )}
+
+        <Button asChild className="auth-campus-btn-lime">
+          <a href={`mailto:support@${BRAND.domain || "scripe.org"}`}>
+            {t("tenantStatus.contactSupport") || "Contact Support"}
+          </a>
+        </Button>
+      </main>
+    </div>
+  );
+}
+
+// ─── Not Found View ───────────────────────────────────────
+
+/**
+ * Fail-closed screen when a requested tenant domain or code does not exist.
+ */
+export function TenantNotFoundView() {
+  useModuleLocales(() => import("../../../locales"), "signin");
+  const { t, direction } = useI18n();
+  const { resolvedTheme } = useTheme();
+
+  return (
+    <div
+      data-auth-campus=""
+      data-auth-mode="platform"
+      data-theme={resolvedTheme}
+      dir={direction}
+      className="screen auth-campus-fixed items-center justify-center px-4"
+    >
+      <AuthCampusBackdrop scene="lifecycle" />
+      <main className="auth-campus-panel lifecycle-panel">
+        <div className="tenant-status-logo">
+          <img src={SCRIPE_MARK_SRC} alt={BRAND.name} className="h-12 w-12 object-contain" />
+        </div>
+
+        <div className="status-ring">
+          <SearchX className="h-7 w-7" style={{ color: "var(--ink2)" }} aria-hidden="true" />
+        </div>
+
+        <h1>{t("tenantStatus.notFoundTitle") || "Organization Not Found"}</h1>
+
+        <p className="mb-7 text-[14.5px] leading-relaxed" style={{ color: "var(--ink2)" }}>
+          {t("tenantStatus.notFoundDescription") ||
+            "This organization doesn’t exist on our platform. Please check the URL and try again."}
+        </p>
+
+        <Button asChild className="auth-campus-btn-lime">
+          <Link href="/">{t("tenantStatus.visitPlatform") || `Visit ${BRAND.name}`}</Link>
+        </Button>
+      </main>
+    </div>
   );
 }
 
@@ -187,53 +178,44 @@ export interface TenantResolutionErrorViewProps {
 export function TenantResolutionErrorView({ onRetry }: TenantResolutionErrorViewProps) {
   useModuleLocales(() => import("../../../locales"), "signin");
   const { t, direction } = useI18n();
+  const { resolvedTheme } = useTheme();
 
   return (
-    <main
-      className="flex min-h-[100dvh] items-center justify-center bg-nx-ground px-4 text-nx-ink"
+    <div
+      data-auth-campus=""
+      data-auth-mode="platform"
+      data-theme={resolvedTheme}
       dir={direction}
       data-testid="tenant-resolution-error-view"
+      className="screen auth-campus-fixed items-center justify-center px-4"
     >
-      <div className="mx-auto w-full max-w-md text-center" role="alert" aria-live="assertive">
-        <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-nx-line bg-nx-surface">
-          <Image
-            src="/brand/app-logo.svg"
-            alt={BRAND.name}
-            width={80}
-            height={80}
-            priority
-            className="h-full w-full object-contain p-2"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
+      <AuthCampusBackdrop scene="lifecycle" />
+      <main className="auth-campus-panel lifecycle-panel" role="alert" aria-live="assertive">
+        <div className="tenant-status-logo">
+          <img src={SCRIPE_MARK_SRC} alt={BRAND.name} className="h-12 w-12 object-contain" />
         </div>
 
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-nx-line bg-warning/10">
-          <AlertTriangle className="h-8 w-8 text-nx-warning-strong" aria-hidden="true" />
+        <div className="status-ring">
+          <AlertTriangle className="h-7 w-7 text-nx-warning-strong" aria-hidden="true" />
         </div>
 
-        <h1 className="mb-3 text-2xl font-bold text-nx-ink">
-          {t("tenantStatus.errorTitle") || "Unable to Verify Organization"}
-        </h1>
+        <h1>{t("tenantStatus.errorTitle") || "Unable to Verify Organization"}</h1>
 
-        <p className="mb-8 text-nx-ink-2">
+        <p className="mb-7 text-[14.5px] leading-relaxed" style={{ color: "var(--ink2)" }}>
           {t("tenantStatus.errorDescription") ||
-            "We couldn\u2019t reach the server to verify this organization. Please try again in a moment."}
+            "We couldn’t reach the server to verify this organization. Please try again in a moment."}
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button
-            type="button"
-            onClick={onRetry}
-            data-testid="tenant-resolution-retry-btn"
-            className="min-h-[44px] gap-2 bg-nx-accent-fill px-6 text-sm font-semibold text-nx-on-fill hover:brightness-95"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            {t("tenantStatus.retry") || "Try Again"}
-          </Button>
-        </div>
-      </div>
-    </main>
+        <Button
+          type="button"
+          onClick={onRetry}
+          data-testid="tenant-resolution-retry-btn"
+          className="auth-campus-btn-lime"
+        >
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          {t("tenantStatus.retry") || "Try Again"}
+        </Button>
+      </main>
+    </div>
   );
 }

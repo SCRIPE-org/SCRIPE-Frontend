@@ -25,4 +25,5 @@ export type LoginStep =
   | "magic-link-sent"
   | "phone-otp"
   | "passkey"
-  | "qr-login";
+  | "qr-login"
+  | "enterprise-sso";

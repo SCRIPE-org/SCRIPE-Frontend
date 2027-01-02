@@ -32,6 +32,11 @@ export interface LoginLayoutRouterProps {
   companyName: string;
   direction: string;
   loginStep: string;
+  isPlatformMode?: boolean;
+  termsOfServiceUrl?: string | null;
+  privacyPolicyUrl?: string | null;
+  compact?: boolean;
+  overlay?: ReactNode;
   t: (key: string) => string;
 }
 
@@ -39,10 +44,9 @@ export interface LoginLayoutRouterProps {
  * Governed single neutral responsive Auth Shell router (`SCRIPE-1113` / R2).
  *
  * Runtime authentication and preview surfaces always render one governed, responsive
- * showroom split-panel Auth Shell (`VaultLayout`) with empty slot overrides so legacy
- * `canvasMode: "builder"` payloads and historical
- * multi-template layout keys gracefully degrade without executing arbitrary block views.
- * Legacy layout/builder files remain on disk pending `SCRIPE-825 -> 833 -> 834`.
+ * Auth Campus split shell (`VaultLayout`) with empty slot overrides so legacy
+ * `canvasMode: "builder"` payloads and historical multi-template layout keys degrade
+ * gracefully without executing arbitrary block views.
  */
 export function LoginLayoutRouter({
   branding,
@@ -54,6 +58,11 @@ export function LoginLayoutRouter({
   companyName,
   direction,
   loginStep,
+  isPlatformMode = false,
+  termsOfServiceUrl = null,
+  privacyPolicyUrl = null,
+  compact,
+  overlay,
   t,
 }: LoginLayoutRouterProps) {
   return (
@@ -70,6 +79,11 @@ export function LoginLayoutRouter({
         companyName={companyName}
         direction={direction}
         loginStep={loginStep}
+        isPlatformMode={isPlatformMode}
+        termsOfServiceUrl={termsOfServiceUrl}
+        privacyPolicyUrl={privacyPolicyUrl}
+        compact={compact}
+        overlay={overlay}
         t={t}
       />
     </div>

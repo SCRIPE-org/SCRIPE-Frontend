@@ -17,6 +17,11 @@ export interface LoginLayoutProps {
   companyName: string;
   direction: string;
   loginStep: string;
+  isPlatformMode?: boolean;
+  termsOfServiceUrl?: string | null;
+  privacyPolicyUrl?: string | null;
+  compact?: boolean;
+  overlay?: ReactNode;
   t: (key: string) => string;
 }
 
