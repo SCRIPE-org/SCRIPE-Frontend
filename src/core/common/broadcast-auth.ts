@@ -336,9 +336,6 @@ class AuthBroadcastService {
         if (!this.isMatchingOrigin(event.scope)) return;
         appLogger.debug("[AuthBroadcast] Received IMPERSONATION_START from another tab");
         this.clearSiblingSessionForImpersonation();
-        if (typeof window !== "undefined") {
-          sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
-        }
         for (const cb of this.onImpersonationCallbacks) {
           cb("start");
         }

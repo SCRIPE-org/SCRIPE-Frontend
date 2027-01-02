@@ -52,8 +52,37 @@ export function useCoreImpersonation() {
   const services = useOptionalServices();
   const { success, error: toastError } = useEnhancedToast();
   const queryClient = useContext(QueryClientContext);
-  const [isImpersonating, setIsImpersonating] = useState(getImpersonationState);
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const serverIsImpersonating = useAppStore((s) =>
+    typeof s.user?.isImpersonating === "boolean" ? s.user.isImpersonating : null,
+  );
+  const impersonatorUsername = useAppStore((s) => s.user?.impersonatorUsername ?? null);
+  const impersonationExpiresAtUtc = useAppStore((s) => s.user?.impersonationExpiresAtUtc ?? null);
+  const [localImpersonating, setLocalImpersonating] = useState(getImpersonationState);
   const [isImpersonationLoading, setIsImpersonationLoading] = useState(false);
+
+  const isImpersonating = !isAuthenticated
+    ? false
+    : serverIsImpersonating !== null
+      ? serverIsImpersonating
+      : localImpersonating;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (!isAuthenticated || serverIsImpersonating === false) {
+        window.sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
+      } else if (serverIsImpersonating === true) {
+        window.sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
+      }
+    } catch {
+      /* ignore restricted storage errors */
+    }
+  }, [isAuthenticated, serverIsImpersonating]);
+
+  const setIsImpersonating = useCallback((value: boolean) => {
+    setLocalImpersonating(value);
+  }, []);
 
   const resolveRepo = useCallback(async (): Promise<IAuthRepository> => {
     const repo = services?.authRepository ?? (await resolveAuthBridgeRepository());
@@ -135,6 +164,8 @@ export function useCoreImpersonation() {
   return {
     isImpersonating,
     isImpersonationLoading,
+    impersonatorUsername: isImpersonating ? impersonatorUsername : null,
+    impersonationExpiresAtUtc: isImpersonating ? impersonationExpiresAtUtc : null,
     startImpersonation,
     stopImpersonation,
   };

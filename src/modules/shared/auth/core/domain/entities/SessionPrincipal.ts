@@ -20,6 +20,10 @@ export class SessionPrincipal implements SessionProfile {
   public readonly isOperationalUser: boolean;
   public readonly isSuperUser?: boolean;
   public readonly isTenantSuperUser?: boolean;
+  public readonly isImpersonating?: boolean;
+  public readonly impersonatorUserId?: string | null;
+  public readonly impersonatorUsername?: string | null;
+  public readonly impersonationExpiresAtUtc?: string | null;
   public readonly tenantId?: string | null;
   public readonly restrictedFields?: Record<string, string[]> | string[];
 
@@ -40,6 +44,10 @@ export class SessionPrincipal implements SessionProfile {
     this.isOperationalUser = data.principalType === "user";
     this.isSuperUser = data.isSuperUser;
     this.isTenantSuperUser = data.isTenantSuperUser;
+    this.isImpersonating = data.isImpersonating;
+    this.impersonatorUserId = data.impersonatorUserId ?? null;
+    this.impersonatorUsername = data.impersonatorUsername ?? null;
+    this.impersonationExpiresAtUtc = data.impersonationExpiresAtUtc ?? null;
     this.tenantId = data.tenantId ?? null;
     this.restrictedFields = data.restrictedFields;
   }

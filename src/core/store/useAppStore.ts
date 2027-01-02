@@ -7,10 +7,12 @@ import { secureTokenService } from "@core/common/secure-token-service";
 import {
   APP_STORAGE_VERSION,
   getActivePrincipalKey,
+  parseActivePrincipalKey,
   matchingPendingPrincipalKey,
   ownsStoredLogin,
   type StoredLoginOwner,
   clearActivePrincipalKey,
+  setActivePrincipalKey,
   persistedPrincipalKey,
   readPersistedAppPrincipalKey,
   syncActivePrincipalKey,
@@ -230,7 +232,12 @@ export const useAppStore = create<AppState>()(
             /* ignore */
           }
         }
-        if (isFreshLogin || !getActivePrincipalKey()) {
+        const currentTabKey = getActivePrincipalKey();
+        const isTransitionKey = Boolean(
+          currentTabKey &&
+            parseActivePrincipalKey(currentTabKey)?.principalId.startsWith("transition-"),
+        );
+        if (isFreshLogin || !currentTabKey || isTransitionKey) {
           syncActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
         }
         set(() => {
@@ -296,14 +303,21 @@ export const useAppStore = create<AppState>()(
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
       },
       beginSessionTransition: () => {
+        const nextPrincipalType: PrincipalType = get().principalType ?? "user";
+        const transitionId =
+          typeof globalThis.crypto?.randomUUID === "function"
+            ? globalThis.crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        const transitionKey = `v2:${nextPrincipalType}:platform:transition-${transitionId}`;
         writeAuthStateHintCookie(true);
-        clearActivePrincipalKey();
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
         runSessionCleanupCallbacks();
+        // Set transition marker AFTER cleanup callbacks so sweepers cannot erase the reload proof.
+        setActivePrincipalKey(transitionKey);
         set({
           user: null,
-          principalType: null,
+          principalType: nextPrincipalType,
           isAuthenticated: true,
           isAuthTransitioning: true,
           permissions: [],
@@ -321,7 +335,9 @@ export const useAppStore = create<AppState>()(
       logout: () => {
         const signedOutKey = persistedPrincipalKey(get()) ?? getActivePrincipalKey();
         const verificationId = get().verificationId;
-        writeAuthStateHintCookie(false);
+        if (ownsStoredLogin({ key: signedOutKey, verificationId })) {
+          writeAuthStateHintCookie(false);
+        }
         clearActivePrincipalKey();
         // Also clear tokens, sudo elevation, and ephemeral PAT secrets when logging out from store
         secureTokenService.clearTokens();
@@ -423,7 +439,7 @@ export const useAppStore = create<AppState>()(
         density: state.density,
         verificationId: state.verificationId,
         user: state.user,
-        ...(state.isAuthenticated && !state.user && !state.isAuthTransitioning
+        ...(state.isAuthenticated && !state.user
           ? { pendingWorkspaceKey: getActivePrincipalKey() }
           : {}),
         principalType: state.principalType,
