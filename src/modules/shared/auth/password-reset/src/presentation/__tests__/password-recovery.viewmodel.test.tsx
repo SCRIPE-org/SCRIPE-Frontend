@@ -118,7 +118,40 @@ vi.mock("@core/ui/layout/common/theme-switcher", () => ({
 }));
 
 vi.mock("@modules/auth/core", () => ({
-  VaultBackground: () => <div data-testid="vault-bg" />,
+  AuthCampusSplitShell: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="auth-campus-shell">{children}</div>
+  ),
+  AuthOtpInput: ({
+    value,
+    onChange,
+    onComplete,
+    disabled,
+    error,
+    idPrefix,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+    onComplete?: (v: string) => void;
+    disabled?: boolean;
+    error?: string | null;
+    idPrefix?: string;
+  }) => (
+    <div>
+      <input
+        id={idPrefix}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => {
+          onChange(e.target.value);
+          if (e.target.value.length === 6) onComplete?.(e.target.value);
+        }}
+      />
+      {error && <output role="alert">{error}</output>}
+    </div>
+  ),
+  AuthSecurityNote: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="auth-security-note">{children}</div>
+  ),
 }));
 
 vi.mock("@modules/auth/core/src/presentation/viewmodels/useTenantResolution", () => ({

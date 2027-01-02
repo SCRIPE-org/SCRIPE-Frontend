@@ -1,5 +1,5 @@
 /**
- * PasswordRecoveryView — Unified presentation shell for `/forgot-password` and
+ * PasswordRecoveryView — Auth Campus presentation shell for `/forgot-password` and
  * `/reset-password` recovery journeys.
  *
  * Unifies:
@@ -14,16 +14,15 @@
 
 import { useEffect } from "react";
 import Link from "@core/routing/link";
-import Image from "@core/routing/image";
-import { ArrowLeft, AlertTriangle, Loader2, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { BRAND } from "@core/config/branding";
+import { isPlatformDomain } from "@core/common/origin-routing";
 import { Button } from "@core/ui/button";
-import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
-import { ThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
+import { AuthCampusSplitShell } from "@modules/auth/core";
 import { useTenantResolution } from "@modules/auth/core/src/presentation/viewmodels/useTenantResolution";
-import { VaultBackground } from "@modules/auth/core";
 import { useLoginBrandingTokens } from "@modules/auth/core/src/presentation/viewmodels/useLoginBrandingTokens";
+import "../styles/recovery-campus.css";
 import {
   usePasswordRecoveryViewModel,
   type PasswordRecoveryMode,
@@ -40,10 +39,10 @@ export interface PasswordRecoveryViewProps {
 }
 
 /**
- * Shared Vault-surface view rendering all password recovery states for both routes.
+ * Shared Auth Campus split-shell view rendering all password recovery states for both routes.
  */
 export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
-  const { t, direction } = useI18n();
+  const { t } = useI18n();
   const { tenantId, branding } = useTenantResolution(
     mode === "reset" ? "reset-password" : "forgot-password",
   );
@@ -53,7 +52,10 @@ export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
     isSafeMode: branding?.isSafeMode ?? false,
   });
 
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const isPlatformMode = isPlatformDomain(hostname) && !tenantId;
   const companyName = branding?.companyName ?? branding?.name ?? BRAND.name;
+
   const vm = usePasswordRecoveryViewModel({
     mode,
     tenantId,
@@ -88,189 +90,127 @@ export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
       vm.step === "workspaces" ||
       vm.step === "new-password");
 
-  const cardStyle: React.CSSProperties = {
-    background: "var(--sx-card-bg)",
-    border: "1px solid var(--sx-card-border)",
-  };
+  const showStepBar = vm.step !== "verifying-link" && vm.step !== "request" && vm.step !== "success";
 
   return (
-    <div
-      className="vault-stage relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden"
-      dir={direction}
-      style={{ background: "var(--sx-bg-grad)", color: "var(--sx-text)" }}
+    <AuthCampusSplitShell
+      scene="forgot"
+      mode={isPlatformMode ? "platform" : "tenant"}
+      logoSrc={branding?.logoUrl ?? undefined}
+      companyName={companyName}
+      headline={branding?.loginHeadline}
+      subtitle={branding?.loginSubtitle}
+      termsOfServiceUrl={branding?.termsOfServiceUrl}
+      privacyPolicyUrl={branding?.privacyPolicyUrl}
+      compact={vm.step !== "request"}
+      stateKey={`${mode}:${vm.step}`}
     >
-      <VaultBackground />
-
-      <div className="absolute start-6 top-6 z-20 flex items-center gap-2.5">
-        <Image src="/brand/app-logo.svg" alt="" width={28} height={28} aria-hidden="true" />
-        <span
-          className="text-base font-semibold tracking-tight"
-          style={{ color: "var(--sx-text)" }}
-        >
-          {companyName}
-        </span>
-      </div>
-
-      <div className="absolute end-6 top-6 z-20 flex items-center gap-1">
-        <LanguageSwitcher />
-        <ThemeSwitcher />
-      </div>
-
-      <main className="relative z-[1] flex w-full max-w-[480px] flex-1 flex-col items-center justify-center px-5 py-24">
-        {vm.step !== "verifying-link" && (
-          <div className="mb-5 flex w-full items-center justify-between">
+      <div className="recovery-body">
+        {showStepBar && (
+          <div className="recovery-step-bar">
             {canGoBackStep ? (
               <Button
                 type="button"
                 variant="ghost"
                 onClick={vm.goBack}
-                className="inline-flex h-auto items-center gap-1.5 p-0 text-[13px] font-medium transition-colors hover:bg-transparent hover:opacity-80"
-                style={{ color: "var(--sx-text-mute)" }}
+                className="recovery-back-link"
               >
-                <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                {t("auth.back")}
+                <ArrowLeft className="auth-ic-flip h-4 w-4" aria-hidden="true" />
+                <span>{t("auth.back")}</span>
               </Button>
             ) : (
-              <Link
-                href={vm.loginHref}
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors hover:opacity-80"
-                style={{ color: "var(--sx-text-mute)" }}
-              >
-                <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                {t("auth.backToLogin")}
+              <Link href={vm.loginHref} className="recovery-back-link">
+                <ArrowLeft className="auth-ic-flip h-4 w-4" aria-hidden="true" />
+                <span>{t("auth.backToLogin")}</span>
               </Link>
             )}
 
-            {mode === "forgot" && vm.step !== "success" && vm.step !== "invalid-link" && (
-              <span className="text-[11px] font-medium" style={{ color: "var(--sx-text-faint)" }}>
+            {mode === "forgot" && vm.step !== "invalid-link" && (
+              <span className="recovery-step-count">
                 {stepIndex}/{totalSteps}
               </span>
             )}
           </div>
         )}
 
-        <div className="sx-screen w-full rounded-[20px] p-8 sm:p-9" style={cardStyle}>
-          {vm.hasActiveSession && vm.step !== "success" && vm.step !== "verifying-link" && (
-            <div
-              className="mb-6 flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-start"
-              role="status"
-              data-testid="recovery-active-session-notice"
-            >
-              <div className="flex items-start gap-2.5">
-                <ShieldAlert
-                  className="mt-0.5 h-4 w-4 shrink-0 text-nx-warning-strong"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <p className="text-[13px] font-semibold" style={{ color: "var(--sx-text)" }}>
-                    {t("auth.recoveryActiveSessionTitle")}
-                  </p>
-                  <p
-                    className="text-[12px] leading-relaxed"
-                    style={{ color: "var(--sx-text-mute)" }}
-                  >
-                    {vm.activeSessionEmail
-                      ? t("auth.recoveryActiveSessionDesc").replace(
-                          "{{email}}",
-                          vm.activeSessionEmail,
-                        )
-                      : t("auth.recoveryActiveSessionDescAnonymous")}
-                  </p>
-                  <p className="text-[11px]" style={{ color: "var(--sx-text-faint)" }}>
-                    {t("auth.recoverySigningOutNotice")}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  loading={vm.isSigningOutSession}
-                  disabled={vm.isSigningOutSession}
-                  onClick={() => void vm.signOutActiveSession()}
-                  className="h-8 text-[12px]"
-                >
-                  {vm.isSigningOutSession
-                    ? t("auth.recoverySigningOut")
-                    : t("auth.recoverySignOutAndContinue")}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={vm.returnToDashboard}
-                  className="h-8 text-[12px]"
-                  style={{ color: "var(--sx-text-mute)" }}
-                >
-                  {t("auth.recoveryReturnToDashboard")}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {vm.step === "verifying-link" && (
-            <div className="flex flex-col items-center gap-4 py-4 text-center">
-              <Loader2
-                className="h-8 w-8 animate-spin motion-reduce:animate-none"
-                style={{ color: "var(--sx-accent-text)" }}
-                aria-hidden="true"
-              />
-              <p className="text-[14px]" style={{ color: "var(--sx-text-mute)" }}>
-                {t("auth.verifyingLink")}
-              </p>
-            </div>
-          )}
-
-          {vm.step === "invalid-link" && (
-            <div className="flex flex-col items-center gap-6 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-warning/10">
-                <AlertTriangle className="h-7 w-7 text-nx-warning-strong" aria-hidden="true" />
-              </div>
-              <div className="space-y-1.5">
-                <h1
-                  className="text-xl font-semibold tracking-tight"
-                  style={{ color: "var(--sx-text)" }}
-                >
-                  {t("auth.invalidResetLink")}
-                </h1>
-                <p className="text-[13px] leading-relaxed" style={{ color: "var(--sx-text-mute)" }}>
-                  {t("auth.invalidResetLinkDesc")}
+        {vm.hasActiveSession && vm.step !== "success" && vm.step !== "verifying-link" && (
+          <output
+            className="recovery-session-card"
+            data-testid="recovery-active-session-notice"
+          >
+            <div className="recovery-session-head">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#cda961]" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="recovery-session-title">{t("auth.recoveryActiveSessionTitle")}</p>
+                <p className="recovery-session-desc">
+                  {vm.activeSessionEmail
+                    ? t("auth.recoveryActiveSessionDesc").replace(
+                        "{{email}}",
+                        vm.activeSessionEmail,
+                      )
+                    : t("auth.recoveryActiveSessionDescAnonymous")}
                 </p>
+                <p className="recovery-session-note">{t("auth.recoverySigningOutNotice")}</p>
               </div>
+            </div>
+            <div className="recovery-session-actions">
               <Button
-                asChild
-                className="h-12 w-full rounded-xl text-[15px] font-semibold text-nx-on-fill transition-all active:scale-[0.985]"
+                type="button"
+                variant="ghost"
+                loading={vm.isSigningOutSession}
+                disabled={vm.isSigningOutSession}
+                onClick={() => void vm.signOutActiveSession()}
+                className="btn-ghost recovery-session-btn"
               >
-                <Link href={vm.forgotPasswordHref}>{t("auth.requestNewLink")}</Link>
+                {vm.isSigningOutSession
+                  ? t("auth.recoverySigningOut")
+                  : t("auth.recoverySignOutAndContinue")}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={vm.returnToDashboard}
+                className="recovery-back-link recovery-session-btn"
+              >
+                {t("auth.recoveryReturnToDashboard")}
               </Button>
             </div>
-          )}
+          </output>
+        )}
 
-          {vm.step === "request" && <RequestStep vm={vm} totalSteps={totalSteps} />}
-          {vm.step === "method" && <MethodStep vm={vm} totalSteps={totalSteps} />}
-          {vm.step === "otp" && <OtpStep vm={vm} totalSteps={totalSteps} />}
-          {vm.step === "workspaces" && (
-            <WorkspacesStep vm={vm} totalSteps={totalSteps} showStepDots={mode === "forgot"} />
-          )}
-          {vm.step === "new-password" && (
-            <NewPasswordStep vm={vm} totalSteps={totalSteps} showStepDots={mode === "forgot"} />
-          )}
-          {vm.step === "success" && <SuccessStep vm={vm} />}
-        </div>
+        {vm.step === "verifying-link" && (
+          <output className="recovery-center-state py-10" aria-live="polite">
+            <div className="spinner" aria-hidden="true" />
+            <p className="sub">{t("auth.verifyingLink")}</p>
+          </output>
+        )}
 
-        <p className="mt-8 text-[11px]" style={{ color: "var(--sx-text-faint)" }}>
-          © {new Date().getFullYear()} {companyName}
-        </p>
-      </main>
+        {vm.step === "invalid-link" && (
+          <div className="recovery-center-state">
+            <div className="ring-ic">
+              <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div>
+              <h1>{t("auth.invalidResetLink")}</h1>
+              <p className="sub">{t("auth.invalidResetLinkDesc")}</p>
+            </div>
+            <Button asChild className="btn-lime">
+              <Link href={vm.forgotPasswordHref}>{t("auth.requestNewLink")}</Link>
+            </Button>
+          </div>
+        )}
 
-      <style>{`
-        @keyframes sx-caret-blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
-        }
-        .sx-caret { animation: sx-caret-blink 1s step-end infinite; }
-      `}</style>
-    </div>
+        {vm.step === "request" && <RequestStep vm={vm} totalSteps={totalSteps} />}
+        {vm.step === "method" && <MethodStep vm={vm} totalSteps={totalSteps} />}
+        {vm.step === "otp" && <OtpStep vm={vm} totalSteps={totalSteps} />}
+        {vm.step === "workspaces" && (
+          <WorkspacesStep vm={vm} totalSteps={totalSteps} showStepDots={mode === "forgot"} />
+        )}
+        {vm.step === "new-password" && (
+          <NewPasswordStep vm={vm} totalSteps={totalSteps} showStepDots={mode === "forgot"} />
+        )}
+        {vm.step === "success" && <SuccessStep vm={vm} />}
+      </div>
+    </AuthCampusSplitShell>
   );
 }

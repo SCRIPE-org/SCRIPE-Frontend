@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import Link from "@core/routing/link";
+import { Mail } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { KeyRound } from "lucide-react";
-import { StepDots } from "./StepDots";
+import { AuthSecurityNote } from "@modules/auth/core";
 import type { UsePasswordRecoveryViewModelReturn } from "../viewmodels/usePasswordRecoveryViewModel";
 
 interface RequestStepProps {
@@ -15,49 +16,21 @@ interface RequestStepProps {
 }
 
 /**
- * Presentation UI component rendering Step 1 (email capture) of password recovery.
+ * Step 1 (email capture) of password recovery matching the Auth Campus Forgot screen.
  */
-export function RequestStep({ vm, totalSteps }: RequestStepProps) {
+export function RequestStep({ vm }: RequestStepProps) {
   const { t } = useI18n();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="text-center">
-        <div
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
-          style={{
-            background: "var(--sx-accent-soft)",
-            border: "1px solid var(--sx-accent-soft-border)",
-          }}
-        >
-          <KeyRound
-            className="h-6 w-6"
-            style={{ color: "var(--sx-accent-text)" }}
-            aria-hidden="true"
-          />
-        </div>
-        <h1
-          className="text-[22px] font-semibold leading-tight tracking-[-0.025em]"
-          style={{ color: "var(--sx-text)" }}
-        >
-          {t("auth.forgotPasswordTitle")}
-        </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--sx-text-mute)" }}>
-          {t("auth.forgotPasswordSubtitle")}
-        </p>
-      </div>
+    <div className="flex flex-1 flex-col">
+      <h1>{t("auth.forgotPasswordTitle")}</h1>
+      <p className="sub">{t("auth.forgotPasswordSubtitle")}</p>
 
-      <StepDots current={1} total={totalSteps} />
-
-      <form onSubmit={vm.submitEmail} className="flex flex-col gap-4">
-        <div className="space-y-2">
-          <Label
-            htmlFor="fp-email"
-            className="block text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "var(--sx-text-mute)" }}
-          >
-            {t("auth.email")}
-          </Label>
+      <form onSubmit={vm.submitEmail} className="recovery-form" noValidate>
+        <Label htmlFor="fp-email" className="fl">
+          {t("auth.email")}
+        </Label>
+        <div className="field">
           <Input
             id="fp-email"
             type="email"
@@ -67,18 +40,28 @@ export function RequestStep({ vm, totalSteps }: RequestStepProps) {
             required
             autoFocus
             autoComplete="email"
-            className="h-12 w-full rounded-xl border px-4 text-[15px] shadow-none transition-all focus-visible:ring-0"
           />
+          <Mail className="ic fic" aria-hidden="true" />
         </div>
 
-        <Button
-          type="submit"
-          disabled={!vm.canSubmitEmail}
-          className="mt-1 flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-nx-on-fill transition-all active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50"
-        >
+        <div className="recovery-spacer" />
+
+        <Button type="submit" disabled={!vm.canSubmitEmail} className="btn-lime">
           {t("auth.sendResetLink")}
         </Button>
+
+        {vm.error && (
+          <p className="msg err" role="alert" aria-live="polite">
+            {vm.error}
+          </p>
+        )}
       </form>
+
+      <Button asChild variant="ghost" className="btn-ghost forgot-back">
+        <Link href={vm.loginHref}>{t("auth.backToLogin")}</Link>
+      </Button>
+
+      <AuthSecurityNote variant="forgot">{t("auth.userResetNotice")}</AuthSecurityNote>
     </div>
   );
 }
