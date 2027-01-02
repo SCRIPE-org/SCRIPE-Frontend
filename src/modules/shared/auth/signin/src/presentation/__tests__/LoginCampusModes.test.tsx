@@ -263,6 +263,8 @@ describe("Auth Campus Login Modes, Sheet, SSO Discovery & HRD", () => {
 
     expect(await screen.findByTestId("enterprise-sso-redirecting")).toBeInTheDocument();
     expect(onInitiate).toHaveBeenCalledWith("p-entra", "oidc");
+    // Verify lastSsoProviderId persisted under the newly discovered tenantId (not stale "platform")
+    expect(window.localStorage.getItem("scripe.auth.lastSsoIdp.t-acme")).toBe("p-entra");
 
     // Cancel back to discovery -> test >1 providers
     fireEvent.click(screen.getByRole("button", { name: "signinCampus.enterpriseSso.cancel" }));
@@ -323,6 +325,7 @@ describe("Auth Campus Login Modes, Sheet, SSO Discovery & HRD", () => {
         shakeKey={0}
         isRTL={false}
         isPlatformMode={false}
+        verifiedDomain="acme.club"
         allowOwnerBreakGlassLocalLogin={false}
         updateField={vi.fn()}
         togglePasswordVisibility={vi.fn()}
@@ -350,6 +353,7 @@ describe("Auth Campus Login Modes, Sheet, SSO Discovery & HRD", () => {
         shakeKey={0}
         isRTL={false}
         isPlatformMode={false}
+        verifiedDomain="acme.club"
         allowOwnerBreakGlassLocalLogin={true}
         updateField={vi.fn()}
         togglePasswordVisibility={vi.fn()}
@@ -361,6 +365,52 @@ describe("Auth Campus Login Modes, Sheet, SSO Discovery & HRD", () => {
     fireEvent.click(overrideBtn);
     expect(screen.queryByTestId("sso-detect-banner")).not.toBeInTheDocument();
     expect(screen.getByLabelText("auth.password")).toBeInTheDocument();
+  });
+
+  it("skips HRD lookup for consumer email domains and mismatched tenant-host domains", async () => {
+    vi.useFakeTimers();
+    const { rerender } = render(
+      <CredentialsForm
+        formData={{ identifier: "player@gmail.com", password: "", staySignedIn: false }}
+        showPassword={false}
+        isLoading={false}
+        isFormValid={false}
+        error=""
+        shakeKey={0}
+        isRTL={false}
+        isPlatformMode={true}
+        updateField={vi.fn()}
+        togglePasswordVisibility={vi.fn()}
+        handleLogin={vi.fn()}
+      />,
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(450);
+    });
+    expect(mockDiscoverByDomain).not.toHaveBeenCalled();
+
+    rerender(
+      <CredentialsForm
+        formData={{ identifier: "other@tenantb.com", password: "", staySignedIn: false }}
+        showPassword={false}
+        isLoading={false}
+        isFormValid={false}
+        error=""
+        shakeKey={0}
+        isRTL={false}
+        isPlatformMode={false}
+        verifiedDomain="tenanta.com"
+        updateField={vi.fn()}
+        togglePasswordVisibility={vi.fn()}
+        handleLogin={vi.fn()}
+      />,
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(450);
+    });
+    expect(mockDiscoverByDomain).not.toHaveBeenCalled();
   });
 
   it("renders BAM-04 fail-closed tenant status views inside Auth Campus backdrop and panel", () => {

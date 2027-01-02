@@ -1,28 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronRight, ShieldCheck } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { BrandIcon } from "@core/ui/brand-icons";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
-import { getAuthContainer } from "@modules/auth/di";
 import type {
   SsoDiscoveryResult,
   SsoProvider,
 } from "@modules/auth/core/domain/entities/SsoProvider";
 import type { LoginFormData } from "../viewmodels/use-login-viewmodel";
+import { useIdentifierHrd } from "../viewmodels/useSsoDiscovery";
 import { CredentialsFormHeader } from "./CredentialsFormHeader";
 import { IdentifierInput } from "./IdentifierInput";
 import { CredentialsPasswordInput } from "./CredentialsPasswordInput";
 import { FormOptions } from "./FormOptions";
 import { UnactivatedAccountAlert } from "./UnactivatedAccountAlert";
 import { CredentialsErrorAlert } from "./CredentialsErrorAlert";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const HRD_DEBOUNCE_MS = 400;
 
 interface CredentialsFormProps {
   formData: LoginFormData;
@@ -102,16 +98,9 @@ function resolveShortProviderName(provider: SsoProvider): string {
   return provider.name;
 }
 
-function extractEmailDomain(value: string): string | null {
-  const trimmed = value.trim().toLowerCase();
-  if (!EMAIL_PATTERN.test(trimmed)) return null;
-  const parts = trimmed.split("@");
-  return parts[1] || null;
-}
-
 /**
  * Auth Campus credentials form with debounced identifier-first SSO detection
- * (Entra HRD pattern), Signal Lime CTA, up to 2 configured primary OIDC buttons,
+ * (via `useIdentifierHrd`), Signal Lime CTA, up to 2 configured primary OIDC buttons,
  * and the `More ways to sign in` trigger.
  */
 export function CredentialsForm({
@@ -143,62 +132,12 @@ export function CredentialsForm({
   forgotPasswordHref,
 }: CredentialsFormProps) {
   const { t } = useI18n();
-  const [detectedSso, setDetectedSso] = useState<SsoDiscoveryResult | null>(null);
-  const [overrideDomain, setOverrideDomain] = useState<string | null>(null);
-  const lastQueriedDomainRef = useRef<string | null>(null);
-
-  const emailDomain = extractEmailDomain(formData.identifier);
   const canOverrideSso = isPlatformMode || allowOwnerBreakGlassLocalLogin;
-
-  // Debounced identifier-first HRD check
-  useEffect(() => {
-    if (!emailDomain) {
-      setDetectedSso(null);
-      setOverrideDomain(null);
-      lastQueriedDomainRef.current = null;
-      return;
-    }
-
-    if (overrideDomain === emailDomain) {
-      setDetectedSso(null);
-      return;
-    }
-
-    if (lastQueriedDomainRef.current === emailDomain) {
-      return;
-    }
-
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      lastQueriedDomainRef.current = emailDomain;
-      const repo = getAuthContainer()?.ssoRepository;
-      if (!repo?.discoverByDomain) return;
-
-      void repo
-        .discoverByDomain(formData.identifier.trim())
-        .then((result) => {
-          if (cancelled) return;
-          if (result?.found && result.enforced && result.providers.length > 0) {
-            setDetectedSso(result);
-          } else {
-            setDetectedSso(null);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setDetectedSso(null);
-        });
-    }, HRD_DEBOUNCE_MS);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [emailDomain, formData.identifier, overrideDomain]);
-
-  const activeSsoDetection =
-    detectedSso && emailDomain && overrideDomain !== emailDomain && detectedSso.domain.toLowerCase() === emailDomain
-      ? detectedSso
-      : null;
+  const { activeSsoDetection, overrideWithPassword } = useIdentifierHrd({
+    identifier: formData.identifier,
+    isPlatformMode,
+    verifiedDomain,
+  });
 
   const placeholder =
     !isPlatformMode && verifiedDomain
@@ -236,9 +175,8 @@ export function CredentialsForm({
         noValidate
       >
         {isPasswordResetSuccess && !error && !isAccountNotActivated && (
-          <div
+          <output
             data-testid="login-reset-success-banner"
-            role="status"
             aria-live="polite"
             className="msg good mb-3 mt-0 flex items-start gap-2.5"
           >
@@ -247,7 +185,7 @@ export function CredentialsForm({
               <p className="text-[13px] font-semibold">{t("auth.resetPasswordBannerTitle")}</p>
               <p className="text-[12px] opacity-90">{t("auth.resetPasswordBannerDesc")}</p>
             </div>
-          </div>
+          </output>
         )}
 
         {isAccountNotActivated ? (
@@ -300,7 +238,7 @@ export function CredentialsForm({
             />
           </div>
         ) : (
-          <div className="sso-detect" data-testid="sso-detect-banner" role="status">
+          <output className="sso-detect" data-testid="sso-detect-banner">
             <ShieldCheck className="fic-inline" aria-hidden="true" />
             <p>
               {t("signinCampus.ssoDetect.enforced", { domain: activeSsoDetection.domain })}
@@ -309,15 +247,12 @@ export function CredentialsForm({
               <button
                 type="button"
                 data-testid="sso-detect-use-password"
-                onClick={() => {
-                  setOverrideDomain(activeSsoDetection.domain.toLowerCase());
-                  setDetectedSso(null);
-                }}
+                onClick={overrideWithPassword}
               >
                 {t("signinCampus.ssoDetect.usePasswordInstead")}
               </button>
             )}
-          </div>
+          </output>
         )}
 
         <Button

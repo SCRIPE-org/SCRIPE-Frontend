@@ -8,12 +8,12 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { BrandIcon } from "@core/ui/brand-icons";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
-import { getAuthContainer } from "@modules/auth/di";
 import { AuthSecurityNote, isDefaultPlatformLogo } from "@modules/auth/core";
 import type {
   SsoDiscoveryResult,
   SsoProvider,
 } from "@modules/auth/core/domain/entities/SsoProvider";
+import { useSsoDiscovery } from "../viewmodels/useSsoDiscovery";
 import {
   readLastSsoProviderId,
   saveLastAuthMethod,
@@ -93,6 +93,7 @@ export function EnterpriseSsoPanel({
   isRTL,
 }: EnterpriseSsoPanelProps) {
   const { t } = useI18n();
+  const { discoverByDomain } = useSsoDiscovery();
   const initialView: SsoSubView = initialDiscovery
     ? initialDiscovery.providers.length === 1
       ? "redirecting"
@@ -117,9 +118,13 @@ export function EnterpriseSsoPanel({
   const orgDisplay = discovered?.tenantName || companyName || "";
   const useTenantCrest = !discovered && !isPlatformMode && !isDefaultPlatformLogo(logoSrc);
 
-  const launchProvider = (provider: SsoProvider, domainForView: string) => {
+  const launchProvider = (
+    provider: SsoProvider,
+    domainForView: string,
+    scopeOverride?: string | null,
+  ) => {
     saveLastAuthMethod("sso");
-    saveLastSsoProviderId(scopeKey, provider.id);
+    saveLastSsoProviderId(scopeOverride ?? scopeKey, provider.id);
     setSelectedProvider(provider);
     if (domainForView) setActiveDomain(domainForView);
     setSubView("redirecting");
@@ -140,9 +145,7 @@ export function EnterpriseSsoPanel({
     setSubView("resolving");
 
     try {
-      const result = await getAuthContainer().ssoRepository.discoverByDomain(
-        parsed.loginHint || parsed.domain,
-      );
+      const result = await discoverByDomain(parsed.loginHint || parsed.domain);
       if (!result?.found || result.providers.length === 0) {
         setDiscovered(null);
         setSubView("discover");
@@ -152,7 +155,11 @@ export function EnterpriseSsoPanel({
 
       setDiscovered(result);
       if (result.providers.length === 1) {
-        launchProvider(result.providers[0], result.domain || parsed.domain);
+        launchProvider(
+          result.providers[0],
+          result.domain || parsed.domain,
+          result.tenantId ?? scopeKey,
+        );
       } else {
         setSubView("choose");
       }
@@ -206,9 +213,9 @@ export function EnterpriseSsoPanel({
               ))}
             </div>
           ) : activeProviders.length === 0 ? (
-            <p className="msg err mt-0" role="status">
+            <output className="msg err mt-0">
               {t("signinCampus.enterpriseSso.noProvidersYet")}
-            </p>
+            </output>
           ) : (
             <div className="idp-list">
               {activeProviders.map((provider) => {
