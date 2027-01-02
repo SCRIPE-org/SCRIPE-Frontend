@@ -11,7 +11,10 @@
  *    NAVIGATION_CACHE, etc.) have been removed since those keys no longer exist.
  */
 import { secureTokenService } from "@core/common/secure-token-service";
-import { clearActivePrincipalKey } from "@core/common/active-principal";
+import {
+  clearActivePrincipalKey,
+  hasSiblingPendingTransition,
+} from "@core/common/active-principal";
 import {
   purgeDynamicBrowserCaches,
   runSessionCleanupCallbacks,
@@ -41,9 +44,11 @@ export { clearNavigationCaches };
  */
 export function clearAllLocalStorage(): void {
   if (typeof window === "undefined") return;
+  const preserveSiblingTransition = hasSiblingPendingTransition();
 
-  // Clear known keys using centralized constants
+  // Clear known keys using centralized constants (never wipe a sibling tab's active transition marker)
   AUTH_STORAGE_KEYS_TO_CLEAR.forEach((key) => {
+    if (preserveSiblingTransition && key === STORAGE_KEYS.APP_STORE) return;
     localStorage.removeItem(key);
   });
 
@@ -56,7 +61,9 @@ export function clearAllLocalStorage(): void {
   localStorage.removeItem("scr_user_prefs_version");
 
   // Clear SecureTokenService tokens (in-memory + legacy localStorage keys)
-  writeAuthStateHintCookie(false);
+  if (!preserveSiblingTransition) {
+    writeAuthStateHintCookie(false);
+  }
   clearActivePrincipalKey();
   secureTokenService.clearTokens();
   useSudoStore.getState().reset();

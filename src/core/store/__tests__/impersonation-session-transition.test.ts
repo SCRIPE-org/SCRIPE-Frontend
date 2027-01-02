@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AxiosError, AxiosHeaders, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
 import { useAppStore } from "@core/store/useAppStore";
 import {
   getActivePrincipalKey,
+  hasSiblingPendingTransition,
   parseActivePrincipalKey,
   setActivePrincipalKey,
 } from "@core/common/active-principal";
@@ -9,7 +11,11 @@ import { authBroadcast } from "@core/common/broadcast-auth";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { buildRequestSecurityHeaders } from "@core/services/api/request-security";
+import { SessionReplay } from "@core/services/api/session-replay";
 import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
+import { AuthRepository } from "@modules/auth/core/data/repositories/AuthRepository";
+import { clearAllLocalStorage } from "@modules/auth/core/data/utils/auth-storage-cleanup";
+import type { IAuthService } from "@modules/auth/core/domain/interfaces/IAuthService";
 import type { SessionProfile } from "@core/common/types/session-profile.types";
 
 describe("impersonation session transition reload & key promotion", () => {
@@ -190,5 +196,91 @@ describe("impersonation session transition reload & key promotion", () => {
       fetchSpy.mockRestore();
       secureTokenService.clearTokens();
     }
+  });
+
+  it("prevents sibling tab login-mount cleanup and orphaned 401 refresh from clobbering an active transition-* session", async () => {
+    // Sibling tab (Tab 2) has already logged out (user=null, key=null, isAuthenticated=false)
+    useAppStore.setState({
+      isAuthenticated: false,
+      principalType: null,
+      user: null,
+    });
+
+    // Tab 1 holds the active transition-* marker and session instance in shared localStorage
+    const pendingTransitionRecord = JSON.stringify({
+      version: 2,
+      state: {
+        user: null,
+        principalType: "user",
+        isAuthenticated: true,
+        pendingWorkspaceKey: "v2:user:platform:transition-tab1-stop",
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+      },
+    });
+    window.localStorage.setItem(STORAGE_KEYS.APP_STORE, pendingTransitionRecord);
+    window.localStorage.setItem("scr_auth_session_instance", "7.tab1-instance");
+    document.cookie = `${STORAGE_KEYS.scr_auth_state}=true; path=/`;
+    expect(hasSiblingPendingTransition()).toBe(true);
+
+    // 1. AuthRepository.clearSessionOnLoginMount() preserves origin app-storage, scr_auth_state, and instance id
+    const authRepo = new AuthRepository({} as IAuthService);
+    authRepo.clearSessionOnLoginMount();
+    expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBe(pendingTransitionRecord);
+    expect(window.localStorage.getItem("scr_auth_session_instance")).toBe("7.tab1-instance");
+    expect(document.cookie).toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
+
+    // 2. clearAllLocalStorage() also preserves pending transition marker and scr_auth_state
+    clearAllLocalStorage();
+    expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBe(pendingTransitionRecord);
+    expect(document.cookie).toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
+
+    // 3. Orphaned 401 retry in Tab 2 NEVER invokes refresh() or onUnauthorized() (both when logged out AND while authenticated with sibling transition)
+    const replay = new SessionReplay();
+    const refreshSpy = vi.fn().mockResolvedValue("stolen-r2");
+    const onUnauthorizedSpy = vi.fn();
+    const client = vi.fn() as unknown as AxiosInstance;
+    const reqConfig = {
+      headers: new AxiosHeaders(),
+      _authPrincipalKey: "v2:user:tenant-ahly:target-99",
+    } as InternalAxiosRequestConfig & { _authPrincipalKey?: string };
+    const unauthorized = new AxiosError("Unauthorized", "ERR_BAD_REQUEST", reqConfig);
+
+    await expect(
+      replay.retry(unauthorized, reqConfig, client, refreshSpy, onUnauthorizedSpy),
+    ).rejects.toBe(unauthorized);
+    expect(refreshSpy).not.toHaveBeenCalled();
+    expect(onUnauthorizedSpy).not.toHaveBeenCalled();
+
+    useAppStore.setState({ isAuthenticated: true });
+    window.localStorage.setItem(STORAGE_KEYS.APP_STORE, pendingTransitionRecord);
+    setActivePrincipalKey("v2:user:tenant-ahly:target-99");
+    await expect(
+      replay.retry(unauthorized, reqConfig, client, refreshSpy, onUnauthorizedSpy),
+    ).rejects.toBe(unauthorized);
+    expect(refreshSpy).not.toHaveBeenCalled();
+    expect(onUnauthorizedSpy).not.toHaveBeenCalled();
+
+    // 4. Transition owner (Tab 1) sees hasSiblingPendingTransition() === false
+    setActivePrincipalKey("v2:user:platform:transition-tab1-stop");
+    expect(hasSiblingPendingTransition()).toBe(false);
+
+    // 5. Normal signed-out /login mount (no pending transition) still clears owned origin session storage
+    window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
+    window.sessionStorage.clear();
+    useAppStore.setState({ isAuthenticated: false, principalType: null, user: null });
+    window.localStorage.setItem(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({ version: 2, state: { isAuthenticated: false, user: null } }),
+    );
+    window.localStorage.setItem("scr_auth_session_instance", "9.stale-instance");
+    authBroadcast.setSessionInstanceId("9.stale-instance");
+    document.cookie = `${STORAGE_KEYS.scr_auth_state}=true; path=/`;
+    authRepo.clearSessionOnLoginMount();
+    expect(window.localStorage.getItem("scr_auth_session_instance")).toBeNull();
+    clearAllLocalStorage();
+    expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBeNull();
+    expect(document.cookie).not.toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
   });
 });

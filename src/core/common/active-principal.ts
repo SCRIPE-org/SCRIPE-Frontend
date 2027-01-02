@@ -233,9 +233,23 @@ function readStoredPrincipal(comparisonKey?: string): string | null | undefined 
   return persistedPrincipalKey(state) ?? pendingPrincipal(state, comparisonKey);
 }
 
-/** A login redirect in a new tab cannot end another tab's in-flight verification. */
+/** A login redirect or sibling tab cannot end another tab's in-flight verification or transition. */
 export function isSiblingWorkspaceRecoveryPending(): boolean {
-  return !getActivePrincipalKey() && pendingWorkspaceHint(readStoredState()) !== null;
+  const pending = pendingWorkspaceHint(readStoredState());
+  if (!pending) return false;
+  const activeKey = getActivePrincipalKey();
+  if (!activeKey) return true;
+  return pending.key !== null && pending.key !== activeKey;
+}
+
+/** True when shared storage holds another tab's in-flight impersonation/session transition marker. */
+export function hasSiblingPendingTransition(): boolean {
+  const pending = pendingWorkspaceHint(readStoredState());
+  if (!pending?.key) return false;
+  const parsed = parseActivePrincipalKey(pending.key);
+  return Boolean(
+    parsed?.principalId.startsWith("transition-") && pending.key !== getActivePrincipalKey(),
+  );
 }
 
 export function readPersistedAppPrincipalKey(): string | null {

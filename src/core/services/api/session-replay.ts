@@ -1,7 +1,11 @@
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { getActivePrincipalKey } from "@core/common/active-principal";
+import {
+  getActivePrincipalKey,
+  hasSiblingPendingTransition,
+} from "@core/common/active-principal";
+import { useAppStore } from "@core/store/useAppStore";
 import {
   classifyAuthSessionFailure,
   isTransientAuthFailure,
@@ -49,11 +53,18 @@ export class SessionReplay {
     };
 
     const hasSessionChanged = (): boolean =>
+      hasSiblingPendingTransition() ||
       (originalRequest._authSessionGen !== undefined &&
         getSessionAuthGeneration() !== originalRequest._authSessionGen) ||
       hasPrincipalBeenReplaced(originalRequest._authPrincipalKey);
 
-    if (hasSessionChanged()) {
+    const hasSessionEndedBeforeRefresh = (): boolean =>
+      hasSessionChanged() ||
+      (originalRequest._authPrincipalKey != null &&
+        (!useAppStore.getState().isAuthenticated ||
+          getActivePrincipalKey() !== originalRequest._authPrincipalKey));
+
+    if (hasSessionEndedBeforeRefresh()) {
       appLogger.auth("Rejecting stale 401 without replay or logout because active session changed");
       return Promise.reject(error);
     }
