@@ -29,16 +29,35 @@ export const en = {
       themeToLight: "Switch to light mode",
       themeToDark: "Switch to dark mode",
       preview: "Preview",
+      institutions: "INSTITUTIONS",
+      enterprise: "ENTERPRISE",
+      enterpriseWorkspace: "Enterprise Workspace",
+      poweredBy: "POWERED BY SCRIPE",
+      switchLanguage: "Switch language",
+      langEn: "EN",
+      langAr: "عربي",
+      stepOfTotal: "Step {{current}} of {{total}}",
+      legalFooter: "Secure workspace setup",
+      privacy: "Privacy",
+      terms: "Terms",
+      security: "Security",
     },
 
     // Welcome screen (new Elevate redesign — phase F2)
     welcome: {
       // Fallbacks only — live copy comes from getWelcomeContent(); these render
       // if the content endpoint is unreachable so the screen never blanks out.
+      eyebrow: "Create your workspace",
+      headlineLine1: "Found your",
+      headlineLine2: "institution",
       headlineFallback: "Bring your club onto SCRIPE",
       subcopyFallback:
-        "Sessions, squads, pitches and player development — set up your academy, club or venue in minutes.",
+        "Tell us about your organisation and we will recommend the right plan. No credit card required.",
       ctaFallback: "Get started",
+      signIn: "Sign in",
+      freeExplore: "Free to explore",
+      setupMinutes: "Set up in minutes",
+      cancelAnytime: "Cancel anytime",
       trustedByFallback: "clubs and academies run on SCRIPE",
       // Section labels
       proofTitle: "Trusted by people who take the game seriously",
@@ -169,7 +188,15 @@ export const en = {
       compare: {
         show: "Compare all features",
         hide: "Hide comparison",
+        title: "Compare all features",
+        subtitle: "Every limit, side by side.",
         featuresColumn: "Features",
+        close: "Close comparison",
+      },
+      footer: {
+        noHiddenFees: "No hidden fees",
+        cancelAnytime: "Cancel anytime",
+        secureCheckout: "Secure checkout",
       },
       error: {
         title: "We couldn't load the plans",
@@ -182,14 +209,27 @@ export const en = {
     // Step 2 — Account
     account: {
       // Elevate redesign (F5) — phase heading + adaptive CTA
+      stepChip: "STEP 2 OF 5 — ACCOUNT",
+      heroLine1: "Found your",
+      heroLine2: "institution",
+      heroSub:
+        "Create your account to set up your workspace. You will be the workspace owner for your institution.",
+      featSecure: "Secure, institution-grade setup",
+      featSecureDesc: "Your data stays private and protected",
+      featTeams: "Built for teams and campuses",
+      featTeamsDesc: "Manage members, spaces and resources in one place",
+      featMinutes: "Set up in minutes",
+      featMinutesDesc: "You can invite your team after verification",
+      activeChip: "Active",
+      planIncluded: "Selected",
       title: "Create your account",
-      subtitle: "Just a few details to get your workspace started.",
+      subtitle: "You will be the workspace owner.",
       continueFree: "Create account",
       back: "Back",
       fullName: "Full name",
-      fullNamePlaceholder: "John Doe",
+      fullNamePlaceholder: "Alex Morgan",
       workEmail: "Work email",
-      emailPlaceholder: "you@example.com",
+      emailPlaceholder: "alex.morgan@institution.edu",
       password: "Password",
       passwordPlaceholder: "Min. 12 characters",
       acceptTerms: "I agree to the",
@@ -220,10 +260,19 @@ export const en = {
 
     // Step 3 — Verification
     verification: {
-      title: "Verify your email",
-      sentCode: "We sent a 6-digit code to",
+      heroLine1: "One code.",
+      heroLine2: "Your institution opens.",
+      heroSub:
+        "Enter the 6-digit code sent to your email to confirm your account and open your institution workspace.",
+      trustSecure: "Secure verification",
+      trustProtected: "Your data stays protected",
+      trustInstitutions: "Built for institutions",
+      didntReceive: "Didn't receive it?",
+      codeExpiresNote: "This code expires in 10 minutes. Do not share it with anyone.",
+      title: "Check your email",
+      sentCode: "We sent a 6-digit verification code to",
       enterCode: "Please enter the 6-digit code.",
-      verifyAndContinue: "Verify & Continue",
+      verifyAndContinue: "Verify and continue",
       resendCode: "Resend code",
       resendIn: "Resend in {{seconds}}s",
       back: "Back",
@@ -236,11 +285,17 @@ export const en = {
 
     // Step 4 — Workspace
     workspace: {
+      heroLine1: "Name your",
+      heroLine2: "institution.",
+      heroSub:
+        "Set up the workspace that will host your organisation, members and records. You can refine branding and settings later.",
+      trustPrivate: "Your workspace is private and secure.",
+      trustPrivateDesc: "Only invited members can access it.",
       title: "Set up your workspace",
-      subtitle: "Your team's home on Scripe",
+      subtitle: "This is how your institution will appear across Scripe.",
       orgName: "Organization name",
-      orgNamePlaceholder: "Acme Inc.",
-      workspaceUrl: "Workspace URL",
+      orgNamePlaceholder: "Acme Sports Club",
+      workspaceUrl: "Workspace address",
       subdomainPlaceholder: "acme",
       createWorkspace: "Create workspace",
       subdomainTaken: "This subdomain is already taken.",
@@ -253,8 +308,28 @@ export const en = {
       back: "Back",
       // Elevate redesign (F7)
       continue: "Continue",
-      subdomainAvailableShort: "This URL is available.",
+      subdomainAvailableShort: "Available — This address is ready to use.",
       previewLabel: "Workspace URL preview: {{url}}",
+      uploadLogo: "Upload logo",
+      logoSpec: "PNG, SVG, JPEG or WebP, up to 2 MB",
+      logoPreview: "Logo preview",
+      logoPreviewHint: "Local preview — upload completes inside workspace settings.",
+      logoTooLarge: "Logo must be 2 MB or smaller.",
+      logoInvalidType: "Choose a PNG, SVG, JPEG or WebP image.",
+      logoReplace: "Replace",
+      logoUpload: "Upload",
+      logoRemove: "Remove",
+      brandColor: "Brand color",
+      brandColorSuffix: "is your primary brand color.",
+      byContinuing: "By continuing, you agree to Scripe's",
+      colors: {
+        lime: "Lime",
+        graphite: "Graphite",
+        silver: "Silver",
+        white: "White",
+        slate: "Slate",
+        navy: "Navy",
+      },
     },
 
     // Step 6 — Provisioning
@@ -269,13 +344,16 @@ export const en = {
 
     // Step 7 — Complete
     complete: {
-      welcomeTitle: "Welcome to Scripe",
-      workspaceReady: "Your workspace {{name}} is ready. Redirecting you to your dashboard…",
+      welcomeTitle: "Your institution is open.",
+      workspaceReady: "Your workspace {{name}} is live and ready.",
+      workspaceLiveAt: "Your workspace is live at",
+      workspaceSignInHint: "Sign in with your owner account to invite your team and set up your branches.",
       inviteTeam: "Invite your team members",
       customizeBranding: "Customize your branding",
       exploreModules: "Explore modules & features",
       redirecting: "Redirecting…",
-      goToWorkspace: "Go to my workspace",
+      goToWorkspace: "Go to sign in",
+      backToStart: "Back to start",
     },
 
     // Common
@@ -422,14 +500,21 @@ export const en = {
       // ── Adaptive Discovery stage (Elevate redesign — F3) ──────────────────
       // Chrome copy only; question + option text arrives localized from the API.
       stage: {
+        eyebrow: "Discovery",
         progressLabel: "Discovery progress",
         next: "Next",
         back: "Back",
         skipStep: "Skip this",
-        skipAll: "Skip — show me the plans",
+        skipAll: "Skip to plans",
         skipToPlans: "Skip to plans",
         seePlans: "See my plan",
         topPriority: "Top",
+        selected: "Selected",
+        select: "Select",
+        changeAnytime: "You can change this at any time.",
+        benefitTailored: "Tailored setup",
+        benefitModules: "Relevant modules",
+        benefitData: "Your data, your way",
 
         // Live profile preview (trailing column / inline on mobile)
         profileTitle: "Your profile",
@@ -507,9 +592,12 @@ export const en = {
       checkoutCanceled: "Checkout canceled — you can try again or change your plan.",
       dismiss: "Dismiss",
       // Elevate redesign (F8) — CTA copy per checkoutMode
-      createWorkspaceCta: "Create workspace",
+      createWorkspaceCta: "Launch workspace",
       startTrialShortCta: "Start trial",
       subscribeCta: "Subscribe — {{price}}",
+      verified: "Verified",
+      noCardRequired: "no card required",
+      byLaunching: "By launching, you agree to Scripe's",
     },
 
     // Finalize page (post-Stripe polling)

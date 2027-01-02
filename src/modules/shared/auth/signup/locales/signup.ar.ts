@@ -29,16 +29,34 @@ export const ar = {
       themeToLight: "التبديل إلى الوضع الفاتح",
       themeToDark: "التبديل إلى الوضع الداكن",
       preview: "معاينة",
+      institutions: "المؤسسات",
+      enterprise: "المؤسسات الكبرى",
+      enterpriseWorkspace: "مساحة عمل المؤسسة",
+      poweredBy: "مدعوم من سكرايب",
+      switchLanguage: "تغيير اللغة",
+      langEn: "EN",
+      langAr: "عربي",
+      stepOfTotal: "الخطوة {{current}} من {{total}}",
+      legalFooter: "إعداد آمن لمساحة العمل",
+      privacy: "الخصوصية",
+      terms: "الشروط",
+      security: "الأمان",
     },
 
     // شاشة الترحيب (إعادة تصميم Elevate الجديدة — المرحلة F2)
     welcome: {
       // نصوص احتياطية فقط — المحتوى الحي يأتي من getWelcomeContent()، وتُعرض هذه
       // النصوص إذا تعذّر الوصول إلى نقطة المحتوى حتى لا تظهر الشاشة فارغة.
+      eyebrow: "أنشئ مساحة عملك",
+      headlineLine1: "أسّس",
+      headlineLine2: "مؤسستك",
       headlineFallback: "انقل ناديك إلى SCRIPE",
-      subcopyFallback:
-        "الحصص والفرق والملاعب وتطوير اللاعبين — جهّز أكاديميتك أو ناديك أو منشأتك خلال دقائق.",
+      subcopyFallback: "أخبرنا عن مؤسستك وسنوصي لك بالخطة المناسبة. لا حاجة لبطاقة ائتمان.",
       ctaFallback: "ابدأ الآن",
+      signIn: "تسجيل الدخول",
+      freeExplore: "استكشف مجاناً",
+      setupMinutes: "جاهز خلال دقائق",
+      cancelAnytime: "إلغاء في أي وقت",
       trustedByFallback: "من الأندية والأكاديميات تعمل على SCRIPE",
       // تسميات الأقسام
       proofTitle: "موثوق به ممن يأخذون اللعبة على محمل الجد",
@@ -168,7 +186,15 @@ export const ar = {
       compare: {
         show: "قارن جميع المزايا",
         hide: "إخفاء المقارنة",
+        title: "قارن جميع المزايا",
+        subtitle: "كل حدّ وميزة، جنباً إلى جنب.",
         featuresColumn: "المزايا",
+        close: "إغلاق المقارنة",
+      },
+      footer: {
+        noHiddenFees: "بدون رسوم خفية",
+        cancelAnytime: "إلغاء في أي وقت",
+        secureCheckout: "دفع آمن",
       },
       error: {
         title: "تعذّر تحميل الخطط",
@@ -181,14 +207,26 @@ export const ar = {
     // الخطوة 2 — الحساب
     account: {
       // إعادة تصميم Elevate (F5) — عنوان المرحلة وزر الإجراء المتكيّف
+      stepChip: "الخطوة 2 من 5 — الحساب",
+      heroLine1: "أسّس",
+      heroLine2: "مؤسستك",
+      heroSub: "أنشئ حسابك لإعداد مساحة عملك. ستكون مالك مساحة العمل لمؤسستك.",
+      featSecure: "إعداد آمن بمعايير مؤسسية",
+      featSecureDesc: "تبقى بياناتك خاصة ومحمية",
+      featTeams: "مُصمّم للفرق والفروع",
+      featTeamsDesc: "أدِر الأعضاء والمساحات والموارد في مكان واحد",
+      featMinutes: "إعداد خلال دقائق",
+      featMinutesDesc: "يمكنك دعوة فريقك بعد التحقق",
+      activeChip: "نشط",
+      planIncluded: "مختارة",
       title: "أنشئ حسابك",
-      subtitle: "بضع تفاصيل فقط لبدء إعداد مساحة عملك.",
+      subtitle: "ستكون مالك مساحة العمل.",
       continueFree: "إنشاء الحساب",
       back: "رجوع",
       fullName: "الاسم الكامل",
       fullNamePlaceholder: "أحمد محمد",
       workEmail: "البريد الإلكتروني للعمل",
-      emailPlaceholder: "you@example.com",
+      emailPlaceholder: "ahmed@institution.edu",
       password: "كلمة المرور",
       passwordPlaceholder: "12 حرفاً على الأقل",
       acceptTerms: "أوافق على",
@@ -219,8 +257,16 @@ export const ar = {
 
     // الخطوة 3 — التحقق
     verification: {
+      heroLine1: "رمز واحد.",
+      heroLine2: "وتفتح مؤسستك.",
+      heroSub: "أدخل الرمز المكون من 6 أرقام المرسل إلى بريدك لتأكيد حسابك وفتح مساحة عمل مؤسستك.",
+      trustSecure: "تحقق آمن",
+      trustProtected: "بياناتك تبقى محمية",
+      trustInstitutions: "مُصمّم للمؤسسات",
+      didntReceive: "لم يصلك الرمز؟",
+      codeExpiresNote: "تنتهي صلاحية هذا الرمز خلال 10 دقائق. لا تشاركه مع أحد.",
       title: "تحقق من بريدك الإلكتروني",
-      sentCode: "أرسلنا رمزاً مكوناً من 6 أرقام إلى",
+      sentCode: "أرسلنا رمز تحقق مكوناً من 6 أرقام إلى",
       enterCode: "يرجى إدخال الرمز المكون من 6 أرقام.",
       verifyAndContinue: "تحقق ومتابعة",
       resendCode: "إعادة إرسال الرمز",
@@ -235,12 +281,17 @@ export const ar = {
 
     // الخطوة 4 — مساحة العمل
     workspace: {
+      heroLine1: "سمِّ",
+      heroLine2: "مؤسستك.",
+      heroSub: "جهّز مساحة العمل التي ستستضيف مؤسستك وأعضاءك وسجلاتك. يمكنك تعديل الهوية لاحقاً.",
+      trustPrivate: "مساحة عملك خاصة وآمنة.",
+      trustPrivateDesc: "فقط الأعضاء المدعوون يمكنهم الوصول إليها.",
       title: "إعداد مساحة العمل",
-      subtitle: "المقر الرقمي لفريقك على سكرايب",
+      subtitle: "هكذا ستظهر مؤسستك عبر سكرايب.",
       orgName: "اسم المؤسسة",
-      orgNamePlaceholder: "شركة أكمي",
-      workspaceUrl: "رابط مساحة العمل",
-      subdomainPlaceholder: "acme",
+      orgNamePlaceholder: "نادي النيل الرياضي",
+      workspaceUrl: "عنوان مساحة العمل",
+      subdomainPlaceholder: "nile",
       createWorkspace: "إنشاء مساحة العمل",
       subdomainTaken: "هذا النطاق الفرعي مأخوذ بالفعل.",
       subdomainReserved: "هذا النطاق الفرعي محجوز.",
@@ -252,8 +303,28 @@ export const ar = {
       back: "رجوع",
       // إعادة تصميم Elevate (F7)
       continue: "متابعة",
-      subdomainAvailableShort: "هذا الرابط متاح.",
+      subdomainAvailableShort: "متاح — هذا العنوان جاهز للاستخدام.",
       previewLabel: "معاينة رابط مساحة العمل: {{url}}",
+      uploadLogo: "رفع الشعار",
+      logoSpec: "PNG أو SVG أو JPEG أو WebP، حتى 2 ميجابايت",
+      logoPreview: "معاينة الشعار",
+      logoPreviewHint: "معاينة محلية — يكتمل الرفع داخل إعدادات مساحة العمل.",
+      logoTooLarge: "يجب أن يكون حجم الشعار 2 ميجابايت أو أقل.",
+      logoInvalidType: "اختر صورة بصيغة PNG أو SVG أو JPEG أو WebP.",
+      logoReplace: "استبدال",
+      logoUpload: "رفع",
+      logoRemove: "إزالة",
+      brandColor: "لون العلامة التجارية",
+      brandColorSuffix: "هو لون علامتك التجارية الأساسي.",
+      byContinuing: "بالمتابعة، فإنك توافق على",
+      colors: {
+        lime: "ليموني",
+        graphite: "جرافيت",
+        silver: "فضي",
+        white: "أبيض",
+        slate: "رمادي داكن",
+        navy: "كحلي",
+      },
     },
 
     // الخطوة 6 — الإعداد
@@ -268,13 +339,16 @@ export const ar = {
 
     // الخطوة 7 — الإكمال
     complete: {
-      welcomeTitle: "مرحباً بك في سكرايب",
-      workspaceReady: "مساحة العمل {{name}} جاهزة. يتم تحويلك إلى لوحة التحكم…",
+      welcomeTitle: "مؤسستك أصبحت مفتوحة.",
+      workspaceReady: "مساحة العمل {{name}} نشطة وجاهزة.",
+      workspaceLiveAt: "مساحة عملك متاحة الآن على",
+      workspaceSignInHint: "سجّل الدخول بحساب المالك لدعوة فريقك وإعداد فروعك.",
       inviteTeam: "ادعُ أعضاء فريقك",
       customizeBranding: "خصّص هوية العلامة التجارية",
       exploreModules: "استكشف الوحدات والمزايا",
       redirecting: "جارٍ التحويل…",
-      goToWorkspace: "اذهب إلى مساحة عملي",
+      goToWorkspace: "الانتقال لتسجيل الدخول",
+      backToStart: "العودة للبداية",
     },
 
     // عام
@@ -421,14 +495,21 @@ export const ar = {
       // ── مرحلة الاكتشاف التكيّفية (إعادة تصميم Elevate — F3) ────────────────
       // نصوص الواجهة فقط؛ نص الأسئلة والخيارات يصل مترجماً من الـ API.
       stage: {
+        eyebrow: "الاستكشاف",
         progressLabel: "تقدّم الاكتشاف",
         next: "التالي",
         back: "رجوع",
         skipStep: "تخطّي هذا",
-        skipAll: "تخطّي — أرني الخطط",
-        skipToPlans: "الانتقال إلى الخطط",
+        skipAll: "تخطّي إلى الخطط",
+        skipToPlans: "تخطّي إلى الخطط",
         seePlans: "اعرض خطتي",
         topPriority: "الأهم",
+        selected: "محدد",
+        select: "اختيار",
+        changeAnytime: "يمكنك تغيير هذا في أي وقت.",
+        benefitTailored: "إعداد مخصص",
+        benefitModules: "وحدات ملائمة",
+        benefitData: "بياناتك بطريقتك",
 
         // المعاينة الحيّة للملف (العمود الجانبي / مضمّنة على الجوال)
         profileTitle: "ملفك",
@@ -500,9 +581,12 @@ export const ar = {
       checkoutCanceled: "تم إلغاء الدفع - يمكنك المحاولة مرة أخرى أو تغيير خطتك.",
       dismiss: "إغلاق",
       // إعادة التصميم (F8) — نص زر الإجراء حسب وضع الدفع
-      createWorkspaceCta: "إنشاء مساحة العمل",
+      createWorkspaceCta: "إطلاق مساحة العمل",
       startTrialShortCta: "ابدأ التجربة",
       subscribeCta: "اشترك — {{price}}",
+      verified: "تم التحقق",
+      noCardRequired: "لا حاجة لبطاقة",
+      byLaunching: "بإطلاق مساحة العمل، فإنك توافق على",
     },
 
     // صفحة الإنهاء (بعد Stripe)

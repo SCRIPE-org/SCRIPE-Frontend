@@ -201,6 +201,16 @@ export interface SignupWizardViewModel {
   isCheckingSubdomain: boolean;
   /** Confirm the workspace; on a valid subdomain + token advances to `review`. */
   submitWorkspace: () => void;
+  /** Client-side logo preview object/data URL for Workspace + Review sign (never persisted to sessionStorage). */
+  logoPreviewUrl?: string | null;
+  /** Display filename for the selected local logo preview. */
+  logoFileName?: string | null;
+  /** Display size label for the selected local logo preview. */
+  logoFileSizeLabel?: string | null;
+  /** Update the local logo preview (uploaded post-signup inside workspace settings). */
+  setLogoPreview?: (url: string, fileName: string, sizeLabel: string) => void;
+  /** Clear the local logo preview. */
+  clearLogoPreview?: () => void;
 
   // ── Review phase (F8) ──────────────────────────────────────────────────────
   /**
@@ -331,6 +341,21 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
   }));
   const [error, setError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [logoFileName, setLogoFileName] = useState<string | null>(null);
+  const [logoFileSizeLabel, setLogoFileSizeLabel] = useState<string | null>(null);
+
+  const setLogoPreview = useCallback((url: string, fileName: string, sizeLabel: string) => {
+    setLogoPreviewUrl(url);
+    setLogoFileName(fileName);
+    setLogoFileSizeLabel(sizeLabel);
+  }, []);
+
+  const clearLogoPreview = useCallback(() => {
+    setLogoPreviewUrl(null);
+    setLogoFileName(null);
+    setLogoFileSizeLabel(null);
+  }, []);
 
   const updateField = useCallback(
     <K extends keyof SignupWizardData>(field: K, value: SignupWizardData[K]) => {
@@ -774,6 +799,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       subdomainResult: subdomain.subdomainResult,
       isCheckingSubdomain: subdomain.isCheckingSubdomain,
       submitWorkspace: subdomain.submitWorkspace,
+      logoPreviewUrl,
+      logoFileName,
+      logoFileSizeLabel,
+      setLogoPreview,
+      clearLogoPreview,
       // Review / provisioning / contact-sales / resume (F8–F10)
       checkoutMode: selectedPlan?.checkoutMode ?? "free",
       submitRegister,
@@ -824,6 +854,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       otp,
       changeEmail,
       subdomain,
+      logoPreviewUrl,
+      logoFileName,
+      logoFileSizeLabel,
+      setLogoPreview,
+      clearLogoPreview,
       submitRegister,
       editPlan,
       checkoutCanceled,

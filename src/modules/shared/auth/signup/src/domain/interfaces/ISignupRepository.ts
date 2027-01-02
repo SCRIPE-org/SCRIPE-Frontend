@@ -48,6 +48,8 @@ export interface RegisterPayload {
   businessType?: string | null;
   teamSize?: string | null;
   primaryPriority?: string | null;
+  /** Optional primary brand hex color selected during workspace onboarding. */
+  primaryColor?: string | null;
 }
 
 /**

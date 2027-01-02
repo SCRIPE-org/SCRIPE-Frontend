@@ -166,6 +166,7 @@ export function useSignupProvisioning({
         businessType: wizardData.businessType || undefined,
         teamSize: wizardData.teamSize || undefined,
         primaryPriority: wizardData.primaryPriority || undefined,
+        primaryColor: wizardData.primaryColor || undefined,
       });
 
       // ── CHECKOUT MODE: hand off to Stripe ───────────────────────────────

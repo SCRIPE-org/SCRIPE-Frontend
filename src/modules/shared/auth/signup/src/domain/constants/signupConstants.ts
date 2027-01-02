@@ -81,4 +81,5 @@ export const INITIAL_WIZARD_DATA: SignupWizardData = {
   region: null,
   defaultLocale: "en",
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  primaryColor: "#b8e62e",
 };
