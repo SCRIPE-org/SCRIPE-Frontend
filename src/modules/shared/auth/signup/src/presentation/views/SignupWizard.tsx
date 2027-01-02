@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useI18n } from "@core/providers/i18n-provider";
-import { SignupThemeProvider, useSignupTheme } from "@core/providers/signup-theme";
+import { useTheme } from "@core/providers/theme-provider";
+import { SignupThemeProvider } from "@core/providers/signup-theme";
+import { extractOrigin, isPlatformDomain } from "@core/common/origin-routing";
+import { BRAND } from "@core/config/branding";
+import { AuthCampusBackdrop, AuthCampusPanelHeader } from "@modules/auth/core";
 import { useSignupWizard, type SignupPhase } from "../viewmodels/useSignupWizard";
 import { SignupShell } from "../components/common/SignupShell";
-import { SignupProgressBar } from "../components/common/SignupProgressBar";
 import { ResumeSignupModal } from "../components/common/ResumeSignupModal";
 import { WelcomeScreen } from "../components/welcome/WelcomeScreen";
 import { DiscoveryStage } from "../components/discovery/DiscoveryStage";
@@ -19,71 +22,54 @@ import { ReviewStep } from "../components/review/ReviewStep";
 import { ContactSalesStep } from "../components/sales/ContactSalesStep";
 import { ProvisioningStep } from "../components/provisioning/ProvisioningStep";
 import { CompleteStep } from "../components/provisioning/CompleteStep";
-
-// ═══════════════════════════════════════════════════════════════════════════
-// SignupWizard — the NEW (Elevate) orchestrator. The single component the
-// /signup route renders. It:
-//   • calls useSignupWizard() once (the only data-aware layer);
-//   • renders SignupShell with the current phase inside;
-//   • passes SignupProgressBar into the shell's progressSlot ONLY for the
-//     stepper phases (account · verification · workspace · review);
-//   • renders the phase component for wizard.phase, wiring each component's
-//     real prop signature (welcome/discovery take specific props; every other
-//     phase takes the single `wizard` view object);
-//   • mounts ResumeSignupModal when a resumable session is detected;
-//   • wraps everything in SignupThemeProvider (mirrors the legacy SignupView).
-//
-// Phase transitions use AnimatePresence mode="wait" with a HEIGHT-STABLE,
-// direction-aware slide (mirrored under RTL, reduced-motion safe). Each phase
-// component already owns its max-width container + padding, so the orchestrator
-// never double-wraps; form phases are vertically centered, full-bleed phases
-// flow from the top.
-// ═══════════════════════════════════════════════════════════════════════════
-
-/** Phases that show the stepper progress band — matches SignupProgressBar's
- * own 5-node STEPPER_PHASES array; "plan" was missing here, so the band
- * never appeared on the plan-selection screen even though its node existed. */
-const STEPPER_PHASES: ReadonlySet<SignupPhase> = new Set<SignupPhase>([
-  "plan",
-  "account",
-  "verification",
-  "workspace",
-  "review",
-]);
+import "../styles/signup-campus.css";
 
 /**
- * Form phases are vertically centered in the stage; everything else flows from
- * the top of the stage. (Each phase still owns its own horizontal max-width.)
+ * Checks whether signup is permitted on the current hostname and query string.
+ * Rejects tenant subdomains (including `*.localhost`), custom domains, and any
+ * request containing a `?_tenant=` query override.
  */
-const CENTERED_PHASES: ReadonlySet<SignupPhase> = new Set<SignupPhase>([
-  "account",
-  "verification",
-  "workspace",
-  "review",
-  "contact-sales",
-]);
+export function isSignupAllowedForLocation(hostname: string, search: string): boolean {
+  const params = new URLSearchParams(search);
+  const tenantOverride = params.get("_tenant");
+  if (tenantOverride && tenantOverride.trim().length > 0) {
+    return false;
+  }
+  return isPlatformDomain(hostname);
+}
 
-// Direction-aware slide. Consistent easing/duration in and out (~220ms enter,
-// ~180ms exit), reduced-motion → pure (instant) opacity. `x` is pre-mirrored
-// for RTL by the caller via the `custom` direction sign.
+/** Resolves the safe canonical platform signup URL for the restriction screen CTA. */
+export function resolvePlatformSignupUrl(hostname: string, protocol: string, port: string): string {
+  const configuredOrigin = extractOrigin(process.env.VITE_APP_URL);
+  if (configuredOrigin) {
+    return `${configuredOrigin.replace(/\/$/, "")}/signup`;
+  }
+  const lower = hostname.toLowerCase();
+  if (lower.endsWith(".localhost")) {
+    const portSuffix = port ? `:${port}` : "";
+    return `${protocol}//localhost${portSuffix}/signup`;
+  }
+  return `https://${BRAND.domain}/signup`;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getPhaseVariants(shouldReduce: boolean): Record<string, any> {
   return {
-    enter: (dir: number) => (shouldReduce ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 28 : -28 }),
+    enter: (dir: number) => (shouldReduce ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 24 : -24 }),
     center: shouldReduce
       ? { opacity: 1 }
       : {
           opacity: 1,
           x: 0,
-          transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const },
+          transition: { duration: 0.22, ease: [0.22, 0.8, 0.3, 1] as const },
         },
     exit: (dir: number) =>
       shouldReduce
         ? { opacity: 0 }
         : {
             opacity: 0,
-            x: dir > 0 ? -28 : 28,
-            transition: { duration: 0.18, ease: [0.4, 0, 1, 1] as const },
+            x: dir > 0 ? -24 : 24,
+            transition: { duration: 0.16, ease: [0.4, 0, 1, 1] as const },
           },
   };
 }
@@ -97,33 +83,22 @@ export interface SignupWizardProps {
 }
 
 /**
- * Presentation UI component rendering the signup wizard.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Root orchestrator for the Auth Campus institution signup flow.
+ * Enforces platform-only domain restriction (blocking tenant subdomains,
+ * `*.localhost`, and `?_tenant=` query overrides) before mounting the wizard.
  */
 export function SignupWizard({ initialCountry, initialCurrency }: SignupWizardProps) {
   const [isInvalidDomain, setIsInvalidDomain] = useState(false);
   const [platformSignupUrl, setPlatformSignupUrl] = useState("");
 
   useEffect(() => {
-    const hostname = window.location.hostname;
-    // Dev domains (localhost, 127.0.0.1) are always treated as platform.
-    const DEV_DOMAINS = ["localhost", "127.0.0.1", "0.0.0.0", "[::1]"];
-    const isDev = DEV_DOMAINS.includes(hostname) || hostname.endsWith(".localhost");
-    if (!isDev) {
-      const appUrl = (process.env.VITE_APP_URL ?? "").trim();
-      if (appUrl) {
-        try {
-          const platformHost = new URL(appUrl).hostname;
-          if (hostname !== platformHost) {
-            setTimeout(() => {
-              setIsInvalidDomain(true);
-              setPlatformSignupUrl(`${appUrl.replace(/\/$/, "")}/signup`);
-            }, 0);
-          }
-        } catch {
-          // Invalid VITE_APP_URL — allow render (safe fallback)
-        }
-      }
+    const { hostname, search, protocol, port } = window.location;
+    if (!isSignupAllowedForLocation(hostname, search)) {
+      const targetUrl = resolvePlatformSignupUrl(hostname, protocol, port);
+      queueMicrotask(() => {
+        setIsInvalidDomain(true);
+        setPlatformSignupUrl(targetUrl);
+      });
     }
   }, []);
 
@@ -142,83 +117,93 @@ export function SignupWizard({ initialCountry, initialCurrency }: SignupWizardPr
   );
 }
 
-function SignupDomainRestrictionView({ platformSignupUrl }: { platformSignupUrl: string }) {
-  const { tokens } = useSignupTheme();
-  const { t } = useI18n();
+/** Frosted Auth Campus restriction notice when signup is opened on a tenant origin. */
+export function SignupDomainRestrictionView({ platformSignupUrl }: { platformSignupUrl: string }) {
+  const { t, direction } = useI18n();
+  const { resolvedTheme } = useTheme();
 
   return (
-    <SignupShell>
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-        <div
-          className="w-full max-w-md rounded-2xl border p-8 text-center"
-          style={{
-            background: tokens.surface,
-            borderColor: tokens.borderCard,
-          }}
-        >
+    <div
+      data-auth-campus=""
+      data-auth-mode="platform"
+      data-theme={resolvedTheme}
+      dir={direction}
+      className="screen auth-campus-fixed flex items-center justify-center p-6"
+    >
+      <AuthCampusBackdrop scene="login" />
+      <main
+        id="signup-content"
+        className="auth-campus-panel relative z-10 w-full max-w-lg p-7 sm:p-9"
+      >
+        <AuthCampusPanelHeader mode="platform" />
+
+        <div className="mt-7 flex flex-col items-center text-center">
           <div
-            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full"
-            style={{ background: `${tokens.accent}14` }}
+            className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border"
+            style={{
+              borderColor: "rgba(184, 230, 46, 0.45)",
+              background: "rgba(184, 230, 46, 0.1)",
+            }}
           >
-            <AlertTriangle
-              className="h-8 w-8"
-              style={{ color: tokens.accent }}
-              aria-hidden="true"
-            />
+            <AlertTriangle className="h-7 w-7 text-[var(--lime-text)]" aria-hidden="true" />
           </div>
 
-          <h1 className="mb-3 text-2xl font-bold tracking-tight" style={{ color: tokens.ink }}>
+          <h1
+            className="text-3xl font-medium"
+            style={{ fontFamily: "var(--serif)", color: "var(--ink)" }}
+          >
             {t("signup.errors.domainRestrictionTitle")}
           </h1>
 
-          <p className="mb-8 text-sm leading-relaxed" style={{ color: tokens.inkMuted }}>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--ink2)]">
             {t("signup.errors.domainRestrictionDescription")}
           </p>
 
           <a
             href={platformSignupUrl}
-            className="inline-flex h-11 items-center justify-center rounded-lg px-6 text-sm font-semibold transition-all hover:opacity-90 focus-visible:outline-none focus-visible:shadow-nx-focus"
-            style={{
-              background: tokens.gradientCta,
-              color: tokens.accentContrast,
-            }}
+            className="campus-lime-btn mt-7 inline-flex h-12 w-full items-center justify-center gap-2 px-6 text-[15px]"
           >
-            {t("signup.errors.domainRestrictionLinkText")}{" "}
-            <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <span>{t("signup.errors.domainRestrictionLinkText")}</span>
+            <ArrowRight className="h-4 w-4 flip" aria-hidden="true" />
           </a>
         </div>
-      </div>
-    </SignupShell>
+      </main>
+    </div>
   );
 }
+
+const HIDE_TOPBAR_PHASES: ReadonlySet<SignupPhase> = new Set<SignupPhase>([
+  "review",
+  "provisioning",
+  "complete",
+]);
 
 function SignupWizardContent({ initialCountry, initialCurrency }: SignupWizardProps) {
   const wizard = useSignupWizard({ initialCountry, initialCurrency });
   const { t, direction } = useI18n();
   const shouldReduceMotion = Boolean(useReducedMotion());
+  const [discoveryProgress, setDiscoveryProgress] = useState<{ current: number; total: number }>({
+    current: 1,
+    total: 3,
+  });
 
-  const isStepperPhase = STEPPER_PHASES.has(wizard.phase);
-  const isCentered = CENTERED_PHASES.has(wizard.phase);
+  const handleDiscoveryProgress = useCallback((current: number, total: number) => {
+    setDiscoveryProgress((prev) =>
+      prev.current === current && prev.total === total ? prev : { current, total },
+    );
+  }, []);
 
-  // Slide direction is owned by the viewmodel (set atomically with the phase),
-  // mirrored under RTL so forward always reads as "leading → trailing".
   const slideDir = (direction === "rtl" ? -1 : 1) * wizard.navigationDirection;
+  const hideTopbar = HIDE_TOPBAR_PHASES.has(wizard.phase);
 
   return (
     <SignupShell
-      progressSlot={isStepperPhase ? <SignupProgressBar phase={wizard.phase} /> : undefined}
+      phase={wizard.phase}
       phaseLabel={t("signup.stepper.label")}
+      discoveryProgress={wizard.phase === "discovery" ? discoveryProgress : undefined}
+      hideTopbar={hideTopbar}
     >
-      {/*
-        Height-stable stage: a single flex column that grows to fill the shell's
-        <main>. AnimatePresence mode="wait" swaps one phase at a time. The motion
-        wrapper itself is the flex child, so the page never collapses between
-        phases (the shell's min-h-[100dvh] + flex-1 keep the footer pinned), and
-        the consistent enter/exit transition prevents any inter-phase jump.
-      */}
-      <div
-        className={`signup-stage-container flex flex-1 flex-col ${isCentered ? "justify-center" : ""}`}
-      >
+      <div className="flex flex-1 flex-col">
         <AnimatePresence mode="wait" custom={slideDir} initial={false}>
           <motion.div
             key={wizard.phase}
@@ -227,14 +212,16 @@ function SignupWizardContent({ initialCountry, initialCurrency }: SignupWizardPr
             initial="enter"
             animate="center"
             exit="exit"
-            className={`flex w-full flex-col ${isCentered ? "" : "flex-1"}`}
+            className="flex w-full flex-1 flex-col"
           >
-            <PhaseContent wizard={wizard} />
+            <PhaseContent
+              wizard={wizard}
+              onDiscoveryProgress={handleDiscoveryProgress}
+            />
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* ═══ Resume modal — portal-based, mounted at the wizard root ═══ */}
       {wizard.showResumeModal && wizard.pendingResumeInfo && (
         <ResumeSignupModal
           info={wizard.pendingResumeInfo}
@@ -247,12 +234,13 @@ function SignupWizardContent({ initialCountry, initialCurrency }: SignupWizardPr
   );
 }
 
-/**
- * Renders the phase component for the current phase, wiring each component's
- * real prop signature. Extracted so the AnimatePresence child stays a thin,
- * keyed motion wrapper (its identity = the phase, never the inner content).
- */
-function PhaseContent({ wizard }: { wizard: ReturnType<typeof useSignupWizard> }) {
+function PhaseContent({
+  wizard,
+  onDiscoveryProgress,
+}: {
+  wizard: ReturnType<typeof useSignupWizard>;
+  onDiscoveryProgress: (current: number, total: number) => void;
+}) {
   switch (wizard.phase) {
     case "welcome":
       return (
@@ -265,7 +253,13 @@ function PhaseContent({ wizard }: { wizard: ReturnType<typeof useSignupWizard> }
         />
       );
     case "discovery":
-      return <DiscoveryStage onComplete={wizard.completeDiscovery} />;
+      return (
+        <DiscoveryStage
+          onComplete={wizard.completeDiscovery}
+          onBack={() => wizard.goToPhase("welcome")}
+          onProgressChange={onDiscoveryProgress}
+        />
+      );
     case "plan":
       return <PlansStage wizard={wizard} />;
     case "account":

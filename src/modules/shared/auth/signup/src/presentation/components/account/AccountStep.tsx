@@ -1,45 +1,43 @@
-// FILE-EXCEPTION: file length
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Lock, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Clock,
+  Loader2,
+  Mail,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSignupTheme } from "@core/providers/signup-theme";
 import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
+import { PasswordWithPolicyField } from "@core/ui/password-policy-field";
 import { buildAccountSchema } from "../../schemas/signupSchemas";
 import type { SignupWizardViewModel } from "../../viewmodels/useSignupWizard";
-import { PasswordWithPolicyField } from "@core/ui/password-policy-field";
-
-// ═══════════════════════════════════════════════════════════════════════════
-// AccountStep — the account phase (F5). Three core fields (full name, work
-// email, password) + a terms checkbox, labels above inputs, inline validation
-// from the shared `accountSchema`. Product-register calm: solid-ink heading (no
-// gradient text), restrained surfaces, accent reserved for the single primary
-// action; full control states (default/hover/focus/disabled/loading/error).
-//
-// Dumb UI: validation runs the shared Zod schema on submit; field state lives in
-// the wizard's wizardData (single registration model). On a valid submit it
-// calls submitAccount (which sends the OTP and advances). CTA copy adapts to the
-// selected plan's checkoutMode.
-// ═══════════════════════════════════════════════════════════════════════════
+import { SignupProgressBar } from "../common/SignupProgressBar";
 
 type FieldKey = "fullName" | "email" | "password" | "acceptTerms";
+
+const SCRIPE_MARK_SRC = "/images/auth/scripe-mark-3d.webp";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface AccountStepProps {
   wizard: SignupWizardViewModel;
 }
 
 /**
- * Presentation UI component rendering the account step.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus Account step (`scene="account"`).
+ * Uses dynamic backend PasswordPolicyModel via PasswordWithPolicyField and
+ * preserves enumeration-safe OTP handoff.
  */
 export function AccountStep({ wizard }: AccountStepProps) {
-  const { t, direction } = useI18n();
-  const { tokens } = useSignupTheme();
-
+  const { t, direction, language } = useI18n();
   const {
     wizardData,
     updateField,
@@ -49,20 +47,36 @@ export function AccountStep({ wizard }: AccountStepProps) {
     passwordPolicyError,
     retryPasswordPolicy,
     selectedPlan,
+    selectedBillingCycle,
   } = wizard;
 
-  // Per-field validation messages (i18n keys from the schema). Cleared on edit.
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
+  const isEmailValid = EMAIL_RE.test(wizardData.email.trim());
 
   const clearFieldError = (field: FieldKey) =>
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
 
-  // CTA copy tailored to the plan. Free → "Create account"; everything else →
-  // "Continue" (no charge is implied here — the card is collected later).
   const ctaLabel =
     selectedPlan?.checkoutMode === "free"
       ? t("signup.account.continueFree")
       : t("signup.account.continue");
+
+  const planDetail = (() => {
+    if (!selectedPlan) return null;
+    if (selectedPlan.checkoutMode === "free" || selectedPlan.priceDisplay === "free") {
+      return `${t("signup.plans.price.free")} · ${t("signup.plans.price.forever")}`;
+    }
+    if (selectedPlan.trialDays && selectedPlan.trialDays > 0) {
+      return t("signup.plan.trialDays", { days: selectedPlan.trialDays });
+    }
+    const raw =
+      selectedBillingCycle === "annual" ? selectedPlan.annualPrice : selectedPlan.monthlyPrice;
+    if (raw != null && raw > 0) {
+      const monthly = selectedBillingCycle === "annual" ? Math.round(raw / 12) : raw;
+      return `${monthly.toLocaleString(language === "ar" ? "ar-EG" : "en-US")} ${selectedPlan.currency}/${t("signup.plans.price.perMonth")}`;
+    }
+    return t("signup.plans.price.custom");
+  })();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,266 +92,271 @@ export function AccountStep({ wizard }: AccountStepProps) {
       const next: Partial<Record<FieldKey, string>> = {};
       for (const issue of result.error.issues) {
         const key = issue.path[0] as FieldKey;
-        if (key && !next[key]) next[key] = issue.message; // first message per field
+        if (key && !next[key]) next[key] = issue.message;
       }
       setFieldErrors(next);
       return;
     }
 
     setFieldErrors({});
-    // submitAccount sends the OTP and advances — enumeration-safe in the hook.
     wizard.submitAccount(result.data.email.trim().toLowerCase());
   };
 
-  const inputStyle = {
-    background: tokens.surfaceRaised,
-    borderColor: tokens.border,
-    color: tokens.ink,
-  } as const;
-  const errorTextStyle = { color: tokens.error } as const;
-
   return (
-    <div className="mx-auto w-full max-w-md flex-1 px-5 py-10 sm:px-8 sm:py-14" dir={direction}>
-      {/* ── Heading (solid ink, no gradient text) ── */}
-      <header className="mb-7 flex flex-col gap-2">
-        <h1
-          className="font-semibold"
-          style={{
-            color: tokens.ink,
-            fontSize: "clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)",
-            lineHeight: 1.15,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          {t("signup.account.title")}
+    <div className="split" dir={direction}>
+      <div className="split-left">
+        <span className="step-chip">{t("signup.account.stepChip")}</span>
+        <h1 className="headline">
+          <span>{t("signup.account.heroLine1")}</span>
+          <br />
+          <span>{t("signup.account.heroLine2")}</span>
+          <span className="dot">.</span>
         </h1>
-        <p className="text-[0.9375rem] leading-relaxed" style={{ color: tokens.inkMuted }}>
-          {t("signup.account.subtitle")}
-        </p>
-      </header>
+        <p className="ssub">{t("signup.account.heroSub")}</p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-        {/* ── Full name ── */}
-        <div className="flex flex-col gap-1.5">
-          <Label
-            htmlFor="signup-fullname"
-            className="text-[0.8125rem] font-medium"
-            style={{ color: tokens.inkMuted }}
-          >
-            {t("signup.account.fullName")}
-          </Label>
-          <Input
-            id="signup-fullname"
-            type="text"
-            autoComplete="name"
-            autoFocus
-            placeholder={t("signup.account.fullNamePlaceholder")}
-            value={wizardData.fullName}
-            onChange={(e) => {
-              updateField("fullName", e.target.value);
-              clearFieldError("fullName");
-            }}
-            aria-invalid={!!fieldErrors.fullName}
-            aria-describedby={fieldErrors.fullName ? "signup-fullname-error" : undefined}
-            className="h-11"
-            style={inputStyle}
-          />
-          {fieldErrors.fullName && (
-            <p
-              id="signup-fullname-error"
-              role="alert"
-              className="text-[0.75rem] font-medium"
-              style={errorTextStyle}
-            >
-              {t(fieldErrors.fullName)}
-            </p>
-          )}
-        </div>
-
-        {/* ── Work email ── */}
-        <div className="flex flex-col gap-1.5">
-          <Label
-            htmlFor="signup-email"
-            className="text-[0.8125rem] font-medium"
-            style={{ color: tokens.inkMuted }}
-          >
-            {t("signup.account.workEmail")}
-          </Label>
-          <Input
-            id="signup-email"
-            type="email"
-            autoComplete="email"
-            placeholder={t("signup.account.emailPlaceholder")}
-            value={wizardData.email}
-            onChange={(e) => {
-              updateField("email", e.target.value);
-              clearFieldError("email");
-            }}
-            aria-invalid={!!fieldErrors.email}
-            aria-describedby={fieldErrors.email ? "signup-email-error" : undefined}
-            className="h-11"
-            style={inputStyle}
-          />
-          {fieldErrors.email && (
-            <p
-              id="signup-email-error"
-              role="alert"
-              className="text-[0.75rem] font-medium"
-              style={errorTextStyle}
-            >
-              {t(fieldErrors.email)}
-            </p>
-          )}
-        </div>
-
-        {/* ── Policy-driven Password ── */}
-        <PasswordWithPolicyField
-          id="signup-password"
-          label={t("signup.account.password")}
-          labelClassName="text-[0.8125rem] font-medium text-nx-ink-2"
-          className="h-11"
-          style={inputStyle}
-          value={wizardData.password}
-          onValueChange={(value) => {
-            updatePassword(value);
-            clearFieldError("password");
-          }}
-          policy={passwordPolicy}
-          policyLoading={isPasswordPolicyLoading}
-          policyError={passwordPolicyError}
-          onRetryPolicy={retryPasswordPolicy}
-          error={fieldErrors.password}
-          surface="signup"
-          alwaysShowChecklist={
-            wizardData.password.length > 0 ||
-            isPasswordPolicyLoading ||
-            Boolean(passwordPolicyError)
-          }
-          placeholder={t("signup.account.passwordPlaceholder")}
-          autoComplete="new-password"
-          t={t}
-          required
-        />
-
-        {/* ── Terms ── */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-start gap-2.5">
-            <Checkbox
-              id="signup-terms"
-              checked={wizardData.acceptTerms === true}
-              onCheckedChange={(checked) => {
-                updateField("acceptTerms", checked === true);
-                clearFieldError("acceptTerms");
-              }}
-              disabled={wizard.isSubmitting}
-              className="mt-0.5"
-              aria-invalid={!!fieldErrors.acceptTerms}
-            />
-            <label
-              htmlFor="signup-terms"
-              className="cursor-pointer select-none text-[0.8125rem] leading-5"
-              style={{ color: tokens.inkMuted }}
-            >
-              {t("signup.account.acceptTerms")}{" "}
-              <a
-                href="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline-offset-2 hover:underline"
-                style={{ color: tokens.accent }}
-              >
-                {t("signup.account.termsOfService")}
-              </a>{" "}
-              {t("signup.account.and")}{" "}
-              <a
-                href="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline-offset-2 hover:underline"
-                style={{ color: tokens.accent }}
-              >
-                {t("signup.account.privacyPolicy")}
-              </a>
-            </label>
+        <div className="feat-rows">
+          <div className="fr">
+            <span className="fic2" aria-hidden="true">
+              <ShieldCheck className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="ft">{t("signup.account.featSecure")}</div>
+              <div className="fd">{t("signup.account.featSecureDesc")}</div>
+            </div>
           </div>
-          {fieldErrors.acceptTerms && (
-            <p role="alert" className="text-[0.75rem] font-medium" style={errorTextStyle}>
-              {t(fieldErrors.acceptTerms)}
-            </p>
-          )}
-        </div>
-
-        {/* ── Flow error (e.g. an unexpected failure) ── */}
-        {wizard.error && (
-          <div
-            role="alert"
-            className="rounded-lg px-3 py-2.5 text-[0.8125rem] font-medium"
-            style={{
-              background: `${tokens.error}1a`,
-              border: `1px solid ${tokens.error}40`,
-              color: tokens.error,
-            }}
-          >
-            {wizard.error}
+          <div className="fr">
+            <span className="fic2" aria-hidden="true">
+              <Building2 className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="ft">{t("signup.account.featTeams")}</div>
+              <div className="fd">{t("signup.account.featTeamsDesc")}</div>
+            </div>
           </div>
-        )}
-
-        {/* ── Primary CTA — the single accent moment ── */}
-        <Button
-          type="submit"
-          variant="ghost"
-          disabled={wizard.isSubmitting}
-          aria-busy={wizard.isSubmitting}
-          className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[0.9375rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 hover:bg-transparent disabled:opacity-60 motion-reduce:transform-none"
-          style={{
-            background: tokens.gradientCta,
-            color: tokens.accentContrast,
-          }}
-        >
-          {wizard.isSubmitting ? (
-            <>
-              <Loader2
-                className="h-4 w-4 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              <span className="sr-only">{t("signup.common.loading")}</span>
-            </>
-          ) : (
-            <>
-              {ctaLabel}
-              <ArrowRight
-                size={18}
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-              />
-            </>
-          )}
-        </Button>
-
-        {/* ── Trust cue + back ── */}
-        <div className="flex items-center justify-center gap-1.5">
-          <Lock
-            className="h-3 w-3 shrink-0"
-            aria-hidden="true"
-            style={{ color: tokens.inkFaint }}
-          />
-          <p className="text-[0.6875rem]" style={{ color: tokens.inkFaint }}>
-            {t("signup.account.trustCue")}
-          </p>
+          <div className="fr">
+            <span className="fic2" aria-hidden="true">
+              <Clock className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="ft">{t("signup.account.featMinutes")}</div>
+              <div className="fd">{t("signup.account.featMinutesDesc")}</div>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={wizard.back}
-          disabled={wizard.isSubmitting}
-          className="mx-auto inline-flex h-auto items-center gap-1.5 p-0 text-[0.8125rem] font-medium transition-opacity duration-200 hover:bg-transparent hover:opacity-80 disabled:opacity-50"
-          style={{ color: tokens.inkMuted }}
-        >
-          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-          {t("signup.account.back")}
-        </Button>
-      </form>
+      <div className="panel split-panel acct-panel">
+        <div className="acct-grid">
+          <SignupProgressBar phase="account" variant="vertical" />
+
+          <div className="acct-form">
+            <h2 className="text-[26px] font-bold text-[var(--ink)]">{t("signup.account.title")}</h2>
+            <p className="mt-1 text-[14px] text-[var(--ink2)]">{t("signup.account.subtitle")}</p>
+
+            <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
+              {/* Full name */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="signup-fullname" className="text-[13px] font-medium text-[var(--ink2)]">
+                  {t("signup.account.fullName")}
+                </Label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink3)]"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="signup-fullname"
+                    type="text"
+                    autoComplete="name"
+                    autoFocus
+                    placeholder={t("signup.account.fullNamePlaceholder")}
+                    value={wizardData.fullName}
+                    onChange={(e) => {
+                      updateField("fullName", e.target.value);
+                      clearFieldError("fullName");
+                    }}
+                    aria-invalid={!!fieldErrors.fullName}
+                    aria-describedby={fieldErrors.fullName ? "signup-fullname-error" : undefined}
+                    className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] ps-10 text-[var(--ink)]"
+                  />
+                </div>
+                {fieldErrors.fullName && (
+                  <p id="signup-fullname-error" role="alert" className="text-xs font-medium text-[var(--err)]">
+                    {t(fieldErrors.fullName)}
+                  </p>
+                )}
+              </div>
+
+              {/* Work email */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="signup-email" className="text-[13px] font-medium text-[var(--ink2)]">
+                  {t("signup.account.workEmail")}
+                </Label>
+                <div className="relative">
+                  <Mail
+                    className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink3)]"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="signup-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder={t("signup.account.emailPlaceholder")}
+                    value={wizardData.email}
+                    onChange={(e) => {
+                      updateField("email", e.target.value);
+                      clearFieldError("email");
+                    }}
+                    aria-invalid={!!fieldErrors.email}
+                    aria-describedby={fieldErrors.email ? "signup-email-error" : undefined}
+                    className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] pe-10 ps-10 text-[var(--ink)]"
+                  />
+                  {isEmailValid && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[var(--lime-text)]"
+                    >
+                      <Check className="h-4 w-4" strokeWidth={2.5} />
+                    </span>
+                  )}
+                </div>
+                {fieldErrors.email && (
+                  <p id="signup-email-error" role="alert" className="text-xs font-medium text-[var(--err)]">
+                    {t(fieldErrors.email)}
+                  </p>
+                )}
+              </div>
+
+              {/* Policy-driven password */}
+              <PasswordWithPolicyField
+                id="signup-password"
+                label={t("signup.account.password")}
+                labelClassName="text-[13px] font-medium text-[var(--ink2)]"
+                className="h-12 rounded-[14px] border-[var(--line2)] bg-[var(--field)] text-[var(--ink)]"
+                value={wizardData.password}
+                onValueChange={(value) => {
+                  updatePassword(value);
+                  clearFieldError("password");
+                }}
+                policy={passwordPolicy}
+                policyLoading={isPasswordPolicyLoading}
+                policyError={passwordPolicyError}
+                onRetryPolicy={retryPasswordPolicy}
+                error={fieldErrors.password}
+                surface="signup"
+                alwaysShowChecklist={
+                  wizardData.password.length > 0 ||
+                  isPasswordPolicyLoading ||
+                  Boolean(passwordPolicyError)
+                }
+                placeholder={t("signup.account.passwordPlaceholder")}
+                autoComplete="new-password"
+                t={t}
+                required
+              />
+
+              {/* Terms & Privacy */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-start gap-2.5">
+                  <Checkbox
+                    id="signup-terms"
+                    checked={wizardData.acceptTerms === true}
+                    onCheckedChange={(checked) => {
+                      updateField("acceptTerms", checked === true);
+                      clearFieldError("acceptTerms");
+                    }}
+                    disabled={wizard.isSubmitting}
+                    className="mt-0.5"
+                    aria-invalid={!!fieldErrors.acceptTerms}
+                  />
+                  <label
+                    htmlFor="signup-terms"
+                    className="cursor-pointer select-none text-[13px] leading-5 text-[var(--ink2)]"
+                  >
+                    {t("signup.account.acceptTerms")}{" "}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--ink)] underline underline-offset-2"
+                    >
+                      {t("signup.account.termsOfService")}
+                    </a>{" "}
+                    {t("signup.account.and")}{" "}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--ink)] underline underline-offset-2"
+                    >
+                      {t("signup.account.privacyPolicy")}
+                    </a>
+                  </label>
+                </div>
+                {fieldErrors.acceptTerms && (
+                  <p role="alert" className="text-xs font-medium text-[var(--err)]">
+                    {t(fieldErrors.acceptTerms)}
+                  </p>
+                )}
+              </div>
+
+              {wizard.error && (
+                <div
+                  role="alert"
+                  className="rounded-xl px-3.5 py-2.5 text-xs font-medium"
+                  style={{ background: "var(--err-bg)", color: "var(--err)" }}
+                >
+                  {wizard.error}
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                variant="ghost"
+                disabled={wizard.isSubmitting}
+                aria-busy={wizard.isSubmitting}
+                className="campus-lime-btn inline-flex h-12 w-full items-center justify-center gap-2 text-[15px] disabled:opacity-60"
+              >
+                {wizard.isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span className="sr-only">{t("signup.common.loading")}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{ctaLabel}</span>
+                    <ArrowRight className="h-4 w-4 flip" aria-hidden="true" />
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="acct-foot">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={wizard.back}
+                disabled={wizard.isSubmitting}
+                className="campus-ghost-btn inline-flex h-10 items-center gap-1.5 px-4 text-sm"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 flip" aria-hidden="true" />
+                <span>{t("signup.account.back")}</span>
+              </Button>
+
+              {selectedPlan && (
+                <div className="plan-chip">
+                  <img src={SCRIPE_MARK_SRC} alt="" width={28} height={28} />
+                  <div>
+                    <div className="pcn">{selectedPlan.name}</div>
+                    {planDetail && <div className="pcd">{planDetail}</div>}
+                  </div>
+                  <span className="inc">{t("signup.account.planIncluded")}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

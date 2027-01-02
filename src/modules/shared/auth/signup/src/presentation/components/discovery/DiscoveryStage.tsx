@@ -1,86 +1,90 @@
-// FILE-EXCEPTION: file length
 "use client";
 
+import { useEffect } from "react";
+import Link from "@core/routing/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useSignupTheme } from "@core/providers/signup-theme";
 import { Button } from "@core/ui/button";
+import { BRAND } from "@core/config/branding";
 import { useDiscovery } from "../../../presentation/viewmodels/useDiscovery";
-import { ProgressDots } from "./ProgressDots";
 import { QuestionPanel } from "./QuestionPanel";
 import { ProfilePreview } from "./ProfilePreview";
 
-// ═══════════════════════════════════════════════════════════════════════════
-// DiscoveryStage — the adaptive Discovery phase layout (the centerpiece).
-//
-// Industry (Q1) → themed scale (Q2) → priorities (Q3), each re-filtering and
-// re-ranking LIVE as earlier answers change, with a live "profile forming"
-// preview, ending in the server recommendation (fired by the parent wizard via
-// onComplete → completeDiscovery).
-//
-// Layout: ASYMMETRIC split on desktop — interaction on the leading column,
-// ProfilePreview on the trailing column; single column on mobile with the
-// preview rendered inline beneath the question. One question at a time with
-// slide transitions, mirrored under RTL, reduced-motion safe. NO progress bar
-// (discovery is pre-stepper) — just ProgressDots.
-//
-// This component owns the useDiscovery viewmodel instance (the in-phase
-// interaction) and reports the collected result up. It NEVER touches the
-// repository directly — the recommendation fetch lives in useSignupWizard.
-// ═══════════════════════════════════════════════════════════════════════════
+const CURRENT_YEAR = new Date().getFullYear();
 
-// Horizontal slide between questions; `dir` is pre-mirrored for RTL by the stage.
 function getSlideVariants(shouldReduce: boolean) {
   return {
-    enter: (dir: number) => (shouldReduce ? { opacity: 0 } : { x: dir > 0 ? 48 : -48, opacity: 0 }),
+    enter: (dir: number) => (shouldReduce ? { opacity: 0 } : { x: dir > 0 ? 36 : -36, opacity: 0 }),
     center: shouldReduce
       ? { opacity: 1 }
       : {
           x: 0,
           opacity: 1,
-          transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] as const },
+          transition: { duration: 0.22, ease: [0.22, 0.8, 0.3, 1] as const },
         },
     exit: (dir: number) =>
       shouldReduce
         ? { opacity: 0 }
         : {
-            x: dir > 0 ? -48 : 48,
+            x: dir > 0 ? -36 : 36,
             opacity: 0,
-            transition: { duration: 0.18, ease: [0.4, 0, 1, 1] as const },
+            transition: { duration: 0.16, ease: [0.4, 0, 1, 1] as const },
           },
   };
 }
 
 interface DiscoveryStageProps {
-  /**
-   * Finish discovery → hand the collected answers + derived vertical to the
-   * wizard (which fires the recommendation and advances to `plan`).
-   */
+  /** Finish discovery -> hand collected answers + derived vertical to wizard. */
   onComplete: (result: { answers: Record<string, string[]>; businessType: string | null }) => void;
+  /** Optional handler to return to the Welcome landing screen when on Q1. */
+  onBack?: () => void;
+  /** Reports 1-based step index & total question count to SignupShell topbar. */
+  onProgressChange?: (current: number, total: number) => void;
 }
 
 /**
- * Presentation UI component rendering the discovery stage.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus Discovery stage (`scene="discovery"`).
+ * Renders frosted glass option cards alongside the right `YOUR PROFILE` rail,
+ * keeping full adaptive Q1/Q2/Q3 live discovery and recommendation scoring.
  */
-export function DiscoveryStage({ onComplete }: DiscoveryStageProps) {
+export function DiscoveryStage({
+  onComplete,
+  onBack,
+  onProgressChange,
+}: DiscoveryStageProps) {
   const { t, direction } = useI18n();
-  const { tokens } = useSignupTheme();
   const vm = useDiscovery();
   const shouldReduceMotion = Boolean(useReducedMotion());
 
   const isRtl = direction === "rtl";
-  // Slide direction is "next" (forward) by default; mirror sign under RTL so the
-  // motion reads correctly when the layout axis is flipped.
   const slideDir = isRtl ? -1 : 1;
-  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
-  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
+
+  const totalSteps = Math.max(vm.totalVisible, 1);
+  const currentStep = Math.min(vm.currentIndex + 1, totalSteps);
+
+  useEffect(() => {
+    onProgressChange?.(currentStep, vm.totalVisible > 0 ? vm.totalVisible : 3);
+  }, [currentStep, vm.totalVisible, onProgressChange]);
 
   const skipAll = () => onComplete(vm.collectResult());
   const handleNextOrFinish = () => {
     if (vm.isLastQuestion) onComplete(vm.collectResult());
     else vm.goNext();
+  };
+
+  const handleBackClick = () => {
+    if (vm.canGoBack) {
+      vm.goBack();
+    } else if (onBack) {
+      onBack();
+    }
   };
 
   const nextLabel = vm.isLastQuestion
@@ -89,32 +93,27 @@ export function DiscoveryStage({ onComplete }: DiscoveryStageProps) {
 
   const topLabel = t("signup.discovery.stage.topPriority");
 
-  // ── Loading skeleton ─────────────────────────────────────────────────────────
   if (vm.isLoading) {
     return <DiscoverySkeleton />;
   }
 
-  // ── Error — graceful retry + skip-to-plans (never a dead end) ────────────────
   if (vm.isError || (!vm.currentQuestion && vm.totalVisible === 0)) {
     return (
-      <Centered>
-        <div
-          className="flex w-full max-w-md flex-col items-start gap-4 rounded-2xl p-7"
-          style={{ background: tokens.surfaceCard, border: tokens.borderCard }}
-        >
-          <h2 className="text-lg font-semibold" style={{ color: tokens.ink }}>
+      <div className="disc-wrap items-center justify-center">
+        <div className="auth-campus-panel flex w-full max-w-md flex-col items-start gap-4 p-8">
+          <div className="eyebrow">{t("signup.discovery.stage.eyebrow")}</div>
+          <h2 className="text-2xl font-medium" style={{ fontFamily: "var(--serif)" }}>
             {t("signup.discovery.stage.errorTitle")}
           </h2>
-          <p className="text-[0.875rem] leading-relaxed" style={{ color: tokens.inkMuted }}>
+          <p className="text-sm leading-relaxed text-[var(--ink2)]">
             {t("signup.discovery.stage.errorBody")}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             <Button
               type="button"
               variant="ghost"
               onClick={vm.retry}
-              className="h-auto rounded-lg px-4 py-2.5 text-[0.875rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 hover:bg-transparent motion-reduce:transform-none"
-              style={{ background: tokens.gradientCta, color: tokens.accentContrast }}
+              className="campus-lime-btn h-11 px-5 text-sm"
             >
               {t("signup.discovery.stage.retry")}
             </Button>
@@ -122,14 +121,13 @@ export function DiscoveryStage({ onComplete }: DiscoveryStageProps) {
               type="button"
               variant="ghost"
               onClick={skipAll}
-              className="h-auto p-0 text-[0.875rem] font-semibold underline-offset-2 hover:bg-transparent hover:underline"
-              style={{ color: tokens.accent }}
+              className="h-11 px-4 text-sm font-semibold text-[var(--lime-text)] underline-offset-4 hover:bg-transparent hover:underline"
             >
               {t("signup.discovery.stage.skipToPlans")}
             </Button>
           </div>
         </div>
-      </Centered>
+      </div>
     );
   }
 
@@ -137,170 +135,128 @@ export function DiscoveryStage({ onComplete }: DiscoveryStageProps) {
   if (!question) return <DiscoverySkeleton />;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">
-      {/* Top row: progress dots + skip-all (skip-all always available). */}
-      <div className="mb-8 flex items-center justify-between gap-4">
-        <ProgressDots
-          total={vm.totalVisible}
-          current={vm.currentIndex}
-          label={t("signup.discovery.stage.progressLabel")}
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={skipAll}
-          className="h-auto p-0 text-[0.8125rem] font-medium underline-offset-2 transition-colors hover:bg-transparent hover:underline"
-          style={{ color: tokens.inkFaint }}
-        >
-          {t("signup.discovery.stage.skipAll")}
-        </Button>
-      </div>
-
-      <div className="grid flex-1 items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-14">
-        {/* ── Leading column: question interaction + nav ── */}
-        <div className="flex flex-col">
-          {/*
-            Stable stage height: the question region reserves a min-height sized
-            for the tallest question (heading + hint + a two-row option grid), so
-            switching between questions with different option counts never
-            collapses the column or shifts the nav row below it. The absolute-
-            positioned exiting phase (AnimatePresence mode="wait") also can't
-            stretch the box. Shorter questions simply leave calm whitespace.
-          */}
-          <div className="relative min-h-[22rem] sm:min-h-[24rem]">
-            <AnimatePresence mode="wait" custom={slideDir} initial={false}>
-              <motion.div
-                key={question.key}
-                custom={slideDir}
-                variants={getSlideVariants(shouldReduceMotion)}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                <QuestionPanel
-                  question={question}
-                  options={vm.currentVisibleOptions}
-                  selectedValues={vm.currentSelection}
-                  isSingleSelect={question.questionType === "single_select"}
-                  isMaxReached={vm.isMaxReached}
-                  topPriority={vm.topPriorityForCurrent}
-                  topLabel={topLabel}
-                  onToggle={vm.toggleOption}
-                />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* ── Nav: Back · (Skip if optional) · Next/See-plans ──
-              Fixed min-height keeps the row at a STABLE vertical position across
-              every question regardless of whether the optional Skip link shows. */}
-          <div className="mt-8 flex min-h-[2.75rem] items-center justify-between gap-4">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={vm.goBack}
-              disabled={!vm.canGoBack}
-              className="inline-flex h-auto items-center gap-1.5 rounded-lg px-3.5 py-2.5 text-[0.875rem] font-medium transition-colors hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-40"
-              style={{ color: tokens.inkMuted }}
+    <div className="flex flex-1 flex-col">
+      <div className="disc-wrap">
+        <div className="disc-main">
+          <div className="eyebrow">{t("signup.discovery.stage.eyebrow")}</div>
+          <AnimatePresence mode="wait" custom={slideDir} initial={false}>
+            <motion.div
+              key={question.key}
+              custom={slideDir}
+              variants={getSlideVariants(shouldReduceMotion)}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="mt-1"
             >
-              <BackArrow size={16} aria-hidden />
-              {t("signup.discovery.stage.back")}
-            </Button>
+              <QuestionPanel
+                question={question}
+                options={vm.currentVisibleOptions}
+                selectedValues={vm.currentSelection}
+                isSingleSelect={question.questionType === "single_select"}
+                isMaxReached={vm.isMaxReached}
+                topPriority={vm.topPriorityForCurrent}
+                topLabel={topLabel}
+                onToggle={vm.toggleOption}
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-            <div className="flex items-center gap-3">
-              {!vm.isCurrentRequired && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleNextOrFinish}
-                  className="h-auto p-0 text-[0.875rem] font-medium underline-offset-2 transition-colors hover:bg-transparent hover:underline"
-                  style={{ color: tokens.inkFaint }}
-                >
-                  {t("signup.discovery.stage.skipStep")}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleNextOrFinish}
-                disabled={!vm.canAdvance}
-                className="group inline-flex h-auto items-center gap-2 rounded-xl px-5 py-2.5 text-[0.875rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transform-none"
-                style={{
-                  background: tokens.gradientCta,
-                  color: tokens.accentContrast,
-                }}
-              >
-                {nextLabel}
-                <ForwardArrow
-                  size={16}
-                  aria-hidden
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
-                />
-              </Button>
+        <aside className="panel disc-rail" aria-label={t("signup.discovery.stage.profileTitle")}>
+          <h4>{t("signup.discovery.stage.profileTitle")}</h4>
+
+          <ProfilePreview questions={vm.visibleQuestions} answers={vm.answers} />
+
+          <div className="rail-list">
+            <div className="ri">
+              <Building2 className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span>{t("signup.discovery.stage.benefitTailored")}</span>
+            </div>
+            <div className="ri">
+              <SlidersHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span>{t("signup.discovery.stage.benefitModules")}</span>
+            </div>
+            <div className="ri">
+              <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span>{t("signup.discovery.stage.benefitData")}</span>
             </div>
           </div>
 
-          {/* ── Mobile: compact profile summary beneath the question ── */}
-          <div className="mt-8 lg:hidden">
-            <ProfilePreview questions={vm.visibleQuestions} answers={vm.answers} variant="inline" />
+          <div className="rail-foot">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={skipAll}
+              className="h-10 w-full justify-center gap-1.5 text-sm font-semibold text-[var(--ink2)] underline underline-offset-4 hover:bg-transparent hover:text-[var(--ink)]"
+            >
+              <span>{t("signup.discovery.stage.skipToPlans")}</span>
+              <ArrowRight className="h-3.5 w-3.5 flip" aria-hidden="true" />
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleNextOrFinish}
+              disabled={!vm.canAdvance}
+              className="campus-lime-btn inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[15px] disabled:opacity-50"
+            >
+              <span>{nextLabel}</span>
+              <ArrowRight className="h-4 w-4 flip" aria-hidden="true" />
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleBackClick}
+              disabled={!vm.canGoBack && !onBack}
+              className="campus-ghost-btn inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[15px] disabled:opacity-40"
+            >
+              <ArrowLeft className="h-4 w-4 flip" aria-hidden="true" />
+              <span>{t("signup.discovery.stage.back")}</span>
+            </Button>
+
+            <p className="mt-1 text-center text-xs text-[var(--ink3)]">
+              {t("signup.discovery.stage.changeAnytime")}
+            </p>
           </div>
-        </div>
-
-        {/* ── Trailing column: live profile preview (desktop only) ── */}
-        <div className="hidden lg:sticky lg:top-24 lg:block">
-          <ProfilePreview questions={vm.visibleQuestions} answers={vm.answers} />
-        </div>
+        </aside>
       </div>
-    </div>
-  );
-}
 
-// ─── Layout helpers ──────────────────────────────────────────────────────────
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 py-16 sm:px-8">
-      {children}
+      <footer className="disc-foot">
+        <span>
+          © {CURRENT_YEAR} {BRAND.name} — {t("signup.shell.legalFooter")}
+        </span>
+        <span aria-hidden="true">·</span>
+        <Link href="/privacy">{t("signup.shell.privacy")}</Link>
+        <Link href="/terms">{t("signup.shell.terms")}</Link>
+        <Link href="/security-policy">{t("signup.shell.security")}</Link>
+      </footer>
     </div>
   );
 }
 
 function DiscoverySkeleton() {
-  const { tokens } = useSignupTheme();
-  const block = (cls: string, opacity = 1) => (
-    <div
-      className={`animate-pulse rounded-lg motion-reduce:animate-none ${cls}`}
-      style={{ background: tokens.surfaceRaised, opacity }}
-    />
-  );
-
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-      <div className="mb-8 flex items-center gap-2">
-        {block("h-1.5 w-6")}
-        {block("h-1.5 w-6", 0.5)}
-        {block("h-1.5 w-6", 0.5)}
+    <div className="disc-wrap">
+      <div className="disc-main">
+        <div className="h-4 w-32 animate-pulse rounded bg-white/10" />
+        <div className="mt-5 h-12 w-3/4 animate-pulse rounded-xl bg-white/10" />
+        <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-white/10" />
+        <div className="disc-cards">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="dcard animate-pulse">
+              <div className="h-14 w-14 rounded-2xl bg-white/10" />
+              <div className="mt-8 h-7 w-2/3 rounded bg-white/10" />
+              <div className="mt-4 h-4 w-full rounded bg-white/10" />
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-14">
-        <div className="flex flex-col gap-6">
-          <div className="space-y-3">
-            {block("h-8 w-3/4")}
-            {block("h-4 w-1/2", 0.6)}
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i}>{block("h-24 w-full", 0.5)}</div>
-            ))}
-          </div>
-        </div>
-        <div
-          className="hidden flex-col gap-4 rounded-2xl p-7 lg:flex"
-          style={{ background: tokens.surfaceCard, border: tokens.borderCard }}
-        >
-          {block("h-4 w-1/2", 0.5)}
-          {block("h-3 w-3/4", 0.4)}
-          {block("h-8 w-2/3", 0.4)}
-        </div>
+      <div className="panel disc-rail hidden animate-pulse lg:flex">
+        <div className="h-4 w-28 rounded bg-white/10" />
+        <div className="mt-5 h-16 w-full rounded-xl bg-white/10" />
+        <div className="mt-auto h-12 w-full rounded-xl bg-white/10" />
       </div>
     </div>
   );
