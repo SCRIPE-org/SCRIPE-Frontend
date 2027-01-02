@@ -95,6 +95,14 @@ export const en = {
         "Unable to load sign-in providers. You can still sign in with your credentials or try again.",
       discoveryRateLimited:
         "Too many provider lookup requests. Please wait a moment and try again, or sign in with your credentials.",
+      discoveryDetected: "Single Sign-On is enabled for {{domain}} via {{provider}}.",
+      discoveryEnforced: "Your organization requires Single Sign-On for {{domain}}.",
+      discoveryContinueWith: "Continue with {{provider}}",
+      discoveryUsePassword: "Use password instead",
+      discoveryChooseProvider: "Choose your organization identity provider",
+      discoveryRedirecting: "Redirecting to {{provider}}",
+      discoveryRedirectingDesc: "Taking you to your organization sign-in page.",
+      discoveryLastUsed: "Last used",
       retryProviders: "Retry",
       errors: {
         accountLocked:
@@ -455,6 +463,38 @@ export const en = {
       rejectedDesc: "The sign-in request was denied.",
       invalidSession: "Invalid or missing session. Please scan the QR code again.",
       scannedLabel: "Waiting for approval…",
+    },
+    campus: {
+      platformHeadline: "Every institution. One platform.",
+      platformSubtitle: "Platform Console",
+      poweredBy: "Powered by",
+      switchLanguage: "Switch language",
+      switchToLight: "Switch to light mode",
+      switchToDark: "Switch to dark mode",
+    },
+    moreWays: {
+      trigger: "More ways to sign in",
+      title: "More ways to sign in",
+      subtitle: "Choose an alternative method configured for this workspace.",
+      close: "Close sign-in methods",
+      groupSocial: "Connected accounts",
+      groupPasswordless: "Passwordless",
+      groupEnterprise: "Organization",
+      enterpriseSso: "Enterprise SSO",
+      enterpriseSsoDesc: "Sign in with your organization identity provider",
+    },
+    legal: {
+      navAriaLabel: "Legal documents",
+      terms: "Terms",
+      privacy: "Privacy",
+      security: "Security",
+      backToPrevious: "Back",
+      contents: "Contents",
+      lastUpdated: "Last updated",
+    },
+    security: {
+      title: "Security",
+      subtitle: "How SCRIPE protects institutional workspaces, member records, and access sessions.",
     },
   },
 };
