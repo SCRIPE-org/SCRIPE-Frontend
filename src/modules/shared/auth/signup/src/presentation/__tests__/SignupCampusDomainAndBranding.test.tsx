@@ -8,7 +8,11 @@ import { WorkspaceStep, BRAND_COLOR_SWATCHES } from "../components/workspace/Wor
 import { ReviewStep } from "../components/review/ReviewStep";
 import { FeatureComparison } from "../components/plans/FeatureComparison";
 import { useSignupProvisioning } from "../viewmodels/hooks/useSignupProvisioning";
-import { INITIAL_WIZARD_DATA } from "../../domain/constants/signupConstants";
+import {
+  DEFAULT_PRIMARY_COLOR,
+  INITIAL_WIZARD_DATA,
+  sanitizePrimaryColor,
+} from "../../domain/constants/signupConstants";
 import type { ISignupRepository } from "../../domain/interfaces/ISignupRepository";
 import type { SignupWizardViewModel } from "../viewmodels/useSignupWizard";
 import type { PlanPickerEdition } from "../viewmodels/usePlanPicker";
@@ -171,6 +175,32 @@ describe("Auth Campus Signup Domain Guard, Brand Swatches, Review Sign & Compare
     expect(screen.getByText("CAIRO")).toBeInTheDocument();
     expect(screen.getByText("ATHLETIC")).toBeInTheDocument();
     expect(container.querySelector(".review-shell")?.getAttribute("style")).toContain("#1e3a5f");
+  });
+
+  it("sanitizes invalid or tampered primaryColor values before applying --brand-swatch", () => {
+    expect(sanitizePrimaryColor("#1e3a5f")).toBe("#1e3a5f");
+    expect(sanitizePrimaryColor("red; background:url(x)")).toBe(DEFAULT_PRIMARY_COLOR);
+    expect(sanitizePrimaryColor("#12345")).toBe(DEFAULT_PRIMARY_COLOR);
+    expect(sanitizePrimaryColor(null)).toBe(DEFAULT_PRIMARY_COLOR);
+
+    const { container } = render(
+      <ReviewStep
+        wizard={makeWizard({
+          phase: "review",
+          wizardData: {
+            ...INITIAL_WIZARD_DATA,
+            workspaceName: "Cairo Athletic",
+            subdomain: "cairo",
+            email: "owner@cairo.org",
+            primaryColor: "red; background:url(javascript:alert(1))",
+          },
+        })}
+      />,
+    );
+
+    const styleAttr = container.querySelector(".review-shell")?.getAttribute("style") ?? "";
+    expect(styleAttr).toContain(DEFAULT_PRIMARY_COLOR);
+    expect(styleAttr).not.toContain("background");
   });
 
   it("opens FeatureComparison as an accessible dialog and closes on Escape", () => {

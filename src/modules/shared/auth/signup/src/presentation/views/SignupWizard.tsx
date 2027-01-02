@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -87,20 +87,22 @@ export interface SignupWizardProps {
  * Enforces platform-only domain restriction (blocking tenant subdomains,
  * `*.localhost`, and `?_tenant=` query overrides) before mounting the wizard.
  */
-export function SignupWizard({ initialCountry, initialCurrency }: SignupWizardProps) {
-  const [isInvalidDomain, setIsInvalidDomain] = useState(false);
-  const [platformSignupUrl, setPlatformSignupUrl] = useState("");
+function readDomainGuardState(): { isInvalidDomain: boolean; platformSignupUrl: string } {
+  if (typeof window === "undefined") {
+    return { isInvalidDomain: false, platformSignupUrl: "" };
+  }
+  const { hostname, search, protocol, port } = window.location;
+  if (isSignupAllowedForLocation(hostname, search)) {
+    return { isInvalidDomain: false, platformSignupUrl: "" };
+  }
+  return {
+    isInvalidDomain: true,
+    platformSignupUrl: resolvePlatformSignupUrl(hostname, protocol, port),
+  };
+}
 
-  useEffect(() => {
-    const { hostname, search, protocol, port } = window.location;
-    if (!isSignupAllowedForLocation(hostname, search)) {
-      const targetUrl = resolvePlatformSignupUrl(hostname, protocol, port);
-      queueMicrotask(() => {
-        setIsInvalidDomain(true);
-        setPlatformSignupUrl(targetUrl);
-      });
-    }
-  }, []);
+export function SignupWizard({ initialCountry, initialCurrency }: SignupWizardProps) {
+  const [{ isInvalidDomain, platformSignupUrl }] = useState(readDomainGuardState);
 
   if (isInvalidDomain) {
     return (

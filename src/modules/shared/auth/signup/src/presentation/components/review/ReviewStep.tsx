@@ -18,6 +18,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { BRAND } from "@core/config/branding";
+import { sanitizePrimaryColor } from "../../../domain/constants/signupConstants";
 import {
   AuthCampusPanelHeader,
   getInstitutionInitials,
@@ -61,7 +62,7 @@ export function ReviewStep({ wizard }: ReviewStepProps) {
 
   const orgDisplayName = wizardData.workspaceName.trim() || BRAND.name;
   const titleParts = splitInstitutionTitle(orgDisplayName);
-  const accentHex = wizardData.primaryColor || "#b8e62e";
+  const accentHex = sanitizePrimaryColor(wizardData.primaryColor);
 
   return (
     <div

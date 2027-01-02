@@ -27,6 +27,7 @@ import type {
   ISignupRepository,
   ContactSalesPayload,
 } from "../../../domain/interfaces/ISignupRepository";
+import { sanitizePrimaryColor } from "../../../domain/constants/signupConstants";
 import type { SignupStep, SignupWizardData, SelectedPlan } from "../../../domain/entities";
 
 /** Validates hosted Stripe/billing checkout URLs to prevent open-redirect or script-scheme injection. */
@@ -166,7 +167,9 @@ export function useSignupProvisioning({
         businessType: wizardData.businessType || undefined,
         teamSize: wizardData.teamSize || undefined,
         primaryPriority: wizardData.primaryPriority || undefined,
-        primaryColor: wizardData.primaryColor || undefined,
+        primaryColor: wizardData.primaryColor
+          ? sanitizePrimaryColor(wizardData.primaryColor, "") || undefined
+          : undefined,
       });
 
       // ── CHECKOUT MODE: hand off to Stripe ───────────────────────────────

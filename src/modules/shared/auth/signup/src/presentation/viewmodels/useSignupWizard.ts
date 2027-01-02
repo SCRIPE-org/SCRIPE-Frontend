@@ -23,7 +23,7 @@ import type {
   SignupRecommendationRequest,
   WelcomeContent,
 } from "../../domain/entities/OnboardingEntities";
-import { INITIAL_WIZARD_DATA } from "../../domain/constants/signupConstants";
+import { INITIAL_WIZARD_DATA, sanitizePrimaryColor } from "../../domain/constants/signupConstants";
 import type { PasswordPolicyModel } from "@core/common/password-policy";
 import { calcPasswordStrengthScore } from "../helpers/accountLogic";
 import { useSignupOtp } from "./hooks/useSignupOtp";
@@ -542,7 +542,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       queueMicrotask(() => {
         const persisted = signupRepository.readPersistedWizardState();
         if (persisted?.wizardData?.emailVerificationToken) {
-          setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+          setWizardData((prev) => ({
+            ...prev,
+            ...persisted.wizardData,
+            primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+          }));
           if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
           setPhase("review");
         }
@@ -556,7 +560,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       queueMicrotask(() => {
         const persisted = signupRepository.readPersistedWizardState();
         if (persisted?.wizardData) {
-          setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+          setWizardData((prev) => ({
+            ...prev,
+            ...persisted.wizardData,
+            primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+          }));
           if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
         }
         setPhase("plan");
@@ -580,7 +588,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
     setShowResumeModal(false);
     const persisted = signupRepository.readPersistedWizardState();
     if (persisted?.wizardData) {
-      setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+      setWizardData((prev) => ({
+        ...prev,
+        ...persisted.wizardData,
+        primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+      }));
       if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
       setNavigationDirection(1);
       setPhase("review");
@@ -591,7 +603,11 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
     setShowResumeModal(false);
     const persisted = signupRepository.readPersistedWizardState();
     if (persisted?.wizardData) {
-      setWizardData((prev) => ({ ...prev, ...persisted.wizardData }));
+      setWizardData((prev) => ({
+        ...prev,
+        ...persisted.wizardData,
+        primaryColor: sanitizePrimaryColor(persisted.wizardData.primaryColor),
+      }));
       if (persisted.selectedPlan) setSelectedPlan(persisted.selectedPlan);
     }
     setNavigationDirection(-1);
