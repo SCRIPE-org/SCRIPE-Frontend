@@ -46,7 +46,7 @@ function LegalLink({
  * Footer anchored inside Auth Campus panels.
  * - Tenant mode: renders `Powered by SCRIPE` mark above the legal row.
  * - Both modes: renders sanitized `Terms · Privacy · Security` links falling back
- *   to first-party `/terms`, `/privacy`, and `/security` routes.
+ *   to first-party `/terms`, `/privacy`, and `/security-policy` routes.
  */
 export function AuthCampusLegalFooter({
   isPlatformMode,
