@@ -76,6 +76,22 @@ export const en = {
       assignedRole: "Assigned Role",
       requiredField: "This field is required",
       passwordMaxLength: "Password must not exceed {{max}} characters",
+      sidebarTitle: "Account Activation",
+      sidebarDesc:
+        "Complete your operational onboarding to manage venues, academies, and workspace teams.",
+      setupOperator: "Setup Operator",
+      roleUser: "User",
+      onboardingStages: "Onboarding Stages",
+      step1Hint: "Establish your protected authentication password",
+      step2Hint: "Personalize your operator identity and contact",
+      step3Hint: "Complete required organization data fields",
+      step4Hint: "Ready to enter your institution workspace",
+      securityBadge1: "Encrypted in transit & multi-tenant isolated",
+      securityBadge2: "Scoped server-side authorization",
+      complianceNotice:
+        "Additional organizational and compliance attributes required for your operator profile. Sensitive fields are protected.",
+      loadingAttributes: "Loading attributes…",
+      platformTagline: "Institution Operating Platform",
     },
   },
 };

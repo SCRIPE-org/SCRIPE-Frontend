@@ -1,12 +1,5 @@
 /**
- * SetupAccountView — Kinetic Split-Screen Operator Onboarding & Activation Portal.
- *
- * Implements SCRIPE Enterprise UX Standards:
- * - Desktop Kinetic Split-Screen (lg:col-span-5 Hero Sidebar + lg:col-span-7 Workstation Card)
- * - Clean Component Extraction (< 150 lines, single-responsibility architecture)
- * - Password Security with Shannon Entropy bits readout & requirement checklist
- * - Celebratory Stage 4 Launch summary with confetti blast
- * - Dynamic Multi-Tenant Custom Fields & full WCAG 2.1 AA accessibility compliance
+ * SetupAccountView — Auth Campus Split-Screen Operator Onboarding & Activation Portal.
  */
 
 "use client";
@@ -31,9 +24,6 @@ import {
 import { SetupStep1Security, SetupStep2Profile, SetupStep3Attributes } from "../components/steps";
 import { useAccountSetupViewModel } from "../viewmodels/useAccountSetupViewModel";
 
-/**
- * Documentation for module export
- */
 export function SetupAccountView() {
   const { t } = useI18n();
   const searchParams = useSearchParams();
@@ -96,7 +86,6 @@ export function SetupAccountView() {
     requiredFieldMessage: t("auth.accountSetup.requiredField"),
   });
 
-  // ── Lifecycle State Routing ──
   if (vm.pageState === "loading") {
     return (
       <PageWrapper>
@@ -121,7 +110,6 @@ export function SetupAccountView() {
     );
   }
 
-  // ── Stage 4: Launch Celebration Screen ──
   if (vm.pageState === "success" || vm.currentStep === 4) {
     const userFullName = [vm.firstName, vm.lastName].filter(Boolean).join(" ");
     return (
@@ -144,7 +132,6 @@ export function SetupAccountView() {
   return (
     <PageWrapper>
       <div className="grid w-full max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        {/* Left Hero Sidebar (Desktop lg:col-span-5) */}
         <div className="hidden lg:col-span-5 lg:block">
           <DesktopSetupSidebar
             currentStep={vm.currentStep}
@@ -157,11 +144,9 @@ export function SetupAccountView() {
           />
         </div>
 
-        {/* Right Active Stepper Workstation (Desktop lg:col-span-7, Mobile full width) */}
-        <Card className="flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-nx-line bg-nx-surface lg:col-span-7">
+        <Card className="auth-campus-panel setup-card flex w-full flex-col justify-between overflow-hidden lg:col-span-7">
           <div>
             <CardHeader className="space-y-4 pb-4">
-              {/* Mobile / Tablet Stepper Header (< lg) */}
               <div className="lg:hidden">
                 <StepProgressIndicator
                   currentStep={vm.currentStep}
@@ -171,20 +156,23 @@ export function SetupAccountView() {
               </div>
 
               <div className="space-y-1 text-start">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-bold tracking-tight">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="setup-title text-3xl">
                     {vm.currentStep === 1 && t("auth.accountSetup.step1Security")}
                     {vm.currentStep === 2 && t("auth.accountSetup.step2Profile")}
                     {vm.currentStep === 3 && t("auth.accountSetup.step3Attributes")}
                   </CardTitle>
-                  <Badge variant="secondary" className="px-2 py-0.5 text-[10px] font-medium">
+                  <Badge
+                    variant="secondary"
+                    className="border border-[var(--line)] bg-transparent px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink2)]"
+                  >
                     {t("common.stepOfTotal", {
                       current: vm.currentStep,
                       total: hasCustomFields ? 3 : 2,
                     })}
                   </Badge>
                 </div>
-                <CardDescription className="text-xs sm:text-sm">
+                <CardDescription className="text-xs text-[var(--ink2)] sm:text-sm">
                   {vm.currentStep === 1 && t("auth.accountSetup.step1Desc")}
                   {vm.currentStep === 2 && t("auth.accountSetup.step2Desc")}
                   {vm.currentStep === 3 && t("auth.accountSetup.step3Desc")}
@@ -205,9 +193,8 @@ export function SetupAccountView() {
                 <SetupStep3Attributes vm={vm} hasCustomFields={hasCustomFields} />
               )}
 
-              {/* Expiration Note */}
               {vm.tokenData?.expiresAt && (
-                <p className="pt-2 text-center text-[11px] text-nx-ink-3">
+                <p className="pt-2 text-center text-[11px] text-[var(--ink3)]">
                   {t("auth.accountSetup.expiresOn")} {formatDateTimeUtc(vm.tokenData.expiresAt)}
                 </p>
               )}

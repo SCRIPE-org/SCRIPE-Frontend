@@ -1,15 +1,12 @@
 "use client";
 
 import React from "react";
+import { Check, KeyRound, ShieldCheck, Sparkles, User } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
-import { KeyRound, User, ShieldCheck, Sparkles, Check } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { SetupStep } from "../viewmodels/useAccountSetupViewModel";
 
-/**
- * Documentation for module export
- */
 export interface StepProgressProps {
   currentStep: SetupStep;
   hasCustomFields: boolean;
@@ -17,7 +14,7 @@ export interface StepProgressProps {
 }
 
 /**
- * Modern Responsive Stepper Progress Indicator for Mobile & Compact Views.
+ * Auth Campus responsive stepper progress indicator for mobile and compact screens.
  */
 export function StepProgressIndicator({
   currentStep,
@@ -27,57 +24,40 @@ export function StepProgressIndicator({
   const { t } = useI18n();
 
   const steps = [
-    {
-      id: 1 as SetupStep,
-      title: t("auth.accountSetup.step1Security") || "Security",
-      icon: KeyRound,
-    },
-    { id: 2 as SetupStep, title: t("auth.accountSetup.step2Profile") || "Profile", icon: User },
+    { id: 1 as SetupStep, title: t("auth.accountSetup.step1Security"), icon: KeyRound },
+    { id: 2 as SetupStep, title: t("auth.accountSetup.step2Profile"), icon: User },
     ...(hasCustomFields
-      ? [
-          {
-            id: 3 as SetupStep,
-            title: t("auth.accountSetup.step3Attributes") || "Attributes",
-            icon: ShieldCheck,
-          },
-        ]
+      ? [{ id: 3 as SetupStep, title: t("auth.accountSetup.step3Attributes"), icon: ShieldCheck }]
       : []),
-    {
-      id: 4 as SetupStep,
-      title: t("auth.accountSetup.step4Celebration") || "Ready",
-      icon: Sparkles,
-    },
+    { id: 4 as SetupStep, title: t("auth.accountSetup.step4Celebration"), icon: Sparkles },
   ];
 
   const currentStepObj = steps.find((s) => s.id === currentStep) ?? steps[0];
 
   return (
-    <nav aria-label="Setup progress" className="w-full">
-      {/* Mobile view (< sm): Step counter and clean progress bar */}
+    <nav aria-label={t("auth.accountSetup.onboardingStages")} className="w-full">
       <div className="space-y-2 sm:hidden">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-2">
-            {t("common.stepOfTotal", { current: currentStep, total: steps.length }) ||
-              `Step ${currentStep} of ${steps.length}`}
+          <span className="text-[11px] font-semibold text-[var(--ink3)]">
+            {t("common.stepOfTotal", { current: currentStep, total: steps.length })}
           </span>
-          <span className="font-semibold text-nx-ink">{currentStepObj.title}</span>
+          <span className="font-semibold text-[var(--ink)]">{currentStepObj.title}</span>
         </div>
         <div
           role="progressbar"
           aria-valuenow={Math.round((currentStep / steps.length) * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Account setup progress"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-nx-raised"
+          aria-label={t("auth.accountSetup.onboardingStages")}
+          className="setup-progress-track"
         >
           <div
-            className="h-full rounded-full bg-nx-accent-fill transition-all duration-300"
+            className="setup-progress-fill"
             style={{ width: `${(currentStep / steps.length) * 100}%` }}
           />
         </div>
       </div>
 
-      {/* Desktop / Tablet view (>= sm): Full stepper with icons and titles */}
       <ol className="hidden items-center justify-between gap-2 sm:flex">
         {steps.map((step, idx) => {
           const isDone = currentStep > step.id || currentStep === 4;
@@ -93,36 +73,33 @@ export function StepProgressIndicator({
                   onClick={() => onStepClick?.(step.id)}
                   disabled={step.id > currentStep}
                   aria-current={isCurrent ? "step" : undefined}
-                  aria-label={`Step ${step.id}: ${step.title}`}
+                  aria-label={`${step.id}: ${step.title}`}
                   className={cn(
-                    "group flex h-auto w-full flex-col items-center gap-1.5 rounded-lg p-1.5 text-center transition-colors hover:bg-transparent focus-visible:shadow-nx-focus",
-                    step.id > currentStep ? "cursor-not-allowed opacity-40" : "cursor-pointer",
+                    "flex h-auto w-full flex-col items-center gap-1.5 rounded-lg p-1.5 text-center hover:bg-transparent",
+                    step.id > currentStep ? "cursor-not-allowed opacity-45" : "cursor-pointer",
                   )}
                 >
                   <div
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold transition-colors",
-                      isDone && !isCurrent
-                        ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
-                        : isCurrent
-                          ? "border-nx-accent bg-nx-accent-wash text-nx-accent"
-                          : "border-nx-line bg-nx-raised text-nx-ink-3",
+                      "setup-step-btn !h-8 !w-8 !rounded-full",
+                      isDone && !isCurrent && "done",
+                      isCurrent && "current",
                     )}
                   >
                     {isDone && !isCurrent ? (
-                      <Check className="h-4 w-4 stroke-[2.5]" />
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                     ) : (
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                   </div>
                   <span
                     className={cn(
-                      "text-xs transition-colors",
+                      "text-xs",
                       isCurrent
-                        ? "font-semibold text-nx-ink"
+                        ? "font-semibold text-[var(--ink)]"
                         : isDone
-                          ? "font-medium text-nx-ink-2"
-                          : "text-nx-ink-3",
+                          ? "font-medium text-[var(--ink2)]"
+                          : "text-[var(--ink3)]",
                     )}
                   >
                     {step.title}
@@ -131,12 +108,13 @@ export function StepProgressIndicator({
               </li>
               {idx < steps.length - 1 && (
                 <li
-                  className={cn(
-                    "mb-5 h-0.5 flex-1 rounded-full transition-colors",
-                    currentStep > steps[idx + 1].id || (currentStep > step.id && currentStep !== 1)
-                      ? "bg-nx-accent-fill"
-                      : "bg-nx-line",
-                  )}
+                  className="mb-5 h-0.5 flex-1 rounded-full"
+                  style={{
+                    background:
+                      currentStep > steps[idx + 1].id || (currentStep > step.id && currentStep !== 1)
+                        ? "var(--lime)"
+                        : "var(--line)",
+                  }}
                   aria-hidden="true"
                 />
               )}

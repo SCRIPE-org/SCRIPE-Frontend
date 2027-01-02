@@ -64,15 +64,15 @@ export function AuthLegalPageShell({ doc }: AuthLegalPageShellProps) {
   const isArabic = language === "ar";
   const isDark = resolvedTheme === "dark";
 
+  const effectiveActiveId = doc.sections.some((s) => s.id === activeId)
+    ? activeId
+    : (doc.sections[0]?.id ?? "");
+
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.title = `${doc.title} — ${BRAND.name}`;
     }
   }, [doc.title]);
-
-  useEffect(() => {
-    setActiveId(doc.sections[0]?.id ?? "");
-  }, [doc.id, doc.sections]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
@@ -214,7 +214,7 @@ export function AuthLegalPageShell({ doc }: AuthLegalPageShellProps) {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className={cn(activeId === section.id && "active")}
+                  className={cn(effectiveActiveId === section.id && "active")}
                   onClick={(e) => handleTocClick(e, section.id)}
                 >
                   <span className="tn">{idx + 1}</span>

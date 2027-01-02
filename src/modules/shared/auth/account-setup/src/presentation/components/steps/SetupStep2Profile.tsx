@@ -1,19 +1,16 @@
 "use client";
 
 import React from "react";
+import { ArrowLeft, ArrowRight, Mail, Sparkles, User } from "lucide-react";
 import { Label } from "@core/ui/label";
 import { Input } from "@core/ui/input";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { PhoneInput } from "@core/ui/phone-input";
-import { ArrowLeft, ArrowRight, Mail, Sparkles, User } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { AvatarUploader } from "../AvatarUploader";
 import type { useAccountSetupViewModel } from "../../viewmodels/useAccountSetupViewModel";
 
-/**
- * Documentation for module export
- */
 export interface SetupStep2ProfileProps {
   vm: ReturnType<typeof useAccountSetupViewModel>;
   hasCustomFields: boolean;
@@ -21,7 +18,7 @@ export interface SetupStep2ProfileProps {
 }
 
 /**
- * Step 2: Operator Profile Details, Avatar & Contact.
+ * Step 2: Operator Profile Details, Avatar & Contact on frosted Auth Campus surface.
  */
 export function SetupStep2Profile({
   vm,
@@ -32,7 +29,6 @@ export function SetupStep2Profile({
 
   return (
     <div className="space-y-5">
-      {/* Avatar Uploader Dropzone */}
       <AvatarUploader
         profileImageUrl={vm.profileImageUrl}
         name={userNameInitials}
@@ -41,11 +37,10 @@ export function SetupStep2Profile({
         error={vm.avatarError}
       />
 
-      {/* Name Fields: First Name & Last Name */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="user-first-name" className="text-xs font-medium">
-            {t("auth.accountSetup.firstName")} <span className="text-nx-danger">*</span>
+          <Label htmlFor="user-first-name" className="fl">
+            {t("auth.accountSetup.firstName")} <span className="text-[var(--err)]">*</span>
           </Label>
           <Input
             id="user-first-name"
@@ -57,7 +52,7 @@ export function SetupStep2Profile({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="user-last-name" className="text-xs font-medium">
+          <Label htmlFor="user-last-name" className="fl">
             {t("auth.accountSetup.lastName")}
           </Label>
           <Input
@@ -69,53 +64,51 @@ export function SetupStep2Profile({
         </div>
       </div>
 
-      {/* Contact Phone */}
       <div className="space-y-2">
-        <Label htmlFor="user-phone" className="text-xs font-medium">
+        <Label htmlFor="user-phone" className="fl">
           {t("auth.accountSetup.phoneNumber")}
         </Label>
         <PhoneInput value={vm.phoneNumber} onChange={vm.setPhoneNumber} defaultCountry="SA" />
       </div>
 
-      {/* Account Identity Credentials (Verified / Locked) */}
-      <div className="grid min-w-0 gap-3 rounded-xl border border-nx-line bg-nx-raised p-3 text-xs sm:grid-cols-2">
+      <div className="setup-recess grid min-w-0 gap-3 p-3.5 text-xs sm:grid-cols-2">
         <div className="min-w-0 space-y-1">
-          <span className="text-nx-ink-2">{t("auth.accountSetup.emailAddress")}</span>
-          <div className="flex min-w-0 items-center gap-1.5 font-medium text-nx-ink">
-            <Mail className="h-3.5 w-3.5 shrink-0 text-nx-ink-2" />
+          <span className="text-[var(--ink3)]">{t("auth.accountSetup.emailAddress")}</span>
+          <div className="flex min-w-0 items-center gap-1.5 font-medium text-[var(--ink)]">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--ink3)]" aria-hidden="true" />
             <span className="min-w-0 truncate">{vm.tokenData?.userEmail}</span>
-            <Badge variant="success" className="shrink-0 px-1 py-0 text-[10px]">
+            <Badge
+              variant="outline"
+              className="shrink-0 border-[var(--line2)] px-1.5 py-0 text-[10px] text-[var(--lime-text)]"
+            >
               {t("auth.accountSetup.verified")}
             </Badge>
           </div>
         </div>
 
         <div className="min-w-0 space-y-1">
-          <span className="text-nx-ink-2">{t("auth.accountSetup.username")}</span>
-          <div className="flex min-w-0 items-center gap-1.5 font-medium text-nx-ink">
-            <User className="h-3.5 w-3.5 shrink-0 text-nx-ink-2" />
+          <span className="text-[var(--ink3)]">{t("auth.accountSetup.username")}</span>
+          <div className="flex min-w-0 items-center gap-1.5 font-medium text-[var(--ink)]">
+            <User className="h-3.5 w-3.5 shrink-0 text-[var(--ink3)]" aria-hidden="true" />
             <span className="min-w-0 truncate font-mono">@{vm.tokenData?.username}</span>
           </div>
         </div>
       </div>
 
-      {/* Step 2 Actions */}
       <div className="flex items-center gap-3 pt-2">
         <Button
           type="button"
-          variant="outline"
-          size="lg"
-          className="flex-1 gap-1.5"
+          variant="ghost"
+          className="btn-ghost flex-1 gap-1.5"
           onClick={vm.goToPrevStep}
         >
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          <ArrowLeft className="ic auth-ic-flip" aria-hidden="true" />
           <span>{t("auth.accountSetup.back")}</span>
         </Button>
 
         <Button
           type="button"
-          size="lg"
-          className="flex-1 gap-1.5 font-semibold"
+          className="btn-lime w-auto flex-1 gap-1.5"
           disabled={!vm.isProfileValid}
           loading={vm.pageState === "activating"}
           onClick={vm.goToNextStep}
@@ -124,9 +117,9 @@ export function SetupStep2Profile({
             {hasCustomFields ? t("auth.accountSetup.next") : t("auth.accountSetup.completeSetup")}
           </span>
           {hasCustomFields ? (
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            <ArrowRight className="ic auth-ic-flip" aria-hidden="true" />
           ) : (
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="ic" aria-hidden="true" />
           )}
         </Button>
       </div>

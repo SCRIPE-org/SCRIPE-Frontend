@@ -1,50 +1,79 @@
 "use client";
 
 import React from "react";
-import Image from "@core/routing/image";
+import { ChevronDown, Moon, Sun } from "lucide-react";
 import { BRAND } from "@core/config/branding";
-import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
-import { ThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useTheme } from "@core/providers/theme-provider";
+import { Button } from "@core/ui/button";
+import { AuthCampusBackdrop } from "@modules/auth/core";
+import "../styles/account-setup-campus.css";
 
-/**
- * Documentation for module export
- */
+const SCRIPE_MARK_SRC = "/images/auth/scripe-mark-3d.webp";
+
 export interface PageWrapperProps {
   children: React.ReactNode;
 }
 
 /**
- * Full-screen branded page layout for onboarding and account activation screens.
+ * Full-screen Auth Campus layout for onboarding and account activation screens.
  */
 export function PageWrapper({ children }: PageWrapperProps) {
+  const { direction, language, setLanguage, t } = useI18n();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isArabic = language === "ar";
+  const isDark = resolvedTheme === "dark";
+
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center bg-nx-ground px-4 py-8 text-nx-ink selection:bg-nx-accent-wash sm:py-12">
-      <div className="absolute end-4 top-4 z-20 flex items-center gap-1 sm:end-6 sm:top-6">
-        <LanguageSwitcher />
-        <ThemeSwitcher />
-      </div>
+    <div
+      data-auth-campus=""
+      data-theme={resolvedTheme}
+      dir={direction}
+      className="setup-shell"
+    >
+      <AuthCampusBackdrop scene="lifecycle" />
 
-      <div className="mb-6 flex flex-col items-center gap-2">
-        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-nx-line bg-nx-surface p-1.5">
-          <Image
-            src="/brand/app-logo.svg"
-            alt={`${BRAND.name} Logo`}
-            width={48}
-            height={48}
-            priority
-            className="h-full w-full object-contain"
-          />
+      <header className="setup-topbar">
+        <div className="brand">
+          <img src={SCRIPE_MARK_SRC} alt={BRAND.name} decoding="async" />
+          <div className="bname">{BRAND.name}</div>
         </div>
-        <span className="text-xs font-semibold uppercase tracking-widest text-nx-ink-2">
-          {BRAND.name} OS
-        </span>
-      </div>
 
-      <main className="flex w-full flex-col items-center">{children}</main>
+        <fieldset className="tools m-0 border-0 p-0" aria-label={t("auth.a11y.topActionsLabel")}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="pill-btn lang-btn"
+            onClick={() => setLanguage(isArabic ? "en" : "ar")}
+            aria-label={t("auth.campus.switchLanguage")}
+          >
+            <span>{isArabic ? "عربي" : "EN"}</span>
+            <ChevronDown className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+          </Button>
 
-      <p className="mt-8 text-center text-[11px] font-medium text-nx-ink-3">
-        © {new Date().getFullYear()} {BRAND.name} — Sports Operations OS
-      </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="circle-btn theme-btn"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            aria-label={isDark ? t("auth.campus.switchToLight") : t("auth.campus.switchToDark")}
+            title={isDark ? t("auth.campus.switchToLight") : t("auth.campus.switchToDark")}
+          >
+            {isDark ? (
+              <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+            ) : (
+              <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+            )}
+          </Button>
+        </fieldset>
+      </header>
+
+      <main className="setup-main">{children}</main>
+
+      <footer className="setup-foot">
+        © {new Date().getFullYear()} {BRAND.name} — {t("auth.accountSetup.platformTagline")}
+      </footer>
     </div>
   );
 }
