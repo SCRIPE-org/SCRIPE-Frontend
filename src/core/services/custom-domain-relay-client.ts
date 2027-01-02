@@ -1,6 +1,7 @@
 "use client";
 
 import { appLogger } from "@core/common/logger";
+import { getActivePrincipalKey } from "@core/common/active-principal";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -191,6 +192,7 @@ export async function postCustomDomainSessionRelay<T>(
     mode !== "stop-impersonation" &&
     AUTHENTICATED_ESTABLISH_MODES.has(mode);
   const tenantId = shouldAttachTenantContext ? readTenantContextId() : null;
+  const requestPrincipalKey = getActivePrincipalKey();
   if (tenantId) {
     headers["X-Tenant-Context"] = tenantId;
   }
@@ -316,7 +318,14 @@ export async function postCustomDomainSessionRelay<T>(
       }
     }
 
-    if (response.status === 403 && errorCode && TENANT_CONTEXT_REJECTION_CODES.has(errorCode)) {
+    if (
+      response.status === 403 &&
+      errorCode &&
+      TENANT_CONTEXT_REJECTION_CODES.has(errorCode) &&
+      Boolean(tenantId) &&
+      readTenantContextId() === tenantId &&
+      getActivePrincipalKey() === requestPrincipalKey
+    ) {
       notifyTenantContextRejected();
     }
 

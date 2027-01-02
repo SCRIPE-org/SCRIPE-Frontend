@@ -233,22 +233,43 @@ function readStoredPrincipal(comparisonKey?: string): string | null | undefined 
   return persistedPrincipalKey(state) ?? pendingPrincipal(state, comparisonKey);
 }
 
-/** A login redirect or sibling tab cannot end another tab's in-flight verification or transition. */
+const MAX_PENDING_TRANSITION_AGE_MS = 30_000;
+
+function isFreshTransitionPrincipalId(principalId: string): boolean {
+  if (!principalId.startsWith("transition-")) return false;
+  const match = /^transition-(\d{13,})(?:-|$)/.exec(principalId);
+  if (!match) return false;
+  const createdAtMs = Number(match[1]);
+  if (!Number.isFinite(createdAtMs)) return false;
+  const ageMs = Date.now() - createdAtMs;
+  return ageMs >= 0 && ageMs <= MAX_PENDING_TRANSITION_AGE_MS;
+}
+
+/** A login redirect or sibling tab cannot end another tab's in-flight verification or fresh transition. */
 export function isSiblingWorkspaceRecoveryPending(): boolean {
   const pending = pendingWorkspaceHint(readStoredState());
   if (!pending) return false;
+  const parsed = pending.key ? parseActivePrincipalKey(pending.key) : null;
+  if (
+    parsed?.principalId.startsWith("transition-") &&
+    !isFreshTransitionPrincipalId(parsed.principalId)
+  ) {
+    return false;
+  }
   const activeKey = getActivePrincipalKey();
   if (!activeKey) return true;
   return pending.key !== null && pending.key !== activeKey;
 }
 
-/** True when shared storage holds another tab's in-flight impersonation/session transition marker. */
+/** True when shared storage holds another tab's fresh in-flight impersonation/session transition marker. */
 export function hasSiblingPendingTransition(): boolean {
   const pending = pendingWorkspaceHint(readStoredState());
   if (!pending?.key) return false;
   const parsed = parseActivePrincipalKey(pending.key);
   return Boolean(
-    parsed?.principalId.startsWith("transition-") && pending.key !== getActivePrincipalKey(),
+    parsed &&
+      isFreshTransitionPrincipalId(parsed.principalId) &&
+      pending.key !== getActivePrincipalKey(),
   );
 }
 

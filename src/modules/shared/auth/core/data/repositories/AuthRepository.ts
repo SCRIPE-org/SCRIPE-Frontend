@@ -19,7 +19,6 @@
  */
 import { secureTokenService } from "@core/common/secure-token-service";
 import {
-  clearActivePrincipalKey,
   detectPrincipalDivergence,
   hasSiblingPendingTransition,
   isSiblingWorkspaceRecoveryPending,
@@ -274,7 +273,6 @@ export class AuthRepository implements IAuthRepository {
       if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
         this.refreshMarkers.clear();
         resetSessionRefreshCoordinator();
-        clearActivePrincipalKey();
         clearAllLocalStorage();
         authBroadcast.broadcastLogout(scope);
         authBroadcast.setSessionInstanceId?.(null);

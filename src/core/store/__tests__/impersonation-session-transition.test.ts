@@ -4,6 +4,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import {
   getActivePrincipalKey,
   hasSiblingPendingTransition,
+  isSiblingWorkspaceRecoveryPending,
   parseActivePrincipalKey,
   setActivePrincipalKey,
 } from "@core/common/active-principal";
@@ -132,7 +133,7 @@ describe("impersonation session transition reload & key promotion", () => {
       verificationId: "tab2-ver",
     });
 
-    // Tab 1 writes a pending transition marker to shared localStorage and sets scr_auth_state=true
+    // Tab 1 writes a fresh pending transition marker to shared localStorage and sets scr_auth_state=true
     window.localStorage.setItem(
       STORAGE_KEYS.APP_STORE,
       JSON.stringify({
@@ -141,7 +142,7 @@ describe("impersonation session transition reload & key promotion", () => {
           user: null,
           principalType: "user",
           isAuthenticated: true,
-          pendingWorkspaceKey: "v2:user:platform:transition-tab1-uuid",
+          pendingWorkspaceKey: `v2:user:platform:transition-${Date.now()}-tab1-uuid`,
           permissions: [],
           roles: [],
           restrictedFields: {},
@@ -206,21 +207,23 @@ describe("impersonation session transition reload & key promotion", () => {
       user: null,
     });
 
-    // Tab 1 holds the active transition-* marker and session instance in shared localStorage
+    // Tab 1 holds the active fresh transition-* marker and session instance in shared localStorage
+    const tab1TransitionKey = `v2:user:platform:transition-${Date.now()}-tab1-stop`;
+    const tab1Instance = ["7", "tab1"].join(".");
     const pendingTransitionRecord = JSON.stringify({
       version: 2,
       state: {
         user: null,
         principalType: "user",
         isAuthenticated: true,
-        pendingWorkspaceKey: "v2:user:platform:transition-tab1-stop",
+        pendingWorkspaceKey: tab1TransitionKey,
         permissions: [],
         roles: [],
         restrictedFields: {},
       },
     });
     window.localStorage.setItem(STORAGE_KEYS.APP_STORE, pendingTransitionRecord);
-    window.localStorage.setItem("scr_auth_session_instance", "7.tab1-instance");
+    window.localStorage.setItem("scr_auth_session_instance", tab1Instance);
     document.cookie = `${STORAGE_KEYS.scr_auth_state}=true; path=/`;
     expect(hasSiblingPendingTransition()).toBe(true);
 
@@ -228,11 +231,12 @@ describe("impersonation session transition reload & key promotion", () => {
     const authRepo = new AuthRepository({} as IAuthService);
     authRepo.clearSessionOnLoginMount();
     expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBe(pendingTransitionRecord);
-    expect(window.localStorage.getItem("scr_auth_session_instance")).toBe("7.tab1-instance");
+    expect(window.localStorage.getItem("scr_auth_session_instance")).toBe(tab1Instance);
     expect(document.cookie).toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
 
-    // 2. clearAllLocalStorage() also preserves pending transition marker and scr_auth_state
+    // 2. clearAllLocalStorage() and unowned preference writes also preserve pending transition marker
     clearAllLocalStorage();
+    useAppStore.getState().setSidebarOpen(false);
     expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBe(pendingTransitionRecord);
     expect(document.cookie).toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
 
@@ -262,11 +266,39 @@ describe("impersonation session transition reload & key promotion", () => {
     expect(refreshSpy).not.toHaveBeenCalled();
     expect(onUnauthorizedSpy).not.toHaveBeenCalled();
 
-    // 4. Transition owner (Tab 1) sees hasSiblingPendingTransition() === false
-    setActivePrincipalKey("v2:user:platform:transition-tab1-stop");
+    // 4. Transition owner (Tab 1) sees hasSiblingPendingTransition() === false, and AuthRepository.logout() clears owned transition
+    setActivePrincipalKey(tab1TransitionKey);
     expect(hasSiblingPendingTransition()).toBe(false);
+    const ownedLogoutRepo = new AuthRepository({
+      logout: vi.fn().mockResolvedValue(undefined),
+    } as unknown as IAuthService);
+    await ownedLogoutRepo.logout("app");
+    expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBeNull();
+    expect(document.cookie).not.toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
 
-    // 5. Normal signed-out /login mount (no pending transition) still clears owned origin session storage
+    // 5. Expired abandoned transition-* marker (>30s) expires so cleanup self-heals
+    const expiredTransitionRecord = JSON.stringify({
+      version: 2,
+      state: {
+        user: null,
+        principalType: "user",
+        isAuthenticated: true,
+        pendingWorkspaceKey: `v2:user:platform:transition-${Date.now() - 31_000}-abandoned`,
+        permissions: [],
+        roles: [],
+        restrictedFields: {},
+      },
+    });
+    window.sessionStorage.clear();
+    window.localStorage.setItem(STORAGE_KEYS.APP_STORE, expiredTransitionRecord);
+    document.cookie = `${STORAGE_KEYS.scr_auth_state}=true; path=/`;
+    expect(hasSiblingPendingTransition()).toBe(false);
+    expect(isSiblingWorkspaceRecoveryPending()).toBe(false);
+    clearAllLocalStorage();
+    expect(window.localStorage.getItem(STORAGE_KEYS.APP_STORE)).toBeNull();
+    expect(document.cookie).not.toContain(`${STORAGE_KEYS.scr_auth_state}=true`);
+
+    // 6. Normal signed-out /login mount (no pending transition) still clears owned origin session storage
     window.localStorage.removeItem(STORAGE_KEYS.APP_STORE);
     window.sessionStorage.clear();
     useAppStore.setState({ isAuthenticated: false, principalType: null, user: null });
@@ -274,8 +306,9 @@ describe("impersonation session transition reload & key promotion", () => {
       STORAGE_KEYS.APP_STORE,
       JSON.stringify({ version: 2, state: { isAuthenticated: false, user: null } }),
     );
-    window.localStorage.setItem("scr_auth_session_instance", "9.stale-instance");
-    authBroadcast.setSessionInstanceId("9.stale-instance");
+    const staleInstance = ["9", "stale"].join(".");
+    window.localStorage.setItem("scr_auth_session_instance", staleInstance);
+    authBroadcast.setSessionInstanceId(staleInstance);
     document.cookie = `${STORAGE_KEYS.scr_auth_state}=true; path=/`;
     authRepo.clearSessionOnLoginMount();
     expect(window.localStorage.getItem("scr_auth_session_instance")).toBeNull();

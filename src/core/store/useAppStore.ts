@@ -12,6 +12,7 @@ import {
   ownsStoredLogin,
   type StoredLoginOwner,
   clearActivePrincipalKey,
+  hasSiblingPendingTransition,
   setActivePrincipalKey,
   persistedPrincipalKey,
   readPersistedAppPrincipalKey,
@@ -117,6 +118,7 @@ let rejectedInMemory: string | null = null;
 // Zustand writes synchronously. Preserve the pre-change identity until the
 // guarded write finishes, even if resetting the store clears the tab key.
 let writeOwner: (StoredLoginOwner & { rejecting?: boolean }) | undefined;
+let allowTransitionOverwrite = false;
 
 function recordMarker(key: string, verificationId?: string) {
   return verificationId ? JSON.stringify([key, verificationId]) : key;
@@ -240,42 +242,47 @@ export const useAppStore = create<AppState>()(
         if (isFreshLogin || !currentTabKey || isTransitionKey) {
           syncActivePrincipalKey({ principalType, tenantId: user.tenantId, principalId: user.id });
         }
-        set(() => {
-          const resolvedRoles =
-            roles && roles.length > 0 ? roles : Array.isArray(user.roles) ? user.roles : [];
-          const resolvedPermissions = Array.isArray(permissions)
-            ? permissions
-            : Array.isArray(user.permissions)
-              ? (user.permissions as PermissionCode[])
-              : [];
-          const resolvedRestrictedFields =
-            user.restrictedFields && !Array.isArray(user.restrictedFields)
-              ? (user.restrictedFields as Record<string, string[]>)
-              : {};
+        allowTransitionOverwrite = true;
+        try {
+          set(() => {
+            const resolvedRoles =
+              roles && roles.length > 0 ? roles : Array.isArray(user.roles) ? user.roles : [];
+            const resolvedPermissions = Array.isArray(permissions)
+              ? permissions
+              : Array.isArray(user.permissions)
+                ? (user.permissions as PermissionCode[])
+                : [];
+            const resolvedRestrictedFields =
+              user.restrictedFields && !Array.isArray(user.restrictedFields)
+                ? (user.restrictedFields as Record<string, string[]>)
+                : {};
 
-          return {
-            verificationId: globalThis.crypto?.randomUUID?.(),
-            user,
-            principalType,
-            isAuthenticated: true,
-            isAuthTransitioning: false,
-            permissions: resolvedPermissions,
-            roles: resolvedRoles,
-            restrictedFields: resolvedRestrictedFields,
-            // Never publish fresh grants before their policy or spread arbitrary caller state.
-            ...(isFreshLogin && policy
-              ? {
-                  requireMfaEnrollment: policy.requireMfaEnrollment,
-                  mustChangePassword: policy.mustChangePassword,
-                  tenantCode: policy.tenantCode,
-                  defaultRedirectPath: policy.defaultRedirectPath,
-                  subscriptionStatus: policy.subscriptionStatus,
-                  gracePhase: policy.gracePhase,
-                  editionName: policy.editionName,
-                }
-              : {}),
-          };
-        });
+            return {
+              verificationId: globalThis.crypto?.randomUUID?.(),
+              user,
+              principalType,
+              isAuthenticated: true,
+              isAuthTransitioning: false,
+              permissions: resolvedPermissions,
+              roles: resolvedRoles,
+              restrictedFields: resolvedRestrictedFields,
+              // Never publish fresh grants before their policy or spread arbitrary caller state.
+              ...(isFreshLogin && policy
+                ? {
+                    requireMfaEnrollment: policy.requireMfaEnrollment,
+                    mustChangePassword: policy.mustChangePassword,
+                    tenantCode: policy.tenantCode,
+                    defaultRedirectPath: policy.defaultRedirectPath,
+                    subscriptionStatus: policy.subscriptionStatus,
+                    gracePhase: policy.gracePhase,
+                    editionName: policy.editionName,
+                  }
+                : {}),
+            };
+          });
+        } finally {
+          allowTransitionOverwrite = false;
+        }
         rejectedInMemory = null;
         // Clear only after committing the verified user and persisting the new record.
         try {
@@ -307,30 +314,35 @@ export const useAppStore = create<AppState>()(
         const transitionId =
           typeof globalThis.crypto?.randomUUID === "function"
             ? globalThis.crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-        const transitionKey = `v2:${nextPrincipalType}:platform:transition-${transitionId}`;
+            : Math.random().toString(36).slice(2, 10);
+        const transitionKey = `v2:${nextPrincipalType}:platform:transition-${Date.now()}-${transitionId}`;
         writeAuthStateHintCookie(true);
         useSudoStore.getState().reset();
         usePatOneTimeSecretStore.getState().clearPendingReceipt();
         runSessionCleanupCallbacks();
         // Set transition marker AFTER cleanup callbacks so sweepers cannot erase the reload proof.
         setActivePrincipalKey(transitionKey);
-        set({
-          user: null,
-          principalType: nextPrincipalType,
-          isAuthenticated: true,
-          isAuthTransitioning: true,
-          permissions: [],
-          roles: [],
-          restrictedFields: {},
-          tenantCode: null,
-          subscriptionStatus: null,
-          gracePhase: null,
-          editionName: null,
-          mustChangePassword: false,
-          requireMfaEnrollment: false,
-          defaultRedirectPath: "/",
-        });
+        allowTransitionOverwrite = true;
+        try {
+          set({
+            user: null,
+            principalType: nextPrincipalType,
+            isAuthenticated: true,
+            isAuthTransitioning: true,
+            permissions: [],
+            roles: [],
+            restrictedFields: {},
+            tenantCode: null,
+            subscriptionStatus: null,
+            gracePhase: null,
+            editionName: null,
+            mustChangePassword: false,
+            requireMfaEnrollment: false,
+            defaultRedirectPath: "/",
+          });
+        } finally {
+          allowTransitionOverwrite = false;
+        }
       },
       logout: () => {
         const signedOutKey = persistedPrincipalKey(get()) ?? getActivePrincipalKey();
@@ -410,12 +422,16 @@ export const useAppStore = create<AppState>()(
             getItem: (name) => storage.getItem(name),
             removeItem: (name) => storage.removeItem(name),
             setItem: (name, value) => {
-              if (!writeOwner || ownsStoredLogin(writeOwner)) {
+              if (writeOwner) {
+                if (ownsStoredLogin(writeOwner)) {
+                  storage.setItem(name, value);
+                } else if (writeOwner.rejecting && writeOwner.key) {
+                  // A skipped write leaves the old record intact, including when
+                  // reads were temporarily unavailable. Never trust it on reload.
+                  rememberRejectedRecord(writeOwner.key, writeOwner.verificationId);
+                }
+              } else if (allowTransitionOverwrite || !hasSiblingPendingTransition()) {
                 storage.setItem(name, value);
-              } else if (writeOwner.rejecting && writeOwner.key) {
-                // A skipped write leaves the old record intact, including when
-                // reads were temporarily unavailable. Never trust it on reload.
-                rememberRejectedRecord(writeOwner.key, writeOwner.verificationId);
               }
             },
           };
