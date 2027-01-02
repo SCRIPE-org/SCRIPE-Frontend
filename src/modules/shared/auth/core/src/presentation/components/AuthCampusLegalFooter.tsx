@@ -65,10 +65,8 @@ export function AuthCampusLegalFooter({
       {!isPlatformMode ? (
         <div className="powered">
           <img src={SCRIPE_MARK_SRC} alt="" aria-hidden="true" decoding="async" />
-          <div>
-            <p className="p1">{t("auth.campus.poweredBy")}</p>
-            <p className="p2">{BRAND.name}</p>
-          </div>
+          <span className="p1">{t("auth.campus.poweredBy")}</span>
+          <span className="p2">{BRAND.name}</span>
         </div>
       ) : null}
 

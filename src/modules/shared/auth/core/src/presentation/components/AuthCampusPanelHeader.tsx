@@ -59,7 +59,9 @@ export function AuthCampusPanelHeader({
             <div className="tsub">{t("auth.campus.platformSubtitle")}</div>
           </>
         ) : (
-          <div className="tname">{displayName}</div>
+          <div className="tname" dir="auto" title={displayName}>
+            {displayName}
+          </div>
         )}
       </div>
 

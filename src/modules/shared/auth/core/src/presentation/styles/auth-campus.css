@@ -308,6 +308,18 @@ html.light [data-auth-campus] :focus-visible,
   outline-color: #6f9a06;
 }
 
+[data-auth-campus] input:focus-visible {
+  outline: none;
+  border-color: rgba(198, 255, 0, 0.85);
+  box-shadow: 0 0 0 3px rgba(198, 255, 0, 0.16);
+}
+
+html.light [data-auth-campus] input:focus-visible,
+[data-auth-campus][data-theme="light"] input:focus-visible {
+  border-color: #7aa80a;
+  box-shadow: 0 0 0 3px rgba(150, 200, 0, 0.22);
+}
+
 /* ---------- Scoped RTL typography & directional flipping ---------- */
 [dir="rtl"] [data-auth-campus],
 [data-auth-campus][dir="rtl"] {
@@ -702,8 +714,8 @@ html.light .auth-campus-stage[data-campus-scene="workspace"] .auth-campus-scrim,
 [data-auth-campus][data-theme="light"] .auth-campus-stage[data-campus-scene="account"] .auth-campus-scrim,
 [data-auth-campus][data-theme="light"] .auth-campus-stage[data-campus-scene="verify"] .auth-campus-scrim,
 [data-auth-campus][data-theme="light"] .auth-campus-stage[data-campus-scene="workspace"] .auth-campus-scrim {
-  background: linear-gradient(90deg, rgba(248, 250, 246, 0.62) 0%, rgba(248, 250, 246, 0.38) 42%, rgba(248, 250, 246, 0.12) 68%, rgba(248, 250, 246, 0.16) 100%),
-    linear-gradient(180deg, rgba(248, 250, 246, 0.34) 0%, transparent 24%, transparent 80%, rgba(248, 250, 246, 0.3) 100%);
+  background: linear-gradient(90deg, rgba(248, 250, 246, 0.86) 0%, rgba(248, 250, 246, 0.68) 42%, rgba(248, 250, 246, 0.24) 70%, rgba(248, 250, 246, 0.14) 100%),
+    linear-gradient(180deg, rgba(248, 250, 246, 0.38) 0%, transparent 24%, transparent 80%, rgba(248, 250, 246, 0.34) 100%);
 }
 
 html.light[dir="rtl"] .auth-campus-stage[data-campus-scene="account"] .auth-campus-scrim,
@@ -712,8 +724,8 @@ html.light[dir="rtl"] .auth-campus-stage[data-campus-scene="workspace"] .auth-ca
 [dir="rtl"] [data-auth-campus][data-theme="light"] .auth-campus-stage[data-campus-scene="account"] .auth-campus-scrim,
 [dir="rtl"] [data-auth-campus][data-theme="light"] .auth-campus-stage[data-campus-scene="verify"] .auth-campus-scrim,
 [dir="rtl"] [data-auth-campus][data-theme="light"] .auth-campus-stage[data-campus-scene="workspace"] .auth-campus-scrim {
-  background: linear-gradient(-90deg, rgba(248, 250, 246, 0.62) 0%, rgba(248, 250, 246, 0.38) 42%, rgba(248, 250, 246, 0.12) 68%, rgba(248, 250, 246, 0.16) 100%),
-    linear-gradient(180deg, rgba(248, 250, 246, 0.34) 0%, transparent 24%, transparent 80%, rgba(248, 250, 246, 0.3) 100%);
+  background: linear-gradient(-90deg, rgba(248, 250, 246, 0.86) 0%, rgba(248, 250, 246, 0.68) 42%, rgba(248, 250, 246, 0.24) 70%, rgba(248, 250, 246, 0.14) 100%),
+    linear-gradient(180deg, rgba(248, 250, 246, 0.38) 0%, transparent 24%, transparent 80%, rgba(248, 250, 246, 0.34) 100%);
 }
 
 html.light .auth-campus-stage[data-campus-scene="review"] .auth-campus-scrim,
@@ -1113,7 +1125,9 @@ html.light [data-auth-campus] .field input:hover,
 }
 
 [data-auth-campus] .field input:focus,
-[data-auth-campus] .auth-campus-input:focus {
+[data-auth-campus] .field input:focus-visible,
+[data-auth-campus] .auth-campus-input:focus,
+[data-auth-campus] .auth-campus-input:focus-visible {
   border-color: rgba(198, 255, 0, 0.85);
   background: rgba(6, 10, 14, 0.65);
   outline: none;
@@ -1668,6 +1682,11 @@ html.light [data-auth-campus] .login-left .fac,
   text-overflow: ellipsis;
 }
 
+[dir="rtl"] [data-auth-campus] .tenant-head .tname,
+[data-auth-campus][dir="rtl"] .tenant-head .tname {
+  text-align: right;
+}
+
 [data-auth-campus] .tenant-head .platform-name {
   font-family: var(--sans);
   font-size: 19px;
@@ -2115,10 +2134,12 @@ html.light [data-auth-campus] .sheet-row-sso,
   margin-top: 10px;
   padding-top: 10px;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   flex: none;
+  white-space: nowrap;
 }
 
 [data-auth-campus][data-auth-mode="tenant"] .powered {
@@ -3022,6 +3043,13 @@ html.light [data-auth-campus] .disc-top,
   font-size: clamp(15.5px, 1.05vw, 18px);
   margin-top: 16px;
   max-width: 62ch;
+}
+
+html.light [data-auth-campus] .disc-main .dsub,
+[data-auth-campus][data-theme="light"] .disc-main .dsub {
+  color: #1d2f42;
+  font-weight: 500;
+  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.9);
 }
 
 [data-auth-campus] .disc-cards {
