@@ -6,6 +6,7 @@ import { AuthService } from "../../../../core/data/services/AuthService";
 import { AUTH_CORE_ENDPOINTS } from "../../../../core/data/services/auth-core.endpoints";
 import { PasskeyPrompt } from "../components/PasskeyPrompt";
 import { CredentialsForm } from "../components/CredentialsForm";
+import { MoreWaysSheet } from "../components/MoreWaysSheet";
 
 const { mockBeginPasskeyAuth, mockVerifyPasskeyAuth, mockAssertPasskey, mockIsWebAuthnAvailable } =
   vi.hoisted(() => ({
@@ -167,28 +168,46 @@ describe("Passkey Sign-In Contract & Components", () => {
     });
   });
 
-  it("CredentialsForm exposes login-passkey-chip testid when passkey sign-in is enabled", () => {
-    const onSwitchToPasskey = vi.fn();
+  it("CredentialsForm exposes more-ways trigger and MoreWaysSheet exposes passkey row", () => {
+    const onOpenMoreWays = vi.fn();
+    const onSelectPasskey = vi.fn();
     render(
-      <CredentialsForm
-        formData={{ identifier: "user@test.com", password: "", staySignedIn: false }}
-        showPassword={false}
-        isLoading={false}
-        isFormValid={false}
-        error=""
-        shakeKey={0}
-        isRTL={false}
-        updateField={vi.fn()}
-        togglePasswordVisibility={vi.fn()}
-        handleLogin={vi.fn()}
-        onSwitchToPasskey={onSwitchToPasskey}
-      />,
+      <>
+        <CredentialsForm
+          formData={{ identifier: "user@test.com", password: "", staySignedIn: false }}
+          showPassword={false}
+          isLoading={false}
+          isFormValid={false}
+          error=""
+          shakeKey={0}
+          isRTL={false}
+          updateField={vi.fn()}
+          togglePasswordVisibility={vi.fn()}
+          handleLogin={vi.fn()}
+          onOpenMoreWays={onOpenMoreWays}
+        />
+        <MoreWaysSheet
+          open={true}
+          onClose={vi.fn()}
+          isPlatformMode={true}
+          overflowProviders={[]}
+          onSelectProvider={vi.fn()}
+          onSelectPasskey={onSelectPasskey}
+          onSelectMagicLink={vi.fn()}
+          onSelectPhoneOtp={vi.fn()}
+          onSelectQrLogin={vi.fn()}
+          onSelectEnterpriseSso={vi.fn()}
+        />
+      </>,
     );
 
-    const passkeyChip = screen.getByTestId("login-passkey-chip");
-    expect(passkeyChip).toBeInTheDocument();
-    fireEvent.click(passkeyChip);
-    expect(onSwitchToPasskey).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId("more-ways-trigger"));
+    expect(onOpenMoreWays).toHaveBeenCalledTimes(1);
+
+    const passkeyRow = screen.getByTestId("more-ways-passkey");
+    expect(passkeyRow).toBeInTheDocument();
+    fireEvent.click(passkeyRow);
+    expect(onSelectPasskey).toHaveBeenCalledTimes(1);
   });
 
   it("PasskeyPrompt routes hybrid Requires2FA verification directly to onTwoFactorRequired without invoking onSuccess (FE-HIGH-05)", async () => {

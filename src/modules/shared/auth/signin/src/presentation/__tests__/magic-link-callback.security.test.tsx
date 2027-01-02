@@ -173,7 +173,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     expect(screen.getByTestId("login-reset-success-banner")).toHaveTextContent(
       "auth.resetPasswordBannerTitle",
     );
-    const forgotLink = screen.getByRole("link", { name: "auth.forgotPassword" });
+    const forgotLink = screen.getByRole("link", { name: "signinCampus.forgotPassword" });
     expect(forgotLink).toHaveAttribute(
       "href",
       "/forgot-password?email=user%40ahly.club&_tenant=AHLY",

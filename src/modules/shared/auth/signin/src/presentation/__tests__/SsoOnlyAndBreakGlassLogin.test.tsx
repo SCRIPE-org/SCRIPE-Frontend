@@ -132,7 +132,7 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
 
     expect(screen.getByText("auth.ssoOnly.title")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /auth\.sso\.signInWithProvider/i }),
+      screen.getByRole("button", { name: /Sign in with Okta/i }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("break-glass-login-form")).not.toBeInTheDocument();
 
