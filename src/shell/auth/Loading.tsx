@@ -28,7 +28,10 @@ export default function AuthLoading() {
         className="auth-campus-panel flex items-center gap-3.5 rounded-2xl px-6 py-4"
       >
         <span className="spinner" aria-hidden="true" />
-        <span className="text-sm font-medium text-[var(--ink2)]">{loadingLabel}</span>
+        <span className="sr-only">{loadingLabel}</span>
+        <span className="text-sm font-medium text-[var(--ink2)]" aria-hidden="true">
+          {loadingLabel}
+        </span>
       </output>
     </div>
   );

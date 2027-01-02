@@ -42,15 +42,14 @@ describe("SCRIPE-1121 accessibility residuals", () => {
     const h1s = container.querySelectorAll("h1");
     expect(h1s).toHaveLength(1);
     expect(container.querySelector("main h1")).toBe(h1s[0]);
-    expect(h1s[0]).toHaveTextContent("auth.signInHeading");
-    expect(container.querySelectorAll(".hidden.lg\\:flex h1")).toHaveLength(0);
-    expect(container.querySelectorAll(".lg\\:hidden h1")).toHaveLength(0);
-    expect(container.querySelector(".hidden.lg\\:flex p")).toHaveTextContent(
-      "Sign in to workspace",
-    );
-    expect(container.querySelector(".lg\\:hidden p.login-heading")).toHaveTextContent(
-      "SCRIPE Club",
-    );
+    expect(h1s[0]).toHaveTextContent("signinCampus.welcomeBack");
+    expect(container.querySelectorAll(".login-left h1")).toHaveLength(0);
+    expect(container.querySelectorAll(".tenant-head h1")).toHaveLength(0);
+    const heroParagraphText = Array.from(container.querySelectorAll(".login-left p"))
+      .map((el) => el.textContent?.trim() ?? "")
+      .join(" ");
+    expect(heroParagraphText).toMatch(/sign in to workspace/i);
+    expect(container.querySelector(".tenant-head .tname")).toHaveTextContent("SCRIPE Club");
   });
 
   it("uses crud.kanban.stageCount for Arabic dual and zero grammar in KanbanBoardStatusBar", () => {

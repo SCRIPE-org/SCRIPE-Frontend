@@ -42,7 +42,7 @@ describe("Loading accessibility & inline HTML5 phrasing validity", () => {
     const srOnly = container.querySelector(".sr-only");
     expect(srOnly).toHaveTextContent("Loading...");
 
-    const decorativeDots = container.querySelector('[aria-hidden="true"]');
+    const decorativeDots = status.querySelector('[aria-hidden="true"]');
     expect(decorativeDots).not.toBeNull();
     expect(decorativeDots?.tagName).toBe("SPAN");
     expect(status.querySelector("div")).toBeNull();
