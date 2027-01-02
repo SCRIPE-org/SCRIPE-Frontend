@@ -1076,6 +1076,13 @@ html.light [data-auth-campus] .circle-btn:hover,
   transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.15s var(--ease);
 }
 
+[dir="rtl"] [data-auth-campus] .field input[dir="ltr"],
+[data-auth-campus][dir="rtl"] .field input[dir="ltr"] {
+  padding-left: 48px;
+  padding-right: 16px;
+  text-align: right;
+}
+
 [data-auth-campus] .field.pad-start input {
   padding-inline-start: 48px;
   padding-inline-end: 48px;
@@ -1677,6 +1684,14 @@ html.light [data-auth-campus] .login-left .fac,
   text-transform: uppercase;
   font-weight: 650;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 420px) {
+  [data-auth-campus] .tenant-head .tsub {
+    letter-spacing: 0.04em;
+  }
 }
 
 [data-auth-campus] .tenant-head .tools {
