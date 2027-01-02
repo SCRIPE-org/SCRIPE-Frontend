@@ -35,7 +35,8 @@ export function FormOptions({
           }}
           disabled={disabled}
           aria-label={t("signinCampus.staySignedIn30")}
-          className="h-5 w-5 border-nx-line-hi data-[state=checked]:border-nx-accent-fill data-[state=checked]:bg-nx-accent-fill data-[state=checked]:text-nx-on-fill"
+          style={{ borderColor: staySignedIn ? undefined : "var(--line2)" }}
+          className="h-5 w-5 data-[state=checked]:border-nx-accent-fill data-[state=checked]:bg-nx-accent-fill data-[state=checked]:text-nx-on-fill"
         />
         <Label htmlFor={staySignedInId} className="cursor-pointer select-none text-inherit">
           {t("signinCampus.staySignedIn30")}

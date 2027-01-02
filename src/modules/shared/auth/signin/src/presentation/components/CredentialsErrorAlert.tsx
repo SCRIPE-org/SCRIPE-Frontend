@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import { AlertTriangle } from "lucide-react";
 
 /**
- * Documentation for module export
+ * Props for {@link CredentialsErrorAlert}.
  */
 export interface CredentialsErrorAlertProps {
   error: string;
@@ -35,9 +36,7 @@ export function CredentialsErrorAlert({
       }}
       {...(errorAnnounce ? { "aria-live": "assertive" as const, "aria-atomic": "true" } : {})}
     >
-      <span className="mt-0.5 shrink-0" aria-hidden="true">
-        ⚠
-      </span>
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p className="text-[13px] font-medium leading-snug">
         {error.startsWith("auth.") ? t(error) : error}
       </p>

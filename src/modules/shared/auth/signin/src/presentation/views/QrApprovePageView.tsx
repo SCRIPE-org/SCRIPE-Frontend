@@ -1,63 +1,62 @@
 "use client";
 
 import { Suspense } from "react";
+import { BRAND } from "@core/config/branding";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useTheme } from "@core/providers/theme-provider";
+import { AuthCampusBackdrop } from "@modules/auth/core";
 import { QrApprovePageContent } from "../components/QrApprovePageContent";
+import "../styles/signin-campus.css";
+
+const SCRIPE_MARK_SRC = "/images/auth/scripe-mark-3d.webp";
 
 /**
- * QrApprovePageView — Top-level wrapper for the QR approval page.
- *
- * This page is loaded on mobile when the user scans a QR code.
- * The URL contains ?session=<sessionId> which is extracted by QrApprovePageContent.
- *
- * Layout: Centered card on dark Vault background — auth aesthetic.
- * No authentication required (the page is public — session ID IS the authentication credential).
+ * QrApprovePageView — Top-level Auth Campus wrapper for the QR approval page.
  */
 export function QrApprovePageView() {
+  const { direction } = useI18n();
+  const { resolvedTheme } = useTheme();
+
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-nx-ground p-4 text-nx-ink">
-      <div
-        className="w-full max-w-sm overflow-hidden rounded-2xl border"
-        style={{
-          background: "var(--sx-card-bg, var(--nx-surface))",
-          borderColor: "var(--sx-card-border, var(--nx-line))",
-        }}
-      >
-        {/* Brand header */}
+    <div
+      data-auth-campus=""
+      data-auth-mode="platform"
+      data-theme={resolvedTheme}
+      dir={direction}
+      className="screen auth-campus-fixed items-center justify-center px-4"
+    >
+      <AuthCampusBackdrop scene="lifecycle" />
+      <main className="auth-campus-panel lifecycle-panel w-full max-w-sm overflow-hidden p-0 text-start">
         <div
-          className="border-b px-6 py-4 text-center"
-          style={{ borderColor: "var(--sx-card-border, var(--nx-line))" }}
+          className="flex items-center justify-center gap-2.5 border-b px-6 py-4"
+          style={{ borderColor: "var(--line)" }}
         >
-          <p
-            className="text-xs font-medium uppercase tracking-widest"
-            style={{ color: "var(--sx-text-faint, var(--nx-ink-3))" }}
-          >
-            SCRIPE
+          <img src={SCRIPE_MARK_SRC} alt={BRAND.name} className="h-6 w-6 object-contain" />
+          <p className="text-xs font-semibold uppercase tracking-[0.28em]" style={{ color: "var(--ink2)" }}>
+            {BRAND.name}
           </p>
         </div>
 
-        {/* Main content */}
         <div className="p-6">
           <Suspense fallback={<QrApproveLoadingState />}>
             <QrApprovePageContent />
           </Suspense>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
-
-// ─── Loading skeleton ──────────────────────────────────────────────────────────
 
 function QrApproveLoadingState() {
   return (
     <div className="space-y-4 text-center">
-      <div className="mx-auto h-14 w-14 animate-pulse rounded-2xl bg-nx-raised motion-reduce:animate-none" />
-      <div className="mx-auto h-5 w-2/3 animate-pulse rounded bg-nx-raised motion-reduce:animate-none" />
-      <div className="mx-auto h-4 w-1/2 animate-pulse rounded bg-nx-raised motion-reduce:animate-none" />
-      <div className="mx-auto h-24 animate-pulse rounded-lg bg-nx-raised motion-reduce:animate-none" />
+      <div className="mx-auto h-14 w-14 rounded-2xl" style={{ background: "rgba(255,255,255,0.06)" }} />
+      <div className="mx-auto h-5 w-2/3 rounded" style={{ background: "rgba(255,255,255,0.06)" }} />
+      <div className="mx-auto h-4 w-1/2 rounded" style={{ background: "rgba(255,255,255,0.05)" }} />
+      <div className="mx-auto h-24 rounded-lg" style={{ background: "rgba(255,255,255,0.05)" }} />
       <div className="flex gap-3">
-        <div className="h-12 flex-1 animate-pulse rounded-xl bg-destructive/10 motion-reduce:animate-none" />
-        <div className="h-12 flex-1 animate-pulse rounded-xl bg-nx-accent-wash motion-reduce:animate-none" />
+        <div className="h-12 flex-1 rounded-xl bg-destructive/10" />
+        <div className="h-12 flex-1 rounded-xl bg-nx-accent-wash" />
       </div>
     </div>
   );

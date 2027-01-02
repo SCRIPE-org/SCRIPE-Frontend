@@ -69,7 +69,7 @@ export function QrSignInView({ onSuccess, onBack, isRTL, tenantId }: QrSignInVie
         <div className={isExpired ? "qr-tile expired" : "qr-tile"}>
           {vm.isCreating ? (
             <div
-              className="animate-pulse rounded-lg"
+              className="rounded-lg"
               style={{ width: 190, height: 190, background: "rgba(18, 26, 14, 0.08)" }}
             />
           ) : (

@@ -12,6 +12,8 @@ import type { LoginLayoutProps } from "./layout-types";
 
 /**
  * Renders the Auth Campus split shell for sign-in and secondary auth method steps.
+ * `topActions` (skip-to-content link) renders outside `.login-panel` so mobile/tablet
+ * overflow rules never leave the skip link permanently visible inside the card.
  */
 export function VaultLayout({
   branding,
@@ -29,21 +31,23 @@ export function VaultLayout({
   const isCompact = compact ?? loginStep !== "credentials";
 
   return (
-    <AuthCampusSplitShell
-      scene="login"
-      mode={isPlatformMode ? "platform" : "tenant"}
-      logoSrc={logoSrc}
-      companyName={companyName}
-      headline={branding?.loginHeadline ?? null}
-      subtitle={branding?.loginSubtitle ?? null}
-      termsOfServiceUrl={termsOfServiceUrl}
-      privacyPolicyUrl={privacyPolicyUrl}
-      compact={isCompact}
-      stateKey={loginStep}
-      overlay={overlay}
-    >
+    <>
       {topActions}
-      <div className="login-stage">{formContent}</div>
-    </AuthCampusSplitShell>
+      <AuthCampusSplitShell
+        scene="login"
+        mode={isPlatformMode ? "platform" : "tenant"}
+        logoSrc={logoSrc}
+        companyName={companyName}
+        headline={branding?.loginHeadline ?? null}
+        subtitle={branding?.loginSubtitle ?? null}
+        termsOfServiceUrl={termsOfServiceUrl}
+        privacyPolicyUrl={privacyPolicyUrl}
+        compact={isCompact}
+        stateKey={loginStep}
+        overlay={overlay}
+      >
+        <div className="login-stage">{formContent}</div>
+      </AuthCampusSplitShell>
+    </>
   );
 }

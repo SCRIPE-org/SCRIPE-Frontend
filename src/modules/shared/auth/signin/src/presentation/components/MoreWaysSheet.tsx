@@ -89,6 +89,7 @@ export function MoreWaysSheet({
   onSelectEnterpriseSso,
 }: MoreWaysSheetProps) {
   const { t } = useI18n();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
 
@@ -113,6 +114,24 @@ export function MoreWaysSheet({
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => !el.hasAttribute("hidden") && el.getAttribute("aria-hidden") !== "true");
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -133,7 +152,13 @@ export function MoreWaysSheet({
         tabIndex={-1}
         onClick={onClose}
       />
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="more-ways-title">
+      <div
+        ref={dialogRef}
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="more-ways-title"
+      >
         <div className="sheet-head">
           <div>
             <h2 id="more-ways-title">{t("signinCampus.moreWays.title")}</h2>

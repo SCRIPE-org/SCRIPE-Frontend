@@ -199,7 +199,14 @@ describe("Auth Campus Login Modes, Sheet, SSO Discovery & HRD", () => {
     expect(trigger).toHaveFocus();
 
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole("button", { name: "signinCampus.moreWays.close" }));
+    const closeBtn = screen.getByRole("button", { name: "signinCampus.moreWays.close" });
+    const lastRow = screen.getByTestId("more-ways-enterprise-sso");
+    closeBtn.focus();
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(lastRow).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(closeBtn).toHaveFocus();
+    fireEvent.click(closeBtn);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

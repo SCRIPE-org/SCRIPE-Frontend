@@ -137,7 +137,7 @@ export function SsoOnlyCredentialsPanel({
           {[1, 2].map((i) => (
             <div
               key={i}
-              className="h-[54px] w-full animate-pulse rounded-[14px]"
+              className="h-[54px] w-full rounded-[14px]"
               style={{ background: "rgba(255,255,255,0.05)" }}
             />
           ))}

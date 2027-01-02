@@ -181,8 +181,7 @@ export function LoginView() {
             {[0, 150, 300].map((delay) => (
               <div
                 key={delay}
-                className="h-2 w-2 animate-pulse rounded-full bg-nx-ink-3 motion-reduce:animate-none"
-                style={{ animationDelay: `${delay}ms` }}
+                className="h-2 w-2 rounded-full bg-nx-ink-3 opacity-60"
               />
             ))}
           </div>
