@@ -102,7 +102,7 @@ export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
       subtitle={branding?.loginSubtitle}
       termsOfServiceUrl={branding?.termsOfServiceUrl}
       privacyPolicyUrl={branding?.privacyPolicyUrl}
-      compact={vm.step !== "request"}
+      compact={true}
       stateKey={`${mode}:${vm.step}`}
     >
       <div className="recovery-body">

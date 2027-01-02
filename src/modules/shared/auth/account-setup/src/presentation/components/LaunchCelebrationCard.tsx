@@ -111,7 +111,9 @@ export function LaunchCelebrationCard({
                 </Badge>
               )}
             </div>
-            <p className="truncate text-xs text-[var(--ink3)]">{userEmail}</p>
+            <p className="truncate text-xs text-[var(--ink3)]">
+              <bdi dir="ltr">{userEmail}</bdi>
+            </p>
           </div>
         </div>
 

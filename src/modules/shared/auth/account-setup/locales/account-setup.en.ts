@@ -62,7 +62,7 @@ export const en = {
       confidentialField: "Confidential Attribute",
       noAttributesNeeded: "No additional compliance attributes are required for your profile.",
       allAttributesComplete: "All compliance attributes are satisfied.",
-      welcomeTitle: "Welcome to {{tenant}}!",
+      welcomeTitle: "Welcome to {{tenant}}",
       welcomeSubtitle: "Your operator account has been successfully configured and activated.",
       superUserRole: "Tenant Super User",
       roleBadge: "Super User",

@@ -61,7 +61,7 @@ export const ar = {
       confidentialField: "بيانات سرية",
       noAttributesNeeded: "لا توجد حقول امتثال إضافية مطلوبة لملفك الشخصي.",
       allAttributesComplete: "تم استيفاء جميع بيانات الامتثال المطلوبة.",
-      welcomeTitle: "مرحباً بك في {{tenant}}!",
+      welcomeTitle: "مرحباً بك في {{tenant}}",
       welcomeSubtitle: "تم تكوين وتفعيل حساب المشرف بنجاح وهو جاهز للاستخدام.",
       superUserRole: "مدير النظام الأعلى للمؤسسة",
       roleBadge: "مشرف عام",
