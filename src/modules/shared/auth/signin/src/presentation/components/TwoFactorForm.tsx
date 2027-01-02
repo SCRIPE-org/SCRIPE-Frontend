@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { ArrowLeft, KeyRound, ShieldCheck } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { ShieldCheck, KeyRound, ArrowLeft, ArrowRight } from "lucide-react";
-import { OtpInputField } from "@core/ui/otp-input-field";
+import { AuthOtpInput, AuthSecurityNote } from "@modules/auth/core";
 
 interface TwoFactorFormProps {
   twoFactorCode: string;
@@ -21,8 +21,8 @@ interface TwoFactorFormProps {
 }
 
 /**
- * Presentation UI component rendering the two factor form.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Auth Campus two-factor authentication form using `AuthOtpInput` (3+3 cells)
+ * with a clean backup-code toggle.
  */
 export function TwoFactorForm({
   twoFactorCode,
@@ -36,151 +36,106 @@ export function TwoFactorForm({
   goBackToCredentials,
 }: TwoFactorFormProps) {
   const { t } = useI18n();
+  const translatedError = error ? (error.startsWith("auth.") ? t(error as any) : error) : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* ── Icon & heading ──────────────────────────────── */}
-      <div className="text-center">
-        <div
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
-          style={{
-            background: "var(--sx-accent-soft, rgba(198,255,0,.1))",
-            border: "1px solid var(--sx-accent-soft-border, rgba(198,255,0,.3))",
-          }}
-        >
-          <ShieldCheck
-            className="h-7 w-7"
-            style={{ color: "var(--sx-accent-text, hsl(var(--primary)))" }}
-          />
-        </div>
-        <h1
-          className="text-[22px] font-semibold leading-tight tracking-[-0.025em]"
-          style={{ color: "var(--sx-text, hsl(var(--foreground)))" }}
-        >
-          {t("auth.twoFactor.title")}
-        </h1>
-        <p
-          className="mt-1.5 text-[13px] leading-relaxed"
-          style={{ color: "var(--sx-text-mute, hsl(var(--muted-foreground)))" }}
-        >
+    <div className="login-state" data-state="two-factor" dir={isRTL ? "rtl" : "ltr"}>
+      <button
+        type="button"
+        className="state-back"
+        onClick={goBackToCredentials}
+        disabled={isVerifying2FA}
+      >
+        <ArrowLeft className="ic flip" aria-hidden="true" />
+        <span>{t("signinCampus.backToPassword")}</span>
+      </button>
+
+      <div className="state-view state-center">
+        <span className="ring-ic">
+          <ShieldCheck className="ic h-6 w-6" aria-hidden="true" />
+        </span>
+
+        <h1>{t("auth.twoFactor.title")}</h1>
+        <p className="state-sub">
           {useBackupCode ? t("auth.twoFactor.enterBackupCode") : t("auth.twoFactor.enterAuthCode")}
         </p>
-      </div>
 
-      {/* ── Error ───────────────────────────────────────── */}
-      {error && (
-        <div
-          className="sx-shake rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3"
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-        >
-          <p className="text-center text-[13px] font-medium text-destructive">
-            {error.startsWith("auth.") ? t(error as any) : error}
-          </p>
-        </div>
-      )}
-
-      {/* ── OTP input or backup code ─────────────────────── */}
-      {useBackupCode ? (
-        <div className="space-y-2">
-          <Label
-            htmlFor="backup-code"
-            className="block text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: "var(--sx-text-mute, hsl(var(--muted-foreground)))" }}
-          >
-            {t("auth.twoFactor.backupCode")}
-          </Label>
-          <Input
-            id="backup-code"
-            type="text"
-            value={twoFactorCode}
-            onChange={(e) => setTwoFactorCode(e.target.value)}
-            placeholder="XXXX-XXXX"
-            className="h-14 rounded-xl border text-center font-mono text-lg tracking-[0.25em] shadow-none transition-all"
-            style={{ direction: "ltr" }}
-            disabled={isVerifying2FA}
-            autoFocus
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && twoFactorCode.trim()) handleVerify2FA();
-            }}
-          />
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-3" dir="ltr">
-          <OtpInputField
-            id="two-factor-code"
-            value={twoFactorCode}
-            onChange={setTwoFactorCode}
-            onComplete={handleVerify2FA}
-            variant="vault"
-            disabled={isVerifying2FA}
-            aria-invalid={Boolean(error)}
-          />
-          <p
-            className="text-[12px]"
-            style={{ color: "var(--sx-text-faint, hsl(var(--muted-foreground)/0.5))" }}
-          >
-            {t("auth.twoFactor.autoSubmitHint")}
-          </p>
-        </div>
-      )}
-
-      {/* ── Verify button ────────────────────────────────── */}
-      <Button
-        type="button"
-        disabled={isVerifying2FA || !twoFactorCode.trim()}
-        onClick={handleVerify2FA}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-semibold text-nx-on-fill shadow-none transition-colors disabled:pointer-events-none disabled:opacity-50"
-      >
-        {isVerifying2FA ? (
-          <>
-            <span
-              className="sx-spin1 inline-block h-[18px] w-[18px] rounded-full border-2 border-nx-on-fill border-t-transparent opacity-80"
-              aria-hidden="true"
-            />
-            {t("auth.twoFactor.verifying")}
-          </>
+        {useBackupCode ? (
+          <div className="w-full text-start">
+            <Label htmlFor="backup-code" className="fl">
+              {t("auth.twoFactor.backupCode")}
+            </Label>
+            <div className={translatedError ? "field field-error" : "field"}>
+              <Input
+                id="backup-code"
+                type="text"
+                dir="ltr"
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                placeholder="XXXX-XXXX"
+                className="text-center font-mono text-lg tracking-[0.2em]"
+                disabled={isVerifying2FA}
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && twoFactorCode.trim()) handleVerify2FA();
+                }}
+              />
+            </div>
+            {translatedError && (
+              <p className="msg err" role="alert" aria-live="assertive">
+                {translatedError}
+              </p>
+            )}
+          </div>
         ) : (
-          <>{t("auth.twoFactor.verify")}</>
+          <div className="w-full">
+            <AuthOtpInput
+              idPrefix="two-factor-code"
+              value={twoFactorCode}
+              onChange={setTwoFactorCode}
+              onComplete={handleVerify2FA}
+              size="sm"
+              disabled={isVerifying2FA}
+              error={translatedError}
+              autoFocus
+              ariaLabel={t("auth.twoFactor.title")}
+            />
+          </div>
         )}
-      </Button>
 
-      {/* ── Secondary actions ─────────────────────────────── */}
-      <div
-        className="flex flex-col items-center gap-2 border-t pt-4"
-        style={{ borderColor: "var(--sx-chip-border, hsl(var(--border)))" }}
-      >
         <Button
-          variant="ghost"
           type="button"
-          className="flex items-center gap-2 text-[13px] font-medium transition-colors"
-          style={{ color: "var(--sx-text-mute, hsl(var(--muted-foreground)))" }}
-          onClick={toggleBackupCode}
+          disabled={isVerifying2FA || !twoFactorCode.trim()}
+          onClick={handleVerify2FA}
+          className="auth-campus-btn-lime signin-btn"
         >
-          <KeyRound
-            className="h-3.5 w-3.5"
-            style={{ color: "var(--sx-accent-text, hsl(var(--primary)))" }}
-            aria-hidden="true"
-          />
-          {useBackupCode ? t("auth.twoFactor.useAuthenticator") : t("auth.twoFactor.useBackupCode")}
+          {isVerifying2FA ? (
+            <>
+              <span
+                className="sx-spin1 inline-block h-4 w-4 rounded-full border-2 border-current border-t-transparent opacity-80"
+                aria-hidden="true"
+              />
+              <span>{t("auth.twoFactor.verifying")}</span>
+            </>
+          ) : (
+            <span>{t("auth.twoFactor.verify")}</span>
+          )}
         </Button>
 
         <Button
           variant="ghost"
           type="button"
-          className="flex items-center gap-1.5 text-[12px] transition-colors disabled:pointer-events-none disabled:opacity-50"
-          style={{ color: "var(--sx-text-faint, hsl(var(--muted-foreground)/0.6))" }}
-          onClick={goBackToCredentials}
+          className="btn-ghost state-action"
+          onClick={toggleBackupCode}
           disabled={isVerifying2FA}
         >
-          {isRTL ? (
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          ) : (
-            <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-          )}
-          {t("auth.twoFactor.backToLogin")}
+          <KeyRound className="ic h-4 w-4" aria-hidden="true" />
+          <span>
+            {useBackupCode ? t("auth.twoFactor.useAuthenticator") : t("auth.twoFactor.useBackupCode")}
+          </span>
         </Button>
+
+        <AuthSecurityNote>{t("signinCampus.methods.twoFactorNote")}</AuthSecurityNote>
       </div>
     </div>
   );
