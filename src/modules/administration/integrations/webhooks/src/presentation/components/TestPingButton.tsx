@@ -10,6 +10,7 @@ import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { cn } from "@core/common/utils";
+import { webhookTestFailureKey } from "../webhookTestOutcome";
 import type { WebhookTestResult } from "../../domain/entities/Webhook";
 import { CheckCircle2, Clock, Send, XCircle } from "lucide-react";
 
@@ -76,7 +77,7 @@ export function TestPingButton({ onTest, isTesting, testResult, onDismiss }: Tes
                 <p className="text-xs text-nx-ink-3">{t("webhooks.httpCode")}</p>
                 <Badge
                   variant="outline"
-                  dir="ltr"
+                  dir={testResult.statusCode ? "ltr" : undefined}
                   className={cn(
                     "mt-0.5 py-0.5 font-mono text-xs tabular-nums leading-normal",
                     testResult.statusCode >= 200 && testResult.statusCode < 300
@@ -84,30 +85,24 @@ export function TestPingButton({ onTest, isTesting, testResult, onDismiss }: Tes
                       : "text-destructive",
                   )}
                 >
-                  {testResult.statusCode}
+                  {testResult.statusCode || t("webhooks.testNoResponse")}
                 </Badge>
               </div>
               <div>
                 <p className="text-xs text-nx-ink-3">{t("webhooks.latency")}</p>
                 <div className="mt-0.5 flex items-center gap-1">
                   <Clock className="size-3 text-nx-ink-3" strokeWidth={1.75} aria-hidden="true" />
-                  <bdi dir="ltr" className="text-xs font-medium tabular-nums text-nx-ink">
-                    {testResult.latencyMs.toFixed(0)}ms
+                  <bdi className="text-xs font-medium tabular-nums text-nx-ink">
+                    {t("webhooks.testDuration", { latencyMs: testResult.latencyMs.toFixed(0) })}
                   </bdi>
                 </div>
               </div>
             </div>
 
-            {testResult.errorMessage && (
-              <div>
-                <p className="mb-1 text-xs text-nx-ink-3">{t("webhooks.errorMessage")}</p>
-                <pre
-                  dir="ltr"
-                  className="overflow-x-auto whitespace-pre-wrap break-all rounded-nx-sm border border-destructive/30 bg-destructive/10 p-2 text-left font-mono text-xs text-destructive"
-                >
-                  {testResult.errorMessage}
-                </pre>
-              </div>
+            {!testResult.isSuccess && !testResult.statusCode && (
+              <p className="rounded-nx-sm border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
+                {t(webhookTestFailureKey(testResult))}
+              </p>
             )}
 
             {testResult.responsePreview && (

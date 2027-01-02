@@ -422,7 +422,7 @@ export function WebhookEditView({ webhookId }: WebhookEditViewProps) {
                     {detailVm.testResult && !detailVm.testResult.isSuccess && (
                       <Badge variant="warning" className="h-7 gap-1 px-2 text-xs font-medium">
                         <AlertTriangle className="size-3.5" aria-hidden="true" />
-                        <bdi dir="ltr">{detailVm.testResult.statusCode || "ERR"}</bdi>
+                        <bdi>{detailVm.testResult.statusCode || t("webhooks.testNoResponse")}</bdi>
                       </Badge>
                     )}
                   </div>

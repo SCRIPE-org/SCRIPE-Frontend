@@ -20,6 +20,7 @@ import { webhookKeys } from "./useWebhooksViewModel";
 import { webhookDashboardKeys } from "./useWebhookDashboardSummary";
 import { webhookAuditKeys } from "./useWebhookAuditTimeline";
 import { webhookRecentDeliveriesKeys } from "./useWebhookRecentDeliveries";
+import { webhookTestFailureKey } from "../webhookTestOutcome";
 import type { WebhookTestResult } from "../../domain/entities/Webhook";
 import type { UpdateWebhookRequest } from "../../domain/entities/WebhookRequests";
 
@@ -349,15 +350,16 @@ export function useWebhookDetailViewModel(
       } else {
         toastError({
           title: t("webhooks.testFailed"),
-          description:
-            result.errorMessage || t("webhooks.testHttpStatus", { statusCode: result.statusCode }),
+          description: t(webhookTestFailureKey(result), { statusCode: result.statusCode }),
         });
       }
     },
-    onError: (err: Error) => {
+    onError: (_err: Error, { capturedScope, capturedEpoch }) => {
+      if (liveScopeRef.current?.scopeKey !== capturedScope || isContextEpochStale(capturedEpoch))
+        return;
       toastError({
         title: t("common.error"),
-        description: err.message,
+        description: t("webhooks.testRequestFailed"),
       });
     },
   });
