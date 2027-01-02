@@ -197,7 +197,10 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     () => computePermissionFingerprint(permissions, roles, restrictedFields),
     [permissions, roles, restrictedFields],
   );
-  const [isImpersonating, setIsImpersonating] = useState(() => {
+  const serverIsImpersonating = useAppStore((s) =>
+    typeof s.user?.isImpersonating === "boolean" ? s.user.isImpersonating : null,
+  );
+  const [localImpersonating, setIsImpersonating] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
       return window.sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
@@ -205,6 +208,11 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       return false;
     }
   });
+  const isImpersonating = !isAuthenticated
+    ? false
+    : serverIsImpersonating !== null
+      ? serverIsImpersonating
+      : localImpersonating;
   const contextKey = `${tenantId ?? "platform"}:${userId}`;
   const queryContextKey = `${contextKey}:p${permDigest}:i${isImpersonating ? "1" : "0"}`;
 
@@ -384,6 +392,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (wasReadyRef.current && !isReady) {
       appLogger.auth("[NavigationProvider] Auth session ended — clearing navigation store");
+      setIsImpersonating(false);
       useNavigationStore.getState().clearRouteData();
       useNavigationStore.getState().reset();
       autoFetchDone.current = false;

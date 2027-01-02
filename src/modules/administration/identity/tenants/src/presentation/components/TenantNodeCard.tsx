@@ -174,9 +174,11 @@ export function TenantNodeCard({
   }, [router, nodeId]);
 
   const handleEnterWorld = useCallback(() => {
+    if (!canEnterTenantWorld || !canDrillDown || status === "canceled" || status === "suspended") {
+      return;
+    }
     enterTenantWorld({ id: node.id, name: node.name, parentId: node.parentId });
-    router.push("/");
-  }, [enterTenantWorld, router, node]);
+  }, [canEnterTenantWorld, canDrillDown, status, enterTenantWorld, node]);
 
   // Status badge content
   const statusBadge = useMemo(() => {

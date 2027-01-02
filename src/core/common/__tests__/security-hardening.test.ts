@@ -110,7 +110,8 @@ describe("authBroadcast Set listeners & cross-tab impersonation invalidation", (
     expect(localStorage.getItem(STORAGE_KEYS.APP_STORE) ?? null).toBeNull();
     expect(sessionStorage.getItem(STORAGE_KEYS.tenant_context) ?? null).toBeNull();
     expect(sessionStorage.getItem("scr_tenant_breadcrumbs") ?? null).toBeNull();
-    expect(sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING)).toBe("true");
+    // Sibling tab relies on server-hydrated /principal metadata rather than stamping scr_impersonating locally.
+    expect(sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) ?? null).toBeNull();
 
     unsubFirst();
 

@@ -34,8 +34,13 @@ export interface UserContextState {
   isPlatform: boolean;
   /** True if operating within a tenant organization's boundary */
   isTenant: boolean;
-  /** True if a global SuperUser has entered a tenant world via drill-down */
+  /**
+   * True if a global SuperUser has entered a tenant world via drill-down.
+   * @deprecated Prefer `isTenantContextOverride` to avoid colliding with real user impersonation.
+   */
   isImpersonating: boolean;
+  /** True if a global SuperUser has entered a tenant world via drill-down (non-impersonation). */
+  isTenantContextOverride: boolean;
   /** Active tenant ID if in tenant context, null if platform */
   activeTenantId: string | null;
   /** Active tenant display name if known */
@@ -89,9 +94,10 @@ export function useUserContext(): UserContextState {
       t("chrome.section.organization", { defaultValue: "Organization" }))
     : null;
   const isPlatform = !isTenant;
-  const isImpersonating = Boolean(
+  const isTenantContextOverride = Boolean(
     isInTenantWorld && currentTenant && (!user?.tenantId || currentTenant.id !== user.tenantId),
   );
+  const isImpersonating = isTenantContextOverride;
   const contextType: UserContextType = isPlatform ? "platform" : "tenant";
 
   return {
@@ -99,6 +105,7 @@ export function useUserContext(): UserContextState {
     isPlatform,
     isTenant,
     isImpersonating,
+    isTenantContextOverride,
     activeTenantId,
     activeTenantName,
     isHydrated,

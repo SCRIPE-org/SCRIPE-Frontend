@@ -18,7 +18,12 @@
  * @module auth/data
  */
 import { secureTokenService } from "@core/common/secure-token-service";
-import { clearActivePrincipalKey, detectPrincipalDivergence } from "@core/common/active-principal";
+import {
+  detectPrincipalDivergence,
+  hasSiblingPendingTransition,
+  isSiblingWorkspaceRecoveryPending,
+} from "@core/common/active-principal";
+import { broadcastTenantContext } from "@core/services/api-factory";
 import { mapPasswordPolicyDto, type PasswordPolicyModel } from "@core/common/password-policy";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
@@ -268,7 +273,6 @@ export class AuthRepository implements IAuthRepository {
       if (getSessionAuthGeneration() === logoutStartGeneration && !supersededByOriginInstance) {
         this.refreshMarkers.clear();
         resetSessionRefreshCoordinator();
-        clearActivePrincipalKey();
         clearAllLocalStorage();
         authBroadcast.broadcastLogout(scope);
         authBroadcast.setSessionInstanceId?.(null);
@@ -580,7 +584,13 @@ export class AuthRepository implements IAuthRepository {
     this.refreshMarkers.clear();
     resetSessionRefreshCoordinator();
 
-    if (preserveFromGuard || siblingOwnsOriginInstance || siblingOwnsPersistedStore) {
+    if (
+      preserveFromGuard ||
+      siblingOwnsOriginInstance ||
+      siblingOwnsPersistedStore ||
+      isSiblingWorkspaceRecoveryPending() ||
+      hasSiblingPendingTransition()
+    ) {
       // Re-arm the guard if RouteGuard set it so React StrictMode double-mounts stay non-destructive
       // until a fresh authentication (recordRefreshSuccess) or route change clears it.
       if (preserveFromGuard) {
@@ -590,6 +600,7 @@ export class AuthRepository implements IAuthRepository {
       // memory/session artifacts and preserve shared localStorage["scr_auth_session_instance"] and ["app-storage"].
       secureTokenService.clearTokens();
       clearNavigationCaches();
+      broadcastTenantContext(null);
       if (typeof window !== "undefined") {
         sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
         sessionStorage.removeItem(STORAGE_KEYS.user_backup_token);

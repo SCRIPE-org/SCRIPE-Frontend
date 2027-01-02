@@ -7,6 +7,7 @@ import { appLogger } from "@core/common/logger";
 import { type UserProfileJson } from "../models/AuthModel";
 import type { IAuthService } from "../../domain/interfaces/IAuthService";
 import { Result } from "@core/common/types/result";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
 import { clearAllLocalStorage } from "../utils/auth-storage-cleanup";
 import {
   classifyAuthSessionFailure,
@@ -356,6 +357,12 @@ export async function refreshAuthSession(
     if (classification.kind === "transient") {
       markers.enqueue("transient", options?.skipAdapterCleanupMarker);
       return Result.err(toTransientAuthRefreshError(error));
+    }
+
+    if (classification.kind === "tenant_context_rejected") {
+      markers.clear();
+      notifyTenantContextRejected();
+      return Result.err(error instanceof Error ? error : new Error("Tenant context rejected"));
     }
 
     markers.clear();

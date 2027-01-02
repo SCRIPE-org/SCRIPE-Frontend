@@ -1,6 +1,7 @@
 "use client";
 
 import { appLogger } from "@core/common/logger";
+import { getActivePrincipalKey } from "@core/common/active-principal";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
@@ -8,6 +9,7 @@ import {
   parseRetryAfterMs,
   TransientSessionRefreshError,
 } from "@core/auth/auth-failure-classifier";
+import { notifyTenantContextRejected } from "./tenant-context-reset";
 
 const DEFAULT_RELAY_REFRESH_TIMEOUT_MS = 12_000;
 const DEFAULT_RELAY_REQUEST_TIMEOUT_MS = 15_000;
@@ -66,10 +68,21 @@ const SUDO_STEP_UP_ERROR_CODES = new Set<string>([
   "Identity.SudoTokenInvalid",
 ]);
 
+const TENANT_CONTEXT_REJECTION_CODES = new Set<string>([
+  "TENANT_CONTEXT_FORBIDDEN",
+  "TENANT_CONTEXT_INVALID",
+  "TENANT_CONTEXT_OUT_OF_SCOPE",
+  "TENANT_CONTEXT_AUTH_METHOD_FORBIDDEN",
+  "TENANT_ISOLATION_VIOLATION",
+]);
+
 function readErrorCode(parsed: unknown): string | null {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
   const obj = parsed as Record<string, unknown>;
   if (typeof obj.errorCode === "string" && obj.errorCode.trim()) return obj.errorCode.trim();
+  if (typeof obj.error === "string" && TENANT_CONTEXT_REJECTION_CODES.has(obj.error.trim())) {
+    return obj.error.trim();
+  }
   if (obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)) {
     const nested = (obj.data as Record<string, unknown>).errorCode;
     if (typeof nested === "string" && nested.trim()) return nested.trim();
@@ -173,12 +186,17 @@ export async function postCustomDomainSessionRelay<T>(
     "Content-Type": "application/json",
     Accept: "application/json",
   };
-  const tenantId = readTenantContextId();
+  const mode = typeof body.mode === "string" ? body.mode : "";
+  const shouldAttachTenantContext =
+    relayEndpoint === "/api/auth/session/establish" &&
+    mode !== "stop-impersonation" &&
+    AUTHENTICATED_ESTABLISH_MODES.has(mode);
+  const tenantId = shouldAttachTenantContext ? readTenantContextId() : null;
+  const requestPrincipalKey = getActivePrincipalKey();
   if (tenantId) {
     headers["X-Tenant-Context"] = tenantId;
   }
 
-  const mode = typeof body.mode === "string" ? body.mode : "";
   const shouldAttachAuth =
     options.includeAuth === true ||
     (options.includeAuth !== false &&
@@ -300,13 +318,28 @@ export async function postCustomDomainSessionRelay<T>(
       }
     }
 
+    if (
+      response.status === 403 &&
+      errorCode &&
+      TENANT_CONTEXT_REJECTION_CODES.has(errorCode) &&
+      Boolean(tenantId) &&
+      readTenantContextId() === tenantId &&
+      getActivePrincipalKey() === requestPrincipalKey
+    ) {
+      notifyTenantContextRejected();
+    }
+
     appLogger.warn(`Session relay error on ${relayEndpoint}: ${message}`);
     const err = new Error(message) as Error & {
       status?: number;
+      code?: string;
       details?: unknown;
       retryAfterMs?: number;
     };
     err.status = response.status;
+    if (errorCode) {
+      err.code = errorCode;
+    }
     err.details = parsed;
     const retryAfterHeader = response.headers.get("retry-after");
     const retryAfterMs = parseRetryAfterMs({

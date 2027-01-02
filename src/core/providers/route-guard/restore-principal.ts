@@ -1,6 +1,9 @@
 import { commitGuardPrincipal } from "./commit-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { broadcastTenantContext } from "@core/services/api-factory";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { appLogger } from "@core/common/logger";
 import {
   classifyAuthSessionFailure,
@@ -59,8 +62,32 @@ export async function restoreGuardPrincipal(
   appLogger.debug("[RouteGuard] Token exists → restoring/verifying principal");
   let restoreError: unknown = null;
   let effectiveRestoreScopeKey = initiatedSessionScopeKey;
+  const fetchPrincipalWithContextRecovery = async () => {
+    try {
+      return await authRepo.getCurrentPrincipal();
+    } catch (error) {
+      const failure = classifyAuthSessionFailure(error);
+      if (failure.kind !== "tenant_context_rejected") {
+        throw error;
+      }
+      appLogger.warn(
+        `[RouteGuard] Tenant context rejected during principal restore (${failure.code ?? failure.status}) — clearing context and retrying at home scope`,
+      );
+      if (typeof window !== "undefined") {
+        try {
+          window.sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+          window.sessionStorage.removeItem("scr_tenant_breadcrumbs");
+        } catch {
+          // ignore restricted storage errors
+        }
+      }
+      broadcastTenantContext(null);
+      notifyTenantContextRejected();
+      return await authRepo.getCurrentPrincipal();
+    }
+  };
   try {
-    const user = await authRepo.getCurrentPrincipal();
+    const user = await fetchPrincipalWithContextRecovery();
     if (!isMountedRef.current || hasSessionChanged() || hasRestoreTokenChanged()) {
       isRestoringPrincipalRef.current = false;
       if (isMountedRef.current && (hasSessionChanged() || hasRestoreTokenChanged())) {

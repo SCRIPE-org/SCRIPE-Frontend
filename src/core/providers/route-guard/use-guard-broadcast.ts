@@ -8,6 +8,8 @@ import { secureTokenService } from "@core/common/secure-token-service";
 import {
   detectPrincipalDivergence,
   getActivePrincipalKey,
+  hasSiblingPendingTransition,
+  isSiblingWorkspaceRecoveryPending,
   clearActivePrincipalKey,
 } from "@core/common/active-principal";
 import { appLogger } from "@core/common/logger";
@@ -19,6 +21,7 @@ import {
 import {
   clearAdoptedTokenPendingPolicyVerification,
   markAdoptedTokenPendingPolicyVerification,
+  markLoginMountPreserveSiblingSession,
   recordRefreshSuccess,
   recordTokenSessionPolicy,
 } from "@core/auth/session-refresh-coordinator";
@@ -66,8 +69,15 @@ export function useGuardBroadcast(
           void persistApi.rehydrate();
         }
       } else {
-        authBroadcast.setSessionInstanceId?.(null);
+        const siblingTransitionPending =
+          isSiblingWorkspaceRecoveryPending() || hasSiblingPendingTransition();
+        if (!siblingTransitionPending) {
+          authBroadcast.setSessionInstanceId?.(null);
+        }
         forceLogout();
+        if (siblingTransitionPending) {
+          markLoginMountPreserveSiblingSession();
+        }
         clearedBySiblingRef.current = true;
       }
       setCheckTrigger((prev) => prev + 1);

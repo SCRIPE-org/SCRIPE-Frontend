@@ -36,6 +36,10 @@ interface LoginResponseLike {
   lastWorkspaceKey?: string | null;
 }
 
+function normalizeNullableString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
 function matchesAccountType(profile: object, type: "user" | "customer_account"): boolean {
   return (
     (!("principalType" in profile) || profile.principalType === type) &&
@@ -172,6 +176,8 @@ export class AuthMapper {
       inheritedPermissions: (r.inheritedPermissions || []) as PermissionCode[],
     }));
 
+    const isImpersonating = data.isImpersonating === true;
+
     return new SessionPrincipal({
       id: data.id || "",
       username: data.username || "",
@@ -191,6 +197,16 @@ export class AuthMapper {
         typeof (data as any).isTenantSuperUser === "boolean"
           ? (data as any).isTenantSuperUser
           : undefined,
+      isImpersonating,
+      impersonatorUserId: isImpersonating
+        ? normalizeNullableString(data.impersonatorUserId)
+        : null,
+      impersonatorUsername: isImpersonating
+        ? normalizeNullableString(data.impersonatorUsername)
+        : null,
+      impersonationExpiresAtUtc: isImpersonating
+        ? normalizeNullableString(data.impersonationExpiresAtUtc)
+        : null,
       tenantId: data.tenantId ?? null,
       restrictedFields: data.restrictedFields ?? undefined,
     });
@@ -217,7 +233,11 @@ export class AuthMapper {
       "roles" in profile ||
       "permissions" in profile ||
       "isSuperUser" in profile ||
-      "isTenantSuperUser" in profile
+      "isTenantSuperUser" in profile ||
+      "isImpersonating" in profile ||
+      "impersonatorUserId" in profile ||
+      "impersonatorUsername" in profile ||
+      "impersonationExpiresAtUtc" in profile
     ) {
       throw new Error("invalid_customer_account_profile");
     }

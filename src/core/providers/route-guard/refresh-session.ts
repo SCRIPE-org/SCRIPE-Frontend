@@ -1,6 +1,9 @@
 import { commitGuardPrincipal } from "./commit-principal";
 import { useAppStore } from "@core/store/useAppStore";
 import { secureTokenService } from "@core/common/secure-token-service";
+import { broadcastTenantContext } from "@core/services/api-factory";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { appLogger } from "@core/common/logger";
 import {
   classifyAuthSessionFailure,
@@ -126,7 +129,29 @@ export async function refreshGuardSession(
         (typeof secureTokenService.getAccessToken === "function"
           ? secureTokenService.getAccessToken()
           : null);
-      const user = await authRepo.getCurrentPrincipal();
+      let user;
+      try {
+        user = await authRepo.getCurrentPrincipal();
+      } catch (principalError) {
+        const failure = classifyAuthSessionFailure(principalError);
+        if (failure.kind !== "tenant_context_rejected") {
+          throw principalError;
+        }
+        appLogger.warn(
+          `[RouteGuard] Tenant context rejected after silent refresh (${failure.code ?? failure.status}) — clearing context and retrying at home scope`,
+        );
+        if (typeof window !== "undefined") {
+          try {
+            window.sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+            window.sessionStorage.removeItem("scr_tenant_breadcrumbs");
+          } catch {
+            // ignore restricted storage errors
+          }
+        }
+        broadcastTenantContext(null);
+        notifyTenantContextRejected();
+        user = await authRepo.getCurrentPrincipal();
+      }
       if (!isMountedRef.current || hasSessionChanged() || hasPrincipalTokenChanged()) {
         isRefreshingRef.current = false;
         if (isMountedRef.current && (hasSessionChanged() || hasPrincipalTokenChanged())) {

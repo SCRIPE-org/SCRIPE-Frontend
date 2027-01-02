@@ -467,4 +467,26 @@ describe("UX-DEC-04 5-plane effective query scope & collision isolation", () => 
       useAppStore.setState({ tenantCode: null });
     }
   });
+
+  it("derives impersonation scope from authoritative server principal before sessionStorage fallback", () => {
+    window.sessionStorage.clear();
+    useAppStore.setState({
+      user: buildUser({ isImpersonating: true }),
+      isAuthenticated: true,
+      _hasHydrated: true,
+    });
+
+    const { result, rerender } = renderHook(() => useEffectiveQueryScope());
+    expect(result.current.scope?.isImpersonating).toBe(true);
+    expect(result.current.scopeKey).toContain("i:1");
+
+    // Server principal false overrides stale sessionStorage impersonation flag
+    window.sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
+    act(() => {
+      useAppStore.setState({ user: buildUser({ isImpersonating: false }) });
+    });
+    rerender();
+    expect(result.current.scope?.isImpersonating).toBe(false);
+    expect(result.current.scopeKey).toContain("i:0");
+  });
 });

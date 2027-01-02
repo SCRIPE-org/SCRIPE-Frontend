@@ -112,7 +112,14 @@ export function useEffectiveQueryScope(
     useAppStore((s) => s.restrictedFields),
     "restrictedFields",
   );
-  const isImpersonating = readImpersonatingSafe();
+  const serverIsImpersonating = useAppStore((s) =>
+    typeof s.user?.isImpersonating === "boolean" ? s.user.isImpersonating : null,
+  );
+  const isImpersonating = !isAuthenticated
+    ? false
+    : serverIsImpersonating !== null
+      ? serverIsImpersonating
+      : readImpersonatingSafe();
   const permDigest = useMemo(
     () =>
       options.includePermissions !== false

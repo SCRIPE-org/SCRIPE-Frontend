@@ -12,6 +12,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@core/store/useAppStore";
 import { getContextCacheEpoch, isContextEpochStale } from "@core/cache/context-epoch-fence";
 import { getSessionLoginGeneration } from "@core/auth/session-refresh-coordinator";
+import { classifyAuthSessionFailure } from "@core/auth/auth-failure-classifier";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { getRegisteredAuthServices } from "@core/services/auth-container-registry";
 import { appLogger } from "@core/common/logger";
@@ -105,6 +107,11 @@ export function applyRefreshedPrincipal(user: SessionProfile): boolean {
  */
 export function isAuthRevocationError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
+  const classification = classifyAuthSessionFailure(error);
+  if (classification.kind === "tenant_context_rejected") {
+    notifyTenantContextRejected();
+    return false;
+  }
   const candidate = error as {
     status?: unknown;
     statusCode?: unknown;

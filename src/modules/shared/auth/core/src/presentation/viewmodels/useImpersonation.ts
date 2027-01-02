@@ -31,6 +31,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { appLogger } from "@core/common/logger";
 import { getAuthContainer } from "@modules/auth/di";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { useAppStore } from "@core/store/useAppStore";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { performUnifiedContextPurge } from "@core/cache/context-cache-orchestrator";
 
@@ -50,9 +51,36 @@ function getImpersonationState(): boolean {
 export function useImpersonation() {
   const { success, error: toastError } = useEnhancedToast();
   const queryClient = useQueryClient();
-  // Initialize from sessionStorage so impersonation state survives page reloads
-  const [isImpersonating, setIsImpersonating] = useState(getImpersonationState);
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const serverIsImpersonating = useAppStore((s) =>
+    typeof s.user?.isImpersonating === "boolean" ? s.user.isImpersonating : null,
+  );
+  // Initialize from sessionStorage so impersonation state survives page reloads,
+  // and hydrate from authoritative server principal metadata for new tabs.
+  const [localImpersonating, setLocalImpersonating] = useState(getImpersonationState);
   const [isImpersonationLoading, setIsImpersonationLoading] = useState(false);
+  const isImpersonating = !isAuthenticated
+    ? false
+    : serverIsImpersonating !== null
+      ? serverIsImpersonating
+      : localImpersonating;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (!isAuthenticated || serverIsImpersonating === false) {
+        window.sessionStorage.removeItem(STORAGE_KEYS.IMPERSONATING);
+      } else if (serverIsImpersonating === true) {
+        window.sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
+      }
+    } catch {
+      /* ignore restricted storage errors */
+    }
+  }, [isAuthenticated, serverIsImpersonating]);
+
+  const setIsImpersonating = useCallback((value: boolean) => {
+    setLocalImpersonating(value);
+  }, []);
 
   // Subscribe to cross-tab impersonation events so all open tabs update instantly
   useEffect(() => {

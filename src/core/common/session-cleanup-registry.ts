@@ -21,6 +21,9 @@ function isAllowedStaticSwCache(cacheKey: string): boolean {
 const SESSION_EXACT_KEYS_TO_PURGE: readonly string[] = [
   "scr_active_principal_key",
   STORAGE_KEYS.JUST_LOGGED_IN,
+  STORAGE_KEYS.tenant_context,
+  "scr_tenant_breadcrumbs",
+  STORAGE_KEYS.IMPERSONATING,
   "sso_code_verifier",
   "sso_state",
   "sso_provider_id",

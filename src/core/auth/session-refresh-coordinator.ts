@@ -9,6 +9,7 @@
 import {
   formatActivePrincipalKey,
   getActivePrincipalKey,
+  hasSiblingPendingTransition,
   readPersistedAppPrincipalKey,
 } from "@core/common/active-principal";
 import {
@@ -20,7 +21,10 @@ import { isPrincipalType } from "@core/common/principal-type";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { registerSessionCleanupCallback } from "@core/common/session-cleanup-registry";
-import type { AuthFailureClassification } from "./auth-failure-classifier";
+import type {
+  AuthFailureClassification,
+  AuthSessionFailureKind,
+} from "./auth-failure-classifier";
 import {
   acquireExclusiveRefreshLock,
   clearRefreshLockAndEpochStorage,
@@ -87,7 +91,7 @@ function claimsDiffer(
 
 /** Recorded outcome of the latest refresh attempt for downstream 401/DI guards. */
 export interface SessionRefreshOutcomeSnapshot {
-  readonly kind: "ok" | "transient" | "terminal_revoked";
+  readonly kind: "ok" | AuthSessionFailureKind;
   readonly classification?: AuthFailureClassification;
   readonly error?: unknown;
   readonly timestamp: number;
@@ -150,6 +154,7 @@ let preserveSiblingOnNextLoginMount = false;
 let broadcastLogoutSeq = 0;
 let unsubTokenRefreshListener: (() => void) | null = null;
 let unsubLogoutListener: (() => void) | null = null;
+let unsubImpersonationListener: (() => void) | null = null;
 const pendingWakeups = new Set<() => void>();
 
 function notifyPendingWakeups(): void {
@@ -187,7 +192,7 @@ function areScopesCompatible(a?: AuthBroadcastScope, b?: AuthBroadcastScope): bo
 }
 
 function ensureBroadcastListeners(): void {
-  if (unsubTokenRefreshListener || unsubLogoutListener) return;
+  if (unsubTokenRefreshListener || unsubLogoutListener || unsubImpersonationListener) return;
   if (typeof authBroadcast?.onTokenRefreshed === "function") {
     unsubTokenRefreshListener = authBroadcast.onTokenRefreshed(
       (token, sessionPolicy, scope, meta) => {
@@ -220,6 +225,17 @@ function ensureBroadcastListeners(): void {
     unsubLogoutListener = authBroadcast.onLogout(() => {
       advanceSessionGeneration();
       broadcastLogoutSeq += 1;
+      pendingPolicyVerificationToken = null;
+      recordedTokenSessionPolicy = null;
+      lastBroadcastToken = null;
+      lastCoordinatedRefreshToken = null;
+      lastCoordinatedRefreshScope = undefined;
+      notifyPendingWakeups();
+    });
+  }
+  if (typeof authBroadcast?.onImpersonation === "function") {
+    unsubImpersonationListener = authBroadcast.onImpersonation(() => {
+      advanceSessionGeneration();
       pendingPolicyVerificationToken = null;
       recordedTokenSessionPolicy = null;
       lastBroadcastToken = null;
@@ -431,6 +447,7 @@ export async function coordinateSessionRefresh<TResult>(
     if (sessionLoginGeneration !== capturedLoginGeneration) throw createSessionSupersededError();
     if (broadcastLogoutSeq !== capturedLogoutSeq) throw createSessionRevokedError();
     if (sessionGeneration !== capturedGeneration) throw createSessionSupersededError();
+    if (hasSiblingPendingTransition()) throw createSessionSupersededError();
     if (deps.scope?.sessionInstanceId) {
       const originInstanceNow = authBroadcast?.readOriginSessionInstanceId?.() ?? null;
       if (originInstanceNow && originInstanceNow !== deps.scope.sessionInstanceId) {
@@ -722,6 +739,8 @@ export function resetSessionRefreshCoordinator(): void {
   unsubTokenRefreshListener = null;
   unsubLogoutListener?.();
   unsubLogoutListener = null;
+  unsubImpersonationListener?.();
+  unsubImpersonationListener = null;
   clearRefreshLockAndEpochStorage(tabInstanceId);
 }
 

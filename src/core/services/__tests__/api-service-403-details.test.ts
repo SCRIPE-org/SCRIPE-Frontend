@@ -250,17 +250,17 @@ describe("ApiService 403 handling", () => {
       });
     }
 
-    it("does not attach `details` — scope fence on the Case 2 change", async () => {
+    it("attaches structured `details` for Case 1 tenant-context rejections", async () => {
       const rejection = await rejectionOf(
         handler,
         forbiddenError({ error: "TENANT_CONTEXT_INVALID", message: "Invalid.", code: 403 }),
       );
 
-      // Not an endorsement of the omission: Case 1 and Case 3 drop the body too, and extending the
-      // fix to them is a separate, deliberate decision. This assertion exists so that decision is
-      // made on purpose and shows up as a failing test rather than as an unreviewed side effect of
-      // editing the Case 2 branch.
-      expect(rejection.details).toBeUndefined();
+      expect(rejection.details).toEqual({
+        error: "TENANT_CONTEXT_INVALID",
+        message: "Invalid.",
+        code: 403,
+      });
     });
   });
 

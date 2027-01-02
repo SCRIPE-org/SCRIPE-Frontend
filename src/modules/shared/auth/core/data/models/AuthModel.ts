@@ -75,6 +75,10 @@ export interface UserProfileJson {
   tenantName?: string | null;
   isSuperUser: boolean;
   isTenantSuperUser?: boolean;
+  isImpersonating?: boolean;
+  impersonatorUserId?: string | null;
+  impersonatorUsername?: string | null;
+  impersonationExpiresAtUtc?: string | null;
   isProtected: boolean;
   isAccountActivated: boolean;
   mustChangePassword: boolean;

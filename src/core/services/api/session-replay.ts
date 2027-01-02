@@ -1,11 +1,17 @@
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 import { appLogger } from "@core/common/logger";
 import { secureTokenService } from "@core/common/secure-token-service";
-import { getActivePrincipalKey } from "@core/common/active-principal";
 import {
+  getActivePrincipalKey,
+  hasSiblingPendingTransition,
+} from "@core/common/active-principal";
+import { useAppStore } from "@core/store/useAppStore";
+import {
+  classifyAuthSessionFailure,
   isTransientAuthFailure,
   toTransientAuthRefreshError,
 } from "@core/auth/auth-failure-classifier";
+import { notifyTenantContextRejected } from "@core/services/tenant-context-reset";
 import {
   getLastCoordinatedRefreshToken,
   getLastRefreshOutcome,
@@ -47,11 +53,18 @@ export class SessionReplay {
     };
 
     const hasSessionChanged = (): boolean =>
+      hasSiblingPendingTransition() ||
       (originalRequest._authSessionGen !== undefined &&
         getSessionAuthGeneration() !== originalRequest._authSessionGen) ||
       hasPrincipalBeenReplaced(originalRequest._authPrincipalKey);
 
-    if (hasSessionChanged()) {
+    const hasSessionEndedBeforeRefresh = (): boolean =>
+      hasSessionChanged() ||
+      (originalRequest._authPrincipalKey != null &&
+        (!useAppStore.getState().isAuthenticated ||
+          getActivePrincipalKey() !== originalRequest._authPrincipalKey));
+
+    if (hasSessionEndedBeforeRefresh()) {
       appLogger.auth("Rejecting stale 401 without replay or logout because active session changed");
       return Promise.reject(error);
     }
@@ -167,8 +180,22 @@ export class SessionReplay {
         return client(originalRequest);
       }
 
+      const lastOutcome = getLastRefreshOutcome();
+      if (lastOutcome?.kind === "tenant_context_rejected") {
+        const contextErr =
+          lastOutcome.error instanceof Error
+            ? lastOutcome.error
+            : new Error("Tenant context rejected");
+        appLogger.warn(
+          "Token refresh returned tenant_context_rejected; resetting tenant context and preserving session",
+        );
+        notifyTenantContextRejected();
+        rejectFlightQueue(contextErr);
+        return Promise.reject(contextErr);
+      }
+
       if (isLastRefreshFailureTransient() || siblingPolicyPending) {
-        const outcome = getLastRefreshOutcome();
+        const outcome = lastOutcome;
         const transientSource =
           outcome?.kind === "transient" && outcome.error !== undefined
             ? outcome.error
@@ -209,12 +236,31 @@ export class SessionReplay {
         return client(originalRequest);
       }
 
+      const lastOutcome = getLastRefreshOutcome();
+      if (
+        classifyAuthSessionFailure(refreshError).kind === "tenant_context_rejected" ||
+        lastOutcome?.kind === "tenant_context_rejected"
+      ) {
+        const contextErr =
+          refreshError instanceof Error
+            ? refreshError
+            : lastOutcome?.error instanceof Error
+              ? lastOutcome.error
+              : new Error("Tenant context rejected");
+        appLogger.warn(
+          "Token refresh threw tenant_context_rejected; resetting tenant context and preserving session",
+        );
+        notifyTenantContextRejected();
+        rejectFlightQueue(contextErr);
+        return Promise.reject(contextErr);
+      }
+
       if (
         isTransientAuthFailure(refreshError) ||
         isLastRefreshFailureTransient() ||
         siblingPolicyPending
       ) {
-        const outcome = getLastRefreshOutcome();
+        const outcome = lastOutcome;
         const transientSource = isTransientAuthFailure(refreshError)
           ? refreshError
           : outcome?.kind === "transient" && outcome.error !== undefined

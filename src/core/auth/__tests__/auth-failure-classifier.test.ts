@@ -71,4 +71,21 @@ describe("auth-failure-classifier", () => {
       });
     }
   });
+
+  it("classifies tenant context rejections and MFA enrollment gates as recoverable tenant_context_rejected", () => {
+    for (const code of [
+      "TENANT_CONTEXT_FORBIDDEN",
+      "TENANT_CONTEXT_INVALID",
+      "TENANT_CONTEXT_OUT_OF_SCOPE",
+      "TENANT_CONTEXT_AUTH_METHOD_FORBIDDEN",
+      "MFA_ENROLLMENT_REQUIRED",
+    ]) {
+      expect(classifyAuthSessionFailure({ status: 403, code })).toMatchObject({
+        kind: "tenant_context_rejected",
+        reason: "tenant_context_rejected",
+        status: 403,
+        code,
+      });
+    }
+  });
 });

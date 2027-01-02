@@ -15,6 +15,13 @@ import {
 } from "@modules/auth/signin/src/presentation/utils/ssoCallbackHandlers";
 import type { IApiService } from "@core/interfaces/api.interface";
 import type { IPublicApiService } from "@core/interfaces/public-api.interface";
+import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { setActivePrincipalKey } from "@core/common/active-principal";
+import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
+import {
+  resetTenantContextBusForTests,
+  subscribeTenantContextRejected,
+} from "@core/services/tenant-context-reset";
 
 function setBrowserUrl(urlStr: string) {
   const parsed = new URL(urlStr);
@@ -350,5 +357,72 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
       message: "auth.sso.errors.csrfMismatch",
     });
     expect(setErrorCode).toHaveBeenCalledWith("sso_login_csrf_mismatch");
+  });
+
+  it("ignores delayed 403 TENANT_CONTEXT_INVALID relay responses after a tenant or principal switch", async () => {
+    resetTenantContextBusForTests();
+    const rejectedListener = vi.fn();
+    subscribeTenantContextRejected(rejectedListener);
+
+    sessionStorage.setItem(
+      STORAGE_KEYS.tenant_context,
+      JSON.stringify({ id: "tenant-a", name: "Tenant A" }),
+    );
+    setActivePrincipalKey("v2:user:tenant-a:user-1");
+
+    const deferred1 = Promise.withResolvers<Response>();
+    const deferred2 = Promise.withResolvers<Response>();
+    const deferred3 = Promise.withResolvers<Response>();
+    const fetchMock = vi
+      .fn()
+      .mockReturnValueOnce(deferred1.promise)
+      .mockReturnValueOnce(deferred2.promise)
+      .mockReturnValueOnce(deferred3.promise);
+    vi.stubGlobal("fetch", fetchMock);
+
+    // 1. Stale tenant-a 403 arriving after switching to tenant-b -> ignored
+    const req1 = postCustomDomainSessionRelay("/api/auth/session/establish", {
+      mode: "impersonate",
+    });
+    sessionStorage.setItem(
+      STORAGE_KEYS.tenant_context,
+      JSON.stringify({ id: "tenant-b", name: "Tenant B" }),
+    );
+    deferred1.resolve(
+      new Response(JSON.stringify({ errorCode: "TENANT_CONTEXT_INVALID", message: "Invalid" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    await expect(req1).rejects.toThrow("Invalid");
+    expect(rejectedListener).not.toHaveBeenCalled();
+
+    // 2. Stale principal 403 arriving after switching principal in same tenant -> ignored
+    const req2 = postCustomDomainSessionRelay("/api/auth/session/establish", {
+      mode: "impersonate",
+    });
+    setActivePrincipalKey("v2:user:tenant-b:user-2");
+    deferred2.resolve(
+      new Response(JSON.stringify({ errorCode: "TENANT_CONTEXT_INVALID", message: "Invalid" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    await expect(req2).rejects.toThrow("Invalid");
+    expect(rejectedListener).not.toHaveBeenCalled();
+
+    // 3. Matching tenant + principal 403 -> triggers notifyTenantContextRejected()
+    const req3 = postCustomDomainSessionRelay("/api/auth/session/establish", {
+      mode: "impersonate",
+    });
+    deferred3.resolve(
+      new Response(JSON.stringify({ errorCode: "TENANT_CONTEXT_INVALID", message: "Invalid" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    await expect(req3).rejects.toThrow("Invalid");
+    expect(rejectedListener).toHaveBeenCalledTimes(1);
+    resetTenantContextBusForTests();
   });
 });

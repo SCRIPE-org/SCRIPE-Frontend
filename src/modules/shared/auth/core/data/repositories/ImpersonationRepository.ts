@@ -8,15 +8,13 @@
  */
 import { secureTokenService } from "@core/common/secure-token-service";
 import { authBroadcast } from "@core/common/broadcast-auth";
-import {
-  runSessionCleanupCallbacks,
-  sweepScopedSessionStorageOnLogout,
-} from "@core/common/session-cleanup-registry";
+import { sweepScopedSessionStorageOnLogout } from "@core/common/session-cleanup-registry";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
+import { broadcastTenantContext } from "@core/services/api-factory";
 import { clearNavigationCaches } from "../utils/auth-storage-cleanup";
 import type { IAuthService } from "../../domain/interfaces/IAuthService";
 
@@ -33,16 +31,12 @@ export class ImpersonationRepository {
   }): void {
     const { isImpersonating, accessToken } = options;
 
-    useAppStore.getState().beginSessionTransition();
-    useNavigationStore.getState().reset();
-    clearAllDataExchangeCaches();
-    useDataExchangeJobsStore.getState().reset();
-    runSessionCleanupCallbacks();
-
     if (typeof window !== "undefined") {
+      // Sweep prior identity keys BEFORE beginSessionTransition() mints the reload transition marker.
       sweepScopedSessionStorageOnLogout();
       sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
       sessionStorage.removeItem("scr_tenant_breadcrumbs");
+      broadcastTenantContext(null);
       if (isImpersonating) {
         sessionStorage.setItem(STORAGE_KEYS.IMPERSONATING, "true");
       } else {
@@ -52,6 +46,11 @@ export class ImpersonationRepository {
       // Clear navigation cache so menu items reload with the swapped identity
       clearNavigationCaches();
     }
+
+    useAppStore.getState().beginSessionTransition();
+    useNavigationStore.getState().reset();
+    clearAllDataExchangeCaches();
+    useDataExchangeJobsStore.getState().reset();
 
     secureTokenService.setAccessToken(accessToken);
     if (isImpersonating) {

@@ -21,6 +21,10 @@ export interface SessionProfileData {
   isProtected?: boolean;
   isSuperUser?: boolean;
   isTenantSuperUser?: boolean;
+  isImpersonating?: boolean;
+  impersonatorUserId?: string | null;
+  impersonatorUsername?: string | null;
+  impersonationExpiresAtUtc?: string | null;
   tenantId?: string | null;
   /** Entity-level field restrictions (`{ "Resource": ["fieldName"] }`) or legacy flat list. */
   restrictedFields?: Record<string, string[]> | string[];
@@ -45,6 +49,10 @@ export interface SessionProfile extends SessionProfileData {
   readonly isProtected?: boolean;
   readonly isSuperUser?: boolean;
   readonly isTenantSuperUser?: boolean;
+  readonly isImpersonating?: boolean;
+  readonly impersonatorUserId?: string | null;
+  readonly impersonatorUsername?: string | null;
+  readonly impersonationExpiresAtUtc?: string | null;
   readonly tenantId?: string | null;
   readonly restrictedFields?: Record<string, string[]> | string[];
   readonly fullName: string;
